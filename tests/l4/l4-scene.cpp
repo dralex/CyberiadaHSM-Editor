@@ -96,6 +96,8 @@ private slots:
 	void test_double_click_removes_vertex();
 	void test_default_name_unique();
 	void test_reparent_simple();
+	void test_vertex_reparent_drag();
+	void test_vertex_reparent_sem1();
 	void test_retarget_id();
 	void test_move_grows_parent();
 	void test_batch_action_guard();
@@ -2212,6 +2214,76 @@ void TestScene::test_reparent_simple()
 	// the child lives in n0's region, whose parent item is the n0 state
 	QCOMPARE(child->parentItem()->parentItem(), scene->getMap().value("n0"));
 	QVERIFY(static_cast<const Cyberiada::State*>(model->idToElement("n0"))->is_composite_state());
+}
+
+void TestScene::test_vertex_reparent_drag()
+{
+	// dragging an initial pseudostate onto a sibling child state reparents it
+	// into the child on the canvas (EDIT-TOOL-13); the canvas honored this for
+	// states but not pseudostates, so the initial could not become the child's
+	QVERIFY(model->loadDocument("diagrams/geometry.graphml"));
+	scene->loadScene();
+	QEvent activate(QEvent::WindowActivate);
+	QApplication::sendEvent(scene, &activate);
+
+	Cyberiada::StateMachine* sm = dynamic_cast<Cyberiada::StateMachine*>(model->idToElement("G"));
+	QVERIFY(sm);
+	Cyberiada::State* comp = model->newState(sm, "Comp", Cyberiada::Action(),
+											 Cyberiada::Rect(-500, -400, 400, 300));
+	Cyberiada::State* child = model->newState(comp, "Child", Cyberiada::Action(),
+											  Cyberiada::Rect(0, 0, 160, 120));
+	Cyberiada::InitialPseudostate* init = model->newInitial(comp, Cyberiada::Point(-150, -120));
+	QVERIFY(comp && child && init);
+	scene->loadScene();
+
+	Cyberiada::ID initId = init->get_id();
+	Cyberiada::ID childId = child->get_id();
+	// precondition: the initial is the composite's own child, not the child state's
+	QCOMPARE(init->get_parent(), static_cast<Cyberiada::Element*>(comp));
+	CyberiadaSMEditorAbstractItem* initItem =
+		dynamic_cast<CyberiadaSMEditorAbstractItem*>(scene->getMap().value(initId));
+	CyberiadaSMEditorAbstractItem* childItem =
+		dynamic_cast<CyberiadaSMEditorAbstractItem*>(scene->getMap().value(childId));
+	QVERIFY(initItem && childItem);
+
+	QPointF from = initItem->sceneBoundingRect().center();
+	QPointF to = childItem->sceneBoundingRect().center();
+	scene->clearSelection();
+	mouse(QEvent::GraphicsSceneMousePress, from, Qt::LeftButton);
+	mouse(QEvent::GraphicsSceneMouseMove, to, Qt::LeftButton);
+	mouse(QEvent::GraphicsSceneMouseRelease, to, Qt::NoButton);
+
+	// the initial (recreated by the reparent) is now the child state's own initial
+	Cyberiada::Element* initAfter = model->idToElement(initId.c_str());
+	QVERIFY(initAfter);
+	QCOMPARE(initAfter->get_parent(), model->idToElement(childId.c_str()));
+}
+
+void TestScene::test_vertex_reparent_sem1()
+{
+	// at most one initial per region (EDIT-SEM-1): reparenting an initial into a
+	// child that already has one is refused; into an empty child it is allowed
+	QVERIFY(model->loadDocument("diagrams/geometry.graphml"));
+	scene->loadScene();
+	Cyberiada::StateMachine* sm = dynamic_cast<Cyberiada::StateMachine*>(model->idToElement("G"));
+	QVERIFY(sm);
+	Cyberiada::State* comp = model->newState(sm, "Comp", Cyberiada::Action(),
+											 Cyberiada::Rect(-500, -400, 400, 300));
+	Cyberiada::State* child = model->newState(comp, "Child", Cyberiada::Action(),
+											  Cyberiada::Rect(0, 0, 160, 120));
+	Cyberiada::InitialPseudostate* childInit = model->newInitial(child, Cyberiada::Point(20, 20));
+	Cyberiada::InitialPseudostate* init = model->newInitial(comp, Cyberiada::Point(-150, -120));
+	QVERIFY(comp && child && childInit && init);
+
+	// the child already has an initial: the reparent is refused (SEM-1)
+	QVERIFY(!model->updateParent(model->elementToIndex(init), child->get_id()));
+	QCOMPARE(init->get_parent(), static_cast<Cyberiada::Element*>(comp));
+
+	// once the child's own initial is gone, the reparent is allowed
+	QVERIFY(model->deleteElement(model->elementToIndex(childInit)));
+	Cyberiada::ID initId = init->get_id();
+	QVERIFY(model->updateParent(model->elementToIndex(init), child->get_id()));
+	QCOMPARE(model->idToElement(initId.c_str())->get_parent(), static_cast<Cyberiada::Element*>(child));
 }
 
 void TestScene::test_retarget_id()

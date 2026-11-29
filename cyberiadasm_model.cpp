@@ -1687,8 +1687,17 @@ bool CyberiadaSMModel::updateParent(const QModelIndex &index, const Cyberiada::I
     // within it: skip move() and the reparent log, yet run the same containment and
     // no-overlap maintenance below so a drag (snap-to-grid included) keeps the laws
     bool same_parent = (parent(index) == elementToIndex(new_parent));
-    if (element->get_type() == Cyberiada::elementInitial) {
-        // TODO check
+    // at most one initial pseudostate, and one history pseudostate of each kind,
+    // per parent region (EDIT-SEM-1, EDIT-SEM-6): refuse a reparent that would add
+    // a second one of the moved element's kind to the target
+    Cyberiada::ElementType t = element->get_type();
+    if (!same_parent && (t == Cyberiada::elementInitial
+                         || t == Cyberiada::elementShallowHistory
+                         || t == Cyberiada::elementDeepHistory)) {
+        const Cyberiada::ElementList& siblings = new_parent->get_children();
+        for (Cyberiada::ElementList::const_iterator i = siblings.begin(); i != siblings.end(); i++) {
+            if ((*i)->get_type() == t) return false;
+        }
     }
     // move() frees the original element, so capture the id before the call
     Cyberiada::ID moved_id = element->get_id();

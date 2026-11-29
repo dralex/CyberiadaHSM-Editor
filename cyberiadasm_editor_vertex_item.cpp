@@ -270,6 +270,18 @@ void CyberiadaSMEditorVertexItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event
                               Cyberiada::Point(pos().x(), pos().y()));
     }
 
+    // a non-connection-point pseudostate dropped into another state reparents
+    // there (EDIT-TOOL-13, like a state item); a connection point stays pinned to
+    // its container (EDIT-NODE-14) and never reparents
+    if (isLeftMouseButtonPressed && !CyberiadaSMModel::isConnectionPoint(element)) {
+        CyberiadaSMEditorAbstractItem* newParent = collectionUnderItem();
+        if (prevItemUnderCursor != newParent) {
+            if (prevItemUnderCursor) prevItemUnderCursor->setHighlighted(false);
+            prevItemUnderCursor = newParent;
+            if (newParent && parentItem() != newParent) newParent->setHighlighted(true);
+        }
+    }
+
     // a pseudostate dragged to the parent edge extends the parent, like a state
     if (parentItem()) {
         CyberiadaSMEditorAbstractItem* parent = dynamic_cast<CyberiadaSMEditorAbstractItem*>(parentItem());
@@ -286,6 +298,38 @@ void CyberiadaSMEditorVertexItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event
     }
 
     emit geometryChanged();
+}
+
+void CyberiadaSMEditorVertexItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
+{
+    if (creatingOfTrans) {
+        // a press without a move leaves nothing behind
+        creatingOfTrans = false;
+        event->accept();
+        return;
+    }
+    if (!isEditable()) {
+        CyberiadaSMEditorAbstractItem::mouseReleaseEvent(event);
+        return;
+    }
+    CyberiadaSMEditorAbstractItem::mouseReleaseEvent(event);
+    // a non-connection-point pseudostate dropped onto another state reparents there
+    // (EDIT-TOOL-13); a connection point stays pinned and never reparents
+    if (!CyberiadaSMModel::isConnectionPoint(element)) {
+        if (prevItemUnderCursor) prevItemUnderCursor->setHighlighted(false);
+        updateParent(prevItemUnderCursor);
+    }
+}
+
+void CyberiadaSMEditorVertexItem::updateParent(CyberiadaSMEditorAbstractItem *newParent)
+{
+    if (newParent == nullptr) {
+        // dropped on empty space: keep it in its own state machine
+        Cyberiada::StateMachine* sm = model->rootDocument()->get_parent_sm(element);
+        if (sm) model->updateParent(model->elementToIndex(element), sm->get_id());
+    } else {
+        model->updateParent(model->elementToIndex(element), newParent->getId());
+    }
 }
 
 void CyberiadaSMEditorVertexItem::hoverMoveEvent(QGraphicsSceneHoverEvent *event)

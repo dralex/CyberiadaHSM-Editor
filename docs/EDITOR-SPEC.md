@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.90 (2026-11-29)
+**Document version:** 0.91 (2026-11-29)
 
 **Related authorities:**
 
@@ -581,7 +581,10 @@ the third is a derived display value the format does not store):
 - `EDIT-TOOL-13` MUST [A]: the element tree can drag any reparentable element (a state, a
   pseudostate or a comment) to a new parent, through the same reparent step as a scene drag; the
   state machine, a transition, an entry/exit connector and the metainformation node are not
-  tree-draggable. *design*
+  tree-draggable. A pseudostate dropped onto a state on the canvas reparents the same way a state
+  does (an entry/exit connection point stays pinned to its container, `EDIT-NODE-14`); the reparent
+  refuses a drop that would give the target a second initial, or a second history of the same kind
+  (`EDIT-SEM-1`, `EDIT-SEM-6`). *design*
 - `EDIT-TOOL-14` MUST [A]: the batch mode starts with snap off and the default spacing, whatever
   the GUI settings hold; `--snap`, `--grid <n>` and the script verbs `snap on|off` and `grid <n>`
   set them for the run only, never persisted. A gesture log records a non-default snap state at its

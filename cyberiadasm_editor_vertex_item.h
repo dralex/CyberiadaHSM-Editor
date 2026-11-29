@@ -72,6 +72,7 @@ public:
 protected:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
     void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override;
     void hoverMoveEvent(QGraphicsSceneHoverEvent *event);
 
@@ -79,6 +80,9 @@ private:
     QRectF fullCircle() const;
     QRectF partialCircle() const;
     void setTitlePosition();
+    // reparent the pseudostate into the state dropped on (EDIT-TOOL-13); a null
+    // target keeps it in its own state machine. Connection points never reparent.
+    void updateParent(CyberiadaSMEditorAbstractItem* newParent);
 
     VertexTitle* title = nullptr;
 };
