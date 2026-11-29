@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.89 (2026-11-27)
+**Document version:** 0.90 (2026-11-29)
 
 **Related authorities:**
 
@@ -530,7 +530,9 @@ the third is a derived display value the format does not store):
   parameter (a `plain` value checks it too), *Markdown* writes `markdown`, an unknown value shows as
   an extra entry kept for the session, the check follows the active document, and the menu is
   enabled only in an editable diagram tab. A comment's own `dMarkup` still overrides the document
-  value. *design*
+  value. The batch verbs `set-platform-language <language>` and `set-markup <language>` set these
+  two document choices headlessly as one undo step (an empty value clears the parameter), for the
+  tests. *design*
 - `EDIT-TEXT-13` MUST [A]: a model reset (a document load, an undo/redo, the geometry
   reconstruction or update) discards an unfinished canvas text edit before the old document is
   freed: nothing is committed and no undo step is added. *design*
@@ -1283,7 +1285,10 @@ has a read-only flag; the architecture is `docs/MODES.md`. Specified in 0.47, th
   `error: none|<line>:<column> <message>`, `EDIT-MODE-26`), of a diff tab
   `== diff` (the base label and the pairs with what differs, by id); `--export <file>.pdf` of a
   Markdown tab writes its rendered PDF (`EDIT-MODE-18`), any other export of a text tab is a
-  usage error. *design*
+  usage error. The diagram-only dump flags have no text-tab form and are skipped silently rather
+  than refused, so a uniform `--dump --dump-audit --dump-stack --dump-text` request still prints
+  `== text` on a text tab (`--dump-audit` the scene orphan audit, `--dump-stack` the diagram undo
+  stack, `--dump-text` the canvas glyph metrics). *design*
 - `EDIT-MODE-17` MUST [A]: the Markdown of `EDIT-MODE-14` and `EDIT-TEXT-14` is read by the
   editor's md4c reader on any Qt, not by Qt's `setMarkdown`: every image is drawn, one without
   an alt text or with a formatted one too; a header cell takes its column's alignment; the text

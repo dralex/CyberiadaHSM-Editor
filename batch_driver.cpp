@@ -207,8 +207,15 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 			fprintf(stderr, "a Markdown text exports to PDF only\n");
 			return batchUsageError;
 		}
-		if ((!options.exportImage.isEmpty() && !pdf) || options.dumpAudit ||
-			options.dumpTextMetrics || options.dumpUndoStack) {
+		// the diagram-oriented dump flags do not apply to a text tab and are
+		// skipped silently, as --dump already emits == text in place of == document:
+		// --dump-audit (the scene orphan audit), --dump-stack (the diagram undo
+		// stack) and --dump-text (the canvas glyph metrics) have no text-tab form.
+		// A uniform diagram-shaped dump request (the batch tester's --dump
+		// --dump-audit --dump-stack --dump-text) therefore still succeeds on a text
+		// tab, giving == text (EDIT-MODE-16); only a raster/vector export, which
+		// needs a scene, is still an error here
+		if (!options.exportImage.isEmpty() && !pdf) {
 			fprintf(stderr, "the active tab holds no diagram\n");
 			return batchUsageError;
 		}

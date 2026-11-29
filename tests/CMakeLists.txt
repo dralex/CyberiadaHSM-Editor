@@ -169,6 +169,26 @@ foreach(diagram
   add_l1_test(${diagram})
 endforeach()
 
+# the Edit > Language / Edit > Markup document choices as batch verbs
+# (set-platform-language / set-markup), for the headless text/code tests
+function(add_meta_choice_test name diagram)
+  add_test(NAME meta-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=diagrams/${diagram}.graphml
+      -DSCRIPT=scripts/meta-${name}.script
+      -DEXPECTED=0
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/meta-${name}.out
+      -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/meta-${name}-output.txt
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(meta-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_meta_choice_test(choices meta)
+
 # The text metrics test suite: the font and the layout of every text item
 # must match the reviewed good file. The glyphs are never compared: their
 # rasterization follows the freetype build, while the metrics with the pinned

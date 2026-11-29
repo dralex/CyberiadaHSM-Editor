@@ -276,6 +276,15 @@ static bool runCommand(CyberiadaSMModel* model, const QStringList& tokens, QStri
 			return false;
 		}
 		return model->updateMetainformation(model->documentIndex(), param, value);
+	} else if (cmd == "set-platform-language" || cmd == "set-markup") {
+		// the Edit > Language / Edit > Markup document choices (EDIT-TEXT-12),
+		// document-wide; exposed headless so a test can vary them (polygon text/code drills)
+		if (tokens.size() < 2) { *error = cmd + " requires a language"; return false; }
+		QString value = restOfLine(tokens, 1);
+		bool ok = (cmd == "set-markup") ? model->setMarkupLanguage(value)
+										: model->setPlatformLanguage(value);
+		if (!ok) { *error = "cannot " + cmd + " to '" + value + "'"; return false; }
+		return true;
 	}
 
 	// the remaining commands address an existing element by id

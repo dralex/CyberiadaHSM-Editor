@@ -1,0 +1,3 @@
+# the document Language / Markup choices as batch verbs (EDIT-TEXT-12)
+set-platform-language Arduino
+set-markup Markdown
