@@ -105,6 +105,61 @@ class DumpTest(unittest.TestCase):
         self.assertEqual(len(tab.lines()), 7)
         self.assertEqual(tab.lines()[0], "-- the light toggles every second")
 
+    def test_text_tab_tolerates_unknown_keys(self):
+        # a header key the editor adds later must not red the parse: is_text_tab
+        # has already confirmed the form, so an unknown 'key: value' is accepted
+        text = ("== text\nmode: markdown\nfile: notes.md\nmodified: no\n"
+                "rendered: no\noutline: 3\nlines: 1\n| # Title\n")
+        tab = D.parse_text_tab(D.sections(text)["text"])
+        self.assertEqual((tab.mode, tab.file), ("markdown", "notes.md"))
+        self.assertEqual(tab.lines(), ["# Title"])
+
+    def test_tabs(self):
+        # a single active lua tab
+        dump = D.parse_dump((GOOD / "plugin-lang-open-output.txt").read_text())
+        self.assertEqual(dump.tabs.count, 1)
+        t = dump.tabs.active()
+        self.assertEqual((t.index, t.title, t.mode, t.active), (0, "script.lua", "lua", True))
+        self.assertFalse(t.modified)
+        # the disk-change + modified + multi-tab form
+        dump = D.parse_dump((GOOD / "disk-edited-output.txt").read_text())
+        self.assertEqual(dump.tabs.count, 2)
+        a, b = dump.tabs.items
+        self.assertEqual((a.title, a.mode, a.modified, a.disk, a.active),
+                         ("h.graphml", "hsm", True, "changed", True))
+        self.assertEqual((b.title, b.modified, b.active), ("h.graphml", False, False))
+
+    def test_outline(self):
+        dump = D.parse_dump((GOOD / "md-outline-edited-output.txt").read_text())
+        heads = dump.outline.headings()
+        self.assertEqual([(h.kind, h.title) for h in heads][:2],
+                         [("h1", "Outline"), ("h2", "Images")])
+        diagrams = [r for r in dump.outline.rows if r.kind == "diagram"]
+        self.assertEqual(diagrams[0].status, "out-of-date")
+        self.assertEqual(diagrams[0].target, "../diagrams/geometry.graphml")
+        # the (none) form yields an empty outline
+        none = D.parse_dump((GOOD / "md-outline-none-output.txt").read_text())
+        self.assertEqual(none.outline.rows, [])
+
+    def test_compare_text(self):
+        base = ("== document\nx\n== text\nmode: markdown\nfile: a.md\n"
+                "modified: no\nrendered: no\nlines: 2\n| # Title\n| body\n")
+        # identity and view-only/identity drift (file, modified) do not differ
+        self.assertIsNone(D.compare_text(base, base))
+        reopened = base.replace("file: a.md", "file: saved.md").replace(
+            "modified: no", "modified: yes")
+        self.assertIsNone(D.compare_text(base, reopened))
+        # a content line change is a difference
+        changed = base.replace("| body", "| lost")
+        self.assertEqual(D.compare_text(base, changed).tag, "text:line:2")
+        # a mode change is a difference
+        self.assertEqual(D.compare_text(base, base.replace("mode: markdown", "mode: text")).tag,
+                         "text:mode")
+        # dropping a dimension via ignore silences it
+        self.assertIsNone(D.compare_text(base, changed, ignore={"text:lines"}))
+        # a tab appearing or vanishing differs
+        self.assertEqual(D.compare_text(base, "== document\nx\n").tag, "text:tab")
+
     def test_stack_and_sections(self):
         text = (GOOD / "add-elements-stack-output.txt").read_text()
         self.assertEqual(D.parse_stack(D.sections(text)["stack"]).index, 5)

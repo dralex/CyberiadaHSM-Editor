@@ -591,16 +591,175 @@ def parse_text_tab(text):
             continue
         if not line.strip():
             continue
-        key, _, value = line.partition(":")
-        key = key.strip()
-        if key not in TEXT_TAB_KEYS:
-            raise DumpError("malformed text-tab header: %s" % line)
-        header[key] = value.strip()
+        key, sep, value = line.partition(":")
+        if not sep:
+            raise DumpError("malformed text-tab line: %s" % line)
+        # tolerate header keys the editor adds as text-mode features land
+        # (error, preview, ...): is_text_tab already confirmed the text-tab
+        # form, so an unknown 'key: value' line is forward-compatible, not
+        # malformed - a new editor key no longer reds the nightly before
+        # TEXT_TAB_KEYS grows to name it
+        header[key.strip()] = value.strip()
     return TextTab(mode=header.get("mode", ""), file=header.get("file", ""),
                    modified=header.get("modified") == "yes",
                    rendered=header.get("rendered") == "yes",
                    content="\n".join(body), error=header.get("error", ""),
                    preview=header.get("preview") == "yes")
+
+
+@dataclass
+class Tab:
+    index: int
+    title: str         # the document name or file basename, no trailing '*'
+    mode: str          # hsm | fa | markdown | text | <language>
+    modified: bool     # the title carried a trailing '*' (unsaved changes)
+    readonly: bool
+    disk: str = ""     # the disk-change state word (e.g. 'changed'), '' if none
+    active: bool = False
+
+
+@dataclass
+class Tabs:
+    count: int
+    items: list
+
+    def active(self):
+        for t in self.items:
+            if t.active:
+                return t
+        return None
+
+
+def parse_tabs(text):
+    """The == tabs section (EDIT-DOC): a 'count:' line then one line per tab,
+    'index title[*] mode [ro] [disk <state>] [active]'. The title may hold
+    spaces (an untitled '[name]'), so the trailing markers are stripped from
+    the right first and the mode is the last token before the title."""
+    count = None
+    items = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        if line.startswith("count:"):
+            count = int(line.split(":", 1)[1].strip())
+            continue
+        toks = line.split()
+        index = int(toks[0])
+        rest = toks[1:]
+        active = readonly = False
+        disk = ""
+        while rest:
+            if rest[-1] == "active":
+                active = True; rest.pop()
+            elif rest[-1] == "ro":
+                readonly = True; rest.pop()
+            elif len(rest) >= 2 and rest[-2] == "disk":
+                disk = rest[-1]; rest.pop(); rest.pop()
+            else:
+                break
+        if len(rest) < 2:
+            raise DumpError("malformed tabs line: %s" % line)
+        mode = rest[-1]
+        title = " ".join(rest[:-1])
+        modified = title.endswith("*")
+        if modified:
+            title = title[:-1]
+        items.append(Tab(index=index, title=title, mode=mode, modified=modified,
+                         readonly=readonly, disk=disk, active=active))
+    return Tabs(count=count if count is not None else len(items), items=items)
+
+
+OUTLINE_H = re.compile(r'^h([1-6]) (\d+) "(.*)" (#\S*)$')
+OUTLINE_IMAGE = re.compile(r'^image (\d+:\d+) "(.*)" (.+)$')
+OUTLINE_DIAGRAM = re.compile(
+    r'^diagram (\d+:\d+) "(.*)" (\S+) (\S+) (up-to-date|out-of-date)$')
+
+
+@dataclass
+class OutlineRow:
+    depth: int         # the indent level (two spaces per level)
+    kind: str          # document | h1..h6 | image | diagram
+    pos: str           # a heading's line, or 'line:col' for a leaf
+    title: str         # the heading text, or the image/diagram alt
+    ref: str           # a heading anchor (#..), an image path, a diagram svg
+    target: str = ""   # a diagram's graphml target
+    status: str = ""   # a diagram's up-to-date | out-of-date
+    raw: str = ""      # the row verbatim, the indentation stripped
+
+
+@dataclass
+class Outline:
+    rows: list
+
+    def headings(self):
+        return [r for r in self.rows if len(r.kind) == 2 and r.kind[0] == "h"]
+
+
+def parse_outline(text):
+    """The == outline section (EDIT-MD-13..17): '(none)' for a non-markdown or
+    empty tab, else a 'document <file>' row and an indented tree of headings
+    with image and diagram leaves."""
+    rows = []
+    for line in text.splitlines():
+        if not line.strip() or line.strip() == "(none)":
+            continue
+        stripped = line.lstrip(" ")
+        depth = (len(line) - len(stripped)) // 2
+        if stripped.startswith("document "):
+            rows.append(OutlineRow(depth=depth, kind="document", pos="",
+                                   title=stripped[len("document "):], ref="",
+                                   raw=stripped))
+            continue
+        m = OUTLINE_H.match(stripped)
+        if m:
+            rows.append(OutlineRow(depth=depth, kind="h" + m.group(1), pos=m.group(2),
+                                   title=m.group(3), ref=m.group(4), raw=stripped))
+            continue
+        m = OUTLINE_DIAGRAM.match(stripped)
+        if m:
+            rows.append(OutlineRow(depth=depth, kind="diagram", pos=m.group(1),
+                                   title=m.group(2), ref=m.group(3),
+                                   target=m.group(4), status=m.group(5), raw=stripped))
+            continue
+        m = OUTLINE_IMAGE.match(stripped)
+        if m:
+            rows.append(OutlineRow(depth=depth, kind="image", pos=m.group(1),
+                                   title=m.group(2), ref=m.group(3), raw=stripped))
+            continue
+        raise DumpError("malformed outline row: %s" % line)
+    return Outline(rows=rows)
+
+
+def compare_text(a_text, b_text, ignore=()):
+    """The first difference of the standalone text document (the == text tab)
+    of two dumps, or None. The mode, the body lines and a parse error must
+    survive a text-file save-reopen; view-only and identity fields (modified,
+    rendered, preview, file) are not compared - a reopened file resets them.
+    Pass a 'text:<field>' tag in ignore to drop mode, lines or error too."""
+    pa, pb = sections(a_text), sections(b_text)
+    ta = parse_text_tab(pa["text"]) if "text" in pa and is_text_tab(pa["text"]) else None
+    tb = parse_text_tab(pb["text"]) if "text" in pb and is_text_tab(pb["text"]) else None
+    if (ta is None) != (tb is None):
+        return Difference("text", "tab", "a text tab" if ta else "none",
+                          "a text tab" if tb else "none")
+    if ta is None:
+        return None
+    if "text:mode" not in ignore and ta.mode != tb.mode:
+        return Difference("text", "mode", ta.mode, tb.mode)
+    if "text:lines" not in ignore:
+        la, lb = ta.lines(), tb.lines()
+        for i, (x, y) in enumerate(zip(la, lb)):
+            if x != y:
+                return Difference("text", "line:%d" % (i + 1), x, y)
+        if len(la) != len(lb):
+            return Difference("text", "lines", "%d lines" % len(la),
+                              "%d lines" % len(lb))
+    if "text:error" not in ignore:
+        ea = "" if ta.error in ("", "none") else ta.error
+        eb = "" if tb.error in ("", "none") else tb.error
+        if ea != eb:
+            return Difference("text", "error", ea or "none", eb or "none")
+    return None
 
 
 def parse_stack(text):
@@ -773,6 +932,11 @@ class Dump:
     # the document text-tab (EDIT-MODE-13..16) when the == text section carries
     # the active text document instead of the per-element glyphs; else None
     text_tab: "TextTab" = None
+    # the == tabs section (EDIT-DOC): the open documents, or None when not dumped
+    tabs: "Tabs" = None
+    # the == outline section (EDIT-MD-13..17): the active Markdown tab's outline,
+    # or None when not dumped
+    outline: "Outline" = None
     text: str = ""
     # the == audit section: one line per graphics item no live owner tracks
     # (a handle a rebuild left in the scene), empty when the scene graph is clean
@@ -837,6 +1001,10 @@ def parse_dump(text):
             dump.text_tab = parse_text_tab(parts["text"])
         else:
             dump.texts = parse_text(parts["text"])
+    if "tabs" in parts:
+        dump.tabs = parse_tabs(parts["tabs"])
+    if "outline" in parts:
+        dump.outline = parse_outline(parts["outline"])
     if "audit" in parts:
         dump.audit = [l.strip() for l in parts["audit"].splitlines() if l.strip()]
     if dump.document is not None:
