@@ -289,7 +289,7 @@ clean build of a known machine. Its prompt **presents the editor's rules**
 grow-to-fit, siblings apart, one initial per region, legal endpoint kinds,
 guarded choices, unique names, endpoints on the border, an arrow on the line,
 colour drawn per kind. The tester draws to satisfy them and the reference-free
-tiers (crash, save/reopen, undo-all, export) plus the standing `[U]` laws check
+tiers (crash, save/reopen, undo-all, text-roundtrip, export) plus the standing `[U]` laws check
 that the drawn diagram does; a check runs every six edits and before the end. A clean drawing can be kept as a corpus document,
 as a reproduction is.
 
@@ -321,6 +321,18 @@ subject link, then create pseudostates/choices, delete, undo, redo, cut+paste an
 repainting the view after each step so the real backing-store paint runs while the scene is in each
 transient state; the structural laws, the undo/redo identity and strict-reload oracles and the
 per-round export paint carry the checks).
+
+The **text-document drills** reach the Markdown/code tab features (`EDITOR-SPEC` EDIT-MODE,
+EDIT-MD, EDIT-INDENT) the diagram oracles never touch: **markdown** (open a Markdown seed, then
+the Check, the paragraph fill and the region indent; the three headings and the Markdown mode
+hold and the text survives a save-reopen) and **code** (set the document Language and Markup
+choices on the start diagram — the graphml save-reopen guards those — then open a messy code seed
+and tidy it with `indent-region`/`untabify`; the code mode holds and a re-indent is idempotent).
+A text tab has no diagram, so the **text-roundtrip** oracle — the active text document saved to
+its own file and reopened keeps its mode and body — replaces the graphml save-reopen for those
+steps (`oracles.Round.tier1` skips the diagram tiers when a dump carries no `== document`), and
+the `== text`, `== tabs` and `== outline` sections (the latter two now parsed by `polygon/dump.py`)
+feed the `text-mode`, `text-line`, `text-modified` and `outline-heading`/`outline-headings` facts.
 
 Deterministic drills are the primary, guaranteed-coverage form, run with `drill --which
 <name|all>` and no LLM. An agent drill is an optional realism variant. A reversibility step

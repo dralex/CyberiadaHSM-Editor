@@ -29,7 +29,7 @@ from polygon import catalog as CAT
 from polygon import coverage as COV
 from polygon import dump as D
 from polygon import oracles
-from polygon.drills import nesting, features, compound
+from polygon.drills import nesting, features, compound, text
 from tests.helpers import GOOD
 
 ALL_DRILLS = [nesting.NestingDrill, nesting.PseudostateDrill,
@@ -37,7 +37,8 @@ ALL_DRILLS = [nesting.NestingDrill, nesting.PseudostateDrill,
               features.ChoiceDrill, features.ActionDrill,
               features.ResizeDrill, features.CopyPasteDrill,
               features.SubmachineDrill,
-              compound.CompoundDrill]
+              compound.CompoundDrill,
+              text.MarkdownDrill, text.CodeDrill]
 
 
 def dump_with_stack(name):
@@ -60,6 +61,20 @@ class DrillTest(unittest.TestCase):
                     lines, verb, kind = step[0], step[1], step[2]
                     self.assertTrue(verb.startswith("drill:" + cls.name))
                     self.assertTrue(all(l.split()[0] for l in lines))
+
+    def test_text_drills_open_a_seed_and_assert_text_facts(self):
+        cov = COV.Coverage(Path(tempfile.mkdtemp()) / "c.json")
+        md = text.MarkdownDrill(CAT.Catalog(), cov, 1, budget=6)
+        first = md.next(dump_with_stack("geometry"))
+        self.assertTrue(first[0][0].startswith("open "))
+        self.assertTrue(first[0][0].endswith("seed-notes.md"))
+        self.assertIn("text-mode markdown", first[3])
+        code = text.CodeDrill(CAT.Catalog(), cov, 1, budget=6)
+        step0 = code.next(dump_with_stack("geometry"))
+        self.assertIn("set-platform-language Python", step0[0])
+        step1 = code.next(dump_with_stack("geometry"))
+        self.assertTrue(step1[0][0].endswith("seed-code.py"))
+        self.assertEqual(step1[3], "text-mode python")
 
     def test_nesting_builds_a_chain(self):
         cov = COV.Coverage(Path(tempfile.mkdtemp()) / "c.json")

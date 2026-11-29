@@ -61,6 +61,26 @@ class ExpectationTest(unittest.TestCase):
         self.assertEqual(len(X.evaluate("rect-inside node-0-0 node-0-0-1\nno-overlap node-0-0 node-0-0-1\n"
                                         "transition node-0-0-2 node-0-0-1", dump)), 3)
 
+    def test_text_tab_facts(self):
+        # a text-document dump has no == document; the text facts still apply
+        dump = load("plugin-lang-open")
+        self.assertIsNone(dump.document)
+        holds = "text-mode lua\ntext-modified no\ntext-line 2 local on = false"
+        self.assertEqual(X.evaluate(holds, dump), [])
+        fails = X.evaluate("text-mode markdown\ntext-modified yes\ntext-line 99 x\n"
+                           "count state 3", dump)
+        self.assertEqual([f for f, _ in fails],
+                         ["text-mode markdown", "text-modified yes", "text-line 99 x",
+                          "count state 3"])
+
+    def test_outline_facts(self):
+        dump = load("md-outline-edited")
+        self.assertEqual(X.evaluate("outline-headings 6\noutline-heading 1 Outline\n"
+                                    "outline-heading 2 Images\noutline-heading 4 A skipped level",
+                                    dump), [])
+        fails = X.evaluate("outline-headings 2\noutline-heading 3 Nope", dump)
+        self.assertEqual(len(fails), 2)
+
     def test_lift_actions(self):
         dump = load("lift")
         self.assertEqual(X.evaluate("action idle 0 entry/ lamp_off()\naction t1 0 CALL [call_floor > floor]/ target = call_floor", dump), [])

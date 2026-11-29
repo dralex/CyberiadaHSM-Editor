@@ -46,6 +46,7 @@ from . import toolcover as TC
 from .drills import nesting as DRILLS
 from .drills import features as DRILLF
 from .drills import compound as DRILLC
+from .drills import text as DRILLT
 import json
 
 HARNESS_HINT = ("the LLM commands need the cybersphere agents harness (cybersphere-agents, "
@@ -168,6 +169,8 @@ DRILL_CLASSES = {
     "submachine": DRILLF.SubmachineDrill,
     "lifetime": DRILLF.LifetimeDrill,
     "compound": DRILLC.CompoundDrill,
+    "markdown": DRILLT.MarkdownDrill,
+    "code": DRILLT.CodeDrill,
 }
 
 

@@ -68,12 +68,71 @@ def _kind(word):
     return (kind,) if kind else None
 
 
+_NOT_TEXT_FACT = object()
+
+
+def _check_text(verb, t, dump):
+    """The text-document facts (EDIT-MODE-13.., EDIT-MD-13..): the == text tab
+    and the == outline, for a Markdown/code tab that has no == document.
+    Returns _NOT_TEXT_FACT when the verb is not one of them."""
+    if verb == "text-mode":
+        if len(t) != 2:
+            return "usage: text-mode <mode>"
+        if dump.text_tab is None:
+            return "no text tab in the dump"
+        return None if dump.text_tab.mode == t[1] else "the text mode is %r" % dump.text_tab.mode
+    if verb == "text-modified":
+        if len(t) != 2 or t[1] not in ("yes", "no"):
+            return "usage: text-modified yes|no"
+        if dump.text_tab is None:
+            return "no text tab in the dump"
+        want = t[1] == "yes"
+        return None if dump.text_tab.modified == want else \
+            "the text is %s" % ("modified" if dump.text_tab.modified else "clean")
+    if verb == "text-line":
+        if len(t) < 2:
+            return "usage: text-line <n> <content>"
+        if dump.text_tab is None:
+            return "no text tab in the dump"
+        try:
+            i = int(t[1])
+        except ValueError:
+            return "the line number must be a number"
+        lines = dump.text_tab.lines()
+        if i < 1 or i > len(lines):
+            return "the text has %d lines" % len(lines)
+        want = " ".join(t[2:])
+        return None if lines[i - 1] == want else "line %d is %r" % (i, lines[i - 1])
+    if verb == "outline-headings":
+        if len(t) != 2:
+            return "usage: outline-headings <n>"
+        if dump.outline is None:
+            return "no outline in the dump"
+        n = len(dump.outline.headings())
+        return None if str(n) == t[1] else "%d outline headings, not %s" % (n, t[1])
+    if verb == "outline-heading":
+        if len(t) < 3:
+            return "usage: outline-heading <level> <text>"
+        if dump.outline is None:
+            return "no outline in the dump"
+        level, text = t[1], " ".join(t[2:])
+        if any(h.kind == "h" + level and h.title == text for h in dump.outline.headings()):
+            return None
+        return "no h%s heading %r" % (level, text)
+    return _NOT_TEXT_FACT
+
+
 def check(fact, dump):
     """None when the fact holds, else the reason."""
     t = fact.tokens
+    verb = fact.verb
+    text_reason = _check_text(verb, t, dump)
+    if text_reason is not _NOT_TEXT_FACT:
+        return text_reason
     doc = dump.document
     items = dump.scene_items()
-    verb = fact.verb
+    if doc is None:
+        return "no document in the dump"
     if verb == "state":
         # state <name...> parent <id>
         if len(t) < 4 or t[-2] != "parent":
@@ -183,10 +242,10 @@ def check(fact, dump):
 
 
 def evaluate(text, dump):
-    """[(fact text, reason)] of the facts that do not hold."""
+    """[(fact text, reason)] of the facts that do not hold. A text-document
+    dump has no == document; the text facts still apply, and a diagram fact
+    then reports 'no document in the dump' from check()."""
     failures = []
-    if dump.document is None:
-        return [(f.text, "no document in the dump") for f in parse(text)]
     for fact in parse(text):
         reason = check(fact, dump)
         if reason is not None:
