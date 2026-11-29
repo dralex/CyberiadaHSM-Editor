@@ -160,6 +160,28 @@ class DumpTest(unittest.TestCase):
         # a tab appearing or vanishing differs
         self.assertEqual(D.compare_text(base, "== document\nx\n").tag, "text:tab")
 
+    def test_repository(self):
+        dump = D.parse_dump((GOOD / "git-status-output.txt").read_text())
+        repo = dump.repository
+        self.assertEqual(repo.branch, "main")
+        self.assertIn("main", repo.branches)
+        # the status entries, by their two-char XY code
+        self.assertEqual(repo.file("added.txt").status, "AM")
+        self.assertEqual(repo.file("untracked.txt").status, ".?")
+        self.assertTrue(repo.file("h.graphml").open)
+        # the unborn and detached forms
+        unborn = D.parse_dump((GOOD / "git-unborn-output.txt").read_text()).repository
+        self.assertTrue(unborn.unborn)
+        detached = D.parse_dump((GOOD / "git-detached-output.txt").read_text()).repository
+        self.assertEqual(detached.detached, "bd626a9")
+        self.assertEqual(detached.branch, "")
+
+    def test_history(self):
+        dump = D.parse_dump((GOOD / "git-history-output.txt").read_text())
+        self.assertEqual([h for h, _ in dump.history.commits],
+                         ["aa5a5df", "b5b7220", "44eaa61"])
+        self.assertEqual(dump.history.commits[-1][1], "first")
+
     def test_stack_and_sections(self):
         text = (GOOD / "add-elements-stack-output.txt").read_text()
         self.assertEqual(D.parse_stack(D.sections(text)["stack"]).index, 5)

@@ -334,6 +334,18 @@ steps (`oracles.Round.tier1` skips the diagram tiers when a dump carries no `== 
 the `== text`, `== tabs` and `== outline` sections (the latter two now parsed by `polygon/dump.py`)
 feed the `text-mode`, `text-line`, `text-modified` and `outline-heading`/`outline-headings` facts.
 
+Git is **not** a polygon drill, by design. Git state is stateful and external, so it is tested
+one-shot where a fresh repo is created first: the `git-*` batch CTests (a `.setup` shell-creates
+the repo in a clean dir, the editor script runs `stage`/`commit`/`branch`/`switch`/`compare`/
+`history` once, and `== repository`/`== history` is diffed against a golden) and the `l4-git` /
+`l4-repository` suites. The polygon's exploratory tier cannot host it: the script is replayed many
+times in one dirty workdir, so a `git commit` is not idempotent under replay; and `--dump-repository`
+resolves the nearest work tree, which for a corpus document is the editor's own repository, not a
+hermetic one. The polygon's contribution to git is limited to **reading** the sections —
+`polygon/dump.py` parses `== repository` (root, branch or detached head, the local branches, the
+per-file `XY` status) and `== history` (the commits) — so a future one-shot check or an LLM mission
+can inspect git state; `dump.compare` ignores them, as it does `== text`.
+
 Deterministic drills are the primary, guaranteed-coverage form, run with `drill --which
 <name|all>` and no LLM. An agent drill is an optional realism variant. A reversibility step
 emits an operation and its inverse in one round and asserts the pre-operation structure is

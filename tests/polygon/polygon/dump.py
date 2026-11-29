@@ -730,6 +730,83 @@ def parse_outline(text):
     return Outline(rows=rows)
 
 
+@dataclass
+class RepoFile:
+    status: str          # the two-character XY git status (index, work tree)
+    path: str
+    open: bool = False   # the file is open in a tab
+
+
+@dataclass
+class Repository:
+    root: str = ""
+    branch: str = ""     # the current branch, '' when HEAD is detached
+    detached: str = ""   # the short hash when HEAD is detached
+    unborn: bool = False  # the branch has no commits yet
+    branches: list = field(default_factory=list)  # the local branch names
+    files: list = field(default_factory=list)     # RepoFile status entries
+
+    def file(self, path):
+        for f in self.files:
+            if f.path == path:
+                return f
+        return None
+
+
+@dataclass
+class History:
+    commits: list        # [(short hash, subject)], newest first
+
+
+def parse_repository(text):
+    """The == repository section (EDIT-GIT, docs/GIT.md): root, the current
+    branch (or a detached hash), the local branches (* marks the current one)
+    and one status line per file, '<XY> <path> [open]'. Unrecognised lines (a
+    remote-tracking line a later editor may add) are skipped, not an error."""
+    repo = Repository()
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        if line.startswith("root "):
+            repo.root = line[5:].strip()
+        elif line.startswith("branch "):
+            b = line[7:]
+            if b.endswith(" (no commits)"):
+                repo.unborn = True
+                b = b[:-len(" (no commits)")]
+            repo.branch = b.strip()
+        elif line.startswith("detached "):
+            repo.detached = line[9:].strip()
+        elif line.startswith("* "):
+            name = line[2:].strip()
+            repo.branch = repo.branch or name
+            if name and name not in repo.branches:
+                repo.branches.append(name)
+        elif line[:2] == "  " and len(line) > 2 and line[2] != " ":
+            name = line.strip()
+            if name not in repo.branches:
+                repo.branches.append(name)
+        elif len(line) > 3 and line[2] == " ":
+            code, rest = line[:2], line[3:]
+            is_open = rest.endswith(" open")
+            if is_open:
+                rest = rest[:-len(" open")]
+            repo.files.append(RepoFile(status=code, path=rest, open=is_open))
+    return repo
+
+
+def parse_history(text):
+    """The == history section: one '<short hash> <subject>' per commit, newest
+    first."""
+    commits = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        parts = line.split(" ", 1)
+        commits.append((parts[0], parts[1] if len(parts) > 1 else ""))
+    return History(commits=commits)
+
+
 def compare_text(a_text, b_text, ignore=()):
     """The first difference of the standalone text document (the == text tab)
     of two dumps, or None. The mode, the body lines and a parse error must
@@ -937,6 +1014,10 @@ class Dump:
     # the == outline section (EDIT-MD-13..17): the active Markdown tab's outline,
     # or None when not dumped
     outline: "Outline" = None
+    # the == repository / == history sections (EDIT-GIT): the active tab's work
+    # tree status and its commits, or None when not dumped
+    repository: "Repository" = None
+    history: "History" = None
     text: str = ""
     # the == audit section: one line per graphics item no live owner tracks
     # (a handle a rebuild left in the scene), empty when the scene graph is clean
@@ -1005,6 +1086,10 @@ def parse_dump(text):
         dump.tabs = parse_tabs(parts["tabs"])
     if "outline" in parts:
         dump.outline = parse_outline(parts["outline"])
+    if "repository" in parts:
+        dump.repository = parse_repository(parts["repository"])
+    if "history" in parts:
+        dump.history = parse_history(parts["history"])
     if "audit" in parts:
         dump.audit = [l.strip() for l in parts["audit"].splitlines() if l.strip()]
     if dump.document is not None:
