@@ -99,6 +99,12 @@ def export_frame(result):
     return None
 
 
+# the file extension that makes a saved text document reopen in its own mode
+# (the editor infers the mode from the extension; EDIT-MODE, document_mode.cpp)
+TEXT_EXT = {"markdown": "md", "text": "txt", "json": "json", "python": "py",
+            "lua": "lua", "cpp": "cpp", "c": "c", "javascript": "js", "xml": "xml"}
+
+
 class Round:
     """The runs of one round on a start document and an accumulated script."""
 
@@ -134,7 +140,11 @@ class Round:
         oracle failure, later ones are the round's own script error. family
         limits the tier 1 reruns to one oracle family (the signature head)."""
         out = RoundResult()
-        main = self.run(script_text, "main", dump=True, stack=True, dump_text=self.text)
+        # the main run also carries == tabs and == outline (the open documents and
+        # the active Markdown tab's outline); both are (none)/absent for a diagram
+        # and feed the text-document drills' facts (EDIT-DOC, EDIT-MD-13..17)
+        main = self.run(script_text, "main", dump=True, stack=True, dump_text=self.text,
+                        tabs=True, outline=True)
         out.run = main
         crash = crash_finding(main, "main")
         if crash:
@@ -172,7 +182,7 @@ class Round:
         """The EDITOR-SPEC universal laws over the whole dump, always-on and
         reference-free. Runs in every mode; its signature keeps the requirement
         id, so a violation traces to the specification and reproduces minimally."""
-        if dump is None or family not in (None, "law"):
+        if dump is None or dump.document is None or family not in (None, "law"):
             return []
         findings = []
         for v in LAWS.check(dump):
@@ -196,14 +206,41 @@ class Round:
         return [Finding(KIND_ORACLE, "%s:%s" % (name, diff.tag),
                         "%s: expected %r, got %r" % (stage, diff.expected, diff.got))]
 
+    def _compare_text(self, name, first, second, stage):
+        """Like _compare, but over the standalone text document (== text tab)
+        via D.compare_text, which ignores the view-only fields a reopen resets."""
+        crash = crash_finding(second, stage)
+        if crash:
+            return [crash]
+        if second.exit != runner.EXIT_OK:
+            return [Finding(KIND_ORACLE, "%s:exit:%d" % (name, second.exit),
+                            "the %s run exited %d: %s" % (stage, second.exit,
+                                                          " ".join(second.messages())))]
+        try:
+            diff = D.compare_text(first, second.stdout, self.ignore)
+        except D.DumpError as e:
+            return [Finding(KIND_ORACLE, "%s:dump:%s" % (name, normalize(str(e))), str(e))]
+        if diff is None:
+            return []
+        return [Finding(KIND_ORACLE, "%s:%s" % (name, diff.tag),
+                        "%s: expected %r, got %r" % (stage, diff.expected, diff.got))]
+
     def tier1(self, script_text, main, dump, family=None):
         findings = []
-        if family in (None, "save-reopen"):
-            findings += self.save_reopen(script_text, main)
-        if family in (None, "undo-all", "redo-all"):
-            findings += self.undo_redo(script_text, main, dump)
-        if family in (None, "export"):
-            findings += self.exports(script_text)
+        # a text document is the active tab (a Markdown/code tab, EDIT-MODE-13):
+        # it dumps no == document/scene, so the diagram oracles (graphml save,
+        # undo-all over == document, the raster/vector export) do not apply -
+        # only the text-tab round-trip does
+        text_only = dump is not None and dump.document is None
+        if not text_only:
+            if family in (None, "save-reopen"):
+                findings += self.save_reopen(script_text, main)
+            if family in (None, "undo-all", "redo-all"):
+                findings += self.undo_redo(script_text, main, dump)
+            if family in (None, "export"):
+                findings += self.exports(script_text)
+        if family in (None, "text-roundtrip"):
+            findings += self.text_roundtrip(script_text, main, dump)
         return findings
 
     def save_reopen(self, script_text, main):
@@ -260,6 +297,31 @@ class Round:
         redo = self.run(redo_text, "redo", dump=True)
         findings += self._compare("redo-all", main.stdout, redo, "redo-all")
         return findings
+
+    def text_roundtrip(self, script_text, main, dump):
+        """When the session built a standalone text document (a Markdown/code
+        tab, not a diagram comment), saving it to its own file and reopening it
+        fresh must preserve the mode and the body. The graphml save-reopen does
+        not reach the == text tab (dump.compare ignores it), so this is its own
+        family. Only runs in the text (full-functional) mode, where == text is
+        dumped; no text tab means nothing to check."""
+        tab = dump.text_tab if dump is not None else None
+        if tab is None or not self.text:
+            return []
+        saved = self.workdir / ("saved-text." + TEXT_EXT.get(tab.mode, "txt"))
+        if saved.exists():
+            saved.unlink()
+        save = self.run(script_text.rstrip("\n") + "\nsave %s\n" % saved,
+                        "save-text", dump=True, dump_text=True)
+        crash = crash_finding(save, "save-text")
+        if crash:
+            return [crash]
+        if save.exit != runner.EXIT_OK or not saved.exists():
+            return [Finding(KIND_ORACLE, "text-roundtrip:save:%d" % save.exit,
+                            "saving the text document failed: " + " ".join(save.messages()))]
+        reopen = runner.run(self.env, saved, dump=True, dump_text=True, text=self.text,
+                            workdir=self.workdir, timeout=self.config.timeout)
+        return self._compare_text("text-roundtrip", main.stdout, reopen, "reopen")
 
     def exports(self, script_text):
         findings = []
