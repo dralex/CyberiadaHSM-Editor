@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.91 (2026-11-29)
+**Document version:** 0.92 (2026-11-30)
 
 **Related authorities:**
 
@@ -1900,7 +1900,9 @@ cybersphere-git-plugin, whose textconv driver is `cybparser listing` of libcyber
 icons of the files with the status markers instead of the Index and Tree columns, the bold
 open files, the icon tools of the dock in one row, the image kind, *Ignored* off at every
 start, the dock apart from the structure tree, the History a tab of it and its alternating rows in
-0.81; the *Untracked* tool in 0.83.
+0.81; the *Untracked* tool in 0.83. The branch line of its own, the actions bar apart from the
+filters, the remotes (*Fetch*, *Pull*, *Push*) and *Merge* with its review and conflicts in the
+diff tabs in 0.92 (`EDIT-GIT-24..31`); rebase and stash stay in File > Open Terminal.
 
 ```
  File Edit Document View Git Plugins Help
@@ -1914,16 +1916,25 @@ start, the dock apart from the structure tree, the History a tab of it and its a
                          File History
                          -------------------------------------------
                          Commit...                       Ctrl+Shift+K
-                         Branch                        > [x] devel  ↑1
+                         -------------------------------------------
+                         Fetch
+                         Pull
+                         Push
+                         Merge...
+                         Abort Merge
+                         -------------------------------------------
+                         Branch                        > [x] devel
                          Refresh                           main
                                                            -------------
                                                            New Branch...
                                                            Delete Branch...
 
  +- Repository ------------------------------------------+
- | hsm-arduino-course  [devel ↑1 v]                      |   the first line (EDIT-GIT-3)
+ | hsm-arduino-course                                    |   the folder line (EDIT-GIT-3)
+ | [⎇ devel v] → origin/devel ↑1 ↓2                      |   the branch line (EDIT-GIT-18)
+ | + - K | F P U M v | R                                 |   the actions (EDIT-GIT-3)
  | [Files] [History]                                     |   the tabs
- | T G | C I | + - K | R                                 |   the tools of Files
+ | T G | C U I                                           |   the filters of Files
  | v [folder:go] diagrams                                |
  |     [diagram:o] blink.graphml ●       bold: open      |
  |     [diagram:g] traffic.graphml                       |
@@ -1934,7 +1945,9 @@ start, the dock apart from the structure tree, the History a tab of it and its a
  |   [code] blink.ino                                    |
  |   [text] LICENSE                                      |
  +-------------------------------------------------------+
- tools: T Tree, G Groups | C Changed only, U Untracked, I Ignored | + Stage, - Unstage, K Commit... | R Refresh
+ actions: + Stage, - Unstage, K Commit... | F Fetch, P Pull, U Push, M Merge... (v: Merge...,
+          Abort Merge) | R Refresh
+ filters: T Tree, G Groups | C Changed only, U Untracked, I Ignored
  [kind:marker]: the icon of the kind (EDIT-GIT-4) and its marker — g green, o orange, go both
  halves, r red, then the glyph
 ```
@@ -1953,14 +1966,16 @@ start, the dock apart from the structure tree, the History a tab of it and its a
   a folder is looked up once and kept; a Save As and the window activation look it up again.
   *design*
 - `EDIT-GIT-3` MUST [A]: the Repository dock shows the repository of the active tab: its title
-  stays `Repository`, its first line is the folder of the work tree and the branch button
-  (`EDIT-GIT-18`), the tabs *Files* and *History* (`EDIT-GIT-15`) under it (0.81), the
-  first line serving both. *Files* starts with the tools (0.81) — the icon buttons *Tree*,
-  *Groups*, *Changed only*, *Untracked*, *Ignored*, *Stage*, *Unstage*, *Commit...* and *Refresh*, their
-  names in the tooltips, all in one row in the dock as it opens. A long name never widens the
-  dock: the branch button keeps its text first, the folder is cut with `…` (the full path in
-  its tooltip), and in a narrower dock the tools that do not fit go behind `»`. Without a
-  repository the first line is hidden. A switch
+  stays `Repository`; its lines are (0.92) the folder of the work tree, the branch line
+  (`EDIT-GIT-18`) and the actions — the icon buttons *Stage*, *Unstage*, *Commit...*, *Fetch*,
+  *Pull*, *Push*, *Merge...* (its arrow: *Merge...*, *Abort Merge*) and *Refresh* — then the
+  tabs *Files* and *History* (`EDIT-GIT-15`), the three lines serving both tabs. *Files*
+  starts with the filters — the icon buttons *Tree*, *Groups*, *Changed only*, *Untracked* and
+  *Ignored* (0.81, a row apart from the actions in 0.92). Each row of buttons fits in the dock
+  as it opens, their names in the tooltips. A long name never widens the dock: the folder and
+  the upstream of the branch line are cut with `…` (the full text in the tooltip), the branch
+  button keeps its text first, and in a narrower dock the buttons that do not fit go behind
+  `»`. Without a repository the folder and the branch lines and the actions are hidden. A switch
   to a tab of the same repository keeps the dock as it is, the tab's file made the current row
   and scrolled into view; a switch to another repository shows it with the folders expanded
   and the scroll it had when last shown. Without a repository the dock holds one line:
@@ -2020,7 +2035,8 @@ start, the dock apart from the structure tree, the History a tab of it and its a
   greyed: Stage without a changed or untracked file, Unstage without a staged one, Discard
   without a change in the work tree, the compares without exactly one file the editor opens,
   History and Rename without exactly one file. Stage, Unstage, Commit... and Refresh are also
-  tools of the dock (`EDIT-GIT-3`). *design*
+  actions of the dock (`EDIT-GIT-3`), Stage and Unstage on the selected rows of *Files*. A
+  conflicted file adds its entries (`EDIT-GIT-30`). *design*
 - `EDIT-GIT-9` MUST [A]: Stage runs `git add -- <files>`: the files as saved — the unsaved edits
   of a tab are not staged and its row keeps `●`; Unstage runs `git restore --staged --
   <files>`, before the first commit `git rm --cached -q -- <files>`. Neither changes a file on
@@ -2046,9 +2062,13 @@ start, the dock apart from the structure tree, the History a tab of it and its a
   compared with an empty document, a staged rename with its old path; a conflicted file has no
   index base, so Compare with the Index is greyed for it. The tab is labelled `<name> ↔ HEAD`,
   `<name> ↔ index` or `<name> ↔ <the revision as typed>`; Document > Refresh reads the base
-  again, `HEAD` resolved anew. *design*
+  again, `HEAD` resolved anew. A side may also be a stage of a conflicted file — `base` (stage
+  1), `ours` (2), `theirs` (3) — or the merge base of `HEAD` and a revision, and both sides may
+  come from git, the tab then labelled `<name> @ <target> ↔ <base>` (0.92, `EDIT-GIT-28/30`).
+  *design*
 - `EDIT-GIT-13` MUST [A]: Compare with a Revision... asks the revision in an editable list of the
-  last commits of the file, `HEAD` first; a branch, a tag, a hash or `HEAD~1` is taken as
+  last commits of the file, `HEAD` first, then `ORIG_HEAD` when it exists — the commit before
+  the last merge or pull (0.92); a branch, a tag, a hash or `HEAD~1` is taken as
   typed; a revision starting with `-` or one git does not know keeps the dialog open with the
   reason. *design*
 - `EDIT-GIT-14` MUST [A]: Git > Commit... and Commit... of the dock open the commit dialog,
@@ -2057,7 +2077,9 @@ start, the dock apart from the structure tree, the History a tab of it and its a
   (they are not committed); a message of several lines; *Amend the last commit*, which fills an
   empty message with the last one and names the commit it amends. Commit is greyed with a
   blank message, with nothing staged and Amend off, and with a conflicted file; during a merge
-  the dialog says the commit concludes it. Commit runs `git commit -F -` (`--amend`), the
+  the dialog says the commit concludes it, an empty message is filled with git's (`MERGE_MSG`),
+  Commit is not greyed with nothing staged, and a warning names each staged diagram the library
+  does not read (0.92, `EDIT-GIT-29`). Commit runs `git commit -F -` (`--amend`), the
   message on stdin, the hooks without a terminal; a failure keeps the dialog open with git's
   message, a success closes it and reads the status. A message not committed is offered again
   at the next open, until the editor exits. *design*
@@ -2092,7 +2114,8 @@ start, the dock apart from the structure tree, the History a tab of it and its a
 - `EDIT-GIT-16` MUST [A]: the Git menu (Alt+T: Alt+G is Go to Line), between View and Plugins, acts on the file of the active
   tab, a diff tab on the file of its target: *Stage File* (Ctrl+Alt+A), *Unstage File*,
   *Discard Changes of the File...*; *Compare with HEAD* (Ctrl+D), *Compare with the Index*,
-  *Compare with a Revision...*, *File History*; *Commit...* (Ctrl+Shift+K), *Branch*
+  *Compare with a Revision...*, *File History*; *Commit...* (Ctrl+Shift+K); *Fetch*, *Pull*,
+  *Push*, *Merge...*, *Abort Merge* (0.92, no keys by default, `EDIT-GIT-25..31`); *Branch*
   (`EDIT-GIT-18`), *Refresh*. In a tab without a repository the entries are greyed, the reason
   in the tooltip. *design*
 - `EDIT-GIT-17` MUST [A]: every git command of the editor that may change the repository, and
@@ -2101,18 +2124,22 @@ start, the dock apart from the structure tree, the History a tab of it and its a
   the branch dialogs is also shown with git's message in a message box. git runs with stdin
   closed (the commit message aside), `GIT_TERMINAL_PROMPT=0` and `GIT_LITERAL_PATHSPECS=1`;
   only its `-z` output is read, its messages are passed on as they are. *design*
-- `EDIT-GIT-18` MUST [A]: the branch button in the first line of the Repository dock and Git >
-  Branch, one menu, show the branch — `devel`, `devel ↑1 ↓2` when it is ahead or behind its upstream, `detached at
-  3f2a9c1`, `devel (no commits)`, with `, merging` or `, rebasing` while one is in progress —
-  and list the local branches, the current one checked, then *New Branch...* and *Delete
-  Branch...*; New Branch... is greyed before the first commit, Delete Branch... with no branch
-  but the current one. *design*
+- `EDIT-GIT-18` MUST [A]: the branch line of the Repository dock (its own line in 0.92) is the
+  branch button and its upstream. The button — framed, bold, the branch icon — shows the
+  branch: `devel`, `detached at 3f2a9c1`, `devel (no commits)`; after it the upstream with the
+  commits the branch is ahead and behind, the counts not zero only: `→ origin/devel ↑1 ↓2`,
+  `no upstream`, none when detached; `, merging` or `, rebasing` ends the line while one is in
+  progress, and its tooltip says the same in words (`devel → origin/devel: 1 ahead, 2
+  behind`). The button and Git > Branch, one menu, list the local branches, the current one
+  checked, then *New Branch...* and *Delete Branch...*; New Branch... is greyed before the
+  first commit, Delete Branch... with no branch but the current one. *design*
 - `EDIT-GIT-19` MUST [A]: a click on another branch switches to it: the tabs of the work tree
   with unsaved edits are named in `Save <n> documents before switching?` — *Save and Switch*,
   *Cancel* — then `git switch <branch>` runs; a refusal (the local changes it would
   overwrite) shows git's message and changes nothing; after the switch the status is read
   and the open tabs are checked against the disk (`EDIT-DOC-13..16`). The branches are greyed
-  while a merge or a rebase is in progress, the reason in the tooltip. *design*
+  while a merge or a rebase is in progress, the reason in the tooltip, and while a command of
+  `EDIT-GIT-24` runs. *design*
 - `EDIT-GIT-20` MUST [A]: New Branch... asks the name, the start — the current commit or a local
   branch — and *Switch to it*, on by default: `git switch -c <name> <start>`, or `git branch
   <name> <start>` without the switch; a start other than the current commit asks the question
@@ -2130,15 +2157,21 @@ start, the dock apart from the structure tree, the History a tab of it and its a
   | `git discard <path>...` | `EDIT-GIT-10`, the open tabs read again |
   | `git mv <from> <to>`, `git rm <path>...` | `EDIT-GIT-11` |
   | `git commit "<message>" [amend]` | `EDIT-GIT-14`; `\"`, `\\` and `\n` in the message |
-  | `git compare <path> head\|index\|<revision>` | `EDIT-GIT-12` |
+  | `git compare <path> <side> [<side>]` | `EDIT-GIT-12`: the base, then the target, the tab of the file when left out; a side is `head`, `index`, `base`, `ours`, `theirs`, `merge-base` (of `HEAD` and the target, or `MERGE_HEAD`) or a revision (0.92: `base`..`merge-base`, the target) |
   | `git history <path>\|repository` | `EDIT-GIT-15` |
   | `git switch <branch>` | `EDIT-GIT-19`, the unsaved tabs of the work tree saved |
   | `git branch <name> [from <start>] [switch]`, `git branch-delete <name>` | `EDIT-GIT-20` |
+  | `git fetch` | `EDIT-GIT-25` |
+  | `git pull` | `EDIT-GIT-26`, the unsaved tabs of the work tree saved |
+  | `git push [<remote>]` | `EDIT-GIT-27`; without an upstream it sets one at the remote, `origin` or the only remote when left out |
+  | `git merge <revision>` | `EDIT-GIT-28/29`, the unsaved tabs of the work tree saved |
+  | `git take <path>... ours\|theirs`, `git merge-abort` | `EDIT-GIT-30`, `EDIT-GIT-31` |
   | `repository layout tree\|groups`, `repository filter all\|changed`, `repository untracked on\|off`, `repository ignored on\|off` | `EDIT-GIT-5` |
 - `EDIT-GIT-22` MUST [A]: `--dump-repository` writes `== repository` of the active tab:
   `root <the folder of the work tree>`; `branch <name>`, ` (no commits)` before the first one,
   or `detached <short hash>`; `upstream <name> ahead <n> behind <n>` and `state
   merging|rebasing` when they apply; a line per local branch, `* ` before the current one;
+  `remote <name>` per remote and `remote-branch <name>` per remote-tracking branch (0.92);
   then a line per file of the status in the order of the paths, `<index letter><tree
   letter> <path>` with `.` for no letter, ` from <old path>` after a rename, ` open` and
   ` unsaved` after the path of an open file, the ignored files only with *Ignored*, the
@@ -2148,6 +2181,80 @@ start, the dock apart from the structure tree, the History a tab of it and its a
   commit. *design*
 - `EDIT-GIT-23` MUST [A]: the plugin token `git` keeps its `.git` lookup (`EDIT-PLUG-55`): the
   plugins do not depend on the git of the editor, nor on *Use git*. *design*
+- `EDIT-GIT-24` MUST [A]: Fetch, Pull and Push reach the remotes in the background (0.92): one
+  at a time in the window; while it runs, a line under the actions shows `git <command>:` and
+  the last progress line of git (`--progress`) with *Stop*, which ends the process, and
+  Commit..., Fetch, Pull, Push, Merge..., Abort Merge and the branches are greyed; the window,
+  the status reads and the other actions go on. At its end the line goes and the status is
+  read. git asks no password: the terminal prompt is off, stdin closed, and ssh runs with
+  `BatchMode=yes` unless `core.sshCommand` or `GIT_SSH_COMMAND` is set; the credentials come
+  from the credential helpers, ssh-agent and Git Credential Manager as in a terminal. A
+  failure shows git's message and `if git needs a password: the editor asks none, set up a
+  credential helper or ssh-agent, or run the command in File > Open Terminal`. The batch
+  waits for the command. *design*
+- `EDIT-GIT-25` MUST [A]: Fetch runs `git fetch --all --progress`: every remote; the upstream
+  counts (`EDIT-GIT-18`) and the remote-tracking branches are read again; no file of the work
+  tree changes. Greyed without a remote. *design*
+- `EDIT-GIT-26` MUST [A]: Pull brings the upstream into the branch: the tabs of the work tree
+  with unsaved edits are named in `Save <n> documents before pulling?` — *Save and Pull*,
+  *Cancel* — then `git pull --no-rebase --no-edit --no-commit --progress` runs, its end as a
+  merge (`EDIT-GIT-29`): a fast-forward when the branch has no commits of its own, else the
+  merge stops before its commit. `pull.rebase` is not followed: a rebase stays in the
+  terminal. Greyed without an upstream (`<branch> has no upstream: Push sets one`), when
+  detached, during a merge or a rebase. *design*
+- `EDIT-GIT-27` MUST [A]: Push runs `git push --progress` to the upstream. Without an upstream
+  it asks `<branch> has no upstream. Push it to <remote> and track it?` — the remote chosen in
+  a list, `origin` first, when there are several — *Push*, *Cancel*, then `git push
+  --progress -u <remote> <branch>`. A rejection (the upstream has commits the branch has not)
+  shows git's message; the editor never forces a push. No file of the work tree changes.
+  Greyed without a remote, when detached and before the first commit. *design*
+- `EDIT-GIT-28` MUST [A]: Merge... opens the non-modal dialog `Merge into <branch>`: the
+  revision in an editable list — the upstream first, the local branches but the current one,
+  the remote-tracking ones (`<remote>/HEAD` aside); a tag or a hash is taken as typed; under it
+  `<n> commits to merge` (`git rev-list --count HEAD..<revision>`) or `already merged`, and the
+  files the revision changed since the merge base (`git diff --name-status HEAD...<revision>`)
+  with their letters, `⚠` before a file the branch changed too (a conflict is possible). A
+  double-click on a file, or *Their Changes*, opens the diff tab of the file in the merge base
+  ↔ the file in the revision (`EDIT-GIT-12`); *Compare with Mine* the tab of the file ↔ the
+  revision. A line names the tabs of the work tree with unsaved edits, which Merge saves
+  first. Merge runs `git merge --no-edit --no-commit <revision>` and closes the dialog; a
+  refusal — the local changes it would overwrite, a revision git does not know or starting
+  with `-` — keeps it open with git's message. Greyed when detached, before the first commit,
+  during a merge or a rebase. *design*
+
+  ```
+  +- Merge into devel ----------------------------+
+  | Revision: [origin/devel                  v ]  |
+  | 2 commits to merge                            |
+  |   M  diagrams/traffic.graphml                 |
+  | ⚠ M  diagrams/blink.graphml                   |
+  |   A  notes/night.md                           |
+  | blink.graphml has unsaved edits: saved first  |
+  | [Their Changes] [Compare with Mine]           |
+  |                           [Merge] [Cancel]    |
+  +-----------------------------------------------+
+  ```
+- `EDIT-GIT-29` MUST [A]: a merge of Merge and Pull ends in one of three ways, said in a message
+  box and in the Git output. `Already up to date`: nothing changes. A fast-forward: the branch
+  moves to the revision, `ORIG_HEAD` names the commit before. Otherwise the merge stops before
+  its commit: the branch line ends with `, merging`, the merged files are staged and the
+  conflicted ones red (`EDIT-GIT-4`); the message box names the conflicted files and the
+  staged diagrams the editor cannot open and says `review the files (Compare with HEAD) and
+  Commit, or Abort Merge`. A conflicted diagram (`.graphml`) has its ours version written to
+  the work tree (`git checkout --ours`), the conflict kept in the index, so it opens; a text
+  keeps the conflict markers of git. After each the open tabs are checked against the disk
+  (`EDIT-DOC-13..16`); Commit concludes the merge (`EDIT-GIT-14`). *design*
+- `EDIT-GIT-30` MUST [A]: the context menu of a conflicted file, and of the Conflicts group,
+  adds *Compare with Theirs* (the tab ↔ theirs), *Compare with the Base* (the tab ↔ base),
+  *Their Changes* (base ↔ theirs), *Take Ours* and *Take Theirs*: `git checkout
+  --ours|--theirs -- <files>` and `git add -- <files>`, `git rm -q -- <files>` for a file the
+  side deleted; the open tabs are read again. A side the file lacks is compared as an empty
+  document. Stage marks a file resolved as it is edited (`EDIT-GIT-9`). The three-way merge
+  of a diagram, change by change, belongs to later (`docs/GIT.md`). *design*
+- `EDIT-GIT-31` MUST [A]: Abort Merge, while a merge is in progress, asks first, No the
+  default: `Abort the merge? The files and the index go back to <branch> as before it; the
+  resolutions are lost.`, then `git merge --abort`; the open tabs are checked against the disk.
+  Greyed otherwise; a rebase in progress stays in the terminal. *design*
 
 ### 4.21 Indentation — INDENT
 

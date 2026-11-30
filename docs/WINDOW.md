@@ -1,6 +1,8 @@
 # The Editor Window — Documents and Tabs
 
-**Document version:** 0.33 (2026-11-27) — the modes, the read-only flag and the plugins in
+**Document version:** 0.34 (2026-11-30) — the Repository dock's folder, branch and actions
+lines over its tabs, the filters inside Files, Fetch, Pull, Push and Merge (`EDIT-GIT-24..31`),
+specified; 0.33 (2026-11-27) — the modes, the read-only flag and the plugins in
 the modes (`modes`, the text tabs, a plugin run as a diff base, the plugin languages) are
 implemented, the git compare with them (stage 6 of `docs/MODES.md`); a switch keeps the dock
 sizes; a Markdown tab exports its rendered PDF; the find bar (`docs/FIND.md`); the shortcuts
@@ -27,7 +29,7 @@ The window holds several documents at once. The menus, the toolbars, the tab lin
 docks (the structure tree, the properties, the changes, the outline, the repository with its
 files and history, the plugins) are one set; each document brings its
 own page — a diagram its model, scene and canvas view — and its mode (`docs/MODES.md`). The
-requirements are `EDIT-DOC-1..18` in `EDITOR-SPEC.md` §4.11, `EDIT-GIT-1..23` §4.20 for git, `EDIT-MODE-1..17` §4.14 and
+requirements are `EDIT-DOC-1..18` in `EDITOR-SPEC.md` §4.11, `EDIT-GIT-1..31` §4.20 for git, `EDIT-MODE-1..17` §4.14 and
 `EDIT-UI-6` for the docks, `EDIT-UI-9` for their buttons, `EDIT-FIND-1..9` §4.15 for the find bar; the plugin parts follow `docs/PLUGINS.md` (`EDIT-PLUG-n`, §4.12), the
 plugin sessions its chapter Level 2 (`EDIT-PLUG-36..49`).
 
@@ -62,7 +64,8 @@ CyberiadaSMEditorWindow (QMainWindow)                                   GLOBAL
  |                                           | |   outlineView (a Markdown tab)  |
  |                                           | +---------------------------------+
  |                                           | | repositoryDock "Repository"[_][x]|
- |                                           | |   work tree + branch line,      |
+ |                                           | |   folder, branch + upstream,    |
+ |                                           | |   actions (+ busy line + Stop), |
  |                                           | |   tabs [Files|History]; every   |
  |                                           | |   tab, git in use               |
  |                                           | +---------------------------------+
@@ -168,6 +171,7 @@ setCurrentDocument(doc)
 | Git menu, Repository dock | global | the repository of the active tab (a diff tab: of its target's file); a tab of another work tree rebuilds the dock, its view state restored; no work tree, a placeholder (`EDIT-GIT-2/3/16`) |
 | RepositoryService | per work tree | one per root while the editor runs; its snapshot, its queue of git commands, its watcher; reads only while the Repository dock is shown (`EDIT-GIT-6`) |
 | Commit dialog, branches | the repository | the index and the branches of the active tab's work tree; a switch saves the unsaved tabs of that work tree first (`EDIT-GIT-14/19`) |
+| Merge dialog, a background Fetch/Pull/Push | the repository | the work tree of the active tab when it began; the non-modal Merge dialog and the one background command stay with their work tree across a tab switch (`EDIT-GIT-24/28`) |
 | Disk state, disk bar | document | each tab with a file remembers its bytes; the watcher, the activation and a git verb check them; a clean tab reloads, an edited one shows its bar (`EDIT-DOC-13..17`) |
 | Command-line files (GUI) | global | each opens a tab, the last one active (`EDIT-DOC-7`); `--inspect` makes them inspection tabs (`EDIT-MODE-6`) |
 

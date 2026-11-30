@@ -1,24 +1,26 @@
 # Git in the Editor — Architecture
 
-**Document version:** 0.8 (2026-11-24), the status markers on the icons, the icon tools of
+**Document version:** 0.9 (2026-11-30), the branch line, the actions apart from the filters,
+the remotes (Fetch, Pull, Push) in the background and Merge reviewed in the diff tabs; 0.8
+(2026-11-24), the status markers on the icons, the icon tools of
 the dock in one row, Untracked a filter of the model, the alternating History rows, one dock apart from the structure tree,
 the History its tab; 0.7, the docks at the right — specified (stage 0) and implemented: the disk check
 (stage 2), the git core (stage 3), the Repository dock (stage 4), the verbs, the commit, the
 compares and the history (stage 5), the branches (stage 6); the git plugin retired from the
 packaging (stage 7). The requirements are
-`EDIT-GIT-1..23` in `EDITOR-SPEC.md` §4.20, the disk check `EDIT-DOC-13..18` §4.11 and the
+`EDIT-GIT-1..31` in `EDITOR-SPEC.md` §4.20, the disk check `EDIT-DOC-13..18` §4.11 and the
 docks `EDIT-UI-6`.
 
 The editor shows and changes the git repository of the active tab itself: the files of the
 work tree with their status, the stage, the commit, the compares with a revision, the
-history and the local branches. It runs the git program and reads its machine output only;
+history, the local branches, the remotes and the merge. It runs the git program and reads its machine output only;
 it links no git library and needs no plugin. The work tree is the only project the editor
 knows: the dock follows the active tab, and a tab of another repository brings its own.
 
 ```
  CyberiadaSMEditorWindow
- | Git menu       Repository dock: the work tree line, tabs Files | History (right, below the tree)
- | Commit dialog  Revision dialog  Branch dialog            Preferences > Git
+ | Git menu       Repository dock: the folder, the branch line, the actions, tabs Files | History
+ | Commit dialog  Revision dialog  Branch dialog  Merge dialog       Preferences > Git
  |        | verbs, paths, revisions                 ^ snapshot, log, results, errors
  |        v                                         |
  | RepositoryService::rootOf  folder -> work tree root (cached); ::forRoot -> the service
@@ -26,7 +28,9 @@ knows: the dock follows the active tab, and a tab of another repository brings i
  | RepositoryService (QtCore, one per work tree)
  |   status: --no-optional-locks status --porcelain=v2 -z --branch --untracked-files=all
  |           [--ignored] + ls-files -z              -> RepositorySnapshot
- |   verbs:  add, restore, rm, mv, commit -F -, switch, branch, log, cat-file
+ |   verbs:  add, restore, rm, mv, commit -F -, switch, branch, log, cat-file, merge,
+ |           checkout --ours|--theirs                  (waited)
+ |   remote: fetch, pull, push --progress  (one in the background: progress, Stop)
  |   one command at a time, a queue; a generation number drops a stale read
  |   re-read: a save, a verb's end, the git folder watcher, the activation, Refresh;
  |            at most once a second, only while a git dock is shown
@@ -53,6 +57,9 @@ knows: the dock follows the active tab, and a tab of another repository brings i
   command writes it (the commit message), `GIT_TERMINAL_PROMPT=0` so no command waits on a
   password, `GIT_LITERAL_PATHSPECS=1` so a path is never a pattern. `GitResult` holds the exit
   code, stdout as bytes and stderr as text.
+* ssh gets `-o BatchMode=yes` through `GIT_SSH_COMMAND` unless the user set an ssh command
+  (`core.sshCommand`, `GIT_SSH_COMMAND`), so it never asks on the terminal the editor was
+  started from; the credentials come from the helpers and ssh-agent only (`EDIT-GIT-24`).
 * Only the `-z` output is parsed: the paths are bytes split at NUL, never quoted. The messages
   of git are localized; they pass to the user as they are and are never matched.
 * The batch mode waits for every command (`waitForFinished`), so a script is deterministic.
@@ -253,8 +260,9 @@ first line of the dock, a label that never widens it.
 ```
  the snapshot: branch.head, branch.oid, upstream, ab; state from the git folder
    devel | devel ↑1 ↓2 | detached at 3f2a9c1 | devel (no commits) | + ", merging"
- the branch list: git for-each-ref -z --format=%(refname:short) refs/heads
-   (read with the status; the menu of the branch button and Git > Branch share it)
+ the branch list: git for-each-ref --format=%(refname)%00 refs/heads refs/remotes
+   (read with the status, the heads apart from the remote-tracking ones, */HEAD aside;
+   the menu of the branch button and Git > Branch share it); the remotes: git remote
 
  a branch clicked (not while merging or rebasing)
    the unsaved tabs of the root -> "Save <n> documents before switching?"
@@ -273,7 +281,66 @@ branches but the current one; `branch -d` refuses the unmerged ones.
 * The window's `gitSwitch` saves the unsaved tabs of the work tree; the GUI asks the question
   of `EDIT-GIT-19` before it, the batch does not ask. A switch git refuses leaves the files as
   they were, the saved tabs saved.
-* The label is `CyberiadaSMEditorWindow::branchLabel()`: the arrows are U+2191 and U+2193.
+* The branch line (0.9) is the button — the branch alone, framed, bold, the branch icon —
+  and the upstream label after it, `→ origin/devel ↑1 ↓2`, `no upstream`, `, merging`, cut
+  with `…`: `CyberiadaSMEditorWindow::branchLabel()` and `upstreamLabel()`; the arrows are
+  U+2192, U+2191 and U+2193.
+
+## The remotes
+
+```
+ Fetch  git fetch --all --progress                          -> the counts, the remote branches
+ Pull   save the tabs? -> git pull --no-rebase --no-edit --no-commit --progress -> a merge's end
+ Push   git push --progress | no upstream: ask the remote -> git push --progress -u <remote> <b>
+
+ RepositoryService::start(args)   one background command of the window
+   QProcess stderr --progress  ->  progress(line): the last line, split at \r and \n
+   Stop                        ->  kill; the end comes as a failure
+   finished                    ->  commandFinished(args, result) -> Git output, status read,
+                                   Pull: the merge's end (below)
+ the batch: command(args) waited, the same functions of the window
+```
+
+* The window holds one background command at a time: `RepositoryView::setBusy(text)` shows
+  the line with Stop under the actions; the actions that change the branch or reach the
+  remotes are greyed until it ends (`EDIT-GIT-24`). A tab switch keeps it running.
+* Every failure of a remote command gets the hint line of `EDIT-GIT-24` after git's
+  message: git's messages are localized and never matched, so the hint is worded for any
+  failure (`if git needs a password: ...`).
+* `pull.rebase` is overridden by `--no-rebase`: a rebase in progress has no tools in the
+  editor. `--no-commit` makes a pull end as Merge does.
+
+## The merge
+
+```
+ Merge... dialog (non-modal)          merge --no-commit        conflicts                      Commit
+ ---------------------------          -----------------        ---------                      ------
+ files the revision brings:           up to date: nothing      a conflicted diagram holds     the dialog filled
+   git diff --name-status -z          fast-forward: done,      OURS (git checkout --ours,     from MERGE_MSG,
+   HEAD...<rev>                       tabs reload; Compare     still unmerged): it opens      "concludes the merge";
+   ⚠ changed on both sides            with ORIG_HEAD shows     Compare with Theirs  tab ↔ :3  warns about a staged
+ double-click: Their Changes          what came                Compare with the Base tab ↔ :1 diagram that does not
+   merge-base ↔ <rev> diff tab        else: stops, merging,    Their Changes        :1 ↔ :3   open
+ Compare with Mine: tab ↔ <rev>       files staged; Compare    Take Ours / Take Theirs (whole
+                                      with HEAD per file =     file), or edit by the diffs,
+                                      what the merge brings;   save, Stage = resolved
+                                      each staged diagram
+                                      read by the library
+```
+
+* git merges a diagram as text. A conflict writes `<<<<<<<` into the XML, which the library
+  does not read, and even a clean merge may join two elements of one id. So the merge stops
+  before its commit, each staged `.graphml` is read, and a conflicted one gets ours in the
+  work tree: the tab opens, the conflict stays in the index (`EDIT-GIT-29`).
+* The sides of a diff tab: `RepositoryService::base()` reads `:1:`, `:2:` and `:3:` (the
+  stages of a conflicted file) besides a revision and the index; `merge-base` is `git
+  merge-base HEAD <revision>`. `compareOrigins(base, target)` opens a diff tab of two git
+  sides, with no tab, as a diagram or a text diff by the file (`DiffOrigin` for both sides,
+  `originBuffer()` already reads either).
+* Take Ours/Theirs looks the stages up (`git ls-files -u -z`): a side without its stage
+  deleted the file, so it is `git rm`, else `checkout --ours|--theirs` and `add`.
+* Merge and Pull save the unsaved tabs of the work tree first (Pull asks, the Merge dialog
+  says so), and every end runs the disk check of the open tabs (`EDIT-DOC-13..16`).
 
 ## The disk check
 
@@ -328,9 +395,9 @@ hashes in the dumps are the same on every run.
 | `repository_status.{h,cpp}` | `RepositorySnapshot`, `StatusEntry`, `parseStatus()`, `parseFiles()`, `parseLog()` |
 | `repository_service.{h,cpp}` | `RepositoryService`: the roots of the folders and the services (static), the reads one command after the other, the watcher |
 | `repository_model.{h,cpp}` | `RepositoryModel`: the layouts, the filters, the marks |
-| `repository_view.{h,cpp}` | `RepositoryView`: the dock contents, the toolbar, the branch button, the placeholder, the context menu |
+| `repository_view.{h,cpp}` | `RepositoryView`: the dock contents, the folder and the branch lines, the actions and the filters bars, the busy line, the placeholder |
 | `history_view.{h,cpp}` | `HistoryModel`, `HistoryView` |
-| `dialogs/commit_dialog.*`, `dialogs/revision_dialog.*`, `dialogs/branch_dialog.*` | the dialogs |
+| `dialogs/commit_dialog.*`, `dialogs/revision_dialog.*`, `dialogs/branch_dialog.*`, `dialogs/merge_dialog.*` | the dialogs |
 | `disk_state.{h,cpp}`, `disk_bar.{h,cpp}` | `DiskState`, `checkDiskState()`, `DiskBar`; the watcher, the checks and the answers in the window |
 | `batch_git.{h,cpp}` | the `git` and `repository` verbs, `--dump-repository`, `--dump-history`; the `disk` verbs are document verbs of `batch_script.cpp` |
 | `comparison_document.h` | `DiffOrigin::originGit` |
@@ -367,6 +434,9 @@ without git) no longer know the plugin.
   `l4-disk`; the model under `QAbstractItemModelTester`, the dock following the tabs, the
   rows opened, the view state per root, the stored toolbar, the Git page and a save read in
   `l4-repository`.
+* The remotes and the merge without a network: the setup step `remote` makes a bare
+  repository beside the work tree as `origin`, the step `other <step>` runs a step in a
+  second clone of it, another user pushing first (`docs/TESTING.md`).
 * The `git-*`, `repository-*` and `disk-*` batch cases with `--dump-repository`,
   `--dump-history` and `--dump-tabs` goods (`docs/TESTING.md`, Git).
 
@@ -382,13 +452,18 @@ without git) no longer know the plugin.
 6. The branches.
 7. The git plugin retired from the packaging and the installers.
 
+0.9: 0 the specification; 1 the dock lines and bars; 2 the remotes in the snapshot and the
+background command; 3 Fetch, Pull, Push; 4 Merge, its review and conflicts, Abort Merge;
+5 the translations.
+
 ## Later
 
-* A change set of the whole repository (the files, then the elements) and the three-way
-  compare of a conflicted diagram (the index stages 1..3).
+* A change set of the whole repository (the files, then the elements) and an editable
+  three-way merge tab of a conflicted diagram (base | ours | theirs → the result, Take This
+  Change per element): it needs a three-way element diff in the library.
 * A rename that updates the Markdown links and the submachine references to the file.
-* Merge, rebase, stash; the remotes — fetch, pull, push with the upstream, the credentials
-  through `GIT_ASKPASS`. Until then they stay in File > Open Terminal (`EDIT-DOC-12`).
+* Rebase, stash, a force push, a password dialog of the editor (`GIT_ASKPASS`). Until then
+  they stay in File > Open Terminal (`EDIT-DOC-12`).
 
 ## Decisions of 0.1
 
@@ -402,3 +477,13 @@ without git) no longer know the plugin.
 * Local branches only; a switch saves the unsaved tabs first, then checks the open tabs
   against the disk.
 * A file changed on disk reloads a clean tab, bars an edited one.
+
+## Decisions of 0.9
+
+* The actions (the branch and the remotes) above the tabs, the filters inside Files; the
+  branch on a line of its own with its upstream, so the branch a pull or a push acts on is
+  always in sight.
+* Pull merges (`--no-rebase`); the credentials come from the helpers and ssh-agent, no
+  prompt of the editor; Merge picks its revision in a dialog.
+* A merge stops before its commit, reviewed in the diff tabs; a conflicted diagram keeps
+  ours in the work tree so it opens.
