@@ -356,7 +356,52 @@ Ctrl+клик мыши — открыть</translation>
 </translation>
     </message>
     <message>
-        <location line="+1353"/>
+        <location line="+455"/>
+        <source>no upstream</source>
+        <translation type="unfinished">нет вышестоящей ветки</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>merging</source>
+        <translation type="unfinished">слияние</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>rebasing</source>
+        <translation type="unfinished">перебазирование</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>No branch: detached at %1</source>
+        <translation type="unfinished">Нет ветки: отсоединено на %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 has no upstream</source>
+        <translation type="unfinished">У %1 нет вышестоящей ветки</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 %2 %3: %4 ahead, %5 behind</source>
+        <translation type="unfinished">%1 %2 %3: впереди на %4, позади на %5</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A merge is in progress</source>
+        <translation type="unfinished">Идёт слияние</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A rebase is in progress</source>
+        <translation type="unfinished">Идёт перебазирование</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The branches: switch, new, delete</source>
+        <translation type="unfinished">Ветки: переключить, создать, удалить</translation>
+    </message>
+    <message>
+        <location line="+1203"/>
         <source>Undefined</source>
         <translation>Не задан</translation>
     </message>
@@ -563,49 +608,50 @@ Ctrl+клик мыши — открыть</translation>
         <translation>История</translation>
     </message>
     <message>
-        <location line="-382"/>
         <source>The branch: switch, new, delete</source>
-        <translation>Ветка: переключить, создать, удалить</translation>
+        <translation type="vanished">Ветка: переключить, создать, удалить</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-697"/>
         <source>detached at %1</source>
         <translation>отсоединено на %1</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>%1 (no commits)</source>
         <translation>%1 (нет коммитов)</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>, merging</source>
-        <translation>, слияние</translation>
+        <translation type="vanished">, слияние</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>, rebasing</source>
-        <translation>, перебазирование</translation>
+        <translation type="vanished">, перебазирование</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+60"/>
         <source>finish the %1 in a terminal first</source>
         <translation>сначала завершите %1 в терминале</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+108"/>
+        <location line="+114"/>
+        <location line="+62"/>
+        <location line="+393"/>
         <source>merge</source>
         <translation>слияние</translation>
     </message>
     <message>
-        <location line="-108"/>
-        <location line="+108"/>
+        <location line="-569"/>
+        <location line="+114"/>
+        <location line="+62"/>
+        <location line="+393"/>
         <source>rebase</source>
         <translation>перебазирование</translation>
     </message>
     <message>
-        <location line="-103"/>
+        <location line="-564"/>
         <source>New Branch...</source>
         <translation>Новая ветка...</translation>
     </message>
@@ -615,23 +661,23 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Удалить ветку...</translation>
     </message>
     <message>
-        <location line="+32"/>
-        <location line="+19"/>
+        <location line="+30"/>
+        <location line="+27"/>
         <source>Switch to %1</source>
         <translation>Переключить на %1</translation>
     </message>
     <message>
-        <location line="-18"/>
+        <location line="-27"/>
         <source>Save %1 documents before switching?</source>
         <translation>Сохранить документы (%1) перед переключением?</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>Save and Switch</source>
         <translation>Сохранить и переключить</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+22"/>
         <source>Switch</source>
         <translation>Переключение</translation>
     </message>
@@ -664,17 +710,152 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+37"/>
+        <location line="+284"/>
         <source>%1 is not a branch</source>
         <translation>%1 не ветка</translation>
     </message>
     <message>
-        <location line="-19"/>
+        <location line="-266"/>
         <source>%1 is not a branch name</source>
         <translation>%1 не имя ветки</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+17"/>
+        <source>a git command is running: wait for it or stop it</source>
+        <translation type="unfinished">выполняется команда git: дождитесь её или остановите</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+45"/>
+        <location line="+357"/>
+        <source>the repository has no remote</source>
+        <translation type="unfinished">у репозитория нет удалённых репозиториев</translation>
+    </message>
+    <message>
+        <location line="-389"/>
+        <location line="+393"/>
+        <source>a %1 is in progress</source>
+        <translation type="unfinished">идёт %1</translation>
+    </message>
+    <message>
+        <location line="-389"/>
+        <source>no branch to pull into: HEAD is detached</source>
+        <translation type="unfinished">нет ветки, в которую извлекать: HEAD отсоединён</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+386"/>
+        <source>%1 has no upstream: Push sets one</source>
+        <translation type="unfinished">у %1 нет вышестоящей ветки: её задаст «Отправить»</translation>
+    </message>
+    <message>
+        <location line="-370"/>
+        <source>no branch to push: HEAD is detached</source>
+        <translation type="unfinished">нет ветки для отправки: HEAD отсоединён</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+369"/>
+        <source>%1 has no commits to push</source>
+        <translation type="unfinished">в %1 нет коммитов для отправки</translation>
+    </message>
+    <message>
+        <location line="-356"/>
+        <source>%1 has no upstream: name the remote</source>
+        <translation type="unfinished">у %1 нет вышестоящей ветки: укажите удалённый репозиторий</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 is not a remote of the repository</source>
+        <translation type="unfinished">%1 не является удалённым репозиторием</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>git did not start</source>
+        <translation type="unfinished">git не запустился</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <location line="+86"/>
+        <location line="+104"/>
+        <source>Fetch</source>
+        <translation type="unfinished">Получить</translation>
+    </message>
+    <message>
+        <location line="-190"/>
+        <location line="+93"/>
+        <location line="+3"/>
+        <location line="+95"/>
+        <source>Pull</source>
+        <translation type="unfinished">Извлечь</translation>
+    </message>
+    <message>
+        <location line="-191"/>
+        <location line="+104"/>
+        <location line="+10"/>
+        <location line="+8"/>
+        <location line="+6"/>
+        <location line="+64"/>
+        <source>Push</source>
+        <translation type="unfinished">Отправить</translation>
+    </message>
+    <message>
+        <location line="-182"/>
+        <source>If git needs a password: the editor asks none, set up a credential helper or ssh-agent, or run the command in File &gt; Open Terminal.</source>
+        <translation type="unfinished">Если git нужен пароль: редактор его не спрашивает; настройте credential helper или ssh-agent либо выполните команду в «Файл &gt; Открыть терминал».</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>Already up to date.</source>
+        <translation type="unfinished">Уже актуально.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Fast-forward: %1 is at %2 now.</source>
+        <translation type="unfinished">Перемотка вперёд: %1 теперь на %2.</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>The merge stopped before its commit.</source>
+        <translation type="unfinished">Слияние остановлено перед коммитом.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Conflicts:</source>
+        <translation type="unfinished">Конфликты:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Diagrams the editor cannot open:</source>
+        <translation type="unfinished">Диаграммы, которые редактор не может открыть:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Review the files (Compare with HEAD) and Commit, or Abort Merge.</source>
+        <translation type="unfinished">Просмотрите файлы («Сравнить с HEAD») и сделайте коммит или прервите слияние.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Save %1 documents before pulling?</source>
+        <translation type="unfinished">Сохранить документы (%1) перед извлечением?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Save and Pull</source>
+        <translation type="unfinished">Сохранить и извлечь</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>%1 has no upstream. Push it to %2 and track it?</source>
+        <translation type="unfinished">У %1 нет вышестоящей ветки. Отправить её в %2 и отслеживать?</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 has no upstream. Push it to the remote and track it:</source>
+        <translation type="unfinished">У %1 нет вышестоящей ветки. Отправить её в удалённый репозиторий и отслеживать:</translation>
+    </message>
+    <message>
+        <location line="+47"/>
         <source>Gi&amp;t</source>
         <translation>&amp;Репозиторий</translation>
     </message>
@@ -695,24 +876,24 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+142"/>
+        <location line="+182"/>
         <source>Compare with HEAD</source>
         <translation>Сравнить с HEAD</translation>
     </message>
     <message>
-        <location line="-141"/>
-        <location line="+143"/>
+        <location line="-181"/>
+        <location line="+183"/>
         <source>Compare with the Index</source>
         <translation>Сравнить с планом коммита</translation>
     </message>
     <message>
-        <location line="-142"/>
-        <location line="+144"/>
+        <location line="-182"/>
+        <location line="+184"/>
         <source>Compare with a Revision...</source>
         <translation>Сравнить с ревизией...</translation>
     </message>
     <message>
-        <location line="-143"/>
+        <location line="-183"/>
         <source>File History</source>
         <translation>История файла</translation>
     </message>
@@ -722,26 +903,26 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Коммит...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+8"/>
         <source>Branch</source>
         <translation>Ветка</translation>
     </message>
     <message>
-        <location line="+25"/>
-        <location line="+103"/>
+        <location line="+31"/>
+        <location line="+131"/>
         <location line="+354"/>
         <source>Stage</source>
         <translation>В план коммита</translation>
     </message>
     <message>
-        <location line="-455"/>
-        <location line="+103"/>
+        <location line="-483"/>
+        <location line="+131"/>
         <location line="+358"/>
         <source>Unstage</source>
         <translation>Из плана коммита</translation>
     </message>
     <message>
-        <location line="-448"/>
+        <location line="-468"/>
         <source>Rename...</source>
         <translation>Переименовать...</translation>
     </message>
@@ -751,7 +932,33 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Удалить...</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+48"/>
+        <source>Fetch the remotes</source>
+        <translation type="unfinished">Получить изменения удалённых репозиториев</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+4"/>
+        <source>no branch: HEAD is detached</source>
+        <translation type="unfinished">нет ветки: HEAD отсоединён</translation>
+    </message>
+    <message>
+        <location line="-1"/>
+        <source>Pull %1 into %2</source>
+        <translation type="unfinished">Извлечь %1 в %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Push %1 to a remote and track it</source>
+        <translation type="unfinished">Отправить %1 в удалённый репозиторий и отслеживать</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Push %1 to %2</source>
+        <translation type="unfinished">Отправить %1 в %2</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>%1 is in conflict</source>
         <translation>%1 в конфликте</translation>
     </message>
@@ -997,8 +1204,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Все файлы (*)</translation>
     </message>
     <message>
-        <location line="-2379"/>
-        <location line="+777"/>
+        <location line="-2413"/>
+        <location line="+811"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
@@ -1018,7 +1225,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>вкладку сравнения открывает «Документ &gt; Сравнить с...»</translation>
     </message>
     <message>
-        <location line="-1382"/>
+        <location line="-1709"/>
         <source>Reload</source>
         <translation>Перечитать</translation>
     </message>
@@ -1029,12 +1236,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+1034"/>
+        <location line="+1361"/>
         <source>Compare</source>
         <translation>Сравнить</translation>
     </message>
     <message>
-        <location line="-1013"/>
+        <location line="-1340"/>
         <source>%1 changed on disk. Overwrite it?</source>
         <translation>Файл %1 изменён на диске. Перезаписать его?</translation>
     </message>
@@ -1054,7 +1261,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">Репозиторий: %1</translation>
     </message>
     <message>
-        <location line="+982"/>
+        <location line="+1309"/>
         <source>The document has no file</source>
         <translation>У документа нет файла</translation>
     </message>
@@ -1371,8 +1578,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить журнал...</translation>
     </message>
     <message>
-        <location line="-3335"/>
-        <location line="+161"/>
+        <location line="-3375"/>
+        <location line="+201"/>
         <location line="+3431"/>
         <source>Open</source>
         <translation>Открыть</translation>
@@ -1383,8 +1590,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-3963"/>
-        <location line="+3964"/>
+        <location line="-4290"/>
+        <location line="+4291"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -1493,12 +1700,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+43"/>
-        <location line="+1656"/>
+        <location line="+1702"/>
         <source>reparent</source>
         <translation>смена родителя</translation>
     </message>
     <message>
-        <location line="-1598"/>
+        <location line="-1635"/>
         <source>comment</source>
         <translation>комментарий</translation>
     </message>
@@ -2600,7 +2807,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>git не найден</translation>
     </message>
     <message>
-        <location line="+59"/>
+        <location line="+91"/>
         <source>git did not end in %1 s</source>
         <translation>git не завершился за %1 с</translation>
     </message>
@@ -4822,7 +5029,12 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>RepositoryService</name>
     <message>
-        <location filename="../repository_service.cpp" line="+236"/>
+        <location filename="../repository_service.cpp" line="+264"/>
+        <source>stopped</source>
+        <translation type="unfinished">остановлено</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <source>%1 is not merged: the index has no file of it</source>
         <translation>%1 не слит: в плане коммита нет его файла</translation>
     </message>
@@ -4840,7 +5052,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>RepositoryView</name>
     <message>
-        <location filename="../repository_view.cpp" line="+92"/>
+        <location filename="../repository_view.cpp" line="+151"/>
         <source>Tree</source>
         <translation>Дерево</translation>
     </message>
@@ -4890,7 +5102,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Также файлы, которые git игнорирует</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-66"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
@@ -4900,7 +5112,17 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Перечитать состояние рабочей копии</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+15"/>
+        <source>Stop</source>
+        <translation type="unfinished">Стоп</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End the git command</source>
+        <translation type="unfinished">Завершить команду git</translation>
+    </message>
+    <message>
+        <location line="+70"/>
         <source>Files</source>
         <translation>Файлы</translation>
     </message>
