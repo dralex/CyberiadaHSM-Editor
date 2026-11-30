@@ -69,6 +69,11 @@
         <file>images/git-stage.png</file>
         <file>images/git-unstage.png</file>
         <file>images/git-commit.png</file>
+        <file>images/git-fetch.png</file>
+        <file>images/git-pull.png</file>
+        <file>images/git-push.png</file>
+        <file>images/git-merge.png</file>
+        <file>images/git-branch.png</file>
         <file>images/refresh.png</file>
         <file>images/go-to-line.png</file>
         <file>images/insert-image.png</file>

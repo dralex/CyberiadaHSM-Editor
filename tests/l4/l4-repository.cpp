@@ -432,14 +432,34 @@ void TestRepository::test_dock_follows_tab()
 	QCOMPARE(view->branchButton()->text(), QString("main"));
 	// the file of the tab is the current row
 	QCOMPARE(view->tree()->currentIndex().data(RepositoryModel::PathRole).toString(), QString("h.graphml"));
-	// the folder and the branch, then the tools in a row of their own, icons only; one column
-	// (EDIT-GIT-3/4)
+	QCOMPARE(view->upstreamText(), QString("no upstream"));
+	// the folder line, the branch line and the actions over the tabs, the filters inside Files,
+	// icons only; one column (EDIT-GIT-3/4/18, 0.92)
+	QVERIFY(view->actionBar()->isVisible());
+	QCOMPARE(view->actionBar()->parentWidget(), static_cast<QWidget*>(view));
+	QVERIFY(view->tabs()->widget(0)->isAncestorOf(view->toolBar()));
 	QVERIFY(view->toolBar()->parentWidget() != view->branchButton()->parentWidget());
 	QVERIFY(view->tree()->isHeaderHidden());
+	QStringList actions, filters;
+	for (QAction* action : view->actionBar()->actions()) {
+		QVERIFY(action->isSeparator() || !action->icon().isNull());
+		actions << (action->isSeparator() ? QString("|") : action->objectName());
+	}
 	for (QAction* action : view->toolBar()->actions()) {
 		QVERIFY(action->isSeparator() || !action->icon().isNull());
+		filters << (action->isSeparator() ? QString("|") : action->objectName());
 	}
+	QCOMPARE(actions, QStringList() << "actionRepositoryStage" << "actionRepositoryUnstage" << "actionGitCommit"
+	                                << "|" << "actionRepositoryRefresh");
+	QCOMPARE(filters, QStringList() << "actionRepositoryTree" << "actionRepositoryGroups" << "|"
+	                                << "actionRepositoryChangedOnly" << "actionRepositoryUntracked"
+	                                << "actionRepositoryIgnored");
 	QCOMPARE(view->toolBar()->toolButtonStyle(), Qt::ToolButtonIconOnly);
+	QCOMPARE(view->actionBar()->toolButtonStyle(), Qt::ToolButtonIconOnly);
+	// the branch button looks like a selector: framed, bold, the branch icon
+	QVERIFY(!view->branchButton()->autoRaise());
+	QVERIFY(view->branchButton()->font().bold());
+	QVERIFY(!view->branchButton()->icon().isNull());
 	QCOMPARE(view->findChild<QLabel*>("repositoryHeading")->toolTip(), QDir::toNativeSeparators(first));
 	EditorDocument* inFirst = window.currentTab();
 	QVERIFY(window.openFile(QDir(second).filePath("docs/notes.md"), &error));
@@ -449,6 +469,9 @@ void TestRepository::test_dock_follows_tab()
 	QVERIFY(view->showsLine());
 	QCOMPARE(view->lineText(), QString("o.graphml is not in a git repository"));
 	QCOMPARE(view->heading(), QString());
+	// no work tree, no actions
+	QVERIFY(!view->actionBar()->isVisible());
+	QVERIFY(!view->branchButton()->isVisible());
 	window.setCurrentDocument(inFirst);
 	QCOMPARE(view->root(), first);
 	QVERIFY(view->model()->indexOf("h.graphml").isValid());
@@ -818,26 +841,41 @@ void TestRepository::test_history_dock()
 	QVERIFY(window.currentComparison()->title().contains("h.graphml"));
 }
 
-// EDIT-GIT-18: the branch, ahead and behind, detached, before the first commit, a merge
+// EDIT-GIT-18: the branch line — the button text, the upstream with ahead and behind, detached,
+// before the first commit, a merge — and its tooltip
 void TestRepository::test_branch_label()
 {
+	const QString to = QString(QChar(0x2192));
 	RepositorySnapshot s;
 	s.branch = "devel";
 	s.oid = "0123456789abcdef";
 	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(s), QString("devel"));
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(s), QString("no upstream"));
+	QCOMPARE(CyberiadaSMEditorWindow::branchToolTip(s),
+	         QString("devel has no upstream\nThe branches: switch, new, delete"));
 	s.upstream = "origin/devel";
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(s), to + " origin/devel");
 	s.ahead = 1;
 	s.behind = 2;
-	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(s), QString("devel ") + QChar(0x2191) + "1 " + QChar(0x2193) + "2");
+	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(s), QString("devel"));
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(s),
+	         to + " origin/devel " + QChar(0x2191) + "1 " + QChar(0x2193) + "2");
+	QCOMPARE(CyberiadaSMEditorWindow::branchToolTip(s),
+	         "devel " + to + " origin/devel: 1 ahead, 2 behind\nThe branches: switch, new, delete");
 	s.behind = 0;
 	s.state = "merging";
-	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(s), QString("devel ") + QChar(0x2191) + "1, merging");
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(s), to + " origin/devel " + QChar(0x2191) + "1, merging");
+	QVERIFY(CyberiadaSMEditorWindow::branchToolTip(s).contains("\nA merge is in progress\n"));
 	RepositorySnapshot detached;
 	detached.oid = "3f2a9c1abcdef";
 	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(detached), QString("detached at 3f2a9c1"));
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(detached), QString());
+	detached.state = "rebasing";
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(detached), QString("rebasing"));
 	RepositorySnapshot unborn;
 	unborn.branch = "main";
 	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(unborn), QString("main (no commits)"));
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(unborn), QString("no upstream"));
 }
 
 // EDIT-GIT-18/19: the branch menu lists the branches, the current one checked; a switch reads
@@ -921,15 +959,31 @@ void TestRepository::test_docks_right()
 	QVERIFY(window.openFile(QDir(root).filePath("h.graphml"), &error));
 	window.repositoryDock->raise();
 	QTRY_VERIFY_WITH_TIMEOUT(view->model()->indexOf("src/blink.ino").isValid(), 10000);
-	// the work tree line over the tabs
-	QVERIFY(view->branchButton()->mapTo(view, QPoint(0, 0)).y() < view->tabs()->mapTo(view, QPoint(0, 0)).y());
+	// the folder line, the branch line, the actions, then the tabs (EDIT-GIT-3, 0.92)
+	auto top = [view](QWidget* w) { return w->mapTo(view, QPoint(0, 0)).y(); };
+	QLabel* heading = view->findChild<QLabel*>("repositoryHeading");
+	QVERIFY(top(heading) < top(view->branchButton()));
+	QVERIFY(top(view->branchButton()) < top(view->actionBar()));
+	QVERIFY(top(view->actionBar()) < top(view->tabs()));
 	view->tree()->expandAll();
-	// the tools fit the first line of the dock as it opens: no overflow (EDIT-GIT-3)
-	QToolButton* more = view->toolBar()->findChild<QToolButton*>("qt_toolbar_ext_button");
-	QVERIFY(!more || !more->isVisible());
+	// the actions and the filters fit the dock as it opens: no overflow (EDIT-GIT-3)
+	for (QToolBar* bar : {view->actionBar(), view->toolBar()}) {
+		QToolButton* more = bar->findChild<QToolButton*>("qt_toolbar_ext_button");
+		QVERIFY(!more || !more->isVisible());
+	}
 	QVERIFY(view->branchButton()->isVisible());
 	QVERIFY(window.grab().save(QT_TESTCASE_BUILDDIR "/tests/repository-docks.png"));
 	QVERIFY(window.repositoryDock->grab().save(QT_TESTCASE_BUILDDIR "/tests/repository-dock.png"));
+	// a long branch name never widens the dock: the button keeps its text, the upstream is cut
+	// (EDIT-GIT-3/18)
+	int width = window.repositoryDock->width();
+	const QString longName = "feature/the-night-mode-of-the-traffic-light-and-the-pedestrian-button";
+	QVERIFY(window.gitCreateBranch(longName, QString(), true, &error));
+	QTRY_COMPARE_WITH_TIMEOUT(view->branchButton()->text(), longName, 10000);
+	QCOMPARE(window.repositoryDock->width(), width);
+	QVERIFY(view->branchButton()->width() <= view->width());
+	QVERIFY(window.gitSwitch("main", &error));
+	QTRY_COMPARE_WITH_TIMEOUT(view->branchButton()->text(), QString("main"), 10000);
 	// Git > File History brings the History tab in front
 	window.gitHistory(QString(), true);
 	QVERIFY(view->historyShown());

@@ -225,8 +225,12 @@ public:
     bool                    gitDeleteBranch(const QString& name, QString* error);
     // the menu of the branch button and Git > Branch, filled when it opens
     QMenu*                  gitBranchMenu() const { return m_branchMenu; }
-    // devel, devel ↑1 ↓2, detached at 3f2a9c1, devel (no commits), ", merging"
+    // the branch line (EDIT-GIT-18): the button text — devel, detached at 3f2a9c1, devel (no
+    // commits); the upstream after it — → origin/devel ↑1 ↓2, no upstream, ", merging"; the
+    // tooltip of both
     static QString          branchLabel(const RepositorySnapshot& snapshot);
+    static QString          upstreamLabel(const RepositorySnapshot& snapshot);
+    static QString          branchToolTip(const RepositorySnapshot& snapshot);
     // a Save may write the file: unchanged on disk since the tab read or wrote it, or
     // the user agreed; the batch refuses with the reason (EDIT-DOC-17)
     bool                    confirmDiskOverwrite(EditorDocument* doc, QString* error);

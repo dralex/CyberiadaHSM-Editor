@@ -1021,26 +1021,53 @@ void CyberiadaSMEditorWindow::updateRepositoryTitle()
     }
     m_repositoryView->setHeading(QFileInfo(m_repository->root()).fileName(),
                                  QDir::toNativeSeparators(m_repository->root()));
-    m_repositoryView->setBranch(m_repository->hasSnapshot() ? branchLabel(m_repository->snapshot()) : QString());
-    m_repositoryView->branchButton()->setToolTip(tr("The branch: switch, new, delete"));
+    if (!m_repository->hasSnapshot()) {
+        m_repositoryView->setBranch(QString());
+        return;
+    }
+    const RepositorySnapshot& s = m_repository->snapshot();
+    m_repositoryView->setBranch(branchLabel(s), upstreamLabel(s), branchToolTip(s));
 }
 
 QString CyberiadaSMEditorWindow::branchLabel(const RepositorySnapshot& s)
 {
+    if (s.detached()) return tr("detached at %1").arg(s.oid.left(GIT_SHORT_HASH));
+    if (s.unborn()) return tr("%1 (no commits)").arg(s.branch);
+    return s.branch;
+}
+
+QString CyberiadaSMEditorWindow::upstreamLabel(const RepositorySnapshot& s)
+{
     QString label;
-    if (s.detached()) {
-        label = tr("detached at %1").arg(s.oid.left(GIT_SHORT_HASH));
-    } else if (s.unborn()) {
-        label = tr("%1 (no commits)").arg(s.branch);
-    } else {
-        label = s.branch;
-        // the arrows of the upstream counts (EDIT-GIT-18)
+    if (!s.upstream.isEmpty()) {
+        // the arrows of the upstream counts, the zero ones left out (EDIT-GIT-18)
+        label = QString("%1 %2").arg(QChar(0x2192)).arg(s.upstream);
         if (s.ahead > 0) label += QString(" %1%2").arg(QChar(0x2191)).arg(s.ahead);
         if (s.behind > 0) label += QString(" %1%2").arg(QChar(0x2193)).arg(s.behind);
+    } else if (!s.detached()) {
+        label = tr("no upstream");
     }
-    if (s.state == "merging") label += tr(", merging");
-    if (s.state == "rebasing") label += tr(", rebasing");
+    QString state;
+    if (s.state == "merging") state = tr("merging");
+    if (s.state == "rebasing") state = tr("rebasing");
+    if (!state.isEmpty()) label = label.isEmpty() ? state : label + ", " + state;
     return label;
+}
+
+QString CyberiadaSMEditorWindow::branchToolTip(const RepositorySnapshot& s)
+{
+    QString tip;
+    if (s.detached()) {
+        tip = tr("No branch: detached at %1").arg(s.oid.left(GIT_SHORT_HASH));
+    } else if (s.upstream.isEmpty()) {
+        tip = tr("%1 has no upstream").arg(s.branch);
+    } else {
+        tip = tr("%1 %2 %3: %4 ahead, %5 behind").arg(s.branch).arg(QChar(0x2192)).arg(s.upstream)
+                  .arg(s.ahead).arg(s.behind);
+    }
+    if (s.state == "merging") tip += "\n" + tr("A merge is in progress");
+    if (s.state == "rebasing") tip += "\n" + tr("A rebase is in progress");
+    return tip + "\n" + tr("The branches: switch, new, delete");
 }
 
 void CyberiadaSMEditorWindow::fillBranchMenu()
@@ -1282,8 +1309,8 @@ void CyberiadaSMEditorWindow::initGitMenu()
         if (m_repository) m_repository->refresh();
     });
 
-    // the dock acts on the selected rows: its toolbar, its menu, F2 and Del (EDIT-GIT-8)
-    QToolBar* bar = m_repositoryView->toolBar();
+    // the dock acts on the selected rows: its actions, its menu, F2 and Del (EDIT-GIT-3/8)
+    QToolBar* bar = m_repositoryView->actionBar();
     QAction* refresh = m_repositoryView->refreshAction();
     // the icons tell the color the files take (EDIT-GIT-4)
     QIcon stageIcon(":/Icons/images/git-stage.png");

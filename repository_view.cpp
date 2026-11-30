@@ -38,9 +38,25 @@
 #include "history_view.h"
 #include "repository_view.h"
 
-// the shares of the first line: the branch its text first, then the folder
-static const int HEADING_STRETCH = 1;
+// the shares of the branch line: the button its text first, then the upstream
+static const int UPSTREAM_STRETCH = 1;
 static const int BRANCH_STRETCH = 100;
+
+// a label of one line that never widens the dock: its text cut to its room
+static QLabel* roomLabel(const char* name, QWidget* parent)
+{
+    QLabel* label = new QLabel(parent);
+    label->setObjectName(name);
+    label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    label->setMargin(label->fontMetrics().averageCharWidth() / 2);
+    return label;
+}
+
+static void elide(QLabel* label, const QString& text)
+{
+    int room = label->contentsRect().width() - 2 * label->margin();
+    label->setText(label->fontMetrics().elidedText(text, Qt::ElideRight, qMax(0, room)));
+}
 
 RepositoryView::RepositoryView(QWidget* parent):
     QWidget(parent), m_model(new RepositoryModel(this))
@@ -49,31 +65,75 @@ RepositoryView::RepositoryView(QWidget* parent):
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
-    // the first line: the work tree and its branch; it never widens the dock, the branch takes
-    // its text first, the folder the rest (EDIT-GIT-3)
+    int icon = style()->pixelMetric(QStyle::PM_SmallIconSize);
+    // the folder line: the work tree, never widening the dock (EDIT-GIT-3)
     m_headingRow = new QWidget(this);
     QHBoxLayout* row = new QHBoxLayout(m_headingRow);
     row->setContentsMargins(0, 0, 0, 0);
     row->setSpacing(0);
-    m_heading = new QLabel(m_headingRow);
-    m_heading->setObjectName("repositoryHeading");
-    m_heading->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    m_heading->setMargin(m_heading->fontMetrics().averageCharWidth() / 2);
+    m_heading = roomLabel("repositoryHeading", m_headingRow);
     m_heading->installEventFilter(this);
-    row->addWidget(m_heading, HEADING_STRETCH);
-    m_branch = new QToolButton(m_headingRow);
-    m_branch->setObjectName("repositoryBranch");
-    m_branch->setPopupMode(QToolButton::InstantPopup);
-    m_branch->setToolButtonStyle(Qt::ToolButtonTextOnly);
-    m_branch->setAutoRaise(true);
-    m_branch->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
-    m_branch->hide();
-    row->addWidget(m_branch, BRANCH_STRETCH);
+    row->addWidget(m_heading);
     m_headingRow->hide();
     layout->addWidget(m_headingRow);
 
-    // the tabs under the first line, which serves both; Files starts with the tools, icons in
-    // one row (EDIT-GIT-3/15)
+    // the branch line: the button framed and bold with the branch icon, so the branch the
+    // actions take is in sight; the upstream after it takes the rest (EDIT-GIT-18)
+    m_branchRow = new QWidget(this);
+    m_branchRow->setObjectName("repositoryBranchLine");
+    row = new QHBoxLayout(m_branchRow);
+    row->setContentsMargins(0, 0, 0, 0);
+    row->setSpacing(0);
+    m_branch = new QToolButton(m_branchRow);
+    m_branch->setObjectName("repositoryBranch");
+    m_branch->setPopupMode(QToolButton::InstantPopup);
+    m_branch->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_branch->setIcon(QIcon(":/Icons/images/git-branch.png"));
+    m_branch->setIconSize(QSize(icon, icon));
+    m_branch->setAutoRaise(false);
+    QFont bold = m_branch->font();
+    bold.setBold(true);
+    m_branch->setFont(bold);
+    m_branch->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    row->addWidget(m_branch, BRANCH_STRETCH);
+    m_upstream = roomLabel("repositoryUpstream", m_branchRow);
+    m_upstream->installEventFilter(this);
+    row->addWidget(m_upstream, UPSTREAM_STRETCH);
+    m_branchRow->hide();
+    layout->addWidget(m_branchRow);
+
+    // the actions on the work tree and its branch, over both tabs (EDIT-GIT-3)
+    m_actionBar = new QToolBar(this);
+    m_actionBar->setObjectName("repositoryActions");
+    m_actionBar->setMovable(false);
+    m_actionBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    m_actionBar->setIconSize(QSize(icon, icon));
+    m_refreshAction = m_actionBar->addAction(QIcon(":/Icons/images/refresh.png"), tr("Refresh"));
+    m_refreshAction->setObjectName("actionRepositoryRefresh");
+    m_refreshAction->setToolTip(tr("Read the status of the work tree again"));
+    m_actionBar->hide();
+    layout->addWidget(m_actionBar);
+
+    // the line of a background command: git's last progress line and Stop (EDIT-GIT-24)
+    m_busyRow = new QWidget(this);
+    m_busyRow->setObjectName("repositoryBusyLine");
+    row = new QHBoxLayout(m_busyRow);
+    row->setContentsMargins(0, 0, 0, 0);
+    row->setSpacing(0);
+    m_busy = roomLabel("repositoryBusy", m_busyRow);
+    m_busy->installEventFilter(this);
+    row->addWidget(m_busy, 1);
+    QToolButton* stop = new QToolButton(m_busyRow);
+    stop->setObjectName("repositoryStop");
+    stop->setText(tr("Stop"));
+    stop->setToolTip(tr("End the git command"));
+    row->addWidget(stop);
+    connect(stop, &QToolButton::clicked, this, &RepositoryView::stopRequested);
+    m_busyRow->hide();
+    layout->addWidget(m_busyRow);
+
+    // the tabs under the lines, which serve both; Files starts with the filters, icons in one
+    // row (EDIT-GIT-3/15)
     m_tabs = new QTabWidget(this);
     m_tabs->setObjectName("repositoryTabs");
     m_tabs->setDocumentMode(true);
@@ -86,7 +146,6 @@ RepositoryView::RepositoryView(QWidget* parent):
     m_toolBar->setObjectName("repositoryToolBar");
     m_toolBar->setMovable(false);
     m_toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
-    int icon = style()->pixelMetric(QStyle::PM_SmallIconSize);
     m_toolBar->setIconSize(QSize(icon, icon));
     QActionGroup* layouts = new QActionGroup(this);
     m_treeAction = m_toolBar->addAction(QIcon(":/Icons/images/repository-tree.png"), tr("Tree"));
@@ -116,10 +175,6 @@ RepositoryView::RepositoryView(QWidget* parent):
     m_ignoredAction->setObjectName("actionRepositoryIgnored");
     m_ignoredAction->setCheckable(true);
     m_ignoredAction->setToolTip(tr("The files git ignores too"));
-    m_toolBar->addSeparator();
-    m_refreshAction = m_toolBar->addAction(QIcon(":/Icons/images/refresh.png"), tr("Refresh"));
-    m_refreshAction->setObjectName("actionRepositoryRefresh");
-    m_refreshAction->setToolTip(tr("Read the status of the work tree again"));
     filesLayout->addWidget(m_toolBar);
 
     m_pages = new QStackedWidget(files);
@@ -175,27 +230,44 @@ void RepositoryView::setHeading(const QString& text, const QString& toolTip)
     m_headingText = text;
     m_heading->setToolTip(toolTip);
     m_headingRow->setVisible(!text.isEmpty());
-    elideHeading();
+    // the actions act on a work tree only
+    m_actionBar->setVisible(!text.isEmpty());
+    elideLabels();
 }
 
-void RepositoryView::elideHeading()
+void RepositoryView::elideLabels()
 {
-    int room = m_heading->contentsRect().width() - 2 * m_heading->margin();
-    m_heading->setText(m_heading->fontMetrics().elidedText(m_headingText, Qt::ElideRight, qMax(0, room)));
+    elide(m_heading, m_headingText);
+    elide(m_upstream, m_upstreamText);
+    elide(m_busy, m_busyText);
 }
 
 bool RepositoryView::eventFilter(QObject* watched, QEvent* event)
 {
-    if (watched == m_heading && event->type() == QEvent::Resize) elideHeading();
+    if ((watched == m_heading || watched == m_upstream || watched == m_busy) && event->type() == QEvent::Resize) {
+        elideLabels();
+    }
     return QWidget::eventFilter(watched, event);
 }
 
-void RepositoryView::setBranch(const QString& text)
+void RepositoryView::setBranch(const QString& text, const QString& upstream, const QString& toolTip)
 {
     m_branch->setText(text);
-    // the branch takes no more than its text: the rest goes to the folder
+    m_branch->setToolTip(toolTip);
+    m_upstreamText = upstream;
+    m_upstream->setToolTip(toolTip);
+    // the button takes no more than its text: the rest goes to the upstream
     m_branch->setMaximumWidth(text.isEmpty() ? 0 : m_branch->sizeHint().width());
-    m_branch->setVisible(!text.isEmpty());
+    m_branchRow->setVisible(!text.isEmpty());
+    elideLabels();
+}
+
+void RepositoryView::setBusy(const QString& text)
+{
+    m_busyText = text;
+    m_busy->setToolTip(text);
+    m_busyRow->setVisible(!text.isEmpty());
+    elideLabels();
 }
 
 bool RepositoryView::historyShown() const

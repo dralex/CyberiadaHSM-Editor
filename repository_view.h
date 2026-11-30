@@ -39,9 +39,10 @@ class QToolBar;
 class QToolButton;
 class QTreeView;
 
-// The contents of the Repository dock (EDIT-GIT-3..8/15, docs/GIT.md): the folder and the
-// branch button, then the tabs Files — the tools and the files of the work tree, or the line
-// saying why there are none — and History; the window gives it the work tree of the active tab and acts on its requests
+// The contents of the Repository dock (EDIT-GIT-3..8/15/18/24, docs/GIT.md): the folder line,
+// the branch line, the actions and the line of a background command, then the tabs Files — the
+// filters and the files of the work tree, or the line saying why there are none — and History;
+// the window gives it the work tree of the active tab and acts on its requests
 class RepositoryView: public QWidget {
 Q_OBJECT
 public:
@@ -49,7 +50,9 @@ public:
 
     RepositoryModel*  model() const { return m_model; }
     QTreeView*        tree() const { return m_tree; }
+    // the filters of Files; the actions over the tabs, the window adding its own
     QToolBar*         toolBar() const { return m_toolBar; }
+    QToolBar*         actionBar() const { return m_actionBar; }
     QAction*          treeAction() const { return m_treeAction; }
     QAction*          groupsAction() const { return m_groupsAction; }
     QAction*          changedOnlyAction() const { return m_changedOnlyAction; }
@@ -70,12 +73,20 @@ public:
     QString           lineText() const;
     // a new status of the shown work tree: the expanded folders and the current row stay
     void              setSnapshot(const RepositorySnapshot& snapshot);
-    // the first line, hidden without a work tree: its folder, cut to its room, the full path in
-    // its tooltip; the button of its branch, hidden without a text (EDIT-GIT-3/18)
+    // the folder line, hidden with the actions without a work tree: the folder cut to its room,
+    // the full path in its tooltip (EDIT-GIT-3)
     void              setHeading(const QString& text, const QString& toolTip = QString());
     QString           heading() const { return m_headingText; }
-    void              setBranch(const QString& text);
+    // the branch line, hidden without a text: the button of the branch, its upstream after it
+    // cut to its room, the same tooltip for both (EDIT-GIT-18)
+    void              setBranch(const QString& text, const QString& upstream = QString(),
+                                const QString& toolTip = QString());
     QToolButton*      branchButton() const { return m_branch; }
+    QString           upstreamText() const { return m_upstreamText; }
+    // the line of a background command under the actions, with Stop; an empty text hides it
+    // (EDIT-GIT-24)
+    void              setBusy(const QString& text);
+    QString           busyText() const { return m_busyText; }
     // the row of the file of the active tab made current and shown
     void              setCurrentFile(const QString& path);
     // the files of the selected rows, a folder or a group standing for its files
@@ -96,6 +107,8 @@ signals:
     void              untrackedChanged(bool on);
     void              ignoredChanged(bool on);
     void              refreshRequested();
+    // Stop of the line of a background command
+    void              stopRequested();
     // the History tab came in front or went behind
     void              historyShownChanged(bool shown);
 
@@ -109,15 +122,22 @@ private:
     void              saveViewState();
     void              restoreViewState();
     void              rowActivated(const QModelIndex& index);
-    void              elideHeading();
+    void              elideLabels();
     bool              eventFilter(QObject* watched, QEvent* event) override;
 
     RepositoryModel*  m_model;
     QToolBar*         m_toolBar;
+    QToolBar*         m_actionBar;
     QWidget*          m_headingRow;
     QLabel*           m_heading;
     QString           m_headingText;
+    QWidget*          m_branchRow;
     QToolButton*      m_branch;
+    QLabel*           m_upstream;
+    QString           m_upstreamText;
+    QWidget*          m_busyRow;
+    QLabel*           m_busy;
+    QString           m_busyText;
     QTabWidget*       m_tabs;
     HistoryView*      m_history;
     QStackedWidget*   m_pages;
