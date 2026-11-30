@@ -56,6 +56,8 @@ public:
     QPushButton*    commitButton() const { return m_commitButton; }
     // the notes over the message: the unsaved tabs, the merge, git's message
     QString         notes() const;
+    // one more note: a staged diagram that does not open (EDIT-GIT-14)
+    void            addNote(const QString& note);
 
 private:
     void            updateCommit();
@@ -64,6 +66,7 @@ private:
 
     bool            m_hasStaged = false;
     bool            m_conflicted = false;
+    bool            m_merging = false;
     Commit          m_commit;
     LastMessage     m_last;
     QListWidget*    m_staged;

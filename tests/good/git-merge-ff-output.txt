@@ -1,0 +1,14 @@
+== tabs
+count: 2
+0 h.graphml hsm
+1 h.graphml ↔ ORIG_HEAD diff active
+== repository
+root git-merge-ff
+branch main
+* main
+  other
+.. h.graphml open
+.. other.txt
+== history
+e8ce3d7 geometry
+ed32017 first

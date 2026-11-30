@@ -55,6 +55,7 @@ class FindBar;
 class DiskBar;
 class RepositoryView;
 class HistoryView;
+class MergeDialog;
 class QFileSystemWatcher;
 class QTimer;
 class ShortcutMap;
@@ -201,6 +202,8 @@ public:
     QAction*                actionGitFetch = nullptr;
     QAction*                actionGitPull = nullptr;
     QAction*                actionGitPush = nullptr;
+    QAction*                actionGitMerge = nullptr;
+    QAction*                actionGitMergeAbort = nullptr;
     QAction*                actionGitRefresh = nullptr;
 
     // the git commands of the editor on the work tree of the active tab (EDIT-GIT-9..15,
@@ -236,6 +239,18 @@ public:
     bool                    gitPush(const QString& remote, QString* error);
     // the work tree of the command in the background, nullptr without one
     RepositoryService*      gitRunning() const { return m_gitRunning.data(); }
+    // the merge (EDIT-GIT-28..31): the unsaved tabs of the work tree saved first, the merge
+    // stopped before its commit (EDIT-GIT-29); summary: the words of its end for the user
+    bool                    gitMerge(const QString& revision, QString* error, QString* summary = nullptr);
+    bool                    gitMergeAbort(QString* error);
+    // conflicted files resolved by a side, a side that deleted a file removes it (EDIT-GIT-30)
+    bool                    gitTake(const QStringList& paths, bool theirs, QString* error);
+    // the diff tab of a file between two sides (EDIT-GIT-12/28/30): head, index, base, ours,
+    // theirs, merge-base or a revision; the tab of the file for an empty target
+    ComparisonDocument*     gitCompareSides(const QString& path, const QString& base, const QString& target,
+                                            QString* error);
+    // the non-modal Merge dialog, nullptr when closed
+    MergeDialog*            mergeDialog() const;
     // the menu of the branch button and Git > Branch, filled when it opens
     QMenu*                  gitBranchMenu() const { return m_branchMenu; }
     // the branch line (EDIT-GIT-18): the button text — devel, detached at 3f2a9c1, devel (no
@@ -588,6 +603,23 @@ private:
     void                    fetchRemotes();
     void                    pullUpstream();
     void                    pushBranch();
+    // the merge in the GUI: the dialog, the button of the dock, the conflict entries
+    QPointer<MergeDialog>   m_mergeDialog;
+    QAction*                m_dockMerge = nullptr;
+    void                    mergeBranch();
+    void                    abortMerge();
+    void                    takeFiles(const QStringList& paths, bool theirs);
+    bool                    gitMergeIn(RepositoryService* service, const QString& revision, QString* error,
+                                       QString* summary);
+    ComparisonDocument*     compareSides(RepositoryService* service, const QString& path, const QString& base,
+                                         const QString& target, QString* error);
+    // a side of a compare as DiffOrigin takes it: its revision and its label; other is the
+    // revision of the other side, for merge-base
+    bool                    gitSide(RepositoryService* service, const QString& path, const QString& side,
+                                    const QString& other, QString* revision, QString* label, QString* error) const;
+    // a diff tab of the file's tab, opened first, against the base; a diff tab of two sides
+    ComparisonDocument*     compareWithTab(const QString& file, const DiffOrigin& base, QString* error);
+    ComparisonDocument*     compareOrigins(const DiffOrigin& base, const DiffOrigin& target, QString* error);
     // the dock toolbar acts on the selected rows, the menu on the active tab's file
     QAction*                m_dockStage = nullptr;
     QAction*                m_dockUnstage = nullptr;

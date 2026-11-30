@@ -561,6 +561,13 @@ add_git_test(pull-conflict h.graphml 0)
 add_git_test(push h.graphml 0)
 add_git_test(push-new h.graphml 0)
 add_git_test(push-reject h.graphml 4)
+# the merge, its review and its conflicts (EDIT-GIT-28..31)
+add_git_test(merge-ff h.graphml 0)
+add_git_test(merge h.graphml 0)
+add_git_test(merge-conflict h.graphml 0)
+add_git_test(merge-take h.graphml 0)
+add_git_test(merge-abort h.graphml 0)
+add_git_test(merge-reject h.graphml 4)
 add_text_test(text-fill-reject texts/blink.cpp 4)
 
 # the outline of the active Markdown tab after the script, the == outline section alone

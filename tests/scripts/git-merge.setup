@@ -1,0 +1,14 @@
+# both branches changed different files
+git init -q
+git symbolic-ref HEAD refs/heads/main
+copy diagrams/hierarchy.graphml h.graphml
+copy texts/notes.md notes.md
+write other.txt other
+git add -A
+git commit -q -m first
+git checkout -q -b other
+write other.txt theirs
+git commit -q -a -m theirs
+git checkout -q main
+write notes.md mine
+git commit -q -a -m mine

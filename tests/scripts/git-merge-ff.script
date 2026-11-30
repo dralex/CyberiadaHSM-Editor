@@ -1,0 +1,4 @@
+# a merge of a branch ahead: a fast-forward, the clean tab reads the new file; the compare
+# with ORIG_HEAD shows what came (EDIT-GIT-13/28/29)
+git merge other
+git compare h.graphml ORIG_HEAD

@@ -89,6 +89,16 @@ void parseRefs(const QByteArray& out, QStringList* branches, QStringList* remote
 // git remote: a name a line
 QStringList parseRemotes(const QByteArray& out);
 
+// a file a revision changed (git diff --name-status -z): its letter, its path, the old path
+// of a rename or a copy; both: the other side changed it too (EDIT-GIT-28)
+struct ChangedFile {
+    QChar   letter;
+    QString path;
+    QString oldPath;
+    bool    both = false;
+};
+QVector<ChangedFile> parseNameStatus(const QByteArray& out);
+
 // a commit of git log -z --format=%H%x1f%h%x1f%ad%x1f%an%x1f%s
 struct LogEntry {
     QString hash;

@@ -74,9 +74,10 @@ public:
     bool                      start(const QStringList& args);
     bool                      isRunning() const { return !m_command.isNull(); }
     void                      stop();
-    // the bytes of a file of the work tree in a revision, or in the index for an empty one
-    // (EDIT-GIT-12): a file the revision lacks is empty, a staged rename has its old path; false
-    // with the reason for a revision git does not know and an unmerged file in the index
+    // the bytes of a file of the work tree in a revision, or in the index for an empty one, or
+    // in a stage of a conflict — :1 the base, :2 ours, :3 theirs (EDIT-GIT-12/30): a file the
+    // revision or the stage lacks is empty, a staged rename has its old path; false with the
+    // reason for a revision git does not know and an unmerged file in the index
     bool                      base(const QString& path, const QString& revision, QByteArray* bytes,
                                    QString* error) const;
     // the commits of a file, its renames followed, or of the work tree for an empty path
@@ -84,6 +85,15 @@ public:
     QVector<LogEntry>         log(const QString& path, int count, int skip, QString* error) const;
     // the message of the last commit, empty before the first one (Amend, EDIT-GIT-14)
     QString                   lastMessage() const;
+    // the message git prepared for the merge in progress, its comments left out (EDIT-GIT-14)
+    QString                   mergeMessage() const;
+    // what a merge of a revision brings (EDIT-GIT-28): its commits HEAD has not got, the files
+    // it changed since the merge base, both for those the branch changed too; false with the
+    // reason for a revision git does not know
+    bool                      mergePreview(const QString& revision, int* commits, QVector<ChangedFile>* files,
+                                           QString* error) const;
+    // the commit of a revision, empty for one git does not know or starting with -
+    QString                   commitOf(const QString& revision) const;
     // the message typed and not committed, kept until the editor exits (EDIT-GIT-14)
     QString                   pendingMessage() const { return m_pendingMessage; }
     void                      setPendingMessage(const QString& message) { m_pendingMessage = message; }

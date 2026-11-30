@@ -1,0 +1,3 @@
+# Abort Merge: the files and the index back to main as before the merge (EDIT-GIT-31)
+git merge other
+git merge-abort

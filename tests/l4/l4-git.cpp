@@ -209,6 +209,19 @@ void TestGit::test_files_and_branches()
 	QVERIFY(branches.isEmpty() && remoteBranches.isEmpty());
 	QCOMPARE(parseRemotes("origin\nupstream\n"), QStringList() << "origin" << "upstream");
 	QVERIFY(parseRemotes(QByteArray()).isEmpty());
+	// the files a revision changed, a rename with its old path (EDIT-GIT-28)
+	QByteArray names = QByteArray("M") + '\0' + "a b.txt" + '\0' + "R100" + '\0' + "old.md" + '\0' + "new.md" + '\0'
+	                   + "D" + '\0' + "gone.txt" + '\0';
+	QVector<ChangedFile> changed = parseNameStatus(names);
+	QCOMPARE(changed.size(), 3);
+	QCOMPARE(changed.at(0).letter, QChar('M'));
+	QCOMPARE(changed.at(0).path, QString("a b.txt"));
+	QCOMPARE(changed.at(1).letter, QChar('R'));
+	QCOMPARE(changed.at(1).oldPath, QString("old.md"));
+	QCOMPARE(changed.at(1).path, QString("new.md"));
+	QCOMPARE(changed.at(2).path, QString("gone.txt"));
+	QVERIFY(!changed.at(2).both);
+	QVERIFY(parseNameStatus(QByteArray()).isEmpty());
 }
 
 // EDIT-GIT-24: git's --progress lines, the last one shown, the overwritten ones left out of

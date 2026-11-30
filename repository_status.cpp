@@ -192,6 +192,26 @@ QStringList parseRemotes(const QByteArray& out)
     return remotes;
 }
 
+QVector<ChangedFile> parseNameStatus(const QByteArray& out)
+{
+    // the letter (a score after R and C) a record, then the path, the old path first for R and C
+    QVector<ChangedFile> files;
+    QList<QByteArray> records = out.split(RECORD_END);
+    for (int i = 0; i + 1 < records.size(); i++) {
+        const QByteArray& status = records.at(i);
+        if (status.isEmpty()) continue;
+        ChangedFile f;
+        f.letter = QLatin1Char(status.at(0));
+        if (f.letter == QLatin1Char('R') || f.letter == QLatin1Char('C')) {
+            if (i + 2 >= records.size()) break;
+            f.oldPath = QString::fromUtf8(records.at(++i));
+        }
+        f.path = QString::fromUtf8(records.at(++i));
+        if (!f.path.isEmpty()) files.append(f);
+    }
+    return files;
+}
+
 QVector<LogEntry> parseLog(const QByteArray& out)
 {
     QVector<LogEntry> log;

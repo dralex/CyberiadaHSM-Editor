@@ -1,0 +1,7 @@
+# what the branch brings, before the merge; the merge stops on the conflicts, the diagram holds
+# ours and its tab reads it; the tab against theirs and the base, their changes (EDIT-GIT-28..30)
+git compare h.graphml merge-base other
+git merge other
+git compare h.graphml theirs
+git compare h.graphml base
+git compare h.graphml base theirs

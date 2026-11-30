@@ -1,0 +1,11 @@
+# a branch ahead of main
+git init -q
+git symbolic-ref HEAD refs/heads/main
+copy diagrams/hierarchy.graphml h.graphml
+write other.txt other
+git add -A
+git commit -q -m first
+git checkout -q -b other
+copy diagrams/geometry.graphml h.graphml
+git commit -q -a -m geometry
+git checkout -q main

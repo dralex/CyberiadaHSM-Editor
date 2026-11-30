@@ -35,6 +35,7 @@
 #include "smeditor_window.h"
 #include "cyberiadasm_model.h"
 #include "dialogs/preferences_dialog.h"
+#include "dialogs/merge_dialog.h"
 #include "code_editor.h"
 #include "git_process.h"
 #include "repository_icons.h"
@@ -84,6 +85,8 @@ private slots:
 	void test_branch_label();
 	void test_branch_menu();
 	void test_background_fetch();
+	void test_merge_dialog();
+	void test_merge_conflict();
 	void test_docks_right();
 
 private:
@@ -452,7 +455,18 @@ void TestRepository::test_dock_follows_tab()
 	}
 	QCOMPARE(actions, QStringList() << "actionRepositoryStage" << "actionRepositoryUnstage" << "actionGitCommit"
 	                                << "|" << "actionGitFetch" << "actionGitPull" << "actionGitPush"
-	                                << "|" << "actionRepositoryRefresh");
+	                                << "actionRepositoryMerge" << "|" << "actionRepositoryRefresh");
+	// the merge button: a click merges, its arrow also aborts (EDIT-GIT-3/28/31)
+	QAction* merge = view->actionBar()->findChild<QAction*>("actionRepositoryMerge");
+	QVERIFY(merge && merge->menu());
+	QCOMPARE(merge->menu()->actions(), QList<QAction*>() << window.actionGitMerge << window.actionGitMergeAbort);
+	QToolButton* mergeButton = qobject_cast<QToolButton*>(view->actionBar()->widgetForAction(merge));
+	QVERIFY(mergeButton);
+	QCOMPARE(mergeButton->popupMode(), QToolButton::MenuButtonPopup);
+	QVERIFY(window.actionGitMerge->isEnabled());
+	QCOMPARE(window.actionGitMerge->toolTip(), QString("Merge a branch into main"));
+	QVERIFY(!window.actionGitMergeAbort->isEnabled());
+	QCOMPARE(window.actionGitMergeAbort->toolTip(), QString("no merge is in progress"));
 	// no remote: the remote actions greyed, the reason in the tooltip (EDIT-GIT-25..27)
 	QVERIFY(!window.actionGitFetch->isEnabled());
 	QCOMPARE(window.actionGitFetch->toolTip(), QString("the repository has no remote"));
@@ -966,6 +980,200 @@ void TestRepository::test_background_fetch()
 	QVERIFY(window.actionGitFetch->isEnabled());
 	// the counts after the fetch: one commit behind
 	QTRY_COMPARE_WITH_TIMEOUT(view->upstreamText(), to + " origin/main " + QChar(0x2193) + "1", 10000);
+}
+
+// EDIT-GIT-28: the Merge dialog — the revisions, the commits and the files a revision brings
+// with the both-changed mark, the compares, a refusal kept open, Merge greyed for nothing to
+// merge and for a revision git does not know
+void TestRepository::test_merge_dialog()
+{
+	MergeDialog::Look look = [](const QString& revision, int* commits, QVector<ChangedFile>* files, QString* error) {
+		if (revision == "nowhere") {
+			*error = "nowhere is not a revision of the repository";
+			return false;
+		}
+		*commits = revision == "main" ? 0 : 2;
+		if (*commits == 0) return true;
+		ChangedFile a;
+		a.letter = 'M';
+		a.path = "diagrams/traffic.graphml";
+		ChangedFile b;
+		b.letter = 'M';
+		b.path = "diagrams/blink.graphml";
+		b.both = true;
+		ChangedFile c;
+		c.letter = 'R';
+		c.oldPath = "old.md";
+		c.path = "notes/night.md";
+		*files << a << b << c;
+		return true;
+	};
+	QStringList compared;
+	MergeDialog::Compare compare = [&compared](const QString& revision, const QString& path, bool mine) {
+		compared << QString("%1 %2 %3").arg(revision, path, mine ? "mine" : "theirs");
+	};
+	int merges = 0;
+	MergeDialog::Merge merge = [&merges](const QString& revision, QString* error) {
+		merges++;
+		if (merges == 1) {
+			*error = QString("%1: refused").arg(revision);
+			return false;
+		}
+		return true;
+	};
+	MergeDialog dialog("devel", QStringList() << "origin/devel" << "main", QStringList() << "blink.graphml",
+	                   look, compare, merge);
+	QCOMPARE(dialog.windowTitle(), QString("Merge into devel"));
+	QCOMPARE(dialog.revision(), QString("origin/devel"));
+	QCOMPARE(dialog.countText(), QString("2 commits to merge"));
+	const QString arrow = QString::fromUtf8(" → ");
+	QCOMPARE(dialog.fileRows(), QStringList() << "  M  diagrams/traffic.graphml"
+	                                          << QString(QChar(0x26A0)) + " M  diagrams/blink.graphml"
+	                                          << "  R  old.md" + arrow + "notes/night.md");
+	QVERIFY(dialog.findChild<QLabel*>("mergeUnsaved")->text().contains("blink.graphml"));
+	QVERIFY(dialog.mergeButton()->isEnabled());
+	QVERIFY(!dialog.theirsButton()->isEnabled());
+	dialog.fileList()->setCurrentRow(1);
+	QVERIFY(dialog.theirsButton()->isEnabled());
+	dialog.theirsButton()->click();
+	dialog.mineButton()->click();
+	QCOMPARE(compared, QStringList() << "origin/devel diagrams/blink.graphml theirs"
+	                                 << "origin/devel diagrams/blink.graphml mine");
+	// a refusal keeps the dialog open with git's message
+	dialog.show();
+	dialog.mergeButton()->click();
+	QVERIFY(dialog.isVisible());
+	QCOMPARE(dialog.errorText(), QString("origin/devel: refused"));
+	dialog.mergeButton()->click();
+	QCOMPARE(dialog.result(), int(QDialog::Accepted));
+	QCOMPARE(merges, 2);
+	// nothing to merge, a revision git does not know: Merge greyed
+	MergeDialog other("devel", QStringList() << "main", QStringList(), look, compare, merge);
+	QCOMPARE(other.countText(), QString("Already merged"));
+	QVERIFY(!other.mergeButton()->isEnabled());
+	QVERIFY(!other.findChild<QLabel*>("mergeUnsaved"));
+	other.revisionBox()->setEditText("nowhere");
+	other.updatePreview();
+	QCOMPARE(other.countText(), QString("nowhere is not a revision of the repository"));
+	QVERIFY(!other.mergeButton()->isEnabled());
+	QVERIFY(other.fileRows().isEmpty());
+}
+
+// the context menu of the conflicted row is up: its entries noted, the chosen one triggered
+static QStringList g_conflictEntries;
+static QString g_conflictChoice;
+static void driveConflictMenu()
+{
+	QMenu* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+	if (!menu) {
+		QTimer::singleShot(5, driveConflictMenu);
+		return;
+	}
+	g_conflictEntries.clear();
+	QAction* chosen = nullptr;
+	for (QAction* action : menu->actions()) {
+		if (action->isSeparator()) continue;
+		g_conflictEntries << action->text() + (action->isEnabled() ? "" : " (off)");
+		if (action->text() == g_conflictChoice) chosen = action;
+	}
+	// chosen by the keyboard, so its exec returns it
+	if (!chosen) {
+		menu->close();
+		return;
+	}
+	menu->setActiveAction(chosen);
+	QTest::keyClick(menu, Qt::Key_Return);
+}
+
+// EDIT-GIT-29..31: a merge stopped on a conflict: the diagram holding ours and opening, the
+// text keeping the markers, the summary, the conflict entries and their compares, a side
+// taken, the merge aborted
+void TestRepository::test_merge_conflict()
+{
+	if (!haveGit) QSKIP("no git 2.23 or later");
+	QString root = makeRepository("merge-conflict");
+	git(root, QStringList() << "checkout" << "-q" << "-b" << "other");
+	QFile::remove(QDir(root).filePath("h.graphml"));
+	QFile::copy("diagrams/lift.graphml", QDir(root).filePath("h.graphml"));
+	write(QDir(root).filePath("docs/notes.md"), "# Theirs\n");
+	git(root, QStringList() << "commit" << "-q" << "-a" << "-m" << "theirs");
+	git(root, QStringList() << "checkout" << "-q" << "main");
+	QFile::remove(QDir(root).filePath("h.graphml"));
+	QFile::copy("diagrams/geometry.graphml", QDir(root).filePath("h.graphml"));
+	QFile::setPermissions(QDir(root).filePath("h.graphml"), QFile::ReadOwner | QFile::WriteOwner);
+	write(QDir(root).filePath("docs/notes.md"), "# Mine\n");
+	git(root, QStringList() << "commit" << "-q" << "-a" << "-m" << "mine");
+	QByteArray ours;
+	{
+		QFile file(QDir(root).filePath("h.graphml"));
+		QVERIFY(file.open(QIODevice::ReadOnly));
+		ours = file.readAll();
+	}
+	CyberiadaSMEditorWindow window;
+	window.resize(1200, 800);
+	window.show();
+	QVERIFY(QTest::qWaitForWindowExposed(&window));
+	QString error, summary;
+	QVERIFY(window.openFile(QDir(root).filePath("h.graphml"), &error));
+	EditorDocument* tab = window.currentTab();
+	QVERIFY(window.gitMerge("other", &error, &summary));
+	QVERIFY(summary.contains("The merge stopped before its commit."));
+	QVERIFY(summary.contains("Conflicts:\ndocs/notes.md\nh.graphml"));
+	RepositoryService* service = window.repositoryOf(tab);
+	QCOMPARE(service->snapshot().state, QString("merging"));
+	QVERIFY(service->snapshot().entry("h.graphml")->conflicted());
+	// the diagram holds ours, so it reads; the text keeps the markers of git
+	QFile diagram(QDir(root).filePath("h.graphml"));
+	QVERIFY(diagram.open(QIODevice::ReadOnly));
+	QCOMPARE(diagram.readAll(), ours);
+	diagram.close();
+	QFile notes(QDir(root).filePath("docs/notes.md"));
+	QVERIFY(notes.open(QIODevice::ReadOnly));
+	QVERIFY(notes.readAll().contains("<<<<<<<"));
+	notes.close();
+	QVERIFY(!window.actionGitMerge->isEnabled());
+	QVERIFY(window.actionGitMergeAbort->isEnabled());
+	QVERIFY(!window.actionGitPull->isEnabled());
+	// the conflict entries of the context menu; Their Changes: base and theirs from git
+	RepositoryView* view = window.repositoryView();
+	QTRY_VERIFY_WITH_TIMEOUT(view->model()->indexOf("h.graphml").isValid(), 10000);
+	window.setCurrentDocument(tab);
+	view->setCurrentFile("h.graphml");
+	QRect row = view->tree()->visualRect(view->model()->indexOf("h.graphml"));
+	g_conflictChoice = "Their Changes";
+	int tabs = window.documentCount();
+	QTimer::singleShot(0, driveConflictMenu);
+	emit view->tree()->customContextMenuRequested(row.center());
+	QVERIFY(g_conflictEntries.contains("Compare with Theirs"));
+	QVERIFY(g_conflictEntries.contains("Compare with the Base"));
+	QVERIFY(g_conflictEntries.contains("Their Changes"));
+	QVERIFY(g_conflictEntries.contains("Take Ours"));
+	QVERIFY(g_conflictEntries.contains("Take Theirs"));
+	QVERIFY(g_conflictEntries.contains("Compare with the Index (off)"));
+	QTRY_COMPARE(window.documentCount(), tabs + 1);
+	QCOMPARE(window.currentTab()->title(), QString("h.graphml @ theirs ") + QChar(0x2194) + " base");
+	// the tab of the file against theirs
+	QVERIFY(window.gitCompareSides("h.graphml", "theirs", QString(), &error));
+	QCOMPARE(window.currentTab()->title(), QString("h.graphml ") + QChar(0x2194) + " theirs");
+	QVERIFY(!window.gitCompareSides("h.graphml", "index", QString(), &error));
+	QVERIFY(error.contains("in conflict"));
+	// Take Theirs: the file is theirs and staged, the clean tab reads it
+	window.setCurrentDocument(tab);
+	QVERIFY(window.gitTake(QStringList() << "h.graphml", true, &error));
+	// the GUI reads the status in the background: here at once
+	service->refresh(true);
+	QVERIFY(service->snapshot().entry("h.graphml")->staged());
+	QVERIFY(!service->snapshot().entry("h.graphml")->conflicted());
+	QVERIFY(!window.gitTake(QStringList() << "h.graphml", true, &error));
+	QVERIFY(error.contains("not in conflict"));
+	// Abort Merge: back to main as before
+	QVERIFY(window.gitMergeAbort(&error));
+	service->refresh(true);
+	QVERIFY(service->snapshot().state.isEmpty());
+	QVERIFY(diagram.open(QIODevice::ReadOnly));
+	QCOMPARE(diagram.readAll(), ours);
+	QVERIFY(!window.gitMergeAbort(&error));
+	QCOMPARE(error, QString("no merge is in progress"));
 }
 
 // EDIT-UI-6: the git docks at the right, tabs of the structure tree, the tree in front in a

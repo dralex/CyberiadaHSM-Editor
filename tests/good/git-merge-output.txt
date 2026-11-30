@@ -1,0 +1,16 @@
+== tabs
+count: 1
+0 h.graphml hsm active
+== repository
+root git-merge
+branch main
+* main
+  other
+.. h.graphml open
+.. notes.md
+.. other.txt
+== history
+6c9fb13 merge other
+3cda8e9 mine
+62dc169 theirs
+44eaa61 first
