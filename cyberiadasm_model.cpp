@@ -3242,7 +3242,10 @@ Cyberiada::Element* CyberiadaSMModel::pasteElement(Cyberiada::ElementCollection*
     Cyberiada::Element* copied = src->copy(parent);
     parent->add_element(copied);
     if (Cyberiada::ElementCollection* subtree = dynamic_cast<Cyberiada::ElementCollection*>(copied)) {
-        root->rebind_subjects(*subtree);
+        // rebind only the COPY's comment subjects to the copied targets; using the
+        // whole document here re-bound the ORIGINALS' subjects to the copy too,
+        // since the copy briefly shares its elements' ids with the originals
+        subtree->rebind_subjects(*subtree);
     }
 
     std::vector<Cyberiada::Element*> all;
@@ -3290,6 +3293,40 @@ Cyberiada::Element* CyberiadaSMModel::pasteElement(Cyberiada::ElementCollection*
             t->update(s, tg);
             t->set_id(freshTransitionId(root, s, tg));
             sm->add_element(t);
+        }
+    }
+
+    // regenerate the copied comments' subject-link edge ids from the new comment
+    // id and the rebound target ids. A comment subject is serialized as a graphml
+    // edge whose id is <comment>-<target>; left unchanged, a pasted comment keeps
+    // the original's subject-edge ids and clashes with them on a strict reload
+    // (the duplicate-edge-id failure)
+    for (size_t i = 0; i < all.size(); i++) {
+        Cyberiada::Comment* cm = dynamic_cast<Cyberiada::Comment*>(all[i]);
+        if (!cm || !cm->has_subjects()) continue;
+        std::vector<Cyberiada::ID> used;
+        size_t subs = cm->get_subjects().size();
+        for (size_t si = 0; si < subs; si++) {
+            const Cyberiada::CommentSubject& s = cm->get_subjects()[si];
+            Cyberiada::Element* tgt = const_cast<Cyberiada::Element*>(s.get_element());
+            Cyberiada::ID tid = tgt ? tgt->get_id() : Cyberiada::ID();
+            Cyberiada::ID base = cm->get_id() + "-" + tid;
+            Cyberiada::ID cand = base;
+            for (int k = 0; root->find_element_by_id(cand)
+                     || std::find(used.begin(), used.end(), cand) != used.end(); k++)
+                cand = base + "#" + std::to_string(k);
+            used.push_back(cand);
+            if (cand == s.get_id()) continue;
+            Cyberiada::CommentSubject ns = s.has_fragment()
+                ? Cyberiada::CommentSubject(cand, tgt, s.get_type(), s.get_fragment(),
+                                            s.get_geometry_source_point(),
+                                            s.get_geometry_target_point(),
+                                            s.get_geometry_polyline())
+                : Cyberiada::CommentSubject(cand, tgt,
+                                            s.get_geometry_source_point(),
+                                            s.get_geometry_target_point(),
+                                            s.get_geometry_polyline());
+            cm->update_subject(si, ns);
         }
     }
 

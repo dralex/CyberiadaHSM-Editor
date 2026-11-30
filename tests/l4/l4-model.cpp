@@ -50,6 +50,7 @@ private slots:
 	void test_reparent();
 	void test_subjects();
 	void test_subject_on_transition();
+	void test_paste_comment_subject_ids();
 	void test_read_only();
 	void test_delete();
 	void test_geometry_declaration();
@@ -284,6 +285,56 @@ void TestModel::test_subject_on_transition()
 	// deleting the transition strips the subject pointing at it
 	QVERIFY(model->deleteElement(model->elementToIndex(t)));
 	QVERIFY(!c->has_subjects());
+}
+
+// every comment subject-link id in a subtree, for the uniqueness check
+static void collectSubjectIds(const Cyberiada::Element* e, QStringList& ids)
+{
+	if (e->get_type() == Cyberiada::elementComment || e->get_type() == Cyberiada::elementFormalComment) {
+		const std::vector<Cyberiada::CommentSubject>& subs =
+			static_cast<const Cyberiada::Comment*>(e)->get_subjects();
+		for (size_t i = 0; i < subs.size(); i++) ids << QString::fromStdString(subs[i].get_id());
+	}
+	if (const Cyberiada::ElementCollection* c = dynamic_cast<const Cyberiada::ElementCollection*>(e)) {
+		Cyberiada::ConstElementList ch = c->get_children();
+		for (Cyberiada::ConstElementList::const_iterator i = ch.begin(); i != ch.end(); ++i)
+			collectSubjectIds(*i, ids);
+	}
+}
+
+void TestModel::test_paste_comment_subject_ids()
+{
+	// pasting a composite that holds a comment with a subject link gives the copy
+	// fresh subject-link edge ids and leaves the original's untouched, so a strict
+	// reload does not reject a duplicate edge id (polygon P-13)
+	Cyberiada::StateMachine* sm = static_cast<Cyberiada::StateMachine*>(
+		model->indexToElement(model->firstSMIndex()));
+	QVERIFY(sm);
+	Cyberiada::State* comp = model->newState(sm, "Comp", Cyberiada::Action(),
+											 Cyberiada::Rect(-500, -400, 300, 220));
+	Cyberiada::State* child = model->newState(comp, "Child", Cyberiada::Action(),
+											  Cyberiada::Rect(0, 0, 120, 80));
+	Cyberiada::Comment* note = model->newComment(comp, "note");
+	QVERIFY(comp && child && note);
+	QVERIFY(model->newCommentSubject(model->elementToIndex(note), child,
+									 Cyberiada::commentSubjectElement, QString()));
+	QCOMPARE(note->get_subjects().size(), (size_t)1);
+	Cyberiada::ID origId = note->get_subjects()[0].get_id();
+
+	QVERIFY(model->pasteElement(sm, comp) != NULL);
+
+	// the original's subject link is unchanged; across the document every subject
+	// link id is unique (no duplicate edge the strict loader would reject)
+	QCOMPARE(note->get_subjects().size(), (size_t)1);
+	QCOMPARE(note->get_subjects()[0].get_id(), origId);
+	QCOMPARE(QString::fromStdString(note->get_subjects()[0].get_element()->get_id()),
+			 QString::fromStdString(child->get_id()));
+	QStringList ids;
+	collectSubjectIds(model->rootDocument(), ids);
+	QCOMPARE(ids.size(), 2);
+	QSet<QString> unique;
+	for (int i = 0; i < ids.size(); i++) unique.insert(ids.at(i));
+	QCOMPARE(unique.size(), ids.size());
 }
 
 // a state "Moving" with entry/ motor.on() and TIMEOUT [count > 3] / stop(), a
