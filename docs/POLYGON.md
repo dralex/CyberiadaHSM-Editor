@@ -342,8 +342,9 @@ the repo in a clean dir, the editor script runs `stage`/`commit`/`branch`/`switc
 times in one dirty workdir, so a `git commit` is not idempotent under replay; and `--dump-repository`
 resolves the nearest work tree, which for a corpus document is the editor's own repository, not a
 hermetic one. The polygon's contribution to git is limited to **reading** the sections —
-`polygon/dump.py` parses `== repository` (root, branch or detached head, the local branches, the
-per-file `XY` status) and `== history` (the commits) — so a future one-shot check or an LLM mission
+`polygon/dump.py` parses `== repository` (root, branch or detached head, the upstream with ahead
+and behind, the merge or rebase state, the local branches, the remotes and the remote-tracking
+branches, the per-file `XY` status) and `== history` (the commits) — so a future one-shot check or an LLM mission
 can inspect git state; `dump.compare` ignores them, as it does `== text`.
 
 Deterministic drills are the primary, guaranteed-coverage form, run with `drill --which

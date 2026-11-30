@@ -26,6 +26,7 @@
 
 #include <QByteArray>
 #include <QCoreApplication>
+#include <QMetaType>
 #include <QProcessEnvironment>
 #include <QString>
 #include <QStringList>
@@ -44,6 +45,7 @@ struct GitResult {
     // git's message, else the reason git did not run
     QString    message() const;
 };
+Q_DECLARE_METATYPE(GitResult)
 
 // The git program of the editor (EDIT-GIT-1, EDIT-GIT-17): the one of Preferences > Git,
 // else git in PATH, 2.23 or later; every run has stdin closed (the input aside), no
@@ -59,12 +61,22 @@ public:
     // why no git runs: git is off, git is not found; empty when one does
     static QString             unavailableReason();
     static QProcessEnvironment environment();
+    // the environment of a command that reaches a remote (EDIT-GIT-24): ssh asks nothing,
+    // unless the user set an ssh command of their own
+    static QProcessEnvironment remoteEnvironment(const QString& folder);
 
-    // run in the folder and wait (the batch mode, the commands of the user)
+    // run in the folder and wait (the batch mode, the commands of the user); remote: a command
+    // that reaches a remote
     static GitResult           run(const QString& folder, const QStringList& args,
-                                   const QByteArray& input = QByteArray());
-    // a process set up to run in the folder, not started (the reads in the GUI)
-    static QProcess*           create(const QString& folder, const QStringList& args, QObject* parent);
+                                   const QByteArray& input = QByteArray(), bool remote = false);
+    // a process set up to run in the folder, not started (the reads and the remote commands in
+    // the GUI)
+    static QProcess*           create(const QString& folder, const QStringList& args, QObject* parent,
+                                      bool remote = false);
+    // git's stderr without the progress lines it overwrote (the \r of --progress)
+    static QString             withoutProgress(const QString& err);
+    // the last line of git's stderr, the progress line it is writing included
+    static QString             lastLine(const QByteArray& err);
     // the result of a finished process made by create()
     static GitResult           result(QProcess* process);
 

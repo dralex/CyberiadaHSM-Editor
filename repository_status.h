@@ -66,6 +66,8 @@ struct RepositorySnapshot {
     int         behind = 0;
     QString     state;             // "merging", "rebasing" or empty
     QStringList branches;          // the local branches
+    QStringList remotes;           // the remotes
+    QStringList remoteBranches;    // the remote-tracking branches, <remote>/<branch>
     QVector<StatusEntry> entries;  // sorted by path
 
     bool        detached() const { return branch.isEmpty(); }
@@ -81,8 +83,11 @@ bool parseStatus(const QByteArray& out, RepositorySnapshot* snapshot);
 QStringList parseFiles(const QByteArray& out);
 // the tracked files the status left out are unchanged; the entries sorted by path
 void addTrackedFiles(RepositorySnapshot* snapshot, const QStringList& tracked);
-// git for-each-ref --format=%(refname:short)%00 refs/heads: the local branches
-QStringList parseBranches(const QByteArray& out);
+// git for-each-ref --format=%(refname)%00 refs/heads refs/remotes: the local branches and
+// the remote-tracking ones, <remote>/HEAD aside
+void parseRefs(const QByteArray& out, QStringList* branches, QStringList* remoteBranches);
+// git remote: a name a line
+QStringList parseRemotes(const QByteArray& out);
 
 // a commit of git log -z --format=%H%x1f%h%x1f%ad%x1f%an%x1f%s
 struct LogEntry {

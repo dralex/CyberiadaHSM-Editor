@@ -233,6 +233,8 @@ void dumpRepository(CyberiadaSMEditorWindow* win, std::ostream& os)
 	for (const QString& branch : s.branches) {
 		os << (branch == s.branch ? "* " : "  ") << branch.toStdString() << std::endl;
 	}
+	for (const QString& remote : s.remotes) os << "remote " << remote.toStdString() << std::endl;
+	for (const QString& branch : s.remoteBranches) os << "remote-branch " << branch.toStdString() << std::endl;
 	// the open files of the work tree and their unsaved edits
 	QHash<QString, bool> open;
 	QDir root(s.root);

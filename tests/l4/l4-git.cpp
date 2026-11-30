@@ -39,6 +39,8 @@ private slots:
 	void test_parse_paths();
 	void test_parse_refused();
 	void test_files_and_branches();
+	void test_progress_lines();
+	void test_remote_command();
 	void test_parse_log();
 	void test_git_off();
 	void test_root_of();
@@ -75,6 +77,7 @@ void TestGit::initTestCase()
 	SettingsManager::instance().setGitEnabled(true);
 	SettingsManager::instance().setGitProgram(QString());
 	haveGit = !GitProcess::program().isEmpty();
+	qRegisterMetaType<GitResult>();
 }
 
 void TestGit::write(const QString& path, const QByteArray& bytes)
@@ -195,8 +198,74 @@ void TestGit::test_files_and_branches()
 	QVERIFY(s.entry("a.txt")->unchanged());
 	QVERIFY(s.entry("c.txt")->modified());
 	QVERIFY(s.entry("docs/b.md")->unchanged());
-	QCOMPARE(parseBranches(QByteArray("devel") + '\0' + '\n' + "main" + '\0'), QStringList() << "devel" << "main");
-	QVERIFY(parseBranches(QByteArray()).isEmpty());
+	// the local branches and the remote-tracking ones, <remote>/HEAD aside (EDIT-GIT-18/25)
+	QByteArray refs = QByteArray("refs/heads/devel") + '\0' + '\n' + "refs/heads/feature/night" + '\0' + '\n'
+	                  + "refs/remotes/origin/HEAD" + '\0' + '\n' + "refs/remotes/origin/main" + '\0' + '\n';
+	QStringList branches, remoteBranches;
+	parseRefs(refs, &branches, &remoteBranches);
+	QCOMPARE(branches, QStringList() << "devel" << "feature/night");
+	QCOMPARE(remoteBranches, QStringList() << "origin/main");
+	parseRefs(QByteArray(), &branches, &remoteBranches);
+	QVERIFY(branches.isEmpty() && remoteBranches.isEmpty());
+	QCOMPARE(parseRemotes("origin\nupstream\n"), QStringList() << "origin" << "upstream");
+	QVERIFY(parseRemotes(QByteArray()).isEmpty());
+}
+
+// EDIT-GIT-24: git's --progress lines, the last one shown, the overwritten ones left out of
+// the message
+void TestGit::test_progress_lines()
+{
+	QByteArray err = "Counting objects:  50% (1/2)\rCounting objects: 100% (2/2), done.\nReceiving objects:  45% (9/20)\r";
+	QCOMPARE(GitProcess::lastLine(err), QString("Receiving objects:  45% (9/20)"));
+	QCOMPARE(GitProcess::lastLine(QByteArray()), QString());
+	QCOMPARE(GitProcess::withoutProgress(QString::fromUtf8(err) + "Receiving objects: 100% (20/20), done.\n"),
+	         QString("Counting objects: 100% (2/2), done.\nReceiving objects: 100% (20/20), done.\n"));
+	QCOMPARE(GitProcess::withoutProgress("fatal: no remote\r\n"), QString("fatal: no remote\n"));
+}
+
+// EDIT-GIT-24/25: a remote read with the status, a fetch in the background with its end, Stop
+void TestGit::test_remote_command()
+{
+	if (!haveGit) QSKIP("no git 2.23 or later");
+	QString root = makeRepository("remote-command");
+	QString bare = home.filePath("remote-command.git");
+	git(home.path(), QStringList() << "init" << "-q" << "--bare" << bare);
+	git(root, QStringList() << "remote" << "add" << "origin" << bare);
+	git(root, QStringList() << "push" << "-q" << "-u" << "origin" << "main");
+	RepositoryService* service = RepositoryService::forRoot(RepositoryService::rootOf(root));
+	QVERIFY(service);
+	service->refresh(true);
+	QCOMPARE(service->snapshot().remotes, QStringList() << "origin");
+	QCOMPARE(service->snapshot().remoteBranches, QStringList() << "origin/main");
+	QCOMPARE(service->snapshot().upstream, QString("origin/main"));
+	// ssh asks nothing, unless the user set an ssh command
+	QCOMPARE(GitProcess::remoteEnvironment(root).value("GIT_SSH_COMMAND"), QString("ssh -o BatchMode=yes"));
+	git(root, QStringList() << "config" << "core.sshCommand" << "ssh -i key");
+	QVERIFY(!GitProcess::remoteEnvironment(root).contains("GIT_SSH_COMMAND"));
+	git(root, QStringList() << "config" << "--unset" << "core.sshCommand");
+	// in the background, one at a time; its end with git's answer
+	QSignalSpy finished(service, &RepositoryService::commandFinished);
+	QSignalSpy run(service, &RepositoryService::commandRun);
+	QVERIFY(service->start(QStringList() << "fetch" << "--all" << "--progress"));
+	QVERIFY(service->isRunning());
+	QVERIFY(!service->start(QStringList() << "fetch"));
+	QTRY_VERIFY_WITH_TIMEOUT(finished.count() == 1, 10000);
+	QVERIFY(!service->isRunning());
+	QCOMPARE(run.count(), 1);
+	QCOMPARE(finished.at(0).at(0).toStringList(), QStringList() << "fetch" << "--all" << "--progress");
+	QVERIFY(finished.at(0).at(1).value<GitResult>().ok());
+	// a failure: a remote that is not there
+	QVERIFY(service->start(QStringList() << "fetch" << "nowhere"));
+	QTRY_VERIFY_WITH_TIMEOUT(finished.count() == 2, 10000);
+	GitResult failed = finished.at(1).at(1).value<GitResult>();
+	QVERIFY(!failed.ok());
+	QVERIFY(!failed.message().isEmpty());
+	// Stop ends a command as a failure
+	QVERIFY(service->start(QStringList() << "fetch" << "--all"));
+	service->stop();
+	QTRY_VERIFY_WITH_TIMEOUT(finished.count() == 3, 10000);
+	QVERIFY(!finished.at(2).at(1).value<GitResult>().ok());
+	QVERIFY(finished.at(2).at(1).value<GitResult>().message().endsWith("stopped"));
 }
 
 void TestGit::test_parse_log()

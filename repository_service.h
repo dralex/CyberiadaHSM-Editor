@@ -64,8 +64,16 @@ public:
     void                      setWatching(bool on);
 
     // a command of the user on the work tree, waited for (EDIT-GIT-9..20): commandRun after
-    // it, for the Git output (EDIT-GIT-17); the caller reads the status again
-    GitResult                 command(const QStringList& args, const QByteArray& input = QByteArray());
+    // it, for the Git output (EDIT-GIT-17); the caller reads the status again; remote: a
+    // command that reaches a remote, ssh asking nothing (EDIT-GIT-24)
+    GitResult                 command(const QStringList& args, const QByteArray& input = QByteArray(),
+                                      bool remote = false);
+    // a command that reaches a remote started in the background (EDIT-GIT-24), one at a time:
+    // false while one runs; progress with git's last line, commandRun and commandFinished at
+    // its end; stop ends it, a failure
+    bool                      start(const QStringList& args);
+    bool                      isRunning() const { return !m_command.isNull(); }
+    void                      stop();
     // the bytes of a file of the work tree in a revision, or in the index for an empty one
     // (EDIT-GIT-12): a file the revision lacks is empty, a staged rename has its old path; false
     // with the reason for a revision git does not know and an unmerged file in the index
@@ -84,18 +92,21 @@ signals:
     void                      statusChanged();
     void                      gitChanged();
     void                      commandRun(const QStringList& args, const GitResult& result);
+    void                      progress(const QString& line);
+    void                      commandFinished(const QStringList& args, const GitResult& result);
 
 private:
     RepositoryService(const QString& root, const QString& gitDir, QObject* parent);
 
     // the commands of a read, run one after the other
-    enum ReadStep { readStatus = 0, readFiles, readBranches, readSteps };
+    enum ReadStep { readStatus = 0, readFiles, readRefs, readRemotes, readSteps };
     QStringList               readArguments(ReadStep step) const;
     void                      startStep(ReadStep step);
     void                      stepFinished();
     // the outputs of a read into a snapshot
     void                      applyRead(const QByteArray outputs[]);
     QString                   gitState() const;
+    void                      commandEnded();
 
     QString                   m_root;
     QString                   m_gitDir;
@@ -108,6 +119,11 @@ private:
     QPointer<QProcess>        m_process;
     QFileSystemWatcher*       m_watcher = nullptr;
     QString                   m_pendingMessage;
+    // the command in the background
+    QPointer<QProcess>        m_command;
+    QStringList               m_commandArgs;
+    QByteArray                m_commandErr;
+    bool                      m_stopped = false;
 };
 
 #endif
