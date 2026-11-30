@@ -1,0 +1,13 @@
+# another user pushed a new version of the diagram
+git init -q
+git symbolic-ref HEAD refs/heads/main
+copy diagrams/hierarchy.graphml h.graphml
+copy texts/notes.md notes.md
+write other.txt other
+git add -A
+git commit -q -m first
+remote
+git push -q -u origin main
+other copy diagrams/geometry.graphml h.graphml
+other git commit -q -a -m geometry
+other git push -q

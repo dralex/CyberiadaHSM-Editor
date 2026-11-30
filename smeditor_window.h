@@ -198,6 +198,9 @@ public:
     QAction*                actionGitCompareRevision = nullptr;
     QAction*                actionGitHistory = nullptr;
     QAction*                actionGitCommit = nullptr;
+    QAction*                actionGitFetch = nullptr;
+    QAction*                actionGitPull = nullptr;
+    QAction*                actionGitPush = nullptr;
     QAction*                actionGitRefresh = nullptr;
 
     // the git commands of the editor on the work tree of the active tab (EDIT-GIT-9..15,
@@ -223,6 +226,16 @@ public:
     bool                    gitCreateBranch(const QString& name, const QString& start, bool switchTo,
                                             QString* error);
     bool                    gitDeleteBranch(const QString& name, QString* error);
+    // the remotes (EDIT-GIT-24..27): waited in the batch mode; in the GUI started in the
+    // background, true when started, the end applied when it comes; one at a time in the
+    // window. Pull saves the unsaved tabs of the work tree first (the GUI asked) and ends as a
+    // merge (EDIT-GIT-29); Push of a branch without an upstream sets one at the remote, origin
+    // or the only remote when empty
+    bool                    gitFetch(QString* error);
+    bool                    gitPull(QString* error);
+    bool                    gitPush(const QString& remote, QString* error);
+    // the work tree of the command in the background, nullptr without one
+    RepositoryService*      gitRunning() const { return m_gitRunning.data(); }
     // the menu of the branch button and Git > Branch, filled when it opens
     QMenu*                  gitBranchMenu() const { return m_branchMenu; }
     // the branch line (EDIT-GIT-18): the button text — devel, detached at 3f2a9c1, devel (no
@@ -553,9 +566,28 @@ private:
     bool                    askSaveForSwitch(RepositoryService* service, const QString& branch);
     QStringList             unsavedTabs(RepositoryService* service) const;
     bool                    saveRepositoryTabs(RepositoryService* service, QString* error);
+    // the save question of a command that rewrites the files of the work tree
+    bool                    askSaveTabs(RepositoryService* service, const QString& title,
+                                        const QString& question, const QString& button);
     void                    switchBranch(const QString& branch);
     void                    newBranch();
     void                    deleteBranch();
+    // the command in the background (EDIT-GIT-24): its work tree, its line in the dock
+    QPointer<RepositoryService> m_gitRunning;
+    QString                 m_gitBefore;
+    QMetaObject::Connection m_gitProgress;
+    QMetaObject::Connection m_gitFinished;
+    // false with the reason while a command runs in the background
+    bool                    gitIdle(QString* error) const;
+    bool                    runRemote(RepositoryService* service, const QStringList& args, QString* error);
+    void                    remoteFinished(const QStringList& args, const GitResult& result);
+    // the end of a merge of Merge and Pull (EDIT-GIT-29), HEAD before it: a conflicted diagram
+    // gets ours, the staged diagrams are read; the words for the user, failed when git refused
+    QString                 mergeEnded(RepositoryService* service, const QString& before,
+                                       const GitResult& result, bool* failed);
+    void                    fetchRemotes();
+    void                    pullUpstream();
+    void                    pushBranch();
     // the dock toolbar acts on the selected rows, the menu on the active tab's file
     QAction*                m_dockStage = nullptr;
     QAction*                m_dockUnstage = nullptr;

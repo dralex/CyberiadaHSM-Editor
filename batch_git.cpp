@@ -183,6 +183,21 @@ bool runGitVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* erro
 		}
 		return win->gitDeleteBranch(args.at(0), error);
 	}
+	// the remotes, waited for (EDIT-GIT-25..27)
+	if (verb == "fetch" || verb == "pull") {
+		if (!args.isEmpty()) {
+			*error = QString("git %1 takes no argument").arg(verb);
+			return false;
+		}
+		return verb == "fetch" ? win->gitFetch(error) : win->gitPull(error);
+	}
+	if (verb == "push") {
+		if (args.size() > 1) {
+			*error = "git push takes the remote at most";
+			return false;
+		}
+		return win->gitPush(args.value(0), error);
+	}
 	if (verb == "history") {
 		if (args.size() != 1) {
 			*error = "git history needs a file or repository";

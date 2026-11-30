@@ -83,6 +83,7 @@ private slots:
 	void test_history_dock();
 	void test_branch_label();
 	void test_branch_menu();
+	void test_background_fetch();
 	void test_docks_right();
 
 private:
@@ -450,7 +451,14 @@ void TestRepository::test_dock_follows_tab()
 		filters << (action->isSeparator() ? QString("|") : action->objectName());
 	}
 	QCOMPARE(actions, QStringList() << "actionRepositoryStage" << "actionRepositoryUnstage" << "actionGitCommit"
+	                                << "|" << "actionGitFetch" << "actionGitPull" << "actionGitPush"
 	                                << "|" << "actionRepositoryRefresh");
+	// no remote: the remote actions greyed, the reason in the tooltip (EDIT-GIT-25..27)
+	QVERIFY(!window.actionGitFetch->isEnabled());
+	QCOMPARE(window.actionGitFetch->toolTip(), QString("the repository has no remote"));
+	QVERIFY(!window.actionGitPull->isEnabled());
+	QCOMPARE(window.actionGitPull->toolTip(), QString("main has no upstream: Push sets one"));
+	QVERIFY(!window.actionGitPush->isEnabled());
 	QCOMPARE(filters, QStringList() << "actionRepositoryTree" << "actionRepositoryGroups" << "|"
 	                                << "actionRepositoryChangedOnly" << "actionRepositoryUntracked"
 	                                << "actionRepositoryIgnored");
@@ -907,6 +915,57 @@ void TestRepository::test_branch_menu()
 	QVERIFY(doc->model()->rootDocument() != before);
 	QVERIFY(doc->isClean());
 	QTRY_COMPARE(window.repositoryView()->branchButton()->text(), QString("other"));
+}
+
+// EDIT-GIT-24/25: a fetch in the background — the line with Stop under the actions, the
+// commands that change the branch or reach the remotes greyed while it runs — and its end
+void TestRepository::test_background_fetch()
+{
+	if (!haveGit) QSKIP("no git 2.23 or later");
+	QString root = makeRepository("background-fetch");
+	QString bare = home.filePath("background-fetch.git");
+	git(home.path(), QStringList() << "init" << "-q" << "--bare" << bare);
+	git(home.path(), QStringList() << "--git-dir=" + bare << "symbolic-ref" << "HEAD" << "refs/heads/main");
+	git(root, QStringList() << "remote" << "add" << "origin" << bare);
+	git(root, QStringList() << "push" << "-q" << "-u" << "origin" << "main");
+	// another user pushes a commit
+	QString other = home.filePath("background-fetch-other");
+	git(home.path(), QStringList() << "clone" << "-q" << bare << other);
+	write(QDir(other).filePath("theirs.txt"), "theirs\n");
+	git(other, QStringList() << "add" << "-A");
+	git(other, QStringList() << "commit" << "-q" << "-m" << "theirs");
+	git(other, QStringList() << "push" << "-q");
+	CyberiadaSMEditorWindow window;
+	window.resize(1200, 800);
+	window.show();
+	QVERIFY(QTest::qWaitForWindowExposed(&window));
+	QString error;
+	QVERIFY(window.openFile(QDir(root).filePath("h.graphml"), &error));
+	RepositoryView* view = window.repositoryView();
+	const QString to = QString(QChar(0x2192));
+	QTRY_COMPARE_WITH_TIMEOUT(view->upstreamText(), to + " origin/main", 10000);
+	QVERIFY(window.actionGitFetch->isEnabled());
+	QVERIFY(window.actionGitPull->isEnabled());
+	QCOMPARE(window.actionGitPull->toolTip(), QString("Pull origin/main into main"));
+	QCOMPARE(window.actionGitPush->toolTip(), QString("Push main to origin/main"));
+	window.actionGitFetch->trigger();
+	QVERIFY(window.gitRunning());
+	QWidget* busy = view->findChild<QWidget*>("repositoryBusyLine");
+	QVERIFY(busy && busy->isVisible());
+	QVERIFY(view->busyText().startsWith("git fetch: "));
+	QVERIFY(view->findChild<QToolButton*>("repositoryStop")->isVisible());
+	for (QAction* action : {window.actionGitFetch, window.actionGitPull, window.actionGitPush, window.actionGitCommit}) {
+		QVERIFY(!action->isEnabled());
+	}
+	QVERIFY(!window.gitSwitch("main", &error));
+	QVERIFY(error.contains("running"));
+	QVERIFY(!window.gitFetch(&error));
+	QTRY_VERIFY_WITH_TIMEOUT(!window.gitRunning(), 10000);
+	QVERIFY(!busy->isVisible());
+	QVERIFY(view->busyText().isEmpty());
+	QVERIFY(window.actionGitFetch->isEnabled());
+	// the counts after the fetch: one commit behind
+	QTRY_COMPARE_WITH_TIMEOUT(view->upstreamText(), to + " origin/main " + QChar(0x2193) + "1", 10000);
 }
 
 // EDIT-UI-6: the git docks at the right, tabs of the structure tree, the tree in front in a

@@ -1,0 +1,16 @@
+== tabs
+count: 1
+0 h.graphml hsm active
+== repository
+root git-pull
+branch main
+upstream origin/main ahead 0 behind 0
+* main
+remote origin
+remote-branch origin/main
+.. h.graphml open
+.. notes.md
+.. other.txt
+== history
+eb4eb89 geometry
+44eaa61 first

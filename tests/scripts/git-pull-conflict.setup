@@ -1,0 +1,15 @@
+# both sides changed the diagram
+git init -q
+git symbolic-ref HEAD refs/heads/main
+copy diagrams/hierarchy.graphml h.graphml
+copy texts/notes.md notes.md
+write other.txt other
+git add -A
+git commit -q -m first
+remote
+git push -q -u origin main
+copy diagrams/geometry.graphml h.graphml
+git commit -q -a -m mine
+other copy diagrams/lift.graphml h.graphml
+other git commit -q -a -m theirs
+other git push -q
