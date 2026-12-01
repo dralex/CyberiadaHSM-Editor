@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.92 (2026-11-30)
+**Document version:** 0.93 (2026-12-01)
 
 **Related authorities:**
 
@@ -2260,9 +2260,10 @@ diff tabs in 0.92 (`EDIT-GIT-24..31`); rebase and stash stay in File > Open Term
 
 The source editors indent as Emacs does: Return puts the new line at its place, Tab moves a
 line there, the indent written in spaces, or tabs, of one width. Nothing but spaces and tabs is
-ever inserted: no closing bracket, no comment star, no list marker, no quote mark. The rules and
-the architecture are in `docs/INDENT.md`. Specified in 0.85; the Tab cycle of every language and
-the code blocks of Markdown in 0.87.
+ever inserted - no closing bracket, no comment star, no quote mark - but the marker of the next
+item a Return in a Markdown list starts (`EDIT-INDENT-11`). The rules and the architecture are in
+`docs/INDENT.md`. Specified in 0.85; the Tab cycle of every language and the code blocks of
+Markdown in 0.87; the list items of Markdown in 0.93.
 
 - `EDIT-INDENT-1` MUST [A]: a text tab of a language with indent rules - the `indent` of its
   language file: `braces` (C, C++, C#), `brackets` (JSON), `offside` (Python) - computes the
@@ -2298,10 +2299,11 @@ the code blocks of Markdown in 0.87.
   `finally`. *design*
 - `EDIT-INDENT-3` MUST [A]: a Markdown and a Plain text tab, and a language without indent
   rules, have no column to compute; a code block of a Markdown tab by its language aside
-  (`EDIT-INDENT-10`). Return starts the new line with the whitespace of the
+  (`EDIT-INDENT-10`). Return in the text of a Markdown list item starts the next item
+  (`EDIT-INDENT-11`); elsewhere it starts the new line with the whitespace of the
   continuation prefix its line takes in the fill (`EDIT-MD-18/23`): the indent of the
-  paragraph, the text column of a list item (`- ` 2, `10. ` 4), in a quote the whitespace
-  before its marks - they are not repeated; outside a unit, the indent of the line. A line left
+  paragraph, the text column of an item in a quote, in a quote the whitespace before its marks -
+  they are not repeated; outside a unit, the indent of the line. A line left
   blank by it is emptied; the trailing spaces of a hard break stay. Tab works as Emacs
   `indent-relative`: in the leading whitespace it moves the line to the next indent point of
   the non-blank line above - its indent and the start of each of its words - past the last
@@ -2310,8 +2312,8 @@ the code blocks of Markdown in 0.87.
   with a selection Tab and Shift+Tab move each line it touches one width right or left. *design*
 
   ```
-  - A list item that goes on|   Return  ->  - A list item that goes on
-                                              |
+  A paragraph that goes on|     Return  ->  A paragraph that goes on
+                                            |
   - a                           Tab on b   ->  - a
   - b                                            - b
   ```
@@ -2409,6 +2411,39 @@ the code blocks of Markdown in 0.87.
          return 1
      ```
   ````
+- `EDIT-INDENT-11` SHOULD [A]: in a Markdown tab, Return with the cursor in the text of a list
+  item - on the line of its marker past the marker and its spaces, or on a following line of
+  its paragraph past the indent - starts the next item: the new line takes the indent of the
+  item and its marker, the same bullet (`-`, `*`, `+`) or the next number with the same
+  delimiter (`1.` -> `2.`, `9)` -> `10)`), the spaces after it as written (one when the item
+  has more than 4), and an open task box after a task (`- [x] ` -> `- [ ] `); the text after
+  the cursor goes to the new item, the items below are not renumbered. Return on an item with
+  nothing after its marker (and its box) ends the list: the marker goes, the line left empty
+  and no new line. Return before the text on the line of an item's marker breaks the line at
+  the item's indent, so the item moves down whole, not nested. A list in a quote, in a code
+  block or a comment, and a Plain text tab take no marker (`EDIT-INDENT-3`); with *Indent
+  automatically* off Return is a plain break. One undo step, as every Return. Specified in
+  0.93. *design*
+
+  ```
+  - one|            Return  ->  - one
+                                - |
+  3. three|         Return  ->  3. three
+                                4. |
+  - [x] done|       Return  ->  - [x] done
+                                - [ ] |
+  - one             Return  ->  - one
+    * nested|                     * nested
+                                  * |
+  - long text       Return  ->  - long text
+    wrapped|                      wrapped
+                                - |
+  - t|wo            Return  ->  - t
+                                - |wo
+  - |               Return  ->  |                 the list ends
+  |- one            Return  ->
+                                |- one            moved down, not nested
+  ```
 
 ## 5. Coverage
 
