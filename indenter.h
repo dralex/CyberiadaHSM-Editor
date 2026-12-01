@@ -43,7 +43,8 @@ public:
     // before the editor's own handling: Return, Tab, Shift+Tab, a character that moves its line
     // typed with the line re-indented in one step; true when done
     bool key(QKeyEvent* event, QPlainTextEdit* editor);
-    // after a Return done by key(): the position after its line feed, -1 after another key
+    // after a Return done by key(): the position after its line feed, -1 after another key and
+    // after a Return that ended a Markdown list (EDIT-INDENT-11)
     int  returnEnd() const { return m_returnEnd; }
     // the name of the undo step of an edit, empty after it
     std::function<void(const QString&)> nameStep;

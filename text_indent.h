@@ -102,7 +102,9 @@ QVector<int> textIndentPoints(const QString& text, int line);
 // the typed character before the position makes its line move (EDIT-INDENT-2)
 bool         textIndentElectric(const QString& text, int position, const TextIndentRules& rules);
 
-// Return at the position (EDIT-INDENT-1/3): the whitespace around it and the line feed
+// Return at the position (EDIT-INDENT-1/3): the whitespace around it and the line feed; in the
+// text of a Markdown list item the marker of the next item, on an empty item the line emptied
+// (EDIT-INDENT-11)
 TextFillEdit textReturnEdit(const QString& text, int position, const TextIndentRules& rules, int width,
                             bool tabs);
 // the lines first..last re-indented one after another, each with those above as re-indented;

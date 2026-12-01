@@ -105,6 +105,27 @@ bool markdownListItem(const QString& line)
     return i > 0 && i + 1 < t.length() && (t[i] == '.' || t[i] == ')') && t[i + 1] == ' ';
 }
 
+bool markdownItem(const QString& line, MarkdownItem* item)
+{
+    static const QRegularExpression ITEM(R"(^([ \t]*)(?:([-*+])|(\d{1,9})([.)]))([ \t]+)(\[[ xX]\](?:[ \t]|$))?)");
+    QRegularExpressionMatch m = ITEM.match(line);
+    if (!m.hasMatch()) return false;
+    item->indent = m.captured(1);
+    item->number = m.captured(3).isEmpty() ? -1 : m.captured(3).toInt();
+    item->marker = item->number < 0 ? m.captured(2) : m.captured(3) + m.captured(4);
+    item->spaces = m.captured(5);
+    item->task = !m.captured(6).isEmpty();
+    item->text = m.capturedEnd(0);
+    return true;
+}
+
+QString markdownNextItem(const MarkdownItem& item)
+{
+    QString marker = item.number < 0 ? item.marker : QString::number(item.number + 1) + item.marker.right(1);
+    QString spaces = item.spaces.length() > MARKDOWN_MARKER_SPACES_MAX ? QString(" ") : item.spaces;
+    return marker + spaces + (item.task ? QString("[ ] ") : QString());
+}
+
 bool markdownOpensBlock(const QString& word)
 {
     static const QRegularExpression MARKER(R"(^(?:[-*+]|\d{1,9}[.)]|#{1,6}|=+|-+)$)");

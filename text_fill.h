@@ -62,6 +62,9 @@ bool         textAutoFillBreak(const QString& text, int cursor, int width, TextF
 // the prefix the next lines of the unit holding the line take (EDIT-MD-18/23), the one a break
 // gives; null when the line is in no unit (a blank line, a block never filled)
 QString      textFillPrefix(const QString& text, int line, TextFillKind kind);
+// the first line of the list item whose paragraph holds the line in a Markdown text, outside a
+// quote (EDIT-INDENT-11); -1 when none
+int          textFillItemStart(const QString& text, int line);
 // the columns of a line, a tab to the next stop (EDITOR_TAB_SPACES)
 int          textColumns(const QString& line);
 

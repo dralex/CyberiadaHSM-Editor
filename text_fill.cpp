@@ -32,8 +32,6 @@
 
 namespace {
 
-// the spaces after a list marker that still belong to it; more make the content indented code
-const int LIST_MARKER_SPACES_MAX = 4;
 // the trailing spaces of a hard break
 const int HARD_BREAK_SPACES = 2;
 
@@ -96,7 +94,7 @@ int itemContent(const QString& body, int* number)
     }
     int spaces = 0;
     while (i + spaces < body.length() && body[i + spaces] == ' ') spaces++;
-    if (spaces > LIST_MARKER_SPACES_MAX) spaces = 1;
+    if (spaces > MARKDOWN_MARKER_SPACES_MAX) spaces = 1;
     return i + spaces;
 }
 
@@ -418,6 +416,15 @@ QString textFillPrefix(const QString& text, int line, TextFillKind kind)
         if (u.first <= line && line <= u.last) return u.prefix.isNull() ? QString("") : u.prefix;
     }
     return QString();
+}
+
+int textFillItemStart(const QString& text, int line)
+{
+    QVector<LineParts> parts;
+    for (const Unit& u : markdownUnits(text.split('\n'), &parts)) {
+        if (u.first <= line && line <= u.last) return u.item && !u.depth ? u.first : -1;
+    }
+    return -1;
 }
 
 TextFillEdit textFill(const QString& text, int anchor, int cursor, int width, TextFillKind kind,
