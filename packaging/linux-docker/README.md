@@ -61,14 +61,15 @@ the host user so nothing in the mounted tree becomes root-owned.
 ## Output
 
 - `dist/libs/`: the library packages (`libhtreegeom`, `libcyberiadaml`,
-  `libcyberiadamlpp` with their `-dev`/`-parser` splits), built once on the oldest
-  release and shared by every release.
+  `libcyberiadamlpp` with their `-dev`/`-parser` splits) and the C dispatcher
+  sources `hsm-dispatcher-c`, built once on the oldest release and shared by every
+  release.
 - `dist/ubuntu-<ver>/`, tagged `+ubuntu<ver>`:
   - the python binding `python3-libcyberiadamlpp`, built against that release's
     python 3, a separate package (not in the editor);
   - the python packages tested against that binding and that release's libraries:
     `python3-hsm-dispatcher`, `python3-fa-dispatcher`, `python3-hsm-to-python`,
-    `python3-cybersphere-hsm-maker`, the editor plugin
+    `python3-hsm-to-c`, `python3-cybersphere-hsm-maker`, the editor plugin
     `python3-lapki-compiler-plugin`, and `python3-cybersphere-agents` from
     python 3.10 on (so not on 20.04);
   - the pure-Python `python3-cyberiadaml` (the CyberiadaML interface of
@@ -111,6 +112,9 @@ Per release, `package-tests.sh` (inside the container):
 3. **checks** as an unprivileged user, headless and offline:
    - the libraries: `cybparser`, `ldd`, and the binding import and read;
    - the tools: the dispatcher, `hsm-gencode`/`hsm-check`/`hsm-run`,
+     `hsmc-gencode` on the `Depends` alone, then with gcc and make (its
+     `Recommends`, installed for it) the C dispatcher compiled, `hsmc-build --run`
+     against a recorded trace and `hsmc-check`,
      `hsm-maker --notation/--render`, `cybersphere check/platform`, `cybparser
      listing` and `git diff` through it in a scratch repository (git installed
      first: the editor only recommends it) and `lapki-build`

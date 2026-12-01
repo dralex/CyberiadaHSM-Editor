@@ -8,11 +8,12 @@
 # is collected into one output directory. The editor is the endpoint: a .deb with
 # the proper dependencies (QtPropertyBrowser is bundled inside it).
 #
-# Order: libhtreegeom -> libcyberiadaml -> libcyberiadamlpp -> (libcyberiadamlpp-py
-#        -> the python packages) -> QtPropertyBrowser -> CyberiadaHSM-Editor
+# Order: libhtreegeom -> libcyberiadaml -> libcyberiadamlpp -> hsm-dispatcher-c ->
+#        (libcyberiadamlpp-py -> the python packages) -> QtPropertyBrowser ->
+#        CyberiadaHSM-Editor
 # The python binding is a separate .deb (python3-libcyberiadamlpp), not bundled
 # into the editor; the python packages (hsm-dispatcher, fa-dispatcher, hsm-to-python,
-# the maker, the agents, the git and lapki-compiler plugins) are tested against it;
+# hsm-to-c, the maker, the agents, the lapki-compiler plugin) are tested against it;
 # skip them all with --no-python.
 #
 # Two tiers (see build-linux-docker.sh): the libraries are distribution-independent
@@ -55,12 +56,13 @@ usage: $0 [options]
   --no-pull      build the current checkout, do not switch/pull a branch
   --no-test      skip ctest
   --no-python    skip the python binding and the python packages
-  --libs-only    build only the distro-independent libraries (htgeom, cyberiadaml, cyberiadamlpp)
+  --libs-only    build only the distro-independent libraries (htgeom, cyberiadaml,
+                 cyberiadamlpp) and the C dispatcher sources (hsm-dispatcher-c)
   --apps-only    build only the per-release apps (python binding, python packages,
                  editor); needs --lib-prefix
   --python-apps  build only the python binding and the python packages (hsm-dispatcher,
-                 fa-dispatcher, hsm-to-python, cybersphere-hsm-maker, cybersphere-agents,
-                 lapki-compiler-plugin), with
+                 fa-dispatcher, hsm-to-python, hsm-to-c, cybersphere-hsm-maker,
+                 cybersphere-agents, lapki-compiler-plugin), with
                  their .zip and wheels (--wheel-dir defaults to --out)
   --wheel-dir D  also put the .zip and the pip wheel of each python package into D
   --lib-prefix D extra install prefix holding the once-built libraries (apps mode)
@@ -300,8 +302,9 @@ with open(os.path.join(d, 'cyberiada-toolchain.pth'), 'w') as f:
 }
 
 # build one of the python packages (python3-cyberiadaml, python3-hsm-dispatcher,
-# python3-fa-dispatcher, python3-hsm-to-python, python3-cybersphere-hsm-maker,
-# python3-cybersphere-agents, python3-lapki-compiler-plugin):
+# python3-fa-dispatcher, python3-hsm-to-python, python3-hsm-to-c,
+# python3-cybersphere-hsm-maker, python3-cybersphere-agents,
+# python3-lapki-compiler-plugin):
 # a CPack DEB, Architecture: all, tagged with DISTRO_TAG, not installed into the
 # shared prefix. A package whose python floor (requires-python, or the python of
 # a Poetry project) this python does not meet is skipped (the agents need 3.10, so
@@ -404,19 +407,22 @@ build_pydeb() {
 }
 
 # the distro-independent libraries: built once (see --libs-only); their .deb
-# metadata is release-independent, so one set ships for every Ubuntu release
+# metadata is release-independent, so one set ships for every Ubuntu release. The
+# C dispatcher is its sources (Architecture: all), the C code generators copy them
 if [ "$MODE" = all ] || [ "$MODE" = libs ]; then
     build_repo libhtreegeom      "$BRANCH" deb
     build_repo libcyberiadaml    "$BRANCH" deb
     build_repo libcyberiadamlpp  "$BRANCH" deb
+    build_repo hsm-dispatcher-c  "$BRANCH" deb
 fi
 
 # the python packages, right after the binding their tests import: cyberiadaml-py
 # (the pure-Python CyberiadaML interface, the tools' CyberiadaML where the binding
 # is not installed, e.g. on Windows); hsm-dispatcher, fa-dispatcher and the maker
-# need only CyberiadaML; hsm-to-python and the agents also need the dispatcher's
-# hsmd (on PYTHONPATH via the source); the lapki-compiler plugin (the Lapki writer)
-# needs the binding itself
+# need only CyberiadaML; hsm-to-python, hsm-to-c and the agents also need the
+# dispatcher's hsmd (on PYTHONPATH via the source); hsm-to-c takes the C dispatcher
+# sources from hsm-dispatcher-c beside it and builds and runs the box of hsm-box when
+# it is there; the lapki-compiler plugin (the Lapki writer) needs the binding itself
 PY_USERBASE=""                # the test user site holding the binding (see build_python)
 build_pyapps() {
     build_pydeb cyberiadaml-py pydantic2
@@ -424,6 +430,7 @@ build_pyapps() {
     build_pydeb fa-dispatcher-py
     build_pydeb cybersphere-hsm-maker
     build_pydeb hsm-to-python
+    build_pydeb hsm-to-c
     build_pydeb cybersphere-agents pydantic
     build_pydeb lapki-compiler-plugin
 }

@@ -10,13 +10,14 @@
 # cmake/compile/test error.
 #
 # Tier 1 (once, oldest release): the distribution-independent libraries
-#   libhtreegeom, libcyberiadaml, libcyberiadamlpp -> one .deb set in <out>/libs that
-#   ships for every release.
+#   libhtreegeom, libcyberiadaml, libcyberiadamlpp and the C dispatcher sources
+#   hsm-dispatcher-c -> one .deb set in <out>/libs that ships for every release.
 # Tier 2 (per release): each container installs that lib .deb set (so the build and
 #   tests run against the real packages), then builds the distribution-dependent apps:
 #   the binding python3-libcyberiadamlpp, the python packages tested against it
 #   (python3-hsm-dispatcher, python3-fa-dispatcher, python3-hsm-to-python,
-#   python3-cybersphere-hsm-maker, the plugin python3-lapki-compiler-plugin,
+#   python3-hsm-to-c, python3-cybersphere-hsm-maker, the plugin
+#   python3-lapki-compiler-plugin,
 #   from python 3.10 on python3-cybersphere-agents, and where the release ships
 #   pydantic 2.6+ the pure-Python python3-cyberiadaml) and cyberiada-pro, version-tagged
 #   (1.0.8+ubuntu<ver>), collected into <out>/ubuntu-<ver>. The newest release also
@@ -99,6 +100,7 @@ pull_repo() {
 pull_repo libhtreegeom        "$BRANCH"
 pull_repo libcyberiadaml      "$BRANCH"
 pull_repo libcyberiadamlpp    "$BRANCH"
+pull_repo hsm-dispatcher-c    "$BRANCH"
 pull_repo libcyberiadamlpp-py "$BRANCH"
 pull_repo QtPropertyBrowser   master
 pull_repo CyberiadaHSM-Editor "$BRANCH"
@@ -107,9 +109,12 @@ pull_repo cyberiadaml-py         "$BRANCH"
 pull_repo hsm-dispatcher-py      "$BRANCH"
 pull_repo fa-dispatcher-py       "$BRANCH"
 pull_repo hsm-to-python          "$BRANCH"
+pull_repo hsm-to-c               "$BRANCH"
 pull_repo cybersphere-hsm-maker  "$BRANCH"
 pull_repo cybersphere-agents     "$BRANCH"
 pull_repo lapki-compiler-plugin  "$BRANCH"
+# not packaged: the box diagram the hsm-to-c tests build and run
+pull_repo hsm-box                "$BRANCH"
 
 common_opts="--no-pull --jobs $JOBS"
 if [ "$TEST" -eq 0 ]; then common_opts="$common_opts --no-test"; fi
@@ -119,10 +124,11 @@ if [ "$TEST" -eq 0 ]; then common_opts="$common_opts --no-test"; fi
 # collide on a build dir or leave build artefacts in the source tree
 build_root="/tmp/cyb-build"
 
-# the distribution-independent libraries (htgeom, cyberiadaml, cyberiadamlpp) are
-# built ONCE, in the oldest requested release, so their forward-compatible .so and
-# their (shlibdeps-free) .deb metadata are valid on every newer release. The .deb
-# set itself is the handoff: each per-release app container installs it (below).
+# the distribution-independent libraries (htgeom, cyberiadaml, cyberiadamlpp) and the
+# C dispatcher sources are built ONCE, in the oldest requested release, so their
+# forward-compatible .so and their (shlibdeps-free) .deb metadata are valid on every
+# newer release. The .deb set itself is the handoff: each per-release app container
+# installs it (below).
 oldest=$(printf '%s\n' $RELEASES | sort -V | head -1)
 libimage="$IMAGE:$oldest"
 libout="$OUT/libs"
