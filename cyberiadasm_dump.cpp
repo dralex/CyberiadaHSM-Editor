@@ -484,6 +484,18 @@ static QString normalizePaths(QString text, const PluginResult& result)
 	return text;
 }
 
+// a document of an open result: under the outdir by it, else by a known directory, else
+// by its file name (EDIT-PLUG-65)
+static QString openedPath(const QString& path, const PluginResult& result)
+{
+	if (!result.outdir.isEmpty() && result.outdir != result.runDir) {
+		if (path == result.outdir) return "<outdir>";
+		if (path.startsWith(result.outdir + "/")) return "<outdir>/" + path.mid(result.outdir.size() + 1);
+	}
+	QString named = normalizePaths(path, result);
+	return named != path ? named : QFileInfo(path).fileName();
+}
+
 void dumpPluginRun(const PluginEntry& plugin, const PluginAction& action,
 				   const PluginResult& result, std::ostream& os)
 {
@@ -511,9 +523,20 @@ void dumpPluginRun(const PluginEntry& plugin, const PluginAction& action,
 			for (const PluginFileChange& f: result.files) {
 				os << "  " << (f.isNew ? "new " : "changed ") << f.path.toStdString() << std::endl;
 			}
+		} else if (action.result == PluginAction::resultOpen && result.tab >= 0) {
+			os << "tab: " << result.tab << std::endl;
 		}
 	} else {
 		os << "error: " << normalizePaths(result.error, result).toStdString() << std::endl;
+	}
+	if (action.result == PluginAction::resultOpen && !result.openFiles.isEmpty()) {
+		os << "open:" << std::endl;
+		for (const PluginOpenFile& f: result.openFiles) {
+			QString path = openedPath(f.path, result);
+			if (f.tab >= 0) os << "  " << f.tab << " " << path.toStdString() << std::endl;
+			else os << "  - " << path.toStdString() << ": "
+					<< normalizePaths(f.error, result).toStdString() << std::endl;
+		}
 	}
 	if (!result.stdoutText.isEmpty()) {
 		os << "stdout:" << std::endl;

@@ -1,0 +1,15 @@
+== tabs
+count: 2
+0 two.graphml hsm active
+1 notes.md markdown
+== plugin
+action: opener:two
+result: open
+state: done
+exit: 0
+tab: 0
+open:
+  0 <outdir>/two.graphml
+  1 <outdir>/notes.md
+== diagnostics
+count: 0

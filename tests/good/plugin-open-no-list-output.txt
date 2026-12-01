@@ -1,0 +1,13 @@
+== tabs
+count: 1
+0 untitled hsm active
+== plugin
+action: opener:none
+result: open
+state: failed
+exit: 0
+error: the open file is missing
+stdout:
+  no list
+== diagnostics
+count: 0

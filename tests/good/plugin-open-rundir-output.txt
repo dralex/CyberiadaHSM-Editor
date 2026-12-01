@@ -1,0 +1,13 @@
+== tabs
+count: 1
+0 untitled hsm active
+== plugin
+action: opener:rundir
+result: open
+state: failed
+exit: 0
+error: the document lost.graphml cannot be opened: the file is in the run directory, which is removed after the run
+open:
+  - <rundir>/lost.graphml: the file is in the run directory, which is removed after the run
+== diagnostics
+count: 0

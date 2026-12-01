@@ -448,10 +448,10 @@ bool CyberiadaSMEditorWindow::openTextFile(const QString& fileName, QString* err
         setCurrentDocument(open);
         return true;
     }
-    // a clean untitled tab gives way to the file, as Open does
+    // a clean untitled tab with no plugin run gives way to the file, as Open does
     EditorDocument* untitled = nullptr;
-    if (current && current->isUntitled()) untitled = current;
-    if (currentText() && currentText()->isUntitled()) untitled = currentText();
+    if (current && current->isUntitled() && !current->pluginRun()) untitled = current;
+    if (currentText() && currentText()->isUntitled() && !currentText()->pluginRun()) untitled = currentText();
     TextDocument* doc = newTextDocument(modeForFile(fileName));
     if (!doc->load(fileName, error)) {
         closeDocument(doc, true);
@@ -571,9 +571,10 @@ bool CyberiadaSMEditorWindow::openFile(const QString& fileName, QString* error,
         setCurrentDocument(open);
         return true;
     }
-    // a clean untitled active document takes the file, anything else gets a new tab
+    // a clean untitled active document with no plugin run takes the file, anything else
+    // gets a new tab (EDIT-DOC-2)
     CyberiadaSMEditorDocument* fresh = nullptr;
-    if (!current || !current->isUntitled()) {
+    if (!current || !current->isUntitled() || current->pluginRun()) {
         fresh = newDocument();
         setCurrentDocument(fresh);
     }
@@ -4445,6 +4446,8 @@ EditorDocument* CyberiadaSMEditorWindow::applyPluginResult(PluginRunner* run, Ed
         r->error = tr("the document is closed");
     }
     if (r->state != PluginResult::stateDone) {
+        // the dumps and the dock list only the documents tried (EDIT-PLUG-65)
+        r->openFiles.clear();
         updateEditActions();
         return doc;
     }
@@ -4527,6 +4530,10 @@ EditorDocument* CyberiadaSMEditorWindow::applyPluginResult(PluginRunner* run, Ed
         }
         r->tab = documents.indexOf(diff);
         target = diff;
+    } else if (action.result == PluginAction::resultOpen) {
+        // a text file may close the untitled source tab: doc is not used after this
+        EditorDocument* first = openPluginDocuments(r);
+        target = first ? first : doc;
     }
 
     // a finding links to an element the document has (EDIT-PLUG-15)
@@ -4538,6 +4545,58 @@ EditorDocument* CyberiadaSMEditorWindow::applyPluginResult(PluginRunner* run, Ed
     updateEditActions();
     updateTitle();
     return target;
+}
+
+EditorDocument* CyberiadaSMEditorWindow::openPluginDocuments(PluginResult* r)
+{
+#ifdef Q_OS_WIN
+    const Qt::CaseSensitivity paths = Qt::CaseInsensitive;
+#else
+    const Qt::CaseSensitivity paths = Qt::CaseSensitive;
+#endif
+    QString runDir = r->runDir.isEmpty() ? QString() : QDir(r->runDir).absolutePath() + "/";
+    QList<QPointer<EditorDocument> > opened;
+    int failed = -1;
+    for (int i = 0; i < r->openFiles.size(); i++) {
+        PluginOpenFile& f = r->openFiles[i];
+        QFileInfo info(f.path);
+        QString error;
+        bool ok = false;
+        if (!runDir.isEmpty() && (f.path + "/").startsWith(runDir, paths)) {
+            error = tr("the file is in the run directory, which is removed after the run");
+        } else if (!info.exists()) {
+            error = tr("the file does not exist");
+        } else if (!info.isFile()) {
+            error = tr("the path is not a file");
+        } else if (!isDocumentFile(f.path)) {
+            error = tr("the file is neither a diagram nor a text of a known mode");
+        } else if (!(ok = openFile(f.path, &error))) {
+            // the dumps name no machine path (EDIT-PLUG-28)
+            error = error.replace(QDir::toNativeSeparators(f.path), info.fileName())
+                         .replace(f.path, info.fileName()).simplified();
+            if (error.isEmpty()) error = tr("the file cannot be loaded");
+        }
+        opened.append(ok ? QPointer<EditorDocument>(active) : QPointer<EditorDocument>());
+        f.error = error;
+        if (!ok && failed < 0) failed = i;
+    }
+    // the indices last: a text file closes the untitled tab it replaces
+    EditorDocument* first = nullptr;
+    for (int i = 0; i < r->openFiles.size(); i++) {
+        EditorDocument* doc = opened[i].data();
+        r->openFiles[i].tab = doc ? documents.indexOf(doc) : -1;
+        if (doc && !first) first = doc;
+    }
+    if (first) {
+        setCurrentDocument(first);
+        r->tab = documents.indexOf(first);
+    }
+    if (failed >= 0) {
+        const PluginOpenFile& f = r->openFiles[failed];
+        r->state = PluginResult::stateFailed;
+        r->error = tr("the document %1 cannot be opened: %2").arg(QFileInfo(f.path).fileName(), f.error);
+    }
+    return first;
 }
 
 void CyberiadaSMEditorWindow::initSessionMenu()

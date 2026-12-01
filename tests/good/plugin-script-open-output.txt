@@ -1,0 +1,24 @@
+== tabs
+count: 2
+0 demo.graphml hsm active
+1 untitled hsm
+== plugin 1
+action: opener:project
+result: open
+state: done
+exit: 0
+tab: 0
+open:
+  0 <outdir>/demo/demo.graphml
+== diagnostics 1
+count: 0
+== plugin 2
+action: opener:list
+result: open
+state: done
+exit: 0
+tab: 0
+open:
+  0 demo.graphml
+== diagnostics 2
+count: 0

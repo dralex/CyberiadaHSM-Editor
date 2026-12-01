@@ -55,6 +55,7 @@ private slots:
 	void test_diff_refresh();
 	void test_languages();
 	void test_file_links();
+	void test_open_result();
 };
 
 static PluginResult waitFor(CyberiadaSMEditorWindow& win, PluginRunner* run)
@@ -287,6 +288,58 @@ void TestPluginModes::test_file_links()
 	QVERIFY(win.currentText());
 	QCOMPARE(win.currentText()->mode(), QString("c"));
 	QCOMPARE(win.currentText()->filePath(), QFileInfo(QDir(dir.path()).filePath("src/main.c")).absoluteFilePath());
+}
+
+// an open result opens the listed documents with their paths (EDIT-PLUG-65, EDIT-DOC-2)
+void TestPluginModes::test_open_result()
+{
+	CyberiadaSMEditorWindow win;
+	win.show();
+	QVERIFY(QTest::qWaitForWindowExposed(&win));
+	QTemporaryDir dir;
+	PluginValues values;
+	values.insert("dir", dir.path());
+	values.insert("name", "demo");
+	PluginResult r = win.runPluginAndWait("opener", "project", values);
+	QCOMPARE(r.state, PluginResult::stateDone);
+	const QString path = QFileInfo(QDir(dir.path()).filePath("demo/demo.graphml")).canonicalFilePath();
+	// the untitled tab takes it, with its path, unmodified
+	QCOMPARE(win.documentCount(), 1);
+	QVERIFY(win.currentDocument());
+	QCOMPARE(QFileInfo(win.currentDocument()->filePath()).canonicalFilePath(), path);
+	QVERIFY(win.currentDocument()->isClean());
+	// the output links it to its tab
+	win.newDocument();
+	QCOMPARE(win.documentCount(), 2);
+	QPlainTextEdit* out = win.pluginDock()->output("opener");
+	QVERIFY(out);
+	QTextCursor link;
+	for (QTextBlock b = out->document()->begin(); b.isValid(); b = b.next()) {
+		for (QTextBlock::iterator f = b.begin(); !f.atEnd(); ++f) {
+			QTextCharFormat format = f.fragment().charFormat();
+			if (!format.isAnchor()) continue;
+			QCOMPARE(QFileInfo(format.anchorHref()).canonicalFilePath(), path);
+			link = QTextCursor(out->document());
+			link.setPosition(f.fragment().position() + 1);
+		}
+	}
+	QVERIFY(!link.isNull());
+	win.pluginDock()->show();
+	QTest::qWait(50);
+	out->ensureCursorVisible();
+	QTest::mouseClick(out->viewport(), Qt::LeftButton, Qt::NoModifier, out->cursorRect(link).center());
+	QCOMPARE(win.documentCount(), 2);
+	QVERIFY(win.currentDocument() == win.tabAt(0));
+
+	// a tab with a plugin run never takes a file
+	CyberiadaSMEditorWindow busy;
+	QString error;
+	QVERIFY2(busy.runPlugin("edit", "wait", PluginValues(), &error), qPrintable(error));
+	QVERIFY(busy.openFile(path));
+	QCOMPARE(busy.documentCount(), 2);
+	QVERIFY(busy.tabAt(0)->filePath().isEmpty());
+	QCOMPARE(QFileInfo(busy.tabAt(1)->filePath()).canonicalFilePath(), path);
+	QVERIFY(busy.closeDocument(busy.tabAt(0), true));
 }
 
 QTEST_MAIN(TestPluginModes)

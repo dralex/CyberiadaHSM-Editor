@@ -76,13 +76,13 @@ static bool writeFile(const std::string& path, const std::string& data)
     return static_cast<bool>(f);
 }
 
-// \n in a written text is a newline
+// \n in a written text is a newline, \r a carriage return
 static std::string unescape(const std::string& text)
 {
     std::string out;
     for (size_t i = 0; i < text.size(); i++) {
-        if (text[i] == '\\' && i + 1 < text.size() && text[i + 1] == 'n') {
-            out += '\n';
+        if (text[i] == '\\' && i + 1 < text.size() && (text[i + 1] == 'n' || text[i + 1] == 'r')) {
+            out += text[i + 1] == 'n' ? '\n' : '\r';
             i++;
         } else {
             out += text[i];

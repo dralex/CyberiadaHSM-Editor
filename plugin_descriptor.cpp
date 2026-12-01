@@ -63,7 +63,9 @@ const char* const typeNames[] = {
     "string", "text", "int", "double", "bool", "enum", "file", "dir", "secret"
 };
 const char* const scopeNames[] = { "run", "persistent", "document" };
-const char* const resultNames[] = { "replace", "new-document", "diagnostics", "files", "log", "diff" };
+const char* const resultNames[] = { "replace", "new-document", "diagnostics", "files", "log", "diff", "open" };
+static_assert(sizeof(resultNames) / sizeof(resultNames[0]) == PluginAction::resultUnknown,
+              "a name for every known result");
 
 bool fail(QString* error, const QString& message)
 {
@@ -369,7 +371,7 @@ bool parseAction(const QJsonValue& value, int index, bool session, PluginAction*
         a->result = static_cast<PluginAction::Result>(r);
     }
     if (session && (a->result == PluginAction::resultReplace || a->result == PluginAction::resultNewDocument ||
-                    a->result == PluginAction::resultDiff)) {
+                    a->result == PluginAction::resultDiff || a->result == PluginAction::resultOpen)) {
         return fail(error, QString("the session action '%1' cannot have the result '%2'").arg(a->id, result));
     }
     // an unknown id is the registry's warning: the languages are known after the scan

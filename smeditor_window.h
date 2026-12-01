@@ -375,6 +375,8 @@ private:
     bool                    savePluginDocument(EditorDocument* doc, QString* error);
     // the document the result went to: the run's own, the new one or the diff tab
     EditorDocument*         applyPluginResult(PluginRunner* run, EditorDocument* doc);
+    // the files of an open result, each as Open opens it; the first one opened (EDIT-PLUG-65)
+    EditorDocument*         openPluginDocuments(PluginResult* r);
     // the tab waits for a replace result, or is read by a session (EDIT-PLUG-22/41)
     void                    setPluginLock(EditorDocument* doc, bool on, bool session);
     // the base label of a diff result: the string values, else the action label (EDIT-PLUG-58)

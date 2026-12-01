@@ -347,7 +347,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Для документа %1 выполняется плагин. Остановить его и закрыть?</translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+66"/>
         <source>Cannot open %1:
 %2
 </source>
@@ -532,12 +532,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="-174"/>
-        <location line="+186"/>
+        <location line="+188"/>
         <source>Plugin: %1</source>
         <translation>Плагин: %1</translation>
     </message>
     <message>
-        <location line="-2433"/>
+        <location line="-2435"/>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
@@ -1314,13 +1314,43 @@ Ctrl+клик мыши — открыть</translation>
         <translation>вкладка сравнения не даёт плагину входных данных</translation>
     </message>
     <message>
-        <location line="+255"/>
+        <location line="+257"/>
         <location line="+10"/>
         <source>the document is read-only</source>
         <translation>документ доступен только для чтения</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+91"/>
+        <source>the file is in the run directory, which is removed after the run</source>
+        <translation type="unfinished">файл находится в каталоге запуска, который удаляется после запуска</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>the file does not exist</source>
+        <translation type="unfinished">файл не существует</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>the path is not a file</source>
+        <translation type="unfinished">путь не является файлом</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>the file is neither a diagram nor a text of a known mode</source>
+        <translation type="unfinished">файл не является ни диаграммой, ни текстом известного режима</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>the file cannot be loaded</source>
+        <translation type="unfinished">файл не удается загрузить</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>the document %1 cannot be opened: %2</source>
+        <translation type="unfinished">документ %1 не удается открыть: %2</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Session</source>
         <translation>Сессия</translation>
     </message>
@@ -1371,9 +1401,9 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить журнал...</translation>
     </message>
     <message>
-        <location line="-3335"/>
+        <location line="-3393"/>
         <location line="+161"/>
-        <location line="+3431"/>
+        <location line="+3489"/>
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
@@ -1383,8 +1413,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-3963"/>
-        <location line="+3964"/>
+        <location line="-4021"/>
+        <location line="+4022"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -1493,12 +1523,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+43"/>
-        <location line="+1656"/>
+        <location line="+1702"/>
         <source>reparent</source>
         <translation>смена родителя</translation>
     </message>
     <message>
-        <location line="-1598"/>
+        <location line="-1635"/>
         <source>comment</source>
         <translation>комментарий</translation>
     </message>
@@ -3673,6 +3703,18 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+6"/>
+        <source>opened %1</source>
+        <comment>plugin file</comment>
+        <translation type="unfinished">открыт файл %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>not opened %1: %2</source>
+        <comment>plugin file</comment>
+        <translation type="unfinished">не открыт файл %1: %2</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>new %1</source>
         <comment>plugin file</comment>
         <translation>новый файл %1</translation>
@@ -3810,7 +3852,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>PluginRunner</name>
     <message>
-        <location filename="../plugin_runner.cpp" line="+123"/>
+        <location filename="../plugin_runner.cpp" line="+125"/>
         <source>the variable at &apos;%1&apos; is not closed</source>
         <translation>переменная в «%1» не закрыта</translation>
     </message>
@@ -3831,7 +3873,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>аргумент командной строки пуст</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
+        <source>the open file is not UTF-8</source>
+        <translation type="unfinished">файл открываемых документов не в кодировке UTF-8</translation>
+    </message>
+    <message>
+        <location line="+27"/>
         <source>the diagnostics file is not a JSON array</source>
         <translation>файл замечаний не является массивом JSON</translation>
     </message>
@@ -3891,7 +3938,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>папка вывода «%1» не существует</translation>
     </message>
     <message>
-        <location line="+59"/>
+        <location line="+60"/>
         <source>the plugin has no action &apos;%1&apos;</source>
         <translation>у плагина нет действия «%1»</translation>
     </message>
@@ -3911,7 +3958,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>документ не сохранен</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>cannot write a parameter file</source>
         <translation>не удается записать файл параметра</translation>
     </message>
@@ -3953,7 +4000,17 @@ Ctrl+клик мыши — открыть</translation>
         <translation>выходной документ отсутствует</translation>
     </message>
     <message>
-        <location line="-13"/>
+        <location line="+53"/>
+        <source>the open file is missing</source>
+        <translation type="unfinished">файл открываемых документов отсутствует</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>the open file cannot be read</source>
+        <translation type="unfinished">файл открываемых документов не удается прочитать</translation>
+    </message>
+    <message>
+        <location line="-71"/>
         <location line="+17"/>
         <source>the output document cannot be read</source>
         <translation>выходной документ не удается прочитать</translation>

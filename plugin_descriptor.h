@@ -94,6 +94,8 @@ struct PluginAction {
         resultFiles,
         resultLog,
         resultDiff,
+        // the documents the plugin lists in ${open} (EDIT-PLUG-65)
+        resultOpen,
         // a result this editor does not know: the action needs a newer one (EDIT-PLUG-59)
         resultUnknown
     };

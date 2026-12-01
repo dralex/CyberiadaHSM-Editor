@@ -396,6 +396,12 @@ void PluginDock::runFinished(PluginRunner* run, EditorDocument* doc)
         append(id, tr("failed: %1").arg(r.error), true);
         break;
     }
+    // the documents of an open result, the opened ones linked to their tabs (EDIT-PLUG-65)
+    for (const PluginOpenFile& f: r.openFiles) {
+        QString path = QDir::toNativeSeparators(f.path);
+        if (f.tab >= 0) appendLink(id, tr("opened %1", "plugin file").arg(path), f.path);
+        else append(id, tr("not opened %1: %2", "plugin file").arg(path, f.error), true);
+    }
     if (r.state != PluginResult::stateDone) return;
     // a file the editor opens is a link (docs/MODES.md, Plugins)
     for (const PluginFileChange& f: r.files) {

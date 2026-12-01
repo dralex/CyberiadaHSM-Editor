@@ -54,6 +54,7 @@ private slots:
     void test_values();
     void test_settings_keys();
     void test_read_diagnostics();
+    void test_read_open_list();
     void test_runner_cancel();
     void test_run_dir();
     void test_output_decoding();
@@ -133,6 +134,13 @@ void TestPluginCore::test_parse_defaults()
     QCOMPARE(d.parameter("e")->scope, PluginParameter::scopeRun);
     QCOMPARE(d.actionParameters(*a).size(), 2);
     QVERIFY(!d.hasStoredParameters());
+
+    // the open result is known (EDIT-PLUG-65)
+    PluginDescriptor o = parsed(R"({"api": 1, "id": "p", "name": "P",
+        "actions": [{"id": "a", "label": "A", "result": "open", "argv": ["run"]}]})", &error);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QCOMPARE(o.action("a")->result, PluginAction::resultOpen);
+    QVERIFY(o.warnings.isEmpty());
 }
 
 void TestPluginCore::test_parse_rejections_data()
@@ -266,6 +274,8 @@ void TestPluginCore::test_parse_session()
           "the action 'run' is duplicated" },
         { R"({"version": 1, "actions": [{"id": "s", "label": "S", "argv": ["x"], "result": "replace"}]})",
           "cannot have the result 'replace'" },
+        { R"({"version": 1, "actions": [{"id": "s", "label": "S", "argv": ["x"], "result": "open"}]})",
+          "cannot have the result 'open'" },
     };
     for (const auto& b: broken) {
         QByteArray json = QByteArray(R"({"api": 1, "id": "p", "name": "P", "actions": [{"id": "run",
@@ -505,6 +515,33 @@ void TestPluginCore::test_read_diagnostics()
     QVERIFY(!PluginRunner::readDiagnostics(R"([{"severity": "fatal", "message": "m"}])", &list, &error));
     QVERIFY(!PluginRunner::readDiagnostics(R"([{"severity": "error"}])", &list, &error));
     QVERIFY(!PluginRunner::readDiagnostics(R"([{"severity": 5, "message": "m"}])", &list, &error));
+}
+
+// the ${open} list: UTF-8, a path a line, against the outdir (EDIT-PLUG-65)
+void TestPluginCore::test_read_open_list()
+{
+    QList<PluginOpenFile> list;
+    QString error;
+    const QString base = QDir::cleanPath(QDir::tempPath() + "/out");
+    const QString absolute = QDir::cleanPath(QDir::tempPath() + "/other/b.md");
+    QByteArray text = "\xEF\xBB\xBF\n  a.graphml \r\n\n" + absolute.toUtf8() + "\r\nsub/../a.graphml\nd/c.graphml";
+    QVERIFY2(PluginRunner::readOpenList(text, base, &list, &error), qPrintable(error));
+    QCOMPARE(list.size(), 3);
+    QCOMPARE(list.at(0).path, base + "/a.graphml");
+    QCOMPARE(list.at(1).path, absolute);
+    QCOMPARE(list.at(2).path, base + "/d/c.graphml");
+    QCOMPARE(list.at(0).tab, -1);
+    QVERIFY(PluginRunner::readOpenList(QByteArray(), base, &list, &error));
+    QVERIFY(list.isEmpty());
+    QVERIFY(PluginRunner::readOpenList(QByteArray("\n \r\n"), base, &list, &error));
+    QVERIFY(list.isEmpty());
+    QVERIFY(!PluginRunner::readOpenList(QByteArray("a\xFF.graphml\n"), base, &list, &error));
+    QVERIFY(error.contains("UTF-8"));
+#ifdef Q_OS_WIN
+    QVERIFY(PluginRunner::readOpenList(QByteArray("d\\c.graphml\nD/C.GRAPHML"), base, &list, &error));
+    QCOMPARE(list.size(), 1);
+    QCOMPARE(list.at(0).path, base + "/d/c.graphml");
+#endif
 }
 
 // Cancel terminates the process (EDIT-PLUG-20)
