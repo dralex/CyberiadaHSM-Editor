@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.91 (2026-11-29)
+**Document version:** 0.92 (2026-12-01)
 
 **Related authorities:**
 
@@ -735,7 +735,8 @@ the files changed on disk (`EDIT-DOC-13..18`) is specified in 0.80, the architec
 - `EDIT-DOC-1` MUST [A]: the window starts with one untitled document and no tab line; the tab
   line appears with the second open document and disappears when one is left. *design*
 - `EDIT-DOC-2` MUST [A]: New opens a new untitled document in a new tab without a prompt; Open
-  loads into the active tab when it is a clean untitled document and into a new tab otherwise;
+  loads into the active tab when it is a clean untitled document with no plugin run
+  (`EDIT-PLUG-21`) and into a new tab otherwise;
   opening a path that is already open activates its tab instead of loading it twice — an
   editing and an inspection tab of one path are counted apart (`EDIT-MODE-6`). *design*
 - `EDIT-DOC-3` MUST [A]: the structure tree, the properties panel, undo/redo and their texts, the
@@ -823,7 +824,8 @@ The plugins are external programs run on the active document: the architecture i
 session protocol 1). `EDIT-PLUG-36..49` are the sessions (plugin level 2), `EDIT-PLUG-50..55`
 the conditions of an action, `EDIT-PLUG-56..59` the modes of an action and the diff result
 (`docs/MODES.md`), `EDIT-PLUG-60` the languages a plugin brings, `EDIT-PLUG-61..64` the plugin
-runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS.md`).
+runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS.md`),
+`EDIT-PLUG-65` the `open` result (0.92).
 
 - `EDIT-PLUG-1` MUST [A]: the plugins are looked up in `--plugin-path` (which replaces the
   rest), `$CYBERIADA_PRO_PLUGIN_PATH`, the user folder (moved by `$CYBERIADA_PRO_DATA_HOME`,
@@ -883,7 +885,8 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   document, capped per tab; a starting run makes its tab current. *design*
 - `EDIT-PLUG-18` MUST [C]: a failed run — the program does not start, an exit code outside
   `exit_ok`, a crash, a timeout, a missing, empty or unreadable output, a malformed diagnostics
-  file — leaves the document untouched and reports the reason, the exit code and the end of
+  file, a missing or non-UTF-8 `${open}` or a listed document that does not open
+  (`EDIT-PLUG-65`) — leaves the document untouched and reports the reason, the exit code and the end of
   stderr. *design*
 - `EDIT-PLUG-19` MUST [A]: the output document is decoded with the action's `load` options
   (`strict`, `reconstruct`) before the document is touched. *design*
@@ -910,7 +913,8 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
 - `EDIT-PLUG-28` MUST [A]: the batch sections `== plugins`, `== plugin` and `== diagnostics` are
   deterministic and name no machine path. *design*
 - `EDIT-PLUG-29` MUST [A]: the session log records a run as the comment `# plugin <id>:<action>`
-  and starts a new session after a `replace` or `new-document` result. *design*
+  and starts a new session after a `replace` or `new-document` result and after a diagram an
+  `open` result loads, as Open does. *design*
 - `EDIT-PLUG-30` MUST [A]: the plugin manager lists every plugin found with its folder and
   state; the enable switch is kept and takes effect at once (0.83): a plugin switched off
   leaves the Plugins menu, its toolbar, View > Plugin toolbars and its languages, and
@@ -1066,7 +1070,7 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   the action on the active tab as `--run-plugin` does (`EDIT-PLUG-27`) and waits for its end:
   no dialog, the defaults and the values given in the `--plugin-param` syntax, a value holding
   spaces double-quoted (`\"` and `\\` inside it); the result is applied as in the GUI, a
-  `new-document` or `diff` result activating its tab, and Refresh of a plugin diff tab runs the
+  `new-document`, `diff` or `open` result activating its tab, and Refresh of a plugin diff tab runs the
   action again (`EDIT-PLUG-58`). An unknown plugin, action or value and an action disabled on
   the active tab (`EDIT-PLUG-52..56`, with the reason of `EDIT-PLUG-54`) are script errors; a
   failed run is not: the script goes on, and the batch exits 6 at its end unless another
@@ -1087,6 +1091,22 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   sections stand for every kind of the active tab; the `--run-plugin` stage keeps its
   unnumbered sections, printed after them. The numbered sections and `== actions` are
   deterministic and name no machine path (`EDIT-PLUG-28`). *design*
+- `EDIT-PLUG-65` MUST [A]: an `open` result reads `${open}`, `<rundir>/open.txt`: UTF-8 with or
+  without a byte order mark, one path per line, the line end (`\r\n` too) and the white space
+  around a path dropped, a blank line skipped, a relative path taken against `${outdir}`, a
+  path given twice taken once; a missing or non-UTF-8 file fails the run (`EDIT-PLUG-18`), an
+  empty one opens nothing. Each listed file then opens in the listed order as Open opens it
+  (`EDIT-DOC-2`, `EDIT-MODE-13`): a `.graphml` in a diagram tab, a text of a known mode in a
+  text tab of that mode, with its path and unmodified; a file already open gets the focus
+  instead of a second tab; the active tab takes the first file when Open would load into it;
+  the first document opened is the active tab at the end. A path in the run directory, a path
+  that does not exist or is not a file, a file that is neither a diagram nor a text of a known
+  mode and a file that fails to load are reported with the reason and fail the run, the other
+  files staying open; the output tab lists each opened file as a link to its tab. A session
+  action cannot have the result `open` (`EDIT-PLUG-36`). `== plugin` prints `tab: <index>` of
+  the first document opened and the `open:` block, a line per listed path: `<tab> <path>`, or
+  `- <path>: <reason>` for one not opened, the path being `<outdir>/<path>` under the action's
+  outdir, else named as `EDIT-PLUG-28` names a directory, else its file name. *design*
 
 ### 4.13 Interface language and preferences — UI
 
