@@ -251,11 +251,21 @@ void TestGit::test_remote_command()
 	QCOMPARE(service->snapshot().remotes, QStringList() << "origin");
 	QCOMPARE(service->snapshot().remoteBranches, QStringList() << "origin/main");
 	QCOMPARE(service->snapshot().upstream, QString("origin/main"));
+	// the ssh policy is consulted only when the environment does not already dictate one
+	const QByteArray hadSshCommand = qgetenv("GIT_SSH_COMMAND");
+	const QByteArray hadSsh = qgetenv("GIT_SSH");
+	qunsetenv("GIT_SSH_COMMAND");
+	qunsetenv("GIT_SSH");
 	// ssh asks nothing, unless the user set an ssh command
 	QCOMPARE(GitProcess::remoteEnvironment(root).value("GIT_SSH_COMMAND"), QString("ssh -o BatchMode=yes"));
 	git(root, QStringList() << "config" << "core.sshCommand" << "ssh -i key");
 	QVERIFY(!GitProcess::remoteEnvironment(root).contains("GIT_SSH_COMMAND"));
 	git(root, QStringList() << "config" << "--unset" << "core.sshCommand");
+	// an ssh command already in the environment wins over the editor's default
+	qputenv("GIT_SSH_COMMAND", "ssh -i env");
+	QCOMPARE(GitProcess::remoteEnvironment(root).value("GIT_SSH_COMMAND"), QString("ssh -i env"));
+	if (hadSshCommand.isNull()) qunsetenv("GIT_SSH_COMMAND"); else qputenv("GIT_SSH_COMMAND", hadSshCommand);
+	if (hadSsh.isNull()) qunsetenv("GIT_SSH"); else qputenv("GIT_SSH", hadSsh);
 	// in the background, one at a time; its end with git's answer
 	QSignalSpy finished(service, &RepositoryService::commandFinished);
 	QSignalSpy run(service, &RepositoryService::commandRun);
