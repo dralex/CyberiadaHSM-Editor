@@ -369,6 +369,10 @@ private:
 	bool                                setDocumentChoice(const QString& key, const QString& value,
 	                                                      const QString& undoText);
 	void                                move(Cyberiada::Element* element, Cyberiada::ElementCollection* target_parent);
+	// a reparent across state machines leaves the moved subtree's transitions in the
+	// source machine: restore EDIT-STRUCT-4 by deleting every edge that no longer sits
+	// in the single machine of both its (still-resolvable) ends.
+	void                                reconcileMachineTransitions();
 	void                                declareGeometry(Cyberiada::DocumentFormat f, bool skip_geometry);
 	// a fragment subject whose fragment left its target's text becomes an element
 	// subject of the same target (EDIT-STRUCT-13); called by the text mutators

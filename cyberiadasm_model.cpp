@@ -638,19 +638,20 @@ QVariant CyberiadaSMModel::data(const QModelIndex &index, int role) const
 				return QString(doc->meta().get_string(CYBERIADA_META_NAME).c_str());
 			} else if (element->get_type() == Cyberiada::elementTransition) {
 				const Cyberiada::Transition* trans = static_cast<const Cyberiada::Transition*>(element);
+				// an end may be unresolvable for the moment a reparent removes then
+				// re-adds a referenced node (the model is queried between the two
+				// signals): fall back to the raw id rather than assert
 				QString id = trans->source_element_id().c_str();
 				const Cyberiada::Element* source = idToElement(id);
-				MY_ASSERT(source);
-				QString source_name = source->get_name().c_str();
+				QString source_name = source ? source->get_name().c_str() : QString();
 				if (source_name.isEmpty()) {
-					source_name = QString("[") + source->get_id().c_str() + "]";
+					source_name = QString("[") + id + "]";
 				}
 				id = trans->target_element_id().c_str();
 				const Cyberiada::Element* target = idToElement(id);
-				MY_ASSERT(target);
-				QString target_name = target->get_name().c_str();
+				QString target_name = target ? target->get_name().c_str() : QString();
 				if (target_name.isEmpty()) {
-					target_name = QString("[") + target->get_id().c_str() + "]";
+					target_name = QString("[") + id + "]";
 				}				
 				return QString(source_name + " -> " + target_name);
 			} else {
@@ -1701,6 +1702,11 @@ bool CyberiadaSMModel::updateParent(const QModelIndex &index, const Cyberiada::I
     }
     // move() frees the original element, so capture the id before the call
     Cyberiada::ID moved_id = element->get_id();
+    // a move that crosses machines strands the subtree's transitions in the old
+    // machine (EDIT-STRUCT-4): note it now, reconcile them once the move is done
+    Cyberiada::StateMachine* src_sm = root ? root->get_parent_sm(element) : NULL;
+    Cyberiada::StateMachine* dst_sm = root ? root->get_parent_sm(new_parent) : NULL;
+    bool cross_machine = !same_parent && src_sm && dst_sm && src_sm != dst_sm;
     if (!same_parent) {
         move(element, new_parent);
     }
@@ -1725,6 +1731,9 @@ bool CyberiadaSMModel::updateParent(const QModelIndex &index, const Cyberiada::I
             pushOverlappedSiblings(moved);
         }
         growToFitChildren(moved);
+    }
+    if (cross_machine) {
+        reconcileMachineTransitions();
     }
     if (!same_parent) {
         GestureLog::instance().logAction("reparent " + QString::fromStdString(moved_id) + " " +
@@ -2994,6 +3003,38 @@ void CyberiadaSMModel::move(Cyberiada::Element* element, Cyberiada::ElementColle
     QModelIndex newSourceIndex = elementToIndex(source_parent);
     emit dataChanged(newTargetIndex, newTargetIndex);
     emit dataChanged(newSourceIndex, newSourceIndex);
+}
+
+void CyberiadaSMModel::reconcileMachineTransitions()
+{
+    if (!root) return;
+    // collect every transition first: a delete mutates the machines' children, so
+    // never iterate those lists while changing them
+    std::vector<Cyberiada::Transition*> all;
+    Cyberiada::StateMachineList sms = root->get_state_machines();
+    for (Cyberiada::StateMachineList::iterator s = sms.begin(); s != sms.end(); s++) {
+        std::vector<Cyberiada::Transition*> trans = (*s)->get_transitions();
+        all.insert(all.end(), trans.begin(), trans.end());
+    }
+    // a transition must sit in the one machine of both its ends (EDIT-STRUCT-4). A
+    // cross-machine reparent can leave it joining two machines, parented away from
+    // its ends, or (the moved subtree's ids are reissued under the new parent)
+    // referencing a vanished end: in every such case the edge is unencodable, so
+    // delete it, as deleting an endpoint does (EDIT-STRUCT-5).
+    std::vector<Cyberiada::Transition*> doomed;
+    for (size_t i = 0; i < all.size(); i++) {
+        Cyberiada::Transition* tr = all[i];
+        Cyberiada::Element* src = idToElement(tr->source_element_id().c_str());
+        Cyberiada::Element* tgt = idToElement(tr->target_element_id().c_str());
+        Cyberiada::StateMachine* ssm = src ? root->get_parent_sm(src) : NULL;
+        Cyberiada::StateMachine* tsm = tgt ? root->get_parent_sm(tgt) : NULL;
+        if (!ssm || ssm != tsm || tr->get_parent() != ssm) {
+            doomed.push_back(tr);
+        }
+    }
+    for (size_t i = 0; i < doomed.size(); i++) {
+        deleteElement(elementToIndex(doomed[i]));
+    }
 }
 
 // pre-order (parent before children) walk of a subtree into a flat list
