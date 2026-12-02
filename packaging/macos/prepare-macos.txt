@@ -1,0 +1,83 @@
+Preparing a Mac to build CyberiadaPro (packaging/build-macos.sh)
+================================================================
+
+Everything installs for the user, without sudo and without Homebrew, except the
+Command Line Tools. Run the commands in Terminal.
+
+1. The Xcode Command Line Tools: clang, git, python3, otool, hdiutil, ditto,
+   iconutil, sips (the full Xcode is not needed)
+
+       xcode-select -p || xcode-select --install
+
+2. A current pip for the user (the python3 of the Command Line Tools is 3.9 with
+   an old pip)
+
+       python3 -m pip install --user --upgrade pip
+
+3. CMake 3.16 or newer
+
+       python3 -m pip install --user cmake
+
+   pip puts it into the user base of python3, which build-macos.sh adds to PATH.
+   To use it in the shell too:
+
+       export PATH="$(python3 -m site --user-base)/bin:$PATH"
+
+4. Qt 5: the official Qt 5.15.2 (x86_64, macOS 10.13 and newer, with macdeployqt,
+   Svg and the Linguist tools; several hundred MB)
+
+       python3 -m pip install --user aqtinstall
+       python3 -m aqt install-qt mac desktop 5.15.2 clang_64 --outputdir ~/Qt
+
+   build-macos.sh takes ~/Qt/5.15.2/clang_64 by default, another Qt with
+   --qtdir DIR. A Homebrew qt@5 (brew install qt@5) works too, but its Qt runs
+   only on the macOS it was built for, Homebrew builds no new packages for Intel
+   Macs since September 2026 (so it may compile Qt for hours), and it disables
+   qt@5 in May 2027.
+
+5. The sources, cloned side by side in one directory:
+
+       libhtreegeom  libcyberiadaml  libcyberiadamlpp  QtPropertyBrowser
+       CyberiadaHSM-Editor
+       and for the python plugins (or build with --no-plugins):
+       cyberiadaml-py  hsm-dispatcher-py  hsm-to-python  cybersphere-hsm-maker
+       fa-dispatcher-py
+
+   on the release branch (main; master for QtPropertyBrowser).
+
+6. Network access during the build: pip fetches the build backends of the wheels
+   (setuptools, poetry-core), and the plugin check takes pydantic from PyPI.
+
+Not needed: Homebrew, Xcode, libxml2 (part of macOS), pkg-config, pybind11 (no
+python binding on macOS), Rosetta.
+
+
+Check
+-----
+
+From CyberiadaHSM-Editor:
+
+    xcode-select -p; clang --version | head -1; python3 --version
+    PATH="$(python3 -m site --user-base)/bin:$PATH" cmake --version | head -1
+    ls ~/Qt/5.15.2/clang_64/bin/macdeployqt
+    ls -d ../libhtreegeom ../libcyberiadaml ../libcyberiadamlpp ../QtPropertyBrowser \
+          ../cyberiadaml-py ../hsm-dispatcher-py ../hsm-to-python \
+          ../cybersphere-hsm-maker ../fa-dispatcher-py
+
+
+Build
+-----
+
+    ./packaging/build-macos.sh        (in the Terminal of the Mac: the check of
+                                       the .app opens its window for a moment)
+
+    -> ../dist/macos/CyberiadaPro-<version>-macos-x86_64.dmg
+
+
+On the users' Macs
+------------------
+
+The editor needs macOS 10.14 or newer and nothing else; an x86_64 build runs on
+Apple Silicon under Rosetta 2. It is unsigned: open it with right-click -> Open
+the first time. The plugins need Python 3.8.1 or newer with pip (the .dmg's
+plugins/INSTALL-PLUGINS.txt).

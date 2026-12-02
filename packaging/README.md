@@ -207,3 +207,26 @@ Windows machine takes part. It runs in the Linux builder image of the newest rel
 (`--release`) and needs network access for the pinned wheels and the Python
 installers (cached in `dist/cache`), all checked against their SHA-256. The
 uninstaller removes the editor and its python packages; Python and pydantic stay.
+
+## macOS — `build-macos.sh` (on the Mac)
+
+Building for macOS on Linux is not practical (the macOS SDK may be used only on Apple
+hardware, Qt 5 would have to be cross-built, and nothing could be tested), so the
+`.dmg` is built on a Mac, in its Terminal. Prepare it once as
+[`macos/prepare-macos.txt`](macos/prepare-macos.txt) says: the Command Line Tools,
+CMake and the official Qt 5.15.2 both by pip, the sibling repos; no Homebrew.
+
+    ./packaging/build-macos.sh       # -> dist/macos/CyberiadaPro-<version>-macos-<arch>.dmg
+      --qtdir DIR      the Qt 5 (default: ~/Qt/5.15.2/clang_64, else Homebrew qt@5)
+      --min-macos VER  the oldest macOS to run on (default: 10.14)
+      --no-plugins / --no-test / --prefix DIR / --out DIR / --jobs N
+
+It builds the libraries (with their tests), the editor as a `.app` that `macdeployqt`
+makes self-contained, and the pip wheels of the python plugins (hsm-to-python,
+hsm-maker, fa-dispatcher, with `cyberiadaml-py` and the dispatcher, as on Windows).
+It checks that the `.app` loads nothing from outside itself, starts, and finds the
+plugins the wheels install, then puts the app, a link to `Applications` and
+`plugins/` (the wheels and [`INSTALL-PLUGINS.txt`](macos/INSTALL-PLUGINS.txt): `pip
+install --user`, then `--install-editor-plugin`) into the `.dmg`. The build is for
+the Mac's own architecture (an x86_64 app also runs on Apple Silicon under Rosetta 2)
+and unsigned: other Macs open the app with right-click, Open the first time.

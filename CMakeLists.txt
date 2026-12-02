@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.10)
 
+# macOS: the oldest release the .app runs on (Qt 5.15 needs 10.13), else the
+# compiler targets the build Mac's own; set before project(), unused elsewhere
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.14" CACHE STRING "The oldest macOS to run on")
+
 project(CyberiadaPro VERSION 1.0.0 LANGUAGES C CXX)
 
 # the release names: the package, install folder and translation domain, and
