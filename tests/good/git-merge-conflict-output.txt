@@ -1,0 +1,18 @@
+== tabs
+count: 5
+0 h.graphml hsm
+1 h.graphml @ other ↔ merge base diff
+2 h.graphml ↔ theirs diff
+3 h.graphml ↔ base diff
+4 h.graphml @ theirs ↔ base diff active
+== repository
+root git-merge-conflict
+branch main
+state merging
+* main
+  other
+UU h.graphml open
+UU notes.md
+== history
+49dc021 mine
+11f13a8 first

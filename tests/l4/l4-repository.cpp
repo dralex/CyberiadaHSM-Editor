@@ -35,6 +35,7 @@
 #include "smeditor_window.h"
 #include "cyberiadasm_model.h"
 #include "dialogs/preferences_dialog.h"
+#include "dialogs/merge_dialog.h"
 #include "code_editor.h"
 #include "git_process.h"
 #include "repository_icons.h"
@@ -83,6 +84,9 @@ private slots:
 	void test_history_dock();
 	void test_branch_label();
 	void test_branch_menu();
+	void test_background_fetch();
+	void test_merge_dialog();
+	void test_merge_conflict();
 	void test_docks_right();
 
 private:
@@ -432,14 +436,52 @@ void TestRepository::test_dock_follows_tab()
 	QCOMPARE(view->branchButton()->text(), QString("main"));
 	// the file of the tab is the current row
 	QCOMPARE(view->tree()->currentIndex().data(RepositoryModel::PathRole).toString(), QString("h.graphml"));
-	// the folder and the branch, then the tools in a row of their own, icons only; one column
-	// (EDIT-GIT-3/4)
+	QCOMPARE(view->upstreamText(), QString("no upstream"));
+	// the folder line, the branch line and the actions over the tabs, the filters inside Files,
+	// icons only; one column (EDIT-GIT-3/4/18, 0.92)
+	QVERIFY(view->actionBar()->isVisible());
+	QCOMPARE(view->actionBar()->parentWidget(), static_cast<QWidget*>(view));
+	QVERIFY(view->tabs()->widget(0)->isAncestorOf(view->toolBar()));
 	QVERIFY(view->toolBar()->parentWidget() != view->branchButton()->parentWidget());
 	QVERIFY(view->tree()->isHeaderHidden());
+	QStringList actions, filters;
+	for (QAction* action : view->actionBar()->actions()) {
+		QVERIFY(action->isSeparator() || !action->icon().isNull());
+		actions << (action->isSeparator() ? QString("|") : action->objectName());
+	}
 	for (QAction* action : view->toolBar()->actions()) {
 		QVERIFY(action->isSeparator() || !action->icon().isNull());
+		filters << (action->isSeparator() ? QString("|") : action->objectName());
 	}
+	QCOMPARE(actions, QStringList() << "actionRepositoryStage" << "actionRepositoryUnstage" << "actionGitCommit"
+	                                << "|" << "actionGitFetch" << "actionGitPull" << "actionGitPush"
+	                                << "actionRepositoryMerge" << "|" << "actionRepositoryRefresh");
+	// the merge button: a click merges, its arrow also aborts (EDIT-GIT-3/28/31)
+	QAction* merge = view->actionBar()->findChild<QAction*>("actionRepositoryMerge");
+	QVERIFY(merge && merge->menu());
+	QCOMPARE(merge->menu()->actions(), QList<QAction*>() << window.actionGitMerge << window.actionGitMergeAbort);
+	QToolButton* mergeButton = qobject_cast<QToolButton*>(view->actionBar()->widgetForAction(merge));
+	QVERIFY(mergeButton);
+	QCOMPARE(mergeButton->popupMode(), QToolButton::MenuButtonPopup);
+	QVERIFY(window.actionGitMerge->isEnabled());
+	QCOMPARE(window.actionGitMerge->toolTip(), QString("Merge a branch into main"));
+	QVERIFY(!window.actionGitMergeAbort->isEnabled());
+	QCOMPARE(window.actionGitMergeAbort->toolTip(), QString("no merge is in progress"));
+	// no remote: the remote actions greyed, the reason in the tooltip (EDIT-GIT-25..27)
+	QVERIFY(!window.actionGitFetch->isEnabled());
+	QCOMPARE(window.actionGitFetch->toolTip(), QString("the repository has no remote"));
+	QVERIFY(!window.actionGitPull->isEnabled());
+	QCOMPARE(window.actionGitPull->toolTip(), QString("main has no upstream: Push sets one"));
+	QVERIFY(!window.actionGitPush->isEnabled());
+	QCOMPARE(filters, QStringList() << "actionRepositoryTree" << "actionRepositoryGroups" << "|"
+	                                << "actionRepositoryChangedOnly" << "actionRepositoryUntracked"
+	                                << "actionRepositoryIgnored");
 	QCOMPARE(view->toolBar()->toolButtonStyle(), Qt::ToolButtonIconOnly);
+	QCOMPARE(view->actionBar()->toolButtonStyle(), Qt::ToolButtonIconOnly);
+	// the branch button looks like a selector: framed, bold, the branch icon
+	QVERIFY(!view->branchButton()->autoRaise());
+	QVERIFY(view->branchButton()->font().bold());
+	QVERIFY(!view->branchButton()->icon().isNull());
 	QCOMPARE(view->findChild<QLabel*>("repositoryHeading")->toolTip(), QDir::toNativeSeparators(first));
 	EditorDocument* inFirst = window.currentTab();
 	QVERIFY(window.openFile(QDir(second).filePath("docs/notes.md"), &error));
@@ -449,6 +491,9 @@ void TestRepository::test_dock_follows_tab()
 	QVERIFY(view->showsLine());
 	QCOMPARE(view->lineText(), QString("o.graphml is not in a git repository"));
 	QCOMPARE(view->heading(), QString());
+	// no work tree, no actions
+	QVERIFY(!view->actionBar()->isVisible());
+	QVERIFY(!view->branchButton()->isVisible());
 	window.setCurrentDocument(inFirst);
 	QCOMPARE(view->root(), first);
 	QVERIFY(view->model()->indexOf("h.graphml").isValid());
@@ -818,26 +863,41 @@ void TestRepository::test_history_dock()
 	QVERIFY(window.currentComparison()->title().contains("h.graphml"));
 }
 
-// EDIT-GIT-18: the branch, ahead and behind, detached, before the first commit, a merge
+// EDIT-GIT-18: the branch line — the button text, the upstream with ahead and behind, detached,
+// before the first commit, a merge — and its tooltip
 void TestRepository::test_branch_label()
 {
+	const QString to = QString(QChar(0x2192));
 	RepositorySnapshot s;
 	s.branch = "devel";
 	s.oid = "0123456789abcdef";
 	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(s), QString("devel"));
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(s), QString("no upstream"));
+	QCOMPARE(CyberiadaSMEditorWindow::branchToolTip(s),
+	         QString("devel has no upstream\nThe branches: switch, new, delete"));
 	s.upstream = "origin/devel";
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(s), to + " origin/devel");
 	s.ahead = 1;
 	s.behind = 2;
-	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(s), QString("devel ") + QChar(0x2191) + "1 " + QChar(0x2193) + "2");
+	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(s), QString("devel"));
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(s),
+	         to + " origin/devel " + QChar(0x2191) + "1 " + QChar(0x2193) + "2");
+	QCOMPARE(CyberiadaSMEditorWindow::branchToolTip(s),
+	         "devel " + to + " origin/devel: 1 ahead, 2 behind\nThe branches: switch, new, delete");
 	s.behind = 0;
 	s.state = "merging";
-	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(s), QString("devel ") + QChar(0x2191) + "1, merging");
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(s), to + " origin/devel " + QChar(0x2191) + "1, merging");
+	QVERIFY(CyberiadaSMEditorWindow::branchToolTip(s).contains("\nA merge is in progress\n"));
 	RepositorySnapshot detached;
 	detached.oid = "3f2a9c1abcdef";
 	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(detached), QString("detached at 3f2a9c1"));
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(detached), QString());
+	detached.state = "rebasing";
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(detached), QString("rebasing"));
 	RepositorySnapshot unborn;
 	unborn.branch = "main";
 	QCOMPARE(CyberiadaSMEditorWindow::branchLabel(unborn), QString("main (no commits)"));
+	QCOMPARE(CyberiadaSMEditorWindow::upstreamLabel(unborn), QString("no upstream"));
 }
 
 // EDIT-GIT-18/19: the branch menu lists the branches, the current one checked; a switch reads
@@ -869,6 +929,251 @@ void TestRepository::test_branch_menu()
 	QVERIFY(doc->model()->rootDocument() != before);
 	QVERIFY(doc->isClean());
 	QTRY_COMPARE(window.repositoryView()->branchButton()->text(), QString("other"));
+}
+
+// EDIT-GIT-24/25: a fetch in the background — the line with Stop under the actions, the
+// commands that change the branch or reach the remotes greyed while it runs — and its end
+void TestRepository::test_background_fetch()
+{
+	if (!haveGit) QSKIP("no git 2.23 or later");
+	QString root = makeRepository("background-fetch");
+	QString bare = home.filePath("background-fetch.git");
+	git(home.path(), QStringList() << "init" << "-q" << "--bare" << bare);
+	git(home.path(), QStringList() << "--git-dir=" + bare << "symbolic-ref" << "HEAD" << "refs/heads/main");
+	git(root, QStringList() << "remote" << "add" << "origin" << bare);
+	git(root, QStringList() << "push" << "-q" << "-u" << "origin" << "main");
+	// another user pushes a commit
+	QString other = home.filePath("background-fetch-other");
+	git(home.path(), QStringList() << "clone" << "-q" << bare << other);
+	write(QDir(other).filePath("theirs.txt"), "theirs\n");
+	git(other, QStringList() << "add" << "-A");
+	git(other, QStringList() << "commit" << "-q" << "-m" << "theirs");
+	git(other, QStringList() << "push" << "-q");
+	CyberiadaSMEditorWindow window;
+	window.resize(1200, 800);
+	window.show();
+	QVERIFY(QTest::qWaitForWindowExposed(&window));
+	QString error;
+	QVERIFY(window.openFile(QDir(root).filePath("h.graphml"), &error));
+	RepositoryView* view = window.repositoryView();
+	const QString to = QString(QChar(0x2192));
+	QTRY_COMPARE_WITH_TIMEOUT(view->upstreamText(), to + " origin/main", 10000);
+	QVERIFY(window.actionGitFetch->isEnabled());
+	QVERIFY(window.actionGitPull->isEnabled());
+	QCOMPARE(window.actionGitPull->toolTip(), QString("Pull origin/main into main"));
+	QCOMPARE(window.actionGitPush->toolTip(), QString("Push main to origin/main"));
+	window.actionGitFetch->trigger();
+	QVERIFY(window.gitRunning());
+	QWidget* busy = view->findChild<QWidget*>("repositoryBusyLine");
+	QVERIFY(busy && busy->isVisible());
+	QVERIFY(view->busyText().startsWith("git fetch: "));
+	QVERIFY(view->findChild<QToolButton*>("repositoryStop")->isVisible());
+	for (QAction* action : {window.actionGitFetch, window.actionGitPull, window.actionGitPush, window.actionGitCommit}) {
+		QVERIFY(!action->isEnabled());
+	}
+	QVERIFY(!window.gitSwitch("main", &error));
+	QVERIFY(error.contains("running"));
+	QVERIFY(!window.gitFetch(&error));
+	QTRY_VERIFY_WITH_TIMEOUT(!window.gitRunning(), 10000);
+	QVERIFY(!busy->isVisible());
+	QVERIFY(view->busyText().isEmpty());
+	QVERIFY(window.actionGitFetch->isEnabled());
+	// the counts after the fetch: one commit behind
+	QTRY_COMPARE_WITH_TIMEOUT(view->upstreamText(), to + " origin/main " + QChar(0x2193) + "1", 10000);
+}
+
+// EDIT-GIT-28: the Merge dialog — the revisions, the commits and the files a revision brings
+// with the both-changed mark, the compares, a refusal kept open, Merge greyed for nothing to
+// merge and for a revision git does not know
+void TestRepository::test_merge_dialog()
+{
+	MergeDialog::Look look = [](const QString& revision, int* commits, QVector<ChangedFile>* files, QString* error) {
+		if (revision == "nowhere") {
+			*error = "nowhere is not a revision of the repository";
+			return false;
+		}
+		*commits = revision == "main" ? 0 : 2;
+		if (*commits == 0) return true;
+		ChangedFile a;
+		a.letter = 'M';
+		a.path = "diagrams/traffic.graphml";
+		ChangedFile b;
+		b.letter = 'M';
+		b.path = "diagrams/blink.graphml";
+		b.both = true;
+		ChangedFile c;
+		c.letter = 'R';
+		c.oldPath = "old.md";
+		c.path = "notes/night.md";
+		*files << a << b << c;
+		return true;
+	};
+	QStringList compared;
+	MergeDialog::Compare compare = [&compared](const QString& revision, const QString& path, bool mine) {
+		compared << QString("%1 %2 %3").arg(revision, path, mine ? "mine" : "theirs");
+	};
+	int merges = 0;
+	MergeDialog::Merge merge = [&merges](const QString& revision, QString* error) {
+		merges++;
+		if (merges == 1) {
+			*error = QString("%1: refused").arg(revision);
+			return false;
+		}
+		return true;
+	};
+	MergeDialog dialog("devel", QStringList() << "origin/devel" << "main", QStringList() << "blink.graphml",
+	                   look, compare, merge);
+	QCOMPARE(dialog.windowTitle(), QString("Merge into devel"));
+	QCOMPARE(dialog.revision(), QString("origin/devel"));
+	QCOMPARE(dialog.countText(), QString("2 commits to merge"));
+	const QString arrow = QString::fromUtf8(" → ");
+	QCOMPARE(dialog.fileRows(), QStringList() << "  M  diagrams/traffic.graphml"
+	                                          << QString(QChar(0x26A0)) + " M  diagrams/blink.graphml"
+	                                          << "  R  old.md" + arrow + "notes/night.md");
+	QVERIFY(dialog.findChild<QLabel*>("mergeUnsaved")->text().contains("blink.graphml"));
+	QVERIFY(dialog.mergeButton()->isEnabled());
+	QVERIFY(!dialog.theirsButton()->isEnabled());
+	dialog.fileList()->setCurrentRow(1);
+	QVERIFY(dialog.theirsButton()->isEnabled());
+	dialog.theirsButton()->click();
+	dialog.mineButton()->click();
+	QCOMPARE(compared, QStringList() << "origin/devel diagrams/blink.graphml theirs"
+	                                 << "origin/devel diagrams/blink.graphml mine");
+	// a refusal keeps the dialog open with git's message
+	dialog.show();
+	dialog.mergeButton()->click();
+	QVERIFY(dialog.isVisible());
+	QCOMPARE(dialog.errorText(), QString("origin/devel: refused"));
+	dialog.mergeButton()->click();
+	QCOMPARE(dialog.result(), int(QDialog::Accepted));
+	QCOMPARE(merges, 2);
+	// nothing to merge, a revision git does not know: Merge greyed
+	MergeDialog other("devel", QStringList() << "main", QStringList(), look, compare, merge);
+	QCOMPARE(other.countText(), QString("Already merged"));
+	QVERIFY(!other.mergeButton()->isEnabled());
+	QVERIFY(!other.findChild<QLabel*>("mergeUnsaved"));
+	other.revisionBox()->setEditText("nowhere");
+	other.updatePreview();
+	QCOMPARE(other.countText(), QString("nowhere is not a revision of the repository"));
+	QVERIFY(!other.mergeButton()->isEnabled());
+	QVERIFY(other.fileRows().isEmpty());
+}
+
+// the context menu of the conflicted row is up: its entries noted, the chosen one triggered
+static QStringList g_conflictEntries;
+static QString g_conflictChoice;
+static void driveConflictMenu()
+{
+	QMenu* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+	if (!menu) {
+		QTimer::singleShot(5, driveConflictMenu);
+		return;
+	}
+	g_conflictEntries.clear();
+	QAction* chosen = nullptr;
+	for (QAction* action : menu->actions()) {
+		if (action->isSeparator()) continue;
+		g_conflictEntries << action->text() + (action->isEnabled() ? "" : " (off)");
+		if (action->text() == g_conflictChoice) chosen = action;
+	}
+	// chosen by the keyboard, so its exec returns it
+	if (!chosen) {
+		menu->close();
+		return;
+	}
+	menu->setActiveAction(chosen);
+	QTest::keyClick(menu, Qt::Key_Return);
+}
+
+// EDIT-GIT-29..31: a merge stopped on a conflict: the diagram holding ours and opening, the
+// text keeping the markers, the summary, the conflict entries and their compares, a side
+// taken, the merge aborted
+void TestRepository::test_merge_conflict()
+{
+	if (!haveGit) QSKIP("no git 2.23 or later");
+	QString root = makeRepository("merge-conflict");
+	git(root, QStringList() << "checkout" << "-q" << "-b" << "other");
+	QFile::remove(QDir(root).filePath("h.graphml"));
+	QFile::copy("diagrams/lift.graphml", QDir(root).filePath("h.graphml"));
+	write(QDir(root).filePath("docs/notes.md"), "# Theirs\n");
+	git(root, QStringList() << "commit" << "-q" << "-a" << "-m" << "theirs");
+	git(root, QStringList() << "checkout" << "-q" << "main");
+	QFile::remove(QDir(root).filePath("h.graphml"));
+	QFile::copy("diagrams/geometry.graphml", QDir(root).filePath("h.graphml"));
+	QFile::setPermissions(QDir(root).filePath("h.graphml"), QFile::ReadOwner | QFile::WriteOwner);
+	write(QDir(root).filePath("docs/notes.md"), "# Mine\n");
+	git(root, QStringList() << "commit" << "-q" << "-a" << "-m" << "mine");
+	QByteArray ours;
+	{
+		QFile file(QDir(root).filePath("h.graphml"));
+		QVERIFY(file.open(QIODevice::ReadOnly));
+		ours = file.readAll();
+	}
+	CyberiadaSMEditorWindow window;
+	window.resize(1200, 800);
+	window.show();
+	QVERIFY(QTest::qWaitForWindowExposed(&window));
+	QString error, summary;
+	QVERIFY(window.openFile(QDir(root).filePath("h.graphml"), &error));
+	EditorDocument* tab = window.currentTab();
+	QVERIFY(window.gitMerge("other", &error, &summary));
+	QVERIFY(summary.contains("The merge stopped before its commit."));
+	QVERIFY(summary.contains("Conflicts:\ndocs/notes.md\nh.graphml"));
+	RepositoryService* service = window.repositoryOf(tab);
+	QCOMPARE(service->snapshot().state, QString("merging"));
+	QVERIFY(service->snapshot().entry("h.graphml")->conflicted());
+	// the diagram holds ours, so it reads; the text keeps the markers of git
+	QFile diagram(QDir(root).filePath("h.graphml"));
+	QVERIFY(diagram.open(QIODevice::ReadOnly));
+	QCOMPARE(diagram.readAll(), ours);
+	diagram.close();
+	QFile notes(QDir(root).filePath("docs/notes.md"));
+	QVERIFY(notes.open(QIODevice::ReadOnly));
+	QVERIFY(notes.readAll().contains("<<<<<<<"));
+	notes.close();
+	QVERIFY(!window.actionGitMerge->isEnabled());
+	QVERIFY(window.actionGitMergeAbort->isEnabled());
+	QVERIFY(!window.actionGitPull->isEnabled());
+	// the conflict entries of the context menu; Their Changes: base and theirs from git
+	RepositoryView* view = window.repositoryView();
+	QTRY_VERIFY_WITH_TIMEOUT(view->model()->indexOf("h.graphml").isValid(), 10000);
+	window.setCurrentDocument(tab);
+	view->setCurrentFile("h.graphml");
+	QRect row = view->tree()->visualRect(view->model()->indexOf("h.graphml"));
+	g_conflictChoice = "Their Changes";
+	int tabs = window.documentCount();
+	QTimer::singleShot(0, driveConflictMenu);
+	emit view->tree()->customContextMenuRequested(row.center());
+	QVERIFY(g_conflictEntries.contains("Compare with Theirs"));
+	QVERIFY(g_conflictEntries.contains("Compare with the Base"));
+	QVERIFY(g_conflictEntries.contains("Their Changes"));
+	QVERIFY(g_conflictEntries.contains("Take Ours"));
+	QVERIFY(g_conflictEntries.contains("Take Theirs"));
+	QVERIFY(g_conflictEntries.contains("Compare with the Index (off)"));
+	QTRY_COMPARE(window.documentCount(), tabs + 1);
+	QCOMPARE(window.currentTab()->title(), QString("h.graphml @ theirs ") + QChar(0x2194) + " base");
+	// the tab of the file against theirs
+	QVERIFY(window.gitCompareSides("h.graphml", "theirs", QString(), &error));
+	QCOMPARE(window.currentTab()->title(), QString("h.graphml ") + QChar(0x2194) + " theirs");
+	QVERIFY(!window.gitCompareSides("h.graphml", "index", QString(), &error));
+	QVERIFY(error.contains("in conflict"));
+	// Take Theirs: the file is theirs and staged, the clean tab reads it
+	window.setCurrentDocument(tab);
+	QVERIFY(window.gitTake(QStringList() << "h.graphml", true, &error));
+	// the GUI reads the status in the background: here at once
+	service->refresh(true);
+	QVERIFY(service->snapshot().entry("h.graphml")->staged());
+	QVERIFY(!service->snapshot().entry("h.graphml")->conflicted());
+	QVERIFY(!window.gitTake(QStringList() << "h.graphml", true, &error));
+	QVERIFY(error.contains("not in conflict"));
+	// Abort Merge: back to main as before
+	QVERIFY(window.gitMergeAbort(&error));
+	service->refresh(true);
+	QVERIFY(service->snapshot().state.isEmpty());
+	QVERIFY(diagram.open(QIODevice::ReadOnly));
+	QCOMPARE(diagram.readAll(), ours);
+	QVERIFY(!window.gitMergeAbort(&error));
+	QCOMPARE(error, QString("no merge is in progress"));
 }
 
 // EDIT-UI-6: the git docks at the right, tabs of the structure tree, the tree in front in a
@@ -921,15 +1226,31 @@ void TestRepository::test_docks_right()
 	QVERIFY(window.openFile(QDir(root).filePath("h.graphml"), &error));
 	window.repositoryDock->raise();
 	QTRY_VERIFY_WITH_TIMEOUT(view->model()->indexOf("src/blink.ino").isValid(), 10000);
-	// the work tree line over the tabs
-	QVERIFY(view->branchButton()->mapTo(view, QPoint(0, 0)).y() < view->tabs()->mapTo(view, QPoint(0, 0)).y());
+	// the folder line, the branch line, the actions, then the tabs (EDIT-GIT-3, 0.92)
+	auto top = [view](QWidget* w) { return w->mapTo(view, QPoint(0, 0)).y(); };
+	QLabel* heading = view->findChild<QLabel*>("repositoryHeading");
+	QVERIFY(top(heading) < top(view->branchButton()));
+	QVERIFY(top(view->branchButton()) < top(view->actionBar()));
+	QVERIFY(top(view->actionBar()) < top(view->tabs()));
 	view->tree()->expandAll();
-	// the tools fit the first line of the dock as it opens: no overflow (EDIT-GIT-3)
-	QToolButton* more = view->toolBar()->findChild<QToolButton*>("qt_toolbar_ext_button");
-	QVERIFY(!more || !more->isVisible());
+	// the actions and the filters fit the dock as it opens: no overflow (EDIT-GIT-3)
+	for (QToolBar* bar : {view->actionBar(), view->toolBar()}) {
+		QToolButton* more = bar->findChild<QToolButton*>("qt_toolbar_ext_button");
+		QVERIFY(!more || !more->isVisible());
+	}
 	QVERIFY(view->branchButton()->isVisible());
 	QVERIFY(window.grab().save(QT_TESTCASE_BUILDDIR "/tests/repository-docks.png"));
 	QVERIFY(window.repositoryDock->grab().save(QT_TESTCASE_BUILDDIR "/tests/repository-dock.png"));
+	// a long branch name never widens the dock: the button keeps its text, the upstream is cut
+	// (EDIT-GIT-3/18)
+	int width = window.repositoryDock->width();
+	const QString longName = "feature/the-night-mode-of-the-traffic-light-and-the-pedestrian-button";
+	QVERIFY(window.gitCreateBranch(longName, QString(), true, &error));
+	QTRY_COMPARE_WITH_TIMEOUT(view->branchButton()->text(), longName, 10000);
+	QCOMPARE(window.repositoryDock->width(), width);
+	QVERIFY(view->branchButton()->width() <= view->width());
+	QVERIFY(window.gitSwitch("main", &error));
+	QTRY_COMPARE_WITH_TIMEOUT(view->branchButton()->text(), QString("main"), 10000);
 	// Git > File History brings the History tab in front
 	window.gitHistory(QString(), true);
 	QVERIFY(view->historyShown());

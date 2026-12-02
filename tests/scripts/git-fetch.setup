@@ -1,0 +1,13 @@
+# another user pushed a commit the branch has not got
+git init -q
+git symbolic-ref HEAD refs/heads/main
+copy diagrams/hierarchy.graphml h.graphml
+copy texts/notes.md notes.md
+write other.txt other
+git add -A
+git commit -q -m first
+remote
+git push -q -u origin main
+other write other.txt changed
+other git commit -q -a -m changed
+other git push -q

@@ -811,6 +811,39 @@ QVector<int> scanLine(const QString& text, int line, const TextIndentRules& rule
     return cycle ? scanner.cycle(info) : scanner.levels(info);
 }
 
+// Return at a column of a line of a Markdown text in a list (EDIT-INDENT-11)
+struct ItemBreak {
+    // an empty item: the line emptied, the list ends
+    bool    ends = false;
+    // the column of the new line, -1 outside an item; the marker it takes, none before the text
+    int     column = -1;
+    QString marker;
+};
+
+ItemBreak itemBreak(const QString& text, int line, int at)
+{
+    ItemBreak result;
+    QStringList lines = text.split('\n');
+    MarkdownItem item;
+    // the cursor past the marker of an empty item outside a code block and a quote
+    if (markdownItem(lines[line], &item) && lines[line].mid(item.text).trimmed().isEmpty() &&
+        at >= item.indent.length() + item.marker.length() && !markdownCodeLines(lines)[line]) {
+        result.ends = true;
+        return result;
+    }
+    int first = textFillItemStart(text, line);
+    if (first < 0 || !markdownItem(lines[first], &item)) return result;
+    int start = line == first ? item.text : leadLength(lines[line]);
+    if (at >= start) {
+        result.column = textColumns(item.indent);
+        result.marker = markdownNextItem(item);
+    } else if (line == first) {
+        // before the text of its first line the item moves down whole
+        result.column = textColumns(item.indent);
+    }
+    return result;
+}
+
 } // namespace
 
 TextIndentRules textIndentRules(const CodeLanguage* language)
@@ -951,6 +984,8 @@ TextFillEdit textReturnEdit(const QString& text, int position, const TextIndentR
     QString line = text.mid(lineStart, lineEnd - lineStart);
     int index = text.left(lineStart).count('\n');
     int column = -1;
+    // a Markdown list item: the marker of the next one (EDIT-INDENT-11)
+    ItemBreak item;
     if (textIndentComputes(rules)) {
         QString broken = text.left(before) + '\n' + text.mid(after);
         TextIndentRules moved = rules;
@@ -961,12 +996,21 @@ TextFillEdit textReturnEdit(const QString& text, int position, const TextIndentR
     } else {
         // a line left blank is emptied, the trailing spaces of a hard break stay
         edit.from = before == lineStart ? lineStart : position;
+        if (rules.fill == textFillMarkdown) item = itemBreak(text, index, position - lineStart);
+        if (item.ends) {
+            edit.from = lineStart;
+            edit.to = lineEnd;
+            edit.changed = true;
+            edit.anchor = edit.cursor = lineStart;
+            return edit;
+        }
+        column = item.column;
         QString prefix = textFillPrefix(text, index, rules.fill);
-        if (!prefix.isNull()) column = textColumns(prefix.left(leadLength(prefix)));
+        if (column < 0 && !prefix.isNull()) column = textColumns(prefix.left(leadLength(prefix)));
     }
     if (column < 0) column = textLineIndent(line);
     edit.to = after;
-    edit.text = "\n" + textIndentString(column, tabs);
+    edit.text = "\n" + textIndentString(column, tabs) + item.marker;
     edit.changed = true;
     edit.anchor = edit.cursor = edit.from + edit.text.length();
     return edit;

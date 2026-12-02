@@ -94,6 +94,7 @@
 #include "dialogs/commit_dialog.h"
 #include "dialogs/revision_dialog.h"
 #include "dialogs/branch_dialog.h"
+#include "dialogs/merge_dialog.h"
 #include <QToolButton>
 #include <QClipboard>
 #include "shortcut_map.h"
@@ -836,6 +837,8 @@ void CyberiadaSMEditorWindow::updateDiskWatch()
 QString CyberiadaSMEditorWindow::gitFilePath(EditorDocument* doc) const
 {
     if (ComparisonDocument* diff = qobject_cast<ComparisonDocument*>(doc)) {
+        // a diff of two git sides belongs to the file (EDIT-GIT-28/30)
+        if (diff->target().kind == DiffOrigin::originGit) return diff->target().path;
         EditorDocument* target = diff->target().tab.data();
         return target && target != doc ? target->filePath() : QString();
     }
@@ -926,6 +929,9 @@ void CyberiadaSMEditorWindow::createRepositoryDock()
     });
     // another program or no git: every work tree is looked up again (EDIT-GIT-1)
     connect(&sm, &SettingsManager::gitSettingsChanged, this, [this]() {
+        // the services go with a command they run
+        m_gitRunning = nullptr;
+        m_repositoryView->setBusy(QString());
         if (m_repository) m_repository->disconnect(this);
         m_repository = nullptr;
         RepositoryService::reset();
@@ -1022,26 +1028,53 @@ void CyberiadaSMEditorWindow::updateRepositoryTitle()
     }
     m_repositoryView->setHeading(QFileInfo(m_repository->root()).fileName(),
                                  QDir::toNativeSeparators(m_repository->root()));
-    m_repositoryView->setBranch(m_repository->hasSnapshot() ? branchLabel(m_repository->snapshot()) : QString());
-    m_repositoryView->branchButton()->setToolTip(tr("The branch: switch, new, delete"));
+    if (!m_repository->hasSnapshot()) {
+        m_repositoryView->setBranch(QString());
+        return;
+    }
+    const RepositorySnapshot& s = m_repository->snapshot();
+    m_repositoryView->setBranch(branchLabel(s), upstreamLabel(s), branchToolTip(s));
 }
 
 QString CyberiadaSMEditorWindow::branchLabel(const RepositorySnapshot& s)
 {
+    if (s.detached()) return tr("detached at %1").arg(s.oid.left(GIT_SHORT_HASH));
+    if (s.unborn()) return tr("%1 (no commits)").arg(s.branch);
+    return s.branch;
+}
+
+QString CyberiadaSMEditorWindow::upstreamLabel(const RepositorySnapshot& s)
+{
     QString label;
-    if (s.detached()) {
-        label = tr("detached at %1").arg(s.oid.left(GIT_SHORT_HASH));
-    } else if (s.unborn()) {
-        label = tr("%1 (no commits)").arg(s.branch);
-    } else {
-        label = s.branch;
-        // the arrows of the upstream counts (EDIT-GIT-18)
+    if (!s.upstream.isEmpty()) {
+        // the arrows of the upstream counts, the zero ones left out (EDIT-GIT-18)
+        label = QString("%1 %2").arg(QChar(0x2192)).arg(s.upstream);
         if (s.ahead > 0) label += QString(" %1%2").arg(QChar(0x2191)).arg(s.ahead);
         if (s.behind > 0) label += QString(" %1%2").arg(QChar(0x2193)).arg(s.behind);
+    } else if (!s.detached()) {
+        label = tr("no upstream");
     }
-    if (s.state == "merging") label += tr(", merging");
-    if (s.state == "rebasing") label += tr(", rebasing");
+    QString state;
+    if (s.state == "merging") state = tr("merging");
+    if (s.state == "rebasing") state = tr("rebasing");
+    if (!state.isEmpty()) label = label.isEmpty() ? state : label + ", " + state;
     return label;
+}
+
+QString CyberiadaSMEditorWindow::branchToolTip(const RepositorySnapshot& s)
+{
+    QString tip;
+    if (s.detached()) {
+        tip = tr("No branch: detached at %1").arg(s.oid.left(GIT_SHORT_HASH));
+    } else if (s.upstream.isEmpty()) {
+        tip = tr("%1 has no upstream").arg(s.branch);
+    } else {
+        tip = tr("%1 %2 %3: %4 ahead, %5 behind").arg(s.branch).arg(QChar(0x2192)).arg(s.upstream)
+                  .arg(s.ahead).arg(s.behind);
+    }
+    if (s.state == "merging") tip += "\n" + tr("A merge is in progress");
+    if (s.state == "rebasing") tip += "\n" + tr("A rebase is in progress");
+    return tip + "\n" + tr("The branches: switch, new, delete");
 }
 
 void CyberiadaSMEditorWindow::fillBranchMenu()
@@ -1055,14 +1088,18 @@ void CyberiadaSMEditorWindow::fillBranchMenu()
     }
     service->refresh(true);
     const RepositorySnapshot& s = service->snapshot();
-    // a merge or a rebase in progress keeps the branches (EDIT-GIT-19)
-    bool busy = !s.state.isEmpty();
+    // a merge or a rebase in progress keeps the branches, so does a command in the background
+    // (EDIT-GIT-19/24)
+    QString running;
+    gitIdle(&running);
+    bool busy = !s.state.isEmpty() || !running.isEmpty();
     for (const QString& branch : s.branches) {
         QAction* entry = m_branchMenu->addAction(branch);
         entry->setCheckable(true);
         entry->setChecked(branch == s.branch);
         entry->setEnabled(!busy);
-        if (busy) entry->setToolTip(tr("finish the %1 in a terminal first").arg(s.state == "merging" ? tr("merge") : tr("rebase")));
+        if (!running.isEmpty()) entry->setToolTip(running);
+        else if (busy) entry->setToolTip(tr("finish the %1 in a terminal first").arg(s.state == "merging" ? tr("merge") : tr("rebase")));
         if (branch != s.branch) connect(entry, &QAction::triggered, this, [this, branch]() { switchBranch(branch); });
         else connect(entry, &QAction::triggered, this, [entry]() { entry->setChecked(true); });
     }
@@ -1100,12 +1137,18 @@ bool CyberiadaSMEditorWindow::saveRepositoryTabs(RepositoryService* service, QSt
 
 bool CyberiadaSMEditorWindow::askSaveForSwitch(RepositoryService* service, const QString& branch)
 {
+    return askSaveTabs(service, tr("Switch to %1").arg(branch), tr("Save %1 documents before switching?"),
+                       tr("Save and Switch"));
+}
+
+bool CyberiadaSMEditorWindow::askSaveTabs(RepositoryService* service, const QString& title,
+                                          const QString& question, const QString& button)
+{
     QStringList unsaved = unsavedTabs(service);
     if (unsaved.isEmpty()) return true;
-    QMessageBox box(QMessageBox::Question, tr("Switch to %1").arg(branch),
-                    tr("Save %1 documents before switching?").arg(unsaved.size()) + "\n\n" + unsaved.join('\n'),
+    QMessageBox box(QMessageBox::Question, title, question.arg(unsaved.size()) + "\n\n" + unsaved.join('\n'),
                     QMessageBox::NoButton, this);
-    QPushButton* save = box.addButton(tr("Save and Switch"), QMessageBox::AcceptRole);
+    QPushButton* save = box.addButton(button, QMessageBox::AcceptRole);
     QPushButton* cancel = box.addButton(QMessageBox::Cancel);
     box.setDefaultButton(cancel);
     box.exec();
@@ -1166,7 +1209,7 @@ void CyberiadaSMEditorWindow::deleteBranch()
 bool CyberiadaSMEditorWindow::gitSwitch(const QString& branch, QString* error)
 {
     RepositoryService* service = gitService(error);
-    if (!service) return false;
+    if (!service || !gitIdle(error)) return false;
     service->refresh(true);
     if (!service->snapshot().state.isEmpty()) {
         if (error) *error = tr("a %1 is in progress: finish it in a terminal first").arg(
@@ -1204,6 +1247,253 @@ bool CyberiadaSMEditorWindow::gitCreateBranch(const QString& name, const QString
     updateRepositoryTitle();
     if (!r.ok() && error) *error = r.message();
     return r.ok();
+}
+
+bool CyberiadaSMEditorWindow::gitIdle(QString* error) const
+{
+    if (!m_gitRunning) return true;
+    if (error) *error = tr("a git command is running: wait for it or stop it");
+    return false;
+}
+
+bool CyberiadaSMEditorWindow::gitFetch(QString* error)
+{
+    RepositoryService* service = gitService(error);
+    if (!service || !gitIdle(error)) return false;
+    service->refresh(true);
+    if (service->snapshot().remotes.isEmpty()) {
+        if (error) *error = tr("the repository has no remote");
+        return false;
+    }
+    return runRemote(service, QStringList() << "fetch" << "--all", error);
+}
+
+bool CyberiadaSMEditorWindow::gitPull(QString* error)
+{
+    RepositoryService* service = gitService(error);
+    if (!service || !gitIdle(error)) return false;
+    service->refresh(true);
+    const RepositorySnapshot& s = service->snapshot();
+    if (!s.state.isEmpty()) {
+        if (error) *error = tr("a %1 is in progress").arg(s.state == "merging" ? tr("merge") : tr("rebase"));
+        return false;
+    }
+    if (s.detached()) {
+        if (error) *error = tr("no branch to pull into: HEAD is detached");
+        return false;
+    }
+    if (s.upstream.isEmpty()) {
+        if (error) *error = tr("%1 has no upstream: Push sets one").arg(s.branch);
+        return false;
+    }
+    // git writes the files of the work tree: the tabs are saved first (EDIT-GIT-26)
+    if (!saveRepositoryTabs(service, error)) return false;
+    // a merge, never a rebase, stopped before its commit (EDIT-GIT-26/29)
+    return runRemote(service, QStringList() << "pull" << "--no-rebase" << "--no-edit" << "--no-commit", error);
+}
+
+bool CyberiadaSMEditorWindow::gitPush(const QString& remote, QString* error)
+{
+    RepositoryService* service = gitService(error);
+    if (!service || !gitIdle(error)) return false;
+    service->refresh(true);
+    const RepositorySnapshot& s = service->snapshot();
+    if (s.detached()) {
+        if (error) *error = tr("no branch to push: HEAD is detached");
+        return false;
+    }
+    if (s.unborn()) {
+        if (error) *error = tr("%1 has no commits to push").arg(s.branch);
+        return false;
+    }
+    if (s.remotes.isEmpty()) {
+        if (error) *error = tr("the repository has no remote");
+        return false;
+    }
+    if (!s.upstream.isEmpty()) return runRemote(service, QStringList() << "push", error);
+    // a branch without an upstream tracks the one it is pushed to (EDIT-GIT-27)
+    QString target = remote;
+    if (target.isEmpty()) target = s.remotes.contains("origin") ? QString("origin") :
+                                   s.remotes.size() == 1 ? s.remotes.first() : QString();
+    if (target.isEmpty()) {
+        if (error) *error = tr("%1 has no upstream: name the remote").arg(s.branch);
+        return false;
+    }
+    if (!s.remotes.contains(target)) {
+        if (error) *error = tr("%1 is not a remote of the repository").arg(target);
+        return false;
+    }
+    return runRemote(service, QStringList() << "push" << "-u" << target << s.branch, error);
+}
+
+bool CyberiadaSMEditorWindow::runRemote(RepositoryService* service, const QStringList& args, QString* error)
+{
+    m_gitBefore = service->snapshot().oid;
+    if (qApp->property("batchMode").toBool()) {
+        GitResult r = service->command(args, QByteArray(), true);
+        bool failed = !r.ok();
+        if (args.first() == "pull") mergeEnded(service, m_gitBefore, r, &failed);
+        else afterGitCommand(service);
+        if (failed && error) *error = r.message();
+        return !failed;
+    }
+    // in the background, git's progress in the line of the dock (EDIT-GIT-24)
+    QStringList started = args;
+    started.insert(1, "--progress");
+    if (!service->start(started)) {
+        if (error) *error = tr("git did not start");
+        return false;
+    }
+    m_gitRunning = service;
+    const QString verb = args.first();
+    m_gitProgress = connect(service, &RepositoryService::progress, this, [this, verb](const QString& line) {
+        m_repositoryView->setBusy(QString("git %1: %2").arg(verb, line));
+    });
+    m_gitFinished = connect(service, &RepositoryService::commandFinished, this,
+                            &CyberiadaSMEditorWindow::remoteFinished);
+    m_repositoryView->setBusy(QString("git %1: %2").arg(verb, QChar(0x2026)));
+    updateGitActions();
+    return true;
+}
+
+void CyberiadaSMEditorWindow::remoteFinished(const QStringList& args, const GitResult& result)
+{
+    RepositoryService* service = m_gitRunning.data();
+    disconnect(m_gitProgress);
+    disconnect(m_gitFinished);
+    m_gitRunning = nullptr;
+    m_repositoryView->setBusy(QString());
+    if (!service) return;
+    QString verb = args.value(0);
+    QString title = verb == "fetch" ? tr("Fetch") : verb == "pull" ? tr("Pull") : tr("Push");
+    bool failed = !result.ok();
+    QString summary;
+    if (verb == "pull") summary = mergeEnded(service, m_gitBefore, result, &failed);
+    else afterGitCommand(service);
+    updateRepositoryTitle();
+    updateGitActions();
+    if (failed) {
+        // git's messages are never matched: the hint is worded for any failure (EDIT-GIT-24)
+        reportGitFailure(title, result.message() + "\n\n" +
+                                tr("If git needs a password: the editor asks none, set up a credential helper "
+                                   "or ssh-agent, or run the command in File > Open Terminal."));
+    } else if (!summary.isEmpty()) {
+        QMessageBox::information(this, title, summary);
+    }
+}
+
+// a diagram file the editor reads, else the reason it does not
+static QString diagramReadError(const QString& path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) return file.errorString();
+    QByteArray bytes = file.readAll();
+    Cyberiada::LocalDocument doc;
+    Cyberiada::DocumentFormat format = Cyberiada::formatDetect;
+    Cyberiada::String formatName;
+    try {
+        doc.decode(std::string(bytes.constData(), size_t(bytes.size())), format, formatName,
+                   Cyberiada::geometryFormatQt);
+    } catch (const Cyberiada::Exception& e) {
+        return QString::fromStdString(e.str());
+    }
+    return QString();
+}
+
+static bool isDiagramPath(const QString& path)
+{
+    return path.endsWith(".graphml", Qt::CaseInsensitive);
+}
+
+QString CyberiadaSMEditorWindow::mergeEnded(RepositoryService* service, const QString& before,
+                                            const GitResult& result, bool* failed)
+{
+    service->refresh(true);
+    if (service->snapshot().state != "merging") {
+        afterGitCommand(service);
+        // a refusal changes nothing; else up to date or a fast-forward (EDIT-GIT-29)
+        if (!result.ok()) {
+            *failed = true;
+            return QString();
+        }
+        *failed = false;
+        if (service->snapshot().oid == before) return tr("Already up to date.");
+        return tr("Fast-forward: %1 is at %2 now.").arg(branchLabel(service->snapshot()),
+                                                        service->snapshot().oid.left(GIT_SHORT_HASH));
+    }
+    // stopped before its commit: a conflict is not a failure
+    *failed = false;
+    QStringList conflicts;
+    for (const StatusEntry& e : service->snapshot().entries) {
+        if (e.conflicted()) conflicts << e.path;
+    }
+    // a conflicted diagram holds ours so it opens, the conflict kept in the index; a side that
+    // deleted it has no ours
+    for (const QString& path : conflicts) {
+        if (isDiagramPath(path)) service->command(QStringList() << "checkout" << "--ours" << "--" << path);
+    }
+    service->refresh(true);
+    QStringList unreadable;
+    QDir root(service->root());
+    for (const StatusEntry& e : service->snapshot().entries) {
+        if (!e.staged() || !isDiagramPath(e.path) || !QFileInfo::exists(root.filePath(e.path))) continue;
+        QString reason = diagramReadError(root.filePath(e.path));
+        if (!reason.isEmpty()) unreadable << QString("%1: %2").arg(e.path, reason);
+    }
+    afterGitCommand(service);
+    QString text = tr("The merge stopped before its commit.");
+    if (!conflicts.isEmpty()) text += "\n\n" + tr("Conflicts:") + "\n" + conflicts.join('\n');
+    if (!unreadable.isEmpty()) text += "\n\n" + tr("Diagrams the editor cannot open:") + "\n" + unreadable.join('\n');
+    text += "\n\n" + tr("Review the files (Compare with HEAD) and Commit, or Abort Merge.");
+    return text;
+}
+
+void CyberiadaSMEditorWindow::fetchRemotes()
+{
+    QString error;
+    if (!gitFetch(&error)) reportGitFailure(tr("Fetch"), error);
+}
+
+void CyberiadaSMEditorWindow::pullUpstream()
+{
+    QString error;
+    RepositoryService* service = gitService(&error);
+    if (service && !askSaveTabs(service, tr("Pull"), tr("Save %1 documents before pulling?"), tr("Save and Pull"))) {
+        return;
+    }
+    if (!gitPull(&error)) reportGitFailure(tr("Pull"), error);
+}
+
+void CyberiadaSMEditorWindow::pushBranch()
+{
+    QString error;
+    RepositoryService* service = gitService(&error);
+    if (!service) {
+        reportGitFailure(tr("Push"), error);
+        return;
+    }
+    const RepositorySnapshot& s = service->snapshot();
+    QString remote;
+    if (s.upstream.isEmpty() && !s.detached() && !s.remotes.isEmpty()) {
+        // the remote of a new upstream, origin first (EDIT-GIT-27)
+        QStringList remotes = s.remotes;
+        if (remotes.removeAll("origin") > 0) remotes.prepend("origin");
+        if (remotes.size() == 1) {
+            if (QMessageBox::question(this, tr("Push"),
+                                      tr("%1 has no upstream. Push it to %2 and track it?").arg(s.branch, remotes.first()),
+                                      QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Yes) != QMessageBox::Yes) {
+                return;
+            }
+            remote = remotes.first();
+        } else {
+            bool ok = false;
+            remote = QInputDialog::getItem(this, tr("Push"),
+                                           tr("%1 has no upstream. Push it to the remote and track it:").arg(s.branch),
+                                           remotes, 0, false, &ok);
+            if (!ok || remote.isEmpty()) return;
+        }
+    }
+    if (!gitPush(remote, &error)) reportGitFailure(tr("Push"), error);
 }
 
 bool CyberiadaSMEditorWindow::gitDeleteBranch(const QString& name, QString* error)
@@ -1263,6 +1553,15 @@ void CyberiadaSMEditorWindow::initGitMenu()
     actionGitHistory = add("actionGitHistory", tr("File History"));
     m_gitMenu->addSeparator();
     actionGitCommit = add("actionGitCommit", tr("Commit..."));
+    m_gitMenu->addSeparator();
+    // the remotes (EDIT-GIT-25..27)
+    actionGitFetch = add("actionGitFetch", tr("Fetch"));
+    actionGitPull = add("actionGitPull", tr("Pull"));
+    actionGitPush = add("actionGitPush", tr("Push"));
+    // the merge (EDIT-GIT-28..31)
+    actionGitMerge = add("actionGitMerge", tr("Merge..."));
+    actionGitMergeAbort = add("actionGitMergeAbort", tr("Abort Merge"));
+    m_gitMenu->addSeparator();
     // the branches: one menu for Git > Branch and the button of the dock (EDIT-GIT-18)
     m_branchMenu = new QMenu(tr("Branch"), this);
     m_branchMenu->setObjectName("menuGitBranch");
@@ -1278,13 +1577,21 @@ void CyberiadaSMEditorWindow::initGitMenu()
     connect(actionGitCompareRevision, &QAction::triggered, this, [this]() { compareFileWithRevision(gitRelativePath(active)); });
     connect(actionGitHistory, &QAction::triggered, this, [this]() { gitHistory(gitRelativePath(active), false); });
     connect(actionGitCommit, &QAction::triggered, this, &CyberiadaSMEditorWindow::commitIndex);
+    connect(actionGitFetch, &QAction::triggered, this, &CyberiadaSMEditorWindow::fetchRemotes);
+    connect(actionGitPull, &QAction::triggered, this, &CyberiadaSMEditorWindow::pullUpstream);
+    connect(actionGitPush, &QAction::triggered, this, &CyberiadaSMEditorWindow::pushBranch);
+    connect(actionGitMerge, &QAction::triggered, this, &CyberiadaSMEditorWindow::mergeBranch);
+    connect(actionGitMergeAbort, &QAction::triggered, this, &CyberiadaSMEditorWindow::abortMerge);
+    connect(m_repositoryView, &RepositoryView::stopRequested, this, [this]() {
+        if (m_gitRunning) m_gitRunning->stop();
+    });
     connect(actionGitRefresh, &QAction::triggered, this, [this]() {
         updateRepositoryDock(true);
         if (m_repository) m_repository->refresh();
     });
 
-    // the dock acts on the selected rows: its toolbar, its menu, F2 and Del (EDIT-GIT-8)
-    QToolBar* bar = m_repositoryView->toolBar();
+    // the dock acts on the selected rows: its actions, its menu, F2 and Del (EDIT-GIT-3/8)
+    QToolBar* bar = m_repositoryView->actionBar();
     QAction* refresh = m_repositoryView->refreshAction();
     // the icons tell the color the files take (EDIT-GIT-4)
     QIcon stageIcon(":/Icons/images/git-stage.png");
@@ -1296,10 +1603,35 @@ void CyberiadaSMEditorWindow::initGitMenu()
     actionGitStage->setIcon(stageIcon);
     actionGitUnstage->setIcon(unstageIcon);
     actionGitCommit->setIcon(QIcon(":/Icons/images/git-commit.png"));
+    actionGitFetch->setIcon(QIcon(":/Icons/images/git-fetch.png"));
+    actionGitPull->setIcon(QIcon(":/Icons/images/git-pull.png"));
+    actionGitPush->setIcon(QIcon(":/Icons/images/git-push.png"));
+    actionGitMerge->setIcon(QIcon(":/Icons/images/git-merge.png"));
     actionGitRefresh->setIcon(refresh->icon());
+    // the merge button of the dock: a click merges, its arrow also aborts (EDIT-GIT-3); a
+    // menu of the Git menu's own action would make that entry a submenu
+    m_dockMerge = new QAction(actionGitMerge->icon(), tr("Merge..."), bar);
+    m_dockMerge->setObjectName("actionRepositoryMerge");
+    QMenu* mergeMenu = new QMenu(m_repositoryView);
+    mergeMenu->addAction(actionGitMerge);
+    mergeMenu->addAction(actionGitMergeAbort);
+    m_dockMerge->setMenu(mergeMenu);
+    connect(m_dockMerge, &QAction::triggered, this, [this]() {
+        if (actionGitMerge->isEnabled()) actionGitMerge->trigger();
+        else if (actionGitMergeAbort->isEnabled()) actionGitMergeAbort->trigger();
+    });
+    // the work tree, then its remotes, then Refresh (EDIT-GIT-3)
     bar->insertAction(refresh, m_dockStage);
     bar->insertAction(refresh, m_dockUnstage);
     bar->insertAction(refresh, actionGitCommit);
+    bar->insertSeparator(refresh);
+    bar->insertAction(refresh, actionGitFetch);
+    bar->insertAction(refresh, actionGitPull);
+    bar->insertAction(refresh, actionGitPush);
+    bar->insertAction(refresh, m_dockMerge);
+    if (QToolButton* button = qobject_cast<QToolButton*>(bar->widgetForAction(m_dockMerge))) {
+        button->setPopupMode(QToolButton::MenuButtonPopup);
+    }
     bar->insertSeparator(refresh);
     connect(m_dockStage, &QAction::triggered, this, [this]() { stageFiles(m_repositoryView->selectedFiles()); });
     connect(m_dockUnstage, &QAction::triggered, this, [this]() { unstageFiles(m_repositoryView->selectedFiles()); });
@@ -1336,15 +1668,51 @@ void CyberiadaSMEditorWindow::updateGitActions()
     QString reason = service ? QString() : noRepositoryReason(active);
     const QList<QAction*> fileActions = QList<QAction*>() << actionGitStage << actionGitUnstage << actionGitDiscard
         << actionGitCompareHead << actionGitCompareIndex << actionGitCompareRevision << actionGitHistory
-        << actionGitCommit << actionGitRefresh;
+        << actionGitCommit << actionGitFetch << actionGitPull << actionGitPush << actionGitMerge
+        << actionGitMergeAbort << actionGitRefresh;
     for (QAction* action : fileActions) {
         action->setEnabled(service != nullptr);
         action->setToolTip(reason);
     }
     if (!service) {
-        for (QAction* action : {m_dockStage, m_dockUnstage, m_dockRename, m_dockDelete}) action->setEnabled(false);
+        for (QAction* action : {m_dockStage, m_dockUnstage, m_dockRename, m_dockDelete, m_dockMerge}) {
+            action->setEnabled(false);
+        }
+        m_dockMerge->setToolTip(reason);
         return;
     }
+    // the remotes and the commit wait for a command in the background (EDIT-GIT-24..27)
+    QString busy;
+    gitIdle(&busy);
+    const RepositorySnapshot& snapshot = service->snapshot();
+    auto allow = [&busy](QAction* action, const QString& off, const QString& on) {
+        QString why = !busy.isEmpty() ? busy : off;
+        action->setEnabled(why.isEmpty());
+        action->setToolTip(why.isEmpty() ? on : why);
+    };
+    QString noRemote = snapshot.remotes.isEmpty() ? tr("the repository has no remote") : QString();
+    allow(actionGitCommit, QString(), actionGitCommit->text());
+    allow(actionGitFetch, noRemote, tr("Fetch the remotes"));
+    QString pullOff = snapshot.detached() ? tr("no branch: HEAD is detached") :
+                      !snapshot.state.isEmpty() ? tr("a %1 is in progress").arg(snapshot.state == "merging" ? tr("merge") : tr("rebase")) :
+                      snapshot.upstream.isEmpty() ? tr("%1 has no upstream: Push sets one").arg(snapshot.branch) : QString();
+    allow(actionGitPull, pullOff, tr("Pull %1 into %2").arg(snapshot.upstream, snapshot.branch));
+    QString pushOff = snapshot.detached() ? tr("no branch: HEAD is detached") :
+                      snapshot.unborn() ? tr("%1 has no commits to push").arg(snapshot.branch) : noRemote;
+    allow(actionGitPush, pushOff, snapshot.upstream.isEmpty() ? tr("Push %1 to a remote and track it").arg(snapshot.branch)
+                                                              : tr("Push %1 to %2").arg(snapshot.branch, snapshot.upstream));
+    // the merge (EDIT-GIT-28/31)
+    QString mergeOff = snapshot.detached() ? tr("no branch: HEAD is detached") :
+                       snapshot.unborn() ? tr("%1 has no commits to merge into").arg(snapshot.branch) :
+                       !snapshot.state.isEmpty() ? tr("a %1 is in progress").arg(snapshot.state == "merging" ? tr("merge") : tr("rebase")) :
+                       QString();
+    allow(actionGitMerge, mergeOff, tr("Merge a branch into %1").arg(snapshot.branch));
+    allow(actionGitMergeAbort, snapshot.state == "merging" ? QString() : tr("no merge is in progress"),
+          tr("Abort the merge in progress"));
+    m_dockMerge->setEnabled(actionGitMerge->isEnabled() || actionGitMergeAbort->isEnabled());
+    m_dockMerge->setToolTip(actionGitMerge->isEnabled() ? actionGitMerge->toolTip() :
+                            actionGitMergeAbort->isEnabled() ? tr("A merge is in progress: Abort Merge") :
+                            actionGitMerge->toolTip());
     QString file = gitRelativePath(active);
     const StatusEntry* entry = service->hasSnapshot() ? service->snapshot().entry(file) : nullptr;
     bool opens = !file.isEmpty() && isDocumentFile(file);
@@ -1407,6 +1775,29 @@ void CyberiadaSMEditorWindow::showRepositoryMenu(const QPoint& pos)
     revision->setEnabled(opens);
     QAction* history = menu.addAction(tr("History"));
     history->setEnabled(one);
+    // a conflicted file: its sides compared, a side taken (EDIT-GIT-30)
+    QAction* theirs = nullptr;
+    QAction* base = nullptr;
+    QAction* theirChanges = nullptr;
+    QAction* takeOurs = nullptr;
+    QAction* takeTheirs = nullptr;
+    QStringList conflictedFiles;
+    for (const QString& path : files) {
+        const StatusEntry* e = s.entry(path);
+        if (e && e->conflicted()) conflictedFiles << path;
+    }
+    if (!conflictedFiles.isEmpty()) {
+        menu.addSeparator();
+        bool compares = opens && conflictedFiles.size() == 1;
+        theirs = menu.addAction(tr("Compare with Theirs"));
+        theirs->setEnabled(compares);
+        base = menu.addAction(tr("Compare with the Base"));
+        base->setEnabled(compares);
+        theirChanges = menu.addAction(tr("Their Changes"));
+        theirChanges->setEnabled(compares);
+        takeOurs = menu.addAction(tr("Take Ours"));
+        takeTheirs = menu.addAction(tr("Take Theirs"));
+    }
     menu.addSeparator();
     menu.addAction(m_dockRename);
     menu.addAction(m_dockDelete);
@@ -1416,6 +1807,7 @@ void CyberiadaSMEditorWindow::showRepositoryMenu(const QPoint& pos)
     QAction* chosen = menu.exec(tree->viewport()->mapToGlobal(pos));
     if (!chosen) return;
     const QString first = files.first();
+    QString error;
     if (chosen == open) openRepositoryFile(first);
     else if (chosen == stageEntry) stageFiles(files);
     else if (chosen == unstageEntry) unstageFiles(files);
@@ -1424,6 +1816,11 @@ void CyberiadaSMEditorWindow::showRepositoryMenu(const QPoint& pos)
     else if (chosen == index) compareFile(first, QString());
     else if (chosen == revision) compareFileWithRevision(first);
     else if (chosen == history) gitHistory(first, false);
+    else if (chosen && chosen == theirs) gitCompareSides(first, "theirs", QString(), &error);
+    else if (chosen && chosen == base) gitCompareSides(first, "base", QString(), &error);
+    else if (chosen && chosen == theirChanges) gitCompareSides(first, "base", "theirs", &error);
+    else if (chosen && chosen == takeOurs) takeFiles(conflictedFiles, false);
+    else if (chosen && chosen == takeTheirs) takeFiles(conflictedFiles, true);
     else if (chosen == copyPath || chosen == copyRelative) {
         QStringList lines;
         QDir root(m_repository->root());
@@ -1432,6 +1829,7 @@ void CyberiadaSMEditorWindow::showRepositoryMenu(const QPoint& pos)
         }
         QApplication::clipboard()->setText(lines.join('\n'));
     }
+    if (!error.isEmpty()) reportGitFailure(chosen->text(), error);
 }
 
 RepositoryService* CyberiadaSMEditorWindow::gitService(QString* error)
@@ -1667,13 +2065,6 @@ ComparisonDocument* CyberiadaSMEditorWindow::gitCompare(const QString& path, con
         if (error) *error = tr("%1 is in conflict: the index has no file of it").arg(path);
         return nullptr;
     }
-    // the tab of the file, opened first (EDIT-GIT-12)
-    EditorDocument* tab = modeForFile(file) == MODE_HSM ? static_cast<EditorDocument*>(findDocument(file, false))
-                                                        : static_cast<EditorDocument*>(findTextTab(file));
-    if (!tab) {
-        if (!openFile(file, error)) return nullptr;
-        tab = active;
-    }
     DiffOrigin base;
     base.kind = DiffOrigin::originGit;
     base.path = file;
@@ -1681,8 +2072,320 @@ ComparisonDocument* CyberiadaSMEditorWindow::gitCompare(const QString& path, con
     static const QRegularExpression fullHash("^[0-9a-f]{40}$");
     base.label = revision.isEmpty() ? tr("index") :
                  fullHash.match(revision).hasMatch() ? revision.left(GIT_SHORT_HASH) : revision;
+    return compareWithTab(file, base, error);
+}
+
+ComparisonDocument* CyberiadaSMEditorWindow::compareWithTab(const QString& file, const DiffOrigin& base, QString* error)
+{
+    // the tab of the file, opened first (EDIT-GIT-12)
+    EditorDocument* tab = modeForFile(file) == MODE_HSM ? static_cast<EditorDocument*>(findDocument(file, false))
+                                                        : static_cast<EditorDocument*>(findTextTab(file));
+    if (!tab) {
+        if (!openFile(file, error)) return nullptr;
+        tab = active;
+    }
     if (TextDocument* text = qobject_cast<TextDocument*>(tab)) return compareText(text, base, error);
     return compareDocument(qobject_cast<CyberiadaSMEditorDocument*>(tab), base, error);
+}
+
+ComparisonDocument* CyberiadaSMEditorWindow::compareOrigins(const DiffOrigin& base, const DiffOrigin& target,
+                                                            QString* error)
+{
+    // a diagram or a text by the file, neither side a tab (EDIT-GIT-28/30)
+    QString mode = modeForFile(target.path);
+    TextDiffDocument* text = mode == MODE_HSM ? nullptr : new TextDiffDocument(mode, this);
+    ComparisonDocument* diff = text ? static_cast<ComparisonDocument*>(text) : new DiffDocument(this);
+    diff->base() = base;
+    diff->target() = target;
+    if (!refreshDiff(diff, error)) {
+        delete diff;
+        return nullptr;
+    }
+    addTab(diff);
+    if (text) {
+        connect(text->basePane(), &QPlainTextEdit::copyAvailable, this,
+                [this, text](bool) { if (text == active) updateEditActions(); });
+        connect(text->targetPane(), &QPlainTextEdit::copyAvailable, this,
+                [this, text](bool) { if (text == active) updateEditActions(); });
+    }
+    openComparison(diff);
+    return diff;
+}
+
+bool CyberiadaSMEditorWindow::gitSide(RepositoryService* service, const QString& path, const QString& side,
+                                      const QString& other, QString* revision, QString* label, QString* error) const
+{
+    if (side == "head") {
+        *revision = "HEAD";
+        *label = "HEAD";
+        return true;
+    }
+    if (side == "index") {
+        revision->clear();
+        *label = tr("index");
+        return true;
+    }
+    // the stages of a conflicted file (EDIT-GIT-30)
+    if (side == "base" || side == "ours" || side == "theirs") {
+        const StatusEntry* e = service->snapshot().entry(path);
+        if (!e || !e->conflicted()) {
+            if (error) *error = tr("%1 is not in conflict").arg(path);
+            return false;
+        }
+        *revision = side == "base" ? ":1" : side == "ours" ? ":2" : ":3";
+        *label = side == "base" ? tr("base") : side == "ours" ? tr("ours") : tr("theirs");
+        return true;
+    }
+    // the merge base of HEAD and the other side, or of the merge in progress (EDIT-GIT-28)
+    if (side == "merge-base") {
+        QString with = !other.isEmpty() ? other : service->snapshot().state == "merging" ? QString("MERGE_HEAD") : QString();
+        QString commit = service->commitOf(with);
+        if (commit.isEmpty()) {
+            if (error) *error = tr("merge-base needs a revision to compare with or a merge in progress");
+            return false;
+        }
+        GitResult r = GitProcess::run(service->root(), QStringList() << "merge-base" << "HEAD" << commit);
+        if (!r.ok()) {
+            if (error) *error = tr("%1 has no merge base with HEAD").arg(with);
+            return false;
+        }
+        *revision = QString::fromLatin1(r.out).trimmed();
+        *label = tr("merge base");
+        return true;
+    }
+    if (side.isEmpty() || side.startsWith('-')) {
+        if (error) *error = tr("%1 is not a revision of the repository").arg(side);
+        return false;
+    }
+    *revision = side;
+    static const QRegularExpression fullHash("^[0-9a-f]{40}$");
+    *label = fullHash.match(side).hasMatch() ? side.left(GIT_SHORT_HASH) : side;
+    return true;
+}
+
+ComparisonDocument* CyberiadaSMEditorWindow::gitCompareSides(const QString& path, const QString& base,
+                                                             const QString& target, QString* error)
+{
+    RepositoryService* service = gitService(error);
+    if (!service) return nullptr;
+    return compareSides(service, path, base, target, error);
+}
+
+ComparisonDocument* CyberiadaSMEditorWindow::compareSides(RepositoryService* service, const QString& path,
+                                                          const QString& base, const QString& target, QString* error)
+{
+    QString file = QDir(service->root()).filePath(path);
+    if (path.isEmpty() || !isDocumentFile(file)) {
+        if (error) *error = tr("%1 is not a diagram or a text the editor opens").arg(path);
+        return nullptr;
+    }
+    // the target first: merge-base looks at it
+    DiffOrigin to;
+    if (!target.isEmpty()) {
+        QString label;
+        if (!gitSide(service, path, target, QString(), &to.revision, &label, error)) return nullptr;
+        to.kind = DiffOrigin::originGit;
+        to.path = file;
+        to.label = QString("%1 @ %2").arg(QFileInfo(file).fileName(), label);
+    }
+    DiffOrigin from;
+    from.kind = DiffOrigin::originGit;
+    from.path = file;
+    if (!gitSide(service, path, base, target.isEmpty() ? QString() : to.revision, &from.revision, &from.label, error)) {
+        return nullptr;
+    }
+    // the index of a conflicted file has no stage 0 (EDIT-GIT-12)
+    const StatusEntry* e = service->snapshot().entry(path);
+    if ((base == "index" || target == "index") && e && e->conflicted()) {
+        if (error) *error = tr("%1 is in conflict: the index has no file of it").arg(path);
+        return nullptr;
+    }
+    if (target.isEmpty()) return compareWithTab(file, from, error);
+    return compareOrigins(from, to, error);
+}
+
+bool CyberiadaSMEditorWindow::gitMerge(const QString& revision, QString* error, QString* summary)
+{
+    RepositoryService* service = gitService(error);
+    if (!service) return false;
+    return gitMergeIn(service, revision, error, summary);
+}
+
+bool CyberiadaSMEditorWindow::gitMergeIn(RepositoryService* service, const QString& revision, QString* error,
+                                         QString* summary)
+{
+    if (!gitIdle(error)) return false;
+    service->refresh(true);
+    const RepositorySnapshot& s = service->snapshot();
+    if (!s.state.isEmpty()) {
+        if (error) *error = tr("a %1 is in progress").arg(s.state == "merging" ? tr("merge") : tr("rebase"));
+        return false;
+    }
+    if (s.detached()) {
+        if (error) *error = tr("no branch to merge into: HEAD is detached");
+        return false;
+    }
+    if (s.unborn()) {
+        if (error) *error = tr("%1 has no commits to merge into").arg(s.branch);
+        return false;
+    }
+    if (service->commitOf(revision).isEmpty()) {
+        if (error) *error = tr("%1 is not a revision of the repository").arg(revision);
+        return false;
+    }
+    // git writes the files of the work tree: the tabs are saved first (EDIT-GIT-28)
+    if (!saveRepositoryTabs(service, error)) return false;
+    QString before = s.oid;
+    GitResult r = service->command(QStringList() << "merge" << "--no-edit" << "--no-commit" << revision);
+    bool failed = false;
+    QString words = mergeEnded(service, before, r, &failed);
+    updateRepositoryTitle();
+    updateGitActions();
+    if (failed) {
+        if (error) *error = r.message();
+        return false;
+    }
+    if (summary) *summary = words;
+    return true;
+}
+
+bool CyberiadaSMEditorWindow::gitMergeAbort(QString* error)
+{
+    RepositoryService* service = gitService(error);
+    if (!service || !gitIdle(error)) return false;
+    service->refresh(true);
+    if (service->snapshot().state != "merging") {
+        if (error) *error = tr("no merge is in progress");
+        return false;
+    }
+    GitResult r = service->command(QStringList() << "merge" << "--abort");
+    afterGitCommand(service);
+    updateRepositoryTitle();
+    updateGitActions();
+    if (!r.ok() && error) *error = r.message();
+    return r.ok();
+}
+
+bool CyberiadaSMEditorWindow::gitTake(const QStringList& paths, bool theirs, QString* error)
+{
+    RepositoryService* service = gitService(error);
+    if (!service || !gitIdle(error)) return false;
+    service->refresh(true);
+    if (paths.isEmpty()) {
+        if (error) *error = tr("no file to take");
+        return false;
+    }
+    // the side's stage, else the side deleted the file (EDIT-GIT-30)
+    const QByteArray stage = theirs ? "3" : "2";
+    QStringList checkout, remove;
+    for (const QString& path : paths) {
+        const StatusEntry* e = service->snapshot().entry(path);
+        if (!e || !e->conflicted()) {
+            if (error) *error = tr("%1 is not in conflict").arg(path);
+            return false;
+        }
+        GitResult r = GitProcess::run(service->root(), QStringList() << "ls-files" << "-u" << "-z" << "--" << path);
+        bool has = false;
+        for (const QByteArray& record : r.out.split('\0')) {
+            QList<QByteArray> fields = record.left(record.indexOf('\t')).split(' ');
+            if (fields.size() >= 3 && fields.at(2) == stage) has = true;
+        }
+        (has ? checkout : remove) << path;
+    }
+    GitResult r;
+    r.started = true;
+    r.exitCode = 0;
+    if (!checkout.isEmpty()) {
+        r = service->command(QStringList() << "checkout" << (theirs ? "--theirs" : "--ours") << "--" << checkout);
+        if (r.ok()) r = service->command(QStringList() << "add" << "--" << checkout);
+    }
+    if (r.ok() && !remove.isEmpty()) r = service->command(QStringList() << "rm" << "-q" << "--" << remove);
+    afterGitCommand(service);
+    if (!r.ok() && error) *error = r.message();
+    return r.ok();
+}
+
+MergeDialog* CyberiadaSMEditorWindow::mergeDialog() const
+{
+    return m_mergeDialog.data();
+}
+
+void CyberiadaSMEditorWindow::mergeBranch()
+{
+    QString error;
+    RepositoryService* service = gitService(&error);
+    if (!service) {
+        reportGitFailure(tr("Merge"), error);
+        return;
+    }
+    if (m_mergeDialog) {
+        m_mergeDialog->raise();
+        m_mergeDialog->activateWindow();
+        return;
+    }
+    service->refresh(true);
+    const RepositorySnapshot& s = service->snapshot();
+    // the upstream first, the local branches, the remote-tracking ones (EDIT-GIT-28)
+    QStringList revisions;
+    if (!s.upstream.isEmpty()) revisions << s.upstream;
+    for (const QString& branch : s.branches) {
+        if (branch != s.branch) revisions << branch;
+    }
+    for (const QString& branch : s.remoteBranches) {
+        if (!revisions.contains(branch)) revisions << branch;
+    }
+    QPointer<RepositoryService> held(service);
+    MergeDialog* dialog = new MergeDialog(
+        s.branch, revisions, unsavedTabs(service),
+        [held](const QString& revision, int* commits, QVector<ChangedFile>* files, QString* reason) {
+            if (!held) return false;
+            return held->mergePreview(revision, commits, files, reason);
+        },
+        [this, held](const QString& revision, const QString& path, bool mine) {
+            if (!held) return;
+            QString reason;
+            if (!compareSides(held, path, mine ? revision : QString("merge-base"), mine ? QString() : revision, &reason)) {
+                reportGitFailure(tr("Merge"), reason);
+            }
+        },
+        [this, held](const QString& revision, QString* reason) {
+            if (!held) return false;
+            QString words;
+            if (!gitMergeIn(held, revision, reason, &words)) return false;
+            if (!words.isEmpty()) {
+                QMetaObject::invokeMethod(this, [this, words]() {
+                    QMessageBox::information(this, tr("Merge"), words);
+                }, Qt::QueuedConnection);
+            }
+            return true;
+        }, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    m_mergeDialog = dialog;
+    dialog->show();
+}
+
+void CyberiadaSMEditorWindow::abortMerge()
+{
+    QString error;
+    RepositoryService* service = gitService(&error);
+    if (!service) {
+        reportGitFailure(tr("Abort Merge"), error);
+        return;
+    }
+    QString branch = branchLabel(service->snapshot());
+    if (QMessageBox::question(this, tr("Abort Merge"),
+                              tr("Abort the merge? The files and the index go back to %1 as before it; "
+                                 "the resolutions are lost.").arg(branch),
+                              QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+        return;
+    }
+    if (!gitMergeAbort(&error)) reportGitFailure(tr("Abort Merge"), error);
+}
+
+void CyberiadaSMEditorWindow::takeFiles(const QStringList& paths, bool theirs)
+{
+    QString error;
+    if (!gitTake(paths, theirs, &error)) reportGitFailure(theirs ? tr("Take Theirs") : tr("Take Ours"), error);
 }
 
 void CyberiadaSMEditorWindow::gitHistory(const QString& path, bool repository)
@@ -1837,6 +2540,8 @@ void CyberiadaSMEditorWindow::compareFileWithRevision(const QString& path)
                               if (!r.ok()) *reason = tr("%1 is not a revision of the repository").arg(revision);
                               return r.ok();
                           }, this);
+    // the commit before the last merge or pull (EDIT-GIT-13)
+    if (!service->commitOf("ORIG_HEAD").isEmpty()) dialog.revisionBox()->insertItem(1, "ORIG_HEAD", QString("ORIG_HEAD"));
     if (dialog.exec() != QDialog::Accepted) return;
     compareFile(path, dialog.revision());
 }
@@ -1857,11 +2562,22 @@ void CyberiadaSMEditorWindow::commitIndex()
         if (!doc->hasFile() || !doc->hasEdits() || qobject_cast<ComparisonDocument*>(doc)) continue;
         if (!root.relativeFilePath(QFileInfo(doc->filePath()).absoluteFilePath()).startsWith("..")) unsaved << doc->title();
     }
-    CommitDialog dialog(service->snapshot(), unsaved, service->pendingMessage(),
-                        [this](const QString& message, bool amend, QString* reason) {
-                            return gitCommit(message, amend, reason);
+    // a merge in progress: git's message offered, the staged diagrams read (EDIT-GIT-14/29)
+    bool merging = service->snapshot().state == "merging";
+    QString message = service->pendingMessage();
+    if (message.isEmpty() && merging) message = service->mergeMessage();
+    CommitDialog dialog(service->snapshot(), unsaved, message,
+                        [this](const QString& text, bool amend, QString* reason) {
+                            return gitCommit(text, amend, reason);
                         },
                         [service]() { return service->lastMessage(); }, this);
+    if (merging) {
+        for (const StatusEntry& e : service->snapshot().entries) {
+            if (!e.staged() || !isDiagramPath(e.path) || !QFileInfo::exists(root.filePath(e.path))) continue;
+            QString reason = diagramReadError(root.filePath(e.path));
+            if (!reason.isEmpty()) dialog.addNote(tr("! %1 does not open in the editor: %2").arg(e.path, reason));
+        }
+    }
     if (dialog.exec() != QDialog::Accepted) service->setPendingMessage(dialog.message());
 }
 

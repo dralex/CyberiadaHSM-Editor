@@ -146,12 +146,35 @@ bool runGitVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* erro
 		return win->gitCommit(message, rest == "amend", error);
 	}
 	if (verb == "compare") {
-		if (args.size() != 2) {
-			*error = "git compare needs the file and head, index or a revision";
+		// git compare <path> <base> [<target>]: head, index, base, ours, theirs, merge-base or a
+		// revision; the tab of the file for no target (EDIT-GIT-12/28/30)
+		if (args.size() != 2 && args.size() != 3) {
+			*error = "git compare needs the file, the base and the target at most";
 			return false;
 		}
-		QString revision = args.at(1) == "head" ? QString("HEAD") : args.at(1) == "index" ? QString() : args.at(1);
-		return win->gitCompare(args.at(0), revision, error) != nullptr;
+		return win->gitCompareSides(args.at(0), args.at(1), args.value(2), error) != nullptr;
+	}
+	if (verb == "merge") {
+		if (args.size() != 1) {
+			*error = "git merge needs a revision";
+			return false;
+		}
+		return win->gitMerge(args.at(0), error);
+	}
+	if (verb == "merge-abort") {
+		if (!args.isEmpty()) {
+			*error = "git merge-abort takes no argument";
+			return false;
+		}
+		return win->gitMergeAbort(error);
+	}
+	if (verb == "take") {
+		// git take <path>... ours|theirs (EDIT-GIT-30)
+		if (args.size() < 2 || (args.last() != "ours" && args.last() != "theirs")) {
+			*error = "git take needs the files and ours or theirs";
+			return false;
+		}
+		return win->gitTake(args.mid(0, args.size() - 1), args.last() == "theirs", error);
 	}
 	if (verb == "switch") {
 		if (args.size() != 1) {
@@ -182,6 +205,21 @@ bool runGitVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* erro
 			return false;
 		}
 		return win->gitDeleteBranch(args.at(0), error);
+	}
+	// the remotes, waited for (EDIT-GIT-25..27)
+	if (verb == "fetch" || verb == "pull") {
+		if (!args.isEmpty()) {
+			*error = QString("git %1 takes no argument").arg(verb);
+			return false;
+		}
+		return verb == "fetch" ? win->gitFetch(error) : win->gitPull(error);
+	}
+	if (verb == "push") {
+		if (args.size() > 1) {
+			*error = "git push takes the remote at most";
+			return false;
+		}
+		return win->gitPush(args.value(0), error);
 	}
 	if (verb == "history") {
 		if (args.size() != 1) {
@@ -233,6 +271,8 @@ void dumpRepository(CyberiadaSMEditorWindow* win, std::ostream& os)
 	for (const QString& branch : s.branches) {
 		os << (branch == s.branch ? "* " : "  ") << branch.toStdString() << std::endl;
 	}
+	for (const QString& remote : s.remotes) os << "remote " << remote.toStdString() << std::endl;
+	for (const QString& branch : s.remoteBranches) os << "remote-branch " << branch.toStdString() << std::endl;
 	// the open files of the work tree and their unsaved edits
 	QHash<QString, bool> open;
 	QDir root(s.root);

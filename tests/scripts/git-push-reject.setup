@@ -1,0 +1,15 @@
+# both sides committed: the upstream has a commit the branch has not
+git init -q
+git symbolic-ref HEAD refs/heads/main
+copy diagrams/hierarchy.graphml h.graphml
+copy texts/notes.md notes.md
+write other.txt other
+git add -A
+git commit -q -m first
+remote
+git push -q -u origin main
+write notes.md mine
+git commit -q -a -m mine
+other write other.txt theirs
+other git commit -q -a -m theirs
+other git push -q

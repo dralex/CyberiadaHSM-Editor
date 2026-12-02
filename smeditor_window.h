@@ -55,6 +55,7 @@ class FindBar;
 class DiskBar;
 class RepositoryView;
 class HistoryView;
+class MergeDialog;
 class QFileSystemWatcher;
 class QTimer;
 class ShortcutMap;
@@ -198,6 +199,11 @@ public:
     QAction*                actionGitCompareRevision = nullptr;
     QAction*                actionGitHistory = nullptr;
     QAction*                actionGitCommit = nullptr;
+    QAction*                actionGitFetch = nullptr;
+    QAction*                actionGitPull = nullptr;
+    QAction*                actionGitPush = nullptr;
+    QAction*                actionGitMerge = nullptr;
+    QAction*                actionGitMergeAbort = nullptr;
     QAction*                actionGitRefresh = nullptr;
 
     // the git commands of the editor on the work tree of the active tab (EDIT-GIT-9..15,
@@ -223,10 +229,36 @@ public:
     bool                    gitCreateBranch(const QString& name, const QString& start, bool switchTo,
                                             QString* error);
     bool                    gitDeleteBranch(const QString& name, QString* error);
+    // the remotes (EDIT-GIT-24..27): waited in the batch mode; in the GUI started in the
+    // background, true when started, the end applied when it comes; one at a time in the
+    // window. Pull saves the unsaved tabs of the work tree first (the GUI asked) and ends as a
+    // merge (EDIT-GIT-29); Push of a branch without an upstream sets one at the remote, origin
+    // or the only remote when empty
+    bool                    gitFetch(QString* error);
+    bool                    gitPull(QString* error);
+    bool                    gitPush(const QString& remote, QString* error);
+    // the work tree of the command in the background, nullptr without one
+    RepositoryService*      gitRunning() const { return m_gitRunning.data(); }
+    // the merge (EDIT-GIT-28..31): the unsaved tabs of the work tree saved first, the merge
+    // stopped before its commit (EDIT-GIT-29); summary: the words of its end for the user
+    bool                    gitMerge(const QString& revision, QString* error, QString* summary = nullptr);
+    bool                    gitMergeAbort(QString* error);
+    // conflicted files resolved by a side, a side that deleted a file removes it (EDIT-GIT-30)
+    bool                    gitTake(const QStringList& paths, bool theirs, QString* error);
+    // the diff tab of a file between two sides (EDIT-GIT-12/28/30): head, index, base, ours,
+    // theirs, merge-base or a revision; the tab of the file for an empty target
+    ComparisonDocument*     gitCompareSides(const QString& path, const QString& base, const QString& target,
+                                            QString* error);
+    // the non-modal Merge dialog, nullptr when closed
+    MergeDialog*            mergeDialog() const;
     // the menu of the branch button and Git > Branch, filled when it opens
     QMenu*                  gitBranchMenu() const { return m_branchMenu; }
-    // devel, devel ↑1 ↓2, detached at 3f2a9c1, devel (no commits), ", merging"
+    // the branch line (EDIT-GIT-18): the button text — devel, detached at 3f2a9c1, devel (no
+    // commits); the upstream after it — → origin/devel ↑1 ↓2, no upstream, ", merging"; the
+    // tooltip of both
     static QString          branchLabel(const RepositorySnapshot& snapshot);
+    static QString          upstreamLabel(const RepositorySnapshot& snapshot);
+    static QString          branchToolTip(const RepositorySnapshot& snapshot);
     // a Save may write the file: unchanged on disk since the tab read or wrote it, or
     // the user agreed; the batch refuses with the reason (EDIT-DOC-17)
     bool                    confirmDiskOverwrite(EditorDocument* doc, QString* error);
@@ -551,9 +583,45 @@ private:
     bool                    askSaveForSwitch(RepositoryService* service, const QString& branch);
     QStringList             unsavedTabs(RepositoryService* service) const;
     bool                    saveRepositoryTabs(RepositoryService* service, QString* error);
+    // the save question of a command that rewrites the files of the work tree
+    bool                    askSaveTabs(RepositoryService* service, const QString& title,
+                                        const QString& question, const QString& button);
     void                    switchBranch(const QString& branch);
     void                    newBranch();
     void                    deleteBranch();
+    // the command in the background (EDIT-GIT-24): its work tree, its line in the dock
+    QPointer<RepositoryService> m_gitRunning;
+    QString                 m_gitBefore;
+    QMetaObject::Connection m_gitProgress;
+    QMetaObject::Connection m_gitFinished;
+    // false with the reason while a command runs in the background
+    bool                    gitIdle(QString* error) const;
+    bool                    runRemote(RepositoryService* service, const QStringList& args, QString* error);
+    void                    remoteFinished(const QStringList& args, const GitResult& result);
+    // the end of a merge of Merge and Pull (EDIT-GIT-29), HEAD before it: a conflicted diagram
+    // gets ours, the staged diagrams are read; the words for the user, failed when git refused
+    QString                 mergeEnded(RepositoryService* service, const QString& before,
+                                       const GitResult& result, bool* failed);
+    void                    fetchRemotes();
+    void                    pullUpstream();
+    void                    pushBranch();
+    // the merge in the GUI: the dialog, the button of the dock, the conflict entries
+    QPointer<MergeDialog>   m_mergeDialog;
+    QAction*                m_dockMerge = nullptr;
+    void                    mergeBranch();
+    void                    abortMerge();
+    void                    takeFiles(const QStringList& paths, bool theirs);
+    bool                    gitMergeIn(RepositoryService* service, const QString& revision, QString* error,
+                                       QString* summary);
+    ComparisonDocument*     compareSides(RepositoryService* service, const QString& path, const QString& base,
+                                         const QString& target, QString* error);
+    // a side of a compare as DiffOrigin takes it: its revision and its label; other is the
+    // revision of the other side, for merge-base
+    bool                    gitSide(RepositoryService* service, const QString& path, const QString& side,
+                                    const QString& other, QString* revision, QString* label, QString* error) const;
+    // a diff tab of the file's tab, opened first, against the base; a diff tab of two sides
+    ComparisonDocument*     compareWithTab(const QString& file, const DiffOrigin& base, QString* error);
+    ComparisonDocument*     compareOrigins(const DiffOrigin& base, const DiffOrigin& target, QString* error);
     // the dock toolbar acts on the selected rows, the menu on the active tab's file
     QAction*                m_dockStage = nullptr;
     QAction*                m_dockUnstage = nullptr;

@@ -52,6 +52,26 @@ QVector<MarkdownFencedBlock> markdownFencedBlocks(const QStringList& lines, int 
 bool markdownIndented(const QString& line);
 // a bullet or an ordered list item: its marker and a space
 bool markdownListItem(const QString& line);
+// the spaces after a list marker that still belong to it; more make its text an indented code
+const int MARKDOWN_MARKER_SPACES_MAX = 4;
+// a list item on its line (EDIT-INDENT-11): the whitespace before its marker, the marker - a
+// bullet, or a number of 1 to 9 digits and its delimiter - the whitespace after it, a task box;
+// nothing may follow (an empty item)
+struct MarkdownItem {
+    QString indent;
+    // `-`, `*`, `+`, or the number and `.` or `)`
+    QString marker;
+    // the number of an ordered item, -1 for a bullet
+    int     number = -1;
+    QString spaces;
+    bool    task = false;
+    // where its text starts in the line: past the marker, its spaces and its box
+    int     text = 0;
+};
+bool    markdownItem(const QString& line, MarkdownItem* item);
+// the start of the item after it: the same bullet or the next number with the same delimiter,
+// the spaces (one past MARKDOWN_MARKER_SPACES_MAX), an open box after a task
+QString markdownNextItem(const MarkdownItem& item);
 // a word that opens a block at the start of a line (EDIT-MD-19/26)
 bool markdownOpensBlock(const QString& word);
 // the lines inside a fenced or an indented code block, the fences too (EDIT-AUTO-4)

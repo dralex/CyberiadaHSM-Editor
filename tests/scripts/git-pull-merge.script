@@ -1,0 +1,3 @@
+# pull of a branch with commits of its own: the merge stops before its commit, the merged file
+# staged (EDIT-GIT-26/29)
+git pull

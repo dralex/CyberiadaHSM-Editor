@@ -25,8 +25,10 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
+#include <QFile>
 #include <QHash>
 #include <QProcess>
+#include <QSet>
 
 #include "repository_service.h"
 
@@ -35,6 +37,7 @@ static const char* MERGE_HEAD = "MERGE_HEAD";
 static const char* REBASE_MERGE = "rebase-merge";
 static const char* REBASE_APPLY = "rebase-apply";
 static const char* REFS_HEADS = "refs/heads";
+static const char* REFS_REMOTES = "refs/remotes";
 
 // a folder looked up: its root and the git folder, both empty outside a work tree
 struct RepositoryLookup {
@@ -113,8 +116,10 @@ QStringList RepositoryService::readArguments(ReadStep step) const
     }
     case readFiles:
         return QStringList() << "ls-files" << "-z";
-    case readBranches:
-        return QStringList() << "for-each-ref" << "--format=%(refname:short)%00" << REFS_HEADS;
+    case readRefs:
+        return QStringList() << "for-each-ref" << "--format=%(refname)%00" << REFS_HEADS << REFS_REMOTES;
+    case readRemotes:
+        return QStringList() << "remote";
     default:
         return QStringList();
     }
@@ -135,7 +140,8 @@ void RepositoryService::applyRead(const QByteArray outputs[])
     snapshot.gitDir = m_gitDir;
     if (!parseStatus(outputs[readStatus], &snapshot)) return;
     addTrackedFiles(&snapshot, parseFiles(outputs[readFiles]));
-    snapshot.branches = parseBranches(outputs[readBranches]);
+    parseRefs(outputs[readRefs], &snapshot.branches, &snapshot.remoteBranches);
+    snapshot.remotes = parseRemotes(outputs[readRemotes]);
     snapshot.state = gitState();
     m_snapshot = snapshot;
     m_read = true;
@@ -210,18 +216,69 @@ void RepositoryService::stepFinished()
     applyRead(m_outputs);
 }
 
-GitResult RepositoryService::command(const QStringList& args, const QByteArray& input)
+GitResult RepositoryService::command(const QStringList& args, const QByteArray& input, bool remote)
 {
-    GitResult r = GitProcess::run(m_root, args, input);
+    GitResult r = GitProcess::run(m_root, args, input, remote);
     emit commandRun(args, r);
     return r;
+}
+
+bool RepositoryService::start(const QStringList& args)
+{
+    if (m_command || GitProcess::program().isEmpty()) return false;
+    m_commandArgs = args;
+    m_commandErr.clear();
+    m_stopped = false;
+    m_command = GitProcess::create(m_root, args, this, true);
+    m_command->setStandardInputFile(QProcess::nullDevice());
+    connect(m_command.data(), &QProcess::readyReadStandardError, this, [this]() {
+        if (!m_command) return;
+        m_commandErr += m_command->readAllStandardError();
+        QString line = GitProcess::lastLine(m_commandErr);
+        if (!line.isEmpty()) emit progress(line);
+    });
+    connect(m_command.data(), static_cast<void (QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
+            this, &RepositoryService::commandEnded);
+    connect(m_command.data(), &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) commandEnded();
+    });
+    m_command->start();
+    return true;
+}
+
+void RepositoryService::stop()
+{
+    if (!m_command) return;
+    m_stopped = true;
+    m_command->kill();
+}
+
+void RepositoryService::commandEnded()
+{
+    QProcess* process = m_command.data();
+    if (!process) return;
+    m_command = nullptr;
+    m_commandErr += process->readAllStandardError();
+    GitResult r = GitProcess::result(process);
+    r.err = GitProcess::withoutProgress(QString::fromUtf8(m_commandErr));
+    if (m_stopped) {
+        r.exitCode = -1;
+        r.err = (r.err.trimmed().isEmpty() ? QString() : r.err.trimmed() + "\n") + tr("stopped");
+    }
+    process->disconnect(this);
+    process->deleteLater();
+    emit commandRun(m_commandArgs, r);
+    emit commandFinished(m_commandArgs, r);
 }
 
 bool RepositoryService::base(const QString& path, const QString& revision, QByteArray* bytes,
                              QString* error) const
 {
     bytes->clear();
-    if (revision.isEmpty()) {
+    // the index (stage 0) or a stage of a conflict
+    static const QStringList STAGES = QStringList() << ":1" << ":2" << ":3";
+    if (revision.isEmpty() || STAGES.contains(revision)) {
+        QByteArray stage = revision.isEmpty() ? QByteArray("0") : revision.mid(1).toLatin1();
         // <mode> <hash> <stage> TAB <path> a record; stage 0 is a merged file
         GitResult r = GitProcess::run(m_root, QStringList() << "ls-files" << "--stage" << "-z" << "--" << path);
         if (!r.ok()) {
@@ -232,13 +289,13 @@ bool RepositoryService::base(const QString& path, const QString& revision, QByte
         for (const QByteArray& record : r.out.split('\0')) {
             QList<QByteArray> fields = record.left(record.indexOf('\t')).split(' ');
             if (fields.size() < 3) continue;
-            if (fields.at(2) != "0") {
+            if (revision.isEmpty() && fields.at(2) != "0") {
                 if (error) *error = tr("%1 is not merged: the index has no file of it").arg(path);
                 return false;
             }
-            hash = QString::fromLatin1(fields.at(1));
+            if (fields.at(2) == stage) hash = QString::fromLatin1(fields.at(1));
         }
-        // not in the index: an empty document
+        // not in the index, a side without the file: an empty document
         if (hash.isEmpty()) return true;
         GitResult blob = GitProcess::run(m_root, QStringList() << "cat-file" << "blob" << hash);
         if (!blob.ok()) {
@@ -293,6 +350,56 @@ QString RepositoryService::lastMessage() const
 {
     GitResult r = GitProcess::run(m_root, QStringList() << "log" << "-1" << "--format=%B");
     return r.ok() ? QString::fromUtf8(r.out).trimmed() : QString();
+}
+
+QString RepositoryService::mergeMessage() const
+{
+    QFile file(QDir(m_gitDir).filePath("MERGE_MSG"));
+    if (!file.open(QIODevice::ReadOnly)) return QString();
+    QStringList lines;
+    for (const QString& line : QString::fromUtf8(file.readAll()).split('\n')) {
+        if (!line.startsWith('#')) lines << line;
+    }
+    return lines.join('\n').trimmed();
+}
+
+QString RepositoryService::commitOf(const QString& revision) const
+{
+    if (revision.isEmpty() || revision.startsWith('-')) return QString();
+    GitResult r = GitProcess::run(m_root, QStringList() << "rev-parse" << "--verify" << "-q" << revision + "^{commit}");
+    return r.ok() ? QString::fromLatin1(r.out).trimmed() : QString();
+}
+
+bool RepositoryService::mergePreview(const QString& revision, int* commits, QVector<ChangedFile>* files,
+                                     QString* error) const
+{
+    files->clear();
+    *commits = 0;
+    QString commit = commitOf(revision);
+    if (commit.isEmpty()) {
+        if (error) *error = tr("%1 is not a revision of the repository").arg(revision);
+        return false;
+    }
+    GitResult count = GitProcess::run(m_root, QStringList() << "rev-list" << "--count" << "HEAD.." + commit);
+    if (!count.ok()) {
+        if (error) *error = count.message();
+        return false;
+    }
+    *commits = QString::fromLatin1(count.out).trimmed().toInt();
+    // the changes of the revision since the merge base, and those of the branch
+    GitResult theirs = GitProcess::run(m_root, QStringList() << "diff" << "--name-status" << "-z" << "HEAD..." + commit);
+    GitResult ours = GitProcess::run(m_root, QStringList() << "diff" << "--name-only" << "-z" << commit + "...HEAD");
+    if (!theirs.ok() || !ours.ok()) {
+        if (error) *error = (!theirs.ok() ? theirs : ours).message();
+        return false;
+    }
+    QSet<QString> changed;
+    for (const QByteArray& path : ours.out.split('\0')) {
+        if (!path.isEmpty()) changed.insert(QString::fromUtf8(path));
+    }
+    *files = parseNameStatus(theirs.out);
+    for (ChangedFile& f : *files) f.both = changed.contains(f.path);
+    return true;
 }
 
 void RepositoryService::setWatching(bool on)

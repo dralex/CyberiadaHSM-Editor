@@ -51,25 +51,26 @@ else
 fi
 TAG="ubuntu$(printf '%s' "$VER" | tr -d .)"
 
+# the packages built once for every release (libs/): the libraries, the C dispatcher
 LIBS="libhtreegeom libhtreegeom-dev libcyberiadaml libcyberiadaml-dev libcyberiadaml-parser
-      libcyberiadamlpp libcyberiadamlpp-dev"
+      libcyberiadamlpp libcyberiadamlpp-dev hsm-dispatcher-c"
 APPS="python3-libcyberiadamlpp cyberiada-pro"
 PYAPPS="python3-cyberiadaml python3-hsm-dispatcher python3-fa-dispatcher
-        python3-hsm-to-python python3-cybersphere-hsm-maker python3-cybersphere-agents
-        python3-lapki-compiler-plugin"
+        python3-hsm-to-python python3-hsm-to-c python3-cybersphere-hsm-maker
+        python3-cybersphere-agents python3-lapki-compiler-plugin"
 # the python packages and their repos (a python floor above the release's python3
 # leaves one out of that release's build)
 PYREPOS="python3-cyberiadaml:cyberiadaml-py
          python3-hsm-dispatcher:hsm-dispatcher-py python3-fa-dispatcher:fa-dispatcher-py
-         python3-hsm-to-python:hsm-to-python
+         python3-hsm-to-python:hsm-to-python python3-hsm-to-c:hsm-to-c
          python3-cybersphere-hsm-maker:cybersphere-hsm-maker
          python3-cybersphere-agents:cybersphere-agents
          python3-lapki-compiler-plugin:lapki-compiler-plugin"
 # the packages that need pydantic 2.6+: not built where the release ships pydantic 1
 PYDANTIC2="python3-cyberiadaml"
 # the tool packages and the id of the editor plugin each one installs
-PLUGINS="python3-hsm-to-python:hsm-to-python python3-cybersphere-hsm-maker:hsm-maker
-         python3-cybersphere-agents:cybersphere-agents
+PLUGINS="python3-hsm-to-python:hsm-to-python python3-hsm-to-c:hsm-to-c
+         python3-cybersphere-hsm-maker:hsm-maker python3-cybersphere-agents:cybersphere-agents
          python3-lapki-compiler-plugin:lapki-compiler python3-fa-dispatcher:fa-dispatcher"
 
 export DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
@@ -407,6 +408,9 @@ prepare_workdir() {
         fixture "hsm-to-python/test/$d" "h2p/$d"
         fixture "hsm-to-python/test/$d" "h2p-ed/$d"
     done
+    fixture hsm-to-c/test/graphs                                   h2c/graphs
+    fixture hsm-to-c/test/check                                    h2c/check
+    fixture hsm-to-c/test/graphs                                   h2c-ed/graphs
     fixture cybersphere-hsm-maker/tests/diagrams/lift.hsm          maker/lift.hsm
     fixture cybersphere-hsm-maker/tests/good/lift.graphml          maker/lift.graphml
     fixture cybersphere-agents/examples/develop.graphml            agents/develop.graphml
@@ -454,6 +458,7 @@ if phase checks; then
     G="env FONTCONFIG_FILE=$W/fonts.conf"
     PY=python3-libcyberiadamlpp
     H2P=python3-hsm-to-python
+    H2C=python3-hsm-to-c
     MAKER=python3-cybersphere-hsm-maker
     AGENTS=python3-cybersphere-agents
     PARSER=libcyberiadaml-parser
@@ -532,6 +537,27 @@ assert d.finished()" py/01-flat.graphml'
     check h2p-run-timeout $H2P \
         'hsm-run --timeout 3 h2p/runner/forever.graphml >out/forever.txt; [ $? -eq 4 ] &&
          grep -q RUNNING out/forever.txt'
+
+    # hsm-to-c: the program generated on the Depends alone (the platform and the
+    # dispatcher sources of the packages); then, with the compiler and make it
+    # recommends, the dispatcher compiled, the console program built and run against
+    # its recorded trace, the action code checked
+    cver=$(upstream $H2C)
+    check h2c-version $H2C "hsmc-gencode --version >out/h2c-version.txt &&
+                            grep -q 'hsmc-gencode ${cver}' out/h2c-version.txt"
+    check h2c-gencode $H2C \
+        'hsmc-gencode h2c/graphs/basic.graphml out/h2c-basic &&
+         [ -f out/h2c-basic/sm.c ] && [ -f out/h2c-basic/hsm.c ] && [ -f out/h2c-basic/Makefile ]'
+    if has $H2C || has hsm-dispatcher-c; then apt_tools gcc make libc6-dev; fi
+    check hsmdc-compile hsm-dispatcher-c \
+        'cc -std=c99 -Wall -Wextra -Werror -c /usr/share/hsm-dispatcher-c/hsm.c -o out/hsm.o'
+    check h2c-run $H2C \
+        'cd h2c/graphs && hsmc-build basic.graphml --out "$W/out/h2c-build" --run --input basic.in \
+             >"$W/out/h2c-basic.txt" && diff -u basic.txt "$W/out/h2c-basic.txt"'
+    check h2c-check $H2C 'hsmc-check h2c/graphs/basic.graphml'
+    check h2c-check-bad $H2C \
+        'hsmc-check h2c/check/bad.graphml >out/h2c-bad.txt 2>&1; [ $? -eq 1 ] &&
+         grep -q undeclared_name out/h2c-bad.txt'
 
     # the maker, offline: the notation is drawn by the layout of the libraries
     mver=$(upstream $MAKER)
@@ -690,6 +716,13 @@ assert d.send('GO').status == 'fired'\" py/01-flat.graphml"
         "cd h2p-ed && $B runner/forever.graphml --run-plugin hsm-to-python:run \
              --plugin-param timeout=3 --dump-plugin >o.txt &&
          grep -q 'state: done' o.txt && grep -q '^  RUNNING' o.txt && grep -q '^  TICK' o.txt"
+    check editor-h2c-check "$ED $H2C" \
+        "cd h2c-ed/graphs && $B basic.graphml --run-plugin hsm-to-c:check --dump-plugin >o.txt &&
+         grep -q 'count: 0' o.txt"
+    check editor-h2c-scenario "$ED $H2C" \
+        "cd h2c-ed/graphs && $B basic.graphml --run-plugin hsm-to-c:scenario \
+             --plugin-param scenario=\"\$W/h2c-ed/graphs/basic.in\" --dump-plugin >o.txt &&
+         grep -q 'unknown event: NOPE' o.txt && grep -q 'leave busy' o.txt"
     check editor-maker-notation "$ED $MAKER" \
         "$B maker/lift.graphml --run-plugin hsm-maker:notation --dump-plugin >out/ed-notation.txt &&
          grep -q 'state: done' out/ed-notation.txt && grep -q 'machine Lift' out/ed-notation.txt"

@@ -1,0 +1,2 @@
+# a conflicted diagram holds ours, so its tab reads as it was; the conflict stays (EDIT-GIT-29)
+git pull

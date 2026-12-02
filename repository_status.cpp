@@ -165,14 +165,51 @@ void addTrackedFiles(RepositorySnapshot* s, const QStringList& tracked)
     sortEntries(&s->entries);
 }
 
-QStringList parseBranches(const QByteArray& out)
+void parseRefs(const QByteArray& out, QStringList* branches, QStringList* remoteBranches)
 {
-    QStringList branches;
+    static const QByteArray HEADS = "refs/heads/";
+    static const QByteArray REMOTES = "refs/remotes/";
+    static const QByteArray SYMBOLIC_HEAD = "/HEAD";
+    branches->clear();
+    remoteBranches->clear();
     for (const QByteArray& record : out.split(RECORD_END)) {
         QByteArray name = record.trimmed();
-        if (!name.isEmpty()) branches.append(QString::fromUtf8(name));
+        if (name.startsWith(HEADS)) {
+            branches->append(QString::fromUtf8(name.mid(HEADS.size())));
+        } else if (name.startsWith(REMOTES) && !name.endsWith(SYMBOLIC_HEAD)) {
+            remoteBranches->append(QString::fromUtf8(name.mid(REMOTES.size())));
+        }
     }
-    return branches;
+}
+
+QStringList parseRemotes(const QByteArray& out)
+{
+    QStringList remotes;
+    for (const QByteArray& line : out.split('\n')) {
+        QByteArray name = line.trimmed();
+        if (!name.isEmpty()) remotes.append(QString::fromUtf8(name));
+    }
+    return remotes;
+}
+
+QVector<ChangedFile> parseNameStatus(const QByteArray& out)
+{
+    // the letter (a score after R and C) a record, then the path, the old path first for R and C
+    QVector<ChangedFile> files;
+    QList<QByteArray> records = out.split(RECORD_END);
+    for (int i = 0; i + 1 < records.size(); i++) {
+        const QByteArray& status = records.at(i);
+        if (status.isEmpty()) continue;
+        ChangedFile f;
+        f.letter = QLatin1Char(status.at(0));
+        if (f.letter == QLatin1Char('R') || f.letter == QLatin1Char('C')) {
+            if (i + 2 >= records.size()) break;
+            f.oldPath = QString::fromUtf8(records.at(++i));
+        }
+        f.path = QString::fromUtf8(records.at(++i));
+        if (!f.path.isEmpty()) files.append(f);
+    }
+    return files;
 }
 
 QVector<LogEntry> parseLog(const QByteArray& out)

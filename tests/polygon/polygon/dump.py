@@ -744,6 +744,12 @@ class Repository:
     detached: str = ""   # the short hash when HEAD is detached
     unborn: bool = False  # the branch has no commits yet
     branches: list = field(default_factory=list)  # the local branch names
+    upstream: str = ""   # the upstream of the branch, '' without one
+    ahead: int = 0
+    behind: int = 0
+    state: str = ""      # 'merging', 'rebasing' or ''
+    remotes: list = field(default_factory=list)         # the remote names
+    remote_branches: list = field(default_factory=list)  # '<remote>/<branch>'
     files: list = field(default_factory=list)     # RepoFile status entries
 
     def file(self, path):
@@ -760,9 +766,10 @@ class History:
 
 def parse_repository(text):
     """The == repository section (EDIT-GIT, docs/GIT.md): root, the current
-    branch (or a detached hash), the local branches (* marks the current one)
-    and one status line per file, '<XY> <path> [open]'. Unrecognised lines (a
-    remote-tracking line a later editor may add) are skipped, not an error."""
+    branch (or a detached hash), the upstream with ahead/behind, the state, the
+    local branches (* marks the current one), the remotes and the
+    remote-tracking branches, and one status line per file, '<XY> <path>
+    [open]'. Unrecognised lines are skipped, not an error."""
     repo = Repository()
     for line in text.splitlines():
         if not line.strip():
@@ -777,6 +784,17 @@ def parse_repository(text):
             repo.branch = b.strip()
         elif line.startswith("detached "):
             repo.detached = line[9:].strip()
+        elif line.startswith("upstream "):
+            words = line.split()
+            repo.upstream = words[1] if len(words) > 1 else ""
+            if len(words) >= 6 and words[2] == "ahead" and words[4] == "behind":
+                repo.ahead, repo.behind = int(words[3]), int(words[5])
+        elif line.startswith("state "):
+            repo.state = line[6:].strip()
+        elif line.startswith("remote-branch "):
+            repo.remote_branches.append(line[len("remote-branch "):].strip())
+        elif line.startswith("remote "):
+            repo.remotes.append(line[len("remote "):].strip())
         elif line.startswith("* "):
             name = line[2:].strip()
             repo.branch = repo.branch or name

@@ -1,0 +1,5 @@
+# the merge stops before its commit, the merged file staged; the commit concludes it with the
+# message given (EDIT-GIT-14/28/29)
+git merge other
+git commit "merge other"
+git history repository

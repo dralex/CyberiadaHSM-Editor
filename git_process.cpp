@@ -103,14 +103,46 @@ QProcessEnvironment GitProcess::environment()
     return env;
 }
 
-QProcess* GitProcess::create(const QString& folder, const QStringList& args, QObject* parent)
+QProcessEnvironment GitProcess::remoteEnvironment(const QString& folder)
+{
+    QProcessEnvironment env = environment();
+    if (env.contains("GIT_SSH_COMMAND") || env.contains("GIT_SSH")) return env;
+    // core.sshCommand of the user wins too; else ssh never asks on the terminal of the editor
+    GitResult r = run(folder, QStringList() << "config" << "--get" << "core.sshCommand");
+    if (!r.ok() || r.out.trimmed().isEmpty()) env.insert("GIT_SSH_COMMAND", "ssh -o BatchMode=yes");
+    return env;
+}
+
+QProcess* GitProcess::create(const QString& folder, const QStringList& args, QObject* parent, bool remote)
 {
     QProcess* process = new QProcess(parent);
     process->setProgram(program());
     process->setArguments(args);
     process->setWorkingDirectory(folder);
-    process->setProcessEnvironment(environment());
+    process->setProcessEnvironment(remote ? remoteEnvironment(folder) : environment());
     return process;
+}
+
+QString GitProcess::withoutProgress(const QString& err)
+{
+    QStringList lines;
+    for (const QString& line : err.split('\n')) {
+        // a progress line is written over by \r: its last state stays
+        QString last = line.section('\r', -1);
+        if (last.trimmed().isEmpty()) last = line.section('\r', -2, -2);
+        lines << last;
+    }
+    return lines.join('\n');
+}
+
+QString GitProcess::lastLine(const QByteArray& err)
+{
+    const QStringList parts = QString::fromUtf8(err).split(QRegularExpression("[\r\n]"));
+    for (int i = parts.size() - 1; i >= 0; i--) {
+        QString line = parts.at(i).trimmed();
+        if (!line.isEmpty()) return line;
+    }
+    return QString();
 }
 
 GitResult GitProcess::result(QProcess* process)
@@ -123,7 +155,7 @@ GitResult GitProcess::result(QProcess* process)
     return r;
 }
 
-GitResult GitProcess::run(const QString& folder, const QStringList& args, const QByteArray& input)
+GitResult GitProcess::run(const QString& folder, const QStringList& args, const QByteArray& input, bool remote)
 {
     GitResult r;
     if (program().isEmpty()) {
@@ -134,7 +166,7 @@ GitResult GitProcess::run(const QString& folder, const QStringList& args, const 
     process.setProgram(program());
     process.setArguments(args);
     process.setWorkingDirectory(folder);
-    process.setProcessEnvironment(environment());
+    process.setProcessEnvironment(remote ? remoteEnvironment(folder) : environment());
     if (input.isNull()) process.setStandardInputFile(QProcess::nullDevice());
     process.start();
     if (!process.waitForStarted(GIT_TIMEOUT_MS)) {
@@ -151,5 +183,7 @@ GitResult GitProcess::run(const QString& folder, const QStringList& args, const 
         r.err = tr("git did not end in %1 s").arg(GIT_TIMEOUT_MS / MS_PER_SECOND);
         return r;
     }
-    return result(&process);
+    GitResult done = result(&process);
+    if (remote) done.err = withoutProgress(done.err);
+    return done;
 }

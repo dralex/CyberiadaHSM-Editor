@@ -142,7 +142,8 @@ void Indenter::returnKey(QPlainTextEdit* editor)
     cursor.endEditBlock();
     editor->setTextCursor(cursor);
     editor->ensureCursorVisible();
-    m_returnEnd = edit.from + 1;
+    // an empty Markdown item emptied ends its list with no line feed: nothing to fill
+    m_returnEnd = edit.text.startsWith('\n') ? edit.from + 1 : -1;
 }
 
 void Indenter::tabKey(QPlainTextEdit* editor)

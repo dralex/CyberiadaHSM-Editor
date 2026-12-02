@@ -1,0 +1,4 @@
+# Take Theirs: the diagram theirs and staged, the clean tab reads it; the notes their side
+# deleted are removed (EDIT-GIT-30)
+git merge other
+git take h.graphml notes.md theirs

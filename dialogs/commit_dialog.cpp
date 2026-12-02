@@ -57,7 +57,8 @@ CommitDialog::CommitDialog(const RepositorySnapshot& snapshot, const QStringList
     layout->addWidget(m_staged);
     QStringList notes;
     for (const QString& name : unsaved) notes << tr("! %1 has unsaved edits, they are not committed").arg(name);
-    if (snapshot.state == "merging") notes << tr("The commit concludes the merge");
+    m_merging = snapshot.state == "merging";
+    if (m_merging) notes << tr("The commit concludes the merge");
     if (m_conflicted) notes << tr("A file is in conflict: resolve it and stage it first");
     m_notes = new QLabel(notes.join('\n'), this);
     m_notes->setObjectName("commitNotes");
@@ -100,6 +101,12 @@ bool CommitDialog::amend() const
     return m_amend->isChecked();
 }
 
+void CommitDialog::addNote(const QString& note)
+{
+    m_notes->setText(m_notes->text().isEmpty() ? note : m_notes->text() + "\n" + note);
+    m_notes->show();
+}
+
 QString CommitDialog::notes() const
 {
     QStringList all;
@@ -110,8 +117,9 @@ QString CommitDialog::notes() const
 
 void CommitDialog::updateCommit()
 {
-    // a blank message, nothing to commit or a conflict keep Commit off (EDIT-GIT-14)
-    bool can = !message().trimmed().isEmpty() && (m_hasStaged || amend()) && !m_conflicted;
+    // a blank message, nothing to commit or a conflict keep Commit off; a merge in progress
+    // commits even with nothing staged (EDIT-GIT-14)
+    bool can = !message().trimmed().isEmpty() && (m_hasStaged || amend() || m_merging) && !m_conflicted;
     m_commitButton->setEnabled(can);
 }
 

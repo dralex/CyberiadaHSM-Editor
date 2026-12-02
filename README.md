@@ -64,8 +64,11 @@ The editor shows and changes the git repository of the active tab itself
 ([docs/GIT.md](docs/GIT.md)): the Repository dock lists the files of the work tree with their
 status, as a tree of folders or by status; the Git menu stages, unstages, discards, commits,
 compares a diagram or a text with HEAD, the index or a revision in a diff tab, shows the
-history and switches the local branches. It runs the git program (Git for Windows on Windows).
-To see the diagrams by their elements in `git diff` on the command line, set the textconv
+history, switches the local branches, fetches, pulls, pushes and merges — a merge stops
+before its commit, so the merged diagrams are reviewed in the diff tabs, and a conflicted
+diagram keeps your version so it opens. It runs the git program (Git for Windows on Windows).
+The editor asks no passwords: the remotes need a credential helper (Git Credential Manager on
+Windows) or ssh-agent, as set up for the terminal. To see the diagrams by their elements in `git diff` on the command line, set the textconv
 driver `cybparser listing` of libcyberiadaml:
 
     echo '*.graphml diff=cyberiada' >> .gitattributes

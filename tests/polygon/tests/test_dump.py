@@ -175,6 +175,16 @@ class DumpTest(unittest.TestCase):
         detached = D.parse_dump((GOOD / "git-detached-output.txt").read_text()).repository
         self.assertEqual(detached.detached, "bd626a9")
         self.assertEqual(detached.branch, "")
+        # the upstream, the state, the remotes and the remote-tracking branches
+        remote = D.parse_repository("root w\nbranch main\nupstream origin/main ahead 1 behind 2\n"
+                                    "state merging\n* main\nremote origin\nremote-branch origin/main\n"
+                                    ".. h.graphml open\n")
+        self.assertEqual((remote.upstream, remote.ahead, remote.behind), ("origin/main", 1, 2))
+        self.assertEqual(remote.state, "merging")
+        self.assertEqual(remote.branches, ["main"])
+        self.assertEqual(remote.remotes, ["origin"])
+        self.assertEqual(remote.remote_branches, ["origin/main"])
+        self.assertEqual([f.path for f in remote.files], ["h.graphml"])
 
     def test_history(self):
         dump = D.parse_dump((GOOD / "git-history-output.txt").read_text())

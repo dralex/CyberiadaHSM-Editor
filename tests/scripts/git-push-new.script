@@ -1,0 +1,2 @@
+# push of a branch without an upstream sets one at origin (EDIT-GIT-27)
+git push

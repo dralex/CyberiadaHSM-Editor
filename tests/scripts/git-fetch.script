@@ -1,0 +1,2 @@
+# fetch: the upstream counts and the remote-tracking branches read again, no file changed (EDIT-GIT-25)
+git fetch

@@ -1,0 +1,2 @@
+# a revision git does not know is refused (EDIT-GIT-28)
+git merge nowhere

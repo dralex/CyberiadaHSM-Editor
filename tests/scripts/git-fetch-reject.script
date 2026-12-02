@@ -1,0 +1,2 @@
+# fetch without a remote is refused (EDIT-GIT-25)
+git fetch

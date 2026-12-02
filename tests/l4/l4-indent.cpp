@@ -66,6 +66,9 @@ private slots:
     void test_keys_data();
     void test_keys();
     void test_only_whitespace();
+    void test_list_items_data();
+    void test_list_items();
+    void test_list_items_fill();
     void test_undo();
     void test_read_only();
     void test_switch_off();
@@ -451,8 +454,6 @@ void TestIndent::test_keys_data()
     QTest::newRow("python misplaced first") << "python" << "if a:\n  " + m + "x" << t + t << "if a:\n" + m + "x";
     QTest::newRow("json return") << "json" << "{" + m << r << "{\n    " + m;
     QTest::newRow("json closer") << "json" << "[\n    1,\n    " + m << "]" << "[\n    1,\n]" + m;
-    QTest::newRow("markdown item") << MODE_MARKDOWN << "- item" + m << r << "- item\n  " + m;
-    QTest::newRow("markdown numbered") << MODE_MARKDOWN << "10. item" + m << r << "10. item\n    " + m;
     QTest::newRow("markdown quote") << MODE_MARKDOWN << "> quoted" + m << r << "> quoted\n" + m;
     QTest::newRow("markdown hard break") << MODE_MARKDOWN << "two  " + m << r << "two  \n" + m;
     QTest::newRow("markdown blank") << MODE_MARKDOWN << "- a\n  " + m << r << "- a\n\n  " + m;
@@ -513,6 +514,94 @@ void TestIndent::test_only_whitespace()
         expected.remove(' ');
         QCOMPARE(written, expected);
     }
+}
+
+// EDIT-INDENT-11: Return in the text of a Markdown list item starts the next one, on an empty
+// item ends the list; no marker in a quote, a code block, a comment, a Plain text tab
+void TestIndent::test_list_items_data()
+{
+    QTest::addColumn<QString>("mode");
+    QTest::addColumn<QString>("text");
+    QTest::addColumn<QString>("keys");
+    QTest::addColumn<QString>("result");
+    QString m(CURSOR_MARK);
+    QString r(KEY_RETURN);
+    QString md(MODE_MARKDOWN);
+
+    QTest::newRow("bullet") << md << "- one" + m << r << "- one\n- " + m;
+    QTest::newRow("star") << md << "* one" + m << r << "* one\n* " + m;
+    QTest::newRow("plus") << md << "+ one" + m << r << "+ one\n+ " + m;
+    QTest::newRow("number") << md << "3. three" + m << r << "3. three\n4. " + m;
+    QTest::newRow("paren to ten") << md << "9) nine" + m << r << "9) nine\n10) " + m;
+    QTest::newRow("spaces kept") << md << "-   wide" + m << r << "-   wide\n-   " + m;
+    QTest::newRow("number spaces") << md << "1.  one" + m << r << "1.  one\n2.  " + m;
+    QTest::newRow("code in item") << md << "-      code" + m << r << "-      code\n- " + m;
+    QTest::newRow("task done") << md << "- [x] done" + m << r << "- [x] done\n- [ ] " + m;
+    QTest::newRow("task open") << md << "* [ ] todo" + m << r << "* [ ] todo\n* [ ] " + m;
+    QTest::newRow("typed") << md << m << "- a" + r + "b" + r << "- a\n- b\n- " + m;
+    QTest::newRow("split") << md << "- t" + m + "wo" << r << "- t\n- " + m + "wo";
+    QTest::newRow("wrapped") << md << "- long text\n  wrapped" + m << r << "- long text\n  wrapped\n- " + m;
+    QTest::newRow("nested") << md << "- one\n  * nested" + m << r << "- one\n  * nested\n  * " + m;
+    QTest::newRow("nested number") << md << "- a\n  1. b" + m << r << "- a\n  1. b\n  2. " + m;
+    QTest::newRow("after a paragraph") << md << "Text\n- two" + m << r << "Text\n- two\n- " + m;
+    QTest::newRow("empty ends") << md << "- one\n- " + m << r << "- one\n" + m;
+    QTest::newRow("empty number ends") << md << "1. one\n2. " + m << r << "1. one\n" + m;
+    QTest::newRow("empty task ends") << md << "- one\n- [ ] " + m << r << "- one\n" + m;
+    QTest::newRow("empty nested ends") << md << "- one\n  - " + m << r << "- one\n" + m;
+    QTest::newRow("twice ends") << md << "- one" + m << r + r << "- one\n" + m;
+    QTest::newRow("before marker") << md << m + "- one" << r << "\n" + m + "- one";
+    QTest::newRow("before nested marker") << md << "- a\n  " + m + "- b" << r << "- a\n\n  " + m + "- b";
+    QTest::newRow("second paragraph") << md << "- one\n\n  more" + m << r << "- one\n\n  more\n  " + m;
+    QTest::newRow("paragraph number") << md << "Text\n2. two" + m << r << "Text\n2. two\n" + m;
+    QTest::newRow("setext underline") << md << "Title\n-" + m << r << "Title\n-\n" + m;
+    QTest::newRow("thematic break") << md << "- - -" + m << r << "- - -\n" + m;
+    QTest::newRow("quote") << md << "> - quoted" + m << r << "> - quoted\n" + m;
+    QTest::newRow("fenced code") << md << "```\n- code" + m + "\n```" << r << "```\n- code\n" + m + "\n```";
+    QTest::newRow("fenced empty item") << md << "```\n- " + m + "\n```" << r << "```\n- \n" + m + "\n```";
+    QTest::newRow("indented code") << md << "Text\n\n    - code" + m << r << "Text\n\n    - code\n    " + m;
+    QTest::newRow("comment") << md << "<!--\n- x" + m + "\n-->" << r << "<!--\n- x\n" + m + "\n-->";
+    QTest::newRow("plain text") << QString(MODE_TEXT) << "- one" + m << r << "- one\n" + m;
+}
+
+void TestIndent::test_list_items()
+{
+    test_keys();
+}
+
+// the warnings of Qt while a key is handled
+static QStringList* caughtWarnings = nullptr;
+static void catchWarning(QtMsgType type, const QMessageLogContext&, const QString& message)
+{
+    if (type == QtWarningMsg && caughtWarnings) *caughtWarnings << message;
+}
+
+// EDIT-INDENT-11, EDIT-MD-21: with Fill as you type the item Return leaves is filled, the new
+// item after it; an ended list fills nothing, no position past the text looked at
+void TestIndent::test_list_items_fill()
+{
+    SettingsManager& sm = SettingsManager::instance();
+    const int width = 20;
+    sm.setTextWidth(width);
+    sm.setFillAsYouType(true);
+    TextDocument doc(MODE_MARKDOWN);
+    doc.setText("- aaa bbb ccc ddd eee fff");
+    placeCursor(doc, doc.text().length());
+    QTest::keyClick(doc.editor(), Qt::Key_Return);
+    QCOMPARE(doc.text(), QString("- aaa bbb ccc ddd\n  eee fff\n- "));
+    // the paragraph above past the width stays as it is
+    const QString paragraph = "Words that go past the width\n\n";
+    doc.setText(paragraph + "- ");
+    placeCursor(doc, doc.text().length());
+    QStringList warnings;
+    caughtWarnings = &warnings;
+    QtMessageHandler previous = qInstallMessageHandler(catchWarning);
+    QTest::keyClick(doc.editor(), Qt::Key_Return);
+    qInstallMessageHandler(previous);
+    caughtWarnings = nullptr;
+    QCOMPARE(doc.text(), paragraph);
+    QCOMPARE(warnings, QStringList());
+    sm.setTextWidth(TEXT_WIDTH_DEFAULT);
+    sm.setFillAsYouType(false);
 }
 
 // EDIT-INDENT-2/4: one step each, Undo puts the text and the cursor back; no step for no edit
@@ -589,7 +678,19 @@ void TestIndent::test_read_only()
 void TestIndent::test_switch_off()
 {
     SettingsManager& sm = SettingsManager::instance();
+    // EDIT-INDENT-11: a new item is one undo step, the cursor back at its place
+    TextDocument list(MODE_MARKDOWN);
+    list.setText("- one");
+    placeCursor(list, 5);
+    QTest::keyClick(list.editor(), Qt::Key_Return);
+    QCOMPARE(list.text(), QString("- one\n- "));
+    list.undoStack()->undo();
+    QCOMPARE(list.text(), QString("- one"));
+    QCOMPARE(list.editor()->textCursor().position(), 5);
     sm.setAutoIndent(false);
+    // off: a plain break, no marker
+    QTest::keyClick(list.editor(), Qt::Key_Return);
+    QCOMPARE(list.text(), QString("- one\n"));
     TextDocument doc("cpp");
     doc.setText("{");
     placeCursor(doc, 1);

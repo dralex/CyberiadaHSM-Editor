@@ -1,14 +1,16 @@
 # Indentation — Architecture
 
-**Document version:** 0.2 (2026-11-26), the Tab cycle of every language and the code blocks of
-Markdown; 0.1: the indentation. The requirements are `EDIT-INDENT-1..10` in
+**Document version:** 0.3 (2026-12-01), the list items of Markdown; 0.2: the Tab cycle of every
+language and the code blocks of Markdown; 0.1: the indentation. The requirements are
+`EDIT-INDENT-1..11` in
 `EDITOR-SPEC.md` §4.21. Read by the developers of the editor and by the authors of a language
 file (`docs/PLUGIN-API.md`, Languages).
 
 The source editors indent as Emacs does: Return puts the new line at its place (electric
 indent), Tab moves a line there (`tab-always-indent`), the indent is written in spaces or tabs
-of one width (`indent-tabs-mode`). Only spaces and tabs are ever inserted or removed: no
-closing bracket, no comment star, no list marker, no quote mark.
+of one width (`indent-tabs-mode`). Only spaces and tabs are ever inserted or removed - no
+closing bracket, no comment star, no quote mark - but the marker of the next item a Return in a
+Markdown list starts, as markdown-mode does (`EDIT-INDENT-11`, asked Dec 1 2026).
 
 ```
  a key: Return, Tab, Shift+Tab, a typed character
@@ -39,7 +41,7 @@ closing bracket, no comment star, no list marker, no quote mark.
 
 | Key | A language with rules | Markdown, Plain text, a language without rules |
 |---|---|---|
-| Return | the line breaks, the spaces and tabs around the cursor go, the new line at its column | the new line takes the whitespace of the fill's continuation prefix; a line left blank is emptied |
+| Return | the line breaks, the spaces and tabs around the cursor go, the new line at its column | in the text of a Markdown list item: the next item at its indent, an empty item ends the list; else the new line takes the whitespace of the fill's continuation prefix; a line left blank is emptied |
 | Tab | the line to its column, wherever the cursor is; at its column or repeated, the next level of its cycle | in the leading whitespace: the line to the next indent point of the line above; after the text: whitespace at the cursor to the next point |
 | Tab, a selection | each line re-indented | each line one width right |
 | Shift+Tab | the line, or each selected line, one width left | the line back to the previous point; a selection one width left |
@@ -129,6 +131,32 @@ continuation prefix (`textFillPrefix`, `EDIT-MD-18/23`): the paragraph's indent,
 of a list item, the whitespace before the marks of a quote; outside a unit, the indent of its
 line. The indent points of Tab (Emacs `indent-relative`) are the indent and the start of each
 word of the nearest non-blank line above; past the last one, the stops of the width.
+
+## The list items of Markdown
+
+Return in a Markdown tab reads the item before it breaks the line (`textReturnEdit`,
+`EDIT-INDENT-11`):
+
+```
+ the line of the cursor
+     |  markdownItem(line)            indent, bullet or number + delimiter, spaces, task box,
+     |                                where the text starts; the marker may end the line
+     |  an empty item, not code, not quoted  -> the line emptied: the list ends
+     |  textFillItemStart(text, line)  the first line of the item whose paragraph holds the
+     |                                line (a unit of the fill, item, outside a quote), -1 none
+     v
+ the cursor past the text start      -> "\n" + the item's indent + markdownNextItem(item)
+ the cursor before it, marker line   -> "\n" + the item's indent (the item moves down whole)
+ otherwise                           -> the continuation prefix of the fill (as before)
+```
+
+`markdownNextItem` gives the same bullet, or the number plus one with the same delimiter, the
+spaces as written (one past 4, where an item's text is an indented code), and `[ ] ` after a
+task box. The indent is written in the form of *Indent with*. The items below are not
+renumbered: a renderer numbers an ordered list from its first item. The units of the fill skip
+the code blocks, the comments, the HTML blocks and the quotes keep their items unmarked (the
+quote marks are never inserted); an empty item is looked for on its line, outside the code lines
+of `markdownCodeLines` and the quotes.
 
 ## The Tab cycle
 
@@ -234,8 +262,10 @@ A batch run takes 4 and spaces (`overrideIndentWidth`, `overrideIndentTabs`) unl
 `l4-indent`: the columns of tables of texts per style; the forms and the minimal edits; the keys
 in a C++, a Python, a JSON, a Markdown and a Plain text tab (Return, Tab anywhere, the Python
 cycle of each style, Shift+Tab, a selection, the electric characters, the off switch, read-only,
-one Undo each); the code blocks of a Markdown tab (the parts, the keys in a block and in a list
-item, the prose untouched, Indent Region); the dialogs; the Preferences row, the Edit menu, the
+one Undo each); the list items of a Markdown tab (the bullets, the numbers, the task boxes, the
+wrapped item, the empty item ending the list, the cursor before the marker, the quote, the code
+and Plain text without markers, the switch off); the code blocks of a Markdown tab (the parts,
+the keys in a block and in a list item, the prose untouched, Indent Region); the dialogs; the Preferences row, the Edit menu, the
 storage, Reset. The batch cases `mode-indent-*` re-indent the fixtures of `tests/texts/indent-*`
 (the course code of chapter 06, tabs and spaces mixed; a Markdown text with blocks of several
 languages) and convert their tabs. The style was checked by Indent Region on copies
@@ -251,3 +281,4 @@ or a width in, a lambda argument a width in) or a misalignment.
 
 1. The indentation (`EDIT-INDENT-1..9`) — done.
 2. The Tab cycle of every language, the code blocks of Markdown (`EDIT-INDENT-1/10`) — done.
+3. The list items of Markdown on Return (`EDIT-INDENT-11`) — done.

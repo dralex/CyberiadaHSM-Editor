@@ -14,7 +14,7 @@ the directory above the editor repo:
       QtPropertyBrowser/
       CyberiadaHSM-Editor/   <- this repo (scripts live in packaging/)
 
-Build order: `libhtreegeom → libcyberiadaml → libcyberiadamlpp →
+Build order: `libhtreegeom → libcyberiadaml → libcyberiadamlpp → hsm-dispatcher-c →
 libcyberiadamlpp-py → QtPropertyBrowser → CyberiadaHSM-Editor`. Each library is
 installed into a shared prefix so the next one finds it; each is pulled on its
 release branch (`main`, `master` for QtPropertyBrowser), built, tested, and
@@ -24,9 +24,11 @@ The **python binding** (`libcyberiadamlpp-py`) is built and packaged as its **ow
 package — `python3-libcyberiadamlpp` (`.deb`) or a `.zip` — and is **never** bundled
 into the editor distribution. It needs the python 3 dev headers and `pybind11`.
 Right after it, the **python packages** (`hsm-dispatcher-py`, `fa-dispatcher-py`,
-`hsm-to-python`, `cybersphere-hsm-maker`, `cybersphere-agents`, the plugin
-`lapki-compiler-plugin`) are built and tested against it, each
-skipped when the python 3 is older than its `requires-python`; `--wheel-dir DIR`
+`hsm-to-python`, `hsm-to-c`, `cybersphere-hsm-maker`, `cybersphere-agents`, the plugin
+`lapki-compiler-plugin`) are built and tested against it, each skipped when the
+python 3 is older than its `requires-python`; the `hsm-to-c` tests take the C
+dispatcher sources of `hsm-dispatcher-c` (its package is built with the libraries)
+and build the box of `hsm-box`, both cloned beside it. `--wheel-dir DIR`
 adds their `.zip` and pip wheels. Skip the binding and the packages with
 `--no-python`. Their tests see the binding as installed (a throwaway user site in
 its build dir): the editor-plugin tests of the maker and the agents run the
