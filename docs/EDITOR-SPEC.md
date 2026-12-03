@@ -117,7 +117,10 @@ over those rows; nothing more than the existing dump is needed.
 - `EDIT-STRUCT-4` MUST [U]: a transition's source and target resolve to elements
   of the same state machine. The invariant holds on creation and on an endpoint
   retarget alike: a retarget that would bind an end to an element of another machine
-  is refused and the endpoint stays put. *PNST 1044*
+  is refused and the endpoint stays put. Reparenting a node into another machine is
+  allowed, but any transition it leaves no longer sitting in the one machine of both
+  its ends is deleted as part of the move (an endpoint leaving a machine removes its
+  edge, like a delete does — `EDIT-STRUCT-5`). *PNST 1044*
 - `EDIT-STRUCT-5` MUST [U]: deleting an element removes its whole subtree and
   every incident transition — no dangling endpoint. The only exception is a state
   machine. Deleting a state machine just removes the geometry and makes the element

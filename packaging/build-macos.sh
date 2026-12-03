@@ -1,20 +1,31 @@
 #!/bin/sh
 # -----------------------------------------------------------------------------
-# Build, test and package CyberiadaPro as a macOS .app/.dmg, natively,
-# with Homebrew. Run it on the Mac:  ./packaging/build-macos.sh
+# Build, test and package CyberiadaPro for macOS as one .dmg, natively, in the
+# Terminal of the Mac:  ./packaging/build-macos.sh
 #
-# It walks the sibling repositories in dependency order, builds them against
-# Homebrew's Qt5 into a shared prefix, runs the library tests, builds the editor
-# as a .app bundle and lets macdeployqt turn it into a self-contained .dmg
-# (Qt frameworks, the cocoa plugin and the cyberiada dylibs bundled inside).
+# It builds the sibling repositories in dependency order against Qt 5 into a
+# shared prefix and runs the library tests; builds the editor as a .app, which
+# macdeployqt makes self-contained (Qt, the cocoa plugin and the Cyberiada dylibs
+# inside); builds the pip wheels of the python plugins; checks that the .app loads
+# nothing from outside itself, starts, and finds the plugins the wheels install;
+# and puts it all into
 #
-# The build is for the Mac's own architecture (x86_64 on an Intel Mac); the .dmg
-# still runs on Apple Silicon under Rosetta 2. The .app is unsigned: other Macs
-# open it via right-click -> Open. A universal (arm64+x86_64) build would need an
-# Apple-Silicon host (two brew Qt5 prefixes + lipo).
+#   CyberiadaPro-<version>-macos-<arch>.dmg
+#     CyberiadaPro.app   the editor
+#     Applications       drag the app onto it to install
+#     plugins/           the plugin wheels and INSTALL-PLUGINS.txt
+#
+# What the Mac needs first (the Command Line Tools, CMake and Qt 5, no Homebrew)
+# is in packaging/macos/prepare-macos.txt. The wheels are built online: pip fetches
+# their build backends, and the check takes pydantic from PyPI.
+#
+# The build is for the Mac's own architecture (an x86_64 build also runs on Apple
+# Silicon under Rosetta 2) and for macOS 10.14 and newer (--min-macos). The .app
+# is unsigned: other Macs open it with right-click -> Open the first time.
 #
 # Order: libhtreegeom -> libcyberiadaml -> libcyberiadamlpp -> QtPropertyBrowser
-#        -> CyberiadaHSM-Editor
+#        -> CyberiadaHSM-Editor; the plugin wheels: cyberiadaml-py,
+#        hsm-dispatcher-py, hsm-to-python, cybersphere-hsm-maker, fa-dispatcher-py
 #
 # Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
 #
@@ -24,28 +35,49 @@
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
+edir=$(cd "$here/.." && pwd)
 SOURCES=$(cd "$here/../.." && pwd)
+PREPARE="packaging/macos/prepare-macos.txt"
 
 PREFIX="$SOURCES/_macos-prefix"
 OUT="$SOURCES/dist/macos"
 BUILD_ROOT="$SOURCES/_macos-build"
+QT5="${QTDIR:-}"              # default: ~/Qt/5.15.2/clang_64, else Homebrew qt@5
+MIN_MACOS="10.14"
 TEST=1
+PLUGINS=1
 JOBS=$(sysctl -n hw.ncpu 2>/dev/null || echo 2)
+
+# the python plugins of the release (as on Windows): the repos of their wheels,
+# the packages a user installs, their commands and plugin ids
+PLUGIN_REPOS="cyberiadaml-py hsm-dispatcher-py hsm-to-python cybersphere-hsm-maker fa-dispatcher-py"
+PLUGIN_PACKAGES="hsm-to-python cybersphere-hsm-maker fa-dispatcher-py"
+PLUGIN_COMMANDS="hsm-run hsm-maker fa-run"
+PLUGIN_IDS="hsm-to-python hsm-maker fa-dispatcher"
 
 usage() {
     cat <<EOF
 usage: $0 [options]
-  --prefix DIR   shared install prefix (default: $PREFIX)
-  --out DIR      collect the .dmg here (default: $OUT)
-  --no-test      skip the tests
-  --jobs N       parallel build jobs (default: $JOBS)
-  -h, --help     this help
+  --qtdir DIR      the Qt 5 (default: QTDIR, else ~/Qt/5.15.2/clang_64, else
+                   Homebrew qt@5)
+  --min-macos VER  the oldest macOS to run on (default: $MIN_MACOS)
+  --prefix DIR     shared install prefix (default: $PREFIX)
+  --out DIR        collect the .dmg here (default: $OUT)
+  --no-plugins     leave the python plugins out
+  --no-test        skip the tests and the checks of the .app
+  --jobs N         parallel build jobs (default: $JOBS)
+  -h, --help       this help
+
+Prepare the Mac first: $PREPARE.
 EOF
 }
 while [ $# -gt 0 ]; do
     case "$1" in
+        --qtdir) QT5="$2"; shift 2 ;;
+        --min-macos) MIN_MACOS="$2"; shift 2 ;;
         --prefix) PREFIX="$2"; shift 2 ;;
         --out) OUT="$2"; shift 2 ;;
+        --no-plugins) PLUGINS=0; shift ;;
         --no-test) TEST=0; shift ;;
         --jobs) JOBS="$2"; shift 2 ;;
         -h|--help) usage; exit 0 ;;
@@ -55,21 +87,47 @@ done
 
 say() { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 die() { printf '\033[1;31merror: %s\033[0m\n' "$*" >&2; exit 1; }
+need() { command -v "$1" >/dev/null 2>&1 || die "missing required tool: $1 (see $PREPARE)"; }
 
 # --- preflight ---------------------------------------------------------------
 [ "$(uname -s)" = "Darwin" ] || die "this script builds on macOS; use build-linux/windows-docker elsewhere"
-command -v brew >/dev/null 2>&1 || die "Homebrew not found (https://brew.sh)"
-say "checking dependencies (brew)"
-for pkg in qt@5 cmake pkg-config; do
-    brew list --versions "$pkg" >/dev/null 2>&1 || brew install "$pkg"
-done
-QT5="$(brew --prefix qt@5)"
-[ -d "$QT5/lib/cmake" ] || die "qt@5 cmake config not found under $QT5"
+xcode-select -p >/dev/null 2>&1 || die "the Command Line Tools are missing: xcode-select --install"
+need python3
+# pip installs cmake (and aqt) into the user base of python3
+userbin="$(python3 -m site --user-base)/bin"
+if [ -d "$userbin" ]; then PATH="$userbin:$PATH"; export PATH; fi
+for tool in cmake ctest otool hdiutil ditto; do need "$tool"; done
+
+if [ -z "$QT5" ]; then
+    if [ -d "$HOME/Qt/5.15.2/clang_64" ]; then
+        QT5="$HOME/Qt/5.15.2/clang_64"
+    elif command -v brew >/dev/null 2>&1 && brew list --versions qt@5 >/dev/null 2>&1; then
+        QT5="$(brew --prefix qt@5)"
+        echo "note: Homebrew qt@5 is built for this Mac's macOS: the .app needs it or newer"
+    else
+        die "Qt 5 not found: install it as $PREPARE says, or give --qtdir DIR"
+    fi
+fi
+[ -f "$QT5/lib/cmake/Qt5/Qt5Config.cmake" ] || die "no Qt 5 in $QT5 (lib/cmake/Qt5 missing)"
 MACDEPLOYQT="$QT5/bin/macdeployqt"
 [ -x "$MACDEPLOYQT" ] || die "macdeployqt not found at $MACDEPLOYQT"
-prefix_path="$PREFIX;$QT5/lib/cmake"
 
-mkdir -p "$OUT"
+VERSION=$(sed -n 's/^project(CyberiadaPro VERSION \([0-9][0-9.]*\).*/\1/p' "$edir/CMakeLists.txt")
+[ -n "$VERSION" ] || die "cannot read the editor version from $edir/CMakeLists.txt"
+DMG="$OUT/CyberiadaPro-$VERSION-macos-$(uname -m).dmg"
+
+say "CyberiadaPro $VERSION for macOS $MIN_MACOS+ ($(uname -m)), Qt: $QT5"
+mkdir -p "$OUT" "$BUILD_ROOT"
+
+# configure one tree: source, build dir, extra cmake arguments
+configure() {
+    src="$1"; bld="$2"; shift 2
+    cmake -S "$src" -B "$bld" \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_OSX_DEPLOYMENT_TARGET="$MIN_MACOS" \
+        -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+        -DCMAKE_PREFIX_PATH="$PREFIX;$QT5" "$@" >/dev/null
+}
 
 # build one repo: name, "test"|"notest"
 build_repo() {
@@ -79,14 +137,12 @@ build_repo() {
     say "$repo"
     bdir="$BUILD_ROOT/$repo"
     rm -rf "$bdir"
-    # only QtPropertyBrowser declares cmake_minimum_required < 3.5
-    policy_arg=""
-    [ "$repo" = "QtPropertyBrowser" ] && policy_arg="-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
-    cmake -S "$dir" -B "$bdir" \
-        -DCMAKE_BUILD_TYPE=Release \
-        ${policy_arg:+$policy_arg} \
-        -DCMAKE_INSTALL_PREFIX="$PREFIX" \
-        -DCMAKE_PREFIX_PATH="$prefix_path" >/dev/null
+    if [ "$repo" = "QtPropertyBrowser" ]; then
+        # it declares cmake_minimum_required < 3.5, which CMake 4 refuses
+        configure "$dir" "$bdir" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    else
+        configure "$dir" "$bdir"
+    fi
     cmake --build "$bdir" -j "$JOBS"
     if [ "$TEST" -eq 1 ] && [ "$runtest" = "test" ]; then
         echo "Testing $repo..."
@@ -95,22 +151,27 @@ build_repo() {
     cmake --install "$bdir" >/dev/null
 }
 
+# a copy of a source tree without its build output (setuptools builds in the tree
+# it is given, build/ and *.egg-info)
+copy_tree() {
+    python3 -c "import shutil, sys
+shutil.copytree(sys.argv[1], sys.argv[2], symlinks=True, ignore=shutil.ignore_patterns(
+    '.git', '.venv', 'venv', 'build', 'build-*', 'dist', '__pycache__', '*.egg-info'))" "$1" "$2"
+}
+
+# --- the libraries -----------------------------------------------------------
 # the C/C++ libraries: tested (their suites are platform-independent)
 build_repo libhtreegeom     test
 build_repo libcyberiadaml   test
 build_repo libcyberiadamlpp test
 build_repo QtPropertyBrowser notest      # no test suite; bundled into the .app
 
-# --- the editor: build the .app, then package the .dmg -----------------------
+# --- the editor --------------------------------------------------------------
 say "CyberiadaHSM-Editor"
 sh "$here/macos/make-icns.sh" || echo "note: icon not generated; the bundle uses the default icon"
-edir="$SOURCES/CyberiadaHSM-Editor"
 bdir="$BUILD_ROOT/CyberiadaHSM-Editor"
 rm -rf "$bdir"
-cmake -S "$edir" -B "$bdir" \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_INSTALL_PREFIX="$PREFIX" \
-    -DCMAKE_PREFIX_PATH="$prefix_path" >/dev/null
+configure "$edir" "$bdir"
 cmake --build "$bdir" -j "$JOBS"
 
 # the editor's L0 batch tier is portable (exit codes); the dump tiers compare
@@ -124,11 +185,75 @@ fi
 app="$bdir/CyberiadaPro.app"
 [ -d "$app" ] || die "editor .app not found at $app (MACOSX_BUNDLE build expected)"
 
-say "bundling the .app and building the .dmg (macdeployqt)"
-rm -f "$OUT/CyberiadaPro-1.0.0-macos-x86_64.dmg"
-"$MACDEPLOYQT" "$app" -dmg
-mv "$bdir/CyberiadaPro.dmg" "$OUT/CyberiadaPro-1.0.0-macos-x86_64.dmg"
+say "bundling the .app (macdeployqt)"
+"$MACDEPLOYQT" "$app" -libpath="$PREFIX/lib"
+# every library the bundle loads must now come from the bundle or the system
+outside=$(find "$app/Contents" -type f \( -name '*.dylib' -o -perm -u+x \) -exec otool -L {} \; 2>/dev/null \
+    | grep '^[[:space:]]' \
+    | grep -F -e "$PREFIX/" -e "$QT5/" -e "$BUILD_ROOT/" -e /usr/local/ -e /opt/homebrew/ || true)
+[ -z "$outside" ] || die "the .app loads libraries from outside the bundle:
+$outside"
+
+# --- the python plugins ------------------------------------------------------
+wheels="$BUILD_ROOT/wheels"
+if [ "$PLUGINS" -eq 1 ]; then
+    say "the wheels of the python plugins"
+    rm -rf "$wheels" "$BUILD_ROOT/wheel-src"
+    mkdir -p "$wheels" "$BUILD_ROOT/wheel-src"
+    for repo in $PLUGIN_REPOS; do
+        dir="$SOURCES/$repo"
+        [ -d "$dir" ] || die "repository not found: $dir (or leave the plugins out: --no-plugins)"
+        echo "Building the wheel of $repo..."
+        copy_tree "$dir" "$BUILD_ROOT/wheel-src/$repo"
+        python3 -m pip wheel --quiet --disable-pip-version-check --no-deps \
+            --wheel-dir "$wheels" "$BUILD_ROOT/wheel-src/$repo"
+    done
+fi
+
+# --- check the .app ----------------------------------------------------------
+# the wheels install the way INSTALL-PLUGINS.txt tells (into a scratch venv and
+# plugin folder, nothing of the user's is touched), and the bundled editor starts
+# and lists their plugins (batch mode shows its window for a moment)
+if [ "$TEST" -eq 1 ]; then
+    say "checking the .app"
+    chk="$BUILD_ROOT/check"
+    rm -rf "$chk"
+    mkdir -p "$chk/plugins"
+    expect=""
+    if [ "$PLUGINS" -eq 1 ]; then
+        echo "Installing the plugins from the wheels..."
+        python3 -m venv "$chk/venv"
+        "$chk/venv/bin/python" -m pip install --quiet --disable-pip-version-check --upgrade pip
+        "$chk/venv/bin/python" -m pip install --quiet --disable-pip-version-check \
+            --find-links "$wheels" $PLUGIN_PACKAGES
+        for cmd in $PLUGIN_COMMANDS; do
+            "$chk/venv/bin/$cmd" --install-editor-plugin "$chk/plugins" >/dev/null
+        done
+        expect="$PLUGIN_IDS"
+    fi
+    "$app/Contents/MacOS/CyberiadaPro" --batch --list-plugins --plugin-path "$chk/plugins" \
+        >"$chk/plugins.txt" || die "the bundled editor did not start (see above)"
+    for id in $expect; do
+        grep -Eq "^$id [^ ]+ enabled " "$chk/plugins.txt" \
+            || die "the editor does not list the plugin $id (see $chk/plugins.txt)"
+    done
+    echo "the .app starts${expect:+ and finds the plugins of the wheels: $expect}"
+fi
+
+# --- the .dmg ----------------------------------------------------------------
+say "the .dmg"
+stage="$BUILD_ROOT/dmg"
+rm -rf "$stage"
+mkdir -p "$stage"
+ditto "$app" "$stage/CyberiadaPro.app"
+ln -s /Applications "$stage/Applications"
+if [ "$PLUGINS" -eq 1 ]; then
+    mkdir "$stage/plugins"
+    cp "$wheels"/*.whl "$here/macos/INSTALL-PLUGINS.txt" "$stage/plugins/"
+fi
+rm -f "$DMG"
+hdiutil create -quiet -volname "CyberiadaPro" -srcfolder "$stage" -format UDZO "$DMG"
 
 say "done"
-echo "  package: $OUT/CyberiadaPro-1.0.0-macos-x86_64.dmg"
-echo "  it is unsigned; on another Mac open it via right-click -> Open the first time"
+echo "  package: $DMG"
+echo "  it is unsigned; on another Mac open the app with right-click -> Open the first time"

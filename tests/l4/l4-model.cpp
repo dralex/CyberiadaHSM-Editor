@@ -70,6 +70,7 @@ private slots:
 	void test_tree_drag_flags();
 	void test_grow_holds_rect_children();
 	void test_retarget_refuses_cross_machine();
+	void test_reparent_across_machines_reconciles_transitions();
 	void test_move_within_parent_maintains_containment();
 	void test_unique_machine_name();
 	void test_submachine_point_rename_guarded();
@@ -935,6 +936,60 @@ void TestModel::test_retarget_refuses_cross_machine()
 	QVERIFY2(model->updateGeometry(model->elementToIndex(t), mS->get_id(), mS3->get_id()),
 			 "a same-machine retarget was refused");
 	QCOMPARE(QString(t->target_element_id().c_str()), QString(mS3->get_id().c_str()));
+}
+
+void TestModel::test_reparent_across_machines_reconciles_transitions()
+{
+	// a reparent that carries a node into another machine strands the transitions it
+	// left behind: an edge that now joins two machines is invalid (EDIT-STRUCT-4) and,
+	// left in place, the save drops a whole machine (polygon P-14/P-15/P-16). The model
+	// deletes every edge no longer sitting in the one machine of both its ends.
+	QVERIFY(model->loadDocument("diagrams/two-sm-bordered.graphml"));
+	Cyberiada::StateMachine* smM = dynamic_cast<Cyberiada::StateMachine*>(model->idToElement("M"));
+	QVERIFY(smM);
+	Cyberiada::Element* mS = model->idToElement("mS");   // a state in machine M
+	QVERIFY(mS);
+
+	// an edge from mS to a sibling mB, both in M
+	Cyberiada::State* mB = model->newState(smM, "mB", Cyberiada::Action(), Cyberiada::Rect(80, 60, 120, 80));
+	QVERIFY(mB);
+	Cyberiada::Transition* stray = model->newTransition(smM, Cyberiada::transitionExternal, mS, mB, Cyberiada::Action());
+	QVERIFY(stray);
+	Cyberiada::ID strayId = stray->get_id();
+
+	// a within-M edge whose ends are not moved out stays untouched
+	Cyberiada::State* mK = model->newState(smM, "mK", Cyberiada::Action(), Cyberiada::Rect(80, 200, 120, 80));
+	QVERIFY(mK);
+	Cyberiada::Transition* kept = model->newTransition(smM, Cyberiada::transitionExternal, mS, mK, Cyberiada::Action());
+	QVERIFY(kept);
+	Cyberiada::ID keptId = kept->get_id();
+
+	// drag mB into machine W: its edge from mS now joins M and W
+	QVERIFY(model->updateParent(model->elementToIndex(mB), "W"));
+
+	// the half-stranded edge is gone, the untouched within-M edge survives
+	QVERIFY2(!model->idToElement(strayId.c_str()), "a cross-machine edge survived the reparent");
+	QVERIFY2(model->idToElement(keptId.c_str()), "an untouched same-machine edge was dropped");
+
+	// EDIT-STRUCT-4 holds everywhere and both machines survive a save-reopen
+	Cyberiada::StateMachineList sms = model->rootDocument()->get_state_machines();
+	for (Cyberiada::StateMachineList::iterator s = sms.begin(); s != sms.end(); s++) {
+		std::vector<Cyberiada::Transition*> ts = (*s)->get_transitions();
+		for (size_t i = 0; i < ts.size(); i++) {
+			const Cyberiada::Element* src = model->idToElement(ts[i]->source_element_id().c_str());
+			const Cyberiada::Element* tgt = model->idToElement(ts[i]->target_element_id().c_str());
+			QVERIFY(src && tgt);
+			QCOMPARE(model->rootDocument()->get_parent_sm(src), *s);
+			QCOMPARE(model->rootDocument()->get_parent_sm(tgt), *s);
+		}
+	}
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	QString path = dir.filePath("reparented.graphml");
+	model->saveAsDocument(path, Cyberiada::formatCyberiada10, true);
+	CyberiadaSMModel written(this);
+	QVERIFY(written.loadDocument(path));
+	QCOMPARE(written.rootDocument()->get_state_machines().size(), (size_t)2);
 }
 
 void TestModel::test_move_within_parent_maintains_containment()

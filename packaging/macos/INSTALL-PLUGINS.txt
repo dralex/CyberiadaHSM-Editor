@@ -1,0 +1,38 @@
+The python plugins of CyberiadaPro on macOS
+==========================================
+
+This folder holds the pip wheels of three CyberiadaPro plugins and of the
+libraries they need (hsm-dispatcher-py, cyberiadaml-py):
+
+  hsm-to-python   check the Python code of a diagram, generate its program, run it
+  hsm-maker       draw a diagram from a description or a picture, or change the
+                  open one, with a language model
+  fa-dispatcher   run a finite automaton diagram on a tape
+
+They need Python 3.8.1 or newer with pip: the python3 of the Command Line Tools
+(xcode-select --install) or one from python.org. pip downloads pydantic from
+PyPI, so install them online.
+
+In Terminal:
+
+1. Install the packages for your user from this folder:
+
+       cd /Volumes/CyberiadaPro/plugins
+       python3 -m pip install --user --find-links . hsm-to-python cybersphere-hsm-maker fa-dispatcher-py
+
+2. Add their plugins to CyberiadaPro. Each command copies its plugin into
+   ~/Library/Application Support/Cyberiada/CyberiadaPro/plugins, set to run with
+   this python3:
+
+       bin="$(python3 -m site --user-base)/bin"
+       "$bin/hsm-run" --install-editor-plugin
+       "$bin/hsm-maker" --install-editor-plugin
+       "$bin/fa-run" --install-editor-plugin
+
+3. Restart CyberiadaPro: the plugins are in the Plugins menu.
+
+To update them, repeat the steps with the folder of a newer .dmg (add --upgrade
+to the pip command). To remove them, delete their folders from the plugin folder
+above and run
+
+       python3 -m pip uninstall hsm-to-python cybersphere-hsm-maker fa-dispatcher-py hsm-dispatcher-py cyberiadaml-py
