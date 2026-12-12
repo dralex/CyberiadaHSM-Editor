@@ -3947,8 +3947,11 @@ void CyberiadaSMEditorWindow::slotCleanChanged(bool clean)
 void CyberiadaSMEditorWindow::updateTitle()
 {
     if (!active) return;
-    // the title always carries the [*] slot (an unsaved document is "untitled")
-    setWindowTitle(active->title() + active->modeMarker(true) + "[*]");
+    // the title always carries the [*] slot (an unsaved document is "untitled"); the
+    // platform stands before the mode marker (EDIT-DOC-19)
+    QString platform = active->platform();
+    setWindowTitle(active->title() + (platform.isEmpty() ? QString() : " (" + platform + ")") +
+                   active->modeMarker(true) + "[*]");
     setWindowModified(!active->isClean());
 }
 

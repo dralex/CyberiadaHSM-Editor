@@ -44,6 +44,7 @@ private slots:
 	void test_undo_actions();
 	void test_modified_state();
 	void test_new_resets_title();
+	void test_title_platform();
 	void test_creation_tools_arm();
 	void test_view_roundtrip();
 	void test_pan_tool();
@@ -130,6 +131,41 @@ void TestWindow::test_new_resets_title()
 	QCOMPARE(window->documentCount(), 1);
 	QCOMPARE(window->getModel(), model);
 	QVERIFY(window->windowTitle().contains("geometry"));
+}
+
+// the platform of the metainformation in the window title, before the mode marker,
+// following an edit and its undo; none for a text tab (EDIT-DOC-19)
+void TestWindow::test_title_platform()
+{
+	// a window of its own: the tabs opened here stay out of the other cases
+	CyberiadaSMEditorWindow fresh;
+	QVERIFY(fresh.openDocument("diagrams/geometry.graphml"));
+	CyberiadaSMModel* m = fresh.getModel();
+	QCOMPARE(fresh.windowTitle(), QString("geometry.graphml[*]"));
+	QVERIFY(m->updateMetainformation(m->documentIndex(), "platform", "ArduinoUno"));
+	QCOMPARE(fresh.windowTitle(), QString("geometry.graphml (ArduinoUno)[*]"));
+	fresh.currentTab()->setReadOnlyFlag(true);
+	QCOMPARE(fresh.windowTitle(), QString("geometry.graphml (ArduinoUno) [read-only][*]"));
+	fresh.currentTab()->setReadOnlyFlag(false);
+	// the tab text does not carry it
+	QCOMPARE(fresh.tabBar()->tabText(fresh.tabBar()->currentIndex()), QString("geometry.graphml*"));
+	m->undoStack()->undo();
+	QCOMPARE(fresh.windowTitle(), QString("geometry.graphml[*]"));
+	m->undoStack()->redo();
+	QCOMPARE(fresh.windowTitle(), QString("geometry.graphml (ArduinoUno)[*]"));
+
+	// an unsaved document titled by its name
+	fresh.actionNew->trigger();
+	CyberiadaSMModel* blink = fresh.getModel();
+	QVERIFY(blink != m);
+	QVERIFY(blink->newStateMachine("Blink"));
+	QVERIFY(blink->updateTitle(blink->documentIndex(), "blink"));
+	QVERIFY(blink->updateMetainformation(blink->documentIndex(), "platform", "MicrobitV1"));
+	QCOMPARE(fresh.windowTitle(), QString("[blink] (MicrobitV1)[*]"));
+
+	// a text tab has none
+	QVERIFY(fresh.openTextFile("texts/blink.cpp"));
+	QVERIFY(!fresh.windowTitle().contains("("));
 }
 
 void TestWindow::test_creation_tools_arm()

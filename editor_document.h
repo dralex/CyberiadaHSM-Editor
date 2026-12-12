@@ -58,6 +58,8 @@ public:
 
     // the title without the marker (EDIT-DOC-10)
     virtual QString          title() const = 0;
+    // the platform of the metainformation, in the window title (EDIT-DOC-19)
+    virtual QString          platform() const { return QString(); }
     // " [inspection]", " [FA, ro]" ... after the title (EDIT-MODE-2)
     QString                  modeMarker(bool window = false) const;
     virtual QString          filePath() const = 0;
