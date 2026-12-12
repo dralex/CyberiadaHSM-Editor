@@ -73,6 +73,10 @@ int runBatchAction(CyberiadaSMEditorWindow& win, BatchPluginRun* run, const QStr
 	const QString& actionId = run->action->id;
 	PluginValues values;
 	PluginDocumentPaths paths = pluginDocumentPaths(win.currentTab()->filePath());
+	// a machine parameter starts from the machine of the selection, else the first (EDIT-PLUG-66)
+	PluginDocumentFacts facts = win.currentTab()->pluginFacts();
+	paths.machines = facts.machineNames;
+	paths.machine = facts.currentMachine;
 	if (!pluginParseValues(plugin, *run->action, items, paths, &values, error)) return batchUsageError;
 	// a session needs its script (EDIT-PLUG-47)
 	if (run->action->session && !sessionLines) {

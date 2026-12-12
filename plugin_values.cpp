@@ -46,6 +46,7 @@ PluginDocumentPaths pluginDocumentPaths(const QString& documentPath)
 
 QString pluginDefaultValue(const PluginParameter& parameter, const PluginDocumentPaths& document)
 {
+    if (parameter.machine) return document.machine;
     QString value = parameter.defaultValue;
     value.replace(LANGUAGE_VARIABLE, PluginRegistry::instance().language());
     bool usesDocument = value.contains(DOCUMENT_DIR_VARIABLE) || value.contains(DOCUMENT_NAME_VARIABLE);
@@ -54,6 +55,13 @@ QString pluginDefaultValue(const PluginParameter& parameter, const PluginDocumen
     value.replace(DOCUMENT_DIR_VARIABLE, document.dir);
     value.replace(DOCUMENT_NAME_VARIABLE, document.name);
     return value;
+}
+
+QString pluginMachineValue(const PluginParameter& parameter, const QString& stored,
+                           const PluginDocumentPaths& document)
+{
+    if (!parameter.machine || document.machines.contains(stored)) return stored;
+    return document.machine;
 }
 
 PluginValues pluginDefaultValues(const PluginDescriptor& plugin, const PluginAction& action,

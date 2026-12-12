@@ -1295,6 +1295,14 @@ add_plugin_test(open-missing PLUGIN opener:missing PARAMS dir=<work>/out DUMP_PL
 add_plugin_test(open-rundir PLUGIN opener:rundir DUMP_PLUGIN DUMP_TABS EXPECTED 6)
 add_plugin_test(open-no-list PLUGIN opener:none DUMP_PLUGIN DUMP_TABS EXPECTED 6)
 add_plugin_test(open-empty PLUGIN opener:empty DUMP_PLUGIN DUMP_TABS)
+# a machine parameter: the current machine, else the first; a shared name by its id (EDIT-PLUG-66)
+add_plugin_test(machine-default INPUT diagrams/two-sm-bordered.graphml PLUGIN machines:show DUMP_PLUGIN)
+add_plugin_test(machine-select INPUT diagrams/two-sm-bordered.graphml
+  SCRIPT scripts/plugin-machine-select.script PLUGIN machines:show DUMP_PLUGIN)
+add_plugin_test(machine-given INPUT diagrams/two-sm-bordered.graphml PLUGIN machines:show
+  PARAMS main=Elsewhere DUMP_PLUGIN)
+add_plugin_test(machine-shared INPUT diagrams/machines-shared.graphml PLUGIN machines:show DUMP_PLUGIN)
+add_plugin_test(machine-none PLUGIN machines:show DUMP_PLUGIN)
 # the failures leave the document untouched (EDIT-PLUG-18..20)
 add_plugin_test(exit-code INPUT diagrams/hierarchy.graphml PLUGIN edit:exit3 DUMP_PLUGIN DUMP_STACK EXPECTED 6)
 add_plugin_test(exit-ok INPUT diagrams/hierarchy.graphml PLUGIN codes DUMP_PLUGIN)

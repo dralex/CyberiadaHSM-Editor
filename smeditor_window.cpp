@@ -5455,14 +5455,20 @@ PluginValues CyberiadaSMEditorWindow::pluginValues(const PluginEntry& plugin,
     PluginDocumentPaths paths = pluginDocumentPaths(
         doc && doc->hasFile() ? QFileInfo(doc->filePath()).absoluteFilePath() : QString());
     QString key = paths.untitled() ? QString() : pluginDocumentKey(paths.path);
+    if (doc) {
+        PluginDocumentFacts facts = doc->pluginFacts();
+        paths.machines = facts.machineNames;
+        paths.machine = facts.currentMachine;
+    }
     const QString& id = plugin.descriptor.id;
     PluginValues values;
     bool dialog = false;
     for (const PluginParameter* p: parameters) {
         QString value = pluginDefaultValue(*p, paths);
         bool found = false;
+        bool ask = false;
         if (p->scope == PluginParameter::scopeRun) {
-            dialog = true;
+            ask = true;
         } else if (p->scope == PluginParameter::scopePersistent) {
             QString stored = sm.getPluginValue(id, p->id, &found);
             if (found) value = stored;
@@ -5471,13 +5477,26 @@ PluginValues CyberiadaSMEditorWindow::pluginValues(const PluginEntry& plugin,
             QString sessionKey = id + "/" + p->id;
             found = doc && doc->sessionPluginValues().contains(sessionKey);
             if (found) value = doc->sessionPluginValues().value(sessionKey);
-            else dialog = true;
+            else ask = true;
         } else {
             QString stored = sm.getPluginDocumentValue(id, key, p->id, &found);
             if (found) value = stored;
-            else dialog = true;
+            else ask = true;
         }
-        if (p->required && value.isEmpty()) dialog = true;
+        if (p->machine) {
+            // a stored machine that is gone counts as not set; one machine asks nothing
+            // (EDIT-PLUG-66)
+            if (found && pluginMachineValue(*p, value, paths) != value) {
+                value = paths.machine;
+                ask = p->scope != PluginParameter::scopePersistent;
+            }
+            if (paths.machines.size() == 1) {
+                value = paths.machines.first();
+                ask = false;
+            }
+        }
+        if (p->required && value.isEmpty()) ask = true;
+        dialog = dialog || ask;
         values.insert(p->id, value);
     }
     if (needsDialog) *needsDialog = dialog;
@@ -5518,7 +5537,7 @@ void CyberiadaSMEditorWindow::slotPluginTriggered(const QString& pluginId, const
         QString label = action->label;
         if (label.endsWith("...")) label.chop(3);
         PluginParameterDialog dlg(QString("%1 - %2").arg(entry->descriptor.name, label), parameters,
-                                  values, tr("Run"), this);
+                                  values, tr("Run"), this, active->pluginFacts().machineNames);
         if (dlg.exec() != QDialog::Accepted) return;
         values = dlg.values();
         storePluginValues(*entry, parameters, active, values);
@@ -5539,7 +5558,8 @@ void CyberiadaSMEditorWindow::slotPluginSettings(const QString& pluginId)
     }
     PluginValues values = pluginValues(*entry, parameters, active);
     PluginParameterDialog dlg(tr("%1 - Settings").arg(entry->descriptor.name), parameters, values,
-                              tr("Save"), this);
+                              tr("Save"), this,
+                              active ? active->pluginFacts().machineNames : QStringList());
     if (dlg.exec() == QDialog::Accepted) storePluginValues(*entry, parameters, active, dlg.values());
 }
 

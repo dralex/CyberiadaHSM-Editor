@@ -38,6 +38,9 @@ struct PluginDocumentPaths {
     QString path;
     QString dir;
     QString name;
+    // the machines a machine parameter lists and the current one (EDIT-PLUG-66)
+    QStringList machines;
+    QString machine;
 
     bool untitled() const { return path.isEmpty(); }
 };
@@ -45,8 +48,13 @@ struct PluginDocumentPaths {
 PluginDocumentPaths pluginDocumentPaths(const QString& documentPath);
 
 // the default of a parameter for the document: ${document_dir} and
-// ${document_name} expand, and such a default is empty for an untitled one
+// ${document_name} expand, and such a default is empty for an untitled one; a
+// machine parameter starts from the current machine
 QString pluginDefaultValue(const PluginParameter& parameter, const PluginDocumentPaths& document);
+// a stored value of a machine parameter naming no machine of the document gives way
+// to the current one; any other value is kept
+QString pluginMachineValue(const PluginParameter& parameter, const QString& stored,
+                           const PluginDocumentPaths& document);
 // the defaults of the action's parameters
 PluginValues pluginDefaultValues(const PluginDescriptor& plugin, const PluginAction& action,
                                  const PluginDocumentPaths& document);

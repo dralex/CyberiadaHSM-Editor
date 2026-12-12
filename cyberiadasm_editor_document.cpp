@@ -279,6 +279,8 @@ PluginDocumentFacts CyberiadaSMEditorDocument::pluginFacts() const
     facts.file = own.file;
     facts.saved = own.saved;
     facts.selection = !m_scene->selectedIds().isEmpty();
+    int current = facts.machineIds.indexOf(m_scene->currentStateMachineId());
+    if (current >= 0) facts.currentMachine = facts.machineNames.at(current);
     return facts;
 }
 

@@ -6,6 +6,7 @@ echo 0.1.0 enabled plugin-path 1
 edit 0.1.0 enabled plugin-path 1
 files 0.1.0 enabled plugin-path 1
 interp 0.1.0 enabled plugin-path 1
+machines 0.1.0 enabled plugin-path 1
 maker 0.1.0 enabled plugin-path 1
 nointerp 0.1.0 disabled plugin-path 1: the interpreter 'no-such-interpreter' is not found
 opener 0.1.0 enabled plugin-path 1

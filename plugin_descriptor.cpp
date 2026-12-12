@@ -42,7 +42,7 @@ const QStringList descriptorFields = {
 };
 const QStringList parameterFields = {
     "id", "type", "label", "description", "default", "scope", "required", "language",
-    "min", "max", "choices", "filter", "save", "create", "export"
+    "min", "max", "choices", "filter", "save", "create", "export", "machine"
 };
 const QStringList actionFields = {
     "id", "label", "description", "icon", "result", "argv", "exit_ok", "timeout",
@@ -232,6 +232,10 @@ bool parseParameter(const QJsonValue& value, int index, PluginParameter* p,
     if (!readBool(o, "save", where, &p->saveFile, error)) return false;
     if (!readBool(o, "create", where, &p->create, error)) return false;
     if (!readString(o, "export", where, &p->exportName, error)) return false;
+    if (!readBool(o, "machine", where, &p->machine, error)) return false;
+    if (p->machine && p->type != PluginParameter::typeString) {
+        return fail(error, QString("the parameter '%1' lists the machines but is not a string").arg(p->id));
+    }
 
     for (const char* bound: {"min", "max"}) {
         if (!o.contains(bound)) continue;

@@ -72,6 +72,7 @@ struct PluginParameter {
     bool saveFile = false;       // file: choose a new file
     bool create = false;         // dir: make a missing directory
     QString exportName;          // secret: the variable of the child process
+    bool machine = false;        // string: the state machines of the document
 
     bool isStored() const { return scope != scopeRun; }
 };

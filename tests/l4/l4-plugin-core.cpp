@@ -52,6 +52,7 @@ private slots:
     void test_resolve_interpreter();
     void test_expand_arguments();
     void test_values();
+    void test_machine_values();
     void test_settings_keys();
     void test_read_diagnostics();
     void test_read_open_list();
@@ -152,6 +153,11 @@ void TestPluginCore::test_parse_rejections_data()
                             << "the api is not given";
     QTest::newRow("no name") << QByteArray(R"({"api": 1, "id": "p", "actions": [)" + action + "]}")
                              << "the name is not given";
+    QTest::newRow("machine not a string")
+        << QByteArray(R"({"api": 1, "id": "p", "name": "P",
+                         "parameters": [{"id": "x", "type": "int", "machine": true}],
+                         "actions": [)" + action + "]}")
+        << "lists the machines but is not a string";
     QTest::newRow("unknown type")
         << QByteArray(R"({"api": 1, "id": "p", "name": "P", "parameters": [{"id": "x", "type": "colour"}],
                          "actions": [)" + action + "]}")
@@ -843,6 +849,50 @@ void TestPluginCore::test_document_facts()
     PluginConditions::readDocument(invalid.rootDocument(), &facts);
     QVERIFY(facts.fa);
     QVERIFY(!facts.faFinding.isEmpty());
+}
+
+// the machines a machine parameter lists, its default and a stale stored value (EDIT-PLUG-66)
+void TestPluginCore::test_machine_values()
+{
+    PluginDescriptor d = parsed(R"({"api": 1, "id": "p", "name": "P",
+        "parameters": [{"id": "main", "type": "string", "scope": "document", "machine": true},
+                       {"id": "s", "type": "string", "default": "kept"}],
+        "actions": [{"id": "a", "label": "A", "result": "log", "argv": ["run"]}]})");
+    const PluginParameter& main = *d.parameter("main");
+    QVERIFY(main.machine);
+    QVERIFY(!d.parameter("s")->machine);
+
+    PluginDocumentFacts facts;
+    CyberiadaSMModel two(this);
+    QVERIFY(two.loadDocument("diagrams/two-sm-bordered.graphml"));
+    PluginConditions::readDocument(two.rootDocument(), &facts);
+    QCOMPARE(facts.machineNames, QStringList() << "Orchestrator" << "Worker");
+    QCOMPARE(facts.machineIds, QStringList() << "M" << "W");
+    QCOMPARE(facts.currentMachine, QString("Orchestrator"));
+    // a shared or an empty name is listed by the id
+    CyberiadaSMModel shared(this);
+    QVERIFY(shared.loadDocument("diagrams/machines-shared.graphml"));
+    PluginConditions::readDocument(shared.rootDocument(), &facts);
+    QCOMPARE(facts.machineNames, QStringList() << "A" << "B" << "C" << "Other");
+    PluginConditions::readDocument(nullptr, &facts);
+    QVERIFY(facts.machineNames.isEmpty() && facts.currentMachine.isEmpty());
+
+    PluginDocumentPaths doc = pluginDocumentPaths(QDir::rootPath() + "work/two.graphml");
+    doc.machines = QStringList() << "Orchestrator" << "Worker";
+    doc.machine = "Worker";
+    QCOMPARE(pluginDefaultValue(main, doc), QString("Worker"));
+    QCOMPARE(pluginDefaultValue(*d.parameter("s"), doc), QString("kept"));
+    QCOMPARE(pluginMachineValue(main, "Orchestrator", doc), QString("Orchestrator"));
+    QCOMPARE(pluginMachineValue(main, "Gone", doc), QString("Worker"));
+    QCOMPARE(pluginMachineValue(main, QString(), doc), QString("Worker"));
+    QCOMPARE(pluginMachineValue(*d.parameter("s"), "Gone", doc), QString("Gone"));
+    // the batch values: the current machine, a given one as is
+    PluginValues values;
+    QString error;
+    QVERIFY(pluginParseValues(d, *d.action("a"), QStringList(), doc, &values, &error));
+    QCOMPARE(values.value("main"), QString("Worker"));
+    QVERIFY(pluginParseValues(d, *d.action("a"), QStringList() << "main=Elsewhere", doc, &values, &error));
+    QCOMPARE(values.value("main"), QString("Elsewhere"));
 }
 
 // a .git directory in the directory of the file or above it, the links resolved;

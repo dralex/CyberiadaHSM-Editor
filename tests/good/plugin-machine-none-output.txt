@@ -1,0 +1,10 @@
+== plugin
+action: machines:show
+result: log
+state: done
+exit: 0
+stdout:
+  arg1: 
+  arg2: 
+== diagnostics
+count: 0
