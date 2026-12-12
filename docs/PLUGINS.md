@@ -1,6 +1,6 @@
 # The Plugin System — Architecture
 
-**Document version:** 0.13 (2026-12-01)
+**Document version:** 0.14 (2026-12-12)
 
 A plugin adds a feature to the editor without rebuilding it: a diagram checker, a code
 generator, a compiler front end, an LLM diagram maker. A plugin is a directory with a
@@ -145,10 +145,12 @@ the highlighting and the text modes needs no rebuild of the editor.
   extension. View > Plugin toolbars shows or hides each one.
 * **A click** — an action with `run` parameters, a `document` parameter not yet set for
   this document, or a required `persistent` parameter without a value opens its dialog,
-  and its label ends with `...`; any other action runs at once with the stored values.
+  and its label ends with `...`; any other action runs at once with the stored values. A
+  machine parameter of a document with one machine asks nothing.
 * **The parameter dialog** — generated from the action's parameters (`QDialog` +
-  `QFormLayout`, one widget per type); the plugin draws no window, so the same action runs
-  in batch mode. The mockups and the type table are in `PLUGIN-API.md`.
+  `QFormLayout`, one widget per type; a machine parameter is an editable combo box of the
+  document's machines, preset to the current one); the plugin draws no window, so the same
+  action runs in batch mode. The mockups and the type table are in `PLUGIN-API.md`.
 * **Plugin dock** — under the canvas, hidden until the first run: the running plugins with
   their time and Cancel, the Diagnostics tab (a click selects and centres the element) and
   an output tab per plugin, "<plugin> output": one block per run headed by the action and
@@ -342,7 +344,8 @@ output tabs, the session log or the settings.
 * The plugin stage runs after the script stage, before the dumps, the export and the save:
   open, script, **plugin**, tabs, dump, text, stack, export, save. A run without a
   document starts from an empty one.
-* No dialog and no stored values: the defaults and `--plugin-param` only.
+* No dialog and no stored values: the defaults (a machine parameter: the current machine)
+  and `--plugin-param` only.
 * The `plugin` verb runs an action in the middle of the script, a session action with
   the verbs up to `end` (`EDIT-PLUG-61/62`): a refused action is a script error, a failed
   run goes on with the script and exits 6 at the end; `--dump` numbers the sections of
@@ -801,6 +804,16 @@ of hsm-maker and cybersphere-agents.
   file stays a plain line.
 * The test plugins that ran in an inspection tab before the modes declare
   `["hsm", "fa", "inspection"]`: the default leaves the inspection tabs out.
+
+## Decisions of 0.14
+
+* The machine list is a field of a `string` parameter, not a type: an editor before it rejects
+  a descriptor with an unknown type but warns of an unknown field, so the plugin still loads
+  there with a line edit.
+* The current machine is the scene's: the one of the last selected element, where the new
+  elements go too.
+* A stored name that names no machine — renamed, deleted — gives way to the current machine:
+  the run does not fail on a value the user cannot see.
 
 ## Decisions of 0.13
 

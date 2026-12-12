@@ -29,7 +29,7 @@ The window holds several documents at once. The menus, the toolbars, the tab lin
 docks (the structure tree, the properties, the changes, the outline, the repository with its
 files and history, the plugins) are one set; each document brings its
 own page — a diagram its model, scene and canvas view — and its mode (`docs/MODES.md`). The
-requirements are `EDIT-DOC-1..18` in `EDITOR-SPEC.md` §4.11, `EDIT-GIT-1..31` §4.20 for git, `EDIT-MODE-1..17` §4.14 and
+requirements are `EDIT-DOC-1..19` in `EDITOR-SPEC.md` §4.11, `EDIT-GIT-1..31` §4.20 for git, `EDIT-MODE-1..17` §4.14 and
 `EDIT-UI-6` for the docks, `EDIT-UI-9` for their buttons, `EDIT-FIND-1..9` §4.15 for the find bar; the plugin parts follow `docs/PLUGINS.md` (`EDIT-PLUG-n`, §4.12), the
 plugin sessions its chapter Level 2 (`EDIT-PLUG-36..49`).
 
@@ -158,7 +158,7 @@ setCurrentDocument(doc)
 | Document > Markup, comment markup | document | the checked entry is the active document's `markupLanguage` (`EDIT-TEXT-12`); the list of unknown values met is global |
 | Structure tree, properties panel, changes, outline | shared docks | content re-targeted on a switch; shown in the tabs that have them as View chose, the choice kept (`EDIT-UI-6`): a diagram the tree and the properties, a (text) diff the changes, a Markdown tab the outline, another text tab none |
 | Outline model | document | owned by a Markdown tab, read from its text at most once a second while the dock shows it, out of date otherwise (`EDIT-MD-14`) |
-| Window title and `[*]` | document | the active one with its mode marker (`EDIT-MODE-2`); the tab text carries the marker and `*` when modified; an unsaved document is `[document name]` or `untitled` (`EDIT-DOC-10`) |
+| Window title and `[*]` | document | the active one with its platform (`EDIT-DOC-19`) and its mode marker (`EDIT-MODE-2`); the tab text carries the marker and `*` when modified; an unsaved document is `[document name]` or `untitled` (`EDIT-DOC-10`) |
 | Saved viewport (zoom/pan in the document) | document | restored on the tab's first activation |
 | Gesture-log session | bound to one document | a switch ends it and starts a new one (`EDIT-DOC-8`) |
 | Batch mode | the tab line | `open`, `new-document [<mode>]`, `switch`, `close`, `mode`, `read-only`, `compare`, `geometry`, `refresh`; dumps of the active tab (`EDIT-DOC-9`, `EDIT-MODE-16`) |

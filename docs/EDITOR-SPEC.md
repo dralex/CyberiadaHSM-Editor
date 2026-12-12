@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.94 (2026-12-02)
+**Document version:** 0.95 (2026-12-12)
 
 **Related authorities:**
 
@@ -819,6 +819,12 @@ the files changed on disk (`EDIT-DOC-13..18`) is specified in 0.80, the architec
   the active tab, a script error without one, or with an answer the bar does not offer;
   `--dump-tabs` adds `disk changed`, `disk unreadable` or `disk absent` to a tab with a bar.
   *design*
+- `EDIT-DOC-19` MUST [A]: the window title of a diagram tab carries the platform of the
+  document, `platform/` of its metadata, in parentheses after the title and before the mode
+  marker (`EDIT-MODE-2`): `blink.graphml (ArduinoUno)[*]`, `blink.graphml (ArduinoUno) [FA,
+  read-only][*]`, `[blink] (MicrobitV1)[*]`; nothing for an empty platform, a text tab or a
+  diff tab, and the tab text does not carry it. The title follows a metadata edit, an
+  undo/redo and a plugin result. *design*
 
 ### 4.12 Plugins — PLUG
 
@@ -828,7 +834,7 @@ session protocol 1). `EDIT-PLUG-36..49` are the sessions (plugin level 2), `EDIT
 the conditions of an action, `EDIT-PLUG-56..59` the modes of an action and the diff result
 (`docs/MODES.md`), `EDIT-PLUG-60` the languages a plugin brings, `EDIT-PLUG-61..64` the plugin
 runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS.md`),
-`EDIT-PLUG-65` the `open` result (0.94).
+`EDIT-PLUG-65` the `open` result (0.94), `EDIT-PLUG-66` the machine parameter (0.95).
 
 - `EDIT-PLUG-1` MUST [A]: the plugins are looked up in `--plugin-path` (which replaces the
   rest), `$CYBERIADA_PRO_PLUGIN_PATH`, the user folder (moved by `$CYBERIADA_PRO_DATA_HOME`,
@@ -852,7 +858,8 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   *design*
 - `EDIT-PLUG-7` MUST [A]: an action opens the generated parameter dialog when it has `run`
   parameters, a `document` parameter not set for the document, or a required `persistent`
-  parameter without a value, and runs at once otherwise; Cancel in the dialog starts nothing.
+  parameter without a value, and runs at once otherwise (a machine parameter:
+  `EDIT-PLUG-66`); Cancel in the dialog starts nothing.
   *design*
 - `EDIT-PLUG-8` MUST [A]: the command is the interpreter plus the argv, with no shell; every
   variable expands as the contract says, a conditional element is added only when its
@@ -1110,6 +1117,15 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   the first document opened and the `open:` block, a line per listed path: `<tab> <path>`, or
   `- <path>: <reason>` for one not opened, the path being `<outdir>/<path>` under the action's
   outdir, else named as `EDIT-PLUG-28` names a directory, else its file name. *design*
+- `EDIT-PLUG-66` MUST [A]: a `string` parameter with `machine` is an editable combo box of the
+  state machines of the document in the document order, each by its name, by its id when the
+  name is empty or shared; its value is the text. Its default is the current machine — the
+  machine of the last selected element, else the first, empty without one — and the default
+  replaces an empty stored value or one naming no machine of the document. A document with
+  one machine opens no dialog for it (`EDIT-PLUG-7`). A batch run takes the same default, the
+  machine of the element a script selected, else the first; `--plugin-param` gives the value
+  as is. `machine` on a parameter of another type rejects the descriptor (`EDIT-PLUG-2`).
+  *design*
 
 ### 4.13 Interface language and preferences — UI
 
@@ -1203,7 +1219,8 @@ has a read-only flag; the architecture is `docs/MODES.md`. Specified in 0.47, th
 - `EDIT-MODE-2` MUST [A]: the tab text and the window title carry the mode after the title —
   nothing for HSM, `[inspection]`, `[FA]`, `[diff]`, `[text diff]`, `[text]`, `[Markdown]`, `[<language
   name>]` — and the flag as `ro` in the tab, `read-only` in the window: `a.graphml [FA, ro]*`,
-  `a.graphml [FA, read-only][*]`, `a.graphml [ro]` for HSM. *design*
+  `a.graphml [FA, read-only][*]`, `a.graphml [ro]` for HSM; the window title adds the platform
+  before the marker (`EDIT-DOC-19`). *design*
 - `EDIT-MODE-3` MUST [A]: Document > Mode lists the modes, the active tab's checked; an entry
   the tab cannot reach is disabled: an HSM or FA tab reaches HSM, FA and HSM inspection
   (`EDIT-MODE-6`), an inspection tab HSM and FA, a text tab every text mode, a diff or a text

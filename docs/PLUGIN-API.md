@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.17 (2026-12-01), plugin contract `api` 1, session protocol 1. In
+**Document version:** 0.18 (2026-12-12), plugin contract `api` 1, session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
 This is the brief for a plugin author. A plugin gives CyberiadaPro, the Cyberiada HSM editor, a
@@ -344,7 +344,7 @@ Common fields: `id`, `type`, `label`, `default`, `scope` (default `run`), `requi
 
 | `type` | Widget | Options | Value |
 |---|---|---|---|
-| `string` | a line edit | | the text |
+| `string` | a line edit | `machine`: a list of the state machines of the document (0.18) | the text |
 | `text` | a large text box on top of the dialog | `language`: highlighting by the editor's rules (`markdown`, `python`, ...) | the text, with newlines; pass it with `${param-file:x}` |
 | `int`, `double` | a spin box | `min`, `max` | the number |
 | `bool` | a check box | | `true` or `false` |
@@ -363,6 +363,11 @@ Common fields: `id`, `type`, `label`, `default`, `scope` (default `run`), `requi
 * A `default` may use `${document_dir}` and `${document_name}`, so a directory starts
   next to the diagram; for an untitled document they are empty, and so is such a default.
   It may also use `${language}`, so a language option follows the interface.
+* A `string` parameter with `"machine": true` is an editable list of the state machines of
+  the document, each by its name, by its id when the name is empty or shared. It starts
+  from the current machine — the one of the last selected element, else the first — when
+  it has no stored value or one naming no machine of the document; a document with one
+  machine does not open the dialog for it. An editor before 0.18 shows a line edit.
 * A secret is resolved at the start of a run — the variable `NAME` of the editor's
   environment, or the first line of the file `PATH` — and exported to your process as the
   `export` variable. It never reaches the argv, `request.json`, the output tab or the
