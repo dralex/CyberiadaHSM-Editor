@@ -60,6 +60,7 @@ private slots:
 	void test_paste_free_slot();
 	void test_paste_grows_packed_parent();
 	void test_paste_internal_transition();
+	void test_paste_self_loop_auto_routes();
 	void test_snap_to_grid();
 	void test_undo_reset();
 	void test_reconstruct_geometry();
@@ -1114,6 +1115,43 @@ void TestModel::test_paste_internal_transition()
 		found = true;
 	}
 	QVERIFY(found);
+}
+
+void TestModel::test_paste_self_loop_auto_routes()
+{
+	// a self-loop's endpoints sit on the state border; pasting it must not shift
+	// them off (EDGE-1), so the copy drops its stored route and auto-routes to the
+	// next free side (EDIT-EDGE-22). A paste of an ordinary edge still shifts.
+	QVERIFY(model->loadDocument("diagrams/geometry.graphml"));
+	Cyberiada::StateMachine* sm = static_cast<Cyberiada::StateMachine*>(model->idToElement("G"));
+	QVERIFY(sm);
+	Cyberiada::State* a = model->newState(sm, "A", Cyberiada::Action(), Cyberiada::Rect(0, 0, 200, 100));
+	Cyberiada::State* b = model->newState(sm, "B", Cyberiada::Action(), Cyberiada::Rect(400, 0, 200, 100));
+	QVERIFY(a && b);
+
+	// a self-loop on A, carrying a stored route
+	Cyberiada::Polyline loopPl;
+	loopPl.push_back(Cyberiada::Point(100, 90));
+	loopPl.push_back(Cyberiada::Point(40, 90));
+	Cyberiada::Transition* loop = model->newTransition(sm, Cyberiada::transitionExternal, a, a,
+	                                                   Cyberiada::Action(), loopPl,
+	                                                   Cyberiada::Point(100, 50), Cyberiada::Point(40, 50));
+	QVERIFY(loop && loop->has_geometry());
+
+	Cyberiada::Element* loopCopy = model->pasteElement(sm, loop);
+	QVERIFY(loopCopy && loopCopy->get_type() == Cyberiada::elementTransition);
+	Cyberiada::Transition* lc = static_cast<Cyberiada::Transition*>(loopCopy);
+	QCOMPARE(lc->source_element_id(), lc->target_element_id());   // still a self-loop
+	QVERIFY(!lc->has_geometry());                                 // route dropped -> auto-routes
+
+	// contrast: an ordinary edge keeps a (shifted) stored route on paste
+	Cyberiada::Transition* edge = model->newTransition(sm, Cyberiada::transitionExternal, a, b,
+	                                                   Cyberiada::Action(), Cyberiada::Polyline(),
+	                                                   Cyberiada::Point(100, 0), Cyberiada::Point(-100, 0));
+	QVERIFY(edge && edge->has_geometry());
+	Cyberiada::Element* edgeCopy = model->pasteElement(sm, edge);
+	QVERIFY(edgeCopy && edgeCopy->get_type() == Cyberiada::elementTransition);
+	QVERIFY(static_cast<Cyberiada::Transition*>(edgeCopy)->has_geometry());
 }
 
 void TestModel::test_snap_to_grid()

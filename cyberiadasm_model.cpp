@@ -3379,7 +3379,16 @@ Cyberiada::Element* CyberiadaSMModel::pasteElement(Cyberiada::ElementCollection*
     // shift the copy a little off the original (the subtree follows a node shift;
     // a standalone transition keeps its endpoints, so shift its points instead)
     if (copied->get_type() == Cyberiada::elementTransition) {
-        shiftTransition(static_cast<Cyberiada::Transition*>(copied), PASTE_OFFSET, PASTE_OFFSET);
+        Cyberiada::Transition* ct = static_cast<Cyberiada::Transition*>(copied);
+        if (ct->source_element_id() == ct->target_element_id()) {
+            // a self-loop's endpoints are anchored on the state border; a paste
+            // shift would push them off it (EDGE-1) and the route would not survive
+            // a reopen. Drop the stored route so the copy auto-routes to the next
+            // free side of the state instead (EDIT-EDGE-22).
+            ct->clean_geometry();
+        } else {
+            shiftTransition(ct, PASTE_OFFSET, PASTE_OFFSET);
+        }
     } else {
         // clear the source's box so the copy does not overlap it (a sibling
         // overlap is a NODE-6 violation); shift a rect element by its own width
