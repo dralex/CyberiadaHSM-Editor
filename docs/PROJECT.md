@@ -1,0 +1,327 @@
+# Cyberiada Projects in the Editor — Architecture
+
+**Document version:** 0.2 (2026-12-13), the architecture format decided (named part
+instances, the three meanings of a platform, `run/`, the implicit root, the junction, its own
+`gFormat`); 0.1, the vision: specified, not implemented.
+The formats are detailed in their own documents (see Documents); the requirements will be
+`EDIT-PROJ-n` and `EDIT-ARCH-n` in `EDITOR-SPEC.md`.
+
+A **Cyberiada project** is a git work tree whose files describe one controlled system: what
+is true in the domain (the ontology), what is built (the architecture), how it is controlled
+(the programs) and what is measured (the data). A `CYBERIADA.md` file marks the project and
+links its files by role. The editor reads the links by fixed rules, shows the project in a
+dock, writes the values of the architecture and the data into the programs on request and
+checks that they agree. Today the editor knows only the work tree ([GIT.md](GIT.md)); a
+repository may exist without a project.
+
+```
+                       CYBERIADA.md  marker + informal overview; links with roles in their titles
+                                |    (nested allowed, the nearest one wins)
+   +--------------+-------------+-------------+-----------------------+
+   v              v                           v                       v
+ ONTOLOGY .md   ARCHITECTURE .graphml       PROGRAMS .graphml       DATA data.json
+ concepts,      gFormat ...Architecture-1.0 state machines          quantity registry
+ laws, TeX      platform/ -> board, drivers the author's variables  code representations
+ quantities     named parts, ports, wires   and formulas            variable bindings
+                  ok: button -- D7          CGML_COMPONENT ok       (logging, plots: later)
+                board pins, built-ins         type/ button  pin/ 7
+                run/ -> programs            CGML_COMPONENT constants
+                levels (optional)
+                      |  Sync Configuration... (explicit, reviewed): part instances + constants -> programs
+                      v
+              the platform tool (hsm-to-c) reads only the diagram -> cyb_config.h -> build, flash, run
+  program first: the implicit architecture (the platform board + the component values) -> Create
+```
+
+## The screens
+
+| Role | File | Tab mode | Holds |
+|---|---|---|---|
+| (overview) | `CYBERIADA.md` | Markdown | the title, the purpose, the links by role; informal |
+| `ontology` | `.md` | Markdown | the concepts, the laws, the formulas; quantities as TeX inlines (`$k$`, `$R_1$`) |
+| `architecture` | `.graphml`, `gFormat` `Cyberiada-GraphML-Architecture-1.0` | Architecture (new) | the construction: named elements, ports, wires, parameters, allocation |
+| `program` | `.graphml` | HSM or FA | the state machines |
+| `data` | `.json` | JSON (a table view later) | the quantities formally, their representations in code |
+
+The data screen (logging, storage, plots) is a later design; its quantity registry comes now,
+because the architecture and the sync need it.
+
+## CYBERIADA.md
+
+* The name is exactly `CYBERIADA.md`, UTF-8, the Markdown of the editor (md4c).
+* It marks the folder it is in as a project; a file belongs to the nearest `CYBERIADA.md` up
+  its path inside the work tree. Nested projects are allowed (a course repository holding
+  several instruments).
+* A **project entry** is a link whose title is a role: `[text](path "role")`. The roles are
+  fixed English words: `architecture`, `program`, `ontology`, `data`; each is a file the
+  editor processes. A link without a title is an ordinary link: a lab journal, a README, a
+  photo of the setup.
+* The target is a relative path inside the work tree; the role fixes its kind (the table
+  above). The link text is the entry's title; the rest of its list item is its description.
+* One `architecture` per project; the other roles take any number.
+* The editor reads the entries without interpretation of the prose: md4c gives the link,
+  its title and its item.
+
+```markdown
+# Вольтметр-регистратор
+
+Прибор модуля 1: 0–5 В напрямую, 0–16 В через делитель, серии, запись, калибровка.
+
+* [Измерение напряжения АЦП](docs/ontology.md "ontology") – $U = k N + b$, делитель
+* [Прибор на Arduino Uno](instrument-arch.graphml "architecture") – гнезда, делитель, LCD
+* [Программа прибора](instrument.graphml "program") – измерение, серия, калибровка
+* [Величины](data.json "data") – k, b, R1, R2, U, N и их представления в коде
+* [Лабораторный журнал](journal.md) – прогноз, таблицы, графики, выводы
+```
+
+Findings (Check): an unknown role, a missing target, a target of another kind, a path
+outside the work tree, a second `architecture`.
+
+## The architecture
+
+A construction the user builds from elements: what is deployed and connected (a board, a ROS
+node, a device, a robot, a simulator). A library compiled into a program is not an element:
+the Arduino HAL stays hidden and comes from the chosen platform.
+
+The "platform" in this context should not be confused with other entities. The
+**platform** itself is a board, its built-ins (timer, serial) and the part types it drives
+(`button`, `led`, `pin`) - see PNST 984 "target platform" with its language, the platform
+description (hsm-to-c `platform.json`). The **target system** is the board with named,
+wired parts: the box, the instrument (PNST 1044 `target`), the architecture. And **what a
+program sees**: the built-ins plus the instances of the parts (PNST 984 "execution
+context") like `ok.CLICK`, `in15.analog_read()`. It is computed from the two above, feeds
+completion and checks.
+
+The main features of the architecture:
+
+* **One platform per architecture** (`platform/` of its meta); a later hierarchy combines
+  architectures of different platforms.
+* **Elements** are blocks; an electrical part shows its circuit symbol inside the block. The
+  key parameters are shown, all of them are in the properties.
+* **Ports** sit on the block border (as entry and exit points); a **board** shows all its pins
+  grouped by header (the unused dimmed), its internal components and the chip of the program it
+  executes (`run/`).
+* **Wires** are orthogonal, with junctions, power and ground symbols, data links dashed;
+  comments and comment links as on a state machine.
+* **Parts are named**: an element's id (`ok`, a formal name) is its instance id in the
+  program, its `name/` the domain term ("Кнопка запуска игры"). A part the platform drives
+  becomes `CGML_COMPONENT ok` (`type/ button`, `pin/ 7` from the wire to D7) in the program of
+  its board, used as `ok.CLICK`; nothing else is written. A board pin without a device is named
+  by a `pin` element, drawn as a net label (`in15` on A1 -> `in15.analog_read()`). The board's
+  built-ins are the platform's singletons; their settings are board parameters
+  (`serial.baud/ 9600`). Events are in CAPITALS, ids and functions lowercase (`ok.CLICK`,
+  `in15.analog_read()`). The parts carry tags of their events (View > Instances).
+* **Levels** are optional bands: planning, scenario, reaction by default (E. Gat, the three
+  layer architecture), user-defined ones allowed. Connections go between adjacent levels:
+  goals, activation and parameters down, events up; each level documents its time scale.
+
+The document is a graph in the dialect `Cyberiada-GraphML-Architecture-1.0` of CyberiadaML
+(a draft, cyberiadaml-compat-tests `docs/ARCH-extension.md`; a standard of its own later, as
+PNST 1044 covers the state machines only). Its own `gFormat` keeps the readers of state
+machines from opening it:
+
+| Concept | GraphML | As in CyberiadaML |
+|---|---|---|
+| the document | `gFormat` `Cyberiada-GraphML-Architecture-1.0`; one unmarked root graph; `CGML_META` with `name/`, `platform/` | the meta |
+| element | `node`: `dName` the code id (`ok`), `dData` `type/ button`, `name/ Кнопка запуска игры`, the parameters (`R/ 22 kOhm`), on a board `serial.baud/` and `run/` | a state; the body as of `CGML_COMPONENT` |
+| port | `node` with `dVertex` `port` in the element's subgraph; only the used ones | entry and exit points |
+| junction | `node` with `dVertex` `junction`, a point joining wires into a net | (none: point-based, like a choice) |
+| wire, data link | `edge` between ports or junctions, the kind from the ports, `label/` | a transition |
+| comment, link | `dNote` node, `edge` with `dPivot`/`dChunk` | the same |
+| level | `node` with `level/ scenario`, `time/ 10 ms`, its elements in its subgraph | a composite state |
+
+No `CGML_COMPONENT` is used in the architecture; each driven part becomes one in the program
+of its board: one element, one instance. The passive parts (resistors, sockets) stay in the
+architecture.
+
+## The catalogue
+
+* The **element library**: JSON definitions on a search path (the system, the user, the
+  project `elements/`; `--element-path`, `CYBERIADA_ELEMENT_PATH`). The external elements
+  (resistor, button, LED, LCD, socket, battery) are shared by all boards.
+* A **board** is an element with its pins (their numbers, `D2 -> 2`, `A1 -> 15`, and
+  capabilities: digital, analog, PWM, I2C) and its internal components (Uno: the D13 LED,
+  the USB serial, the ADC; micro:bit: buttons A and B, the 5x5 matrix, the accelerometer, the
+  compass, the radio).
+* A **platform description** (hsm-to-c `platform.json`) names its board, gives the drivers
+  of its built-ins and of the part types it drives, under the element library's type names
+  (`button`: the events `CLICK`, `LONG`...; its `pin` from the port `1`), and overrides the pin
+  numbers only if its HAL numbers them differently. A part without a driver on the platform is
+  passive, or a finding if its definition says it is driven.
+
+## The values and the sync
+
+`data.json` (with the format version `Cyberiada-Data-0.1`, [DATA.md](DATA.md)) is the
+quantity registry: the TeX symbol, the unit, the kind (given, measured, method, observed,
+derived), the value with its source and uncertainty or the architecture parameter it comes
+`from`, the range, the ontology anchor, the storage (`build` or `persistent`); and the code
+representations of the quantities. It holds no formulas: the laws are in the ontology, a
+derived quantity is computed by the programs.
+
+```
+ constants go in (build time)                          variables come out (run time)
+ architecture R1, R2 --+                               the author declares them in the program:
+ data k = 4.883 mV ----+-> representation ----------> long k_uv = K_UV_DEFAULT;
+                       |   (C type, unit, scale)       the registry binds them to quantities
+                       v                               for logging, traces, simulation
+   CGML_COMPONENT constants  K_UV_DEFAULT/ 4883L  DIV_X1000/ 3200L
+   CGML_COMPONENT buttonA    type/ button  pin/ 2  (the parts of the architecture)
+```
+
+* **Sync Configuration...** writes the part instances, the built-in settings and the
+  constants into the programs:
+  a review table first, then one undo step per program; the program tab opens, unsaved.
+* A calibration parameter is a synced default constant plus the author's variable (the
+  program may change k until a restart; a persistent storage replaces the initializer later).
+* Only scalars are synced; arrays stay with the author.
+* The sync target is the platform's: hsm-to-c reads `CGML_COMPONENT` (its built-in open
+  `constants` component gives `#define`s in `cyb_config.h`); a ROS platform would get a
+  parameter file.
+
+## The interface
+
+```
+Project (Alt+P)                                       after Document
+  New Project...                     folder, CYBERIADA.md, git init, .gitignore, the stubs
+  Open Project...                    a folder or CYBERIADA.md: the overview opens
+  -
+  Overview  Architecture  Data Description  Programs >
+  -
+  Create Architecture...             from the implicit view of the active program
+  Sync Configuration...  Ctrl+Shift+Y
+  Check Project          Shift+F7    every project check -> Diagnostics
+```
+
+The **Project dock** (right, above Repository; shown while the active tab's file is in a
+project) lists the entries by role with markers: out of sync, missing, findings.
+
+```
++ Project ----------------------------------------+
+| Вольтметр-регистратор              CYBERIADA.md |
+| v Ontology      Измерение напряжения АЦП        |
+| v Architecture  Прибор на Arduino Uno           |
+| v Programs      Программа прибора  ! out of sync|
+| v Data          Величины                        |
++-------------------------------------------------+
+```
+
+The **architecture tab** (mode Architecture, marker `[arch]`): the left toolbar holds Select,
+Pan, Zoom, Wire, the board, the frequent elements and More... (the rest of the library); the
+Properties dock shows an element's id and name, its parameters (typed by its definition),
+its ports with their nets and, for a driven part, its instance (the events and functions of
+its driver); the canvas background shows what the program sees (the built-ins and the
+instances).
+
+```
++ instrument-arch.graphml [arch] -------------------------------------+ Properties --------+
+|Select| Гнездо 5 В  o------------------------+                       | R1 . resistor      |
+|Pan   | Гнездо 15 В o--[ R1 22 кОм ]--+------+--+                    | R      [22][kOhm]  |
+|Zoom  |                          [ R2 10 кОм ]  |                    | Ports 1 -> 15 В    |
+|Wire  |                               |  +------A0--A1--D2--D3---+   |       2 -> A1      |
+|Board |                               =  | uno . Arduino Uno R3  |   | passive: no inst.  |
+|R LED |                                  | [run instrument]      |   |                    |
+|More  |                                  +-----------------------+   |                    |
++---------------------------------------------------------------------+--------------------+
+```
+
+For a program without an architecture, Project > Architecture opens the **implicit view**:
+read-only, the platform's board and the program's instances as parts wired to their pins
+(`CGML_COMPONENT ok`, `type/ button`, `pin/ 7` -> a button `ok` on D7); **Create
+Architecture...** turns it into a document.
+
+**Formalised quantities** are framed in the Markdown files of the project, in the rendered
+view and in the source alike. A symbol of a TeX formula (a letter or a command with its
+subscript: `k`, `R_1`, `\alpha`) is framed when the data description has a quantity of that
+symbol (`"tex": "k"`): `$U = k N + b$` frames all four when all four are registered, `k^2`
+frames the `k`. The files stay as written: the frames are computed from the data description
+as saved.
+
+```
+ rendered:    [U] = [k][N] + [b], где [k] – цена отсчета          ([ ] - a blue frame)
+ source:      $[U] = [k] [N] + [b]$, где $[k]$ – цена отсчета
+ hover k:     k – measured, 4.883 mV (data/cal-2026-12-10.csv);
+              code K_UV_DEFAULT (long, µV), variable k_uv
+ Ctrl+click:  data.json opens at the quantity
+```
+
+* The rendered view rewrites a formula before drawing it (JKQTMathText `\fcolorbox`); the
+  source view draws the frames around the symbol's characters inside `$..$`.
+* Preferences > Text, *Text editors*: `Formalised quantities: [x] Frame in the Markdown view
+  [x] Frame in the source` (both on by default); the frame color is a role of the color
+  scheme (`quantity`: blue in White), set by its swatch.
+* The exports (PDF, HTML) draw the formulas as written.
+* One symbol names one quantity in a project; a symbol without a quantity is not framed (not
+  every letter is a quantity: π, indices, function names).
+
+**Checks** (F7 in a tab, Shift+F7 for the project; the Diagnostics tab with a File column; a
+red outline on an element with findings):
+
+| Where | Findings |
+|---|---|
+| architecture | an unknown element; a required parameter missing; a driven part without a driver on the platform; a driver's port not reaching exactly one numbered board pin; a pin used by two parts; a wire on I2C pins in use; the level rules; an event of the program no instance or built-in raises (`ok.CLICK` without `ok`) |
+| program | a synced instance or value differs from the architecture or the data; a bound variable missing or of another type |
+| `CYBERIADA.md` | the entries (see above) |
+| `data.json` | the schema; the units; a representation out of its type over the range; a rounding over the uncertainty; one symbol for two quantities; a quantity's symbol missing from its ontology section |
+
+**Batch**:
+
+| Verb or option | Effect |
+|---|---|
+| `--dump-project` | the roles, the files, the kinds, the sync state of the opened file's project |
+| `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs |
+| `project create-architecture [file]` | from the active program |
+| `new-element <type> <id> [x y]`, `rename-element <id> <new id>`, `set-param <element> <name> <value>` | the architecture |
+| `new-wire <element>.<port> <element>.<port>` | |
+| `--element-path`, `--platform-path` | the search paths |
+
+## Examples
+
+**Module 1 of the physics course** (Arduino Uno): two sockets, the divider 22 kΩ / 10 kΩ on
+A1, buttons on D2 and D3, the LCD on I2C 0x27. Before, the program carried `DIV_X1000 3200`
+and `K_UV 4883` copied by hand and the wiring lived in ASCII drawings; with a project:
+
+```
+ data: m = 3.2, measured, experiment 1.4                   --> constants DIV_X1000/ 3200L
+ data: k = 4.883 mV, measured, data/cal-2026-12-10.csv     --> constants K_UV_DEFAULT/ 4883L
+ buttonA: button "Кнопка A", wired to D2                   --> buttonA  type/ button  pin/ 2
+ in15: pin "Вход 15 В", on the divider, the net with A1     --> in15  type/ pin  pin/ 15
+```
+
+The student keeps the formula (`to_mv()` with `k_uv`, `b_uv`): writing it is the lesson.
+
+**The micro:bit variant**: another project of the same quantities; the sockets on P0 and P1
+through 47 kΩ / 10 kΩ (`DIV_X1000/ 5700L`); the buttons and the matrix are built-ins of the
+board, named by the platform, nothing to wire.
+
+**hsm-box** (to be rewritten): today a project HAL hard-codes the box in singleton modules
+(`buttons` with `pinOk` and the event `KEY_OK`). With named parts the architecture holds the
+buttons `ok`, `left`, `right`, `red`, `green`, the LEDs, the `display` and the `player`; the
+program waits for `ok.CLICK`, and the project HAL goes away.
+
+**The turtle** (HSM-ROS2): the controller runs `turtle-square.graphml` on the scenario level,
+the robot API is hidden as a HAL, turtlesim with `turtle1` is the plant. A program waiting
+for `RIGHT_OPEN_SPACE` gets a finding: the turtle has no scanner.
+
+## Open questions
+
+* The levels against the composition (several robots, mixed platforms): decided on a real
+  multi-unit example.
+* ROS topics and services on the canvas: after it is decided whether ROS stays behind the
+  HAL API; several robots need namespaces and addressed events in the ROS stack first.
+* The simulation: v1 inverts the static chain (1.5 V on a socket -> `@ANALOG 0 307`); plant
+  models from the ontology formulas later.
+* The data screen: logging, storage, plots, the table view of `data.json`.
+
+## Documents
+
+| Document | Where | Contents |
+|---|---|---|
+| this document | `docs/PROJECT.md` | the vision, `CYBERIADA.md`, the interface |
+| the architecture dialect | cyberiadaml-compat-tests `docs/ARCH-extension.md` | the format, a draft extension |
+| the element library | `docs/ELEMENTS.md` | the element and board definitions, the search path |
+| the data description | `docs/DATA.md` | `Cyberiada-Data-0.1`: quantities, code representations, checks |
+| the architecture mode | `docs/ARCH.md`, `EDITOR-SPEC.md` | the canvas, the tools, the properties; `EDIT-PROJ`, `EDIT-ARCH` |
+| the platform side | hsm-to-c `docs/SPECIFICATION.md` | the `board` section, the part drivers, component instances, the `constants` component |
+
+The element library and the data description are read by the editor only; they move to a
+repository of their own when another tool needs them.
