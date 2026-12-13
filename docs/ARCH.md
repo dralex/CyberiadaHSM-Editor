@@ -1,0 +1,245 @@
+# The Architecture Mode and the Project Services — Architecture
+
+**Document version:** 0.1 (2026-12-13), specified (stage 0), not implemented.
+
+The requirements are `EDIT-PROJ`, `EDIT-ARCH` and `EDIT-DATA` in `EDITOR-SPEC.md` (§4.22-4.24).
+The formats are the architecture dialect (cyberiadaml-compat-tests `docs/ARCH-extension.md`),
+the element library ([ELEMENTS.md](ELEMENTS.md)) and the data description
+([DATA.md](DATA.md)); the vision and the interface are in [PROJECT.md](PROJECT.md). This
+document is the developer's side: the classes, the data flow, the input and the stages.
+
+```
+CyberiadaSMEditorWindow                                                            GLOBAL
+ | Project menu (Alt+P), Project dock, Records tab, Record Measurements...
+ |
+ +-- ProjectService            the project of the active tab's file (one at a time)
+ |     ProjectModel            CYBERIADA.md: the nearest up the tree, the entries by role (md4c)
+ |     ElementLibrary          elements/ on the search path (ELEMENTS.md), the symbols, i18n
+ |     PlatformCatalog         the platform descriptions: boards, built-ins, drivers, events, types
+ |     DataModel               data.json (DATA.md): quantities, code, stores
+ |     ExecutionContext        per program: the built-ins + the instances (computed, not stored)
+ |     Checks                  no GUI: the project, ARCH-9..15, DATA-1..15 -> findings
+ |     SyncEngine              architecture + data -> the rows of the program changes
+ |     Recorder                a plugin session (`line`) -> RecordStore (csv; sqlite, cybersphere later)
+ |
+ +-- CyberiadaSMEditorDocument  mode arch                                          PER TAB
+ |     CyberiadaSMModel over Cyberiada::Document (gFormat ...-Architecture-1.0)
+ |     scene: ElementItem, PortItem, JunctionItem, WireItem, LevelItem; the comments as now
+ +-- RecordDocument             mode record (read-only): the header bar, the rows table
+```
+
+The architecture reuses the HSM stack: one model, one scene, the snapshot undo, the geometry
+precision, the comments and their links, the dump and the polygon. What differs is the kind of
+the document, its items, its tools and its checks.
+
+## The library side
+
+The editor reads and writes an architecture only through libcyberiadamlpp (document 7 of the
+plan, the library documentation). What it needs:
+
+| Dialect | libcyberiadamlpp | Like |
+|---|---|---|
+| the document (`gFormat`), `CGML_META` `name/`, `platform/` | `Document` with `kind() == Architecture`; the root collection holds the rest | the SM document |
+| element (`node`, `dName` = id, the body) | `Element : ElementCollection`: id, `type`, `name` (title), the ordered parameters, `run`, `architecture`, the rect | `State` |
+| port (`dVertex port` in the element's subgraph) | `Port : Vertex`: the name, a point on the parent's border | `ConnectionPoint` |
+| junction (`dVertex junction`) | `Junction : Vertex`: a point | `ChoicePseudostate` |
+| connection (`edge`, `label/`) | `Connection`: the source and the target (a port or a junction), the label, the polyline, the end points | `Transition` |
+| level (`level/`, `time/`) | `Level : ElementCollection`: the kind, the time scale, the rect | `State` |
+| the comments, the comment links | as now | |
+
+* The format rules (ARCH-1..8) are checked by the library under the strict flag, as EXT-FA.
+  The rules that need the element library or a platform (ARCH-9..15) are the editor's Checks.
+* The library keeps the body of an element as the ordered `name/ value` records; the editor
+  types them from the definition.
+
+## The mode `arch`
+
+| Mode | Id | Page | Element tools | Side docks | Marker |
+|---|---|---|---|---|---|
+| Architecture | `arch` | canvas | Select, Pan, Zoom, Wire, Power, Ground, Level, Comment, the elements | tree, properties | `[arch]` |
+| the implicit view | `arch` + read-only | canvas | Select, Pan, Zoom | tree, properties (read-only) | `[arch, implicit]` |
+| Record | `record` | the record view | the toolbar hidden | none | `[record]` |
+
+* A `.graphml` of the architecture `gFormat` opens in `arch`. Document > Mode offers no
+  switch to HSM or FA: the kinds of the documents differ.
+* File > New > Architecture... asks for the platform (the PlatformCatalog) and places its
+  board.
+* The root is not drawn as a state machine: no border and no title, the canvas is the root.
+  The canvas background names the platform and lists the program instances
+  (ExecutionContext), switched by View > Instances.
+
+## The items
+
+```
+ ┌ ok · Кнопка запуска игры ┐   ┌──────────────── uno · Arduino Uno R3 ─────────────────┐
+ │        ─o o─             ●1──●D7 D6 D5 ...                         ▣ run game.graphml │
+ │                          ●2─┐│ [LED D13] [USB serial] [ADC]                           │
+ └──────────────────────────┘  ││ A0 A1 A2 ... 5V GND ...                                │
+                               │└────────────────────────────●────────────────────────┘
+                               └── ⏚                          GND
+   ElementItem: the id and the title, the symbol, the parameters with `show`, the ports
+   PortItem:    a dot on the border, its name; a board pin with no wire is dimmed
+   WireItem:    orthogonal segments; a junction dot at a T-branch; ⏚ and +5V as symbols
+```
+
+| Item | Draws | Built from |
+|---|---|---|
+| `ElementItem` (like `StateItem`) | the block: the id and the title on top, the symbol inside, the `show` parameters; a board: the headers, the internal hardware as small blocks, the `▣ run` chip | the element + its definition |
+| `PortItem` (like the connection points) | a dot on the border with the port name; the number of a board pin in the tooltip | every port of the definition: a stored port, or a virtual one placed by `side` and order |
+| `JunctionItem` | a dot | a junction |
+| `WireItem` (like `TransitionItem`, no arrow) | the orthogonal polyline, the label; a data link dashed with an arrow from the sender | a connection |
+| `LevelItem` | a band titled with its kind and time scale (`scenario · 10 ms`) | a level |
+
+* An element of an unknown type is a dashed block with `?` and a finding (ARCH-9).
+* A port is stored only when it is wired or moved; a virtual `PortItem` becomes stored by the
+  edit that wires or moves it, and a stored port that loses both is dropped on save.
+* `power` and `ground` are drawn as their symbols only; their nets join by name.
+
+## Input
+
+| Gesture | Effect |
+|---|---|
+| an element tool, a click | places the element at the point, the id proposed from the type (`button1`) and selected for editing |
+| the Wire tool: press on a port or a junction, clicks for the bends, a click on a port, a junction or a wire | a connection; each segment is horizontal or vertical (the longer axis of the move); ending on a wire makes a junction there; Esc cancels; a port of a kind that cannot be wired (ARCH-10) refuses the end, the reason in the tooltip |
+| drag an element | moves it with its ports; the wires keep their ends and re-route their end segments to stay orthogonal |
+| drag a port | slides along the border of its element (as `EDIT-NODE-14`) |
+| drag a wire segment | moves it across itself; the neighbouring segments stretch |
+| select a port, a wire or a junction | highlights the whole net |
+| hover a board pin | the number, the capabilities, the net |
+| Delete | an element with its wires; a wire; a junction left with two wires joins them, with one removes itself |
+| F2, the properties | renames the id: a formal name unique in the document (ARCH-4) |
+| double click on `▣ run` or on an element with `architecture/` | opens the file |
+| the Level tool, a drag | a band across the canvas; the elements dropped into it become its children |
+
+Every edit is one undo step (the document snapshot, as in HSM).
+
+## The properties
+
+```
+┌ Properties ─────────────────────────────────┐
+│ ok · button              elements/button.json│
+│ Id         [ok                   ]           │
+│ Title      [Кнопка запуска игры  ]           │
+│ ─ Parameters                                 │
+│ (none)                                       │
+│ ─ Ports                                      │
+│ 1   → uno.D7  (pin 7)                        │
+│ 2   → ⏚                                      │
+│ ─ In the programs                            │
+│ game.graphml   ok  type/ button  pin/ 7      │
+│ ─ Findings                                   │
+└──────────────────────────────────────────────┘
+```
+
+* A parameter is edited by its definition: a number with a unit chooser (`22` `kOhm`), a
+  choice list, a text; a required one is marked, a default shown greyed. Only the set values
+  are stored (ARCH-extension 4.1).
+* A board shows its built-in settings (`serial.baud`) and the `run` file chooser.
+* *In the programs* is the instance the sync writes; the row is read-only.
+
+## The implicit view and Create Architecture
+
+```
+ program (no architecture)          ImplicitArchitecture                 [arch, implicit] tab
+ CGML_META platform/ ArduinoUno ──► the platform's board          ──►   uno with ok on D7,
+ CGML_COMPONENT ok  type/ button    one element per part instance        in15 on A1; a column
+   pin/ 7                           wired to the board pin of its `pin`  layout; read-only
+ CGML_COMPONENT serial baud/ 9600   the built-in settings on the board   [Create Architecture...]
+```
+
+Create Architecture... writes the view as a document beside the program, links it in
+`CYBERIADA.md` with the role `architecture` (an option), sets `run/` to the program and opens
+it in `arch`.
+
+## The project services
+
+**ProjectModel.** The project of a file is the nearest `CYBERIADA.md` up from its folder, not
+above the root of its work tree (a folder without git: the folder itself only). The entries
+are the links whose title is a role, read by md4c as the Markdown outline reads them; a change
+of the file on the disk reloads them (the disk check of the Git core).
+
+**ElementLibrary.** The definitions on the search path: the project's `elements/`, the user's
+folder, the system's, before them `--element-path` and `CYBERIADA_ELEMENT_PATH`. Read on the
+first use of an id, again on Rescan and when the project changes; the symbols through
+`QSvgRenderer`, the texts through `i18n/<lang>.json`.
+
+**PlatformCatalog.** The platform descriptions on the platform path: `--platform-path`,
+`CYBERIADA_PLATFORM_PATH`, and the folders a plugin names in a new `platforms` field of its
+descriptor, as it names its `languages` (`EDIT-PLUG-60`): hsm-to-c brings its own. A platform
+gives its board element, its built-ins with their settings, the drivers of the part types (the
+events, the methods, the instance parameters), the sizes of the C types and the outputs of a
+build (the `.gitignore` of New Project).
+
+**ExecutionContext.** Per program: the built-ins of its platform and the instances of its
+`CGML_COMPONENT` comments with the events and the methods of their drivers. It feeds the checks
+(an event no instance raises) and later the completion of the text editors.
+
+**Checks.** One engine without a GUI: the findings `{rule, severity, file, element, line,
+message}` of `CYBERIADA.md`, the architecture (ARCH-9..15), `data.json` (DATA-1..15) and the
+programs (out of sync, the variables). F7 checks the active architecture or data tab, Shift+F7
+the project; the Diagnostics show them with a File column; `ElementItem` draws a red outline
+when its element has findings. The batch `project check` prints them.
+
+**SyncEngine.** Computes the rows `{program, component, parameter, now, new, source}`: the
+part instances from the elements, the built-in settings from the board, the constants from the
+data. Sync Configuration... shows them for review; Apply edits each program as one undo step
+in its tab (opened when needed), unsaved. A renamed element renames its instance; the uses in
+the program texts are left to the author and found by the checks.
+
+**Recorder and RecordStore.** As DATA.md: the platform plugin's session (`monitor` or
+`scenario`) sends the program's lines as `line` notifications; the Recorder checks the build
+line and the committed files, writes the header and appends the lines through the store of the
+recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `create`, `append`,
+`close`); `CsvStore` is the first. A record opens as a `RecordDocument` in the `record` mode.
+
+## Batch
+
+| Verb or option | Effect |
+|---|---|
+| `--dump-project` | the project, the entries by role, the platform, the findings, the sync state |
+| `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs |
+| `project create-architecture [file]` | from the active program |
+| `new-architecture <platform>` | an untitled architecture tab with the board |
+| `new-element <type> <id> [x y]`, `rename-element <id> <new id>`, `set-param <id> <name> <value>` | the elements |
+| `new-wire <id>.<port> <id>.<port>\|<x>,<y> [via <x>,<y> ...]` | a connection; a point on a wire makes a junction |
+| `move-port <id>.<port> <x> <y>` | the port to the nearest border point |
+| `new-level <kind> <time> <y> <height>` | a level band |
+| `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>` | the records (DATA.md) |
+| `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
+
+The dump of an architecture tab lists the elements, the ports (stored or virtual), the
+junctions, the connections and the levels in `== document`, and their items with the roles
+`element`, `port`, `junction`, `wire`, `level` in `== scene`.
+
+## The polygon
+
+New standing laws, checked on the dump after every operation:
+
+* a port lies on the border of its element;
+* every segment of a wire is horizontal or vertical, and its ends lie on its port or junction;
+* a junction joins at least three wire ends;
+* a stored port is wired or moved;
+* the save and the reopen keep the document (`[I]`), the unused ports dropped.
+
+## Stages
+
+Each stage is planned on request; the code waits for the specs it depends on.
+
+| # | Stage | Depends on |
+|---|---|---|
+| 1 | the dialect in libcyberiadaml, mlpp and the binding; EXT-ARCH in compat-tests | document 7 |
+| 2 | the element library files and symbols; ElementLibrary | ELEMENTS.md |
+| 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2 |
+| 4 | the editing: the tools, the wires, the ports, the levels, the batch verbs, the laws | 3 |
+| 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1 |
+| 6 | PlatformCatalog, ExecutionContext, Checks, the implicit view, Create Architecture | 4, document 6 |
+| 7 | SyncEngine and Sync Configuration... | 6, the hsm-to-c instances |
+| 8 | the Recorder, CsvStore, the record tab, Records | 5, the hsm-to-c monitor session |
+| 9 | the visualisation of the records | a later design |
+
+## Open questions
+
+* The rotation and the mirroring of a symbol.
+* The quantity frames of the Markdown views (PROJECT.md) belong to stage 5 or a stage of their
+  own.
+* An inspection of an architecture (the stored geometry only).

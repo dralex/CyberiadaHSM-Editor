@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.93 (2026-12-01)
+**Document version:** 0.94 (2026-12-13), the projects, the architecture mode and the records
+(`EDIT-PROJ`, `EDIT-ARCH`, `EDIT-DATA`, specified); 0.93 (2026-12-01)
 
 **Related authorities:**
 
@@ -1181,7 +1182,8 @@ has a read-only flag; the architecture is `docs/MODES.md`. Specified in 0.47, th
 - `EDIT-MODE-1` MUST [A]: every tab has one mode — `hsm` (HSM diagram), `inspection` (HSM
   inspection), `fa` (FA diagram), `diff` (HSM diff), `text-diff` (Text diff, 0.65), `text` (Plain text), `markdown`
   (Markdown) or a language — a built-in one (`c`, `cpp`, `csharp`, `json`, `python`) or one a plugin
-  brings (`EDIT-PLUG-60`) — and a read-only flag, off in every new or opened tab; changing
+  brings (`EDIT-PLUG-60`) — or, specified in 0.94, `arch` (`EDIT-ARCH-1`) or `record`
+  (`EDIT-DATA-6`) — and a read-only flag, off in every new or opened tab; changing
   them in one tab leaves the others as they are (`EDIT-DOC-6`). *design*
 - `EDIT-MODE-2` MUST [A]: the tab text and the window title carry the mode after the title —
   nothing for HSM, `[inspection]`, `[FA]`, `[diff]`, `[text diff]`, `[text]`, `[Markdown]`, `[<language
@@ -2450,6 +2452,157 @@ Markdown in 0.87; the list items of Markdown in 0.93.
   |- one            Return  ->
                                 |- one            moved down, not nested
   ```
+
+### 4.22 Projects — PROJ
+
+A Cyberiada project is a git work tree with `CYBERIADA.md`: the overview and the links to the
+ontology, the architecture, the programs and the data description by role. The vision and the
+interface are `docs/PROJECT.md`, the architecture `docs/ARCH.md`. Specified in 0.94, not
+implemented.
+
+- `EDIT-PROJ-1` MUST [A]: the project of a file is the nearest `CYBERIADA.md` up from its
+  folder, not above the root of its work tree (without git: in its folder only). Its entries
+  are the links whose title is a role — `architecture`, `program`, `ontology`, `data` — the
+  link text the entry's title; the other links are ordinary. A change of the file on the disk
+  reloads them. *PROJECT.md; design*
+- `EDIT-PROJ-2` MUST [A]: the Project dock, at the right above the Repository dock with a
+  button of the Panels toolbar (`EDIT-UI-9`), is shown while the active tab's file is in a
+  project: the title, then the entries grouped by role with the markers *missing*, *findings*
+  and *out of sync*; a double click opens an entry in its mode (an architecture in `arch`, a
+  program as a diagram, an ontology in Markdown, a data description in JSON). *design*
+- `EDIT-PROJ-3` MUST [A]: the Project menu (Alt+P), after Document: New Project...,
+  Open Project..., Overview, Architecture, Data Description, Records, Programs ▸, Create
+  Architecture..., Sync Configuration... (Ctrl+Shift+Y), Record Measurements... (Ctrl+Shift+R),
+  Check Project (Shift+F7); outside a project only New Project... and Open Project... are
+  enabled. Architecture opens the implicit view (`EDIT-ARCH-16`) when the project has no
+  architecture. *design*
+- `EDIT-PROJ-4` MUST [A]: New Project... asks for the folder, the name, the title and the
+  platform, with the boxes of the files (architecture, program, data description, ontology) and
+  of git (init, `.gitignore` of the platform's build outputs); it refuses a folder that is not
+  empty, writes `CYBERIADA.md` with the links of the files it makes, the architecture with the
+  platform's board and `run/` of the program, the program with `platform/`, `data.json` with the
+  `local` store, and opens `CYBERIADA.md` and the architecture. *design*
+- `EDIT-PROJ-5` MUST [A]: Open Project... takes a folder or a `CYBERIADA.md` and opens the
+  overview in a Markdown tab; a folder without one is refused with the reason. *design*
+- `EDIT-PROJ-6` MUST [A]: Check Project runs the checks of `CYBERIADA.md` (an unknown role, a
+  missing target, a target of the wrong kind, a second architecture, a path outside the work
+  tree), of the architecture (`EDIT-ARCH-15`), of the data descriptions (`EDIT-DATA-1`) and of
+  the programs (an instance or a value out of sync, a bound variable missing or of another
+  type, an event no instance or built-in raises); the findings go to the Diagnostics with a
+  File column, a row opening the file at its element or line. *PROJECT.md; design*
+- `EDIT-PROJ-7` MUST [A]: Sync Configuration... shows the rows program, component, parameter,
+  now, new and source of every change the architecture and the data make to the programs —
+  the part instances, the built-in settings, the constants — or says there is none; Apply
+  edits each program as one undo step in its tab, opened when needed and left unsaved; a
+  renamed element renames its instance only. *PROJECT.md; design*
+- `EDIT-PROJ-8` MUST [A]: the element library is read from the project's `elements/`, the
+  user's folder and the system's, `--element-path` and `CYBERIADA_ELEMENT_PATH` before them;
+  the platform descriptions from `--platform-path`, `CYBERIADA_PLATFORM_PATH` and the folders a
+  plugin descriptor names in `platforms`, counted as its `languages` are (`EDIT-PLUG-60`); the
+  first definition of an id wins. *ELEMENTS.md; design*
+- `EDIT-PROJ-9` MUST [A]: the batch verbs `project open <dir>`, `project check`, `project sync
+  [dry-run]`, `project create-architecture [file]` and the option `--dump-project` (the
+  project, the entries, the platform, the findings, the sync state) act as the menu.
+  *design*
+
+### 4.23 The architecture mode — ARCH
+
+An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0`
+(cyberiadaml-compat-tests `docs/ARCH-extension.md`) drawn of the elements of the library
+(`docs/ELEMENTS.md`); the architecture is `docs/ARCH.md`. Specified in 0.94, not implemented.
+
+- `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
+  marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
+  platform and opens an untitled tab with its board. *ARCH-extension 3; design*
+- `EDIT-ARCH-2` MUST [A]: the root is drawn without a border and a title; the canvas
+  background names the platform and lists the instances of the programs with their types,
+  pins, events and methods, switched by View > Instances (on by default). *design*
+- `EDIT-ARCH-3` MUST [A]: the element tools are Select, Pan, Zoom, Wire, Power, Ground, Level,
+  Comment, the board of the platform, the types the platform drives and those of the document,
+  and More... (the library with a search); a click of an element tool places the element there
+  with an id proposed from its type (`button1`) and selected for editing. *design*
+- `EDIT-ARCH-4` MUST [A]: an element is a block with its id and title on top, its symbol and
+  its `show` parameters inside and its ports on the border by `side` and order; a board shows
+  its headers, its internal hardware as small blocks and the `▣ run` chip; an element of an
+  unknown type is a dashed block marked `?`. *ELEMENTS.md; design*
+- `EDIT-ARCH-5` MUST [U]: a port lies on the border of its element and stays on it when the
+  port is moved (as `EDIT-NODE-14`) or the element is moved or resized. *ARCH-extension 5;
+  design*
+- `EDIT-ARCH-6` MUST [A]: every port of the definition is drawn; a port is stored only when it
+  is wired or moved, and dropped on save when it is neither; a board pin without a wire is
+  dimmed, and View > Compact pins hides it. *ARCH-extension 5; design*
+- `EDIT-ARCH-7` MUST [U]: every segment of a wire is horizontal or vertical and its ends lie
+  on its ports or junctions. *design*
+- `EDIT-ARCH-8` MUST [A]: the Wire tool starts on a port or a junction, adds a bend by a click
+  (the segment horizontal or vertical by the longer axis of the move) and ends on a port, a
+  junction or a wire, the last making a junction; Esc cancels; an end on a port of a kind that
+  cannot be wired to the start (ARCH-10) is refused with the reason in the tooltip. *ELEMENTS.md;
+  design*
+- `EDIT-ARCH-9` MUST [A]: moving an element keeps its wires on its ports and re-routes their end
+  segments orthogonally; dragging a wire segment moves it across itself, the neighbours
+  stretching. *design*
+- `EDIT-ARCH-10` MUST [U]: a junction joins at least three wire ends: deleting a wire leaves a
+  junction of two wires joined into one wire and a junction of one removed. *design*
+- `EDIT-ARCH-11` SHOULD [A]: selecting a port, a wire or a junction highlights its net; hovering
+  a board pin shows its number, its capabilities and its net. *design*
+- `EDIT-ARCH-12` MUST [A]: the properties of an element show its id, type (with the file of its
+  definition), title, parameters, ports with their nets and its instance in the programs; a
+  parameter is edited as its definition says (a number with a unit chooser, a choice, a text),
+  a required one marked and a default greyed; only the set values are stored. *ARCH-extension
+  4.1; ELEMENTS.md; design*
+- `EDIT-ARCH-13` MUST [A]: renaming an element takes a formal name unique in the document, else
+  it is refused with the reason; the Level tool draws a band whose dropped elements become its
+  children; a double click on `▣ run` or an element with `architecture/` opens the file.
+  *ARCH-extension 4, 8, 9; design*
+- `EDIT-ARCH-14` MUST [I]: every edit is one undo step; save and reopen keep the document but
+  the dropped ports (`EDIT-ARCH-6`). *design*
+- `EDIT-ARCH-15` MUST [A]: Document > Check (F7) of an architecture tab runs ARCH-1..15 with the
+  element library and the platform; the findings go to the Diagnostics linked to their
+  elements, and an element with findings has a red outline. *ARCH-extension 12; design*
+- `EDIT-ARCH-16` MUST [A]: the implicit view of a program without an architecture is a
+  read-only tab `[arch, implicit]`: the platform's board, an element per part instance wired to
+  the board pin of its `pin`, the built-in settings on the board; its bar offers Create
+  Architecture..., which writes the view beside the program with `run/` of it, links it in
+  `CYBERIADA.md` (an option, on) and opens it. *PROJECT.md; design*
+- `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture <platform>`, `new-element`,
+  `rename-element`, `set-param`, `new-wire`, `move-port` and `new-level` (`docs/ARCH.md`, Batch)
+  act as the tools; the dump lists the elements, the ports (stored or virtual), the junctions,
+  the connections and the levels, and their scene items. *design*
+
+### 4.24 Data and records — DATA
+
+The data description and the records of the measurements (`docs/DATA.md`); the architecture
+is `docs/ARCH.md`. Specified in 0.94, not implemented.
+
+- `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a JSON tab whose file is a data description
+  of a project runs DATA-1..15 after the JSON check (`EDIT-MODE-26`); the findings go to the
+  Diagnostics with their lines. *DATA.md; design*
+- `EDIT-DATA-2` SHOULD [A]: in the Markdown files of a project a symbol of a TeX formula is
+  framed when a data description has a quantity of that `tex`, in the rendered view and in the
+  source, each switched in Preferences > Text (both on by default), in the color of the scheme
+  role `quantity`; the hover shows the quantity, Ctrl+click opens its data description at it;
+  the exports draw the formulas as written. *PROJECT.md; design*
+- `EDIT-DATA-3` MUST [A]: Record Measurements... asks for the program, the source (the device
+  on a port, the simulator with a scenario, a file to import with its build), the store and a
+  note; Record is enabled when the program, the architecture and the data description are
+  committed, else [Commit...] opens the commit with them. *DATA.md; design*
+- `EDIT-DATA-4` MUST [A]: a recording runs the platform plugin's session (`monitor` or
+  `scenario`), takes the program's lines from its `line` notifications, writes the header
+  (`Cyberiada-Record-0.1`: the build the device reports, the project commit, the files, the
+  source, the start, the columns and the constants) and appends the lines as they come; Stop
+  ends the session and writes `stopped`. *DATA.md; design*
+- `EDIT-DATA-5` MUST [C]: the CSV store writes each line when it comes: a crash of the editor or
+  of the session leaves a readable record of the lines received. *DATA.md; design*
+- `EDIT-DATA-6` MUST [A]: a record opens read-only in the mode `record`, marked `[record]`: the
+  bar of its header, the rows by table with the quantities and units of their columns, the
+  device text lines apart; while recording the rows grow and the tab shows their count. A
+  record taken at another project commit whose data description, architecture or program
+  changed since shows it with Compare. *DATA.md; design*
+- `EDIT-DATA-7` MUST [A]: Project > Records lists the records of the stores (the id, the start,
+  the build, the source, the rows, the note); a double click opens one. *design*
+- `EDIT-DATA-8` MUST [A]: the batch verbs `project record --simulator <scenario>`, `project
+  import-record <file> --build <revision>` and the option `--dump-record <file>` act as the
+  menu; the device source is GUI only. *DATA.md; design*
 
 ## 5. Coverage
 

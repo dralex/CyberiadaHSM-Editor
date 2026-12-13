@@ -213,7 +213,7 @@ Pan, Zoom, Wire, the board, the frequent elements and More... (the rest of the l
 Properties dock shows an element's id and name, its parameters (typed by its definition),
 its ports with their nets and, for a driven part, its instance (the events and functions of
 its driver); the canvas background shows what the program sees (the built-ins and the
-instances).
+instances). The items, the input and the services are in [ARCH.md](ARCH.md).
 
 ```
 + instrument-arch.graphml [arch] -------------------------------------+ Properties --------+
@@ -325,7 +325,7 @@ for `RIGHT_OPEN_SPACE` gets a finding: the turtle has no scanner.
 | the architecture dialect | cyberiadaml-compat-tests `docs/ARCH-extension.md` | the format, a draft extension |
 | the element library | `docs/ELEMENTS.md` | the element and board definitions, the search path |
 | the data description | `docs/DATA.md` | `Cyberiada-Data-0.1`: quantities, code representations, records, stores, checks |
-| the architecture mode | `docs/ARCH.md`, `EDITOR-SPEC.md` | the canvas, the tools, the properties; `EDIT-PROJ`, `EDIT-ARCH` |
+| the architecture mode and the project services | `docs/ARCH.md`, `EDITOR-SPEC.md` | the canvas, the tools, the properties, the services; `EDIT-PROJ`, `EDIT-ARCH`, `EDIT-DATA` |
 | the platform side | hsm-to-c `docs/SPECIFICATION.md` | the `board` section, the part drivers, component instances, the `constants` component, the build line, the `monitor` session |
 
 The element library and the data description are read by the editor only; they move to a

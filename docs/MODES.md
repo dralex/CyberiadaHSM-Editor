@@ -50,6 +50,9 @@ CyberiadaSMEditorWindow                                                         
 | Markdown | `markdown` | CodeEditor; rendered when read-only | the toolbar hidden | outline | `[Markdown]` |
 | a language | `c`, `cpp`, `csharp`, `json`, `python`, a plugin's (`lua`) | CodeEditor | the toolbar hidden | none | `[C++]` ... |
 
+* Specified, not implemented (`EDITOR-SPEC.md` 0.94, `docs/ARCH.md`): Architecture `arch`
+  (canvas; the architecture tools; tree, properties; `[arch]`) and Record `record` (the record
+  view, read-only; `[record]`).
 * A language mode is a language file: a built-in one of `syntax/`, or one a plugin brings in
   its `languages` (`EDIT-PLUG-60`, `PLUGINS.md` Discovery) — a new language needs no rebuild.
   Its stem is the id, its `name` the marker; the file gains `extensions`, the ones Open
