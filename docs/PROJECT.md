@@ -89,7 +89,7 @@ The word "platform" has three meanings here:
 |---|---|---|
 | the platform | a board, its built-ins (timer, serial) and the part types it drives (`button`, `led`, `pin`): PNST 984 "target platform" with its language | the platform description (hsm-to-c `platform.json`) |
 | the target system | this board with named, wired parts: the box, the instrument (PNST 1044 `target`) | the architecture |
-| what a program sees | the built-ins plus the instances of the parts (PNST 984 "execution context"): `ok.click`, `in15.analog_read()` | computed from the two above; feeds completion and checks |
+| what a program sees | the built-ins plus the instances of the parts (PNST 984 "execution context"): `ok.CLICK`, `in15.analog_read()` | computed from the two above; feeds completion and checks |
 
 * **One platform per architecture** (`platform/` of its meta); a later hierarchy combines
   architectures of different platforms.
@@ -103,10 +103,11 @@ The word "platform" has three meanings here:
 * **Parts are named**: an element's id (`ok`, a formal name) is its instance id in the
   program, its `name/` the domain term ("Кнопка запуска игры"). A part the platform drives
   becomes `CGML_COMPONENT ok` (`type/ button`, `pin/ 7` from the wire to D7) in the program of
-  its board, used as `ok.click`; nothing else is written. A board pin without a device is named
+  its board, used as `ok.CLICK`; nothing else is written. A board pin without a device is named
   by a `pin` element, drawn as a net label (`in15` on A1 -> `in15.analog_read()`). The board's
   built-ins are the platform's singletons; their settings are board parameters
-  (`serial.baud/ 9600`). The parts carry tags of their events (View > Instances).
+  (`serial.baud/ 9600`). Events are in CAPITALS, ids and functions lowercase (`ok.CLICK`,
+  `in15.analog_read()`). The parts carry tags of their events (View > Instances).
 * **Levels** are optional bands: planning, scenario, reaction by default (E. Gat, the three
   layer architecture), user-defined ones allowed. Connections go between adjacent levels:
   goals, activation and parameters down, events up; each level documents its time scale.
@@ -141,7 +142,7 @@ architecture.
   compass, the radio).
 * A **platform description** (hsm-to-c `platform.json`) names its board, gives the drivers
   of its built-ins and of the part types it drives, under the element library's type names
-  (`button`: the events `click`, `long`...; its `pin` from the port `1`), and overrides the pin
+  (`button`: the events `CLICK`, `LONG`...; its `pin` from the port `1`), and overrides the pin
   numbers only if its HAL numbers them differently. A part without a driver on the platform is
   passive, or a finding if its definition says it is driven.
 
@@ -229,7 +230,7 @@ red outline on an element with findings):
 
 | Where | Findings |
 |---|---|
-| architecture | an unknown element; a required parameter missing; a driven part without a driver on the platform; a driver's port not reaching exactly one numbered board pin; a pin used by two parts; a wire on I2C pins in use; the level rules; an event of the program no instance or built-in raises (`ok.click` without `ok`) |
+| architecture | an unknown element; a required parameter missing; a driven part without a driver on the platform; a driver's port not reaching exactly one numbered board pin; a pin used by two parts; a wire on I2C pins in use; the level rules; an event of the program no instance or built-in raises (`ok.CLICK` without `ok`) |
 | program | a synced instance or value differs from the architecture or the data; a bound variable missing or of another type |
 | `CYBERIADA.md` | the entries (see above) |
 | `data.json` | the schema; the units; an overflow (`k_uv * N_max`); a rounding over the error budget |
@@ -267,7 +268,7 @@ board, named by the platform, nothing to wire.
 **hsm-box** (to be rewritten): today a project HAL hard-codes the box in singleton modules
 (`buttons` with `pinOk` and the event `KEY_OK`). With named parts the architecture holds the
 buttons `ok`, `left`, `right`, `red`, `green`, the LEDs, the `display` and the `player`; the
-program waits for `ok.click`, and the project HAL goes away.
+program waits for `ok.CLICK`, and the project HAL goes away.
 
 **The turtle** (HSM-ROS2): the controller runs `turtle-square.graphml` on the scenario level,
 the robot API is hidden as a HAL, turtlesim with `turtle1` is the plant. A program waiting
