@@ -34,10 +34,11 @@
 #include "code_editor.h"
 #include "disk_bar.h"
 #include "disk_state.h"
+#include "markdown_view.h"
 #include "text_document.h"
 
-// the disk check (EDIT-DOC-13..18, docs/GIT.md): a file changed under an open tab by
-// another program — a clean tab reads it again, an edited one gets the bar
+// the disk check (EDIT-DOC-13..18, 20, docs/GIT.md): a file changed under an open tab by
+// another program — the tab gets the bar; after a git verb of the editor a clean tab reads it again
 class TestDisk: public QObject {
 	Q_OBJECT
 
@@ -56,6 +57,10 @@ private slots:
 	void test_save_guard();
 	void test_bar_follows_tab();
 	void test_text_reload();
+	void test_text_reload_undo();
+	void test_clean_keep();
+	void test_git_follow();
+	void test_tab_mark();
 	void test_watcher();
 
 private:
@@ -66,6 +71,9 @@ private:
 	static int stateCount(CyberiadaSMModel* model);
 	// the button of the pending prompt clicked once it is up
 	void answerPrompt(const QString& text);
+	// a copy of the Markdown test text open in a tab
+	TextDocument* openText(const QString& name);
+	static void writeText(const QString& path, const QByteArray& bytes);
 
 	CyberiadaSMEditorWindow* window = nullptr;
 	QTemporaryDir* dir = nullptr;
@@ -118,6 +126,25 @@ int TestDisk::stateCount(CyberiadaSMModel* model)
 	if (!model->rootDocument()) return 0;
 	return int(model->rootDocument()->find_elements_by_type(Cyberiada::elementSimpleState).size() +
 	           model->rootDocument()->find_elements_by_type(Cyberiada::elementCompositeState).size());
+}
+
+TextDocument* TestDisk::openText(const QString& name)
+{
+	QString path = dir->filePath(name);
+	QFile::remove(path);
+	if (!QFile::copy("texts/notes.md", path)) return nullptr;
+	QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner);
+	QString error;
+	if (!window->openFile(path, &error)) return nullptr;
+	return window->currentText();
+}
+
+void TestDisk::writeText(const QString& path, const QByteArray& bytes)
+{
+	QFile file(path);
+	QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+	QCOMPARE(file.write(bytes), qint64(bytes.size()));
+	file.close();
 }
 
 void TestDisk::answerPrompt(const QString& text)
@@ -173,7 +200,7 @@ void TestDisk::test_state()
 	QVERIFY(!now.exists);
 }
 
-// EDIT-DOC-14: a tab without edits reads its changed file again, its history emptied
+// EDIT-DOC-14/15: a tab without edits gets the bar, Reload reads the file, its history emptied
 void TestDisk::test_clean_reload()
 {
 	CyberiadaSMEditorDocument* doc = openCopy("diagrams/hierarchy.graphml", "h.graphml");
@@ -182,6 +209,14 @@ void TestDisk::test_clean_reload()
 	QVERIFY(before > 0);
 	writeOver(doc->filePath(), "diagrams/geometry.graphml");
 	window->checkDisk();
+	QCOMPARE(stateCount(doc->model()), before);
+	QCOMPARE(doc->diskStatus(), EditorDocument::diskChanged);
+	QVERIFY(doc->isClean());
+	QCOMPARE(window->diskBar()->text(), QString("h.graphml changed on disk"));
+	QCOMPARE(window->diskBar()->keepButton()->text(), QString("Keep"));
+	QVERIFY(!window->diskBar()->compareButton()->isHidden());
+	QString error;
+	QVERIFY2(window->answerDiskBar("reload", &error), qPrintable(error));
 	QVERIFY(stateCount(doc->model()) != before);
 	QCOMPARE(doc->diskStatus(), EditorDocument::diskOk);
 	QVERIFY(doc->isClean());
@@ -223,6 +258,7 @@ void TestDisk::test_edited_bar()
 	QVERIFY(!window->diskBar()->isHidden());
 	QCOMPARE(window->diskBar()->text(), QString("h.graphml changed on disk"));
 	QVERIFY(!window->diskBar()->reloadButton()->isHidden());
+	QCOMPARE(window->diskBar()->keepButton()->text(), QString("Keep my edits"));
 	QVERIFY(!window->diskBar()->compareButton()->isHidden());
 	QVERIFY(window->diskBar()->closeButton()->isHidden());
 	QCOMPARE(doc->undoStack()->count(), steps);
@@ -236,6 +272,10 @@ void TestDisk::test_edited_bar()
 	QCOMPARE(doc->diskStatus(), EditorDocument::diskOk);
 	QVERIFY(window->diskBar()->isHidden());
 	QCOMPARE(doc->undoStack()->count(), steps);
+	// the tab differs from the file: the edits undone leave it modified
+	doc->undoStack()->setIndex(0);
+	QVERIFY(!doc->isClean());
+	doc->undoStack()->setIndex(steps);
 	// the file as it is now is the remembered one: a Save asks nothing (EDIT-DOC-17)
 	QVERIFY(window->confirmDiskOverwrite(doc, &error));
 	// an answer the bar does not offer is refused
@@ -341,15 +381,28 @@ void TestDisk::test_unreadable()
 	file.write("not a diagram");
 	file.close();
 	window->checkDisk();
+	QCOMPARE(doc->diskStatus(), EditorDocument::diskChanged);
+	QString error;
+	QVERIFY(!window->answerDiskBar("reload", &error));
+	QVERIFY(!error.isEmpty());
 	QCOMPARE(doc->diskStatus(), EditorDocument::diskUnreadable);
 	QCOMPARE(stateCount(doc->model()), before);
 	QCOMPARE(window->diskBar()->text(), QString("h.graphml changed on disk and cannot be read"));
 	QVERIFY(window->diskBar()->compareButton()->isHidden());
-	// a readable file again: the clean tab reads it
+	// a readable file again: the bar offers it, Reload reads it
 	writeOver(doc->filePath(), "diagrams/geometry.graphml");
 	window->checkDisk();
+	QCOMPARE(doc->diskStatus(), EditorDocument::diskChanged);
+	QCOMPARE(stateCount(doc->model()), before);
+	QVERIFY2(window->answerDiskBar("reload", &error), qPrintable(error));
 	QCOMPARE(doc->diskStatus(), EditorDocument::diskOk);
 	QVERIFY(stateCount(doc->model()) != before);
+	// a git verb of the editor reading a file that cannot be read: the bar says so
+	QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+	file.write("not a diagram");
+	file.close();
+	window->checkDisk(nullptr, true);
+	QCOMPARE(doc->diskStatus(), EditorDocument::diskUnreadable);
 }
 
 // EDIT-DOC-17: a Save over a file changed since the read asks first, the batch refuses
@@ -397,36 +450,152 @@ void TestDisk::test_bar_follows_tab()
 	QVERIFY(window->diskBar()->isHidden());
 }
 
-// EDIT-DOC-14: a text tab reads its file again, the cursor kept
+// EDIT-DOC-14/15: a text tab gets the bar, Reload reads its file, the cursor kept
 void TestDisk::test_text_reload()
 {
-	QString path = dir->filePath("notes.md");
-	QVERIFY(QFile::copy("texts/notes.md", path));
-	QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner);
-	QString error;
-	QVERIFY(window->openFile(path, &error));
-	TextDocument* text = window->currentText();
+	TextDocument* text = openText("notes.md");
 	QVERIFY(text);
+	QString path = text->filePath();
+	QString old = text->text();
 	QTextCursor cursor = text->editor()->textCursor();
 	cursor.setPosition(2);
 	text->editor()->setTextCursor(cursor);
-	QFile file(path);
-	QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
-	file.write("# Rewritten\n\nby another program\n");
-	file.close();
+	writeText(path, "# Rewritten\n\nby another program\n");
 	window->checkDisk();
+	QCOMPARE(text->text(), old);
+	QCOMPARE(text->diskStatus(), EditorDocument::diskChanged);
+	QCOMPARE(window->diskBar()->text(), QString("notes.md changed on disk"));
+	QString error;
+	QVERIFY2(window->answerDiskBar("reload", &error), qPrintable(error));
 	QCOMPARE(text->text(), QString("# Rewritten\n\nby another program\n"));
 	QCOMPARE(text->editor()->textCursor().position(), 2);
 	QVERIFY(text->isClean());
+	QVERIFY(window->diskBar()->isHidden());
 	// an edited text gets the bar
 	text->editor()->insertPlainText("x");
 	QVERIFY(!text->isClean());
-	QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
-	file.write("third\n");
-	file.close();
+	writeText(path, "third\n");
 	window->checkDisk();
 	QCOMPARE(text->diskStatus(), EditorDocument::diskChanged);
 	QVERIFY(text->text().contains("x"));
+}
+
+// EDIT-DOC-14: a text reload is one undo step: Undo brings the old text back, modified;
+// a Markdown page rendered read-only shows the text read
+void TestDisk::test_text_reload_undo()
+{
+	TextDocument* text = openText("notes.md");
+	QVERIFY(text);
+	QString old = text->text();
+	window->actionReadOnly->trigger();
+	QVERIFY(text->showsRendered());
+	writeText(text->filePath(), "# Rewritten\n");
+	window->checkDisk();
+	QString error;
+	QVERIFY2(window->answerDiskBar("reload", &error), qPrintable(error));
+	QCOMPARE(text->text(), QString("# Rewritten\n"));
+	MarkdownView* view = text->page()->findChild<MarkdownView*>();
+	QVERIFY(view);
+	QCOMPARE(view->toPlainText().trimmed(), QString("Rewritten"));
+	QVERIFY(text->isClean());
+	QCOMPARE(text->undoStack()->count(), 1);
+	QCOMPARE(text->undoStack()->undoText(), QString("reload from disk"));
+	text->undoStack()->undo();
+	QCOMPARE(text->text(), old);
+	QVERIFY(!text->isClean());
+	text->undoStack()->redo();
+	QCOMPARE(text->text(), QString("# Rewritten\n"));
+	QVERIFY(text->isClean());
+}
+
+// EDIT-DOC-15: Keep in a tab without edits makes it modified; a Save then asks nothing
+void TestDisk::test_clean_keep()
+{
+	TextDocument* text = openText("notes.md");
+	QVERIFY(text);
+	QString old = text->text();
+	writeText(text->filePath(), "another\n");
+	window->checkDisk();
+	QCOMPARE(text->diskStatus(), EditorDocument::diskChanged);
+	QString error;
+	QVERIFY(window->answerDiskBar("keep", &error));
+	QCOMPARE(text->text(), old);
+	QCOMPARE(text->diskStatus(), EditorDocument::diskOk);
+	QVERIFY(!text->isClean());
+	QVERIFY(window->tabBar()->tabText(window->tabBar()->currentIndex()).endsWith("*"));
+	QVERIFY(window->diskBar()->isHidden());
+	qApp->setProperty("batchMode", true);
+	bool asked = !window->confirmDiskOverwrite(text, &error);
+	qApp->setProperty("batchMode", QVariant());
+	QVERIFY(!asked);
+	window->actionSave->trigger();
+	QVERIFY(text->isClean());
+	QFile file(text->filePath());
+	QVERIFY(file.open(QIODevice::ReadOnly));
+	QCOMPARE(QString::fromUtf8(file.readAll()), old);
+}
+
+// EDIT-DOC-14: after a git verb of the editor a clean tab reads its file without the bar, an
+// edited one gets it
+void TestDisk::test_git_follow()
+{
+	CyberiadaSMEditorDocument* doc = openCopy("diagrams/hierarchy.graphml", "h.graphml");
+	QVERIFY(doc);
+	int before = stateCount(doc->model());
+	TextDocument* text = openText("notes.md");
+	QVERIFY(text);
+	QString old = text->text();
+	text->editor()->insertPlainText("x");
+	writeOver(doc->filePath(), "diagrams/geometry.graphml");
+	writeText(text->filePath(), "switched\n");
+	window->checkDisk(nullptr, true);
+	QVERIFY(stateCount(doc->model()) != before);
+	QCOMPARE(doc->diskStatus(), EditorDocument::diskOk);
+	QVERIFY(doc->isClean());
+	QCOMPARE(text->diskStatus(), EditorDocument::diskChanged);
+	QVERIFY(text->text().contains("x"));
+	// a clean text follows as one undo step
+	window->closeDocument(text, true);
+	text = openText("notes.md");
+	QVERIFY(text);
+	writeText(text->filePath(), "switched\n");
+	window->checkDisk(nullptr, true);
+	QCOMPARE(text->text(), QString("switched\n"));
+	QCOMPARE(text->diskStatus(), EditorDocument::diskOk);
+	QCOMPARE(text->undoStack()->count(), 1);
+	QVERIFY(window->diskBar()->isHidden());
+	text->undoStack()->undo();
+	QCOMPARE(text->text(), old);
+}
+
+// EDIT-DOC-20: a tab with a bar carries the warning icon and the status in its tooltip
+void TestDisk::test_tab_mark()
+{
+	CyberiadaSMEditorDocument* first = openCopy("diagrams/hierarchy.graphml", "h.graphml");
+	QVERIFY(first);
+	TextDocument* second = openText("notes.md");
+	QVERIFY(second);
+	int a = window->tabBar()->currentIndex() == 0 ? 1 : 0;
+	int b = 1 - a;
+	QVERIFY(window->tabBar()->tabIcon(a).isNull());
+	QCOMPARE(window->tabBar()->tabToolTip(a), first->filePath());
+	writeOver(first->filePath(), "diagrams/geometry.graphml");
+	window->checkDisk();
+	QVERIFY(window->diskBar()->isHidden());
+	QVERIFY(!window->tabBar()->tabIcon(a).isNull());
+	QCOMPARE(window->tabBar()->tabToolTip(a), first->filePath() + "\nchanged on disk");
+	QVERIFY(window->tabBar()->tabIcon(b).isNull());
+	QVERIFY(QFile::remove(second->filePath()));
+	window->checkDisk();
+	QCOMPARE(window->tabBar()->tabToolTip(b), second->filePath() + "\nnot on disk");
+	QString error;
+	QVERIFY(window->answerDiskBar("keep", &error));
+	QVERIFY(window->tabBar()->tabIcon(b).isNull());
+	QCOMPARE(window->tabBar()->tabToolTip(b), second->filePath());
+	window->setCurrentDocument(first);
+	QVERIFY(window->answerDiskBar("reload", &error));
+	QVERIFY(window->tabBar()->tabIcon(a).isNull());
+	QCOMPARE(window->tabBar()->tabToolTip(a), first->filePath());
 }
 
 // EDIT-DOC-13: the watcher checks a file changed while the editor runs, a file
@@ -436,9 +605,13 @@ void TestDisk::test_watcher()
 	CyberiadaSMEditorDocument* doc = openCopy("diagrams/hierarchy.graphml", "h.graphml");
 	QVERIFY(doc);
 	int before = stateCount(doc->model());
+	QString error;
 	writeOver(doc->filePath(), "diagrams/geometry.graphml");
-	QTRY_VERIFY_WITH_TIMEOUT(stateCount(doc->model()) != before, 5000);
+	QTRY_COMPARE_WITH_TIMEOUT(doc->diskStatus(), EditorDocument::diskChanged, 5000);
+	QVERIFY(!window->diskBar()->isHidden());
+	QVERIFY2(window->answerDiskBar("reload", &error), qPrintable(error));
 	int after = stateCount(doc->model());
+	QVERIFY(after != before);
 	// the way git and a save replace a file: a new file renamed over the old one
 	QFile in("diagrams/hierarchy.graphml");
 	QVERIFY(in.open(QIODevice::ReadOnly));
@@ -446,11 +619,12 @@ void TestDisk::test_watcher()
 	QVERIFY(out.open(QIODevice::WriteOnly));
 	out.write(in.readAll());
 	QVERIFY(out.commit());
-	QTRY_VERIFY_WITH_TIMEOUT(stateCount(doc->model()) != after, 5000);
+	QTRY_COMPARE_WITH_TIMEOUT(doc->diskStatus(), EditorDocument::diskChanged, 5000);
+	QVERIFY2(window->answerDiskBar("reload", &error), qPrintable(error));
 	QCOMPARE(stateCount(doc->model()), before);
 	// and the replaced file is watched again
 	writeOver(doc->filePath(), "diagrams/geometry.graphml");
-	QTRY_VERIFY_WITH_TIMEOUT(stateCount(doc->model()) == after, 5000);
+	QTRY_COMPARE_WITH_TIMEOUT(doc->diskStatus(), EditorDocument::diskChanged, 5000);
 }
 
 QTEST_MAIN(TestDisk)

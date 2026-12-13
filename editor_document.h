@@ -67,8 +67,9 @@ public:
     virtual bool             isClean() const = 0;
     // write the document back to its file (false without one, or with the error)
     virtual bool             save(QString* error) { Q_UNUSED(error); return false; }
-    // read the file again in the mode and the flag of the tab, the undo history emptied
-    // (EDIT-DOC-14); false without a file, or with the error and the tab as it was
+    // read the file again in the mode and the flag of the tab, the undo history emptied (a
+    // text's: one undo step) (EDIT-DOC-14); false without a file, or with the error and the
+    // tab as it was
     virtual bool             reload(QString* error) { Q_UNUSED(error); return false; }
     // the file renamed (EDIT-GIT-11): the tab follows it to the path; false with the reason
     virtual bool             followFile(const QString& path, QString* error)

@@ -465,6 +465,7 @@ function(add_disk_test name input expected_code)
 endfunction()
 
 add_disk_test(reload diagrams/hierarchy.graphml 0)
+add_disk_test(clean-keep diagrams/hierarchy.graphml 0)
 add_disk_test(edited diagrams/hierarchy.graphml 0)
 add_disk_test(keep diagrams/hierarchy.graphml 0)
 add_disk_test(answer-reload diagrams/hierarchy.graphml 0)

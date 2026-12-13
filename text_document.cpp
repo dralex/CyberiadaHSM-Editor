@@ -732,7 +732,26 @@ bool TextDocument::reload(QString* error)
     if (!hasFile()) return false;
     int position = m_editor->textCursor().position();
     int scroll = m_editor->verticalScrollBar()->value();
-    if (!load(m_path, error)) return false;
+    QFile file(m_path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        if (error) *error = tr("Cannot read %1:\n%2").arg(m_path, file.errorString());
+        return false;
+    }
+    QString read = QString::fromUtf8(file.readAll());
+    // one undo step brings the old text back (EDIT-DOC-14)
+    if (read != text()) {
+        QTextCursor all(m_document);
+        all.select(QTextCursor::Document);
+        m_stepName = tr("reload from disk");
+        all.beginEditBlock();
+        all.insertText(read);
+        all.endEditBlock();
+        m_stepName.clear();
+    }
+    m_undo->setClean();
+    rememberDisk();
+    showPage();
+    checkText();
     QTextCursor cursor = m_editor->textCursor();
     cursor.setPosition(qBound(0, position, m_document->characterCount() - 1));
     m_editor->setTextCursor(cursor);

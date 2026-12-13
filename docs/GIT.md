@@ -363,7 +363,8 @@ branches but the current one; `branch -d` refuses the unmerged ones.
               changed, follow, tab clean -> read again (no bar)
               changed, otherwise       -> bar "changed on disk" [Reload] [Keep] [Compare]
                                           (Keep my edits in an edited tab)
-              changed, cannot be read  -> the tab as it was + the bar
+              read again (Reload, follow), cannot be read
+                                       -> the tab as it was + the bar "cannot be read"
  a tab with a bar: the warning icon on its tab, the status in its tooltip
  Reload:  diagram -> read again (mode, flag, zoom, scroll kept), the undo history emptied
           text    -> the whole text replaced in one undo step "reload from disk", clean

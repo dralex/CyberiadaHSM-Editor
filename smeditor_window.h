@@ -165,8 +165,9 @@ public:
     QTabBar*                tabBar() const { return documentTabs; }
     // the find bar under the documents (EDIT-FIND-1, docs/FIND.md)
     FindBar*                findBar() const { return m_findBar; }
-    // the disk check (EDIT-DOC-13..18, docs/GIT.md): the tab given, else every tab
-    void                    checkDisk(EditorDocument* doc = nullptr);
+    // the disk check (EDIT-DOC-13..18, docs/GIT.md): the tab given, else every tab; follow
+    // reads a clean tab again without the bar, after a git verb of the editor (EDIT-DOC-14)
+    void                    checkDisk(EditorDocument* doc = nullptr, bool follow = false);
     // an answer of the bar of the active tab — reload, keep, compare, close; false with
     // the reason without a bar or with an answer it does not offer (EDIT-DOC-18)
     bool                    answerDiskBar(const QString& answer, QString* error);
@@ -553,7 +554,7 @@ private:
     QFileSystemWatcher*     m_diskWatcher = nullptr;
     QTimer*                 m_diskTimer = nullptr;
     QSet<QString>           m_diskPending;
-    void                    checkDiskTab(EditorDocument* doc);
+    void                    checkDiskTab(EditorDocument* doc, bool follow);
     bool                    reloadTab(EditorDocument* doc, QString* error);
     void                    updateDiskBar();
     void                    updateDiskWatch();

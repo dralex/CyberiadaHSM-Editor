@@ -1,6 +1,7 @@
-# a clean tab reads its file again when another tab writes it (EDIT-DOC-13/14)
+# a clean tab gets the bar when another tab writes its file, Reload reads it (EDIT-DOC-14/15)
 new-document
 new-sm G0
 save h.graphml
 switch 0
 disk-check
+disk reload

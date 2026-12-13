@@ -40,6 +40,7 @@
 #include <QUndoGroup>
 #include <QStackedWidget>
 #include <QTabBar>
+#include <QStyle>
 #include <QActionGroup>
 #include <QEventLoop>
 #include <QHeaderView>
@@ -351,6 +352,8 @@ void CyberiadaSMEditorWindow::addTab(EditorDocument* doc)
     connect(doc->undoStack(), &QUndoStack::cleanChanged, this,
             [this, doc](bool clean) {
                 updateTabTitle(doc);
+                // Keep or Keep my edits (EDIT-DOC-15)
+                if (doc == active) updateDiskBar();
                 updateRepositoryMarks();
                 // a save writes a file of the work tree (EDIT-GIT-6)
                 if (clean) scheduleRepositoryRead();
@@ -469,7 +472,11 @@ void CyberiadaSMEditorWindow::updateTabTitle(EditorDocument* doc)
     int i = documents.indexOf(doc);
     if (i < 0) return;
     documentTabs->setTabText(i, doc->title() + doc->modeMarker() + (doc->isClean() ? "" : "*"));
-    documentTabs->setTabToolTip(i, doc->filePath());
+    // a background tab shows the bar it holds (EDIT-DOC-20)
+    bool bar = doc->diskBarShown();
+    documentTabs->setTabIcon(i, bar ? style()->standardIcon(QStyle::SP_MessageBoxWarning) : QIcon());
+    documentTabs->setTabToolTip(i, bar ? doc->filePath() + "\n" + DiskBar::statusText(doc->diskStatus())
+                                       : doc->filePath());
 }
 
 void CyberiadaSMEditorWindow::documentStateChanged(EditorDocument* doc)
@@ -666,26 +673,27 @@ void CyberiadaSMEditorWindow::changeEvent(QEvent* event)
     if (event->type() == QEvent::ActivationChange && isActiveWindow() &&
         !qApp->property("batchMode").toBool()) {
         QMetaObject::invokeMethod(this, [this]() {
-            checkDisk();
+            // a running git command checks at its end (EDIT-DOC-13)
+            if (!m_gitRunning) checkDisk();
             // a work tree made or gone meanwhile: the folder is looked up again (EDIT-GIT-2)
             updateRepositoryDock(true);
         }, Qt::QueuedConnection);
     }
 }
 
-void CyberiadaSMEditorWindow::checkDisk(EditorDocument* doc)
+void CyberiadaSMEditorWindow::checkDisk(EditorDocument* doc, bool follow)
 {
     if (doc) {
-        checkDiskTab(doc);
+        checkDiskTab(doc, follow);
         return;
     }
     const QList<EditorDocument*> tabs = documents;
     for (EditorDocument* tab : tabs) {
-        if (documents.contains(tab)) checkDiskTab(tab);
+        if (documents.contains(tab)) checkDiskTab(tab, follow);
     }
 }
 
-void CyberiadaSMEditorWindow::checkDiskTab(EditorDocument* doc)
+void CyberiadaSMEditorWindow::checkDiskTab(EditorDocument* doc, bool follow)
 {
     if (!doc->hasFile() || qobject_cast<ComparisonDocument*>(doc)) return;
     DiskState now;
@@ -701,8 +709,9 @@ void CyberiadaSMEditorWindow::checkDiskTab(EditorDocument* doc)
         if (doc->diskStatus() != EditorDocument::diskAbsent) doc->setDiskStatus(EditorDocument::diskAbsent);
         break;
     case DiskCheck::changed:
-        // a clean tab follows its file; the edits and a running plugin keep the tab (EDIT-DOC-14/15)
-        if (!doc->hasEdits() && !doc->pluginRun()) {
+        // a clean tab follows the files a git verb of the editor wrote, else it asks too; the
+        // edits and a running plugin keep the tab (EDIT-DOC-14/15)
+        if (follow && !doc->hasEdits() && !doc->pluginRun()) {
             QString error;
             if (reloadTab(doc, &error)) return;
             doc->setDiskStatus(EditorDocument::diskUnreadable);
@@ -740,9 +749,9 @@ void CyberiadaSMEditorWindow::updateDiskBar()
 {
     if (!m_diskBar) return;
     if (active && active->diskBarShown()) {
-        m_diskBar->setStatus(active->diskStatus(), active->title());
+        m_diskBar->setStatus(active->diskStatus(), active->title(), active->hasEdits());
     } else {
-        m_diskBar->setStatus(EditorDocument::diskOk, QString());
+        m_diskBar->setStatus(EditorDocument::diskOk, QString(), false);
     }
 }
 
@@ -758,14 +767,21 @@ bool CyberiadaSMEditorWindow::answerDiskBar(const QString& answer, QString* erro
     QString reason;
     if (answer == "reload" && !absent) {
         if (reloadTab(doc, &reason)) return true;
+        // the bar says why, without Compare (EDIT-DOC-14)
+        doc->setDiskStatus(EditorDocument::diskUnreadable);
         if (error) *error = reason;
         else QMessageBox::critical(this, tr("Reload"), reason);
         return false;
     }
     if (answer == "keep") {
-        // a gone file keeps the tab modified; a changed one is taken as it is now (EDIT-DOC-15/16)
-        if (absent) doc->dismissDiskBar();
-        else doc->rememberDisk();
+        // a gone file keeps the tab modified; a changed one is taken as it is now, and the tab
+        // differs from it: modified until a Save, an undo never clean (EDIT-DOC-15/16)
+        if (absent) {
+            doc->dismissDiskBar();
+        } else {
+            doc->rememberDisk();
+            doc->undoStack()->resetClean();
+        }
         return true;
     }
     if (answer == "compare" && status == EditorDocument::diskChanged) {
@@ -1865,8 +1881,11 @@ void CyberiadaSMEditorWindow::slotGitCommand(const QStringList& args, const GitR
 
 void CyberiadaSMEditorWindow::afterGitCommand(RepositoryService* service)
 {
-    // a command may rewrite the files under the tabs (EDIT-DOC-13) and changes the status
-    checkDisk();
+    // a command may rewrite the files under the tabs, the clean ones follow them (EDIT-DOC-13/14),
+    // and changes the status
+    checkDisk(nullptr, true);
+    // the watcher's events held while it ran (slotDiskPending)
+    if (!m_diskPending.isEmpty()) m_diskTimer->start();
     service->refresh(qApp->property("batchMode").toBool());
     updateRepositoryMarks();
     updateHistory();
@@ -2598,13 +2617,15 @@ void CyberiadaSMEditorWindow::slotDiskChanged(const QString& path)
 
 void CyberiadaSMEditorWindow::slotDiskPending()
 {
+    // a git command in the background is checked at its end (afterGitCommand)
+    if (m_gitRunning) return;
     QSet<QString> paths;
     paths.swap(m_diskPending);
     const QList<EditorDocument*> tabs = documents;
     for (EditorDocument* doc : tabs) {
         if (documents.contains(doc) && doc->hasFile() &&
             paths.contains(QFileInfo(doc->filePath()).absoluteFilePath())) {
-            checkDiskTab(doc);
+            checkDiskTab(doc, false);
         }
     }
     // a file replaced by a rename (git, a save) is watched no more: it is watched again
