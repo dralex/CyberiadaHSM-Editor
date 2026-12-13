@@ -50,7 +50,7 @@ CyberiadaSMEditorWindow                                                         
 | Markdown | `markdown` | CodeEditor; rendered when read-only | the toolbar hidden | outline | `[Markdown]` |
 | a language | `c`, `cpp`, `csharp`, `json`, `python`, a plugin's (`lua`) | CodeEditor | the toolbar hidden | none | `[C++]` ... |
 
-* Specified, not implemented (`EDITOR-SPEC.md` 0.94, `docs/ARCH.md`): Architecture `arch`
+* Specified, not implemented (`EDITOR-SPEC.md` 0.97, `docs/ARCH.md`): Architecture `arch`
   (canvas; the architecture tools; tree, properties; `[arch]`) and Record `record` (the record
   view, read-only; `[record]`).
 * A language mode is a language file: a built-in one of `syntax/`, or one a plugin brings in
@@ -364,7 +364,8 @@ Edit > Insert Image..., Insert Diagram..., Insert Link..., Insert Formula...
   written before the modes keep their place. In another tab the action is greyed out with the
   modes in the reason (`EDIT-PLUG-56`).
 * In a text tab `${input}` and `${output}` are `input.<ext>`, `output.<ext>` holding the text
-  (`EDIT-PLUG-57`); a `files` result opens a listed text file in a tab on a click.
+  (`EDIT-PLUG-57`); a `files` result opens a listed text file in a tab on a click, an
+  `open` result opens it at once, in its mode (`EDIT-PLUG-65`).
 * `result: "diff"` opens a diff tab with `${output}` as the base (`EDIT-PLUG-58`).
 * An unknown `result` greys out that action only, as an unknown `when` token does
   (`EDIT-PLUG-59`).

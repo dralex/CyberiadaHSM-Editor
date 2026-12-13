@@ -91,6 +91,15 @@ struct PluginFileChange {
     bool isNew = true;
 };
 
+// a document the plugin lists in ${open} (EDIT-PLUG-65)
+struct PluginOpenFile {
+    // absolute and clean: a relative line taken against the outdir
+    QString path;
+    // set by the window: its tab, -1 when it did not open, and why
+    int tab = -1;
+    QString error;
+};
+
 struct PluginResult {
     enum State {
         stateDone = 0,
@@ -112,6 +121,7 @@ struct PluginResult {
     std::string document;
     QList<PluginDiagnostic> diagnostics;
     QList<PluginFileChange> files;
+    QList<PluginOpenFile> openFiles;
     // the directories a dump prints by name, never as paths (EDIT-PLUG-28)
     QString runDir;
     QString pluginDir;
@@ -176,6 +186,9 @@ public:
     // the diagnostics file (docs/PLUGIN-API.md); false when it is malformed
     static bool          readDiagnostics(const QByteArray& json, QList<PluginDiagnostic>* out,
                                          QString* error);
+    // the ${open} list against base (EDIT-PLUG-65); false when it is not UTF-8
+    static bool          readOpenList(const QByteArray& bytes, const QString& base,
+                                      QList<PluginOpenFile>* out, QString* error);
     // the \r\n line ends of a chunk of output as \n; a \r closing the chunk waits in
     // pendingCr for the next one, which may start with its \n
     static QString       lineFeeds(QString text, bool* pendingCr);

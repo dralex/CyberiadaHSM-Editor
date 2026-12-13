@@ -25,6 +25,7 @@
 #include <QScrollBar>
 
 #include "cyberiadasm_editor_document.h"
+#include "cyberiada_constants.h"
 #include "diagram_find.h"
 #include "editable_text_item.h"
 #include "plugin_runner.h"
@@ -49,6 +50,7 @@ CyberiadaSMEditorDocument::CyberiadaSMEditorDocument(QObject* parent):
     connect(m_model, &CyberiadaSMModel::inspectedChanged, this, &CyberiadaSMEditorDocument::refreshMode);
     connect(m_model, &CyberiadaSMModel::documentTypeChanged, this, &CyberiadaSMEditorDocument::refreshMode);
     lastTitle = title();
+    lastPlatform = platform();
     lastMode = mode();
 }
 
@@ -256,15 +258,23 @@ QString CyberiadaSMEditorDocument::documentName() const
     return root ? QString::fromStdString(root->get_name()) : QString();
 }
 
+QString CyberiadaSMEditorDocument::platform() const
+{
+    const Cyberiada::LocalDocument* root = m_model->rootDocument();
+    return root ? QString::fromStdString(root->meta().get_string(METAINFORMATION_KEY_PLATFORM)) : QString();
+}
+
 void CyberiadaSMEditorDocument::announceTitle()
 {
     lastTitle = title();
+    lastPlatform = platform();
     emit titleChanged();
 }
 
 void CyberiadaSMEditorDocument::refreshTitle()
 {
-    if (title() != lastTitle) announceTitle();
+    // the window title carries the platform too (EDIT-DOC-19)
+    if (title() != lastTitle || platform() != lastPlatform) announceTitle();
 }
 
 PluginDocumentFacts CyberiadaSMEditorDocument::pluginFacts() const
@@ -279,6 +289,8 @@ PluginDocumentFacts CyberiadaSMEditorDocument::pluginFacts() const
     facts.file = own.file;
     facts.saved = own.saved;
     facts.selection = !m_scene->selectedIds().isEmpty();
+    int current = facts.machineIds.indexOf(m_scene->currentStateMachineId());
+    if (current >= 0) facts.currentMachine = facts.machineNames.at(current);
     return facts;
 }
 

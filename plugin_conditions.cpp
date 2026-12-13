@@ -203,6 +203,9 @@ QString PluginConditions::checkSystem(const PluginRequirements& requirements, co
 void PluginConditions::readDocument(const Cyberiada::Document* document, PluginDocumentFacts* facts)
 {
     facts->machines = 0;
+    facts->machineNames.clear();
+    facts->machineIds.clear();
+    facts->currentMachine.clear();
     facts->initial = false;
     facts->fa = false;
     facts->faFinding.clear();
@@ -211,9 +214,17 @@ void PluginConditions::readDocument(const Cyberiada::Document* document, PluginD
     Cyberiada::ConstStateMachineList machines = document->get_state_machines();
     facts->machines = static_cast<int>(machines.size());
     facts->initial = !machines.empty();
+    QStringList names;
     for (const Cyberiada::StateMachine* sm: machines) {
         if (!sm->has_initial()) facts->initial = false;
+        names.append(QString::fromStdString(sm->get_name()));
+        facts->machineIds.append(QString::fromStdString(sm->get_id()));
     }
+    for (int i = 0; i < names.size(); i++) {
+        bool byId = names.at(i).isEmpty() || names.count(names.at(i)) > 1;
+        facts->machineNames.append(byId ? facts->machineIds.at(i) : names.at(i));
+    }
+    if (!facts->machineNames.isEmpty()) facts->currentMachine = facts->machineNames.first();
     const Cyberiada::DocumentMetainformation& meta = document->meta();
     if (!meta.standard_version.empty()) {
         facts->meta.insert("standardVersion", QString::fromStdString(meta.standard_version));

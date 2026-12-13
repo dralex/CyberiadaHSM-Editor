@@ -1,0 +1,28 @@
+{
+  "api": 1,
+  "id": "machines",
+  "name": "Machines",
+  "version": "0.1.0",
+  "parameters": [
+    {
+      "id": "main",
+      "type": "string",
+      "label": "State machine",
+      "scope": "document",
+      "machine": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "show",
+      "label": "Show",
+      "result": "log",
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "args",
+        "${param:main}",
+        "${selection}"
+      ]
+    }
+  ]
+}

@@ -52,6 +52,8 @@
 #define LOOP_LABEL_GAP       4
 #define LOOP_SIDE_TIE        0.5
 
+// the parameter key of the platform, in the window title (EDIT-DOC-19)
+#define METAINFORMATION_KEY_PLATFORM          "platform"
 // the parameter key of the code language (EDIT-TEXT-7)
 #define METAINFORMATION_KEY_PLATFORM_LANGUAGE "platformLanguage"
 // the default markup of the informal comments (EDIT-TEXT-11)

@@ -1,6 +1,7 @@
 # Git in the Editor — Architecture
 
-**Document version:** 0.9 (2026-11-30), the branch line, the actions apart from the filters,
+**Document version:** 0.10 (2026-12-13), the disk bar of a tab without edits, the tab mark
+and the undoable text reload; 0.9 (2026-11-30), the branch line, the actions apart from the filters,
 the remotes (Fetch, Pull, Push) in the background and Merge reviewed in the diff tabs; 0.8
 (2026-11-24), the status markers on the icons, the icon tools of
 the dock in one row, Untracked a filter of the model, the alternating History rows, one dock apart from the structure tree,
@@ -8,7 +9,7 @@ the History its tab; 0.7, the docks at the right — specified (stage 0) and imp
 (stage 2), the git core (stage 3), the Repository dock (stage 4), the verbs, the commit, the
 compares and the history (stage 5), the branches (stage 6); the git plugin retired from the
 packaging (stage 7). The requirements are
-`EDIT-GIT-1..31` in `EDITOR-SPEC.md` §4.20, the disk check `EDIT-DOC-13..18` §4.11 and the
+`EDIT-GIT-1..31` in `EDITOR-SPEC.md` §4.20, the disk check `EDIT-DOC-13..18, 20` §4.11 and the
 docks `EDIT-UI-6`.
 
 The editor shows and changes the git repository of the active tab itself: the files of the
@@ -349,16 +350,25 @@ branches but the current one; `branch -d` refuses the unmerged ones.
    set by every read and every write of the tab's file                disk_state.*
  the window: a QFileSystemWatcher on the files of the open tabs, the events joined
    for DISK_CHECK_DELAY_MS (a path re-added after git or a save replaced the file by a rename)
- triggers: the watcher, the window activation, a git verb's end, the batch disk-check
+ triggers: ask     the watcher (held while a background git command runs), the window
+                   activation, the batch disk-check
+           follow  the end of a git verb of the editor (Discard reads its tabs itself)
         |
         v
- check(tab):  size+mtime same          -> nothing, unless read within 2 s of the mtime
-              digest same              -> take the new state (a touch, our own save)
+ check(tab, follow):
+              size+mtime same          -> nothing, unless read within 2 s of the mtime
+              digest same              -> take the new state (a touch, our own save); the
+                                          bar of the tab, if any, goes
               file gone                -> bar "not on disk" [Close] [Keep]; modified
-              changed, tab clean       -> read again (mode, flag, zoom, scroll kept)
-              changed, tab edited      -> bar "changed on disk" [Reload] [Keep my edits]
-                                          [Compare]
-              changed, cannot be read  -> the tab as it was + the bar
+              changed, follow, tab clean -> read again (no bar)
+              changed, otherwise       -> bar "changed on disk" [Reload] [Keep] [Compare]
+                                          (Keep my edits in an edited tab)
+              read again (Reload, follow), cannot be read
+                                       -> the tab as it was + the bar "cannot be read"
+ a tab with a bar: the warning icon on its tab, the status in its tooltip
+ Reload:  diagram -> read again (mode, flag, zoom, scroll kept), the undo history emptied
+          text    -> the whole text replaced in one undo step "reload from disk", clean
+ Keep:    the file's state remembered, the undo stack's clean state reset -> modified
  Save: the file changed since the remembered state -> "Overwrite it?" (Cancel default)
 ```
 
@@ -371,10 +381,14 @@ branches but the current one; `branch -d` refuses the unmerged ones.
   it runs the same on every machine.
 * A tab with a running plugin is treated as an edited one: the run read the old bytes, and a
   reload under it would break its result.
-* *Keep my edits* takes the file's state as the remembered one: the next Save writes without
-  a question, as the user chose.
-* A reload empties the undo history: the history of the old bytes does not apply to the new
-  ones.
+* The editor changes no tab unasked: a file written by another program, a terminal git or
+  another tab gets the bar, a tab without edits too. A git verb of the editor was asked for,
+  so its end reads the tabs without edits again.
+* *Keep my edits* (*Keep*) takes the file's state as the remembered one and makes the tab
+  modified: the tab differs from its file, so closing asks, Undo never makes it clean, and the
+  next Save writes without a question, as the user chose.
+* A diagram reload empties the undo history: the history of the old bytes does not apply to
+  the new ones. A text reload is an edit of the whole text, so Undo brings the old text back.
 * Discard reads its tabs again even with edits: the confirmation named them
   (`EDIT-GIT-10`).
 
@@ -476,7 +490,16 @@ background command; 3 Fetch, Pull, Push; 4 Merge, its review and conflicts, Abor
 * The commit takes the index; the dialog shows it and never stages.
 * Local branches only; a switch saves the unsaved tabs first, then checks the open tabs
   against the disk.
-* A file changed on disk reloads a clean tab, bars an edited one.
+* A file changed on disk reloads a clean tab, bars an edited one (changed in 0.10).
+
+## Decisions of 0.10
+
+* A tab without edits asks before it is read again: a text that changes under the reader
+  unnoticed is worse than a bar to answer. Every tab, a diagram too.
+* The git verbs of the editor still read the tabs without edits again: the user asked for the
+  change.
+* *Keep* makes the tab modified; the warning icon on the tab shows a bar of a background tab.
+* A text reload is one undo step; a diagram reload empties the history as before.
 
 ## Decisions of 0.9
 

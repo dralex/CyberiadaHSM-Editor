@@ -45,9 +45,10 @@ class PluginParameterDialog : public QDialog {
     Q_OBJECT
 
 public:
+    // machines: the list of a machine parameter (EDIT-PLUG-66)
     PluginParameterDialog(const QString& title, const QList<const PluginParameter*>& parameters,
                           const PluginValues& values, const QString& acceptText,
-                          QWidget* parent = nullptr);
+                          QWidget* parent = nullptr, const QStringList& machines = QStringList());
 
     PluginValues values() const;
     // the editor widget of a parameter (the tests address it)
@@ -62,6 +63,7 @@ private:
     QString      value(const PluginParameter* parameter) const;
 
     QList<const PluginParameter*> parameters;
+    QStringList                   machines;
     QMap<QString, QWidget*>       editors;
     QPushButton*                  runButton = nullptr;
 };

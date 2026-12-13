@@ -260,6 +260,8 @@ void CyberiadaSMEditorScene::slotSelectionChanged() {
 
         if(!element) return;
         MY_ASSERT(element);
+        // new elements land in the machine the user is working in
+        if (Cyberiada::StateMachine* sm = model->rootDocument()->get_parent_sm(element)) currentSM = sm;
 		QModelIndex index = model->elementToIndex(element);
         emit elementSelected(index);
 	}
@@ -1958,4 +1960,15 @@ QStringList CyberiadaSMEditorScene::selectedIds() const
     const Cyberiada::LocalDocument* root = model ? model->rootDocument() : nullptr;
     if (root) collectSelected(root, elementIdToItemMap, &ids);
     return ids;
+}
+
+QString CyberiadaSMEditorScene::currentStateMachineId() const
+{
+    const Cyberiada::LocalDocument* root = model ? model->rootDocument() : nullptr;
+    if (!root || !currentSM) return QString();
+    // the pointer outlives a deleted machine: compared, not followed, until found
+    for (const Cyberiada::StateMachine* sm: root->get_state_machines()) {
+        if (sm == currentSM) return QString::fromStdString(sm->get_id());
+    }
+    return QString();
 }

@@ -72,6 +72,7 @@ struct PluginParameter {
     bool saveFile = false;       // file: choose a new file
     bool create = false;         // dir: make a missing directory
     QString exportName;          // secret: the variable of the child process
+    bool machine = false;        // string: the state machines of the document
 
     bool isStored() const { return scope != scopeRun; }
 };
@@ -94,6 +95,8 @@ struct PluginAction {
         resultFiles,
         resultLog,
         resultDiff,
+        // the documents the plugin lists in ${open} (EDIT-PLUG-65)
+        resultOpen,
         // a result this editor does not know: the action needs a newer one (EDIT-PLUG-59)
         resultUnknown
     };

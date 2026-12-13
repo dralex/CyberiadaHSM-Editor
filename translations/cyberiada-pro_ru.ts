@@ -194,7 +194,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorDocument</name>
     <message>
-        <location filename="../cyberiadasm_editor_document.cpp" line="+145"/>
+        <location filename="../cyberiadasm_editor_document.cpp" line="+147"/>
         <source>%1 has unsaved edits: save it before renaming it</source>
         <translation>В %1 есть несохранённые правки: сохраните его перед переименованием</translation>
     </message>
@@ -207,7 +207,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorScene</name>
     <message>
-        <location filename="../cyberiadasm_editor_scene.cpp" line="+1266"/>
+        <location filename="../cyberiadasm_editor_scene.cpp" line="+1268"/>
         <location line="+35"/>
         <location line="+152"/>
         <location line="+35"/>
@@ -327,7 +327,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorWindow</name>
     <message>
-        <location filename="../smeditor_window.cpp" line="+236"/>
+        <location filename="../smeditor_window.cpp" line="+237"/>
         <source>Output panel</source>
         <translation>Панель вывода</translation>
     </message>
@@ -337,7 +337,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Менеджер плагинов...</translation>
     </message>
     <message>
-        <location line="+293"/>
+        <location line="+299"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
@@ -347,7 +347,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Для документа %1 выполняется плагин. Остановить его и закрыть?</translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+66"/>
         <source>Cannot open %1:
 %2
 </source>
@@ -356,7 +356,7 @@ Ctrl+клик мыши — открыть</translation>
 </translation>
     </message>
     <message>
-        <location line="+457"/>
+        <location line="+466"/>
         <source>no upstream</source>
         <translation type="unfinished">нет вышестоящей ветки</translation>
     </message>
@@ -401,12 +401,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Ветки: переключить, создать, удалить</translation>
     </message>
     <message>
-        <location line="+1501"/>
+        <location line="+1504"/>
         <source>! %1 does not open in the editor: %2</source>
         <translation type="unfinished">! %1 не открывается в редакторе: %2</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+90"/>
         <source>Undefined</source>
         <translation>Не задан</translation>
     </message>
@@ -447,7 +447,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="vanished">(режим инспектора)</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+33"/>
         <source>Unsaved changes</source>
         <translation>Несохраненные изменения</translation>
     </message>
@@ -544,8 +544,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>нет документа</translation>
     </message>
     <message>
-        <location line="-2002"/>
-        <location line="+2012"/>
+        <location line="-2005"/>
+        <location line="+2015"/>
         <source>a plugin is running on the document</source>
         <translation>для документа выполняется плагин</translation>
     </message>
@@ -554,8 +554,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="vanished">в режиме инспектора документ доступен только для чтения</translation>
     </message>
     <message>
-        <location line="-1978"/>
-        <location line="+2015"/>
+        <location line="-1981"/>
+        <location line="+2018"/>
         <source>the document cannot be encoded</source>
         <translation>не удалось сериализовать документ</translation>
     </message>
@@ -582,12 +582,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="-174"/>
-        <location line="+186"/>
+        <location line="+188"/>
         <source>Plugin: %1</source>
         <translation>Плагин: %1</translation>
     </message>
     <message>
-        <location line="-2433"/>
+        <location line="-2438"/>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
@@ -597,18 +597,18 @@ Ctrl+клик мыши — открыть</translation>
         <translation>режим %1 недоступен</translation>
     </message>
     <message>
-        <location line="+2028"/>
+        <location line="+2031"/>
         <source>the inspection tab is read-only</source>
         <translation>вкладка инспекции доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-2007"/>
-        <location line="+2008"/>
+        <location line="-2010"/>
+        <location line="+2011"/>
         <source>the tab is read-only</source>
         <translation>вкладка доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-3122"/>
+        <location line="-3130"/>
         <source>History</source>
         <translation>История</translation>
     </message>
@@ -645,22 +645,22 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+62"/>
         <location line="+419"/>
         <location line="+10"/>
-        <location line="+514"/>
+        <location line="+517"/>
         <source>merge</source>
         <translation>слияние</translation>
     </message>
     <message>
-        <location line="-1119"/>
+        <location line="-1122"/>
         <location line="+114"/>
         <location line="+62"/>
         <location line="+419"/>
         <location line="+10"/>
-        <location line="+514"/>
+        <location line="+517"/>
         <source>rebase</source>
         <translation>перебазирование</translation>
     </message>
     <message>
-        <location line="-1114"/>
+        <location line="-1117"/>
         <source>New Branch...</source>
         <translation>Новая ветка...</translation>
     </message>
@@ -744,12 +744,12 @@ Ctrl+клик мыши — открыть</translation>
         <location line="-415"/>
         <location line="+419"/>
         <location line="+10"/>
-        <location line="+514"/>
+        <location line="+517"/>
         <source>a %1 is in progress</source>
         <translation type="unfinished">идёт %1</translation>
     </message>
     <message>
-        <location line="-939"/>
+        <location line="-942"/>
         <source>no branch to pull into: HEAD is detached</source>
         <translation type="unfinished">нет ветки, в которую извлекать: HEAD отсоединён</translation>
     </message>
@@ -921,33 +921,33 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="-50"/>
-        <location line="+809"/>
+        <location line="+812"/>
         <location line="+4"/>
         <location line="+6"/>
         <source>Abort Merge</source>
         <translation type="unfinished">Прервать слияние</translation>
     </message>
     <message>
-        <location line="-816"/>
+        <location line="-819"/>
         <source>Branch</source>
         <translation>Ветка</translation>
     </message>
     <message>
         <location line="+33"/>
         <location line="+164"/>
-        <location line="+689"/>
+        <location line="+692"/>
         <source>Stage</source>
         <translation>В план коммита</translation>
     </message>
     <message>
-        <location line="-851"/>
+        <location line="-854"/>
         <location line="+164"/>
-        <location line="+693"/>
+        <location line="+696"/>
         <source>Unstage</source>
         <translation>Из плана коммита</translation>
     </message>
     <message>
-        <location line="-819"/>
+        <location line="-822"/>
         <source>Rename...</source>
         <translation>Переименовать...</translation>
     </message>
@@ -985,23 +985,23 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+523"/>
+        <location line="+526"/>
         <source>%1 has no commits to merge into</source>
         <translation type="unfinished">в %1 нет коммитов, в которые можно слить</translation>
     </message>
     <message>
-        <location line="-520"/>
+        <location line="-523"/>
         <source>Merge a branch into %1</source>
         <translation type="unfinished">Слить ветку в %1</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+548"/>
+        <location line="+551"/>
         <source>no merge is in progress</source>
         <translation type="unfinished">слияние не идёт</translation>
     </message>
     <message>
-        <location line="-547"/>
+        <location line="-550"/>
         <source>Abort the merge in progress</source>
         <translation type="unfinished">Прервать идущее слияние</translation>
     </message>
@@ -1037,18 +1037,18 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+590"/>
+        <location line="+593"/>
         <source>Take Ours</source>
         <translation type="unfinished">Взять нашу версию</translation>
     </message>
     <message>
-        <location line="-589"/>
-        <location line="+589"/>
+        <location line="-592"/>
+        <location line="+592"/>
         <source>Take Theirs</source>
         <translation type="unfinished">Взять их версию</translation>
     </message>
     <message>
-        <location line="-583"/>
+        <location line="-586"/>
         <source>Copy Path</source>
         <translation>Копировать путь</translation>
     </message>
@@ -1058,7 +1058,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Копировать относительный путь</translation>
     </message>
     <message>
-        <location line="+80"/>
+        <location line="+83"/>
         <source>no file to stage</source>
         <translation>нет файла для плана коммита</translation>
     </message>
@@ -1274,7 +1274,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Коммит</translation>
     </message>
     <message>
-        <location line="+169"/>
+        <location line="+171"/>
         <source>Text file</source>
         <translation>Текстовый файл</translation>
     </message>
@@ -1323,7 +1323,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1: не элемент конечного автомата</translation>
     </message>
     <message>
-        <location line="+478"/>
+        <location line="+481"/>
         <location line="+27"/>
         <location line="+7"/>
         <source>Save Text</source>
@@ -1340,20 +1340,20 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 (*%2)</translation>
     </message>
     <message>
-        <location line="-642"/>
+        <location line="-645"/>
         <location line="+55"/>
-        <location line="+587"/>
+        <location line="+590"/>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
     <message>
-        <location line="-2796"/>
-        <location line="+1194"/>
+        <location line="-2804"/>
+        <location line="+1199"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location line="+1268"/>
+        <location line="+1271"/>
         <source>Element</source>
         <translation>Элемент</translation>
     </message>
@@ -1363,28 +1363,28 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Изменение</translation>
     </message>
     <message>
-        <location line="-1174"/>
+        <location line="-1177"/>
         <source>a diff tab is opened by Document &gt; Compare with...</source>
         <translation>вкладку сравнения открывает «Документ &gt; Сравнить с...»</translation>
     </message>
     <message>
-        <location line="-2097"/>
+        <location line="-2107"/>
         <source>Reload</source>
         <translation>Перечитать</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+18"/>
         <source>on disk</source>
         <translation>на диске</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+1736"/>
+        <location line="+1739"/>
         <source>Compare</source>
         <translation>Сравнить</translation>
     </message>
     <message>
-        <location line="-1715"/>
+        <location line="-1718"/>
         <source>%1 changed on disk. Overwrite it?</source>
         <translation>Файл %1 изменён на диске. Перезаписать его?</translation>
     </message>
@@ -1404,13 +1404,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">Репозиторий: %1</translation>
     </message>
     <message>
-        <location line="+1695"/>
+        <location line="+1698"/>
         <source>The document has no file</source>
         <translation>У документа нет файла</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1005"/>
+        <location line="+1007"/>
         <source>%1 is not in a git repository</source>
         <translation>%1 не в репозитории git</translation>
     </message>
@@ -1618,7 +1618,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Граф CyberiadaML (*.graphml)</translation>
     </message>
     <message>
-        <location line="+261"/>
+        <location line="+264"/>
         <source>Changes</source>
         <translation>Изменения</translation>
     </message>
@@ -1664,13 +1664,43 @@ Ctrl+клик мыши — открыть</translation>
         <translation>вкладка сравнения не даёт плагину входных данных</translation>
     </message>
     <message>
-        <location line="+255"/>
+        <location line="+257"/>
         <location line="+10"/>
         <source>the document is read-only</source>
         <translation>документ доступен только для чтения</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+91"/>
+        <source>the file is in the run directory, which is removed after the run</source>
+        <translation type="unfinished">файл находится в каталоге запуска, который удаляется после запуска</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>the file does not exist</source>
+        <translation type="unfinished">файл не существует</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>the path is not a file</source>
+        <translation type="unfinished">путь не является файлом</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>the file is neither a diagram nor a text of a known mode</source>
+        <translation type="unfinished">файл не является ни диаграммой, ни текстом известного режима</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>the file cannot be loaded</source>
+        <translation type="unfinished">файл не удается загрузить</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>the document %1 cannot be opened: %2</source>
+        <translation type="unfinished">документ %1 не удается открыть: %2</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Session</source>
         <translation>Сессия</translation>
     </message>
@@ -1681,12 +1711,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+196"/>
+        <location line="+215"/>
         <source>Run</source>
         <translation>Запустить</translation>
     </message>
     <message>
-        <location line="-194"/>
+        <location line="-213"/>
         <source>Pause</source>
         <translation>Пауза</translation>
     </message>
@@ -1721,20 +1751,20 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить журнал...</translation>
     </message>
     <message>
-        <location line="-3761"/>
+        <location line="-3827"/>
         <location line="+239"/>
-        <location line="+3779"/>
+        <location line="+3865"/>
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
     <message>
-        <location line="-56"/>
+        <location line="-57"/>
         <source>%1 - Settings</source>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-4678"/>
-        <location line="+4679"/>
+        <location line="-4763"/>
+        <location line="+4764"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -1778,7 +1808,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>обновление геометрии</translation>
     </message>
     <message>
-        <location line="+260"/>
+        <location line="+261"/>
         <source>id</source>
         <translation>идентификатор</translation>
     </message>
@@ -1805,9 +1835,9 @@ Ctrl+клик мыши — открыть</translation>
         <translation>действие</translation>
     </message>
     <message>
-        <location line="-501"/>
+        <location line="-502"/>
         <location line="+22"/>
-        <location line="+510"/>
+        <location line="+511"/>
         <location line="+19"/>
         <location line="+114"/>
         <location line="+14"/>
@@ -1816,7 +1846,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>геометрия</translation>
     </message>
     <message>
-        <location line="-914"/>
+        <location line="-915"/>
         <source>document type</source>
         <translation>тип документа</translation>
     </message>
@@ -1826,7 +1856,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>геометрия комментария</translation>
     </message>
     <message>
-        <location line="+587"/>
+        <location line="+588"/>
         <location line="+18"/>
         <source>label</source>
         <translation>подпись</translation>
@@ -1843,12 +1873,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+43"/>
-        <location line="+1702"/>
+        <location line="+1751"/>
         <source>reparent</source>
         <translation>смена родителя</translation>
     </message>
     <message>
-        <location line="-1635"/>
+        <location line="-1676"/>
         <source>comment</source>
         <translation>комментарий</translation>
     </message>
@@ -1933,7 +1963,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>удаление</translation>
     </message>
     <message>
-        <location line="+751"/>
+        <location line="+783"/>
         <source>paste</source>
         <translation>вставка</translation>
     </message>
@@ -2602,6 +2632,21 @@ Ctrl+клик мыши — открыть</translation>
         <source>Keep my edits</source>
         <translation>Оставить мои правки</translation>
     </message>
+    <message>
+        <location line="+14"/>
+        <source>changed on disk</source>
+        <translation type="unfinished">изменён на диске</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>changed on disk and cannot be read</source>
+        <translation type="unfinished">изменён на диске и не читается</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>not on disk</source>
+        <translation type="unfinished">нет на диске</translation>
+    </message>
 </context>
 <context>
     <name>DocumentMode</name>
@@ -3019,7 +3064,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>Indenter</name>
     <message>
-        <location filename="../indenter.cpp" line="+174"/>
+        <location filename="../indenter.cpp" line="+175"/>
         <source>indent region</source>
         <translation>расстановка отступов</translation>
     </message>
@@ -4091,6 +4136,18 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+6"/>
+        <source>opened %1</source>
+        <comment>plugin file</comment>
+        <translation type="unfinished">открыт файл %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>not opened %1: %2</source>
+        <comment>plugin file</comment>
+        <translation type="unfinished">не открыт файл %1: %2</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>new %1</source>
         <comment>plugin file</comment>
         <translation>новый файл %1</translation>
@@ -4158,7 +4215,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>PluginParameterDialog</name>
     <message>
-        <location filename="../dialogs/plugin_parameter_dialog.cpp" line="+194"/>
+        <location filename="../dialogs/plugin_parameter_dialog.cpp" line="+208"/>
         <source>env:NAME or file:PATH</source>
         <translation>env:ИМЯ или file:ПУТЬ</translation>
     </message>
@@ -4228,7 +4285,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>PluginRunner</name>
     <message>
-        <location filename="../plugin_runner.cpp" line="+123"/>
+        <location filename="../plugin_runner.cpp" line="+125"/>
         <source>the variable at &apos;%1&apos; is not closed</source>
         <translation>переменная в «%1» не закрыта</translation>
     </message>
@@ -4249,7 +4306,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>аргумент командной строки пуст</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
+        <source>the open file is not UTF-8</source>
+        <translation type="unfinished">файл открываемых документов не в кодировке UTF-8</translation>
+    </message>
+    <message>
+        <location line="+27"/>
         <source>the diagnostics file is not a JSON array</source>
         <translation>файл замечаний не является массивом JSON</translation>
     </message>
@@ -4309,7 +4371,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>папка вывода «%1» не существует</translation>
     </message>
     <message>
-        <location line="+59"/>
+        <location line="+60"/>
         <source>the plugin has no action &apos;%1&apos;</source>
         <translation>у плагина нет действия «%1»</translation>
     </message>
@@ -4329,7 +4391,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>документ не сохранен</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>cannot write a parameter file</source>
         <translation>не удается записать файл параметра</translation>
     </message>
@@ -4371,7 +4433,17 @@ Ctrl+клик мыши — открыть</translation>
         <translation>выходной документ отсутствует</translation>
     </message>
     <message>
-        <location line="-13"/>
+        <location line="+53"/>
+        <source>the open file is missing</source>
+        <translation type="unfinished">файл открываемых документов отсутствует</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>the open file cannot be read</source>
+        <translation type="unfinished">файл открываемых документов не удается прочитать</translation>
+    </message>
+    <message>
+        <location line="-71"/>
         <location line="+17"/>
         <source>the output document cannot be read</source>
         <translation>выходной документ не удается прочитать</translation>
@@ -4687,7 +4759,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>PluginValues</name>
     <message>
-        <location filename="../plugin_values.cpp" line="+97"/>
+        <location filename="../plugin_values.cpp" line="+105"/>
         <source>the value &apos;%1&apos; does not fit the %2 parameter &apos;%3&apos;</source>
         <translation>значение «%1» не подходит для параметра «%3» типа %2</translation>
     </message>
@@ -6433,13 +6505,19 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+27"/>
+        <location line="+28"/>
         <source>Cannot read %1:
 %2</source>
         <translation>Не удаётся прочитать %1:
 %2</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+8"/>
+        <source>reload from disk</source>
+        <translation type="unfinished">перечитывание с диска</translation>
+    </message>
+    <message>
+        <location line="+21"/>
         <source>Cannot write %1:
 %2</source>
         <translation>Не удаётся записать %1:

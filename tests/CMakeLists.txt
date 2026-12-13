@@ -465,6 +465,7 @@ function(add_disk_test name input expected_code)
 endfunction()
 
 add_disk_test(reload diagrams/hierarchy.graphml 0)
+add_disk_test(clean-keep diagrams/hierarchy.graphml 0)
 add_disk_test(edited diagrams/hierarchy.graphml 0)
 add_disk_test(keep diagrams/hierarchy.graphml 0)
 add_disk_test(answer-reload diagrams/hierarchy.graphml 0)
@@ -1284,6 +1285,25 @@ add_plugin_test(diagnostics-bad INPUT diagrams/choice.graphml PLUGIN checker:bad
 add_plugin_test(files INPUT diagrams/hierarchy.graphml PLUGIN files PARAMS dir=<work>/out DUMP_PLUGIN CLEAN)
 add_plugin_test(files-changed INPUT diagrams/hierarchy.graphml PLUGIN files PARAMS dir=<work>
   SEED plugins/data/prompt.md>README DUMP_PLUGIN)
+# the open result (EDIT-PLUG-65)
+add_plugin_test(open PLUGIN opener:project PARAMS dir=<work>/out name=demo DUMP_PLUGIN DUMP_TABS CLEAN)
+add_plugin_test(open-tab INPUT diagrams/hierarchy.graphml PLUGIN opener:project PARAMS dir=<work>/out
+  name=demo DUMP_PLUGIN DUMP_TABS CLEAN)
+add_plugin_test(open-two PLUGIN opener:two PARAMS dir=<work>/out DUMP_PLUGIN DUMP_TABS CLEAN)
+add_plugin_test(open-text PLUGIN opener:notes PARAMS dir=<work>/out DUMP_PLUGIN DUMP_TABS CLEAN)
+add_plugin_test(open-missing PLUGIN opener:missing PARAMS dir=<work>/out DUMP_PLUGIN DUMP_TABS CLEAN
+  EXPECTED 6)
+add_plugin_test(open-rundir PLUGIN opener:rundir DUMP_PLUGIN DUMP_TABS EXPECTED 6)
+add_plugin_test(open-no-list PLUGIN opener:none DUMP_PLUGIN DUMP_TABS EXPECTED 6)
+add_plugin_test(open-empty PLUGIN opener:empty DUMP_PLUGIN DUMP_TABS)
+# a machine parameter: the current machine, else the first; a shared name by its id (EDIT-PLUG-66)
+add_plugin_test(machine-default INPUT diagrams/two-sm-bordered.graphml PLUGIN machines:show DUMP_PLUGIN)
+add_plugin_test(machine-select INPUT diagrams/two-sm-bordered.graphml
+  SCRIPT scripts/plugin-machine-select.script PLUGIN machines:show DUMP_PLUGIN)
+add_plugin_test(machine-given INPUT diagrams/two-sm-bordered.graphml PLUGIN machines:show
+  PARAMS main=Elsewhere DUMP_PLUGIN)
+add_plugin_test(machine-shared INPUT diagrams/machines-shared.graphml PLUGIN machines:show DUMP_PLUGIN)
+add_plugin_test(machine-none PLUGIN machines:show DUMP_PLUGIN)
 # the failures leave the document untouched (EDIT-PLUG-18..20)
 add_plugin_test(exit-code INPUT diagrams/hierarchy.graphml PLUGIN edit:exit3 DUMP_PLUGIN DUMP_STACK EXPECTED 6)
 add_plugin_test(exit-ok INPUT diagrams/hierarchy.graphml PLUGIN codes DUMP_PLUGIN)
@@ -1412,6 +1432,13 @@ set(SAVE_AS_SCRIPT ${CMAKE_CURRENT_BINARY_DIR}/scripts/plugin-save-as.script)
 file(WRITE ${SAVE_AS_SCRIPT} "# Save As names the file of an untitled document (EDIT-DOC-11)\n"
   "new-sm G0\nsave ${CMAKE_CURRENT_BINARY_DIR}/plugin-work/save-as/saved.graphml\nplugin actions:saved\n")
 add_plugin_test(save-as SCRIPT ${SAVE_AS_SCRIPT} PATHS conditions DUMP_PLUGIN DUMP_TABS CLEAN)
+# an open result in the script; a listed file already open gets the focus (EDIT-PLUG-65)
+set(OPEN_SCRIPT ${CMAKE_CURRENT_BINARY_DIR}/scripts/plugin-open.script)
+set(_open_out ${CMAKE_CURRENT_BINARY_DIR}/plugin-work/script-open/out)
+file(WRITE ${OPEN_SCRIPT} "# the documents of an open result (EDIT-PLUG-65)\n"
+  "plugin opener:project dir=\"${_open_out}\" name=demo\nnew-document\n"
+  "plugin opener:list path=\"${_open_out}/demo/demo.graphml\"\n")
+add_plugin_test(script-open SCRIPT ${OPEN_SCRIPT} DUMP_PLUGIN DUMP_TABS CLEAN)
 
 # the plugin core in process: the descriptors, the values and the runner over the helper
 add_l4_test(plugin-core)

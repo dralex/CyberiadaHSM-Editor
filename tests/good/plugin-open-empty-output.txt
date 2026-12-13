@@ -1,0 +1,10 @@
+== tabs
+count: 1
+0 untitled hsm active
+== plugin
+action: opener:empty
+result: open
+state: done
+exit: 0
+== diagnostics
+count: 0

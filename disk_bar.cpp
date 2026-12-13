@@ -56,7 +56,7 @@ DiskBar::DiskBar(QWidget* parent):
     hide();
 }
 
-void DiskBar::setStatus(EditorDocument::DiskStatus status, const QString& name)
+void DiskBar::setStatus(EditorDocument::DiskStatus status, const QString& name, bool edited)
 {
     switch (status) {
     case EditorDocument::diskChanged:
@@ -74,7 +74,7 @@ void DiskBar::setStatus(EditorDocument::DiskStatus status, const QString& name)
     }
     bool absent = status == EditorDocument::diskAbsent;
     m_reload->setVisible(!absent);
-    m_keep->setText(absent ? tr("Keep") : tr("Keep my edits"));
+    m_keep->setText(absent || !edited ? tr("Keep") : tr("Keep my edits"));
     m_compare->setVisible(status == EditorDocument::diskChanged);
     m_close->setVisible(absent);
     show();
@@ -83,4 +83,14 @@ void DiskBar::setStatus(EditorDocument::DiskStatus status, const QString& name)
 QString DiskBar::text() const
 {
     return isHidden() ? QString() : m_label->text();
+}
+
+QString DiskBar::statusText(EditorDocument::DiskStatus status)
+{
+    switch (status) {
+    case EditorDocument::diskChanged:    return tr("changed on disk");
+    case EditorDocument::diskUnreadable: return tr("changed on disk and cannot be read");
+    case EditorDocument::diskAbsent:     return tr("not on disk");
+    default:                             return QString();
+    }
 }

@@ -40,6 +40,7 @@
 #include <QUndoGroup>
 #include <QStackedWidget>
 #include <QTabBar>
+#include <QStyle>
 #include <QActionGroup>
 #include <QEventLoop>
 #include <QHeaderView>
@@ -351,6 +352,8 @@ void CyberiadaSMEditorWindow::addTab(EditorDocument* doc)
     connect(doc->undoStack(), &QUndoStack::cleanChanged, this,
             [this, doc](bool clean) {
                 updateTabTitle(doc);
+                // Keep or Keep my edits (EDIT-DOC-15)
+                if (doc == active) updateDiskBar();
                 updateRepositoryMarks();
                 // a save writes a file of the work tree (EDIT-GIT-6)
                 if (clean) scheduleRepositoryRead();
@@ -449,10 +452,10 @@ bool CyberiadaSMEditorWindow::openTextFile(const QString& fileName, QString* err
         setCurrentDocument(open);
         return true;
     }
-    // a clean untitled tab gives way to the file, as Open does
+    // a clean untitled tab with no plugin run gives way to the file, as Open does
     EditorDocument* untitled = nullptr;
-    if (current && current->isUntitled()) untitled = current;
-    if (currentText() && currentText()->isUntitled()) untitled = currentText();
+    if (current && current->isUntitled() && !current->pluginRun()) untitled = current;
+    if (currentText() && currentText()->isUntitled() && !currentText()->pluginRun()) untitled = currentText();
     TextDocument* doc = newTextDocument(modeForFile(fileName));
     if (!doc->load(fileName, error)) {
         closeDocument(doc, true);
@@ -469,7 +472,11 @@ void CyberiadaSMEditorWindow::updateTabTitle(EditorDocument* doc)
     int i = documents.indexOf(doc);
     if (i < 0) return;
     documentTabs->setTabText(i, doc->title() + doc->modeMarker() + (doc->isClean() ? "" : "*"));
-    documentTabs->setTabToolTip(i, doc->filePath());
+    // a background tab shows the bar it holds (EDIT-DOC-20)
+    bool bar = doc->diskBarShown();
+    documentTabs->setTabIcon(i, bar ? style()->standardIcon(QStyle::SP_MessageBoxWarning) : QIcon());
+    documentTabs->setTabToolTip(i, bar ? doc->filePath() + "\n" + DiskBar::statusText(doc->diskStatus())
+                                       : doc->filePath());
 }
 
 void CyberiadaSMEditorWindow::documentStateChanged(EditorDocument* doc)
@@ -572,9 +579,10 @@ bool CyberiadaSMEditorWindow::openFile(const QString& fileName, QString* error,
         setCurrentDocument(open);
         return true;
     }
-    // a clean untitled active document takes the file, anything else gets a new tab
+    // a clean untitled active document with no plugin run takes the file, anything else
+    // gets a new tab (EDIT-DOC-2)
     CyberiadaSMEditorDocument* fresh = nullptr;
-    if (!current || !current->isUntitled()) {
+    if (!current || !current->isUntitled() || current->pluginRun()) {
         fresh = newDocument();
         setCurrentDocument(fresh);
     }
@@ -665,26 +673,27 @@ void CyberiadaSMEditorWindow::changeEvent(QEvent* event)
     if (event->type() == QEvent::ActivationChange && isActiveWindow() &&
         !qApp->property("batchMode").toBool()) {
         QMetaObject::invokeMethod(this, [this]() {
-            checkDisk();
+            // a running git command checks at its end (EDIT-DOC-13)
+            if (!m_gitRunning) checkDisk();
             // a work tree made or gone meanwhile: the folder is looked up again (EDIT-GIT-2)
             updateRepositoryDock(true);
         }, Qt::QueuedConnection);
     }
 }
 
-void CyberiadaSMEditorWindow::checkDisk(EditorDocument* doc)
+void CyberiadaSMEditorWindow::checkDisk(EditorDocument* doc, bool follow)
 {
     if (doc) {
-        checkDiskTab(doc);
+        checkDiskTab(doc, follow);
         return;
     }
     const QList<EditorDocument*> tabs = documents;
     for (EditorDocument* tab : tabs) {
-        if (documents.contains(tab)) checkDiskTab(tab);
+        if (documents.contains(tab)) checkDiskTab(tab, follow);
     }
 }
 
-void CyberiadaSMEditorWindow::checkDiskTab(EditorDocument* doc)
+void CyberiadaSMEditorWindow::checkDiskTab(EditorDocument* doc, bool follow)
 {
     if (!doc->hasFile() || qobject_cast<ComparisonDocument*>(doc)) return;
     DiskState now;
@@ -700,8 +709,9 @@ void CyberiadaSMEditorWindow::checkDiskTab(EditorDocument* doc)
         if (doc->diskStatus() != EditorDocument::diskAbsent) doc->setDiskStatus(EditorDocument::diskAbsent);
         break;
     case DiskCheck::changed:
-        // a clean tab follows its file; the edits and a running plugin keep the tab (EDIT-DOC-14/15)
-        if (!doc->hasEdits() && !doc->pluginRun()) {
+        // a clean tab follows the files a git verb of the editor wrote, else it asks too; the
+        // edits and a running plugin keep the tab (EDIT-DOC-14/15)
+        if (follow && !doc->hasEdits() && !doc->pluginRun()) {
             QString error;
             if (reloadTab(doc, &error)) return;
             doc->setDiskStatus(EditorDocument::diskUnreadable);
@@ -739,9 +749,9 @@ void CyberiadaSMEditorWindow::updateDiskBar()
 {
     if (!m_diskBar) return;
     if (active && active->diskBarShown()) {
-        m_diskBar->setStatus(active->diskStatus(), active->title());
+        m_diskBar->setStatus(active->diskStatus(), active->title(), active->hasEdits());
     } else {
-        m_diskBar->setStatus(EditorDocument::diskOk, QString());
+        m_diskBar->setStatus(EditorDocument::diskOk, QString(), false);
     }
 }
 
@@ -757,14 +767,21 @@ bool CyberiadaSMEditorWindow::answerDiskBar(const QString& answer, QString* erro
     QString reason;
     if (answer == "reload" && !absent) {
         if (reloadTab(doc, &reason)) return true;
+        // the bar says why, without Compare (EDIT-DOC-14)
+        doc->setDiskStatus(EditorDocument::diskUnreadable);
         if (error) *error = reason;
         else QMessageBox::critical(this, tr("Reload"), reason);
         return false;
     }
     if (answer == "keep") {
-        // a gone file keeps the tab modified; a changed one is taken as it is now (EDIT-DOC-15/16)
-        if (absent) doc->dismissDiskBar();
-        else doc->rememberDisk();
+        // a gone file keeps the tab modified; a changed one is taken as it is now, and the tab
+        // differs from it: modified until a Save, an undo never clean (EDIT-DOC-15/16)
+        if (absent) {
+            doc->dismissDiskBar();
+        } else {
+            doc->rememberDisk();
+            doc->undoStack()->resetClean();
+        }
         return true;
     }
     if (answer == "compare" && status == EditorDocument::diskChanged) {
@@ -1864,8 +1881,11 @@ void CyberiadaSMEditorWindow::slotGitCommand(const QStringList& args, const GitR
 
 void CyberiadaSMEditorWindow::afterGitCommand(RepositoryService* service)
 {
-    // a command may rewrite the files under the tabs (EDIT-DOC-13) and changes the status
-    checkDisk();
+    // a command may rewrite the files under the tabs, the clean ones follow them (EDIT-DOC-13/14),
+    // and changes the status
+    checkDisk(nullptr, true);
+    // the watcher's events held while it ran (slotDiskPending)
+    if (!m_diskPending.isEmpty()) m_diskTimer->start();
     service->refresh(qApp->property("batchMode").toBool());
     updateRepositoryMarks();
     updateHistory();
@@ -2597,13 +2617,15 @@ void CyberiadaSMEditorWindow::slotDiskChanged(const QString& path)
 
 void CyberiadaSMEditorWindow::slotDiskPending()
 {
+    // a git command in the background is checked at its end (afterGitCommand)
+    if (m_gitRunning) return;
     QSet<QString> paths;
     paths.swap(m_diskPending);
     const QList<EditorDocument*> tabs = documents;
     for (EditorDocument* doc : tabs) {
         if (documents.contains(doc) && doc->hasFile() &&
             paths.contains(QFileInfo(doc->filePath()).absoluteFilePath())) {
-            checkDiskTab(doc);
+            checkDiskTab(doc, false);
         }
     }
     // a file replaced by a rename (git, a save) is watched no more: it is watched again
@@ -3946,8 +3968,11 @@ void CyberiadaSMEditorWindow::slotCleanChanged(bool clean)
 void CyberiadaSMEditorWindow::updateTitle()
 {
     if (!active) return;
-    // the title always carries the [*] slot (an unsaved document is "untitled")
-    setWindowTitle(active->title() + active->modeMarker(true) + "[*]");
+    // the title always carries the [*] slot (an unsaved document is "untitled"); the
+    // platform stands before the mode marker (EDIT-DOC-19)
+    QString platform = active->platform();
+    setWindowTitle(active->title() + (platform.isEmpty() ? QString() : " (" + platform + ")") +
+                   active->modeMarker(true) + "[*]");
     setWindowModified(!active->isClean());
 }
 
@@ -5161,6 +5186,8 @@ EditorDocument* CyberiadaSMEditorWindow::applyPluginResult(PluginRunner* run, Ed
         r->error = tr("the document is closed");
     }
     if (r->state != PluginResult::stateDone) {
+        // the dumps and the dock list only the documents tried (EDIT-PLUG-65)
+        r->openFiles.clear();
         updateEditActions();
         return doc;
     }
@@ -5243,6 +5270,10 @@ EditorDocument* CyberiadaSMEditorWindow::applyPluginResult(PluginRunner* run, Ed
         }
         r->tab = documents.indexOf(diff);
         target = diff;
+    } else if (action.result == PluginAction::resultOpen) {
+        // a text file may close the untitled source tab: doc is not used after this
+        EditorDocument* first = openPluginDocuments(r);
+        target = first ? first : doc;
     }
 
     // a finding links to an element the document has (EDIT-PLUG-15)
@@ -5254,6 +5285,58 @@ EditorDocument* CyberiadaSMEditorWindow::applyPluginResult(PluginRunner* run, Ed
     updateEditActions();
     updateTitle();
     return target;
+}
+
+EditorDocument* CyberiadaSMEditorWindow::openPluginDocuments(PluginResult* r)
+{
+#ifdef Q_OS_WIN
+    const Qt::CaseSensitivity paths = Qt::CaseInsensitive;
+#else
+    const Qt::CaseSensitivity paths = Qt::CaseSensitive;
+#endif
+    QString runDir = r->runDir.isEmpty() ? QString() : QDir(r->runDir).absolutePath() + "/";
+    QList<QPointer<EditorDocument> > opened;
+    int failed = -1;
+    for (int i = 0; i < r->openFiles.size(); i++) {
+        PluginOpenFile& f = r->openFiles[i];
+        QFileInfo info(f.path);
+        QString error;
+        bool ok = false;
+        if (!runDir.isEmpty() && (f.path + "/").startsWith(runDir, paths)) {
+            error = tr("the file is in the run directory, which is removed after the run");
+        } else if (!info.exists()) {
+            error = tr("the file does not exist");
+        } else if (!info.isFile()) {
+            error = tr("the path is not a file");
+        } else if (!isDocumentFile(f.path)) {
+            error = tr("the file is neither a diagram nor a text of a known mode");
+        } else if (!(ok = openFile(f.path, &error))) {
+            // the dumps name no machine path (EDIT-PLUG-28)
+            error = error.replace(QDir::toNativeSeparators(f.path), info.fileName())
+                         .replace(f.path, info.fileName()).simplified();
+            if (error.isEmpty()) error = tr("the file cannot be loaded");
+        }
+        opened.append(ok ? QPointer<EditorDocument>(active) : QPointer<EditorDocument>());
+        f.error = error;
+        if (!ok && failed < 0) failed = i;
+    }
+    // the indices last: a text file closes the untitled tab it replaces
+    EditorDocument* first = nullptr;
+    for (int i = 0; i < r->openFiles.size(); i++) {
+        EditorDocument* doc = opened[i].data();
+        r->openFiles[i].tab = doc ? documents.indexOf(doc) : -1;
+        if (doc && !first) first = doc;
+    }
+    if (first) {
+        setCurrentDocument(first);
+        r->tab = documents.indexOf(first);
+    }
+    if (failed >= 0) {
+        const PluginOpenFile& f = r->openFiles[failed];
+        r->state = PluginResult::stateFailed;
+        r->error = tr("the document %1 cannot be opened: %2").arg(QFileInfo(f.path).fileName(), f.error);
+    }
+    return first;
 }
 
 void CyberiadaSMEditorWindow::initSessionMenu()
@@ -5396,14 +5479,20 @@ PluginValues CyberiadaSMEditorWindow::pluginValues(const PluginEntry& plugin,
     PluginDocumentPaths paths = pluginDocumentPaths(
         doc && doc->hasFile() ? QFileInfo(doc->filePath()).absoluteFilePath() : QString());
     QString key = paths.untitled() ? QString() : pluginDocumentKey(paths.path);
+    if (doc) {
+        PluginDocumentFacts facts = doc->pluginFacts();
+        paths.machines = facts.machineNames;
+        paths.machine = facts.currentMachine;
+    }
     const QString& id = plugin.descriptor.id;
     PluginValues values;
     bool dialog = false;
     for (const PluginParameter* p: parameters) {
         QString value = pluginDefaultValue(*p, paths);
         bool found = false;
+        bool ask = false;
         if (p->scope == PluginParameter::scopeRun) {
-            dialog = true;
+            ask = true;
         } else if (p->scope == PluginParameter::scopePersistent) {
             QString stored = sm.getPluginValue(id, p->id, &found);
             if (found) value = stored;
@@ -5412,13 +5501,26 @@ PluginValues CyberiadaSMEditorWindow::pluginValues(const PluginEntry& plugin,
             QString sessionKey = id + "/" + p->id;
             found = doc && doc->sessionPluginValues().contains(sessionKey);
             if (found) value = doc->sessionPluginValues().value(sessionKey);
-            else dialog = true;
+            else ask = true;
         } else {
             QString stored = sm.getPluginDocumentValue(id, key, p->id, &found);
             if (found) value = stored;
-            else dialog = true;
+            else ask = true;
         }
-        if (p->required && value.isEmpty()) dialog = true;
+        if (p->machine) {
+            // a stored machine that is gone counts as not set; one machine asks nothing
+            // (EDIT-PLUG-66)
+            if (found && pluginMachineValue(*p, value, paths) != value) {
+                value = paths.machine;
+                ask = p->scope != PluginParameter::scopePersistent;
+            }
+            if (paths.machines.size() == 1) {
+                value = paths.machines.first();
+                ask = false;
+            }
+        }
+        if (p->required && value.isEmpty()) ask = true;
+        dialog = dialog || ask;
         values.insert(p->id, value);
     }
     if (needsDialog) *needsDialog = dialog;
@@ -5459,7 +5561,7 @@ void CyberiadaSMEditorWindow::slotPluginTriggered(const QString& pluginId, const
         QString label = action->label;
         if (label.endsWith("...")) label.chop(3);
         PluginParameterDialog dlg(QString("%1 - %2").arg(entry->descriptor.name, label), parameters,
-                                  values, tr("Run"), this);
+                                  values, tr("Run"), this, active->pluginFacts().machineNames);
         if (dlg.exec() != QDialog::Accepted) return;
         values = dlg.values();
         storePluginValues(*entry, parameters, active, values);
@@ -5480,7 +5582,8 @@ void CyberiadaSMEditorWindow::slotPluginSettings(const QString& pluginId)
     }
     PluginValues values = pluginValues(*entry, parameters, active);
     PluginParameterDialog dlg(tr("%1 - Settings").arg(entry->descriptor.name), parameters, values,
-                              tr("Save"), this);
+                              tr("Save"), this,
+                              active ? active->pluginFacts().machineNames : QStringList());
     if (dlg.exec() == QDialog::Accepted) storePluginValues(*entry, parameters, active, dlg.values());
 }
 

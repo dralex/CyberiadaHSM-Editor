@@ -82,6 +82,7 @@ private slots:
     void test_inspection();
     void test_diagnostics_click();
     void test_document_values();
+    void test_machine_dialog();
     void test_manager_switch();
     void test_preferences_interpreter();
     void test_secret_absent();
@@ -481,6 +482,67 @@ void TestPlugins::test_document_values()
     QVERIFY(!asked);
     QCOMPARE(values.value("dir"), out);
     QVERIFY(QSettings().childGroups().contains("plugins"));
+}
+
+// a machine parameter: the list preset to the current machine, a stale stored name
+// asked again, a document with one machine not asked (EDIT-PLUG-66)
+void TestPlugins::test_machine_dialog()
+{
+    QTemporaryDir dir;
+    QString path = dir.filePath("two.graphml");
+    QVERIFY(QFile::copy("diagrams/two-sm-bordered.graphml", path));
+    CyberiadaSMEditorWindow win;
+    QVERIFY(win.openDocument(path));
+    const PluginEntry* entry = PluginRegistry::instance().find("machines");
+    QVERIFY(entry);
+    QList<const PluginParameter*> params = entry->descriptor.actionParameters(*entry->descriptor.action("show"));
+    // a selection in the second machine makes it current
+    win.getScene()->clearSelection();
+    QGraphicsItem* worker = win.getScene()->getMap().value("wS");
+    QVERIFY(worker);
+    worker->setSelected(true);
+    QStringList listed;
+    QString preset;
+    onModal([&listed, &preset](QWidget* w) {
+        PluginParameterDialog* d = qobject_cast<PluginParameterDialog*>(w);
+        if (!d) return;
+        QComboBox* combo = qobject_cast<QComboBox*>(d->editor("main"));
+        if (!combo) return;
+        for (int i = 0; i < combo->count(); i++) listed.append(combo->itemText(i));
+        preset = combo->currentText();
+        QVERIFY(combo->isEditable());
+        combo->setCurrentText("Orchestrator");
+        d->accept();
+    });
+    QSignalSpy finished(&win, &CyberiadaSMEditorWindow::pluginRunFinished);
+    win.slotPluginTriggered("machines", "show");
+    QCOMPARE(listed, QStringList() << "Orchestrator" << "Worker");
+    QCOMPARE(preset, QString("Worker"));
+    QVERIFY(finished.wait(RUN_WAIT_MS) || finished.count() > 0);
+    // the choice is kept for the document
+    bool asked = true;
+    PluginValues values = win.pluginValues(*entry, params, win.currentDocument(), &asked);
+    QVERIFY(!asked);
+    QCOMPARE(values.value("main"), QString("Orchestrator"));
+    // a stored name of no machine is asked again, from the current machine
+    SettingsManager::instance().setPluginDocumentValue("machines", pluginDocumentKey(path), "main", "Gone");
+    values = win.pluginValues(*entry, params, win.currentDocument(), &asked);
+    QVERIFY(asked);
+    QCOMPARE(values.value("main"), QString("Worker"));
+
+    // one machine: nothing to ask, the stale name replaced
+    QString one = dir.filePath("one.graphml");
+    QVERIFY(QFile::copy("diagrams/hierarchy.graphml", one));
+    QVERIFY(win.openDocument(one));
+    PluginDocumentFacts facts = win.currentDocument()->pluginFacts();
+    QCOMPARE(facts.machineNames.size(), 1);
+    values = win.pluginValues(*entry, params, win.currentDocument(), &asked);
+    QVERIFY(!asked);
+    QCOMPARE(values.value("main"), facts.machineNames.first());
+    SettingsManager::instance().setPluginDocumentValue("machines", pluginDocumentKey(one), "main", "Gone");
+    values = win.pluginValues(*entry, params, win.currentDocument(), &asked);
+    QVERIFY(!asked);
+    QCOMPARE(values.value("main"), facts.machineNames.first());
 }
 
 static QStringList actionTexts(const QMenu* menu)

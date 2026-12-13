@@ -62,8 +62,8 @@ int pluginDialogWidth(const QWidget* dialog, int wanted)
 PluginParameterDialog::PluginParameterDialog(const QString& title,
                                              const QList<const PluginParameter*>& parameters,
                                              const PluginValues& values, const QString& acceptText,
-                                             QWidget* parent):
-    QDialog(parent), parameters(parameters)
+                                             QWidget* parent, const QStringList& machines):
+    QDialog(parent), parameters(parameters), machines(machines)
 {
     setWindowTitle(title);
     QVBoxLayout* layout = new QVBoxLayout(this);
@@ -113,6 +113,20 @@ QWidget* PluginParameterDialog::createEditor(const PluginParameter* p, const QSt
 {
     QWidget* editor = nullptr;
     QWidget* field = nullptr;
+    if (p->machine) {
+        // the machines of the document, any other name typed in (EDIT-PLUG-66)
+        QComboBox* combo = new QComboBox(this);
+        combo->setEditable(true);
+        combo->setInsertPolicy(QComboBox::NoInsert);
+        combo->addItems(machines);
+        int at = combo->findText(value);
+        if (at >= 0) combo->setCurrentIndex(at);
+        else combo->setEditText(value);
+        connect(combo, &QComboBox::currentTextChanged, this, &PluginParameterDialog::updateAccept);
+        combo->setToolTip(p->description);
+        editors.insert(p->id, combo);
+        return combo;
+    }
     switch (p->type) {
     case PluginParameter::typeText: {
         QPlainTextEdit* edit = new QPlainTextEdit(this);
@@ -212,6 +226,7 @@ QWidget* PluginParameterDialog::createEditor(const PluginParameter* p, const QSt
 QString PluginParameterDialog::value(const PluginParameter* p) const
 {
     QWidget* editor = editors.value(p->id);
+    if (p->machine) return static_cast<QComboBox*>(editor)->currentText();
     switch (p->type) {
     case PluginParameter::typeText:
         return static_cast<QPlainTextEdit*>(editor)->toPlainText();

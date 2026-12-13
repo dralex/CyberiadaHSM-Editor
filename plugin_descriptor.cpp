@@ -42,7 +42,7 @@ const QStringList descriptorFields = {
 };
 const QStringList parameterFields = {
     "id", "type", "label", "description", "default", "scope", "required", "language",
-    "min", "max", "choices", "filter", "save", "create", "export"
+    "min", "max", "choices", "filter", "save", "create", "export", "machine"
 };
 const QStringList actionFields = {
     "id", "label", "description", "icon", "result", "argv", "exit_ok", "timeout",
@@ -63,7 +63,9 @@ const char* const typeNames[] = {
     "string", "text", "int", "double", "bool", "enum", "file", "dir", "secret"
 };
 const char* const scopeNames[] = { "run", "persistent", "document" };
-const char* const resultNames[] = { "replace", "new-document", "diagnostics", "files", "log", "diff" };
+const char* const resultNames[] = { "replace", "new-document", "diagnostics", "files", "log", "diff", "open" };
+static_assert(sizeof(resultNames) / sizeof(resultNames[0]) == PluginAction::resultUnknown,
+              "a name for every known result");
 
 bool fail(QString* error, const QString& message)
 {
@@ -230,6 +232,10 @@ bool parseParameter(const QJsonValue& value, int index, PluginParameter* p,
     if (!readBool(o, "save", where, &p->saveFile, error)) return false;
     if (!readBool(o, "create", where, &p->create, error)) return false;
     if (!readString(o, "export", where, &p->exportName, error)) return false;
+    if (!readBool(o, "machine", where, &p->machine, error)) return false;
+    if (p->machine && p->type != PluginParameter::typeString) {
+        return fail(error, QString("the parameter '%1' lists the machines but is not a string").arg(p->id));
+    }
 
     for (const char* bound: {"min", "max"}) {
         if (!o.contains(bound)) continue;
@@ -369,7 +375,7 @@ bool parseAction(const QJsonValue& value, int index, bool session, PluginAction*
         a->result = static_cast<PluginAction::Result>(r);
     }
     if (session && (a->result == PluginAction::resultReplace || a->result == PluginAction::resultNewDocument ||
-                    a->result == PluginAction::resultDiff)) {
+                    a->result == PluginAction::resultDiff || a->result == PluginAction::resultOpen)) {
         return fail(error, QString("the session action '%1' cannot have the result '%2'").arg(a->id, result));
     }
     // an unknown id is the registry's warning: the languages are known after the scan

@@ -1,6 +1,7 @@
 # The Editor Window — Documents and Tabs
 
-**Document version:** 0.34 (2026-11-30) — the Repository dock's folder, branch and actions
+**Document version:** 0.35 (2026-12-13) — the disk bar of a tab without edits and the tab
+mark (`EDIT-DOC-14/15/20`); 0.34 (2026-11-30) — the Repository dock's folder, branch and actions
 lines over its tabs, the filters inside Files, Fetch, Pull, Push and Merge (`EDIT-GIT-24..31`),
 specified; 0.33 (2026-11-27) — the modes, the read-only flag and the plugins in
 the modes (`modes`, the text tabs, a plugin run as a diff base, the plugin languages) are
@@ -29,7 +30,7 @@ The window holds several documents at once. The menus, the toolbars, the tab lin
 docks (the structure tree, the properties, the changes, the outline, the repository with its
 files and history, the plugins) are one set; each document brings its
 own page — a diagram its model, scene and canvas view — and its mode (`docs/MODES.md`). The
-requirements are `EDIT-DOC-1..18` in `EDITOR-SPEC.md` §4.11, `EDIT-GIT-1..31` §4.20 for git, `EDIT-MODE-1..17` §4.14 and
+requirements are `EDIT-DOC-1..19` in `EDITOR-SPEC.md` §4.11, `EDIT-GIT-1..31` §4.20 for git, `EDIT-MODE-1..17` §4.14 and
 `EDIT-UI-6` for the docks, `EDIT-UI-9` for their buttons, `EDIT-FIND-1..9` §4.15 for the find bar; the plugin parts follow `docs/PLUGINS.md` (`EDIT-PLUG-n`, §4.12), the
 plugin sessions its chapter Level 2 (`EDIT-PLUG-36..49`).
 
@@ -158,7 +159,7 @@ setCurrentDocument(doc)
 | Document > Markup, comment markup | document | the checked entry is the active document's `markupLanguage` (`EDIT-TEXT-12`); the list of unknown values met is global |
 | Structure tree, properties panel, changes, outline | shared docks | content re-targeted on a switch; shown in the tabs that have them as View chose, the choice kept (`EDIT-UI-6`): a diagram the tree and the properties, a (text) diff the changes, a Markdown tab the outline, another text tab none |
 | Outline model | document | owned by a Markdown tab, read from its text at most once a second while the dock shows it, out of date otherwise (`EDIT-MD-14`) |
-| Window title and `[*]` | document | the active one with its mode marker (`EDIT-MODE-2`); the tab text carries the marker and `*` when modified; an unsaved document is `[document name]` or `untitled` (`EDIT-DOC-10`) |
+| Window title and `[*]` | document | the active one with its platform (`EDIT-DOC-19`) and its mode marker (`EDIT-MODE-2`); the tab text carries the marker and `*` when modified; an unsaved document is `[document name]` or `untitled` (`EDIT-DOC-10`) |
 | Saved viewport (zoom/pan in the document) | document | restored on the tab's first activation |
 | Gesture-log session | bound to one document | a switch ends it and starts a new one (`EDIT-DOC-8`) |
 | Batch mode | the tab line | `open`, `new-document [<mode>]`, `switch`, `close`, `mode`, `read-only`, `compare`, `geometry`, `refresh`; dumps of the active tab (`EDIT-DOC-9`, `EDIT-MODE-16`) |
@@ -172,7 +173,7 @@ setCurrentDocument(doc)
 | RepositoryService | per work tree | one per root while the editor runs; its snapshot, its queue of git commands, its watcher; reads only while the Repository dock is shown (`EDIT-GIT-6`) |
 | Commit dialog, branches | the repository | the index and the branches of the active tab's work tree; a switch saves the unsaved tabs of that work tree first (`EDIT-GIT-14/19`) |
 | Merge dialog, a background Fetch/Pull/Push | the repository | the work tree of the active tab when it began; the non-modal Merge dialog and the one background command stay with their work tree across a tab switch (`EDIT-GIT-24/28`) |
-| Disk state, disk bar | document | each tab with a file remembers its bytes; the watcher, the activation and a git verb check them; a clean tab reloads, an edited one shows its bar (`EDIT-DOC-13..17`) |
+| Disk state, disk bar | document | each tab with a file remembers its bytes; the watcher, the activation and a git verb check them; a tab shows its bar, the warning icon on the tab; the end of a git verb of the editor reads a clean tab again (`EDIT-DOC-13..17, 20`) |
 | Command-line files (GUI) | global | each opens a tab, the last one active (`EDIT-DOC-7`); `--inspect` makes them inspection tabs (`EDIT-MODE-6`) |
 
 ## Lifetimes and traps

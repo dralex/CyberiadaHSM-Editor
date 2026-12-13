@@ -67,7 +67,7 @@ public:
 
     // read the file as UTF-8 with a clean history
     bool             load(const QString& path, QString* error);
-    // the file read again, the cursor and the scroll kept (EDIT-DOC-14)
+    // the file read again as one undo step, the cursor and the scroll kept (EDIT-DOC-14)
     bool             reload(QString* error) override;
     // the text keeps its edits under the new name (EDIT-GIT-11)
     bool             followFile(const QString& path, QString* error) override;

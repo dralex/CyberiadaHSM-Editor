@@ -1,0 +1,176 @@
+{
+  "api": 1,
+  "id": "opener",
+  "name": "Opener",
+  "version": "0.1.0",
+  "parameters": [
+    {
+      "id": "dir",
+      "type": "dir",
+      "label": "Directory",
+      "scope": "run",
+      "required": true,
+      "create": true
+    },
+    {
+      "id": "name",
+      "type": "string",
+      "label": "Name",
+      "scope": "run",
+      "default": "demo"
+    },
+    {
+      "id": "path",
+      "type": "string",
+      "label": "Path",
+      "scope": "run",
+      "default": ""
+    }
+  ],
+  "actions": [
+    {
+      "id": "project",
+      "label": "Project...",
+      "result": "open",
+      "outdir": "dir",
+      "parameters": [
+        "dir",
+        "name"
+      ],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "mkdir",
+        "${outdir}/${param:name}",
+        "--",
+        "copy",
+        "${plugin_dir}/project.graphml",
+        "${outdir}/${param:name}/${param:name}.graphml",
+        "--",
+        "write",
+        "${outdir}/${param:name}/.gitignore",
+        "build/\\n",
+        "--",
+        "write",
+        "${open}",
+        "${param:name}/${param:name}.graphml\\n"
+      ]
+    },
+    {
+      "id": "two",
+      "label": "Two...",
+      "result": "open",
+      "outdir": "dir",
+      "parameters": [
+        "dir"
+      ],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "copy",
+        "${plugin_dir}/project.graphml",
+        "${outdir}/two.graphml",
+        "--",
+        "write",
+        "${outdir}/notes.md",
+        "# Notes\\n",
+        "--",
+        "write",
+        "${open}",
+        "\\n${outdir}/two.graphml\\r\\n  notes.md  \\r\\ntwo.graphml\\n\\n"
+      ]
+    },
+    {
+      "id": "notes",
+      "label": "Notes...",
+      "result": "open",
+      "outdir": "dir",
+      "parameters": [
+        "dir"
+      ],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "write",
+        "${outdir}/notes.md",
+        "# Notes\\n",
+        "--",
+        "write",
+        "${open}",
+        "notes.md\\n"
+      ]
+    },
+    {
+      "id": "list",
+      "label": "List...",
+      "result": "open",
+      "parameters": [
+        "path"
+      ],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "write",
+        "${open}",
+        "${param:path}\\n"
+      ]
+    },
+    {
+      "id": "missing",
+      "label": "Missing...",
+      "result": "open",
+      "outdir": "dir",
+      "parameters": [
+        "dir"
+      ],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "copy",
+        "${plugin_dir}/project.graphml",
+        "${outdir}/kept.graphml",
+        "--",
+        "write",
+        "${outdir}/data.bin",
+        "x",
+        "--",
+        "write",
+        "${open}",
+        "kept.graphml\\nnone.graphml\\ndata.bin\\n.\\n"
+      ]
+    },
+    {
+      "id": "rundir",
+      "label": "Run dir",
+      "result": "open",
+      "parameters": [],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "copy",
+        "${plugin_dir}/project.graphml",
+        "${rundir}/lost.graphml",
+        "--",
+        "write",
+        "${open}",
+        "lost.graphml\\n"
+      ]
+    },
+    {
+      "id": "none",
+      "label": "None",
+      "result": "open",
+      "parameters": [],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "print",
+        "no list"
+      ]
+    },
+    {
+      "id": "empty",
+      "label": "Empty",
+      "result": "open",
+      "parameters": [],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "write",
+        "${open}"
+      ]
+    }
+  ]
+}

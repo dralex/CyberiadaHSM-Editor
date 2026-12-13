@@ -38,9 +38,11 @@ Q_OBJECT
 public:
     explicit DiskBar(QWidget* parent = nullptr);
 
-    // the status of the file of the tab named; diskOk hides the bar
-    void         setStatus(EditorDocument::DiskStatus status, const QString& name);
+    // the status of the file of the tab named, Keep my edits when edited; diskOk hides the bar
+    void         setStatus(EditorDocument::DiskStatus status, const QString& name, bool edited);
     QString      text() const;
+    // the status without the name, for the tooltip of the tab (EDIT-DOC-20)
+    static QString statusText(EditorDocument::DiskStatus status);
 
     QPushButton* reloadButton() const { return m_reload; }
     QPushButton* keepButton() const { return m_keep; }

@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.16 (2026-11-26), plugin contract `api` 1, session protocol 1. In
+**Document version:** 0.18 (2026-12-12), plugin contract `api` 1, session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
 This is the brief for a plugin author. A plugin gives CyberiadaPro, the Cyberiada HSM editor, a
@@ -26,6 +26,7 @@ plugin running and talks to it while the user works (see Sessions).
 | reads the declared result    | <-- exit code ---- | writes  ${output}            |
 |                              |                    |         ${diagnostics}       |
 |                              |                    |         files in ${outdir}   |
+| opens the documents listed   | <-- ${open} ------ |         ${open}              |
 +------------------------------+                    +------------------------------+
 ```
 
@@ -114,7 +115,7 @@ An action:
 |---|---|---|
 | `id` | required | the action id, unique in the plugin; `--run-plugin <plugin>:<action>` |
 | `label` | required | the menu text; end it with `...` when the action asks for input |
-| `result` | required | `replace`, `new-document`, `diagnostics`, `files`, `log` or `diff` (see Results) |
+| `result` | required | `replace`, `new-document`, `diagnostics`, `files`, `log`, `diff` or `open` (see Results) |
 | `argv` | required | the command: a list of strings with variables, and conditional elements (see The command line) |
 | `exit_ok` | `[0]` | the exit codes of a successful run |
 | `timeout` | `60` | seconds; `0` means none |
@@ -205,7 +206,8 @@ otherwise.
 | `${input}` | `<rundir>/input.graphml`: the active document as CyberiadaML-GraphML 1.0, unsaved edits included; an empty file for an empty document. A text tab: `<rundir>/input.<ext>`, the text in UTF-8 (see Modes) |
 | `${output}` | `<rundir>/output.graphml`: where a `replace`, `new-document` or `diff` action writes the document. A text tab: `<rundir>/output.<ext>` |
 | `${diagnostics}` | `<rundir>/diagnostics.json`: where findings go |
-| `${outdir}` | the value of the action's `outdir` parameter; the run dir when there is none |
+| `${outdir}` | the value of the action's `outdir` parameter; the run dir when there is none; a relative path in `${open}` is taken against it |
+| `${open}` | `<rundir>/open.txt`: where an `open` action lists the documents to open, a path a line (0.17) |
 | `${rundir}` | the temporary run directory; removed after the run |
 | `${plugin_dir}` | the plugin directory |
 | `${request}` | `<rundir>/request.json`, written only when the argv uses it |
@@ -247,6 +249,7 @@ argv contains `${request}`:
               "model": "deepseek-flash" },
   "outputs": { "output": "/tmp/cyberiada-plugin-Xa12/output.graphml",
                "diagnostics": "/tmp/cyberiada-plugin-Xa12/diagnostics.json",
+               "open": "/tmp/cyberiada-plugin-Xa12/open.txt",
                "outdir": "/tmp/cyberiada-plugin-Xa12" }
 }
 ```
@@ -266,6 +269,7 @@ metainformation strings except the editor's own view state. Secrets are never in
 | `files` | files into `${outdir}` (the action's `outdir` parameter) | lists the new and changed files in the output tab; a diagram or a text file of a known mode opens in a tab on a click |
 | `log` | stdout, stderr | nothing more |
 | `diff` | the base document to `${output}`; an empty file is an empty document; in a text tab the base text in UTF-8 | opens a diff tab — a text diff tab in a text mode: the base is the output, the target the document as `${input}` had it; the tab is labelled by the values of the action's `string` parameters, else by its label; Refresh runs the action again on the same tab, and fails when that tab is closed |
+| `open` | the paths of documents it made or found, a path a line, to `${open}` in UTF-8 | opens each as File > Open does — a diagram, or a text of a known mode in its mode — with its path, unmodified; an open file gets the focus; the first goes into the active tab when that is an empty untitled one and is the active tab at the end (0.17) |
 
 * The output document may be CyberiadaML-GraphML 1.0 or a yEd dialect the library reads;
   the document keeps its own save format.
@@ -283,7 +287,15 @@ metainformation strings except the editor's own view state. Secrets are never in
   revision diff of libcyberiadaml, or the lines of a text with its own line diff, as in
   Document > Compare with.... Its `modes` may list the diagram modes `hsm`, `fa`,
   `inspection` and the text modes (0.13).
-* An editor that does not know a `result` greys that action out as needing a newer editor;
+* An `open` list: a byte order mark, the `\r` of `\r\n`, the spaces around a path and blank
+  lines are dropped, a relative path is taken against `${outdir}`, a path given twice opens
+  once. A missing `${open}` fails the run, an empty one opens nothing. A path that does not
+  open — missing, not a file, neither a diagram nor a known text, failing to load, or in
+  `${rundir}`, which is removed before the documents open — fails the run; the other
+  documents stay open. `load` applies to `${output}` only. A session action cannot have
+  the result `open`.
+* An editor that does not know a `result` greys that action out as needing a newer editor
+  (an editor before 0.17 an `open` action, the other actions staying);
   an editor before the diff tabs rejects the whole plugin, so a package with a `diff`
   action requires an editor with them; one before the text diff tabs rejects the whole
   plugin when a `diff` action lists a text mode.
@@ -332,7 +344,7 @@ Common fields: `id`, `type`, `label`, `default`, `scope` (default `run`), `requi
 
 | `type` | Widget | Options | Value |
 |---|---|---|---|
-| `string` | a line edit | | the text |
+| `string` | a line edit | `machine`: a list of the state machines of the document (0.18) | the text |
 | `text` | a large text box on top of the dialog | `language`: highlighting by the editor's rules (`markdown`, `python`, ...) | the text, with newlines; pass it with `${param-file:x}` |
 | `int`, `double` | a spin box | `min`, `max` | the number |
 | `bool` | a check box | | `true` or `false` |
@@ -351,6 +363,11 @@ Common fields: `id`, `type`, `label`, `default`, `scope` (default `run`), `requi
 * A `default` may use `${document_dir}` and `${document_name}`, so a directory starts
   next to the diagram; for an untitled document they are empty, and so is such a default.
   It may also use `${language}`, so a language option follows the interface.
+* A `string` parameter with `"machine": true` is an editable list of the state machines of
+  the document, each by its name, by its id when the name is empty or shared. It starts
+  from the current machine — the one of the last selected element, else the first — when
+  it has no stored value or one naming no machine of the document; a document with one
+  machine does not open the dialog for it. An editor before 0.18 shows a line edit.
 * A secret is resolved at the start of a run — the variable `NAME` of the editor's
   environment, or the first line of the file `PATH` — and exported to your process as the
   `export` variable. It never reaches the argv, `request.json`, the output tab or the
@@ -558,7 +575,7 @@ their own mode. No rebuild of the editor is needed.
 ## Exit codes, errors, cancel
 
 * The run succeeds when the exit code is in `exit_ok` and the declared output is there
-  and readable. Anything else fails the run: the user sees the exit code and the end of
+  and readable — of an `open` action, `${open}` and every document it lists. Anything else fails the run: the user sees the exit code and the end of
   stderr, the document is untouched.
 * Write progress and messages to stdout and errors to stderr, in UTF-8; they appear in
   the plugin's output tab as the run goes, up to 1 MiB per run. A Python plugin on
@@ -594,8 +611,8 @@ CyberiadaPro --batch --plugin-path . --run-plugin hsm-maker:draw \
 | `--dump-actions` | print `== actions`: your actions on the active tab, enabled or disabled with the reason |
 
 Without a document on the command line the run starts from an empty one, which suits a
-`new-document` action. `--dump` adds the `== plugin` section (the action, the state, the
-exit code, your stdout, the files) and the `== diagnostics` section; without a dump your
+`new-document` or an `open` action. `--dump` adds the `== plugin` section (the action, the
+state, the exit code, your stdout, the files, the documents opened) and the `== diagnostics` section; without a dump your
 stdout goes to the editor's stdout. stderr always goes to the editor's stderr. The
 folders are named by their origin (`plugin-path 1`, `env 1`, `user`, `system`), never by
 a path, so the output is the same on every machine. The exit code is 0 for a successful
@@ -1194,6 +1211,21 @@ not change, and its diagnostics list every change with the element. The maker ex
 when the diagram is made, 1 when it is not, 2 on a usage error and 3 on a server error;
 only 0 is success, and its stderr explains the rest.
 
+### A project creator
+
+`hsm-to-c` makes a new project — a folder with a diagram for the chosen platform — and the
+editor opens the diagram with its path, so Save writes into the project:
+
+```json
+{ "id": "new", "label": "New project...", "result": "open", "toolbar": true,
+  "parameters": ["folder", "name", "platform"],
+  "argv": ["-m", "hsmc", "new", "${param:folder}", "${param:name}",
+           "--platform", "${param:platform}", "--open", "${open}"] }
+```
+
+The program writes the absolute path of `<folder>/<name>/<name>.graphml` to `${open}` and
+exits 1, opening nothing, when the folder is taken.
+
 ### A server-based compiler
 
 `lapki-compiler` is a WebSocket server, so its plugin is an adapter: it takes the server
@@ -1206,7 +1238,8 @@ non-zero on a failed build. The platform comes from the document meta
 
 * No windows, no questions on stdin: declare parameters; a session asks with `ask`.
 * Write only the declared outputs; leave `${input}` and the plugin directory alone.
-* UTF-8 on stdout and stderr; one clear line per error.
+* UTF-8 on stdout and stderr and in `${open}` (Python: `encoding='utf-8'`); one clear line
+  per error.
 * Exit codes that mean something, and `exit_ok` that lists the good ones.
 * Declare in `requires` and `when` what an action needs, so it is greyed out, not failing.
 * Stop every process you started.

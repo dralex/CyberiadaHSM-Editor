@@ -1,0 +1,7 @@
+# Keep in a clean tab keeps its diagram and makes it modified (EDIT-DOC-15)
+new-document
+new-sm G0
+save h.graphml
+switch 0
+disk-check
+disk keep

@@ -51,6 +51,11 @@ struct PluginDocumentFacts {
     bool saved = false;
     bool selection = false;
     int machines = 0;
+    // the machines as a machine parameter lists them (EDIT-PLUG-66): the name, the id
+    // when the name is empty or shared; their ids; the current one, of the selection
+    QStringList machineNames;
+    QStringList machineIds;
+    QString currentMachine;
     // every state machine has a top-level initial pseudostate
     bool initial = false;
     bool fa = false;

@@ -1,0 +1,16 @@
+== tabs
+count: 1
+0 kept.graphml hsm active
+== plugin
+action: opener:missing
+result: open
+state: failed
+exit: 0
+error: the document none.graphml cannot be opened: the file does not exist
+open:
+  0 <outdir>/kept.graphml
+  - <outdir>/none.graphml: the file does not exist
+  - <outdir>/data.bin: the file is neither a diagram nor a text of a known mode
+  - <outdir>: the path is not a file
+== diagnostics
+count: 0

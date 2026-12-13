@@ -28,6 +28,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSet>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTextCodec>
@@ -43,6 +44,7 @@
 #define DIAGRAM_EXTENSION ".graphml"
 #define DIAGNOSTICS_FILE  "diagnostics.json"
 #define REQUEST_FILE      "request.json"
+#define OPEN_FILE         "open.txt"
 
 namespace {
 
@@ -174,6 +176,32 @@ bool PluginRunner::expandArguments(const PluginDescriptor& plugin, const PluginA
         }
     }
     if (out->arguments.isEmpty()) return fail(error, PluginRunner::tr("the argv is empty"));
+    return true;
+}
+
+bool PluginRunner::readOpenList(const QByteArray& bytes, const QString& base,
+                                QList<PluginOpenFile>* out, QString* error)
+{
+    out->clear();
+    QTextCodec::ConverterState state;
+    QString text = QTextCodec::codecForName("UTF-8")->toUnicode(bytes.constData(), bytes.size(), &state);
+    if (state.invalidChars != 0) return fail(error, PluginRunner::tr("the open file is not UTF-8"));
+    if (text.startsWith(QChar(0xFEFF))) text.remove(0, 1);
+    QSet<QString> seen;
+    for (const QString& line: text.split('\n')) {
+        QString path = line.trimmed();
+        if (path.isEmpty()) continue;
+        PluginOpenFile f;
+        f.path = QDir::cleanPath(QDir(base).absoluteFilePath(QDir::fromNativeSeparators(path)));
+#ifdef Q_OS_WIN
+        QString key = f.path.toLower();
+#else
+        QString key = f.path;
+#endif
+        if (seen.contains(key)) continue;
+        seen.insert(key);
+        out->append(f);
+    }
     return true;
 }
 
@@ -357,6 +385,7 @@ void PluginRunner::writeRequest(const QString& path) const
     QJsonObject outputs;
     outputs.insert("output", outputPath());
     outputs.insert("diagnostics", QDir(runPath).filePath(DIAGNOSTICS_FILE));
+    outputs.insert("open", QDir(runPath).filePath(OPEN_FILE));
     outputs.insert("outdir", outdir);
     QJsonObject request;
     request.insert("api", PLUGIN_API_MAJOR);
@@ -399,6 +428,7 @@ bool PluginRunner::stage(QString* error)
     variables.insert("output", outputPath());
     variables.insert("diagnostics", QDir(runPath).filePath(DIAGNOSTICS_FILE));
     variables.insert("request", QDir(runPath).filePath(REQUEST_FILE));
+    variables.insert("open", QDir(runPath).filePath(OPEN_FILE));
     variables.insert("outdir", outdir);
     variables.insert("rundir", runPath);
     variables.insert("plugin_dir", entry.folder);
@@ -757,6 +787,21 @@ void PluginRunner::validate()
     } else if (a.result == PluginAction::resultDiagnostics) {
         finish(PluginResult::stateFailed, PluginRunner::tr("the diagnostics file is missing"));
         return;
+    }
+
+    if (a.result == PluginAction::resultOpen) {
+        // read now: the run dir goes before the window opens the documents
+        QFile list(QDir(runPath).filePath(OPEN_FILE));
+        if (!list.exists()) {
+            finish(PluginResult::stateFailed, PluginRunner::tr("the open file is missing"));
+            return;
+        }
+        QString error;
+        if (!list.open(QIODevice::ReadOnly) || !readOpenList(list.readAll(), outdir, &res.openFiles, &error)) {
+            finish(PluginResult::stateFailed, error.isEmpty() ? PluginRunner::tr("the open file cannot be read")
+                                                               : error);
+            return;
+        }
     }
 
     if (a.result == PluginAction::resultFiles) {

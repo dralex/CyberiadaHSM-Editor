@@ -165,8 +165,9 @@ public:
     QTabBar*                tabBar() const { return documentTabs; }
     // the find bar under the documents (EDIT-FIND-1, docs/FIND.md)
     FindBar*                findBar() const { return m_findBar; }
-    // the disk check (EDIT-DOC-13..18, docs/GIT.md): the tab given, else every tab
-    void                    checkDisk(EditorDocument* doc = nullptr);
+    // the disk check (EDIT-DOC-13..18, docs/GIT.md): the tab given, else every tab; follow
+    // reads a clean tab again without the bar, after a git verb of the editor (EDIT-DOC-14)
+    void                    checkDisk(EditorDocument* doc = nullptr, bool follow = false);
     // an answer of the bar of the active tab — reload, keep, compare, close; false with
     // the reason without a bar or with an answer it does not offer (EDIT-DOC-18)
     bool                    answerDiskBar(const QString& answer, QString* error);
@@ -407,6 +408,8 @@ private:
     bool                    savePluginDocument(EditorDocument* doc, QString* error);
     // the document the result went to: the run's own, the new one or the diff tab
     EditorDocument*         applyPluginResult(PluginRunner* run, EditorDocument* doc);
+    // the files of an open result, each as Open opens it; the first one opened (EDIT-PLUG-65)
+    EditorDocument*         openPluginDocuments(PluginResult* r);
     // the tab waits for a replace result, or is read by a session (EDIT-PLUG-22/41)
     void                    setPluginLock(EditorDocument* doc, bool on, bool session);
     // the base label of a diff result: the string values, else the action label (EDIT-PLUG-58)
@@ -551,7 +554,7 @@ private:
     QFileSystemWatcher*     m_diskWatcher = nullptr;
     QTimer*                 m_diskTimer = nullptr;
     QSet<QString>           m_diskPending;
-    void                    checkDiskTab(EditorDocument* doc);
+    void                    checkDiskTab(EditorDocument* doc, bool follow);
     bool                    reloadTab(EditorDocument* doc, QString* error);
     void                    updateDiskBar();
     void                    updateDiskWatch();

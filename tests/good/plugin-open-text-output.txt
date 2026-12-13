@@ -1,0 +1,13 @@
+== tabs
+count: 1
+0 notes.md markdown active
+== plugin
+action: opener:notes
+result: open
+state: done
+exit: 0
+tab: 0
+open:
+  0 <outdir>/notes.md
+== diagnostics
+count: 0

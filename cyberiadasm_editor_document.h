@@ -87,6 +87,7 @@ public:
     // the file basename, else the title of the source of an inspected snapshot,
     // else "[document name]", else "untitled" (EDIT-DOC-10)
     QString                  title() const override;
+    QString                  platform() const override;
     // the meta name of the document, empty without one
     QString                  documentName() const;
     bool                     isClean() const override;
@@ -123,6 +124,7 @@ private:
     void                     announceTitle();
 
     QString                  lastTitle;
+    QString                  lastPlatform;
     QString                  lastMode;
     QString                  m_sourceTitle;
     CyberiadaSMModel*        m_model;

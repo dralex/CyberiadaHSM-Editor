@@ -52,8 +52,10 @@ private slots:
     void test_resolve_interpreter();
     void test_expand_arguments();
     void test_values();
+    void test_machine_values();
     void test_settings_keys();
     void test_read_diagnostics();
+    void test_read_open_list();
     void test_runner_cancel();
     void test_run_dir();
     void test_output_decoding();
@@ -133,6 +135,13 @@ void TestPluginCore::test_parse_defaults()
     QCOMPARE(d.parameter("e")->scope, PluginParameter::scopeRun);
     QCOMPARE(d.actionParameters(*a).size(), 2);
     QVERIFY(!d.hasStoredParameters());
+
+    // the open result is known (EDIT-PLUG-65)
+    PluginDescriptor o = parsed(R"({"api": 1, "id": "p", "name": "P",
+        "actions": [{"id": "a", "label": "A", "result": "open", "argv": ["run"]}]})", &error);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QCOMPARE(o.action("a")->result, PluginAction::resultOpen);
+    QVERIFY(o.warnings.isEmpty());
 }
 
 void TestPluginCore::test_parse_rejections_data()
@@ -144,6 +153,11 @@ void TestPluginCore::test_parse_rejections_data()
                             << "the api is not given";
     QTest::newRow("no name") << QByteArray(R"({"api": 1, "id": "p", "actions": [)" + action + "]}")
                              << "the name is not given";
+    QTest::newRow("machine not a string")
+        << QByteArray(R"({"api": 1, "id": "p", "name": "P",
+                         "parameters": [{"id": "x", "type": "int", "machine": true}],
+                         "actions": [)" + action + "]}")
+        << "lists the machines but is not a string";
     QTest::newRow("unknown type")
         << QByteArray(R"({"api": 1, "id": "p", "name": "P", "parameters": [{"id": "x", "type": "colour"}],
                          "actions": [)" + action + "]}")
@@ -266,6 +280,8 @@ void TestPluginCore::test_parse_session()
           "the action 'run' is duplicated" },
         { R"({"version": 1, "actions": [{"id": "s", "label": "S", "argv": ["x"], "result": "replace"}]})",
           "cannot have the result 'replace'" },
+        { R"({"version": 1, "actions": [{"id": "s", "label": "S", "argv": ["x"], "result": "open"}]})",
+          "cannot have the result 'open'" },
     };
     for (const auto& b: broken) {
         QByteArray json = QByteArray(R"({"api": 1, "id": "p", "name": "P", "actions": [{"id": "run",
@@ -505,6 +521,33 @@ void TestPluginCore::test_read_diagnostics()
     QVERIFY(!PluginRunner::readDiagnostics(R"([{"severity": "fatal", "message": "m"}])", &list, &error));
     QVERIFY(!PluginRunner::readDiagnostics(R"([{"severity": "error"}])", &list, &error));
     QVERIFY(!PluginRunner::readDiagnostics(R"([{"severity": 5, "message": "m"}])", &list, &error));
+}
+
+// the ${open} list: UTF-8, a path a line, against the outdir (EDIT-PLUG-65)
+void TestPluginCore::test_read_open_list()
+{
+    QList<PluginOpenFile> list;
+    QString error;
+    const QString base = QDir::cleanPath(QDir::tempPath() + "/out");
+    const QString absolute = QDir::cleanPath(QDir::tempPath() + "/other/b.md");
+    QByteArray text = "\xEF\xBB\xBF\n  a.graphml \r\n\n" + absolute.toUtf8() + "\r\nsub/../a.graphml\nd/c.graphml";
+    QVERIFY2(PluginRunner::readOpenList(text, base, &list, &error), qPrintable(error));
+    QCOMPARE(list.size(), 3);
+    QCOMPARE(list.at(0).path, base + "/a.graphml");
+    QCOMPARE(list.at(1).path, absolute);
+    QCOMPARE(list.at(2).path, base + "/d/c.graphml");
+    QCOMPARE(list.at(0).tab, -1);
+    QVERIFY(PluginRunner::readOpenList(QByteArray(), base, &list, &error));
+    QVERIFY(list.isEmpty());
+    QVERIFY(PluginRunner::readOpenList(QByteArray("\n \r\n"), base, &list, &error));
+    QVERIFY(list.isEmpty());
+    QVERIFY(!PluginRunner::readOpenList(QByteArray("a\xFF.graphml\n"), base, &list, &error));
+    QVERIFY(error.contains("UTF-8"));
+#ifdef Q_OS_WIN
+    QVERIFY(PluginRunner::readOpenList(QByteArray("d\\c.graphml\nD/C.GRAPHML"), base, &list, &error));
+    QCOMPARE(list.size(), 1);
+    QCOMPARE(list.at(0).path, base + "/d/c.graphml");
+#endif
 }
 
 // Cancel terminates the process (EDIT-PLUG-20)
@@ -806,6 +849,50 @@ void TestPluginCore::test_document_facts()
     PluginConditions::readDocument(invalid.rootDocument(), &facts);
     QVERIFY(facts.fa);
     QVERIFY(!facts.faFinding.isEmpty());
+}
+
+// the machines a machine parameter lists, its default and a stale stored value (EDIT-PLUG-66)
+void TestPluginCore::test_machine_values()
+{
+    PluginDescriptor d = parsed(R"({"api": 1, "id": "p", "name": "P",
+        "parameters": [{"id": "main", "type": "string", "scope": "document", "machine": true},
+                       {"id": "s", "type": "string", "default": "kept"}],
+        "actions": [{"id": "a", "label": "A", "result": "log", "argv": ["run"]}]})");
+    const PluginParameter& main = *d.parameter("main");
+    QVERIFY(main.machine);
+    QVERIFY(!d.parameter("s")->machine);
+
+    PluginDocumentFacts facts;
+    CyberiadaSMModel two(this);
+    QVERIFY(two.loadDocument("diagrams/two-sm-bordered.graphml"));
+    PluginConditions::readDocument(two.rootDocument(), &facts);
+    QCOMPARE(facts.machineNames, QStringList() << "Orchestrator" << "Worker");
+    QCOMPARE(facts.machineIds, QStringList() << "M" << "W");
+    QCOMPARE(facts.currentMachine, QString("Orchestrator"));
+    // a shared or an empty name is listed by the id
+    CyberiadaSMModel shared(this);
+    QVERIFY(shared.loadDocument("diagrams/machines-shared.graphml"));
+    PluginConditions::readDocument(shared.rootDocument(), &facts);
+    QCOMPARE(facts.machineNames, QStringList() << "A" << "B" << "C" << "Other");
+    PluginConditions::readDocument(nullptr, &facts);
+    QVERIFY(facts.machineNames.isEmpty() && facts.currentMachine.isEmpty());
+
+    PluginDocumentPaths doc = pluginDocumentPaths(QDir::rootPath() + "work/two.graphml");
+    doc.machines = QStringList() << "Orchestrator" << "Worker";
+    doc.machine = "Worker";
+    QCOMPARE(pluginDefaultValue(main, doc), QString("Worker"));
+    QCOMPARE(pluginDefaultValue(*d.parameter("s"), doc), QString("kept"));
+    QCOMPARE(pluginMachineValue(main, "Orchestrator", doc), QString("Orchestrator"));
+    QCOMPARE(pluginMachineValue(main, "Gone", doc), QString("Worker"));
+    QCOMPARE(pluginMachineValue(main, QString(), doc), QString("Worker"));
+    QCOMPARE(pluginMachineValue(*d.parameter("s"), "Gone", doc), QString("Gone"));
+    // the batch values: the current machine, a given one as is
+    PluginValues values;
+    QString error;
+    QVERIFY(pluginParseValues(d, *d.action("a"), QStringList(), doc, &values, &error));
+    QCOMPARE(values.value("main"), QString("Worker"));
+    QVERIFY(pluginParseValues(d, *d.action("a"), QStringList() << "main=Elsewhere", doc, &values, &error));
+    QCOMPARE(values.value("main"), QString("Elsewhere"));
 }
 
 // a .git directory in the directory of the file or above it, the links resolved;

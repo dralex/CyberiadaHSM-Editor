@@ -4,8 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.94 (2026-12-13), the projects, the architecture mode and the records
-(`EDIT-PROJ`, `EDIT-ARCH`, `EDIT-DATA`, specified); 0.93 (2026-12-01)
+**Document version:** 0.97 (2026-12-13), the projects, the architecture mode and the records
+(`EDIT-PROJ`, `EDIT-ARCH`, `EDIT-DATA`, specified); 0.96 (2026-12-13)
 
 **Related authorities:**
 
@@ -736,13 +736,15 @@ diff tab are inspected the same way (`EDIT-MODE-10`).
 ### 4.11 Documents and tabs — DOC
 
 The window holds several documents; the structure is drawn in `docs/WINDOW.md`. The check of
-the files changed on disk (`EDIT-DOC-13..18`) is specified in 0.80, the architecture in
-`docs/GIT.md`, The disk check.
+the files changed on disk (`EDIT-DOC-13..18`) is specified in 0.80, the bar of a tab without
+edits and the tab mark (`EDIT-DOC-20`) in 0.96, the architecture in `docs/GIT.md`, The disk
+check.
 
 - `EDIT-DOC-1` MUST [A]: the window starts with one untitled document and no tab line; the tab
   line appears with the second open document and disappears when one is left. *design*
 - `EDIT-DOC-2` MUST [A]: New opens a new untitled document in a new tab without a prompt; Open
-  loads into the active tab when it is a clean untitled document and into a new tab otherwise;
+  loads into the active tab when it is a clean untitled document with no plugin run
+  (`EDIT-PLUG-21`) and into a new tab otherwise;
   opening a path that is already open activates its tab instead of loading it twice — an
   editing and an inspection tab of one path are counted apart (`EDIT-MODE-6`). *design*
 - `EDIT-DOC-3` MUST [A]: the structure tree, the properties panel, undo/redo and their texts, the
@@ -787,28 +789,40 @@ the files changed on disk (`EDIT-DOC-13..18`) is specified in 0.80, the architec
   digest of the bytes it last read from the file or wrote to it. The file is checked when it
   changes on disk (a watcher on the files of the open tabs), on the window activation, after
   a git command of the editor (`EDIT-GIT-17`) and by the batch verb `disk-check`; the batch
-  mode has no watcher, so a script checks by its verbs only. A size and a time as remembered
-  end the check, unless the bytes were read within two seconds of the time of the file (the
-  time step of a file system, as git's racy check); a digest as remembered only takes the new
-  state (a touch, a save of the editor). An untitled, a diff and a text diff tab are not
-  checked. *design*
-- `EDIT-DOC-14` MUST [A]: a tab without unsaved edits whose file changed is read again from it,
-  in its mode and with its read-only flag, the undo history emptied, the zoom and the scroll
-  kept where they still apply. A file that cannot be read keeps the tab as it was, with the
-  bar of `EDIT-DOC-15` saying `<name> changed on disk and cannot be read`. *design*
-- `EDIT-DOC-15` MUST [A]: a tab with unsaved edits, or with a plugin running on it, whose file
-  changed gets a bar above its page,
-  `<name> changed on disk`: *Reload* reads the file, the edits lost and the undo history
-  emptied; *Keep my edits* closes the bar and remembers the file as it is now, so a Save
-  writes over it without a question; *Compare* opens a diff tab — a text diff tab for a text —
-  of the file on disk against the tab, labelled `<name> ↔ on disk`, the bar kept. The bar stays until a choice, a Save or
-  a reload. *design*
+  mode has no watcher, so a script checks by its verbs only. A change seen while a git command
+  of the editor runs in the background (`EDIT-GIT-24`) is checked at its end. A size and a
+  time as remembered end the check, unless the bytes were read within two seconds of the time
+  of the file (the time step of a file system, as git's racy check); a digest as remembered
+  only takes the new state (a touch, a save of the editor). An untitled, a diff and a text
+  diff tab are not checked. *design*
+- `EDIT-DOC-14` MUST [A]: a tab is read again from its file only when asked — the *Reload* of
+  `EDIT-DOC-15` — or after a git command of the editor, which the user asked for (`EDIT-GIT-10`,
+  `EDIT-GIT-19`, `EDIT-GIT-26`, `EDIT-GIT-29`): then a tab without unsaved edits and without a
+  plugin running on it is read again without a bar (0.96). A tab read again keeps its mode,
+  its read-only flag, the zoom and the scroll where they still apply; a diagram tab empties
+  its undo history, a text tab takes the new text as one undo step `reload from disk`, so Undo
+  brings the old text back and the tab is modified. A file that cannot be read keeps the tab
+  as it was, with the bar of `EDIT-DOC-15` saying `<name> changed on disk and cannot be read`.
+  *design*
+- `EDIT-DOC-15` MUST [A]: a tab whose file changed gets a bar above its page,
+  `<name> changed on disk` — a tab without edits too (0.96), unless `EDIT-DOC-14` read it
+  again: *Reload* reads the file (`EDIT-DOC-14`), the edits lost; *Keep my edits*, *Keep* in a
+  tab without edits, closes the bar, remembers the file as it is now and makes the tab
+  modified: closing it asks, Undo does not make it unmodified, and a Save writes over the file
+  without a question; *Compare* opens a diff tab — a text diff tab for a text — of the file on
+  disk against the tab, labelled `<name> ↔ on disk`, the bar kept. The bar stays until a
+  choice, a Save or a reload; the file back with the remembered bytes closes it. *design*
 
   ```
   +- traffic.graphml* ------------------------------------------------------+
   | traffic.graphml changed on disk      [Reload] [Keep my edits] [Compare] |
   +-------------------------------------------------------------------------+
   |   the canvas or the source, the edits kept until a choice               |
+
+  +- notes.md --------------------------------------------------------------+
+  | notes.md changed on disk                      [Reload] [Keep] [Compare] |
+  +-------------------------------------------------------------------------+
+  |   the text as the tab read it, until a choice                           |
   ```
 - `EDIT-DOC-16` MUST [A]: a tab whose file is gone gets the bar `<name> is not on disk` —
   *Close* closes the tab without a question, *Keep* closes the bar — and counts as modified, so
@@ -822,6 +836,16 @@ the files changed on disk (`EDIT-DOC-13..18`) is specified in 0.80, the architec
   the active tab, a script error without one, or with an answer the bar does not offer;
   `--dump-tabs` adds `disk changed`, `disk unreadable` or `disk absent` to a tab with a bar.
   *design*
+- `EDIT-DOC-19` MUST [A]: the window title of a diagram tab carries the platform of the
+  document, `platform/` of its metadata, in parentheses after the title and before the mode
+  marker (`EDIT-MODE-2`): `blink.graphml (ArduinoUno)[*]`, `blink.graphml (ArduinoUno) [FA,
+  read-only][*]`, `[blink] (MicrobitV1)[*]`; nothing for an empty platform, a text tab or a
+  diff tab, and the tab text does not carry it. The title follows a metadata edit, an
+  undo/redo and a plugin result. *design*
+- `EDIT-DOC-20` MUST [A]: a tab with the bar of `EDIT-DOC-15` or `EDIT-DOC-16` carries the
+  warning icon in the tab line, and its tooltip adds `changed on disk`, `changed on disk and
+  cannot be read` or `not on disk` under the path (0.96), so a tab in the background shows the
+  bar it holds; the icon goes with the bar. *design*
 
 ### 4.12 Plugins — PLUG
 
@@ -830,7 +854,8 @@ The plugins are external programs run on the active document: the architecture i
 session protocol 1). `EDIT-PLUG-36..49` are the sessions (plugin level 2), `EDIT-PLUG-50..55`
 the conditions of an action, `EDIT-PLUG-56..59` the modes of an action and the diff result
 (`docs/MODES.md`), `EDIT-PLUG-60` the languages a plugin brings, `EDIT-PLUG-61..64` the plugin
-runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS.md`).
+runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS.md`),
+`EDIT-PLUG-65` the `open` result (0.94), `EDIT-PLUG-66` the machine parameter (0.95).
 
 - `EDIT-PLUG-1` MUST [A]: the plugins are looked up in `--plugin-path` (which replaces the
   rest), `$CYBERIADA_PRO_PLUGIN_PATH`, the user folder (moved by `$CYBERIADA_PRO_DATA_HOME`,
@@ -854,7 +879,8 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   *design*
 - `EDIT-PLUG-7` MUST [A]: an action opens the generated parameter dialog when it has `run`
   parameters, a `document` parameter not set for the document, or a required `persistent`
-  parameter without a value, and runs at once otherwise; Cancel in the dialog starts nothing.
+  parameter without a value, and runs at once otherwise (a machine parameter:
+  `EDIT-PLUG-66`); Cancel in the dialog starts nothing.
   *design*
 - `EDIT-PLUG-8` MUST [A]: the command is the interpreter plus the argv, with no shell; every
   variable expands as the contract says, a conditional element is added only when its
@@ -890,7 +916,8 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   document, capped per tab; a starting run makes its tab current. *design*
 - `EDIT-PLUG-18` MUST [C]: a failed run — the program does not start, an exit code outside
   `exit_ok`, a crash, a timeout, a missing, empty or unreadable output, a malformed diagnostics
-  file — leaves the document untouched and reports the reason, the exit code and the end of
+  file, a missing or non-UTF-8 `${open}` or a listed document that does not open
+  (`EDIT-PLUG-65`) — leaves the document untouched and reports the reason, the exit code and the end of
   stderr. *design*
 - `EDIT-PLUG-19` MUST [A]: the output document is decoded with the action's `load` options
   (`strict`, `reconstruct`) before the document is touched. *design*
@@ -917,7 +944,8 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
 - `EDIT-PLUG-28` MUST [A]: the batch sections `== plugins`, `== plugin` and `== diagnostics` are
   deterministic and name no machine path. *design*
 - `EDIT-PLUG-29` MUST [A]: the session log records a run as the comment `# plugin <id>:<action>`
-  and starts a new session after a `replace` or `new-document` result. *design*
+  and starts a new session after a `replace` or `new-document` result and after a diagram an
+  `open` result loads, as Open does. *design*
 - `EDIT-PLUG-30` MUST [A]: the plugin manager lists every plugin found with its folder and
   state; the enable switch is kept and takes effect at once (0.83): a plugin switched off
   leaves the Plugins menu, its toolbar, View > Plugin toolbars and its languages, and
@@ -1073,7 +1101,7 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   the action on the active tab as `--run-plugin` does (`EDIT-PLUG-27`) and waits for its end:
   no dialog, the defaults and the values given in the `--plugin-param` syntax, a value holding
   spaces double-quoted (`\"` and `\\` inside it); the result is applied as in the GUI, a
-  `new-document` or `diff` result activating its tab, and Refresh of a plugin diff tab runs the
+  `new-document`, `diff` or `open` result activating its tab, and Refresh of a plugin diff tab runs the
   action again (`EDIT-PLUG-58`). An unknown plugin, action or value and an action disabled on
   the active tab (`EDIT-PLUG-52..56`, with the reason of `EDIT-PLUG-54`) are script errors; a
   failed run is not: the script goes on, and the batch exits 6 at its end unless another
@@ -1094,6 +1122,31 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   sections stand for every kind of the active tab; the `--run-plugin` stage keeps its
   unnumbered sections, printed after them. The numbered sections and `== actions` are
   deterministic and name no machine path (`EDIT-PLUG-28`). *design*
+- `EDIT-PLUG-65` MUST [A]: an `open` result reads `${open}`, `<rundir>/open.txt`: UTF-8 with or
+  without a byte order mark, one path per line, the line end (`\r\n` too) and the white space
+  around a path dropped, a blank line skipped, a relative path taken against `${outdir}`, a
+  path given twice taken once; a missing or non-UTF-8 file fails the run (`EDIT-PLUG-18`), an
+  empty one opens nothing. Each listed file then opens in the listed order as Open opens it
+  (`EDIT-DOC-2`, `EDIT-MODE-13`): a `.graphml` in a diagram tab, a text of a known mode in a
+  text tab of that mode, with its path and unmodified; a file already open gets the focus
+  instead of a second tab; the active tab takes the first file when Open would load into it;
+  the first document opened is the active tab at the end. A path in the run directory, a path
+  that does not exist or is not a file, a file that is neither a diagram nor a text of a known
+  mode and a file that fails to load are reported with the reason and fail the run, the other
+  files staying open; the output tab lists each opened file as a link to its tab. A session
+  action cannot have the result `open` (`EDIT-PLUG-36`). `== plugin` prints `tab: <index>` of
+  the first document opened and the `open:` block, a line per listed path: `<tab> <path>`, or
+  `- <path>: <reason>` for one not opened, the path being `<outdir>/<path>` under the action's
+  outdir, else named as `EDIT-PLUG-28` names a directory, else its file name. *design*
+- `EDIT-PLUG-66` MUST [A]: a `string` parameter with `machine` is an editable combo box of the
+  state machines of the document in the document order, each by its name, by its id when the
+  name is empty or shared; its value is the text. Its default is the current machine — the
+  machine of the last selected element, else the first, empty without one — and the default
+  replaces an empty stored value or one naming no machine of the document. A document with
+  one machine opens no dialog for it (`EDIT-PLUG-7`). A batch run takes the same default, the
+  machine of the element a script selected, else the first; `--plugin-param` gives the value
+  as is. `machine` on a parameter of another type rejects the descriptor (`EDIT-PLUG-2`).
+  *design*
 
 ### 4.13 Interface language and preferences — UI
 
@@ -1182,13 +1235,14 @@ has a read-only flag; the architecture is `docs/MODES.md`. Specified in 0.47, th
 - `EDIT-MODE-1` MUST [A]: every tab has one mode — `hsm` (HSM diagram), `inspection` (HSM
   inspection), `fa` (FA diagram), `diff` (HSM diff), `text-diff` (Text diff, 0.65), `text` (Plain text), `markdown`
   (Markdown) or a language — a built-in one (`c`, `cpp`, `csharp`, `json`, `python`) or one a plugin
-  brings (`EDIT-PLUG-60`) — or, specified in 0.94, `arch` (`EDIT-ARCH-1`) or `record`
+  brings (`EDIT-PLUG-60`) — or, specified in 0.97, `arch` (`EDIT-ARCH-1`) or `record`
   (`EDIT-DATA-6`) — and a read-only flag, off in every new or opened tab; changing
   them in one tab leaves the others as they are (`EDIT-DOC-6`). *design*
 - `EDIT-MODE-2` MUST [A]: the tab text and the window title carry the mode after the title —
   nothing for HSM, `[inspection]`, `[FA]`, `[diff]`, `[text diff]`, `[text]`, `[Markdown]`, `[<language
   name>]` — and the flag as `ro` in the tab, `read-only` in the window: `a.graphml [FA, ro]*`,
-  `a.graphml [FA, read-only][*]`, `a.graphml [ro]` for HSM. *design*
+  `a.graphml [FA, read-only][*]`, `a.graphml [ro]` for HSM; the window title adds the platform
+  before the marker (`EDIT-DOC-19`). *design*
 - `EDIT-MODE-3` MUST [A]: Document > Mode lists the modes, the active tab's checked; an entry
   the tab cannot reach is disabled: an HSM or FA tab reaches HSM, FA and HSM inspection
   (`EDIT-MODE-6`), an inspection tab HSM and FA, a text tab every text mode, a diff or a text
@@ -2145,7 +2199,8 @@ diff tabs in 0.92 (`EDIT-GIT-24..31`); rebase and stash stay in File > Open Term
   with unsaved edits are named in `Save <n> documents before switching?` — *Save and Switch*,
   *Cancel* — then `git switch <branch>` runs; a refusal (the local changes it would
   overwrite) shows git's message and changes nothing; after the switch the status is read
-  and the open tabs are checked against the disk (`EDIT-DOC-13..16`). The branches are greyed
+  and the open tabs are checked against the disk, a tab without edits read again
+  (`EDIT-DOC-13..16`). The branches are greyed
   while a merge or a rebase is in progress, the reason in the tooltip, and while a command of
   `EDIT-GIT-24` runs. *design*
 - `EDIT-GIT-20` MUST [A]: New Branch... asks the name, the start — the current commit or a local
@@ -2250,8 +2305,9 @@ diff tabs in 0.92 (`EDIT-GIT-24..31`); rebase and stash stay in File > Open Term
   staged diagrams the editor cannot open and says `review the files (Compare with HEAD) and
   Commit, or Abort Merge`. A conflicted diagram (`.graphml`) has its ours version written to
   the work tree (`git checkout --ours`), the conflict kept in the index, so it opens; a text
-  keeps the conflict markers of git. After each the open tabs are checked against the disk
-  (`EDIT-DOC-13..16`); Commit concludes the merge (`EDIT-GIT-14`). *design*
+  keeps the conflict markers of git. After each the open tabs are checked against the disk, a
+  tab without edits read again (`EDIT-DOC-13..16`); Commit concludes the merge
+  (`EDIT-GIT-14`). *design*
 - `EDIT-GIT-30` MUST [A]: the context menu of a conflicted file, and of the Conflicts group,
   adds *Compare with Theirs* (the tab ↔ theirs), *Compare with the Base* (the tab ↔ base),
   *Their Changes* (base ↔ theirs), *Take Ours* and *Take Theirs*: `git checkout
@@ -2457,7 +2513,7 @@ Markdown in 0.87; the list items of Markdown in 0.93.
 
 A Cyberiada project is a git work tree with `CYBERIADA.md`: the overview and the links to the
 ontology, the architecture, the programs and the data description by role. The vision and the
-interface are `docs/PROJECT.md`, the architecture `docs/ARCH.md`. Specified in 0.94, not
+interface are `docs/PROJECT.md`, the architecture `docs/ARCH.md`. Specified in 0.97, not
 implemented.
 
 - `EDIT-PROJ-1` MUST [A]: the project of a file is the nearest `CYBERIADA.md` up from its
@@ -2509,7 +2565,7 @@ implemented.
 
 An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0`
 (cyberiadaml-compat-tests `docs/ARCH-extension.md`) drawn of the elements of the library
-(`docs/ELEMENTS.md`); the architecture is `docs/ARCH.md`. Specified in 0.94, not implemented.
+(`docs/ELEMENTS.md`); the architecture is `docs/ARCH.md`. Specified in 0.97, not implemented.
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
@@ -2575,7 +2631,7 @@ An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0
 ### 4.24 Data and records — DATA
 
 The data description and the records of the measurements (`docs/DATA.md`); the architecture
-is `docs/ARCH.md`. Specified in 0.94, not implemented.
+is `docs/ARCH.md`. Specified in 0.97, not implemented.
 
 - `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a JSON tab whose file is a data description
   of a project runs DATA-1..15 after the JSON check (`EDIT-MODE-26`); the findings go to the

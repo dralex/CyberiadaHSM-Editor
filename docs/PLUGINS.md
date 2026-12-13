@@ -1,13 +1,14 @@
 # The Plugin System — Architecture
 
-**Document version:** 0.12 (2026-11-24)
+**Document version:** 0.14 (2026-12-12)
 
 A plugin adds a feature to the editor without rebuilding it: a diagram checker, a code
 generator, a compiler front end, an LLM diagram maker. A plugin is a directory with a
 `plugin.json` descriptor and the program it runs. The tools ship their plugins in their
 own packages; the editor ships none. The editor never loads plugin code: it runs the
 program in a separate process, hands it a copy of the active document and takes back what
-the action declares — a document, diagnostics, files, a log or the base of a diff. The
+the action declares — a document, diagnostics, files, a log, the base of a diff or the
+documents to open. The
 editor gains `QProcess` and the Qt JSON classes only: no interpreter, no network library, no
 plugin ABI.
 
@@ -144,10 +145,12 @@ the highlighting and the text modes needs no rebuild of the editor.
   extension. View > Plugin toolbars shows or hides each one.
 * **A click** — an action with `run` parameters, a `document` parameter not yet set for
   this document, or a required `persistent` parameter without a value opens its dialog,
-  and its label ends with `...`; any other action runs at once with the stored values.
+  and its label ends with `...`; any other action runs at once with the stored values. A
+  machine parameter of a document with one machine asks nothing.
 * **The parameter dialog** — generated from the action's parameters (`QDialog` +
-  `QFormLayout`, one widget per type); the plugin draws no window, so the same action runs
-  in batch mode. The mockups and the type table are in `PLUGIN-API.md`.
+  `QFormLayout`, one widget per type; a machine parameter is an editable combo box of the
+  document's machines, preset to the current one); the plugin draws no window, so the same
+  action runs in batch mode. The mockups and the type table are in `PLUGIN-API.md`.
 * **Plugin dock** — under the canvas, hidden until the first run: the running plugins with
   their time and Cancel, the Diagnostics tab (a click selects and centres the element) and
   an output tab per plugin, "<plugin> output": one block per run headed by the action and
@@ -235,14 +238,16 @@ by every refresh of the actions. A failing condition greys the action out with t
           v                                                               |
    +-------------+                                                        |
    |  validate   | -- exit code not in exit_ok, crash, output missing ----+
-   |             |    or not decodable, diagnostics malformed             |
+   |             |    or not decodable, diagnostics malformed,            |
+   |             |    ${open} missing or not UTF-8                        |
    +-------------+                                                        |
           | a valid result                                                |
           v                                                               |
    +-------------+                                                        |
-   |    apply    | -- the document closed or read-only -------------------+
+   |    apply    | -- the document closed or read-only, ------------------+
+   |             |    a listed document that does not open                |
    +-------------+                                                        |
-          | undo step, new tab, findings, files listed                    v
+          | undo step, new tab, findings, files listed, documents opened  v
           v                                                        +-------------+
    +-------------+                                                 |   failed    |
    |    done     |                                                 +-------------+
@@ -284,6 +289,13 @@ by every refresh of the actions. A failing condition greys the action out with t
                                     | diff:         a diff tab, the output its base,   |
                                     |               the input snapshot its target      |
                                     +--------------------------------------------------+
+
+ open.txt -- read in validate(), before the run dir goes --> the paths, absolute
+        |                                                     |
+        | missing, not UTF-8: failed                          v
+        v                                     each path: in the run dir? a file? a
+   the window opens nothing                   document (isDocumentFile)? -> openFile()
+                                              as File > Open; the first opened active
 ```
 
 * A `diff` output may be empty: the base is then an empty document (a file not in the
@@ -300,6 +312,13 @@ by every refresh of the actions. A failing condition greys the action out with t
   changes".
 * The document keeps its file path and format; `readOnly()` is checked here, because
   `restoreSnapshot` does not.
+* An `open` result opens the listed files through `openFile()`, the code of File > Open,
+  so a file already open only gets the focus and a text file opens in its mode; the tab
+  indices are taken after the loop, because a text file closes the untitled tab it
+  replaces. A path that does not open fails the run, the opened ones stay (`EDIT-PLUG-65`).
+* Open never loads into a tab with a plugin run, as a new document never does: the run
+  would apply its result to the loaded file, or a text file would close the tab and cancel
+  the run.
 * The session log writes the comment `# plugin <id>:<action>`: a plugin is not a script
   verb, so after a `replace` or a `new-document` result the log starts a new session from
   the new document and stays replayable.
@@ -325,7 +344,8 @@ output tabs, the session log or the settings.
 * The plugin stage runs after the script stage, before the dumps, the export and the save:
   open, script, **plugin**, tabs, dump, text, stack, export, save. A run without a
   document starts from an empty one.
-* No dialog and no stored values: the defaults and `--plugin-param` only.
+* No dialog and no stored values: the defaults (a machine parameter: the current machine)
+  and `--plugin-param` only.
 * The `plugin` verb runs an action in the middle of the script, a session action with
   the verbs up to `end` (`EDIT-PLUG-61/62`): a refused action is a script error, a failed
   run goes on with the script and exits 6 at the end; `--dump` numbers the sections of
@@ -338,7 +358,7 @@ output tabs, the session log or the settings.
 * A failed or timed-out run exits 6 (`batchPluginError`); findings do not change the exit
   code; a usage error (an unknown plugin, a missing or invalid value) exits 1.
 * `--list-plugins` prints a `== plugins` section; `--dump` adds `== plugin` (the run and
-  its stdout) and `== diagnostics`; `--dump-plugin` prints only these two. The plugin's
+  its stdout; `tab:` and the `open:` block of an `open` result) and `== diagnostics`; `--dump-plugin` prints only these two. The plugin's
   stderr goes to the editor's stderr. The sections name the folders by origin, never by a
   path.
 * Example plugins live in `tests/plugins/<id>/` and run a small helper built with the
@@ -368,7 +388,8 @@ output tabs, the session log or the settings.
  +------------------------+    +------------------------+    +------------------------+
  | PluginRegistry         |    | PluginRunner           |    | CyberiadaSMModel       |
  | PluginDescriptor       |    | the run dir, QProcess, |    | one undo step:         |
- | the search path        |    | timeout, validation    |    | begin, restore, end    |
+ | the search path        |    | timeout, validation,   |    | begin, restore, end    |
+ |                        |    | readOpenList()         |    |                        |
  +------------------------+    +------------------------+    +------------------------+
   plugin_registry.cpp           plugin_runner.cpp             cyberiadasm_model.cpp
   plugin_descriptor.cpp         no widgets: QtCore and
@@ -377,7 +398,7 @@ output tabs, the session log or the settings.
 ```
 
 The batch mode creates the window too, so `runPlugin()` is the one place that applies a
-result. The dialogs are `dialogs/plugin_parameter_dialog.cpp` and
+result; `openPluginDocuments()` of the window opens the documents of an `open` result. The dialogs are `dialogs/plugin_parameter_dialog.cpp` and
 `dialogs/plugin_manager_dialog.cpp`.
 
 ## Level 2: sessions
@@ -783,6 +804,29 @@ of hsm-maker and cybersphere-agents.
   file stays a plain line.
 * The test plugins that ran in an inspection tab before the modes declare
   `["hsm", "fa", "inspection"]`: the default leaves the inspection tabs out.
+
+## Decisions of 0.14
+
+* The machine list is a field of a `string` parameter, not a type: an editor before it rejects
+  a descriptor with an unknown type but warns of an unknown field, so the plugin still loads
+  there with a line edit.
+* The current machine is the scene's: the one of the last selected element, where the new
+  elements go too.
+* A stored name that names no machine — renamed, deleted — gives way to the current machine:
+  the run does not fail on a value the user cannot see.
+
+## Decisions of 0.13
+
+* `open` takes paths, not a document: the plugin writes the files where they belong, and the
+  editor opens them with their paths, so Save writes there — a `new-document` result has no
+  path, a `files` result needs a click.
+* A file, `${open}`, not stdout: stdout is the log, and a list in a file has no mixing.
+* A relative path is taken against `${outdir}`, the place the action declares, as `files`
+  lists its paths; the plugin's working directory is the run dir, gone before the opening.
+* A path that does not open fails the run, and the documents already opened stay: there is
+  nothing to undo, and closing tabs the user has seen would surprise.
+* No `open` in a session action: a session ends with Stop, a cancelled run whose result is
+  never applied.
 
 ## Decisions of 0.12
 

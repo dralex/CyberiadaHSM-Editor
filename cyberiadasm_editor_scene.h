@@ -79,6 +79,9 @@ public:
     QList<CyberiadaSMEditorSubjectItem*> subjectLinks(const Cyberiada::ID& comment) const;
     // the ids of the selected elements in the document order (${selection}, EDIT-PLUG-9)
     QStringList selectedIds() const;
+    // the id of the machine of the last selected element, where the new elements go;
+    // empty when it is gone (a machine parameter, EDIT-PLUG-66)
+    QString currentStateMachineId() const;
     // the graphics items in the scene that no live owner tracks: a child item not in
     // its owner's ownedChildren(), or a stray top-level item (a handle left behind by a
     // rebuild). Empty when the scene graph is consistent (EDIT-UI-8). Read by the
