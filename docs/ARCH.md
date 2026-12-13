@@ -56,7 +56,7 @@ plan, the library documentation). What it needs:
 
 | Mode | Id | Page | Element tools | Side docks | Marker |
 |---|---|---|---|---|---|
-| Architecture | `arch` | canvas | Select, Pan, Zoom, Wire, Power, Ground, Level, Comment, the elements | tree, properties | `[arch]` |
+| Architecture | `arch` | canvas | Select, Pan, Zoom, Wire, Junction, Power, Ground, Level, Comment, the elements | tree, properties | `[arch]` |
 | the implicit view | `arch` + read-only | canvas | Select, Pan, Zoom | tree, properties (read-only) | `[arch, implicit]` |
 | Record | `record` | the record view | the toolbar hidden | none | `[record]` |
 
@@ -79,14 +79,14 @@ plan, the library documentation). What it needs:
                                └── ⏚                          GND
    ElementItem: the id and the title, the symbol, the parameters with `show`, the ports
    PortItem:    a dot on the border, its name; a board pin with no wire is dimmed
-   WireItem:    orthogonal segments; a junction dot at a T-branch; ⏚ and +5V as symbols
+   WireItem:    orthogonal segments; a junction is a black dot; ⏚ and +5V as symbols
 ```
 
 | Item | Draws | Built from |
 |---|---|---|
 | `ElementItem` (like `StateItem`) | the block: the id and the title on top, the symbol inside, the `show` parameters; a board: the headers, the internal hardware as small blocks, the `▣ run` chip | the element + its definition |
 | `PortItem` (like the connection points) | a dot on the border with the port name; the number of a board pin in the tooltip | every port of the definition: a stored port, or a virtual one placed by `side` and order |
-| `JunctionItem` | a dot | a junction |
+| `JunctionItem` | a black dot over the wires | a junction |
 | `WireItem` (like `TransitionItem`, no arrow) | the orthogonal polyline, the label; a data link dashed with an arrow from the sender | a connection |
 | `LevelItem` | a band titled with its kind and time scale (`scenario · 10 ms`) | a level |
 
@@ -101,12 +101,14 @@ plan, the library documentation). What it needs:
 |---|---|
 | an element tool, a click | places the element at the point, the id proposed from the type (`button1`) and selected for editing |
 | the Wire tool: press on a port or a junction, clicks for the bends, a click on a port, a junction or a wire | a connection; each segment is horizontal or vertical (the longer axis of the move); ending on a wire makes a junction there; Esc cancels; a port of a kind that cannot be wired (ARCH-10) refuses the end, the reason in the tooltip |
+| the Junction tool, a click on a wire | places a junction there and breaks the wire into two connections meeting at it |
+| drag a junction | moves it; its wires re-route their end segments |
 | drag an element | moves it with its ports; the wires keep their ends and re-route their end segments to stay orthogonal |
 | drag a port | slides along the border of its element (as `EDIT-NODE-14`) |
 | drag a wire segment | moves it across itself; the neighbouring segments stretch |
 | select a port, a wire or a junction | highlights the whole net |
 | hover a board pin | the number, the capabilities, the net |
-| Delete | an element with its wires; a wire; a junction left with two wires joins them, with one removes itself |
+| Delete | an element with its wires; a wire (its junctions stay); a junction of two wires joins them into one, a junction of more wires is removed with them |
 | F2, the properties | renames the id: a formal name unique in the document (ARCH-4) |
 | double click on `▣ run` or on an element with `architecture/` | opens the file |
 | the Level tool, a drag | a band across the canvas; the elements dropped into it become its children |
@@ -201,7 +203,8 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 | `project create-architecture [file]` | from the active program |
 | `new-architecture <platform>` | an untitled architecture tab with the board |
 | `new-element <type> <id> [x y]`, `rename-element <id> <new id>`, `set-param <id> <name> <value>` | the elements |
-| `new-wire <id>.<port> <id>.<port>\|<x>,<y> [via <x>,<y> ...]` | a connection; a point on a wire makes a junction |
+| `new-wire <id>.<port>\|<junction> <id>.<port>\|<junction>\|<x>,<y> [via <x>,<y> ...]` | a connection; a point on a wire makes a junction |
+| `new-junction <x>,<y>` | a junction on the wire at the point, the wire broken into two |
 | `move-port <id>.<port> <x> <y>` | the port to the nearest border point |
 | `new-level <kind> <time> <y> <height>` | a level band |
 | `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>` | the records (DATA.md) |
@@ -217,7 +220,7 @@ New standing laws, checked on the dump after every operation:
 
 * a port lies on the border of its element;
 * every segment of a wire is horizontal or vertical, and its ends lie on its port or junction;
-* a junction joins at least three wire ends;
+* a junction lies on the ends of its wires;
 * a stored port is wired or moved;
 * the save and the reopen keep the document (`[I]`), the unused ports dropped.
 

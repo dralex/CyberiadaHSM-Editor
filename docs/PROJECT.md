@@ -208,12 +208,13 @@ project) lists the entries by role with markers: out of sync, missing, findings.
 +-------------------------------------------------+
 ```
 
-The **architecture tab** (mode Architecture, marker `[arch]`): the left toolbar holds Select,
-Pan, Zoom, Wire, the board, the frequent elements and More... (the rest of the library); the
-Properties dock shows an element's id and name, its parameters (typed by its definition),
-its ports with their nets and, for a driven part, its instance (the events and functions of
-its driver); the canvas background shows what the program sees (the built-ins and the
-instances). The items, the input and the services are in [ARCH.md](ARCH.md).
+The **architecture tab** (mode Architecture, marker `[arch]`): the left toolbar holds
+Select, Pan, Zoom, Wire, Junction (a black dot breaking a wire in two), the board, the
+frequent elements and More... (the rest of the library); the Properties dock shows an
+element's id and name, its parameters (typed by its definition), its ports with their nets
+and, for a driven part, its instance (the events and functions of its driver); the canvas
+background shows what the program sees (the built-ins and the instances). The items, the
+input and the services are in [ARCH.md](ARCH.md).
 
 ```
 + instrument-arch.graphml [arch] -------------------------------------+ Properties --------+

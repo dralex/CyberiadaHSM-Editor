@@ -2517,8 +2517,8 @@ An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0
 - `EDIT-ARCH-2` MUST [A]: the root is drawn without a border and a title; the canvas
   background names the platform and lists the instances of the programs with their types,
   pins, events and methods, switched by View > Instances (on by default). *design*
-- `EDIT-ARCH-3` MUST [A]: the element tools are Select, Pan, Zoom, Wire, Power, Ground, Level,
-  Comment, the board of the platform, the types the platform drives and those of the document,
+- `EDIT-ARCH-3` MUST [A]: the element tools are Select, Pan, Zoom, Wire, Junction, Power, Ground,
+  Level, Comment, the board of the platform, the types the platform drives and those of the document,
   and More... (the library with a search); a click of an element tool places the element there
   with an id proposed from its type (`button1`) and selected for editing. *design*
 - `EDIT-ARCH-4` MUST [A]: an element is a block with its id and title on top, its symbol and
@@ -2541,8 +2541,11 @@ An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0
 - `EDIT-ARCH-9` MUST [A]: moving an element keeps its wires on its ports and re-routes their end
   segments orthogonally; dragging a wire segment moves it across itself, the neighbours
   stretching. *design*
-- `EDIT-ARCH-10` MUST [U]: a junction joins at least three wire ends: deleting a wire leaves a
-  junction of two wires joined into one wire and a junction of one removed. *design*
+- `EDIT-ARCH-10` MUST [A]: a junction is a black dot over the wires; the Junction tool placed on
+  a wire breaks it at the point into two connections meeting at the junction, a click off a
+  wire placing nothing; a wire may start or end on a junction. Deleting a wire keeps its
+  junctions; deleting a junction of two wires joins them into one, of more wires removes them
+  with it. *ARCH-extension 5.2; design*
 - `EDIT-ARCH-11` SHOULD [A]: selecting a port, a wire or a junction highlights its net; hovering
   a board pin shows its number, its capabilities and its net. *design*
 - `EDIT-ARCH-12` MUST [A]: the properties of an element show its id, type (with the file of its
@@ -2557,7 +2560,7 @@ An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0
 - `EDIT-ARCH-14` MUST [I]: every edit is one undo step; save and reopen keep the document but
   the dropped ports (`EDIT-ARCH-6`). *design*
 - `EDIT-ARCH-15` MUST [A]: Document > Check (F7) of an architecture tab runs ARCH-1..15 with the
-  element library and the platform; the findings go to the Diagnostics linked to their
+  element library and the platform, and warns of a junction with fewer than two wires; the findings go to the Diagnostics linked to their
   elements, and an element with findings has a red outline. *ARCH-extension 12; design*
 - `EDIT-ARCH-16` MUST [A]: the implicit view of a program without an architecture is a
   read-only tab `[arch, implicit]`: the platform's board, an element per part instance wired to
@@ -2565,9 +2568,9 @@ An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0
   Architecture..., which writes the view beside the program with `run/` of it, links it in
   `CYBERIADA.md` (an option, on) and opens it. *PROJECT.md; design*
 - `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture <platform>`, `new-element`,
-  `rename-element`, `set-param`, `new-wire`, `move-port` and `new-level` (`docs/ARCH.md`, Batch)
-  act as the tools; the dump lists the elements, the ports (stored or virtual), the junctions,
-  the connections and the levels, and their scene items. *design*
+  `rename-element`, `set-param`, `new-wire`, `new-junction`, `move-port` and `new-level`
+  (`docs/ARCH.md`, Batch) act as the tools; the dump lists the elements, the ports (stored or
+  virtual), the junctions, the connections and the levels, and their scene items. *design*
 
 ### 4.24 Data and records — DATA
 
