@@ -159,6 +159,8 @@ private:
     // a Space or a Return typed past the text width breaks the line, an undo step of its own;
     // the key ends at the position
     void autoFill(int keyEnd);
+    // Ctrl+Down and Ctrl+Up: to the next paragraph or the start of this one, Shift selecting (EDIT-KEYS-14)
+    void moveParagraph(bool down, bool select);
     void placeLineNumbers();
     void placeFringe();
     void placeModeLine();
