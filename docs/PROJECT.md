@@ -151,11 +151,12 @@ architecture.
 
 ## The values and the sync
 
-`data.json` (with the format version `Cyberiada-Data-0.1`) is the quantity registry: the
-TeX symbol, the unit, the kind (given, measured, derived, method, observed), the value
-with its source, the formula or the architecture parameter it comes `from`, the ontology
-anchor, the storage (`build` or `persistent`); and the code representations of the
-quantities.
+`data.json` (with the format version `Cyberiada-Data-0.1`, [DATA.md](DATA.md)) is the
+quantity registry: the TeX symbol, the unit, the kind (given, measured, method, observed,
+derived), the value with its source and uncertainty or the architecture parameter it comes
+`from`, the range, the ontology anchor, the storage (`build` or `persistent`); and the code
+representations of the quantities. It holds no formulas: the laws are in the ontology, a
+derived quantity is computed by the programs.
 
 ```
  constants go in (build time)                          variables come out (run time)
@@ -260,7 +261,7 @@ red outline on an element with findings):
 | architecture | an unknown element; a required parameter missing; a driven part without a driver on the platform; a driver's port not reaching exactly one numbered board pin; a pin used by two parts; a wire on I2C pins in use; the level rules; an event of the program no instance or built-in raises (`ok.CLICK` without `ok`) |
 | program | a synced instance or value differs from the architecture or the data; a bound variable missing or of another type |
 | `CYBERIADA.md` | the entries (see above) |
-| `data.json` | the schema; the units; an overflow (`k_uv * N_max`); a rounding over the error budget; one symbol for two quantities; a quantity's symbol missing from its ontology section |
+| `data.json` | the schema; the units; a representation out of its type over the range; a rounding over the uncertainty; one symbol for two quantities; a quantity's symbol missing from its ontology section |
 
 **Batch**:
 
@@ -280,7 +281,7 @@ A1, buttons on D2 and D3, the LCD on I2C 0x27. Before, the program carried `DIV_
 and `K_UV 4883` copied by hand and the wiring lived in ASCII drawings; with a project:
 
 ```
- R1 R/ 22 kOhm, R2 R/ 10 kOhm --> data: m = (R1 + R2) / R2 --> constants DIV_X1000/ 3200L
+ data: m = 3.2, measured, experiment 1.4                   --> constants DIV_X1000/ 3200L
  data: k = 4.883 mV, measured, data/cal-2026-12-10.csv     --> constants K_UV_DEFAULT/ 4883L
  buttonA: button "Кнопка A", wired to D2                   --> buttonA  type/ button  pin/ 2
  in15: pin "Вход 15 В", on the divider, the net with A1     --> in15  type/ pin  pin/ 15
@@ -318,7 +319,7 @@ for `RIGHT_OPEN_SPACE` gets a finding: the turtle has no scanner.
 | this document | `docs/PROJECT.md` | the vision, `CYBERIADA.md`, the interface |
 | the architecture dialect | cyberiadaml-compat-tests `docs/ARCH-extension.md` | the format, a draft extension |
 | the element library | `docs/ELEMENTS.md` | the element and board definitions, the search path |
-| the data description | `docs/DATA.md` | `cyberiada-data`: quantities, representations, bindings |
+| the data description | `docs/DATA.md` | `Cyberiada-Data-0.1`: quantities, code representations, checks |
 | the architecture mode | `docs/ARCH.md`, `EDITOR-SPEC.md` | the canvas, the tools, the properties; `EDIT-PROJ`, `EDIT-ARCH` |
 | the platform side | hsm-to-c `docs/SPECIFICATION.md` | the `board` section, the part drivers, component instances, the `constants` component |
 
