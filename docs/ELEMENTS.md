@@ -1,0 +1,206 @@
+# The Element Library — Format
+
+**Document version:** 0.1 (2026-12-13), specified, not implemented.
+
+The element library describes the **hardware** an architecture is built from: boards, devices,
+passive parts and the virtual elements of a drawing. It says what a part *is* (its ports, its
+physical parameters, its look), never how a program drives it: the drivers are the
+platform's (hsm-to-c `platform.json`, under the same type names). The architecture refers to a
+definition by its id in `type/` (cyberiadaml-compat-tests `docs/ARCH-extension.md`); the
+projects are described in [PROJECT.md](PROJECT.md).
+
+```
+ ELEMENT LIBRARY (this document)        ARCHITECTURE (.graphml)             PLATFORM (platform.json)
+ button.json: ports 1, 2;  symbol       ok   type/ button   1 ── D7          driver "button": pin from
+ arduino-uno-r3.json: pins with         uno  type/ arduino-uno-r3            port 1, events CLICK, LONG
+   numbers and capabilities             R1   type/ resistor  R/ 22 kOhm      built-ins mapped from the
+ resistor.json: R (Ohm, required)                                             board's internal hardware
+        │  ports, kinds, parameters             │ checks (ARCH-9..14)              │ drivers
+        └──────────────────────────────► the editor: canvas, Properties, checks ◄──┘
+```
+
+The library is read by the editor only; it moves to a repository of its own when another tool
+needs it, so this document stands alone.
+
+## Files and the search path
+
+```
+elements/                       system:  share/cyberiada-pro/elements (beside the plugins)
+  resistor.json  button.json    user:    the editor's data folder, elements/
+  arduino-uno-r3.json  ...      project: <project root>/elements
+  symbols/resistor.svg  ...     the circuit symbol of an element
+  i18n/ru.json                  the translations of the texts of this folder
+```
+
+* One file per element, named by its id: `<id>.json`, UTF-8 JSON.
+* The search path is the project's folder, then the user's, then the system one; the first
+  definition of an id wins, so a project or a user file overrides a system one (as for the
+  plugins). The Properties of an element show the file its definition comes from.
+* `--element-path <dirs>` and `CYBERIADA_ELEMENT_PATH` put folders before the user's one.
+* The texts (titles, descriptions) are written in English; `i18n/<lang>.json` of the same
+  folder maps them to the interface language (`{"Resistor": "Резистор"}`).
+
+## The element
+
+```json
+{"format": "Cyberiada-Element-0.1", "element": "resistor", "kind": "passive",
+ "title": "Resistor", "description": "A fixed resistor", "symbol": "symbols/resistor.svg",
+ "ports": {"1": {"kind": "pin", "side": "left"}, "2": {"kind": "pin", "side": "right"}},
+ "parameters": {"R": {"unit": "Ohm", "required": true, "show": true, "title": "Resistance"},
+                "tolerance": {"unit": "%", "default": 5, "title": "Tolerance"}}}
+```
+
+| Field | Value |
+|---|---|
+| `format` | `Cyberiada-Element-0.1` (required) |
+| `element` | the id: the file name without `.json`, no spaces (`lcd1602-i2c`); the `type/` of the architecture and the driver name of the platform (required) |
+| `kind` | `board`, `device`, `passive` or `virtual` (required) |
+| `title`, `description` | the texts shown in the tools and the Properties |
+| `symbol` | an SVG relative to the file, drawn inside the block and used as the tool icon |
+| `ports` | the ports by name (required, may be empty) |
+| `parameters` | the physical parameters by name |
+| `headers`, `internal` | a board's pin layout and internal hardware |
+
+The kinds:
+
+| Kind | Meaning | In a program |
+|---|---|---|
+| `board` | runs programs (`run/`): Arduino Uno, micro:bit, a ROS node | its built-ins (the platform maps its internal hardware) |
+| `device` | expects a driver of the platform: a button, an LED, an LCD | an instance of a component (`ok.CLICK`); no driver on the platform is a finding (ARCH-11) |
+| `passive` | never driven: a resistor, a socket, a battery, a computer | nothing |
+| `virtual` | no hardware, a part of the drawing: the named `pin`, `power`, `ground` | the named `pin` is an instance; `power` and `ground` join nets |
+
+## Ports
+
+| Field | Value |
+|---|---|
+| `kind` | one of the port kinds below (required) |
+| `side` | the default side on the block: `left`, `right`, `top`, `bottom`; the user may move a port along the border |
+| `title` | a text for the Properties (`"Serial data"`) |
+| `voltage` | a `power` port: its voltage (`"5 V"`) |
+| `number`, `capabilities` | a board pin: the number programs use and what it can do |
+| `requires` | a device port: the capability the board pin in its net must have |
+| `shared` | a device port of a bus: several devices may put it on one net |
+
+The port kinds and what may be wired to what (ARCH-10):
+
+| Kind | Meaning | Wires to |
+|---|---|---|
+| `pin` | an electrical terminal | `pin`, `power`, `ground` |
+| `power` | a supply terminal | `pin`; `power` of the same voltage |
+| `ground` | ground | `pin`, `ground` |
+| `usb` | a USB connector, a data link | `usb` |
+| `serial` | a UART connector, a data link | `serial` |
+
+The capabilities of a board pin: `digital`, `analog`, `pwm`, `interrupt`, `i2c-sda`, `i2c-scl`,
+`spi-mosi`, `spi-miso`, `spi-sck`, `uart-rx`, `uart-tx`. A device port's `requires` names one
+of them; the check (ARCH-12) finds a servo on a pin without `pwm` or an LCD off the I2C pins. A
+board pin is used by one device port at most (ARCH-13), except the `shared` ports of a bus.
+
+## Parameters
+
+| Field | Value |
+|---|---|
+| `unit` | the unit of a numeric parameter, from the list of ARCH-extension 4.2 (`Ohm`, `V`, `%`, ...) |
+| `default` | the value when the architecture does not set one |
+| `required` | the architecture must set it (ARCH-9) |
+| `choices` | the allowed values (`["0x27", "0x3F"]`) |
+| `min`, `max` | the range of a numeric value, in the unit |
+| `show` | drawn on the block (`R1 22 kOhm`); the others are in the Properties only |
+| `title`, `description` | the texts of the Properties |
+
+A parameter of a device that its driver needs (the LCD `address`) has the same name in the
+driver; the platform takes the value from the element (ARCH-extension 4.5).
+
+## Boards
+
+```json
+{"format": "Cyberiada-Element-0.1", "element": "arduino-uno-r3", "kind": "board",
+ "title": "Arduino Uno R3",
+ "headers": [{"name": "digital", "side": "top",    "pins": ["D0", "D1", "...", "D13"]},
+             {"name": "analog",  "side": "bottom", "pins": ["A0", "...", "A5"]},
+             {"name": "power",   "side": "bottom", "pins": ["IOREF", "RESET", "3V3", "5V", "GND", "VIN"]},
+             {"name": "usb",     "side": "left",   "pins": ["USB"]}],
+ "ports": {"D0":  {"kind": "pin", "number": 0,  "capabilities": ["digital", "uart-rx"]},
+           "D2":  {"kind": "pin", "number": 2,  "capabilities": ["digital", "interrupt"]},
+           "D3":  {"kind": "pin", "number": 3,  "capabilities": ["digital", "interrupt", "pwm"]},
+           "A1":  {"kind": "pin", "number": 15, "capabilities": ["digital", "analog"]},
+           "A4":  {"kind": "pin", "number": 18, "capabilities": ["digital", "analog", "i2c-sda"]},
+           "5V":  {"kind": "power", "voltage": "5 V"}, "GND": {"kind": "ground"},
+           "USB": {"kind": "usb"}, "...": "..."},
+ "internal": {"led13":     {"title": "LED", "element": "led", "ports": ["D13"]},
+              "usbSerial": {"title": "USB serial", "ports": ["D0", "D1", "USB"]},
+              "adc":       {"title": "ADC", "parameters": {"bits": 10}}}}
+```
+
+```
+ ┌──────────────────────────── uno · Arduino Uno R3 ─────────────────────────────┐
+ │   D0  D1  D2  D3  D4  D5  D6  D7  D8  D9  D10 D11 D12 D13                      │
+ ●USB  [LED D13]  [USB serial]  [ADC 10 bit]      ▣ run instrument.graphml         │
+ │   A0  A1  A2  A3  A4  A5      IOREF RESET 3V3 5V GND VIN                       │
+ └──────────────────────────────────────────────────────────────────────────────┘
+   unused pins dimmed; View > Compact pins hides them
+```
+
+* `headers` orders the pins on the sides of the block; a pin outside every header is not
+  drawn. The editor draws a logical view, not a photo of the board.
+* `number` is the pin number the programs use (Arduino: `A1` is 15). A platform whose HAL
+  numbers the pins otherwise overrides the numbers in its `board` section.
+* `internal` is the hardware on the board (an LED, a USB serial bridge, an ADC, the buttons
+  and the matrix of a micro:bit), drawn as small blocks inside; `ports` names the pins it
+  occupies. The platform maps it to its built-ins (`usbSerial` to `serial`).
+
+## Virtual elements
+
+| Element | Ports | Parameters | Meaning |
+|---|---|---|---|
+| `pin` | `1` (`pin`) | | names a board pin with no device on it (`in15`); an instance of the platform's generic `pin` driver |
+| `power` | `1` (`power`) | `voltage` (required) | a supply symbol: every `power` of one voltage is one net with the board's power pins of that voltage |
+| `ground` | `1` (`ground`) | | a ground symbol: every `ground` is one net with the board's `GND` pins |
+
+## Presentation
+
+* Every element is a block: its id and title on top, the `show` parameters, the ports on the
+  border. A board draws its headers and internal hardware; a device or a passive part draws
+  its `symbol` inside; `power` and `ground` are drawn as their symbols only.
+* The symbols are drawn for the project in the style of GOST 2.7xx and IEC 60617, black
+  strokes on a 24 x 24 grid, under the editor's licence; one SVG serves the block (scaled)
+  and the tool icon.
+* A port's position is stored by the architecture only when the user moves it
+  (ARCH-extension 5.1); otherwise it comes from `side` and the order of the ports.
+
+## Changes of a definition
+
+The architecture refers to a definition by its id, without a version. A changed definition
+shows as findings: a port or a parameter of the architecture missing from the definition, a
+required parameter not set, a value out of its choices (ARCH-9). Renaming a port or an id is a
+breaking change of the library.
+
+## The first set
+
+| Id | Kind | Ports | Parameters |
+|---|---|---|---|
+| `arduino-uno-r3` | board | D0-D13, A0-A5, power, USB | |
+| `bbc-microbit-v1` | board | P0-P20 of the edge connector, 3V, GND, USB; internal buttons A and B, the 5x5 matrix, the accelerometer, the compass, the radio | |
+| `button` | device | 1, 2 | |
+| `led` | device | anode, cathode | `color` |
+| `lcd1602-i2c` | device | VCC, GND, SDA (`i2c-sda`, shared), SCL (`i2c-scl`, shared) | `address` (0x27, 0x3F) |
+| `dfplayer-mini` | device | VCC, GND, RX (`digital`: a software serial), TX, BUSY, SPK1, SPK2 | |
+| `resistor` | passive | 1, 2 | `R`, `tolerance` |
+| `potentiometer` | passive | 1, W, 2 | `R` |
+| `socket` | passive | + | `U_max` |
+| `battery` | passive | +, - | `U` |
+| `pc` | passive | USB | |
+| `pin` | virtual | 1 | |
+| `power` | virtual | 1 | `voltage` |
+| `ground` | virtual | 1 | |
+
+It covers module 1 of the physics course (both boards), hsm-box and the Arduino and micro:bit
+examples of [PROJECT.md](PROJECT.md).
+
+## Open questions
+
+* The power ports of a device left unwired: findings, or joined to the net of their voltage
+  as the hidden power pins of circuit tools.
+* Elements of other platforms: ROS nodes, robots, simulators (after the turtle examples).
+* A library manifest (an id, a version, an author) when libraries are shared as units.
