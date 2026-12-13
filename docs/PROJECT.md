@@ -1,8 +1,9 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.1 (2026-12-13), the vision: specified, not implemented. The formats
-are detailed in their own documents (see Documents); the requirements will be `EDIT-PROJ-n`
-and `EDIT-ARCH-n` in `EDITOR-SPEC.md`.
+**Document version:** 0.2 (2026-12-13), the architecture format decided (`set/`, `run/`, the
+implicit root, the junction, its own `gFormat`); 0.1, the vision: specified, not implemented.
+The formats are detailed in their own documents (see Documents); the requirements will be
+`EDIT-PROJ-n` and `EDIT-ARCH-n` in `EDITOR-SPEC.md`.
 
 A **Cyberiada project** is a git work tree whose files describe one controlled system: what
 is true in the domain (the ontology), what is built (the architecture), how it is controlled
@@ -18,12 +19,12 @@ repository may exist without a project.
    +--------------+-------------+-------------+-----------------------+----------------------+
    v              v                           v                       v                      v
  ONTOLOGY .md   ARCHITECTURE .graphml       PROGRAMS .graphml       DATA data.json          JOURNAL .md
- concepts,      type/ architecture          state machines          quantity registry
+ concepts,      gFormat ...Architecture-1.0 state machines          quantity registry
  laws, TeX      platform/ -> its HAL        the author's variables  code representations
  quantities     elements, ports, wires      and formulas            variable bindings
                 board pins, internal parts  CGML_COMPONENT <hal>    (logging, plots: later)
-                bindings sets/ comp.param   CGML_COMPONENT
-                runs -> programs              constants
+                bindings set/ comp.param    CGML_COMPONENT
+                run/ -> programs              constants
                 levels (optional)
                       |  Sync Configuration... (explicit, reviewed): HAL values + constants -> programs
                       v
@@ -37,7 +38,7 @@ repository may exist without a project.
 |---|---|---|---|
 | (overview) | `CYBERIADA.md` | Markdown | the title, the purpose, the links by role; informal |
 | `ontology` | `.md` | Markdown | the concepts, the laws, the formulas; quantities as TeX inlines (`$k$`, `$R_1$`) |
-| `architecture` | `.graphml`, `type/ architecture` | Architecture (new) | the construction: elements, ports, wires, parameters, bindings, allocation |
+| `architecture` | `.graphml`, `gFormat` `Cyberiada-GraphML-Architecture-1.0` | Architecture (new) | the construction: elements, ports, wires, parameters, bindings, allocation |
 | `program` | `.graphml` | HSM or FA | the state machines |
 | `data` | `.json` | JSON (a table view later) | the quantities formally, their representations in code |
 | `journal` | `.md` | Markdown | the lab journal or the project log |
@@ -86,30 +87,33 @@ the Arduino HAL stays hidden and comes from the chosen platform.
 * **Elements** are blocks; an electrical part shows its circuit symbol inside the block. The
   key parameters are shown, all of them are in the properties.
 * **Ports** sit on the block border (as entry and exit points); a **board** shows all its pins
-  grouped by header (the unused dimmed), its internal components and the **runs** chip of
-  the program it executes.
+  grouped by header (the unused dimmed), its internal components and the chip of the program it
+  executes (`run/`).
 * **Wires** are orthogonal, with junctions, power and ground symbols, data links dashed;
   comments and comment links as on a state machine.
 * **Bindings** say which HAL parameter a wire or a parameter sets, written in the
-  architecture (the HAL description is not extended): `sets/ buttons.pinA = digital`,
-  `sets/ lcd.address = address`. The value is the platform's number of the pin in the port's
+  architecture (the HAL description is not extended): `set/ buttons.pinA = digital`,
+  `set/ lcd.address = address`. The value is the platform's number of the pin in the port's
   net (digital or analog numbering) or the element's parameter. The bound ports carry tags
   (View > Bindings).
 * **Levels** are optional bands: planning, scenario, reaction by default (E. Gat, the three
   layer architecture), user-defined ones allowed. Connections go between adjacent levels:
   goals, activation and parameters down, events up; each level documents its time scale.
 
-The document is a graph in the CyberiadaML GraphML dialect (an extension draft first, a
-standard of its own later, as PNST 1044 covers the state machines only):
+The document is a graph in the dialect `Cyberiada-GraphML-Architecture-1.0` of CyberiadaML
+(a draft, cyberiadaml-compat-tests `docs/ARCH-extension.md`; a standard of its own later, as
+PNST 1044 covers the state machines only). Its own `gFormat` keeps the readers of state
+machines from opening it:
 
 | Concept | GraphML | As in CyberiadaML |
 |---|---|---|
-| the document | `CGML_META` with `type/ architecture`, `platform/` | `type/ fa` |
-| element | `node`: `dName` the instance, `dData` `type/ resistor`, `R/ 22 kOhm`, `sets/`, `runs/` | a state; the body as of `CGML_COMPONENT` |
-| port, junction | `node` with `dVertex` `port` (in the element's subgraph), `junction` | entry and exit points, choice |
-| wire, data link | `edge` between ports or junctions | a transition |
+| the document | `gFormat` `Cyberiada-GraphML-Architecture-1.0`; one unmarked root graph; `CGML_META` with `name/`, `platform/` | the meta |
+| element | `node`: `dName` the instance, `dData` `type/ resistor`, `R/ 22 kOhm`, `set/`, `run/` | a state; the body as of `CGML_COMPONENT` |
+| port | `node` with `dVertex` `port` in the element's subgraph; only the used ones | entry and exit points |
+| junction | `node` with `dVertex` `junction`, a point joining wires into a net | (none: point-based, like a choice) |
+| wire, data link | `edge` between ports or junctions, the kind from the ports, `label/` | a transition |
 | comment, link | `dNote` node, `edge` with `dPivot`/`dChunk` | the same |
-| level | `dRegion` | a region |
+| level | `node` with `level/ scenario`, `time/ 10 ms`, its elements in its subgraph | a composite state |
 
 No `CGML_COMPONENT` is used in the architecture; the programs keep theirs as the target of the
 sync. Elements and components are linked by bindings, not one to one: five buttons set one
@@ -234,8 +238,8 @@ and `K_UV 4883` copied by hand and the wiring lived in ASCII drawings; with a pr
 ```
  R1 R/ 22 kOhm, R2 R/ 10 kOhm --> data: m = (R1 + R2) / R2 --> constants DIV_X1000/ 3200L
  data: k = 4.883 mV, measured, data/cal-2026-12-10.csv     --> constants K_UV_DEFAULT/ 4883L
- Кнопка A sets/ buttons.pinA = digital, wired to D2         --> buttons pinA/ 2
- Uno.A1   sets/ constants.PIN_IN_15V = analog               --> constants PIN_IN_15V/ 1
+ Кнопка A set/ buttons.pinA = digital, wired to D2          --> buttons pinA/ 2
+ Uno.A1   set/ constants.PIN_IN_15V = analog                --> constants PIN_IN_15V/ 1
 ```
 
 The student keeps the formula (`to_mv()` with `k_uv`, `b_uv`): writing it is the lesson.
