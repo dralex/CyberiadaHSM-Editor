@@ -25,8 +25,8 @@ interpreted later (PNST 982-2024, 7.5, the cybersphere). The projects are descri
 ```
 
 The records are kept by a store driver: local CSV files in this version, a local sqlite
-database and the cybersphere service later. The plots and a table view of the data
-description are later designs.
+database and the cybersphere service later. The visualisation of the records (below) and a
+table view of the data description are later designs.
 
 ## The file
 
@@ -348,10 +348,30 @@ is `R_1`.
 The micro:bit project has the same quantities with its own values (`m` 5.7 for 47k / 10k,
 its own `k`).
 
+## Visualisation (planned)
+
+The data of a project is collected to be seen: CyberiadaPro and the project will use
+visualisation tools on the records.
+
+```
+ records (any store)          header: columns -> quantities, units, build, project
+        |                                   |
+        v                                   v
+ PLOT   U, mV                    axes titled from the header (U, mV against t, ms)
+  1500 |  ....                   several records on one plot, marked by the revision
+       |      ''..               they were taken with; live while recording
+     0 +-----------> t, ms       on the data screen and in the journal (Markdown)
+```
+
+* The tools: plots of a column against the time or another column, histograms (the noise of
+  a series), the comparison of records across revisions; the data screen, the journal and
+  the record tab draw them.
+* The candidates: JKQtPlotter (its JKQTMathText is already in the editor), gnuplot (the
+  course), plot plugins. The design is a later round.
+
 ## Open questions
 
-* The plots and the table view of the data description; the `sqlite` and `cybersphere`
-  drivers.
+* The table view of the data description; the `sqlite` and `cybersphere` drivers.
 * The implicit records: the traces of the states and the events of a session.
 * The storage module of a platform for `persistent` quantities.
 * Representations for other languages (Python, the ROS parameters).

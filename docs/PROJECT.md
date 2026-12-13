@@ -23,7 +23,7 @@ repository may exist without a project.
  concepts,      gFormat ...Architecture-1.0 state machines          quantity registry
  laws, TeX      platform/ -> board, drivers the author's variables  code representations
  quantities     named parts, ports, wires   and formulas            variable bindings
-                  ok: button -- D7          CGML_COMPONENT ok       (logging, plots: later)
+                  ok: button -- D7          CGML_COMPONENT ok       records; plots (planned)
                 board pins, built-ins         type/ button  pin/ 7
                 run/ -> programs            CGML_COMPONENT constants
                 levels (optional)
@@ -45,7 +45,8 @@ repository may exist without a project.
 
 The data screen has the quantity registry, needed by the architecture and the sync, and the
 **records** of the measurements, each bound to the revision of the project it was taken with
-([DATA.md](DATA.md)); the plots are a later design.
+([DATA.md](DATA.md)). The visualisation tools that show the collected data (plots of the
+records, live and in the journal, compared across revisions) are planned.
 
 ## CYBERIADA.md
 
@@ -313,8 +314,8 @@ for `RIGHT_OPEN_SPACE` gets a finding: the turtle has no scanner.
   HAL API; several robots need namespaces and addressed events in the ROS stack first.
 * The simulation: v1 inverts the static chain (1.5 V on a socket -> `@ANALOG 0 307`); plant
   models from the ontology formulas later.
-* The data screen: the plots, the table view of `data.json`, the `sqlite` and `cybersphere`
-  stores.
+* The data screen: the visualisation of the records (DATA.md), the table view of `data.json`,
+  the `sqlite` and `cybersphere` stores.
 
 ## Documents
 
