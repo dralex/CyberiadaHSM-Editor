@@ -1,6 +1,7 @@
 # The Plugin Interface
 
-**Document version:** 0.18 (2026-12-12), plugin contract `api` 1, session protocol 1. In
+**Document version:** 0.19 (2026-12-13), plugin contract `api` 1, session protocol 2 (`line`,
+specified), `platforms` (specified); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
 This is the brief for a plugin author. A plugin gives CyberiadaPro, the Cyberiada HSM editor, a
@@ -108,6 +109,7 @@ output" tab of the plugin dock.
 | `actions` | yes | at least one action; a plugin with session actions keeps one too, so that an editor before the sessions loads it; a plugin with `languages` may have none |
 | `session` | no | the session actions (see Sessions); an editor before the sessions ignores it |
 | `languages` | no | the language files the plugin brings (see Languages) |
+| `platforms` | no | the folders of the platform descriptions the plugin brings, one `platform.json` each, read by the projects of the editor (`EDIT-PROJ-8`); specified, not implemented |
 
 An action:
 
@@ -715,7 +717,7 @@ stdin and stdout.
 
 | Field | Meaning |
 |---|---|
-| `session.version` | the session protocol, `1`; an editor that does not run this version leaves the session actions out and keeps the other actions |
+| `session.version` | the session protocol, `1` or `2` (`line`); an editor that does not run this version leaves the session actions out and keeps the other actions. A plugin declaring `1` runs on every editor with sessions and sends `line` only when `initialize` gives `session` 2 |
 | `session.actions` | the session actions, with the fields of an action except `timeout` and `load`; `result` is `log` (the default), `diagnostics` or `files`, taken when the session ends |
 | `replaces` | in a session action: the ids of the one-shot actions it supersedes; an editor that runs the sessions hides them from the menu and the toolbar, an older editor shows them, and `--run-plugin` runs them by id everywhere |
 
@@ -821,7 +823,7 @@ an agent, the fourth a bridge to a robot.
 
 | Method | Type | Params | What the plugin does |
 |---|---|---|---|
-| `initialize` | request | `{session, editor, language, plugin, action}` | replies with the model, then sends the first `state` |
+| `initialize` | request | `{session, editor, language, plugin, action}`; `session` is the protocol the editor runs | replies with the model, then sends the first `state` |
 | `control` | notification | `{command: "step", unit}` | one step of the unit; when it is done, a `state` whose status is not `running` |
 | | | `{command: "run", speed}` | runs until Pause, the end of the machine or of the stream |
 | | | `{command: "pause"}` | stops at the next step boundary and sends `state` `paused` |
@@ -840,6 +842,7 @@ an agent, the fourth a bridge to a robot.
 | `log` | notification | `{text, level?}` | the output tab; `warning` and `error` in the error colour |
 | `ask` | request | `{text, choices?}` | shows the question; replies `{action: "accept", text}`, `{action: "decline"}` or `{action: "cancel"}` |
 | `diagnostics` | notification | the array of the diagnostics file | replaces the session's findings |
+| `line` | notification | `{text}` | a line the program printed (a board, a run), protocol 2: the output tab and a recording (`EDIT-DATA-4`); to an editor of protocol 1 send it as `log` |
 
 | `state` field | Meaning |
 |---|---|
