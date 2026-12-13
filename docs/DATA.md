@@ -1,12 +1,15 @@
-# The Data Description — Format
+# The Data Description and the Records — Format
 
-**Document version:** 0.1 (2026-12-13), specified, not implemented.
+**Document version:** 0.1 (2026-12-13), the records and the stores; specified, not implemented.
 
 The data description (`data.json`, the `data` role of `CYBERIADA.md`) is the registry of the
 **quantities** of a project and of their **representations in code**. It holds facts: the
 values, their units, sources and accuracy. The laws and the formulas stay in the ontology;
-the programs compute what is derived. The projects are described in [PROJECT.md](PROJECT.md),
-the architecture in cyberiadaml-compat-tests `docs/ARCH-extension.md`.
+the programs compute what is derived. The **records** keep the measurements taken with the
+project, each bound to the revision of the model it was taken with, so that it can be
+interpreted later (PNST 982-2024, 7.5, the cybersphere). The projects are described in
+[PROJECT.md](PROJECT.md), the architecture in cyberiadaml-compat-tests
+`docs/ARCH-extension.md`.
 
 ```
  ONTOLOGY (.md)               DATA (data.json)                      PROGRAMS (.graphml)
@@ -21,21 +24,23 @@ the architecture in cyberiadaml-compat-tests `docs/ARCH-extension.md`.
                                k_uv, n, u_mv variables ◄── checked: declared, of that type
 ```
 
-The data screen (logging, storage, plots, a table view) is a later design; it adds sections
-to the same file.
+The records are kept by a store driver: local CSV files in this version, a local sqlite
+database and the cybersphere service later. The plots and a table view of the data
+description are later designs.
 
 ## The file
 
 ```json
 {"format": "Cyberiada-Data-0.1",
  "quantities": {"k": {"tex": "k", "unit": "mV", "kind": "measured", "value": 4.883, "...": "..."}},
- "code": {"K_UV_DEFAULT": {"quantity": "k", "role": "constant", "type": "long", "unit": "uV"}}}
+ "code": {"K_UV_DEFAULT": {"quantity": "k", "role": "constant", "type": "long", "unit": "uV"}},
+ "stores": {"local": {"driver": "csv", "path": "data"}}}
 ```
 
 * UTF-8 JSON, linked in `CYBERIADA.md` with the role `data`; a project may have several. The
   quantity ids, the TeX symbols and the code names are unique in the project.
 * The texts (`title`, `source`) are in the language of the project; they are not translated.
-* The paths (`source`, `ontology`) are relative to the file.
+* The paths (`source`, `ontology`, a store's `path`) are relative to the file.
 * Edited as text in a JSON tab with its check (F7); a table view comes with the data screen.
 
 ## Quantities
@@ -50,7 +55,7 @@ to the same file.
 | `value` | a JSON number in `unit` |
 | `uncertainty` | the absolute uncertainty in `unit` (the rounding check) |
 | `range` | `[min, max]` in `unit`: the values the quantity takes (the overflow check) |
-| `source` | where the value comes from: a data file (`data/cal-2026-12-10.csv`), a datasheet, an experiment |
+| `source` | where the value comes from: a record (`record:<id>`, below), a file, a datasheet, an experiment |
 | `from` | `<element>.<parameter>` of the project's architecture: the value is taken from it |
 | `ontology` | `<file>#<anchor>`: the ontology section that introduces the quantity |
 | `storage` | `build` (default) or `persistent`: a value kept on the device (reserved, below) |
@@ -87,8 +92,8 @@ The kinds:
 |---|---|
 | the key | the code name: an identifier of the program language (`K_UV_DEFAULT`, `k_uv`) |
 | `quantity` | the quantity id; required |
-| `role` | `constant` (written by the sync) or `variable` (declared by the author); required |
-| `type` | a type of the platform language: C `int`, `long`, `unsigned`, `unsigned long`, `float`, `double`, `int8_t` ... `uint32_t`; required |
+| `role` | `constant` (written by the sync), `variable` (declared by the author) or `column` (printed by the program into a record); required |
+| `type` | a type of the platform language: C `int`, `long`, `unsigned`, `unsigned long`, `float`, `double`, `int8_t` ... `uint32_t`; required for a constant and a variable |
 | `unit` | the unit of the code value, of the dimension of the quantity (`uV` for `mV`); default the quantity's |
 | `scale` | a multiplier after the unit conversion (`1000` for `DIV_X1000`); default 1 |
 
@@ -116,7 +121,158 @@ the Arduino Uno and 32 bits on the micro:bit.
   the traces and the simulation of the data screen later.
 * **A calibration** is a constant (the default) plus a variable the program may change:
   `K_UV_DEFAULT` and `k_uv` of one quantity `k`.
+* **Columns are recorded.** A column is a name the program prints in the header of a table
+  (`hal_println("# t_ms;N;U_mV")`); its entry gives the quantity and the unit of the values,
+  copied into the header of every record. The editor proposes the entries from the names
+  `<symbol>_<unit>` (`U_mV`: `U` in `mV`).
 * Only scalars; arrays (`PERIODS`) stay with the author.
+
+## Records
+
+```
+ DEVICE or SIMULATOR             PLATFORM PLUGIN              EDITOR CORE                 STORE
+ instrument, built at 2edb105    session "monitor"            Record Measurements...      local (csv)
+ # cyberiada instrument.graphml  (pyserial) or "scenario"     checks the build and the    data/instrument-
+   2edb105                       ── line {text} ────────────► commit, writes the header,  2026-12-13-101203.csv
+ # t_ms;N;U_mV                                                the columns, the constants
+ 0;307;1499 ...                                               ─────────────────────────►
+```
+
+A record is the data of one recording together with what is needed to read it later: the
+revision of the program that produced it, the commit of the project, and a copy of the
+meaning of its columns and of the constants in force. The header:
+
+| Key | Value |
+|---|---|
+| `format` | `Cyberiada-Record-0.1` |
+| `id` | `<program>-<YYYY-MM-DD-HHMMSS>`, unique in the project |
+| `build` | the program and the revision the device reports; `unknown` without a build line; `+` after the revision: built from uncommitted files |
+| `project` | the commit of the project when the recording starts; the program, the architecture and the data description are committed |
+| `program`, `architecture`, `data` | the paths of these files in the project |
+| `source` | `device <board> <port> <baud>`, `simulator <scenario>` or `import <file>` |
+| `started`, `stopped` | ISO 8601 with the offset |
+| `column` | one per column of the device: `<name> = <quantity> [<unit>] <title>`; `<name> = ?` for a column without an entry |
+| `constant` | one per constant of the program at `build`: `<name> = <literal> <quantity> [<unit>]` |
+| `note` | the user's text |
+
+The commits are full hashes (shortened in this document). The lines of the device:
+
+| Line | Meaning |
+|---|---|
+| `# cyberiada <program> <revision>` | the build line, printed by the program at start (hsm-to-c) |
+| `# a;b;c` (names) | the header of a table: its columns |
+| `1;2;3` | a row of the current table |
+| `# 1;2;3` (numbers) | a summary row of the current table (the course prints the mean so) |
+| `# text` | a comment |
+| another line | the text of the device (an LCD line of the simulator) |
+
+The fields are separated by `;`, as in the course (a comma is the decimal separator of a
+Russian spreadsheet); the values are kept as printed.
+
+**The CSV driver** keeps a record as one UTF-8 file, read by gnuplot, the spreadsheets and the
+Markdown plots as before (the `#` lines are comments):
+
+```
+# Cyberiada-Record-0.1
+# id: instrument-2026-12-13-101203
+# build: instrument.graphml 2edb105
+# project: 2edb105
+# program: instrument.graphml
+# architecture: instrument-arch.graphml
+# data: data.json
+# source: device uno /dev/ttyACM0 9600
+# started: 2026-12-13T10:12:03+03:00
+# column: t_ms = t [ms] Время от начала записи
+# column: N = N [1] Отсчет АЦП
+# column: U_mV = U [mV] Измеряемое напряжение
+# constant: K_UV_DEFAULT = 4883L k [uV]
+# constant: DIV_X1000 = 3200L m [1] x1000
+# note: батарейка AA, гнездо 5 В
+# cyberiada instrument.graphml 2edb105
+# t_ms;N;U_mV
+0;307;1499
+10;306;1494
+#> LCD 0 |U=1.49 V        |
+# stopped: 2026-12-13T10:14:41+03:00
+```
+
+* The header is the leading `# <key>: <value>` lines of the keys above; the device lines
+  follow as printed, its text lines as `#> <line>`.
+* The file is written as the lines come, so a crash keeps the rows; `stopped` is the last line.
+
+## Stores
+
+```json
+"stores": {"local": {"driver": "csv", "path": "data"},
+           "lab":   {"driver": "sqlite", "path": "data/records.sqlite"}}
+```
+
+| Driver | Keeps the records | Status |
+|---|---|---|
+| `csv` | one file per record in the folder `path`, committed with the project | this version |
+| `sqlite` | one database file: a table of the records with their headers, a table of the rows | planned |
+| `cybersphere` | the service of PNST 982-2024, 7.5, outside the work tree; the project refers to the records by id | planned |
+
+* Without `stores`, a project has `local`: `csv` in `data/` beside the data description. The
+  first store is the default of a recording.
+* The record (the header, the tables, the lines) is one model for every driver. A driver lists
+  the records with their headers, reads a record, and appends to the one being recorded.
+* A quantity's `source` names a record as `record:<id>` or `record:<store>/<id>`.
+* The credentials of a remote store are the user's settings, never a file of the project.
+* The drivers are an interface of the editor core; `sqlite` will use Qt SQL, a remote driver
+  may come as a plugin.
+
+## Recording
+
+The Project menu gets **Record Measurements...** (`Ctrl+Shift+R`, after Sync Configuration)
+and **Records** (a tab listing the records of the stores).
+
+```
+┌ Record Measurements ──────────────────────────────────────────────────────────────┐
+│ Program  [instrument.graphml ▾]                                                   │
+│ Source   (•) Device     [uno  /dev/ttyACM0 ▾]  9600 (serial.baud of uno)          │
+│          ( ) Simulator  scenario [programs/1-6/instrument.in        ] [ … ]       │
+│          ( ) Import     file [                         ] [ … ]  build [2edb105 ▾] │
+│ Store    [local (csv, data/) ▾]                                                   │
+│ Note     [батарейка AA, гнездо 5 В                                             ]  │
+│ Project  2edb105 ✓ committed       (or: data.json modified  [Commit...])          │
+│ Build    the device reports it after the reset                                    │
+│                                                             [Cancel] [Record]     │
+└───────────────────────────────────────────────────────────────────────────────────┘
+```
+
+* **Record** needs the program, the architecture and the data description committed;
+  [Commit...] opens the commit of the Git menu with these files.
+* The device source is the `monitor` session of the platform plugin (`observed`: the serial
+  port, reset on connect, as the Arduino does); the simulator source is its `scenario` run
+  (`driven`). The plugin sends the program's lines as `line` notifications `{text}`, a new
+  notification of the session protocol (PLUGIN-API, with the hsm-to-c part).
+* **Import** wraps a CSV saved elsewhere (the serial monitor of the Arduino IDE); the build is
+  the user's choice from the history and the header says `source: import <file>`.
+* A build that differs from the project's commit is shown in the record tab: Upload first, or
+  go on with the data of the device's build.
+
+```
+┌ instrument-2026-12-13-101203 [record ● 412 rows] ─────────────────────────────────┐
+│ build 2edb105 · device uno /dev/ttyACM0 9600 · started 10:12:03            [Stop] │
+│   t_ms      N      U_mV                                                           │
+│   t, ms     N      U, mV                                                          │
+│   4100      307    1499                                                           │
+│   4110      306    1494                                                           │
+│ #> LCD 0 |U=1.49 V        |                                                       │
+└───────────────────────────────────────────────────────────────────────────────────┘
+```
+
+* **Stop** ends the session and closes the record; the tab stays read-only. A record opens
+  again from Records or as a `.csv` file with the record header.
+* A record taken with an older model shows it: `data.json changed since 1a9c09e [Compare]`
+  (the comparison of the Git menu).
+
+| Batch verb or option | Effect |
+|---|---|
+| `project record --simulator <scenario> [--store <id>] [--note <text>]` | records a run of the simulator (the device source is GUI only) |
+| `project import-record <file> --build <revision>` | wraps a CSV saved elsewhere |
+| `--dump-record <file>` | the header, the tables with the quantities of their columns, the findings |
 
 ## Checks
 
@@ -136,6 +292,9 @@ F7 in the tab of `data.json`, Shift+F7 for the project; the findings go to the D
 | DATA-10 | warning | a program out of sync: a constant it uses missing or of another value |
 | DATA-11 | warning | a variable the programs do not declare with its type (the text `long k_uv` in a C program) |
 | DATA-12 | info | a constant no program uses |
+| DATA-13 | error | a store with an unknown driver or a missing `path` |
+| DATA-14 | warning | a `record:` source naming no record |
+| DATA-15 | warning | a record: a column without an entry; the build `unknown` or with `+`; the build differing from the project's commit |
 
 The symbols are compared after dropping spaces and the braces of a one-token group: `R_{1}`
 is `R_1`.
@@ -150,16 +309,17 @@ is `R_1`.
    "N":  {"tex": "N", "title": "Отсчет АЦП", "unit": "1", "kind": "observed",
           "range": [0, 1023], "ontology": "docs/ontology.md#ацп"},
    "k":  {"tex": "k", "title": "Цена отсчета", "unit": "mV", "kind": "measured",
-          "value": 4.883, "uncertainty": 0.005, "source": "data/cal-2026-12-10.csv",
+          "value": 4.883, "uncertainty": 0.005, "source": "record:instrument-2026-12-10-153012",
           "ontology": "docs/ontology.md#шкала"},
    "b":  {"tex": "b", "title": "Смещение", "unit": "mV", "kind": "measured",
-          "value": 0, "uncertainty": 5, "source": "data/cal-2026-12-10.csv"},
+          "value": 0, "uncertainty": 5, "source": "record:instrument-2026-12-10-153012"},
    "m":  {"tex": "m", "title": "Коэффициент делителя", "unit": "1", "kind": "measured",
           "value": 3.2, "uncertainty": 0.02, "source": "опыт 1.4",
           "ontology": "docs/ontology.md#делитель"},
    "R1": {"tex": "R_1", "unit": "kOhm", "kind": "given", "from": "R1.R"},
    "R2": {"tex": "R_2", "unit": "kOhm", "kind": "given", "from": "R2.R"},
-   "T":  {"tex": "T", "title": "Период измерений", "unit": "ms", "kind": "method", "value": 10}},
+   "T":  {"tex": "T", "title": "Период измерений", "unit": "ms", "kind": "method", "value": 10},
+   "t":  {"tex": "t", "title": "Время от начала записи", "unit": "ms", "kind": "observed"}},
  "code": {
    "K_UV_DEFAULT": {"quantity": "k", "role": "constant", "type": "long", "unit": "uV"},
    "B_UV_DEFAULT": {"quantity": "b", "role": "constant", "type": "long", "unit": "uV"},
@@ -168,7 +328,11 @@ is `R_1`.
    "k_uv":         {"quantity": "k", "role": "variable", "type": "long", "unit": "uV"},
    "b_uv":         {"quantity": "b", "role": "variable", "type": "long", "unit": "uV"},
    "n":            {"quantity": "N", "role": "variable", "type": "int"},
-   "u_mv":         {"quantity": "U", "role": "variable", "type": "long", "unit": "mV"}}}
+   "u_mv":         {"quantity": "U", "role": "variable", "type": "long", "unit": "mV"},
+   "t_ms":         {"quantity": "t", "role": "column"},
+   "N":            {"quantity": "N", "role": "column"},
+   "U_mV":         {"quantity": "U", "role": "column", "unit": "mV"}},
+ "stores": {"local": {"driver": "csv", "path": "data"}}}
 ```
 
 ```
@@ -186,6 +350,8 @@ its own `k`).
 
 ## Open questions
 
-* The data screen: the logging sections (what is logged, the columns, the storage), plots.
+* The plots and the table view of the data description; the `sqlite` and `cybersphere`
+  drivers.
+* The implicit records: the traces of the states and the events of a session.
 * The storage module of a platform for `persistent` quantities.
 * Representations for other languages (Python, the ROS parameters).

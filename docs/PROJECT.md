@@ -41,10 +41,11 @@ repository may exist without a project.
 | `ontology` | `.md` | Markdown | the concepts, the laws, the formulas; quantities as TeX inlines (`$k$`, `$R_1$`) |
 | `architecture` | `.graphml`, `gFormat` `Cyberiada-GraphML-Architecture-1.0` | Architecture (new) | the construction: named elements, ports, wires, parameters, allocation |
 | `program` | `.graphml` | HSM or FA | the state machines |
-| `data` | `.json` | JSON (a table view later) | the quantities formally, their representations in code |
+| `data` | `.json` | JSON (a table view later) | the quantities formally, their representations in code, the stores of the records |
 
-The data screen (logging, storage, plots) is a later design; its quantity registry comes now,
-because the architecture and the sync need it.
+The data screen has the quantity registry, needed by the architecture and the sync, and the
+**records** of the measurements, each bound to the revision of the project it was taken with
+([DATA.md](DATA.md)); the plots are a later design.
 
 ## CYBERIADA.md
 
@@ -185,10 +186,11 @@ Project (Alt+P)                                       after Document
   New Project...                     folder, CYBERIADA.md, git init, .gitignore, the stubs
   Open Project...                    a folder or CYBERIADA.md: the overview opens
   -
-  Overview  Architecture  Data Description  Programs >
+  Overview  Architecture  Data Description  Records  Programs >
   -
   Create Architecture...             from the implicit view of the active program
   Sync Configuration...  Ctrl+Shift+Y
+  Record Measurements... Ctrl+Shift+R  the device or the simulator -> a record (DATA.md)
   Check Project          Shift+F7    every project check -> Diagnostics
 ```
 
@@ -270,6 +272,7 @@ red outline on an element with findings):
 | `--dump-project` | the roles, the files, the kinds, the sync state of the opened file's project |
 | `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs |
 | `project create-architecture [file]` | from the active program |
+| `project record --simulator <scenario>`, `project import-record`, `--dump-record` | the records (DATA.md) |
 | `new-element <type> <id> [x y]`, `rename-element <id> <new id>`, `set-param <element> <name> <value>` | the architecture |
 | `new-wire <element>.<port> <element>.<port>` | |
 | `--element-path`, `--platform-path` | the search paths |
@@ -310,7 +313,8 @@ for `RIGHT_OPEN_SPACE` gets a finding: the turtle has no scanner.
   HAL API; several robots need namespaces and addressed events in the ROS stack first.
 * The simulation: v1 inverts the static chain (1.5 V on a socket -> `@ANALOG 0 307`); plant
   models from the ontology formulas later.
-* The data screen: logging, storage, plots, the table view of `data.json`.
+* The data screen: the plots, the table view of `data.json`, the `sqlite` and `cybersphere`
+  stores.
 
 ## Documents
 
@@ -319,9 +323,9 @@ for `RIGHT_OPEN_SPACE` gets a finding: the turtle has no scanner.
 | this document | `docs/PROJECT.md` | the vision, `CYBERIADA.md`, the interface |
 | the architecture dialect | cyberiadaml-compat-tests `docs/ARCH-extension.md` | the format, a draft extension |
 | the element library | `docs/ELEMENTS.md` | the element and board definitions, the search path |
-| the data description | `docs/DATA.md` | `Cyberiada-Data-0.1`: quantities, code representations, checks |
+| the data description | `docs/DATA.md` | `Cyberiada-Data-0.1`: quantities, code representations, records, stores, checks |
 | the architecture mode | `docs/ARCH.md`, `EDITOR-SPEC.md` | the canvas, the tools, the properties; `EDIT-PROJ`, `EDIT-ARCH` |
-| the platform side | hsm-to-c `docs/SPECIFICATION.md` | the `board` section, the part drivers, component instances, the `constants` component |
+| the platform side | hsm-to-c `docs/SPECIFICATION.md` | the `board` section, the part drivers, component instances, the `constants` component, the build line, the `monitor` session |
 
 The element library and the data description are read by the editor only; they move to a
 repository of their own when another tool needs them.
