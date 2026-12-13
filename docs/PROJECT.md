@@ -228,6 +228,30 @@ read-only, the platform's board and the program's instances as parts wired to th
 (`CGML_COMPONENT ok`, `type/ button`, `pin/ 7` -> a button `ok` on D7); **Create
 Architecture...** turns it into a document.
 
+**Formalised quantities** are framed in the Markdown files of the project, in the rendered
+view and in the source alike. A symbol of a TeX formula (a letter or a command with its
+subscript: `k`, `R_1`, `\alpha`) is framed when the data description has a quantity of that
+symbol (`"tex": "k"`): `$U = k N + b$` frames all four when all four are registered, `k^2`
+frames the `k`. The files stay as written: the frames are computed from the data description
+as saved.
+
+```
+ rendered:    [U] = [k][N] + [b], где [k] – цена отсчета          ([ ] - a blue frame)
+ source:      $[U] = [k] [N] + [b]$, где $[k]$ – цена отсчета
+ hover k:     k – measured, 4.883 mV (data/cal-2026-12-10.csv);
+              code K_UV_DEFAULT (long, µV), variable k_uv
+ Ctrl+click:  data.json opens at the quantity
+```
+
+* The rendered view rewrites a formula before drawing it (JKQTMathText `\fcolorbox`); the
+  source view draws the frames around the symbol's characters inside `$..$`.
+* Preferences > Text, *Text editors*: `Formalised quantities: [x] Frame in the Markdown view
+  [x] Frame in the source` (both on by default); the frame color is a role of the color
+  scheme (`quantity`: blue in White), set by its swatch.
+* The exports (PDF, HTML) draw the formulas as written.
+* One symbol names one quantity in a project; a symbol without a quantity is not framed (not
+  every letter is a quantity: π, indices, function names).
+
 **Checks** (F7 in a tab, Shift+F7 for the project; the Diagnostics tab with a File column; a
 red outline on an element with findings):
 
@@ -236,7 +260,7 @@ red outline on an element with findings):
 | architecture | an unknown element; a required parameter missing; a driven part without a driver on the platform; a driver's port not reaching exactly one numbered board pin; a pin used by two parts; a wire on I2C pins in use; the level rules; an event of the program no instance or built-in raises (`ok.CLICK` without `ok`) |
 | program | a synced instance or value differs from the architecture or the data; a bound variable missing or of another type |
 | `CYBERIADA.md` | the entries (see above) |
-| `data.json` | the schema; the units; an overflow (`k_uv * N_max`); a rounding over the error budget |
+| `data.json` | the schema; the units; an overflow (`k_uv * N_max`); a rounding over the error budget; one symbol for two quantities; a quantity's symbol missing from its ontology section |
 
 **Batch**:
 
