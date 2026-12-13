@@ -560,7 +560,10 @@ the third is a derived display value the format does not store):
   *design*
 - `EDIT-TOOL-4` MUST [A]: copy-paste places a sibling with a fresh id, cleared of
   the source's box so the two do not overlap (`EDIT-NODE-6`), and grows the parent
-  to keep the copy inside it. *design*
+  to keep the copy inside it. A pasted edge keeps a shifted copy of its stored route,
+  but a pasted self-loop drops its route and auto-routes to the next free side
+  (`EDIT-EDGE-22`): shifting a loop's border-anchored endpoints would leave them off
+  the border (`EDIT-EDGE-1`). *design*
 - `EDIT-TOOL-5` MUST [A]: a state machine is not copyable. *design*
 - `EDIT-TOOL-6` MUST [A]: while the selection tool is used a drag moves the element;
   dragging a child past the parent border grows the parent (the interactive side of
