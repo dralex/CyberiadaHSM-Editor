@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.96 (2026-12-13)
+**Document version:** 0.97 (2026-12-13)
 
 **Related authorities:**
 
@@ -1581,6 +1581,13 @@ keys first. The architecture and the default keys are in `docs/SHORTCUTS.md`. Sp
   none of them, nothing. A panel closed while it held the focus gives it back to the page. The
   Select tool has no default key of its own; a key that a focused editor of a tree or a table
   takes (Esc ending a rename) does not reach the action. Specified in 0.89. *design*
+- `EDIT-KEYS-14` MUST [A]: in a text tab Ctrl+Down puts the cursor at the start of the next
+  paragraph, at the end of the text after the last one; Ctrl+Up at the start of its paragraph,
+  of the one before when it is there already, at the start of the text before the first one. A
+  paragraph is a run of lines that are not blank, a line of spaces only is blank; Shift selects
+  as the cursor moves. The text takes the keys before any action given them (`EDIT-KEYS-5`); a
+  platform key of the document start or end (Cmd+Up and Cmd+Down on macOS) stays so. Specified
+  in 0.97. *design*
 
 ### 4.17 Autoreplace — AUTO
 
