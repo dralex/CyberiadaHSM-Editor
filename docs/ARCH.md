@@ -34,21 +34,28 @@ the document, its items, its tools and its checks.
 
 ## The library side
 
-The editor reads and writes an architecture only through libcyberiadamlpp (document 7 of the
-plan, the library documentation). What it needs:
+The editor reads and writes an architecture only through libcyberiadamlpp, specified in its
+`docs/API.md` (Architecture documents) over the C model of libcyberiadaml (`docs/API.md`) and
+the EXT-ARCH profile of compat-tests (testing spec §2.10). What it uses:
 
 | Dialect | libcyberiadamlpp | Like |
 |---|---|---|
-| the document (`gFormat`), `CGML_META` `name/`, `platform/` | `Document` with `kind() == Architecture`; the root collection holds the rest | the SM document |
-| element (`node`, `dName` = id, the body) | `Element : ElementCollection`: id, `type`, `name` (title), the ordered parameters, `run`, `architecture`, the rect | `State` |
+| the document (`gFormat`), `CGML_META` `name/`, `platform/` | `Document` with `is_architecture()`, opened with `architecture = true`; its implicit root `Architecture` holds the rest | the SM document |
+| element (`node`, `dName` = id, the body) | `ArchElement : ElementCollection` (`Element` is the base class of the library): the name = the id, the ordered `Records` (`type/` first, `name/` the title, `run/`, `architecture/`), the rect, the ports | `State` |
 | port (`dVertex port` in the element's subgraph) | `Port : Vertex`: the name, a point on the parent's border | `ConnectionPoint` |
 | junction (`dVertex junction`) | `Junction : Vertex`: a point | `ChoicePseudostate` |
 | connection (`edge`, `label/`) | `Connection`: the source and the target (a port or a junction), the label, the polyline, the end points | `Transition` |
 | level (`level/`, `time/`) | `Level : ElementCollection`: the kind, the time scale, the rect | `State` |
 | the comments, the comment links | as now | |
 
-* The format rules (ARCH-1..8) are checked by the library under the strict flag, as EXT-FA.
-  The rules that need the element library or a platform (ARCH-9..15) are the editor's Checks.
+* The format rules (ARCH-1..8) are checked by the library under the strict flag, as EXT-FA
+  (`check_arch()`, `ArchException`). The rules that need the element library or a platform
+  (ARCH-9..15) are the editor's Checks.
+* The editor opens every file with `architecture = true`; the other readers of the stack
+  (hsm-to-c, hsmd, fa-dispatcher) leave it out and refuse an architecture.
+* The diff of the git compare takes architectures (`CYBERIADA_DIFF_FLAG_RECORDS`); the
+  libraries make no layout for them, the editor places a port without a point from its
+  definition.
 * The library keeps the body of an element as the ordered `name/ value` records; the editor
   types them from the definition.
 
@@ -230,7 +237,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 
 | # | Stage | Depends on |
 |---|---|---|
-| 1 | the dialect in libcyberiadaml, mlpp and the binding; EXT-ARCH in compat-tests | document 7 |
+| 1 | the dialect in libcyberiadaml, mlpp, the binding and the py/js cores; EXT-ARCH in compat-tests | the library docs (specified) |
 | 2 | the element library files and symbols; ElementLibrary | ELEMENTS.md |
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2 |
 | 4 | the editing: the tools, the wires, the ports, the levels, the batch verbs, the laws | 3 |
