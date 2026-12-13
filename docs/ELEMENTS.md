@@ -43,7 +43,7 @@ elements/                       system:  share/cyberiada-pro/elements (beside th
 ## The element
 
 ```json
-{"format": "Cyberiada-Elements-0.1", "element": "resistor", "kind": "passive",
+{"format": "Cyberiada-Element-0.1", "element": "resistor", "kind": "passive",
  "title": "Resistor", "description": "A fixed resistor", "symbol": "symbols/resistor.svg",
  "ports": {"1": {"kind": "pin", "side": "left"}, "2": {"kind": "pin", "side": "right"}},
  "parameters": {"R": {"unit": "Ohm", "required": true, "show": true, "title": "Resistance"},
@@ -52,7 +52,7 @@ elements/                       system:  share/cyberiada-pro/elements (beside th
 
 | Field | Value |
 |---|---|
-| `format` | `Cyberiada-Elements-0.1` (required) |
+| `format` | `Cyberiada-Element-0.1` (required) |
 | `element` | the id: the file name without `.json`, no spaces (`lcd1602-i2c`); the `type/` of the architecture and the driver name of the platform (required) |
 | `kind` | `board`, `device`, `passive` or `virtual` (required) |
 | `title`, `description` | the texts shown in the tools and the Properties |
@@ -115,7 +115,7 @@ driver; the platform takes the value from the element (ARCH-extension 4.5).
 ## Boards
 
 ```json
-{"format": "Cyberiada-Elements-0.1", "element": "arduino-uno-r3", "kind": "board",
+{"format": "Cyberiada-Element-0.1", "element": "arduino-uno-r3", "kind": "board",
  "title": "Arduino Uno R3",
  "headers": [{"name": "digital", "side": "top",    "pins": ["D0", "D1", "...", "D13"]},
              {"name": "analog",  "side": "bottom", "pins": ["A0", "...", "A5"]},
