@@ -17,9 +17,9 @@ repository may exist without a project.
 ```
                        CYBERIADA.md  marker + informal overview; links with roles in their titles
                                 |    (nested allowed, the nearest one wins)
-   +--------------+-------------+-------------+-----------------------+----------------------+
-   v              v                           v                       v                      v
- ONTOLOGY .md   ARCHITECTURE .graphml       PROGRAMS .graphml       DATA data.json          JOURNAL .md
+   +--------------+-------------+-------------+-----------------------+
+   v              v                           v                       v
+ ONTOLOGY .md   ARCHITECTURE .graphml       PROGRAMS .graphml       DATA data.json
  concepts,      gFormat ...Architecture-1.0 state machines          quantity registry
  laws, TeX      platform/ -> board, drivers the author's variables  code representations
  quantities     named parts, ports, wires   and formulas            variable bindings
@@ -42,7 +42,6 @@ repository may exist without a project.
 | `architecture` | `.graphml`, `gFormat` `Cyberiada-GraphML-Architecture-1.0` | Architecture (new) | the construction: named elements, ports, wires, parameters, allocation |
 | `program` | `.graphml` | HSM or FA | the state machines |
 | `data` | `.json` | JSON (a table view later) | the quantities formally, their representations in code |
-| `journal` | `.md` | Markdown | the lab journal or the project log |
 
 The data screen (logging, storage, plots) is a later design; its quantity registry comes now,
 because the architecture and the sync need it.
@@ -54,8 +53,9 @@ because the architecture and the sync need it.
   its path inside the work tree. Nested projects are allowed (a course repository holding
   several instruments).
 * A **project entry** is a link whose title is a role: `[text](path "role")`. The roles are
-  fixed English words: `architecture`, `program`, `ontology`, `data`, `journal`. A link
-  without a title is an ordinary link.
+  fixed English words: `architecture`, `program`, `ontology`, `data`; each is a file the
+  editor processes. A link without a title is an ordinary link: a lab journal, a README, a
+  photo of the setup.
 * The target is a relative path inside the work tree; the role fixes its kind (the table
   above). The link text is the entry's title; the rest of its list item is its description.
 * One `architecture` per project; the other roles take any number.
@@ -71,7 +71,7 @@ because the architecture and the sync need it.
 * [Прибор на Arduino Uno](instrument-arch.graphml "architecture") – гнезда, делитель, LCD
 * [Программа прибора](instrument.graphml "program") – измерение, серия, калибровка
 * [Величины](data.json "data") – k, b, R1, R2, U, N и их представления в коде
-* [Лабораторный журнал](journal.md "journal")
+* [Лабораторный журнал](journal.md) – прогноз, таблицы, графики, выводы
 ```
 
 Findings (Check): an unknown role, a missing target, a target of another kind, a path
@@ -197,7 +197,6 @@ project) lists the entries by role with markers: out of sync, missing, findings.
 | v Architecture  Прибор на Arduino Uno           |
 | v Programs      Программа прибора  ! out of sync|
 | v Data          Величины                        |
-| v Journal       Лабораторный журнал             |
 +-------------------------------------------------+
 ```
 
