@@ -83,13 +83,16 @@ A construction the user builds from elements: what is deployed and connected (a 
 node, a device, a robot, a simulator). A library compiled into a program is not an element:
 the Arduino HAL stays hidden and comes from the chosen platform.
 
-The word "platform" has three meanings here:
+The "platform" in this context should not be confused with other entities. The
+**platform** itself is a board, its built-ins (timer, serial) and the part types it drives
+(`button`, `led`, `pin`) - see PNST 984 "target platform" with its language, the platform
+description (hsm-to-c `platform.json`). The **target system** is the board with named,
+wired parts: the box, the instrument (PNST 1044 `target`), the architecture. And **what a
+program sees**: the built-ins plus the instances of the parts (PNST 984 "execution
+context") like `ok.CLICK`, `in15.analog_read()`. It is computed from the two above, feeds
+completion and checks.
 
-| Meaning | What it is | Where it lives |
-|---|---|---|
-| the platform | a board, its built-ins (timer, serial) and the part types it drives (`button`, `led`, `pin`): PNST 984 "target platform" with its language | the platform description (hsm-to-c `platform.json`) |
-| the target system | this board with named, wired parts: the box, the instrument (PNST 1044 `target`) | the architecture |
-| what a program sees | the built-ins plus the instances of the parts (PNST 984 "execution context"): `ok.CLICK`, `in15.analog_read()` | computed from the two above; feeds completion and checks |
+The main features of the architecture:
 
 * **One platform per architecture** (`platform/` of its meta); a later hierarchy combines
   architectures of different platforms.
@@ -148,10 +151,11 @@ architecture.
 
 ## The values and the sync
 
-`data.json` (`cyberiada-data/0.1`) is the quantity registry: the TeX symbol, the unit, the
-kind (given, measured, derived, method, observed), the value with its source, the formula or
-the architecture parameter it comes `from`, the ontology anchor, the storage (`build` or
-`persistent`); and the code representations of the quantities.
+`data.json` (with the format version `Cyberiada-Data-0.1`) is the quantity registry: the
+TeX symbol, the unit, the kind (given, measured, derived, method, observed), the value
+with its source, the formula or the architecture parameter it comes `from`, the ontology
+anchor, the storage (`build` or `persistent`); and the code representations of the
+quantities.
 
 ```
  constants go in (build time)                          variables come out (run time)
