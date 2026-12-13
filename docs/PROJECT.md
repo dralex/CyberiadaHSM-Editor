@@ -91,11 +91,12 @@ the Arduino HAL stays hidden and comes from the chosen platform.
   executes (`run/`).
 * **Wires** are orthogonal, with junctions, power and ground symbols, data links dashed;
   comments and comment links as on a state machine.
-* **Bindings** say which HAL parameter a wire or a parameter sets, written in the
-  architecture (the HAL description is not extended): `set/ buttons.pinA = digital`,
-  `set/ lcd.address = address`. The value is the platform's number of the pin in the port's
-  net (digital or analog numbering) or the element's parameter. The bound ports carry tags
-  (View > Bindings).
+* **Bindings** say what an element is for the program (which HAL parameter or program
+  constant it sets), written in the architecture (the HAL description is not extended). A wire
+  says where a part is; only a binding says that this button is `buttons.pinA`. A port binding
+  `set/ buttons.pinA` takes the number of the board pin (its own, or the one in the port's
+  net); an element binding `set/ lcd.address = self.address` takes the element's parameter or
+  a literal. The bound ports carry tags (View > Bindings).
 * **Levels** are optional bands: planning, scenario, reaction by default (E. Gat, the three
   layer architecture), user-defined ones allowed. Connections go between adjacent levels:
   goals, activation and parameters down, events up; each level documents its time scale.
@@ -124,12 +125,14 @@ sync. Elements and components are linked by bindings, not one to one: five butto
 * The **element library**: JSON definitions on a search path (the system, the user, the
   project `elements/`; `--element-path`, `CYBERIADA_ELEMENT_PATH`). The external elements
   (resistor, button, LED, LCD, socket, battery) are shared by all boards.
-* A **board** is an element with its pins (their capabilities: digital, analog, PWM, I2C) and
-  its internal components (Uno: the D13 LED, the USB serial, the ADC; micro:bit: buttons A and
-  B, the 5x5 matrix, the accelerometer, the compass, the radio).
+* A **board** is an element with its pins (their numbers, `D2 -> 2`, `A1 -> 15`, and
+  capabilities: digital, analog, PWM, I2C) and its internal components (Uno: the D13 LED,
+  the USB serial, the ADC; micro:bit: buttons A and B, the 5x5 matrix, the accelerometer, the
+  compass, the radio).
 * A **platform description** names its board and binds the internal components to its HAL
-  modules and owns the pin numbering: hsm-to-c `platform.json` gets a `board` section
-  (`D2 -> 2`; `A0 -> 14` digital, `0` analog).
+  modules: hsm-to-c `platform.json` gets a `board` section; it overrides the pin numbers only
+  if its HAL numbers them differently. The events of the HAL components are the platform's
+  too; the link of a pin parameter to its events (`pinA -> BUTTON_A`) is to be described there.
 
 ## The values and the sync
 
@@ -213,7 +216,7 @@ red outline on an element with findings):
 
 | Where | Findings |
 |---|---|
-| architecture | an unknown element; a required parameter missing; a pin in two nets; `analog` on a pin without analog; a wire on I2C pins in use; an unbound HAL parameter (the default is used); the level rules; an event of the program no element raises |
+| architecture | an unknown element; a required parameter missing; a pin in two nets; a bound pin without a number; a wire on I2C pins in use; an unbound HAL parameter (the default is used); the level rules; an event of the program no element raises |
 | program | a synced value differs from the architecture or the data; a bound variable missing or of another type |
 | `CYBERIADA.md` | the entries (see above) |
 | `data.json` | the schema; the units; an overflow (`k_uv * N_max`); a rounding over the error budget |
@@ -238,8 +241,8 @@ and `K_UV 4883` copied by hand and the wiring lived in ASCII drawings; with a pr
 ```
  R1 R/ 22 kOhm, R2 R/ 10 kOhm --> data: m = (R1 + R2) / R2 --> constants DIV_X1000/ 3200L
  data: k = 4.883 mV, measured, data/cal-2026-12-10.csv     --> constants K_UV_DEFAULT/ 4883L
- Кнопка A set/ buttons.pinA = digital, wired to D2          --> buttons pinA/ 2
- Uno.A1   set/ constants.PIN_IN_15V = analog                --> constants PIN_IN_15V/ 1
+ Кнопка A set/ buttons.pinA, wired to D2                    --> buttons pinA/ 2
+ Uno.A1   set/ constants.PIN_IN_15V                         --> constants PIN_IN_15V/ 15
 ```
 
 The student keeps the formula (`to_mv()` with `k_uv`, `b_uv`): writing it is the lesson.
