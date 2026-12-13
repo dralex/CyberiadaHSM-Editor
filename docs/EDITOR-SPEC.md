@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.95 (2026-12-12)
+**Document version:** 0.96 (2026-12-13)
 
 **Related authorities:**
 
@@ -735,8 +735,9 @@ diff tab are inspected the same way (`EDIT-MODE-10`).
 ### 4.11 Documents and tabs — DOC
 
 The window holds several documents; the structure is drawn in `docs/WINDOW.md`. The check of
-the files changed on disk (`EDIT-DOC-13..18`) is specified in 0.80, the architecture in
-`docs/GIT.md`, The disk check.
+the files changed on disk (`EDIT-DOC-13..18`) is specified in 0.80, the bar of a tab without
+edits and the tab mark (`EDIT-DOC-20`) in 0.96, the architecture in `docs/GIT.md`, The disk
+check.
 
 - `EDIT-DOC-1` MUST [A]: the window starts with one untitled document and no tab line; the tab
   line appears with the second open document and disappears when one is left. *design*
@@ -787,28 +788,40 @@ the files changed on disk (`EDIT-DOC-13..18`) is specified in 0.80, the architec
   digest of the bytes it last read from the file or wrote to it. The file is checked when it
   changes on disk (a watcher on the files of the open tabs), on the window activation, after
   a git command of the editor (`EDIT-GIT-17`) and by the batch verb `disk-check`; the batch
-  mode has no watcher, so a script checks by its verbs only. A size and a time as remembered
-  end the check, unless the bytes were read within two seconds of the time of the file (the
-  time step of a file system, as git's racy check); a digest as remembered only takes the new
-  state (a touch, a save of the editor). An untitled, a diff and a text diff tab are not
-  checked. *design*
-- `EDIT-DOC-14` MUST [A]: a tab without unsaved edits whose file changed is read again from it,
-  in its mode and with its read-only flag, the undo history emptied, the zoom and the scroll
-  kept where they still apply. A file that cannot be read keeps the tab as it was, with the
-  bar of `EDIT-DOC-15` saying `<name> changed on disk and cannot be read`. *design*
-- `EDIT-DOC-15` MUST [A]: a tab with unsaved edits, or with a plugin running on it, whose file
-  changed gets a bar above its page,
-  `<name> changed on disk`: *Reload* reads the file, the edits lost and the undo history
-  emptied; *Keep my edits* closes the bar and remembers the file as it is now, so a Save
-  writes over it without a question; *Compare* opens a diff tab — a text diff tab for a text —
-  of the file on disk against the tab, labelled `<name> ↔ on disk`, the bar kept. The bar stays until a choice, a Save or
-  a reload. *design*
+  mode has no watcher, so a script checks by its verbs only. A change seen while a git command
+  of the editor runs in the background (`EDIT-GIT-24`) is checked at its end. A size and a
+  time as remembered end the check, unless the bytes were read within two seconds of the time
+  of the file (the time step of a file system, as git's racy check); a digest as remembered
+  only takes the new state (a touch, a save of the editor). An untitled, a diff and a text
+  diff tab are not checked. *design*
+- `EDIT-DOC-14` MUST [A]: a tab is read again from its file only when asked — the *Reload* of
+  `EDIT-DOC-15` — or after a git command of the editor, which the user asked for (`EDIT-GIT-10`,
+  `EDIT-GIT-19`, `EDIT-GIT-26`, `EDIT-GIT-29`): then a tab without unsaved edits and without a
+  plugin running on it is read again without a bar (0.96). A tab read again keeps its mode,
+  its read-only flag, the zoom and the scroll where they still apply; a diagram tab empties
+  its undo history, a text tab takes the new text as one undo step `reload from disk`, so Undo
+  brings the old text back and the tab is modified. A file that cannot be read keeps the tab
+  as it was, with the bar of `EDIT-DOC-15` saying `<name> changed on disk and cannot be read`.
+  *design*
+- `EDIT-DOC-15` MUST [A]: a tab whose file changed gets a bar above its page,
+  `<name> changed on disk` — a tab without edits too (0.96), unless `EDIT-DOC-14` read it
+  again: *Reload* reads the file (`EDIT-DOC-14`), the edits lost; *Keep my edits*, *Keep* in a
+  tab without edits, closes the bar, remembers the file as it is now and makes the tab
+  modified: closing it asks, Undo does not make it unmodified, and a Save writes over the file
+  without a question; *Compare* opens a diff tab — a text diff tab for a text — of the file on
+  disk against the tab, labelled `<name> ↔ on disk`, the bar kept. The bar stays until a
+  choice, a Save or a reload; the file back with the remembered bytes closes it. *design*
 
   ```
   +- traffic.graphml* ------------------------------------------------------+
   | traffic.graphml changed on disk      [Reload] [Keep my edits] [Compare] |
   +-------------------------------------------------------------------------+
   |   the canvas or the source, the edits kept until a choice               |
+
+  +- notes.md --------------------------------------------------------------+
+  | notes.md changed on disk                      [Reload] [Keep] [Compare] |
+  +-------------------------------------------------------------------------+
+  |   the text as the tab read it, until a choice                           |
   ```
 - `EDIT-DOC-16` MUST [A]: a tab whose file is gone gets the bar `<name> is not on disk` —
   *Close* closes the tab without a question, *Keep* closes the bar — and counts as modified, so
@@ -828,6 +841,10 @@ the files changed on disk (`EDIT-DOC-13..18`) is specified in 0.80, the architec
   read-only][*]`, `[blink] (MicrobitV1)[*]`; nothing for an empty platform, a text tab or a
   diff tab, and the tab text does not carry it. The title follows a metadata edit, an
   undo/redo and a plugin result. *design*
+- `EDIT-DOC-20` MUST [A]: a tab with the bar of `EDIT-DOC-15` or `EDIT-DOC-16` carries the
+  warning icon in the tab line, and its tooltip adds `changed on disk`, `changed on disk and
+  cannot be read` or `not on disk` under the path (0.96), so a tab in the background shows the
+  bar it holds; the icon goes with the bar. *design*
 
 ### 4.12 Plugins — PLUG
 
@@ -2180,7 +2197,8 @@ diff tabs in 0.92 (`EDIT-GIT-24..31`); rebase and stash stay in File > Open Term
   with unsaved edits are named in `Save <n> documents before switching?` — *Save and Switch*,
   *Cancel* — then `git switch <branch>` runs; a refusal (the local changes it would
   overwrite) shows git's message and changes nothing; after the switch the status is read
-  and the open tabs are checked against the disk (`EDIT-DOC-13..16`). The branches are greyed
+  and the open tabs are checked against the disk, a tab without edits read again
+  (`EDIT-DOC-13..16`). The branches are greyed
   while a merge or a rebase is in progress, the reason in the tooltip, and while a command of
   `EDIT-GIT-24` runs. *design*
 - `EDIT-GIT-20` MUST [A]: New Branch... asks the name, the start — the current commit or a local
@@ -2285,8 +2303,9 @@ diff tabs in 0.92 (`EDIT-GIT-24..31`); rebase and stash stay in File > Open Term
   staged diagrams the editor cannot open and says `review the files (Compare with HEAD) and
   Commit, or Abort Merge`. A conflicted diagram (`.graphml`) has its ours version written to
   the work tree (`git checkout --ours`), the conflict kept in the index, so it opens; a text
-  keeps the conflict markers of git. After each the open tabs are checked against the disk
-  (`EDIT-DOC-13..16`); Commit concludes the merge (`EDIT-GIT-14`). *design*
+  keeps the conflict markers of git. After each the open tabs are checked against the disk, a
+  tab without edits read again (`EDIT-DOC-13..16`); Commit concludes the merge
+  (`EDIT-GIT-14`). *design*
 - `EDIT-GIT-30` MUST [A]: the context menu of a conflicted file, and of the Conflicts group,
   adds *Compare with Theirs* (the tab ↔ theirs), *Compare with the Base* (the tab ↔ base),
   *Their Changes* (base ↔ theirs), *Take Ours* and *Take Theirs*: `git checkout

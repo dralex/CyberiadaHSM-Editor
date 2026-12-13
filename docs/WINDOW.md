@@ -1,6 +1,7 @@
 # The Editor Window — Documents and Tabs
 
-**Document version:** 0.34 (2026-11-30) — the Repository dock's folder, branch and actions
+**Document version:** 0.35 (2026-12-13) — the disk bar of a tab without edits and the tab
+mark (`EDIT-DOC-14/15/20`); 0.34 (2026-11-30) — the Repository dock's folder, branch and actions
 lines over its tabs, the filters inside Files, Fetch, Pull, Push and Merge (`EDIT-GIT-24..31`),
 specified; 0.33 (2026-11-27) — the modes, the read-only flag and the plugins in
 the modes (`modes`, the text tabs, a plugin run as a diff base, the plugin languages) are
@@ -172,7 +173,7 @@ setCurrentDocument(doc)
 | RepositoryService | per work tree | one per root while the editor runs; its snapshot, its queue of git commands, its watcher; reads only while the Repository dock is shown (`EDIT-GIT-6`) |
 | Commit dialog, branches | the repository | the index and the branches of the active tab's work tree; a switch saves the unsaved tabs of that work tree first (`EDIT-GIT-14/19`) |
 | Merge dialog, a background Fetch/Pull/Push | the repository | the work tree of the active tab when it began; the non-modal Merge dialog and the one background command stay with their work tree across a tab switch (`EDIT-GIT-24/28`) |
-| Disk state, disk bar | document | each tab with a file remembers its bytes; the watcher, the activation and a git verb check them; a clean tab reloads, an edited one shows its bar (`EDIT-DOC-13..17`) |
+| Disk state, disk bar | document | each tab with a file remembers its bytes; the watcher, the activation and a git verb check them; a tab shows its bar, the warning icon on the tab; the end of a git verb of the editor reads a clean tab again (`EDIT-DOC-13..17, 20`) |
 | Command-line files (GUI) | global | each opens a tab, the last one active (`EDIT-DOC-7`); `--inspect` makes them inspection tabs (`EDIT-MODE-6`) |
 
 ## Lifetimes and traps
