@@ -4,8 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.97 (2026-12-13), the projects, the architecture mode and the records
-(`EDIT-PROJ`, `EDIT-ARCH`, `EDIT-DATA`, specified); 0.96 (2026-12-13)
+**Document version:** 0.98 (2026-12-13), the projects, the architecture mode and the records
+(`EDIT-PROJ`, `EDIT-ARCH`, `EDIT-DATA`, specified); 0.97 (2026-12-13)
 
 **Related authorities:**
 
@@ -1235,7 +1235,7 @@ has a read-only flag; the architecture is `docs/MODES.md`. Specified in 0.47, th
 - `EDIT-MODE-1` MUST [A]: every tab has one mode — `hsm` (HSM diagram), `inspection` (HSM
   inspection), `fa` (FA diagram), `diff` (HSM diff), `text-diff` (Text diff, 0.65), `text` (Plain text), `markdown`
   (Markdown) or a language — a built-in one (`c`, `cpp`, `csharp`, `json`, `python`) or one a plugin
-  brings (`EDIT-PLUG-60`) — or, specified in 0.97, `arch` (`EDIT-ARCH-1`) or `record`
+  brings (`EDIT-PLUG-60`) — or, specified in 0.98, `arch` (`EDIT-ARCH-1`) or `record`
   (`EDIT-DATA-6`) — and a read-only flag, off in every new or opened tab; changing
   them in one tab leaves the others as they are (`EDIT-DOC-6`). *design*
 - `EDIT-MODE-2` MUST [A]: the tab text and the window title carry the mode after the title —
@@ -1583,6 +1583,13 @@ keys first. The architecture and the default keys are in `docs/SHORTCUTS.md`. Sp
   none of them, nothing. A panel closed while it held the focus gives it back to the page. The
   Select tool has no default key of its own; a key that a focused editor of a tree or a table
   takes (Esc ending a rename) does not reach the action. Specified in 0.89. *design*
+- `EDIT-KEYS-14` MUST [A]: in a text tab Ctrl+Down puts the cursor at the start of the next
+  paragraph, at the end of the text after the last one; Ctrl+Up at the start of its paragraph,
+  of the one before when it is there already, at the start of the text before the first one. A
+  paragraph is a run of lines that are not blank, a line of spaces only is blank; Shift selects
+  as the cursor moves. The text takes the keys before any action given them (`EDIT-KEYS-5`); a
+  platform key of the document start or end (Cmd+Up and Cmd+Down on macOS) stays so. Specified
+  in 0.97. *design*
 
 ### 4.17 Autoreplace — AUTO
 
@@ -2513,7 +2520,7 @@ Markdown in 0.87; the list items of Markdown in 0.93.
 
 A Cyberiada project is a git work tree with `CYBERIADA.md`: the overview and the links to the
 ontology, the architecture, the programs and the data description by role. The vision and the
-interface are `docs/PROJECT.md`, the architecture `docs/ARCH.md`. Specified in 0.97, not
+interface are `docs/PROJECT.md`, the architecture `docs/ARCH.md`. Specified in 0.98, not
 implemented.
 
 - `EDIT-PROJ-1` MUST [A]: the project of a file is the nearest `CYBERIADA.md` up from its
@@ -2565,7 +2572,7 @@ implemented.
 
 An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0`
 (cyberiadaml-compat-tests `docs/ARCH-extension.md`) drawn of the elements of the library
-(`docs/ELEMENTS.md`); the architecture is `docs/ARCH.md`. Specified in 0.97, not implemented.
+(`docs/ELEMENTS.md`); the architecture is `docs/ARCH.md`. Specified in 0.98, not implemented.
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
@@ -2631,7 +2638,7 @@ An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0
 ### 4.24 Data and records — DATA
 
 The data description and the records of the measurements (`docs/DATA.md`); the architecture
-is `docs/ARCH.md`. Specified in 0.97, not implemented.
+is `docs/ARCH.md`. Specified in 0.98, not implemented.
 
 - `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a JSON tab whose file is a data description
   of a project runs DATA-1..15 after the JSON check (`EDIT-MODE-26`); the findings go to the

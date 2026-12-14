@@ -72,6 +72,7 @@ private slots:
 	void test_save_commits_edit();
 	void test_escape_cancels_edit();
 	void test_undo_keys_in_text();
+	void test_paragraph_keys();
 	void test_page();
 	void test_page_conflict();
 	void test_page_reset();
@@ -513,6 +514,70 @@ void TestKeys::test_undo_keys_in_text()
 	QCOMPARE(text->text(), source);
 	QTest::keyClick(editor, Qt::Key_Backspace, Qt::ControlModifier | Qt::ShiftModifier);
 	QCOMPARE(text->text(), "a" + source);
+	window.shortcuts()->resetAll();
+}
+
+// EDIT-KEYS-14: Ctrl+Down to the next paragraph, Ctrl+Up to the start of this one or the one
+// before; a line of spaces is blank, the ends of the text are the last stops, Shift selects
+void TestKeys::test_paragraph_keys()
+{
+	CyberiadaSMEditorWindow window;
+	QVERIFY(window.openFile("texts/blink.cpp"));
+	activate(window);
+	TextDocument* text = window.currentText();
+	CodeEditor* editor = text->editor();
+	// the lines from 1: blank, int a;, int b;, spaces, void f() {}, blank
+	const QString source = "\nint a;\nint b;\n  \nvoid f() {}\n";
+	editor->setPlainText(source);
+	editor->setFocus();
+	const int line2 = 1, inside2 = 3, line3 = 8, line4 = 15, inside4 = 16, line5 = 18, inside5 = 20,
+	          end = source.length();
+	auto stop = [editor](int from, Qt::Key key) {
+		QTextCursor cursor = editor->textCursor();
+		cursor.setPosition(from);
+		editor->setTextCursor(cursor);
+		QTest::keyClick(editor, key, Qt::ControlModifier);
+		return editor->textCursor().position();
+	};
+	QCOMPARE(stop(0, Qt::Key_Down), line2);
+	QCOMPARE(stop(0, Qt::Key_Up), 0);
+	QCOMPARE(stop(line2, Qt::Key_Down), line5);
+	QCOMPARE(stop(line2, Qt::Key_Up), 0);
+	QCOMPARE(stop(inside2, Qt::Key_Down), line5);
+	QCOMPARE(stop(inside2, Qt::Key_Up), line2);
+	QCOMPARE(stop(line3, Qt::Key_Up), line2);
+	QCOMPARE(stop(line4, Qt::Key_Up), line2);
+	QCOMPARE(stop(inside4, Qt::Key_Up), line2);
+	QCOMPARE(stop(inside4, Qt::Key_Down), line5);
+	QCOMPARE(stop(line5, Qt::Key_Down), end);
+	QCOMPARE(stop(line5, Qt::Key_Up), line2);
+	QCOMPARE(stop(inside5, Qt::Key_Up), line5);
+	QCOMPARE(stop(inside5, Qt::Key_Down), end);
+	QCOMPARE(stop(end, Qt::Key_Down), end);
+	QCOMPARE(stop(end, Qt::Key_Up), line5);
+	QVERIFY(!editor->textCursor().hasSelection());
+
+	// Shift selects from where the cursor was; the keypad keys move too
+	QTextCursor cursor = editor->textCursor();
+	cursor.setPosition(inside2);
+	editor->setTextCursor(cursor);
+	QTest::keyClick(editor, Qt::Key_Down, Qt::ControlModifier | Qt::ShiftModifier);
+	QCOMPARE(editor->textCursor().anchor(), inside2);
+	QCOMPARE(editor->textCursor().position(), line5);
+	QTest::keyClick(editor, Qt::Key_Up, Qt::ControlModifier | Qt::ShiftModifier);
+	QCOMPARE(editor->textCursor().anchor(), inside2);
+	QCOMPARE(editor->textCursor().position(), line2);
+	QTest::keyClick(editor, Qt::Key_Down, Qt::ControlModifier | Qt::KeypadModifier);
+	QVERIFY(!editor->textCursor().hasSelection());
+	QCOMPARE(editor->textCursor().position(), line5);
+	QCOMPARE(text->text(), source);
+
+	// an action given the key does not take it from the text
+	window.shortcuts()->setKeys("actionFind", one("Ctrl+Down"));
+	QVERIFY(window.actionFind->isEnabled());
+	QVERIFY(window.findBar()->isHidden());
+	QCOMPARE(stop(line2, Qt::Key_Down), line5);
+	QVERIFY(window.findBar()->isHidden());
 	window.shortcuts()->resetAll();
 }
 

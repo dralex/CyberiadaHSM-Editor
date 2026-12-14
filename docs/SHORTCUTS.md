@@ -1,7 +1,7 @@
 # Keyboard Shortcuts — Architecture
 
-**Document version:** 0.8 (2026-11-27), Close Panel takes Esc from the Select tool; 0.7: the key of Indent Region; 0.6: the keys of the Git menu; 0.5: the key of Insert Formula; 0.4: the keys of the fill; 0.3: of the Markdown tools. The requirements are
-`EDIT-KEYS-1..13` in `EDITOR-SPEC.md` §4.16.
+**Document version:** 0.9 (2026-12-13), Ctrl+Up and Ctrl+Down move by paragraphs in a text; 0.8: Close Panel takes Esc from the Select tool; 0.7: the key of Indent Region; 0.6: the keys of the Git menu; 0.5: the key of Insert Formula; 0.4: the keys of the fill; 0.3: of the Markdown tools. The requirements are
+`EDIT-KEYS-1..14` in `EDITOR-SPEC.md` §4.16.
 
 Every built-in action of the window has a name, a list of default keys and, perhaps, the
 keys the user gave it. The Preferences edit them; only the changes are stored. A text being
@@ -92,13 +92,41 @@ A window key reaches its action only when the focused widget does not take it:
 | Focus | Takes |
 |---|---|
 | a canvas text being edited | the typing and editing keys, the clipboard and its own Undo, `Esc` (abandons the edit, `EDIT-KEYS-11`) |
-| a text tab | the typing and editing keys, Tab and Shift+Tab indenting (`EDIT-INDENT-1/3`); the platform keys of Undo and Redo are refused, so they and any other key of Undo and Redo reach the window (`EDIT-KEYS-12`) |
+| a text tab | the typing and editing keys, Tab and Shift+Tab indenting (`EDIT-INDENT-1/3`), Ctrl+Up and Ctrl+Down by paragraphs (`EDIT-KEYS-14`); the platform keys of Undo and Redo are refused, so they and any other key of Undo and Redo reach the window (`EDIT-KEYS-12`) |
 | the find field | the typing and editing keys, `Enter`, `Shift+Enter`, `Esc` (`EDIT-FIND-1/3`) |
 | a line or a table of a dock or a dialog | the typing and editing keys |
 | a focused point of a transition | `Del` removes the point (`EDIT-KEYS-9`) |
 
 So a letter key picks its tool on the canvas and types in a text. The text items and the find
 bar accept the `ShortcutOverride` of `Esc`; the text widgets of Qt do it for the typing keys.
+
+## The paragraphs of a text
+
+Ctrl+Down and Ctrl+Up move the cursor of a text tab, a diff side too, by paragraphs; with Shift
+they select (`EDIT-KEYS-14`, `CodeEditor::moveParagraph`). A paragraph is a run of lines that
+are not blank; a line of spaces and tabs only is blank. The stops are the first lines of the
+paragraphs and the two ends of the text:
+
+```
+    the text                  the stops
+  1 |                         <- the start of the text
+  2 | int a;                  <- a paragraph
+  3 | int b;
+  4 |
+  5 | void f() {}             <- a paragraph
+  6 |                         <- the end of the text
+```
+
+| The cursor | Ctrl+Down | Ctrl+Up |
+|---|---|---|
+| on line 1 | 2 | the start |
+| at the start of line 2 | 5 | the start |
+| inside line 2, on line 3 or 4 | 5 | 2 |
+| at the start of line 5 | the end | 2 |
+| inside line 5, on line 6 | the end | 5 |
+
+The editor accepts the `ShortcutOverride` of the keys, so an action given them does not take
+them from the text; on macOS Cmd+Up and Cmd+Down stay the document start and end.
 
 ## Close Panel
 

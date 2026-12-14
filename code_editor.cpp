@@ -591,14 +591,63 @@ static bool undoKey(QKeyEvent* key)
     return key->matches(QKeySequence::Undo) || key->matches(QKeySequence::Redo);
 }
 
-// the window's Undo and Redo take the shortcuts: the editor does not override them
+// Ctrl+Up and Ctrl+Down with or without Shift, unless they are the platform's document start
+// and end (Cmd+Up and Cmd+Down on macOS)
+static bool paragraphKey(QKeyEvent* key)
+{
+    if (key->key() != Qt::Key_Up && key->key() != Qt::Key_Down) return false;
+    if ((key->modifiers() & ~(Qt::ShiftModifier | Qt::KeypadModifier)) != Qt::ControlModifier) return false;
+    return !key->matches(QKeySequence::MoveToStartOfDocument) && !key->matches(QKeySequence::MoveToEndOfDocument) &&
+           !key->matches(QKeySequence::SelectStartOfDocument) && !key->matches(QKeySequence::SelectEndOfDocument);
+}
+
+static bool blankBlock(const QTextBlock& block)
+{
+    return block.text().trimmed().isEmpty();
+}
+
+// the start of the next paragraph, else the end of the text; up: the start of the paragraph
+// before the position, else the start of the text (EDIT-KEYS-14)
+static int paragraphStop(const QTextDocument* document, int position, bool down)
+{
+    QTextBlock block = document->findBlock(position);
+    if (down) {
+        while (block.isValid() && !blankBlock(block)) block = block.next();
+        while (block.isValid() && blankBlock(block)) block = block.next();
+        return block.isValid() ? block.position() : document->characterCount() - 1;
+    }
+    if (position == block.position()) block = block.previous();
+    while (block.isValid() && blankBlock(block)) block = block.previous();
+    if (!block.isValid()) return 0;
+    while (block.previous().isValid() && !blankBlock(block.previous())) block = block.previous();
+    return block.position();
+}
+
+// the window's Undo and Redo take the shortcuts: the editor does not override them; the
+// paragraph keys are the text's before any action given them (EDIT-KEYS-14)
 bool CodeEditor::event(QEvent* event)
 {
-    if (event->type() == QEvent::ShortcutOverride && undoKey(static_cast<QKeyEvent*>(event))) {
-        event->ignore();
-        return false;
+    if (event->type() == QEvent::ShortcutOverride) {
+        QKeyEvent* key = static_cast<QKeyEvent*>(event);
+        if (undoKey(key)) {
+            event->ignore();
+            return false;
+        }
+        if (paragraphKey(key)) {
+            event->accept();
+            return true;
+        }
     }
     return QPlainTextEdit::event(event);
+}
+
+void CodeEditor::moveParagraph(bool down, bool select)
+{
+    QTextCursor cursor = textCursor();
+    cursor.setPosition(paragraphStop(document(), cursor.position(), down),
+                       select ? QTextCursor::KeepAnchor : QTextCursor::MoveAnchor);
+    setTextCursor(cursor);
+    ensureCursorVisible();
 }
 
 int CodeEditor::glyphAt(const QPoint& pos, QTextBlock* block) const
@@ -725,6 +774,10 @@ void CodeEditor::keyPressEvent(QKeyEvent* event)
         return;
     }
     if (m_replacer.before(event, textCursor())) return;
+    if (paragraphKey(event)) {
+        moveParagraph(event->key() == Qt::Key_Down, event->modifiers() & Qt::ShiftModifier);
+        return;
+    }
     bool returnKey = (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) &&
                      !(event->modifiers() & ~Qt::KeypadModifier);
     // Return, Tab, Shift+Tab and a character that moves its line indent (EDIT-INDENT-1..3); the
