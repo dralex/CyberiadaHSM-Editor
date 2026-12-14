@@ -4,6 +4,7 @@
     "kind": "passive",
     "title": "Computer",
     "description": "A computer that powers the board and reads its port",
+    "symbol": "symbols/pc.svg",
     "ports": {
         "USB": {"kind": "usb", "side": "left"}
     }

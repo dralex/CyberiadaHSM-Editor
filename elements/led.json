@@ -4,6 +4,7 @@
     "kind": "device",
     "title": "LED",
     "description": "A light-emitting diode, lit by the current from the anode",
+    "symbol": "symbols/led.svg",
     "ports": {
         "anode": {"kind": "pin", "side": "left", "requires": "digital"},
         "cathode": {"kind": "pin", "side": "right"}

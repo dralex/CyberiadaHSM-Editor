@@ -4,6 +4,7 @@
     "kind": "virtual",
     "title": "Named pin",
     "description": "Names the board pin of its net; an instance of the platform's pin driver",
+    "symbol": "symbols/pin.svg",
     "ports": {
         "1": {"kind": "pin", "side": "left"}
     }

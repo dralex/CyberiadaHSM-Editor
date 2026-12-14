@@ -4,6 +4,7 @@
     "kind": "passive",
     "title": "Resistor",
     "description": "A fixed resistor",
+    "symbol": "symbols/resistor.svg",
     "ports": {
         "1": {"kind": "pin", "side": "left"},
         "2": {"kind": "pin", "side": "right"}

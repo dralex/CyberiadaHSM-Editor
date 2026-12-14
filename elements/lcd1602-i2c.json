@@ -4,6 +4,7 @@
     "kind": "device",
     "title": "LCD 1602 (I2C)",
     "description": "A 16x2 character display with the PCF8574 I2C adapter",
+    "symbol": "symbols/lcd1602-i2c.svg",
     "ports": {
         "VCC": {"kind": "power", "side": "left", "voltage": "5 V"},
         "GND": {"kind": "ground", "side": "left"},

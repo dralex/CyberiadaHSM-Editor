@@ -4,6 +4,7 @@
     "kind": "passive",
     "title": "Battery",
     "description": "A cell or a battery",
+    "symbol": "symbols/battery.svg",
     "ports": {
         "+": {"kind": "pin", "side": "top"},
         "-": {"kind": "pin", "side": "bottom"}

@@ -4,6 +4,7 @@
     "kind": "passive",
     "title": "Socket",
     "description": "A test socket for a probe",
+    "symbol": "symbols/socket.svg",
     "ports": {
         "+": {"kind": "pin", "side": "right"}
     },

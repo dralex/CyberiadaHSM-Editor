@@ -4,6 +4,7 @@
     "kind": "device",
     "title": "Button",
     "description": "A push button: pressed, it joins its two terminals",
+    "symbol": "symbols/button.svg",
     "ports": {
         "1": {"kind": "pin", "side": "left", "requires": "digital", "title": "To the board pin"},
         "2": {"kind": "pin", "side": "right"}

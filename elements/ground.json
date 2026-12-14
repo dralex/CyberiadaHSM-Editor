@@ -4,6 +4,7 @@
     "kind": "virtual",
     "title": "Ground",
     "description": "A ground symbol: one net with the GND pins",
+    "symbol": "symbols/ground.svg",
     "ports": {
         "1": {"kind": "ground", "side": "top"}
     }

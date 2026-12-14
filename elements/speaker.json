@@ -4,6 +4,7 @@
     "kind": "device",
     "title": "Speaker",
     "description": "A speaker with an amplifier, sounding the square wave of its input",
+    "symbol": "symbols/speaker.svg",
     "ports": {
         "IN": {"kind": "pin", "side": "left", "requires": "digital", "title": "Square wave input"},
         "VCC": {"kind": "power", "side": "left", "voltage": "5 V", "title": "Amplifier supply: a board pin may switch it"},

@@ -4,6 +4,7 @@
     "kind": "passive",
     "title": "Potentiometer",
     "description": "A variable resistor with a wiper",
+    "symbol": "symbols/potentiometer.svg",
     "ports": {
         "1": {"kind": "pin", "side": "left"},
         "W": {"kind": "pin", "side": "top", "title": "Wiper"},
