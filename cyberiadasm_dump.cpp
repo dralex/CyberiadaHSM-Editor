@@ -81,6 +81,12 @@ static const char* elementTypeName(Cyberiada::ElementType t)
 	case Cyberiada::elementEntryPoint:     return "Entry Point";
 	case Cyberiada::elementExitPoint:      return "Exit Point";
 	case Cyberiada::elementTransition:     return "Transition";
+	case Cyberiada::elementArchitecture:   return "Architecture";
+	case Cyberiada::elementArchElement:    return "Element";
+	case Cyberiada::elementPort:           return "Port";
+	case Cyberiada::elementJunction:       return "Junction";
+	case Cyberiada::elementLevel:          return "Level";
+	case Cyberiada::elementConnection:     return "Connection";
 	default:                               return "Unknown";
 	}
 }
@@ -154,6 +160,40 @@ static void dumpSubjectLinks(CyberiadaSMEditorScene* scene, const Cyberiada::Ele
 	}
 }
 
+// an architecture: the virtual ports of an element, the drawn route and the net of a
+// connection (docs/ARCH.md, Batch)
+static void dumpArchPlaces(CyberiadaSMEditorScene* scene, const Cyberiada::Element* element,
+						   int depth, std::ostream& os)
+{
+	const ArchLayout* layout = scene->archLayout();
+	const ArchNets* nets = scene->archNets();
+	if (!layout || !nets) return;
+	QString id = QString::fromStdString(element->get_id());
+	std::string indent(size_t(depth) * 2, ' ');
+	if (element->get_type() == Cyberiada::elementArchElement) {
+		const ArchElementPlace* place = layout->element(id);
+		if (!place) return;
+		for (const ArchPortPlace& port : place->ports) {
+			if (port.port) continue;
+			os << indent << "Port (virtual): {name: '" << port.name.toStdString() << "', "
+			   << QString("pos: (%1; %2)").arg(sceneNumber(port.pos.x()), sceneNumber(port.pos.y())).toStdString()
+			   << "}" << std::endl;
+		}
+	} else if (element->get_type() == Cyberiada::elementConnection) {
+		const ArchWirePlace* wire = layout->wire(id);
+		if (!wire) return;
+		QStringList points;
+		for (const QPointF& p : wire->route) {
+			points << QString("(%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y()));
+		}
+		QStringList members = nets->members(nets->connectionNet(id));
+		os << indent << "Route: {points: [" << points.join(", ").toStdString() << "], "
+		   << (wire->stored ? "stored" : "drawn") << (wire->dataLink ? ", data link" : "")
+		   << ", net: '" << (members.isEmpty() ? std::string() : members.first().toStdString()) << "'}"
+		   << std::endl;
+	}
+}
+
 static void dumpSceneElement(CyberiadaSMEditorScene* scene, Cyberiada::Element* element,
 							 int depth, std::ostream& os)
 {
@@ -182,6 +222,7 @@ static void dumpSceneElement(CyberiadaSMEditorScene* scene, Cyberiada::Element* 
 		if (Cyberiada::element_is_comment(element)) {
 			dumpSubjectLinks(scene, element, depth + 1, os);
 		}
+		dumpArchPlaces(scene, element, depth + 1, os);
 	}
 	Cyberiada::ElementCollection* collection = dynamic_cast<Cyberiada::ElementCollection*>(element);
 	if (collection) {

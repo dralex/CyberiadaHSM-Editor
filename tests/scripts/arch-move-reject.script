@@ -1,0 +1,2 @@
+# the items are selectable, not movable (docs/ARCH.md, stage 3)
+move uno -80 0 420 180

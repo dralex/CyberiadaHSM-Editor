@@ -95,6 +95,7 @@ QString CyberiadaSMEditorDocument::findSeed() const
 
 QString CyberiadaSMEditorDocument::mode() const
 {
+    if (m_model->isArchitecture()) return MODE_ARCH;
     if (m_model->inspected()) return MODE_INSPECTION;
     return m_model->isFA() ? MODE_FA : MODE_HSM;
 }
@@ -131,7 +132,7 @@ bool CyberiadaSMEditorDocument::load(const QString& path, QString* error,
     m_loadReconstructSM = reconstruct_sm;
     m_loadStrict = strict;
     refreshMode();
-    if (m_model->firstSMIndex().isValid()) {
+    if (m_model->firstSMIndex().isValid() || m_model->isArchitecture()) {
         m_scene->loadScene();
     }
     pendingViewState = m_model->editorView();

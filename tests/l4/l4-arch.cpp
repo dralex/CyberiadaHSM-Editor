@@ -1,0 +1,367 @@
+/* -----------------------------------------------------------------------------
+ * CyberiadaPro, the Cyberiada State Machine Editor
+ * -----------------------------------------------------------------------------
+ *
+ * The architecture reading tests (docs/ARCH.md, stage 3)
+ *
+ * Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see https://www.gnu.org/licenses/
+ *
+ * ----------------------------------------------------------------------------- */
+
+#include <QtTest>
+#include <QSignalSpy>
+#include "cyberiadasm_model.h"
+#include "cyberiadasm_editor_scene.h"
+#include "cyberiadasm_editor_arch_items.h"
+#include "cyberiadasm_properties_widget.h"
+#include "arch_layout.h"
+#include "element_library.h"
+#include "document_mode.h"
+#include "settings_manager.h"
+
+// arch-links: uno (a board in a level) with D2, GND and USB stored, ok wired to D2 through j1
+// and to GND, a data link d1 from uno.USB to robot.USB with its polyline, a comment
+class TestArch: public QObject {
+	Q_OBJECT
+
+private slots:
+	void initTestCase();
+	void cleanupTestCase();
+	void test_read_only();
+	void test_layout_elements();
+	void test_layout_ports();
+	void test_layout_routes();
+	void test_nets();
+	void test_power_nets();
+	void test_items();
+	void test_highlight();
+	void test_compact_pins();
+	void test_tooltips();
+	void test_properties();
+	void test_parameters();
+	void test_open_file();
+
+private:
+	QGraphicsItem* item(const char* id);
+	// the value of the first row of the name under the selected element
+	QString row(const QString& name);
+	CyberiadaSMModel* model;
+	CyberiadaSMEditorScene* scene;
+	CyberiadaSMPropertiesWidget* view;
+};
+
+QGraphicsItem* TestArch::item(const char* id)
+{
+	return scene->getMap().value(id);
+}
+
+QString TestArch::row(const QString& name)
+{
+	QList<QtProperty*> pending = view->properties();
+	while (!pending.isEmpty()) {
+		QtProperty* p = pending.takeFirst();
+		pending << p->subProperties();
+		// a group of the same name is not a row
+		if (p->propertyName() == name && !p->subProperties().isEmpty()) continue;
+		if (p->propertyName() == name) return p->valueText();
+	}
+	return QString("(no row %1)").arg(name);
+}
+
+void TestArch::initTestCase()
+{
+	ElementLibrary::instance().setCustomPath(QStringList() << "../elements");
+	model = new CyberiadaSMModel(this);
+	scene = new CyberiadaSMEditorScene(model, this);
+	view = new CyberiadaSMPropertiesWidget();
+	view->setModel(model);
+	view->setScene(scene);
+	QVERIFY(model->loadDocument("diagrams/arch-links.graphml"));
+	scene->loadScene();
+	QVERIFY(scene->archLayout());
+	QVERIFY(scene->archNets());
+}
+
+void TestArch::cleanupTestCase()
+{
+	SettingsManager::instance().setCompactPins(false);
+	delete view;
+}
+
+void TestArch::test_read_only()
+{
+	// read-only until stage 4: the model refuses, the tools are off, no other mode
+	QVERIFY(model->isArchitecture());
+	QVERIFY(model->readOnly());
+	QCOMPARE(scene->toolMode(), QString(MODE_ARCH));
+	QVERIFY(scene->hasTool(ToolType::Select));
+	QVERIFY(scene->hasTool(ToolType::Pan));
+	QVERIFY(scene->hasTool(ToolType::Zoom));
+	QVERIFY(!scene->hasTool(ToolType::NewState));
+	QVERIFY(!scene->hasTool(ToolType::Transition));
+	QVERIFY(!scene->hasTool(ToolType::NewComment));
+	QVERIFY(!(item("uno")->flags() & QGraphicsItem::ItemIsMovable));
+	QVERIFY(item("uno")->flags() & QGraphicsItem::ItemIsSelectable);
+}
+
+void TestArch::test_layout_elements()
+{
+	const ArchLayout* layout = scene->archLayout();
+	const ArchElementPlace* uno = layout->element("uno");
+	QVERIFY(uno);
+	QVERIFY(uno->known);
+	QVERIFY(uno->stored);
+	QCOMPARE(uno->definition.kind, QString("board"));
+	// the level's child: centre-relative to the level, the scene point the sum
+	QCOMPARE(uno->center, QPointF(-90, 0));
+	QCOMPARE(uno->scene, QPointF(230, 130));
+	QCOMPARE(uno->size, QSizeF(420, 180));
+	const ArchElementPlace* robot = layout->element("robot");
+	QVERIFY(robot);
+	QCOMPARE(robot->title, QString("Robot computer"));
+	QVERIFY(!layout->element("nothing"));
+}
+
+void TestArch::test_layout_ports()
+{
+	const ArchLayout* layout = scene->archLayout();
+	// a stored port at its point, relative to the element centre, on the border
+	const ArchPortPlace* usb = layout->port("uno", "USB");
+	QVERIFY(usb);
+	QVERIFY(usb->port);
+	QCOMPARE(usb->pos, QPointF(210, 0));
+	QCOMPARE(usb->side, QString("right"));
+	QString element, name;
+	QVERIFY(layout->portOf("uno:USB", &element, &name));
+	QCOMPARE(element, QString("uno"));
+	QCOMPARE(name, QString("USB"));
+	QCOMPARE(layout->storedPort("uno:USB"), usb);
+	// a virtual pin of the definition, on the side of its header
+	const ArchPortPlace* d0 = layout->port("uno", "D0");
+	QVERIFY(d0);
+	QVERIFY(!d0->port);
+	QVERIFY(d0->known);
+	QCOMPARE(d0->side, QString("top"));
+	QCOMPARE(d0->pos.y(), -90.0);
+	QCOMPARE(d0->definition.number, 0);
+	// every port lies on the border of its element
+	for (const ArchElementPlace& place : layout->elements()) {
+		QRectF r(QPointF(-place.size.width() / 2, -place.size.height() / 2), place.size);
+		for (const ArchPortPlace& port : place.ports) {
+			bool onBorder = qFuzzyCompare(port.pos.x(), r.left()) || qFuzzyCompare(port.pos.x(), r.right()) ||
+				qFuzzyCompare(port.pos.y(), r.top()) || qFuzzyCompare(port.pos.y(), r.bottom());
+			QVERIFY2(onBorder, qPrintable(QString::fromStdString(place.element->get_id()) + "." + port.name));
+		}
+	}
+}
+
+void TestArch::test_layout_routes()
+{
+	const ArchLayout* layout = scene->archLayout();
+	// the stored polyline is relative to the source port
+	const ArchWirePlace* d1 = layout->wire("d1");
+	QVERIFY(d1);
+	QVERIFY(d1->stored);
+	QVERIFY(d1->dataLink);
+	QPolygonF expected;
+	expected << QPointF(440, 130) << QPointF(600, 130) << QPointF(600, 120) << QPointF(760, 120);
+	QCOMPARE(d1->route, expected);
+	// a drawn route: one bend, vertical first from a port on the top
+	const ArchWirePlace* w1 = layout->wire("w1");
+	QVERIFY(w1);
+	QVERIFY(!w1->stored);
+	QVERIFY(!w1->dataLink);
+	expected.clear();
+	expected << QPointF(135, 320) << QPointF(135, 290) << QPointF(180, 290);
+	QCOMPARE(w1->route, expected);
+	// every route runs from its source to its target
+	for (const ArchWirePlace& wire : layout->wires()) {
+		QPointF from, to;
+		QVERIFY(layout->endPoint(QString::fromStdString(wire.connection->source_element_id()), &from));
+		QVERIFY(layout->endPoint(QString::fromStdString(wire.connection->target_element_id()), &to));
+		QCOMPARE(wire.route.first(), from);
+		QCOMPARE(wire.route.last(), to);
+	}
+	QCOMPARE(layout->junction("j1"), QPointF(180, 290));
+	QCOMPARE(layout->junctionIds(), QStringList() << "j1");
+}
+
+void TestArch::test_nets()
+{
+	const ArchNets* nets = scene->archNets();
+	// the connections and the junction join; named by the first member in the document
+	int d2 = nets->portNet("uno", "D2");
+	QVERIFY(d2 >= 0);
+	QCOMPARE(nets->portNet("ok", "1"), d2);
+	QCOMPARE(nets->junctionNet("j1"), d2);
+	QCOMPARE(nets->connectionNet("w1"), d2);
+	QCOMPARE(nets->connectionNet("w2"), d2);
+	QCOMPARE(nets->members(d2).first(), QString("uno.D2"));
+	QVERIFY(nets->members(d2).contains("ok.1"));
+	QVERIFY(nets->wired("uno", "D2"));
+	QVERIFY(nets->wired("ok", "1"));
+	// the data link joins its ports
+	QCOMPARE(nets->portNet("robot", "USB"), nets->portNet("uno", "USB"));
+	QCOMPARE(nets->connectionNet("d1"), nets->portNet("uno", "USB"));
+	// a port of no connection is a net of its own
+	int d0 = nets->portNet("uno", "D0");
+	QVERIFY(d0 >= 0);
+	QVERIFY(d0 != d2);
+	QCOMPARE(nets->members(d0), QStringList() << "uno.D0");
+	QVERIFY(!nets->wired("uno", "D0"));
+	QCOMPARE(nets->portNet("uno", "NOPE"), -1);
+}
+
+void TestArch::test_power_nets()
+{
+	const ArchNets* nets = scene->archNets();
+	// the board's ground pins are one net, its power pins one per voltage
+	QCOMPARE(nets->portNet("uno", "GND"), nets->portNet("ok", "2"));
+	QCOMPARE(nets->portNet("uno", "IOREF"), nets->portNet("uno", "5V"));
+	QVERIFY(nets->portNet("uno", "3V3") != nets->portNet("uno", "5V"));
+	QVERIFY(nets->portNet("uno", "5V") != nets->portNet("uno", "GND"));
+}
+
+void TestArch::test_items()
+{
+	// the items nest as the document: the level, its element, the stored ports
+	QGraphicsItem* level = item("lScenario");
+	QGraphicsItem* uno = item("uno");
+	QGraphicsItem* usb = item("uno:USB");
+	QVERIFY(level && uno && usb);
+	QCOMPARE(level->type(), int(CyberiadaSMEditorAbstractItem::ArchLevelType));
+	QCOMPARE(uno->type(), int(CyberiadaSMEditorAbstractItem::ArchElementType));
+	QCOMPARE(usb->type(), int(CyberiadaSMEditorAbstractItem::ArchPortType));
+	QCOMPARE(item("j1")->type(), int(CyberiadaSMEditorAbstractItem::ArchJunctionType));
+	QCOMPARE(item("d1")->type(), int(CyberiadaSMEditorAbstractItem::ArchWireType));
+	QCOMPARE(uno->parentItem(), level);
+	QCOMPARE(usb->parentItem(), uno);
+	QCOMPARE(uno->pos(), QPointF(-90, 0));
+	QCOMPARE(usb->scenePos(), QPointF(440, 130));
+	// the wires over the elements, the junctions over the wires
+	QVERIFY(item("d1")->zValue() > uno->zValue());
+	QVERIFY(item("j1")->zValue() > item("w1")->zValue());
+}
+
+void TestArch::test_highlight()
+{
+	// a selected port, wire or junction highlights its net; an element does not
+	scene->clearSelection();
+	QCOMPARE(scene->archHighlightNet(), -1);
+	item("j1")->setSelected(true);
+	QCOMPARE(scene->archHighlightNet(), scene->archNets()->portNet("uno", "D2"));
+	scene->clearSelection();
+	item("d1")->setSelected(true);
+	QCOMPARE(scene->archHighlightNet(), scene->archNets()->portNet("robot", "USB"));
+	scene->clearSelection();
+	item("uno")->setSelected(true);
+	QCOMPARE(scene->archHighlightNet(), -1);
+	scene->clearSelection();
+}
+
+void TestArch::test_compact_pins()
+{
+	// View > Compact pins hides the unwired pins of a board, never a device's
+	ArchElementItem* uno = dynamic_cast<ArchElementItem*>(item("uno"));
+	ArchElementItem* ok = dynamic_cast<ArchElementItem*>(item("ok"));
+	QVERIFY(uno && ok);
+	const ArchLayout* layout = scene->archLayout();
+	const ArchPortPlace* d0 = layout->port("uno", "D0");
+	const ArchPortPlace* d2 = layout->port("uno", "D2");
+	ArchPortPlace unwired = *layout->port("ok", "1");
+	unwired.name = "2";
+	SettingsManager::instance().setCompactPins(false);
+	QVERIFY(uno->portDrawn(*d0));
+	SettingsManager::instance().setCompactPins(true);
+	QVERIFY(!uno->portDrawn(*d0));
+	QVERIFY(uno->portDrawn(*d2));
+	QVERIFY(ok->portDrawn(unwired));
+	SettingsManager::instance().setCompactPins(false);
+	QVERIFY(uno->portDrawn(*d0));
+}
+
+void TestArch::test_tooltips()
+{
+	// a board pin: its number, capabilities and net
+	QString tip = item("uno:D2")->toolTip();
+	QVERIFY2(tip.startsWith("uno.D2\n"), qPrintable(tip));
+	QVERIFY2(tip.contains("2: digital"), qPrintable(tip));
+	QVERIFY2(tip.contains("net: uno.D2, "), qPrintable(tip));
+}
+
+void TestArch::test_properties()
+{
+	view->slotElementSelected(model->elementToIndex(model->idToElement("uno")));
+	QCOMPARE(row("Element Type"), QString("arduino-uno-r3"));
+	QVERIFY(row("Definition").endsWith("arduino-uno-r3.json"));
+	QCOMPARE(row("Run"), QString("main.graphml"));
+	// a record the definition has no parameter for is listed as stored
+	view->slotElementSelected(model->elementToIndex(model->idToElement("robot")));
+	QCOMPARE(row("colour"), QString("red"));
+	QCOMPARE(row("Architecture"), QString("robot.graphml"));
+	view->slotElementSelected(model->elementToIndex(model->idToElement("uno:USB")));
+	QCOMPARE(row("Element"), QString("uno"));
+	QCOMPARE(row("Kind"), QString("usb"));
+	QCOMPARE(row("Net"), QString("uno.USB, robot.USB"));
+	view->slotElementSelected(model->elementToIndex(model->idToElement("d1")));
+	QCOMPARE(row("Source"), QString("uno.USB"));
+	QCOMPARE(row("Target"), QString("robot.USB"));
+	QCOMPARE(row("Label"), QString("CSV"));
+	QCOMPARE(row("Kind"), QString("data link"));
+	view->slotElementSelected(model->elementToIndex(model->idToElement("w3")));
+	QCOMPARE(row("Kind"), QString("wire"));
+	view->slotElementSelected(model->elementToIndex(model->idToElement("lScenario")));
+	QCOMPARE(row("Kind"), QString("scenario"));
+	QCOMPARE(row("Time"), QString("10 ms"));
+}
+
+void TestArch::test_parameters()
+{
+	// arch-min: R1 stores R, its tolerance is the default; in15 is a virtual pin
+	CyberiadaSMModel other(this);
+	CyberiadaSMEditorScene otherScene(&other);
+	QVERIFY(other.loadDocument("diagrams/arch-min.graphml"));
+	otherScene.loadScene();
+	view->setModel(&other);
+	view->setScene(&otherScene);
+	view->slotElementSelected(other.elementToIndex(other.idToElement("R1")));
+	QCOMPARE(row("R"), QString("22 kOhm"));
+	QCOMPARE(row("tolerance"), QString("5 % (default)"));
+	view->slotElementSelected(other.elementToIndex(other.idToElement("socket15")));
+	QCOMPARE(row("U_max"), QString("16 V"));
+	view->setModel(model);
+	view->setScene(scene);
+}
+
+void TestArch::test_open_file()
+{
+	// the run chip and the architecture/ of an element, resolved against the document
+	ArchElementItem* uno = dynamic_cast<ArchElementItem*>(item("uno"));
+	ArchElementItem* robot = dynamic_cast<ArchElementItem*>(item("robot"));
+	QVERIFY(uno && robot);
+	QRectF run = uno->runRect();
+	QVERIFY(!run.isNull());
+	QCOMPARE(uno->fileAt(run.center()), QString("main.graphml"));
+	QCOMPARE(uno->fileAt(QPointF(run.left() - 1, run.center().y())), QString());
+	QCOMPARE(robot->fileAt(QPointF()), QString("robot.graphml"));
+	QSignalSpy opened(scene, &CyberiadaSMEditorScene::openFileRequested);
+	scene->requestOpenFile("robot.graphml");
+	QCOMPARE(opened.count(), 1);
+	QCOMPARE(opened.first().first().toString(), QFileInfo("diagrams/robot.graphml").absoluteFilePath());
+}
+
+QTEST_MAIN(TestArch)
+#include "l4-arch.moc"

@@ -1,0 +1,14 @@
+== document
+LocalDocument: {Document: {id: '', name: 'Unknown type', geometry format: qt, meta: {name: 'Unknown type', platform: 'ArduinoUno'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Unknown type
+
+platform/ ArduinoUno'}, Element: {id: 'relay', name: 'relay', records: {'type': 'relay-5v', 'name': 'Relay', 'coil': '5 V'}, geometry: (250; 30; 100; 60), elements: {Port: {id: 'relay:IN', name: 'IN', geometry: (-50; 0)}, Port: {id: 'relay:COM', name: 'COM', geometry: (50; -10)}, Port: {id: 'relay:NO', name: 'NO'}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'button'}, geometry: (35; 30; 70; 40), elements: {Port: {id: 'ok:1', name: '1'}, Port: {id: 'ok:2', name: '2'}}}, Connection: {id: 'w1', source: 'ok:2', target: 'relay:IN'}}}}, bounding rect: (150; 30; 300; 60)}, file: 'diagrams/arch-unknown.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'relay', pos: (250.00; 30.00), rect: (-54.50; -34.50; 109.00; 69.00)}
+      Port: {id: 'relay:IN', pos: (-50.00; 0.00), rect: (-4.00; -4.00; 24.44; 25.00)}
+      Port: {id: 'relay:COM', pos: (50.00; -10.00), rect: (-27.66; -4.00; 31.66; 25.00)}
+      Port: {id: 'relay:NO', pos: (0.00; -30.00), rect: (-4.00; -4.00; 24.44; 47.00)}
+    Element: {id: 'ok', pos: (35.00; 30.00), rect: (-39.50; -24.50; 79.00; 49.00)}
+      Port: {id: 'ok:1', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'ok:2', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Connection: {id: 'w1', pos: (0.00; 0.00), rect: (62.00; 22.00; 146.00; 28.50)}
+      Route: {points: [(70.00; 42.50), (200.00; 42.50), (200.00; 30.00)], drawn, net: 'relay.IN'}

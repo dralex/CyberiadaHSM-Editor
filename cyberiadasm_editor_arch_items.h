@@ -1,0 +1,181 @@
+/* -----------------------------------------------------------------------------
+ * CyberiadaPro, the Cyberiada State Machine Editor
+ * -----------------------------------------------------------------------------
+ *
+ * The items of an architecture (docs/ARCH.md, The items)
+ *
+ * Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see https://www.gnu.org/licenses/
+ *
+ * ----------------------------------------------------------------------------- */
+
+#ifndef CYBERIADA_SM_EDITOR_ARCH_ITEMS_H
+#define CYBERIADA_SM_EDITOR_ARCH_ITEMS_H
+
+#include <QPainterPath>
+#include <cfloat>
+
+#include "arch_layout.h"
+#include "cyberiadasm_editor_items.h"
+
+class CyberiadaSMEditorScene;
+
+// how a port's name is drawn (docs/ARCH.md, Drawing)
+struct ArchPortStyle {
+    // a board pin on the top or the bottom: read upwards
+    bool rotated = false;
+    // a device's port alone on its side: the name off its lead, under the title band
+    bool lead = false;
+    // power and ground: the symbol says it
+    bool named = true;
+    // in the coordinates of the drawing
+    double bandBottom = -DBL_MAX;
+    double blockBottom = DBL_MAX;
+    // a device's side port: half its block, so the names of the two sides never meet
+    double maxWidth = DBL_MAX;
+};
+
+// read-only in stage 3: selectable, not movable; the scene's ArchLayout gives the geometry
+class ArchItem: public CyberiadaSMEditorAbstractItem {
+    Q_OBJECT
+public:
+    ArchItem(CyberiadaSMModel* model, Cyberiada::Element* element, QGraphicsItem* parent);
+
+    QRectF boundingRect() const override { return bounds; }
+    // the net the item belongs to, -1 for none
+    virtual int net() const { return -1; }
+
+protected:
+    CyberiadaSMEditorScene* archScene() const;
+    const ArchLayout* layout() const;
+    const ArchNets* nets() const;
+    bool inHighlightedNet(int itemNet) const;
+    // the colour of the lines: the selection, the run mark, the element colour, black
+    QColor lineColor() const;
+    // at the absolute point of the layout, mapped into the parent item
+    void placeAt(const QPointF& scenePoint);
+
+    void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
+    void mouseMoveEvent(QGraphicsSceneMouseEvent* event) override;
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent* event) override;
+    void hoverEnterEvent(QGraphicsSceneHoverEvent* event) override;
+    void hoverMoveEvent(QGraphicsSceneHoverEvent* event) override;
+    void hoverLeaveEvent(QGraphicsSceneHoverEvent* event) override;
+
+    QRectF bounds;
+};
+
+class ArchElementItem: public ArchItem {
+    Q_OBJECT
+public:
+    ArchElementItem(CyberiadaSMModel* model, Cyberiada::Element* element, QGraphicsItem* parent,
+                    const ArchElementPlace& place);
+    int type() const override { return ArchElementType; }
+    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
+    QPainterPath shape() const override;
+
+    // the file a double click at the point opens, relative to the document; empty for none
+    QString fileAt(const QPointF& pos) const;
+    // View > Compact pins hides an unwired board pin
+    bool portDrawn(const ArchPortPlace& port) const;
+    // the height of the title band of a block
+    static double titleBand();
+    // the board areas (docs/ARCH.md, Drawing), in the item coordinates
+    QList<QRectF> internalRects() const;
+    QRectF runRect() const;
+
+protected:
+    void hoverMoveEvent(QGraphicsSceneHoverEvent* event) override;
+    void mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) override;
+
+private:
+    const ArchElementPlace* place() const;
+    QRectF block() const;
+    QRectF titleRect() const;
+    QRectF boardInner() const;
+    // a device's block between the name columns of its sides of several ports
+    static QRectF contentRect(const ArchElementPlace& place);
+    // the parameter lines fit under the title band, else they go under the block
+    bool parametersInside(const ArchElementPlace& place, const QStringList& lines) const;
+    QStringList shownParameters(const ArchElementPlace& place, QList<bool>* defaults) const;
+    void paintSymbol(QPainter* painter, const QRectF& area, const QColor& color) const;
+    void paintBoard(QPainter* painter, const QColor& color) const;
+    QString elementId;
+};
+
+// a stored port; a virtual one is drawn by its element
+class ArchPortItem: public ArchItem {
+    Q_OBJECT
+public:
+    ArchPortItem(CyberiadaSMModel* model, Cyberiada::Element* element, QGraphicsItem* parent,
+                 const ArchElementPlace& owner, const ArchPortPlace& port, const ArchNets* nets);
+    int type() const override { return ArchPortType; }
+    int net() const override;
+    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
+    QPainterPath shape() const override;
+
+    // the dot, the name inside the element; shared with the virtual ports of ArchElementItem
+    static void paintPort(QPainter* painter, const QPointF& at, const QString& side, const QString& name,
+                          const QColor& color, bool dimmed, const ArchPortStyle& style);
+    static QRectF portRect(const QPointF& at, const QString& side, const QString& name, const ArchPortStyle& style);
+    // in the coordinates of the element
+    static ArchPortStyle style(const ArchElementPlace& owner, const ArchPortPlace& port);
+
+private:
+    const ArchPortPlace* place() const;
+    static ArchPortStyle itemStyle(const ArchElementPlace& owner, const ArchPortPlace& port);
+    QString elementId;
+    QString portName;
+};
+
+class ArchJunctionItem: public ArchItem {
+    Q_OBJECT
+public:
+    ArchJunctionItem(CyberiadaSMModel* model, Cyberiada::Element* element, QGraphicsItem* parent,
+                     const QPointF& scenePoint);
+    int type() const override { return ArchJunctionType; }
+    int net() const override;
+    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
+};
+
+class ArchWireItem: public ArchItem {
+    Q_OBJECT
+public:
+    ArchWireItem(CyberiadaSMModel* model, Cyberiada::Element* element);
+    int type() const override { return ArchWireType; }
+    int net() const override;
+    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
+    QPainterPath shape() const override;
+    // the drawn route in the scene (the item stays at the origin)
+    QPainterPath path() const;
+    QPointF labelPoint() const;
+
+private:
+    const ArchWirePlace* place() const;
+    QRectF labelRect() const;
+};
+
+class ArchLevelItem: public ArchItem {
+    Q_OBJECT
+public:
+    ArchLevelItem(CyberiadaSMModel* model, Cyberiada::Element* element, QGraphicsItem* parent,
+                  const ArchElementPlace& place);
+    int type() const override { return ArchLevelType; }
+    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
+    QPainterPath shape() const override;
+    QString title() const;
+};
+
+#endif

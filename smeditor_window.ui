@@ -207,6 +207,7 @@
      <addaction name="actionModeHSM"/>
      <addaction name="actionModeInspection"/>
      <addaction name="actionModeFA"/>
+     <addaction name="actionModeArch"/>
      <addaction name="actionModeDiff"/>
      <addaction name="actionModeTextDiff"/>
     </widget>
@@ -255,6 +256,7 @@
     <addaction name="actionGridVisibility"/>
     <addaction name="actionServiceObjects"/>
     <addaction name="actionComponentComments"/>
+    <addaction name="actionCompactPins"/>
     <addaction name="actionPreview"/>
     <addaction name="actionWrapLines"/>
     <addaction name="actionModeLine"/>
@@ -713,6 +715,17 @@
     <string>Inspect the document in a tab of its own, as its file stores it</string>
    </property>
   </action>
+  <action name="actionModeArch">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Architecture</string>
+   </property>
+   <property name="toolTip">
+    <string>An architecture: the elements, their ports and wires; a file of its own kind</string>
+   </property>
+  </action>
   <action name="actionModeFA">
    <property name="checkable">
     <bool>true</bool>
@@ -1160,6 +1173,17 @@
    </property>
    <property name="toolTip">
     <string>Region borders and coordinate origins</string>
+   </property>
+  </action>
+  <action name="actionCompactPins">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Compact pins</string>
+   </property>
+   <property name="toolTip">
+    <string>Hide the unused pins of the boards of an architecture</string>
    </property>
   </action>
   <action name="actionComponentComments">

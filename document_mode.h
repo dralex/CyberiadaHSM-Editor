@@ -32,6 +32,7 @@
 extern const char* const MODE_HSM;
 extern const char* const MODE_INSPECTION;
 extern const char* const MODE_FA;
+extern const char* const MODE_ARCH;
 extern const char* const MODE_DIFF;
 extern const char* const MODE_TEXT_DIFF;
 extern const char* const MODE_TEXT;

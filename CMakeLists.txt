@@ -175,6 +175,7 @@ add_library(CyberiadaEditorCore STATIC
   json_text.h json_text.cpp
   element_library.h element_library.cpp
   project_root.h project_root.cpp
+  arch_layout.h arch_layout.cpp
   system_terminal.h system_terminal.cpp
   find_query.h find_query.cpp
   find_bar.h find_bar.cpp
@@ -220,6 +221,7 @@ add_library(CyberiadaEditorCore STATIC
   cyberiadasm_editor_sm_item.h cyberiadasm_editor_sm_item.cpp
   cyberiadasm_editor_choice_item.h cyberiadasm_editor_choice_item.cpp
   cyberiadasm_editor_comment_item.h cyberiadasm_editor_comment_item.cpp
+  cyberiadasm_editor_arch_items.h cyberiadasm_editor_arch_items.cpp
   fontmanager.h fontmanager.cpp
   code_highlighter.h code_highlighter.cpp
   text_scheme.h text_scheme.cpp

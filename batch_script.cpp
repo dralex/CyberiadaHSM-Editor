@@ -43,6 +43,7 @@
 #include "plugin_registry.h"
 #include "cyberiadasm_model.h"
 #include "cyberiadasm_editor_scene.h"
+#include "document_mode.h"
 #include "smeditor_window.h"
 #include "cyberiada_constants.h"
 #include "cyberiadasm_dump.h"
@@ -804,9 +805,10 @@ static bool runGesture(CyberiadaSMEditorScene* scene, const QStringList& tokens,
 		};
 		QMap<QString, ToolType>::const_iterator it = tools.find(tokens.at(1));
 		if (it == tools.end()) { *error = "unknown tool '" + tokens.at(1) + "'"; return false; }
-		// the toolbar of an FA tab has no such tool (EDIT-MODE-7)
+		// the toolbar of an FA or an architecture tab has no such tool (EDIT-MODE-7)
 		if (!scene->hasTool(it.value())) {
-			*error = "the tool " + tokens.at(1) + " is not in the FA mode";
+			*error = "the tool " + tokens.at(1) + " is not in the " +
+				(scene->toolMode() == MODE_FA ? QString("FA") : scene->toolMode()) + " mode";
 			return false;
 		}
 		scene->setCurrentTool(it.value());

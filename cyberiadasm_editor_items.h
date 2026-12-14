@@ -60,7 +60,13 @@ public:
 		CommentItem,
 		VertexItem,
 		ChoiceItem,
-		TransitionItem
+		TransitionItem,
+		// an architecture (docs/ARCH.md, The items)
+		ArchElementType,
+		ArchPortType,
+		ArchJunctionType,
+		ArchWireType,
+		ArchLevelType
 	};
 
     enum CornerFlags {

@@ -110,6 +110,7 @@ void SettingsManager::load() {
     showOutline = s.value("display/showOutline", true).toBool();
     showServiceObjects = s.value("display/showServiceObjects", false).toBool();
     showComponentComments = s.value("display/showComponentComments", false).toBool();
+    compactPins = s.value("display/compactPins", false).toBool();
     loggingEnabled = s.value("logging/enabled", false).toBool();
 
     printMode = s.value("display/printMode", false).toBool();
@@ -226,6 +227,7 @@ void SettingsManager::loadDefaults()
     setShowRepository(true);
     setShowServiceObjects(false);
     setShowComponentComments(false);
+    setCompactPins(false);
     setLoggingEnabled(false);
 
     setPrintMode(false);
@@ -611,6 +613,14 @@ void SettingsManager::setShowComponentComments(bool value) {
         showComponentComments = value;
         QSettings().setValue("display/showComponentComments", value);
         emit componentCommentsChanged(value);
+    }
+}
+
+void SettingsManager::setCompactPins(bool value) {
+    if (compactPins != value) {
+        compactPins = value;
+        QSettings().setValue("display/compactPins", value);
+        emit compactPinsChanged(value);
     }
 }
 

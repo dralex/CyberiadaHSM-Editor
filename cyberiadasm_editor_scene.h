@@ -37,7 +37,10 @@
 #include <QMultiMap>
 #include <QHash>
 #include <QDebug>
+#include <QScopedPointer>
 #include <string>
+
+#include "arch_layout.h"
 
 #include "cyberiadasm_model.h"
 #include "cyberiadasm_editor_items.h"
@@ -75,6 +78,13 @@ public:
     void  adoptRegions();
 
     QMap<Cyberiada::ID, QGraphicsItem*>& getMap() { return elementIdToItemMap; }
+    // an architecture: the drawn geometry and the nets (docs/ARCH.md), null otherwise
+    const ArchLayout* archLayout() const { return layoutOfArch.data(); }
+    const ArchNets* archNets() const { return netsOfArch.data(); }
+    // the net of the selected port, wire or junction, -1 for none
+    int archHighlightNet() const { return highlightedArchNet; }
+    // a file named relative to the document, opened by the window (EDIT-ARCH-13)
+    void requestOpenFile(const QString& file);
     // the drawn comment links of a comment in the subject order (EDIT-EDGE-6/17-20)
     QList<CyberiadaSMEditorSubjectItem*> subjectLinks(const Cyberiada::ID& comment) const;
     // the ids of the selected elements in the document order (${selection}, EDIT-PLUG-9)
@@ -129,8 +139,11 @@ public:
     ToolType getCurrentTool() { return currentTool; }
     // the document is inspected or locked by a plugin run (EDIT-PLUG-41)
     bool  readOnly() const { return model && model->readOnly(); }
-    // the document offers the creation tool: an FA one has a subset (EDIT-MODE-7)
+    // the document offers the creation tool: an FA one has a subset (EDIT-MODE-7), an
+    // architecture none in stage 3 (docs/ARCH.md)
     bool  hasTool(ToolType tool) const;
+    // the mode whose toolbar the document has (document_mode.h)
+    QString toolMode() const;
     // the elements a plugin session marks, apart from the selection (EDIT-PLUG-40);
     // an id the scene does not show and a state machine are left out
     void  setRunMarks(const QStringList& active, const QStringList& fired);
@@ -177,6 +190,8 @@ signals:
     void  textsChanged();
     // an edit of a text began or ended
     void  textEditChanged();
+    // the absolute path of a file to open (EDIT-ARCH-13)
+    void  openFileRequested(const QString& path);
 
 public slots:
 	void  slotElementSelected(const QModelIndex& index);
@@ -212,6 +227,10 @@ private:
     void  addItemsRecursively(QGraphicsItem* parent, Cyberiada::ElementCollection* element);
     void addSceneItem(QGraphicsItem* item);
     QGraphicsItem* addElementItem(Cyberiada::Element* element, QGraphicsItem* parent_item);
+    // the items of an architecture collection: the levels hold theirs, the wires last
+    void  addArchItems(QGraphicsItem* parent, Cyberiada::ElementCollection* collection);
+    void  updateArchHighlight();
+    void  slotCompactPinsChanged(bool on);
     QGraphicsItem* graphicsParentFor(const Cyberiada::Element* parent);
     QPointF freePlace(const Cyberiada::ElementCollection* parent, const QSizeF& size);
     // the centre of the attached view's viewport in scene coordinates, or the
@@ -253,6 +272,9 @@ private:
     QStringList                    runMarkedFired;
     bool                           findMarksOn = true;
     QMultiMap<Cyberiada::ID, CyberiadaSMEditorSubjectItem*> subjectItems;
+    QScopedPointer<ArchLayout>     layoutOfArch;
+    QScopedPointer<ArchNets>       netsOfArch;
+    int                            highlightedArchNet = -1;
 	
     // int                            gridSize;
     // bool                           gridEnabled;

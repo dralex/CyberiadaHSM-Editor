@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-Architecture-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="graph" attr.name="name" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dGeometry" for="graph" attr.name="geometry"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <key id="dGeometry" for="edge" attr.name="geometry"/>
+  <key id="dSourcePoint" for="edge" attr.name="sourcePoint"/>
+  <key id="dTargetPoint" for="edge" attr.name="targetPoint"/>
+  <key id="dLabelGeometry" for="edge" attr.name="labelGeometry"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <key id="dPivot" for="edge" attr.name="pivot" attr.type="string"/>
+  <key id="dChunk" for="edge" attr.name="chunk" attr.type="string"/>
+  <key id="dMarkup" for="node" attr.name="markup" attr.type="string"/>
+  <key id="dColor" for="node" attr.name="color" attr.type="string"/>
+  <key id="dColor" for="edge" attr.name="color" attr.type="string"/>
+  <graph id="G" edgedefault="directed">
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">name/ Links
+
+platform/ ArduinoUno
+
+geometry/ full</data>
+    </node>
+    <node id="lScenario">
+      <data key="dName">Scenario</data>
+      <data key="dData">level/ scenario
+
+time/ 10 ms</data>
+      <data key="dGeometry">
+        <rect x="0.000000" y="0.000000" width="640.000000" height="260.000000"/>
+      </data>
+      <graph id="lScenario:" edgedefault="directed">
+        <node id="uno">
+          <data key="dName">uno</data>
+          <data key="dData">type/ arduino-uno-r3
+
+run/ main.graphml</data>
+          <data key="dGeometry">
+            <rect x="20.000000" y="40.000000" width="420.000000" height="180.000000"/>
+          </data>
+          <graph id="uno:" edgedefault="directed">
+            <node id="uno:D2">
+              <data key="dVertex">port</data>
+              <data key="dName">D2</data>
+              <data key="dGeometry">
+                <point x="60.000000" y="0.000000"/>
+              </data>
+            </node>
+            <node id="uno:GND">
+              <data key="dVertex">port</data>
+              <data key="dName">GND</data>
+              <data key="dGeometry">
+                <point x="0.000000" y="120.000000"/>
+              </data>
+            </node>
+            <node id="uno:USB">
+              <data key="dVertex">port</data>
+              <data key="dName">USB</data>
+              <data key="dGeometry">
+                <point x="420.000000" y="90.000000"/>
+              </data>
+            </node>
+          </graph>
+        </node>
+      </graph>
+    </node>
+    <node id="robot">
+      <data key="dName">robot</data>
+      <data key="dData">type/ pc
+
+name/ Robot computer
+
+colour/ red
+
+architecture/ robot.graphml</data>
+      <data key="dGeometry">
+        <rect x="760.000000" y="80.000000" width="140.000000" height="80.000000"/>
+      </data>
+      <graph id="robot:" edgedefault="directed">
+        <node id="robot:USB">
+          <data key="dVertex">port</data>
+          <data key="dName">USB</data>
+          <data key="dGeometry">
+            <point x="0.000000" y="40.000000"/>
+          </data>
+        </node>
+      </graph>
+    </node>
+    <node id="ok">
+      <data key="dName">ok</data>
+      <data key="dData">type/ button</data>
+      <data key="dGeometry">
+        <rect x="100.000000" y="320.000000" width="70.000000" height="40.000000"/>
+      </data>
+      <graph id="ok:" edgedefault="directed">
+        <node id="ok:1">
+          <data key="dVertex">port</data>
+          <data key="dName">1</data>
+          <data key="dGeometry">
+            <point x="35.000000" y="0.000000"/>
+          </data>
+        </node>
+        <node id="ok:2">
+          <data key="dVertex">port</data>
+          <data key="dName">2</data>
+          <data key="dGeometry">
+            <point x="70.000000" y="20.000000"/>
+          </data>
+        </node>
+      </graph>
+    </node>
+    <node id="j1">
+      <data key="dVertex">junction</data>
+      <data key="dGeometry">
+        <point x="180.000000" y="290.000000"/>
+      </data>
+    </node>
+    <node id="cNote">
+      <data key="dNote">informal</data>
+      <data key="dData">The log goes to the robot computer.</data>
+      <data key="dGeometry">
+        <rect x="500.000000" y="320.000000" width="200.000000" height="60.000000"/>
+      </data>
+    </node>
+    <edge id="w1" source="ok:1" target="j1">
+    </edge>
+    <edge id="w2" source="j1" target="uno:D2">
+    </edge>
+    <edge id="w3" source="ok:2" target="uno:GND">
+    </edge>
+    <edge id="d1" source="uno:USB" target="robot:USB">
+      <data key="dData">label/ CSV</data>
+      <data key="dGeometry">
+        <point x="160.000000" y="0.000000"/>
+        <point x="160.000000" y="-10.000000"/>
+      </data>
+      <data key="dSourcePoint">
+        <point x="0.000000" y="0.000000"/>
+      </data>
+      <data key="dTargetPoint">
+        <point x="0.000000" y="0.000000"/>
+      </data>
+      <data key="dLabelGeometry">
+        <point x="230.000000" y="-26.000000"/>
+      </data>
+    </edge>
+    <edge id="cNote-robot" source="cNote" target="robot">
+      <data key="dPivot"/>
+    </edge>
+    <edge id="cNote-uno-USB" source="cNote" target="uno:USB">
+      <data key="dPivot"/>
+    </edge>
+    <edge id="cNote-j1" source="cNote" target="j1">
+      <data key="dPivot"/>
+    </edge>
+    <edge id="cNote-d1" source="cNote" target="d1">
+      <data key="dPivot"/>
+    </edge>
+    <edge id="cNote-lScenario" source="cNote" target="lScenario">
+      <data key="dPivot"/>
+    </edge>
+  </graph>
+</graphml>

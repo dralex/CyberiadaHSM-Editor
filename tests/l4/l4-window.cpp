@@ -404,17 +404,18 @@ void TestWindow::test_menu_refactor()
 			dm.contains(window->actionDocumentProperties) &&
 			dm.contains(window->actionReconstructGeometry) &&
 			dm.contains(window->actionUpdateGeometry));
-	// the diagram modes, then the text ones: Plain text, Markdown, Code > the languages
+	// the diagram modes (Architecture: EDIT-ARCH-1), then the text ones: Plain text, Markdown,
+	// Code > the languages
 	QList<QAction*> modes = window->menuMode->actions();
-	QCOMPARE(modes.mid(0, 5),
+	QCOMPARE(modes.mid(0, 6),
 			 QList<QAction*>() << window->actionModeHSM << window->actionModeInspection
-							   << window->actionModeFA << window->actionModeDiff
-							   << window->actionModeTextDiff);
-	QVERIFY(modes.at(5)->isSeparator());
-	QCOMPARE(modes.at(6)->data().toString(), QString(MODE_TEXT));
-	QCOMPARE(modes.at(7)->data().toString(), QString(MODE_MARKDOWN));
+							   << window->actionModeFA << window->actionModeArch
+							   << window->actionModeDiff << window->actionModeTextDiff);
+	QVERIFY(modes.at(6)->isSeparator());
+	QCOMPARE(modes.at(7)->data().toString(), QString(MODE_TEXT));
+	QCOMPARE(modes.at(8)->data().toString(), QString(MODE_MARKDOWN));
 	QMenu* code = window->menuMode->findChild<QMenu*>("menuModeCode");
-	QVERIFY(code && modes.at(8) == code->menuAction());
+	QVERIFY(code && modes.at(9) == code->menuAction());
 	// the diff tabs: Compare with..., Geometry, Refresh, the changes (EDIT-MODE-10..12/22/23)
 	QVERIFY(dm.contains(window->actionCompare) && dm.contains(window->actionGeometry) &&
 			dm.contains(window->actionRefresh) && dm.contains(window->actionNextChange) &&

@@ -40,6 +40,7 @@
 #include "dialogs/multilinetextdialog.h"
 #include "subject_fragment.h"
 #include "dialogs/fragmentdialog.h"
+#include "arch_layout.h"
 
 CyberiadaSMPropertiesWidget::CyberiadaSMPropertiesWidget(QWidget *parent):
 	QtTreePropertyBrowser(parent), model(NULL), element(NULL)
@@ -74,6 +75,8 @@ CyberiadaSMPropertiesWidget::CyberiadaSMPropertiesWidget(QWidget *parent):
 		{propMarkup,               propEditorString,            tr("Markup", "Property name")},
 		{propMetaString,           propEditorString,            ""},
 		{propMetaMultilineString,  propEditorMultilineString,   ""},
+		{propArchGroup,            propEditorGroup,             ""},
+		{propArchString,           propEditorString,            ""},
 		{propMetaEventPropagation, propEditorEventPropagation,  tr("Event Propagation", "Property name")},
 		{propMetaGeometry,         propEditorGeometryDeclaration, tr("Geometry", "Property name")},
 		{propMetaStandardVersion,  propEditorString,            tr("Standard Version", "Property name")},
@@ -234,7 +237,13 @@ void CyberiadaSMPropertiesWidget::setModel(CyberiadaSMModel* model)
 		{Cyberiada::elementSubmachineState, tr("Submachine State", "Element type")},
 		{Cyberiada::elementEntryPoint,     tr("Entry Point", "Element type")},
 		{Cyberiada::elementExitPoint,      tr("Exit Point", "Element type")},
-		{Cyberiada::elementTransition,     tr("Transition", "Element type")}
+		{Cyberiada::elementTransition,     tr("Transition", "Element type")},
+		{Cyberiada::elementArchitecture,   tr("Architecture", "Element type")},
+		{Cyberiada::elementArchElement,    tr("Element", "Element type")},
+		{Cyberiada::elementPort,           tr("Port", "Element type")},
+		{Cyberiada::elementJunction,       tr("Junction", "Element type")},
+		{Cyberiada::elementLevel,          tr("Level", "Element type")},
+		{Cyberiada::elementConnection,     tr("Connection", "Element type")}
 	};
 	
 	for (int i = 0; i < types.size(); i++) {
@@ -917,13 +926,16 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 			metaStringKeys.insert(platform_string_prop, QString(i->first.c_str()));
 		}
 
-		QtProperty* transition_order_prop = constructProperty(propMetaTransitionOrder);
-		enumManager->setValue(transition_order_prop, int(doc->meta().transition_order));
-		meta_group_prop->addSubProperty(transition_order_prop);
+		// the semantics of the state machines: not of an architecture
+		if (!model->isArchitecture()) {
+			QtProperty* transition_order_prop = constructProperty(propMetaTransitionOrder);
+			enumManager->setValue(transition_order_prop, int(doc->meta().transition_order));
+			meta_group_prop->addSubProperty(transition_order_prop);
 
-		QtProperty* event_propagation_prop = constructProperty(propMetaEventPropagation);
-		enumManager->setValue(event_propagation_prop, int(doc->meta().event_propagation));
-		meta_group_prop->addSubProperty(event_propagation_prop);
+			QtProperty* event_propagation_prop = constructProperty(propMetaEventPropagation);
+			enumManager->setValue(event_propagation_prop, int(doc->meta().event_propagation));
+			meta_group_prop->addSubProperty(event_propagation_prop);
+		}
 
 		QtProperty* geometry_prop = constructProperty(propMetaGeometry);
 		enumManager->setValue(geometry_prop, int(doc->meta().get_geometry()));
@@ -1130,7 +1142,9 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 				}
 			}
 
-			if (element->has_geometry()) {
+			if (type >= Cyberiada::elementArchitecture && type <= Cyberiada::elementConnection) {
+				addArchProperties(element_group_prop);
+			} else if (element->has_geometry()) {
 				QtProperty* geom_group_prop = constructProperty(propGroupGeometry);
 				addProperty(geom_group_prop);
 				
@@ -1176,6 +1190,124 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 	}
 
     updating = false;
+}
+
+void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
+{
+	const ArchLayout* layout = scene ? scene->archLayout() : nullptr;
+	const ArchNets* nets = scene ? scene->archNets() : nullptr;
+	auto row = [this](QtProperty* group, const QString& name, const QString& value) {
+		QtProperty* p = constructProperty(propArchString, name);
+		stringManager->setValue(p, value);
+		group->addSubProperty(p);
+	};
+	auto netText = [nets](int net) {
+		return nets && net >= 0 ? nets->members(net).join(", ") : QString();
+	};
+	QString id = QString::fromStdString(element->get_id());
+	switch (element->get_type()) {
+	case Cyberiada::elementArchElement: {
+		const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
+		const ArchElementPlace* place = layout ? layout->element(id) : nullptr;
+		QString type = QString::fromStdString(arch->get_element_type());
+		row(element_group, tr("Element Type", "Property name"), type);
+		row(element_group, tr("Definition", "Property name"),
+		    place && place->known ? place->definition.file : tr("unknown type"));
+		row(element_group, tr("Title", "Property name"), QString::fromStdString(arch->get_title()));
+		if (!arch->get_run().empty()) row(element_group, tr("Run", "Property name"), QString::fromStdString(arch->get_run()));
+		if (arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
+			row(element_group, tr("Architecture", "Property name"),
+			    QString::fromStdString(arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)));
+		}
+		// the stored values, the defaults of the others marked
+		QtProperty* parameters = constructProperty(propArchGroup, tr("Parameters", "Property name"));
+		QSet<QString> listed;
+		if (place && place->known) {
+			for (const ElementParameter& parameter : place->definition.parameters) {
+				listed.insert(parameter.name);
+				std::string name = parameter.name.toStdString();
+				if (arch->has_record(name)) {
+					row(parameters, parameter.name, QString::fromStdString(arch->get_record(name)));
+				} else if (!parameter.defaultValue.isUndefined() && !parameter.defaultValue.isNull()) {
+					QString value = parameter.defaultValue.toVariant().toString();
+					if (!parameter.unit.isEmpty()) value += " " + parameter.unit;
+					row(parameters, parameter.name, tr("%1 (default)").arg(value));
+				} else {
+					row(parameters, parameter.name, parameter.required ? tr("(required)") : QString());
+				}
+			}
+		}
+		static const char* const reserved[] = { CYBERIADA_ARCH_RECORD_TYPE, CYBERIADA_ARCH_RECORD_NAME,
+		                                        CYBERIADA_ARCH_RECORD_DESCRIPTION, CYBERIADA_ARCH_RECORD_RUN,
+		                                        CYBERIADA_ARCH_RECORD_ARCHITECTURE };
+		for (const char* r : reserved) listed.insert(r);
+		for (const Cyberiada::Record& record : arch->get_records()) {
+			QString name = QString::fromStdString(record.name);
+			if (listed.contains(name)) continue;
+			row(parameters, name, QString::fromStdString(record.value));
+		}
+		if (!parameters->subProperties().isEmpty()) addProperty(parameters);
+		if (place && !place->ports.isEmpty()) {
+			QtProperty* ports = constructProperty(propArchGroup, tr("Ports", "Property name"));
+			for (const ArchPortPlace& port : place->ports) {
+				QString value = port.known ? port.definition.kind : QString();
+				QString net = netText(nets ? nets->portNet(id, port.name) : -1);
+				if (nets && nets->wired(id, port.name)) value += (value.isEmpty() ? "" : ", ") + tr("net: %1").arg(net);
+				row(ports, port.name, value);
+			}
+			addProperty(ports);
+		}
+		if (place && (!place->known || !place->definition.findings.isEmpty())) {
+			QtProperty* findings = constructProperty(propArchGroup, tr("Findings", "Property name"));
+			if (!place->known) {
+				row(findings, "ARCH-9", tr("the type %1 is not in the element library").arg(type));
+			}
+			for (const ElementFinding& finding : place->definition.findings) {
+				row(findings, finding.rule, finding.message);
+			}
+			addProperty(findings);
+		}
+		break;
+	}
+	case Cyberiada::elementPort: {
+		QString owner = element->get_parent() ? QString::fromStdString(element->get_parent()->get_id()) : QString();
+		QString name = QString::fromStdString(element->get_name());
+		const ArchPortPlace* port = layout ? layout->port(owner, name) : nullptr;
+		row(element_group, tr("Element", "Property name"), owner);
+		if (port && port->known) {
+			row(element_group, tr("Kind", "Property name"), port->definition.kind);
+			if (port->definition.number >= 0) {
+				row(element_group, tr("Number", "Property name"), QString::number(port->definition.number));
+			}
+			if (!port->definition.capabilities.isEmpty()) {
+				row(element_group, tr("Capabilities", "Property name"), port->definition.capabilities.join(", "));
+			}
+		}
+		row(element_group, tr("Net", "Property name"), netText(nets ? nets->portNet(owner, name) : -1));
+		break;
+	}
+	case Cyberiada::elementJunction:
+		row(element_group, tr("Net", "Property name"), netText(nets ? nets->junctionNet(id) : -1));
+		break;
+	case Cyberiada::elementLevel: {
+		const Cyberiada::Level* level = static_cast<const Cyberiada::Level*>(element);
+		row(element_group, tr("Kind", "Property name"), QString::fromStdString(level->get_level_kind()));
+		row(element_group, tr("Time", "Property name"), QString::fromStdString(level->get_time()));
+		break;
+	}
+	case Cyberiada::elementConnection: {
+		const Cyberiada::Connection* connection = static_cast<const Cyberiada::Connection*>(element);
+		const ArchWirePlace* wire = layout ? layout->wire(id) : nullptr;
+		row(element_group, tr("Source", "Property name"), model->connectionEndName(connection->source_element_id()));
+		row(element_group, tr("Target", "Property name"), model->connectionEndName(connection->target_element_id()));
+		row(element_group, tr("Label", "Property name"), QString::fromStdString(connection->get_label()));
+		row(element_group, tr("Kind", "Property name"), wire && wire->dataLink ? tr("data link") : tr("wire"));
+		row(element_group, tr("Net", "Property name"), netText(nets ? nets->connectionNet(id) : -1));
+		break;
+	}
+	default:
+		break;
+	}
 }
 
 void CyberiadaSMPropertiesWidget::updateElement()
@@ -1587,7 +1719,7 @@ QtProperty* CyberiadaSMPropertiesWidget::constructProperty(CyberiadaPropertyName
 		enumManager->setEnumIcons(new_property, formatTypesEnumIcons);		
 		break;
 	case propEditorGroup:
-		new_property = groupManager->addProperty(p.propName);
+		new_property = groupManager->addProperty(alt_name.isEmpty() ? p.propName : alt_name);
 		break;
 	case propEditorPointGroup:
 		new_property = pointManager->addProperty(p.propName);

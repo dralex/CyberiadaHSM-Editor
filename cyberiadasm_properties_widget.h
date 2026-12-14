@@ -121,6 +121,9 @@ private:
 		propMetaStandardVersion,
 		propMetaString,
 		propMetaMultilineString,
+		// an architecture: the rows named by their content (docs/ARCH.md, The properties)
+		propArchGroup,
+		propArchString,
 		propMetaTransitionOrder,
 		propName,
 		propSource,
@@ -201,6 +204,8 @@ private:
 
 	void                        clearProperties();
 	void                        newElement(Cyberiada::Element* new_element);
+	// the read-only rows of an element, a port, a junction, a level or a connection
+	void                        addArchProperties(QtProperty* element_group);
     void                        updateElement();
 	// the string value of a row, read from its own manager (string or multiline)
 	QString                     propertyString(QtProperty* property) const;

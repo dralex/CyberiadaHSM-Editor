@@ -1,0 +1,102 @@
+== document
+LocalDocument: {Document: {id: '', name: 'Вольтметр-регистратор', geometry format: qt, meta: {name: 'Вольтметр-регистратор', platform: 'ArduinoUno', description: 'Прибор модуля 1: гнезда 5 В и 15 В, кнопки A и B, дисплей, запись в компьютер', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Вольтметр-регистратор
+
+platform/ ArduinoUno
+
+description/ Прибор модуля 1: гнезда 5 В и 15 В, кнопки A и B, дисплей, запись в компьютер
+
+geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'name': 'Прибор', 'run': 'instrument.graphml'}, geometry: (600; 180; 480; 200), elements: {Port: {id: 'uno:D2', name: 'D2'}, Port: {id: 'uno:D3', name: 'D3'}, Port: {id: 'uno:A0', name: 'A0'}, Port: {id: 'uno:A1', name: 'A1'}, Port: {id: 'uno:A4', name: 'A4'}, Port: {id: 'uno:A5', name: 'A5'}, Port: {id: 'uno:5V', name: '5V'}, Port: {id: 'uno:GND', name: 'GND'}, Port: {id: 'uno:USB', name: 'USB'}}}, Element: {id: 'socket5', name: 'socket5', records: {'type': 'socket', 'name': 'Гнездо 5 В', 'U_max': '5 V'}, geometry: (45; 340; 90; 40), elements: {Port: {id: 'socket5:plus', name: '+'}}}, Element: {id: 'socket15', name: 'socket15', records: {'type': 'socket', 'name': 'Гнездо 15 В', 'U_max': '16 V'}, geometry: (45; 440; 90; 40), elements: {Port: {id: 'socket15:plus', name: '+'}}}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor', 'R': '22 kOhm'}, geometry: (170; 440; 80; 30), elements: {Port: {id: 'R1:1', name: '1'}, Port: {id: 'R1:2', name: '2'}}}, Element: {id: 'R2', name: 'R2', records: {'type': 'resistor', 'R': '10 kOhm'}, geometry: (260; 520; 30; 80), elements: {Port: {id: 'R2:1', name: '1'}, Port: {id: 'R2:2', name: '2'}}}, Element: {id: 'in5', name: 'in5', records: {'type': 'pin', 'name': 'Вход 5 В'}, geometry: (270; 310; 60; 20), elements: {Port: {id: 'in5:1', name: '1'}}}, Element: {id: 'in15', name: 'in15', records: {'type': 'pin', 'name': 'Вход 15 В'}, geometry: (320; 410; 60; 20), elements: {Port: {id: 'in15:1', name: '1'}}}, Element: {id: 'buttonA', name: 'buttonA', records: {'type': 'button', 'name': 'Кнопка A'}, geometry: (435; 20; 70; 40), elements: {Port: {id: 'buttonA:1', name: '1'}, Port: {id: 'buttonA:2', name: '2'}}}, Element: {id: 'buttonB', name: 'buttonB', records: {'type': 'button', 'name': 'Кнопка B'}, geometry: (535; 20; 70; 40), elements: {Port: {id: 'buttonB:1', name: '1'}, Port: {id: 'buttonB:2', name: '2'}}}, Element: {id: 'display', name: 'display', records: {'type': 'lcd1602-i2c', 'name': 'Дисплей LCD 1602', 'address': '0x27'}, geometry: (970; 340; 140; 80), elements: {Port: {id: 'display:VCC', name: 'VCC'}, Port: {id: 'display:GND', name: 'GND'}, Port: {id: 'display:SDA', name: 'SDA'}, Port: {id: 'display:SCL', name: 'SCL'}}}, Element: {id: 'pc', name: 'pc', records: {'type': 'pc', 'name': 'Компьютер', 'description': 'Журнал: строки порта в CSV'}, geometry: (170; 165; 100; 50), elements: {Port: {id: 'pc:USB', name: 'USB'}}}, Junction: {id: 'j0', geometry: (330; 340)}, Junction: {id: 'j1', geometry: (260; 440)}, Connection: {id: 'w1', source: 'socket5:plus', target: 'j0'}, Connection: {id: 'w2', source: 'j0', target: 'uno:A0'}, Connection: {id: 'w3', source: 'j0', target: 'in5:1'}, Connection: {id: 'w4', source: 'socket15:plus', target: 'R1:1'}, Connection: {id: 'w5', source: 'R1:2', target: 'j1'}, Connection: {id: 'w6', source: 'j1', target: 'R2:1'}, Connection: {id: 'w7', source: 'j1', target: 'uno:A1'}, Connection: {id: 'w8', source: 'j1', target: 'in15:1'}, Connection: {id: 'w9', source: 'R2:2', target: 'uno:GND'}, Connection: {id: 'w10', source: 'buttonA:1', target: 'uno:D2'}, Connection: {id: 'w11', source: 'buttonA:2', target: 'uno:GND'}, Connection: {id: 'w12', source: 'buttonB:1', target: 'uno:D3'}, Connection: {id: 'w13', source: 'buttonB:2', target: 'uno:GND'}, Connection: {id: 'w14', source: 'display:SDA', target: 'uno:A4'}, Connection: {id: 'w15', source: 'display:SCL', target: 'uno:A5'}, Connection: {id: 'w16', source: 'display:VCC', target: 'uno:5V'}, Connection: {id: 'w17', source: 'display:GND', target: 'uno:GND'}, Connection: {id: 'd1', source: 'uno:USB', target: 'pc:USB', records: {'label': 'CSV'}}}}}, bounding rect: (520; 280; 1040; 560)}, file: 'diagrams/arch-voltmeter.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'uno', pos: (600.00; 180.00), rect: (-244.50; -104.50; 489.00; 209.00)}
+      Port (virtual): {name: 'D0', pos: (-208.00; -100.00)}
+      Port (virtual): {name: 'D1', pos: (-176.00; -100.00)}
+      Port (virtual): {name: 'D4', pos: (-80.00; -100.00)}
+      Port (virtual): {name: 'D5', pos: (-48.00; -100.00)}
+      Port (virtual): {name: 'D6', pos: (-16.00; -100.00)}
+      Port (virtual): {name: 'D7', pos: (16.00; -100.00)}
+      Port (virtual): {name: 'D8', pos: (48.00; -100.00)}
+      Port (virtual): {name: 'D9', pos: (80.00; -100.00)}
+      Port (virtual): {name: 'D10', pos: (112.00; -100.00)}
+      Port (virtual): {name: 'D11', pos: (144.00; -100.00)}
+      Port (virtual): {name: 'D12', pos: (176.00; -100.00)}
+      Port (virtual): {name: 'D13', pos: (208.00; -100.00)}
+      Port (virtual): {name: 'A2', pos: (-129.23; 100.00)}
+      Port (virtual): {name: 'A3', pos: (-92.31; 100.00)}
+      Port (virtual): {name: 'IOREF', pos: (18.46; 100.00)}
+      Port (virtual): {name: 'RESET', pos: (55.38; 100.00)}
+      Port (virtual): {name: '3V3', pos: (92.31; 100.00)}
+      Port (virtual): {name: 'VIN', pos: (203.08; 100.00)}
+      Port: {id: 'uno:D2', pos: (-144.00; -100.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D3', pos: (-112.00; -100.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:A0', pos: (-203.08; 100.00), rect: (-8.50; -20.44; 17.00; 24.44)}
+      Port: {id: 'uno:A1', pos: (-166.15; 100.00), rect: (-8.50; -20.44; 17.00; 24.44)}
+      Port: {id: 'uno:A4', pos: (-55.38; 100.00), rect: (-8.50; -20.44; 17.00; 24.44)}
+      Port: {id: 'uno:A5', pos: (-18.46; 100.00), rect: (-8.50; -20.44; 17.00; 24.44)}
+      Port: {id: 'uno:5V', pos: (129.23; 100.00), rect: (-8.50; -20.44; 17.00; 24.44)}
+      Port: {id: 'uno:GND', pos: (166.15; 100.00), rect: (-8.50; -27.66; 17.00; 31.66)}
+      Port: {id: 'uno:USB', pos: (-240.00; 0.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+    Element: {id: 'socket5', pos: (45.00; 340.00), rect: (-49.50; -24.50; 99.00; 65.50)}
+      Port: {id: 'socket5:plus', pos: (45.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'socket15', pos: (45.00; 440.00), rect: (-49.50; -24.50; 103.75; 65.50)}
+      Port: {id: 'socket15:plus', pos: (45.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'R1', pos: (170.00; 440.00), rect: (-44.50; -19.50; 94.13; 55.50)}
+      Port: {id: 'R1:1', pos: (-40.00; 0.00), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'R1:2', pos: (40.00; 0.00), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'R2', pos: (260.00; 520.00), rect: (-19.50; -44.50; 94.13; 105.50)}
+      Port: {id: 'R2:1', pos: (-15.00; 12.50), rect: (-4.00; -4.00; 17.22; 25.00)}
+      Port: {id: 'R2:2', pos: (15.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
+    Element: {id: 'in5', pos: (270.00; 310.00), rect: (-34.50; -14.50; 69.00; 29.00)}
+      Port: {id: 'in5:1', pos: (-30.00; 0.00), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'in15', pos: (320.00; 410.00), rect: (-34.50; -14.50; 69.00; 29.00)}
+      Port: {id: 'in15:1', pos: (-30.00; 0.00), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'buttonA', pos: (435.00; 20.00), rect: (-39.50; -24.50; 79.00; 49.00)}
+      Port: {id: 'buttonA:1', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'buttonA:2', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'buttonB', pos: (535.00; 20.00), rect: (-39.50; -24.50; 79.00; 49.00)}
+      Port: {id: 'buttonB:1', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'buttonB:2', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'display', pos: (970.00; 340.00), rect: (-74.50; -44.50; 149.00; 105.50)}
+      Port: {id: 'display:VCC', pos: (-70.00; -4.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+      Port: {id: 'display:GND', pos: (-70.00; 7.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+      Port: {id: 'display:SDA', pos: (-70.00; 18.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+      Port: {id: 'display:SCL', pos: (-70.00; 29.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+    Element: {id: 'pc', pos: (170.00; 165.00), rect: (-54.50; -29.50; 109.00; 59.00)}
+      Port: {id: 'pc:USB', pos: (-50.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Junction: {id: 'j0', pos: (330.00; 340.00), rect: (-4.50; -4.50; 9.00; 9.00)}
+    Junction: {id: 'j1', pos: (260.00; 440.00), rect: (-4.50; -4.50; 9.00; 9.00)}
+    Connection: {id: 'w1', pos: (0.00; 0.00), rect: (82.00; 332.00; 256.00; 28.50)}
+      Route: {points: [(90.00; 352.50), (330.00; 352.50), (330.00; 340.00)], drawn, net: 'uno.A0'}
+    Connection: {id: 'w2', pos: (0.00; 0.00), rect: (322.00; 272.00; 82.92; 76.00)}
+      Route: {points: [(330.00; 340.00), (396.92; 340.00), (396.92; 280.00)], drawn, net: 'uno.A0'}
+    Connection: {id: 'w3', pos: (0.00; 0.00), rect: (232.00; 302.00; 106.00; 46.00)}
+      Route: {points: [(330.00; 340.00), (240.00; 340.00), (240.00; 310.00)], drawn, net: 'uno.A0'}
+    Connection: {id: 'w4', pos: (0.00; 0.00), rect: (82.00; 432.00; 56.00; 28.50)}
+      Route: {points: [(90.00; 452.50), (130.00; 452.50), (130.00; 440.00)], drawn, net: 'socket15.+'}
+    Connection: {id: 'w5', pos: (0.00; 0.00), rect: (202.00; 432.00; 66.00; 16.00)}
+      Route: {points: [(210.00; 440.00), (260.00; 440.00)], drawn, net: 'uno.A1'}
+    Connection: {id: 'w6', pos: (0.00; 0.00), rect: (237.00; 432.00; 31.00; 108.50)}
+      Route: {points: [(260.00; 440.00), (245.00; 440.00), (245.00; 532.50)], drawn, net: 'uno.A1'}
+    Connection: {id: 'w7', pos: (0.00; 0.00), rect: (252.00; 272.00; 189.85; 176.00)}
+      Route: {points: [(260.00; 440.00), (433.85; 440.00), (433.85; 280.00)], drawn, net: 'uno.A1'}
+    Connection: {id: 'w8', pos: (0.00; 0.00), rect: (252.00; 402.00; 46.00; 46.00)}
+      Route: {points: [(260.00; 440.00), (290.00; 440.00), (290.00; 410.00)], drawn, net: 'uno.A1'}
+    Connection: {id: 'w9', pos: (0.00; 0.00), rect: (267.00; 272.00; 507.15; 268.50)}
+      Route: {points: [(275.00; 532.50), (766.15; 532.50), (766.15; 280.00)], drawn, net: 'uno.GND'}
+    Connection: {id: 'w10', pos: (0.00; 0.00), rect: (392.00; 24.50; 72.00; 63.50)}
+      Route: {points: [(400.00; 32.50), (456.00; 32.50), (456.00; 80.00)], drawn, net: 'uno.D2'}
+    Connection: {id: 'w11', pos: (0.00; 0.00), rect: (462.00; 24.50; 312.15; 263.50)}
+      Route: {points: [(470.00; 32.50), (766.15; 32.50), (766.15; 280.00)], drawn, net: 'uno.GND'}
+    Connection: {id: 'w12', pos: (0.00; 0.00), rect: (480.00; 24.50; 28.00; 63.50)}
+      Route: {points: [(500.00; 32.50), (488.00; 32.50), (488.00; 80.00)], drawn, net: 'uno.D3'}
+    Connection: {id: 'w13', pos: (0.00; 0.00), rect: (562.00; 24.50; 212.15; 263.50)}
+      Route: {points: [(570.00; 32.50), (766.15; 32.50), (766.15; 280.00)], drawn, net: 'uno.GND'}
+    Connection: {id: 'w14', pos: (0.00; 0.00), rect: (536.62; 272.00; 371.38; 94.00)}
+      Route: {points: [(900.00; 358.00), (544.62; 358.00), (544.62; 280.00)], drawn, net: 'uno.A4'}
+    Connection: {id: 'w15', pos: (0.00; 0.00), rect: (573.54; 272.00; 334.46; 105.00)}
+      Route: {points: [(900.00; 369.00), (581.54; 369.00), (581.54; 280.00)], drawn, net: 'uno.A5'}
+    Connection: {id: 'w16', pos: (0.00; 0.00), rect: (721.23; 272.00; 186.77; 72.00)}
+      Route: {points: [(900.00; 336.00), (729.23; 336.00), (729.23; 280.00)], drawn, net: 'uno.IOREF'}
+    Connection: {id: 'w17', pos: (0.00; 0.00), rect: (758.15; 272.00; 149.85; 83.00)}
+      Route: {points: [(900.00; 347.00), (766.15; 347.00), (766.15; 280.00)], drawn, net: 'uno.GND'}
+    Connection: {id: 'd1', pos: (0.00; 0.00), rect: (112.00; 159.00; 256.00; 29.00)}
+      Route: {points: [(360.00; 180.00), (120.00; 180.00), (120.00; 177.50)], drawn, data link, net: 'uno.USB'}

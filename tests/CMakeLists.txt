@@ -621,6 +621,104 @@ add_elements_test(elements-shipped diagrams/hierarchy.graphml ../elements)
 add_elements_test(elements-broken diagrams/hierarchy.graphml elements/broken)
 add_elements_test(elements-project elements/project/CYBERIADA.md ../elements)
 
+# an architecture read with the shipped library (EDIT-ARCH-1/2/4/6/17, stage 3): the dump of the
+# document and the items (the virtual ports, the routes, the nets) and the render
+function(add_arch_test name)
+  add_test(NAME arch-dump-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=diagrams/arch-${name}.graphml
+      -DELEMENT_PATH=../elements
+      -DEXPECTED=0
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/arch-dump-${name}.out
+      -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/arch-${name}-output.txt
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  add_test(NAME arch-render-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=diagrams/arch-${name}.graphml
+      -DELEMENT_PATH=../elements
+      -DEXPECTED=0
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DIMAGE_OUT=${CMAKE_CURRENT_BINARY_DIR}/arch-render-${name}.png
+      -DIMAGE_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/arch-${name}-render.png
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(arch-dump-${name} arch-render-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+# the five examples of cyberiadaml-compat-tests fixtures/arch, an unknown type and a run chip
+foreach(diagram min levels links voltmeter hsmbox unknown run)
+  add_arch_test(${diagram})
+endforeach()
+
+# the texts: the titles, the parameters, the port names, the labels
+add_test(NAME arch-render-links-text
+  COMMAND ${CMAKE_COMMAND}
+    -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+    -DINPUT=diagrams/arch-links.graphml
+    -DELEMENT_PATH=../elements
+    -DTEXT=1
+    -DEXPECTED=0
+    -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+    -DIMAGE_OUT=${CMAKE_CURRENT_BINARY_DIR}/arch-render-links-text.png
+    -DIMAGE_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/arch-links-text-render.png
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+set_tests_properties(arch-render-links-text PROPERTIES
+  TIMEOUT 60
+  ENVIRONMENT "${L0_ENVIRONMENT}")
+
+# read-only until stage 4: the edits, the tools and the other modes refused (exit 4)
+function(add_arch_reject_test case)
+  add_test(NAME arch-${case}-reject
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=diagrams/arch-links.graphml
+      -DELEMENT_PATH=../elements
+      -DSCRIPT=scripts/arch-${case}-reject.script
+      -DEXPECTED=4
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(arch-${case}-reject PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+foreach(case mode tool rename delete move meta)
+  add_arch_reject_test(${case})
+endforeach()
+
+# the run chip opens its program in a tab (EDIT-ARCH-13)
+add_test(NAME arch-open
+  COMMAND ${CMAKE_COMMAND}
+    -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+    -DINPUT=diagrams/arch-run.graphml
+    -DELEMENT_PATH=../elements
+    -DSCRIPT=scripts/arch-open.script
+    -DDUMP_TABS=1
+    -DNO_DUMP=1
+    -DEXPECTED=0
+    -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+    -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/arch-open.out
+    -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/arch-open-output.txt
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+# Save As writes the document as read and the copy reopens (EDIT-ARCH-14)
+add_test(NAME arch-save
+  COMMAND ${CMAKE_COMMAND}
+    -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+    -DINPUT=diagrams/arch-links.graphml
+    -DELEMENT_PATH=../elements
+    -DEXPECTED=0
+    -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+    -DSAVE_OUT=${CMAKE_CURRENT_BINARY_DIR}/arch-save.graphml
+    -DSAVE_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/arch-links-saved.graphml
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+set_tests_properties(arch-open arch-save PROPERTIES
+  TIMEOUT 60
+  ENVIRONMENT "${L0_ENVIRONMENT}")
+
 # the export of a text tab: a Markdown text to PDF only (EDIT-MODE-16/18)
 function(add_text_export_test name input output expected_code)
   set(_magic)
@@ -1100,6 +1198,7 @@ add_l4_test(text-fill)
 add_l4_test(indent)
 add_l4_test(markdown-formula)
 add_l4_test(elements)
+add_l4_test(arch)
 
 # The plugin layer: the batch plugin stage over the example plugins of
 # plugins/<set>/, which all run one helper with no dependencies (see

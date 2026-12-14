@@ -112,12 +112,15 @@ the EXT-ARCH profile of compat-tests (testing spec §2.10). What it uses:
 only, the document unchanged:
 
 ```
- ┌ R1 · Resistor ──────────┐  the title band: id · title (name/, else the definition's title)
- │ R 22 kOhm               │  the `show` parameters: the stored value, else the default (grey)
- │     ┌─────────────┐     │  the symbol: the largest square under the band, centred
- ●1────┤  ─┤▭▭▭├─  ├────2● │  one port on a side: a line from the symbol's side to the port
- │     └─────────────┘     │  a port: a dot on the border, its name inside (small)
- └─────────────────────────┘
+ ┌ R1 · Resistor ──────────┐  the title band: id · title (name/, else the definition's title);
+ │ R 22 kOhm               │    the id alone when both do not fit
+ │     ┌─────────────┐     │  the `show` parameters: the stored value, else the default (grey);
+ ●1────┤  ─┤▭▭▭├─  ├────2● │    under the block when they do not fit in it with the symbol
+ │     └─────────────┘     │  the symbol: the largest square under the band, centred
+ └─────────────────────────┘  one port on a side: a line from the symbol's side to the port
+                              a port: a dot on the border, its name inside: below its lead, else
+                                above it under the band, else none; beside the dot on a side of
+                                several ports
  ┌ uno · Arduino Uno R3 ─────────────────────────────────────┐
  │ D0 D1 D2 ...                  a header: its pins on its side, labelled inside; unused grey │
  ●USB  [LED] [USB serial] [ADC]   ▣ run main.graphml           the internal blocks, the chip │
@@ -128,10 +131,10 @@ only, the document unchanged:
 | Left out of the file | Drawn |
 |---|---|
 | the rect of an element | a block of the default size (a board: sized by its headers) in a row under the drawn items |
-| the point of a port | evenly on its side (`side`; a board: the side of its header) in the order of the ports of that side: `length · (i + 1) / (n + 1)`; a board pin outside every header is not drawn |
+| the point of a port | evenly on its side (`side`; a board: the side of its header) in the order of the ports of that side: `length · (i + 1) / (n + 1)`; a device's left and right sides below its title band when at least 12 px of the side are left; a board pin outside every header is not drawn |
 | a stored point off the border | the nearest border point |
 | the polyline of a connection | one bend: horizontal first from a port on the left or right side or from a junction, vertical first from the top or the bottom |
-| a definition (unknown type) | a dashed block, `?` in place of the symbol, its stored ports at their points |
+| a definition (unknown type) | a dashed block, `?` in place of the symbol, its stored ports at their points (without one: the border point nearest the centre) |
 
 * A wire ends on its port items, not on the stored end points. A data link (`usb`, `serial`) is
   dashed with an arrow at the target; the label is at its point, else the middle of the longest
@@ -205,7 +208,7 @@ Every edit is one undo step (the document snapshot, as in HSM).
 * The library converts the geometry to the Qt one (centre-relative): an element and a level
   to their parent, a port to its element, a junction to its parent; a connection's points and
   polyline are relative to its source port or junction, as a transition's to its source.
-* `ArchNets` (`arch_nets.h`, no GUI) joins the ports and the junctions by the connections, then
+* `ArchNets` (`arch_layout.h`, no GUI) joins the ports and the junctions by the connections, then
   every `ground` port into one net and the `power` ports of one voltage (a `power` element:
   its `voltage`; a board pin: its definition) into one; a port of no connection is a net of its
   own. The selection highlight, the tooltips, the Properties and the dump read it.
@@ -333,7 +336,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 |---|---|---|
 | 1 | the dialect in libcyberiadaml, mlpp, the binding and the py/js cores; EXT-ARCH in compat-tests | the library docs; done |
 | 2 | the element library files and symbols; ElementLibrary | ELEMENTS.md; done |
-| 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2 |
+| 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2; done |
 | 4 | the editing: the tools, the wires, the ports, the levels, the batch verbs, the laws | 3 |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1 |
 | 6 | PlatformCatalog, ExecutionContext, Checks, the implicit view, Create Architecture | 4, document 6 |
@@ -344,6 +347,8 @@ Each stage is planned on request; the code waits for the specs it depends on.
 ## Open questions
 
 * The rotation and the mirroring of a symbol.
+* The title band of a small block (the state title font): a 70x40 button of the examples keeps
+  a symbol of about 12 px and no port names.
 * The quantity frames of the Markdown views (PROJECT.md) belong to stage 5 or a stage of their
   own.
 * An inspection of an architecture (the stored geometry only).

@@ -66,8 +66,11 @@ public:
 	// the read-only flag of the tab (EDIT-MODE-4): the editing layout is kept
 	bool                                readOnlyFlag() const { return m_readOnlyFlag; }
 	void                                setReadOnlyFlag(bool on);
-	// inspected or flagged: no editor is offered, a plugin lock aside
-	bool                                readOnlyDocument() const { return m_inspected || m_readOnlyFlag; }
+	// inspected, flagged or an architecture (read-only until stage 4 of docs/ARCH.md): no
+	// editor is offered, a plugin lock aside
+	bool                                readOnlyDocument() const { return m_inspected || m_readOnlyFlag || isArchitecture(); }
+	// a document of the architecture dialect (EDIT-ARCH-1)
+	bool                                isArchitecture() const;
 	// a finite automaton: type/ fa in the metainformation (EXT-FA 5); an empty
 	// document is one when it is to become one (File > New > FA diagram)
 	bool                                isFA() const;
@@ -361,6 +364,7 @@ public:
 	const Cyberiada::Element*           indexToElement(const QModelIndex& index) const;
 	Cyberiada::Element*                 indexToElement(const QModelIndex& index);
 	const Cyberiada::Element*           idToElement(const QString& id) const;
+	QString                             connectionEndName(const Cyberiada::ID& id) const;
 	Cyberiada::Element*                 idToElement(const QString& id);
 	
 private:

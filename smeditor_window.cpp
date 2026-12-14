@@ -21,6 +21,7 @@
  *
  * ----------------------------------------------------------------------------- */
 
+#include <cstdio>
 #include <QCloseEvent>
 #include <QFile>
 #include <QFileDialog>
@@ -1409,7 +1410,7 @@ static QString diagramReadError(const QString& path)
     Cyberiada::String formatName;
     try {
         doc.decode(std::string(bytes.constData(), size_t(bytes.size())), format, formatName,
-                   Cyberiada::geometryFormatQt);
+                   Cyberiada::geometryFormatQt, false, false, false, false, false, false, true);
     } catch (const Cyberiada::Exception& e) {
         return QString::fromStdString(e.str());
     }
@@ -2671,6 +2672,14 @@ void CyberiadaSMEditorWindow::bindDocument(CyberiadaSMEditorDocument* doc)
     connect(SMView, SIGNAL(currentIndexActivated(QModelIndex)),
             doc->scene(), SLOT(slotElementSelected(QModelIndex)));
     connect(doc->scene(), &CyberiadaSMEditorScene::elementSelected, SMView, &CyberiadaSMView::select);
+    // a double click on a run chip or a referenced architecture (EDIT-ARCH-13)
+    // queued: the open replaces the scene that sent it
+    connect(doc->scene(), &CyberiadaSMEditorScene::openFileRequested, this, [this](const QString& path) {
+        QString error;
+        if (openFile(path, &error)) return;
+        if (qApp->property("batchMode").toBool()) fprintf(stderr, "%s\n", qPrintable(error));
+        else QMessageBox::warning(this, tr("Open"), error);
+    }, Qt::QueuedConnection);
 }
 
 // a QModelIndex belongs to one model: a background document is never linked
@@ -2679,6 +2688,7 @@ void CyberiadaSMEditorWindow::unbindDocument(CyberiadaSMEditorDocument* doc)
     disconnect(doc->model(), &CyberiadaSMModel::modelReset, this, &CyberiadaSMEditorWindow::slotModelReset);
     disconnect(SMView, nullptr, doc->scene(), nullptr);
     disconnect(doc->scene(), nullptr, SMView, nullptr);
+    disconnect(doc->scene(), &CyberiadaSMEditorScene::openFileRequested, this, nullptr);
 }
 
 QList<MetaChoiceMenu::Entry> CyberiadaSMEditorWindow::languageEntries() const
@@ -2732,9 +2742,11 @@ void CyberiadaSMEditorWindow::initDocumentMenu()
     actionModeHSM->setData(QString(MODE_HSM));
     actionModeInspection->setData(QString(MODE_INSPECTION));
     actionModeFA->setData(QString(MODE_FA));
+    actionModeArch->setData(QString(MODE_ARCH));
     modeGroup->addAction(actionModeHSM);
     modeGroup->addAction(actionModeInspection);
     modeGroup->addAction(actionModeFA);
+    modeGroup->addAction(actionModeArch);
     actionModeDiff->setData(QString(MODE_DIFF));
     modeGroup->addAction(actionModeDiff);
     actionModeTextDiff->setData(QString(MODE_TEXT_DIFF));
@@ -2845,8 +2857,11 @@ void CyberiadaSMEditorWindow::updateModeActions()
     if (!active || !modeGroup) return;
     QString mode = active->mode();
     bool text = active->traits().text;
-    // a diagram reaches the diagram modes, a text the text ones, a diff none (EDIT-MODE-3)
-    auto kind = [](const QString& id) { return isTextMode(id) ? 1 : id == MODE_DIFF || id == MODE_TEXT_DIFF ? 2 : 0; };
+    // a diagram reaches the diagram modes, a text the text ones, a diff none (EDIT-MODE-3),
+    // an architecture its own (EDIT-ARCH-1)
+    auto kind = [](const QString& id) {
+        return isTextMode(id) ? 1 : id == MODE_DIFF || id == MODE_TEXT_DIFF ? 2 : id == MODE_ARCH ? 3 : 0;
+    };
     for (QAction* action : modeGroup->actions()) {
         QString id = action->data().toString();
         action->setChecked(id == mode);
@@ -2883,6 +2898,11 @@ bool CyberiadaSMEditorWindow::setDocumentMode(EditorDocument* tab, const QString
     CyberiadaSMEditorDocument* doc = static_cast<CyberiadaSMEditorDocument*>(tab);
     if (isTextMode(mode)) {
         if (error) *error = tr("a diagram tab cannot become a %1").arg(modeName(mode));
+        return false;
+    }
+    // the kind of the file decides it (EDIT-ARCH-1)
+    if (mode == MODE_ARCH || doc->mode() == MODE_ARCH) {
+        if (error) *error = tr("an architecture and a state machine diagram are files of different kinds");
         return false;
     }
     if (mode == MODE_INSPECTION) return inspectDocument(doc, error) != nullptr;
@@ -3068,7 +3088,7 @@ void CyberiadaSMEditorWindow::enableCanvasSwitches(bool on)
 {
     const QList<QAction*> switches = QList<QAction*>()
         << actionGridVisibility << actionSnapMode << actionServiceObjects
-        << actionTransitionText << actionFASymbols << actionComponentComments
+        << actionTransitionText << actionFASymbols << actionComponentComments << actionCompactPins
         << actionLogSession;
     for (QAction* action : switches) action->setEnabled(on);
 }
@@ -3846,7 +3866,8 @@ void CyberiadaSMEditorWindow::updateEditActions()
         dynamic_cast<CyberiadaSMEditorSubjectItem*>(scene()->selectedItems().first())) {
         deletable = true;
     }
-    bool copyable = hasElement && el->get_type() != Cyberiada::elementSM;   // an SM is not copyable
+    // an SM is not copyable, nor an element of an architecture (a state machine would take it)
+    bool copyable = hasElement && el->get_type() != Cyberiada::elementSM && !model()->isArchitecture();
     actionCut->setEnabled(copyable && !readOnly);
     // copying changes nothing: a read-only tab is copied from too
     actionCopy->setEnabled(copyable);
@@ -3878,9 +3899,9 @@ void CyberiadaSMEditorWindow::updateEditActions()
     QString mode = current->mode();
     for (auto i = toolActMap.constBegin(); i != toolActMap.constEnd(); i++) {
         bool offered = modeHasTool(mode, i.key());
-        i.value()->setToolTip(offered ? toolTips.value(i.value())
-                                      : tr("%1: not an element of a finite automaton")
-                                            .arg(toolTips.value(i.value())));
+        QString reason = mode == MODE_ARCH ? tr("%1: not an element of an architecture")
+                                           : tr("%1: not an element of a finite automaton");
+        i.value()->setToolTip(offered ? toolTips.value(i.value()) : reason.arg(toolTips.value(i.value())));
         if (!offered) {
             i.value()->setEnabled(false);
         } else if (i.key() != ToolType::Select && i.key() != ToolType::Pan && i.key() != ToolType::Zoom &&
@@ -4562,6 +4583,9 @@ void CyberiadaSMEditorWindow::initializeTools()
     actionTransitionText->setChecked(sm.getShowTransitionText());
     actionServiceObjects->setChecked(sm.getShowServiceObjects());
     actionComponentComments->setChecked(sm.getShowComponentComments());
+    actionCompactPins->setChecked(sm.getCompactPins());
+    connect(actionCompactPins, &QAction::triggered, &sm, &SettingsManager::setCompactPins);
+    connect(&sm, &SettingsManager::compactPinsChanged, actionCompactPins, &QAction::setChecked);
     actionSnapMode->setChecked(sm.getSnapMode());
     // seed the action and open the session if logging is on at launch
     slotLoggingChanged(sm.getLoggingEnabled());

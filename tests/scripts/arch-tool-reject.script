@@ -1,0 +1,2 @@
+# no creation tools while an architecture is read-only (docs/ARCH.md, stage 3)
+tool new-state

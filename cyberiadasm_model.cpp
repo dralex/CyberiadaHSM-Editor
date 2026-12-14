@@ -178,6 +178,13 @@ CyberiadaSMModel::CyberiadaSMModel(QObject *parent):
 	icons[Cyberiada::elementEntryPoint] = QIcon(":/Icons/images/entry-point.png");
 	icons[Cyberiada::elementExitPoint] = QIcon(":/Icons/images/exit-point.png");
 	icons[Cyberiada::elementTransition] = QIcon(":/Icons/images/trans.png");;
+	// an architecture borrows the nearest kinds until its own tools (docs/ARCH.md, stage 4)
+	icons[Cyberiada::elementArchitecture] = icons[Cyberiada::elementSM];
+	icons[Cyberiada::elementArchElement] = icons[Cyberiada::elementSimpleState];
+	icons[Cyberiada::elementPort] = icons[Cyberiada::elementEntryPoint];
+	icons[Cyberiada::elementJunction] = icons[Cyberiada::elementChoice];
+	icons[Cyberiada::elementLevel] = icons[Cyberiada::elementCompositeState];
+	icons[Cyberiada::elementConnection] = icons[Cyberiada::elementTransition];
 	// the greyed SM icon marks a state machine with no geometry, not drawn on the
 	// scene (EDIT-STRUCT-11)
 	QPixmap smPixmap(":/Icons/images/sm.png");
@@ -199,6 +206,7 @@ CyberiadaSMModel::~CyberiadaSMModel()
 
 void CyberiadaSMModel::reset()
 {
+	bool readOnlyBefore = readOnlyDocument();
 	beginResetModel();
 	if (root) {
 		root->reset();
@@ -207,6 +215,7 @@ void CyberiadaSMModel::reset()
 	filePath.clear();
 	fileFormat = Cyberiada::formatCyberiada10;
 	endResetModel();
+	if (readOnlyDocument() != readOnlyBefore) emit readOnlyChanged(readOnlyDocument());
 }
 
 bool CyberiadaSMModel::loadDocument(const QString& path, bool reconstruct, bool reconstruct_sm, bool strict)
@@ -216,8 +225,9 @@ bool CyberiadaSMModel::loadDocument(const QString& path, bool reconstruct, bool 
 	lastLoadError.clear();
 	try {
 		new_doc = new Cyberiada::LocalDocument();
+		// an architecture opens too, in its own mode (EDIT-ARCH-1)
 		new_doc->open(path.toStdString(), Cyberiada::formatDetect, Cyberiada::geometryFormatQt,
-					  reconstruct, reconstruct_sm, false, false, false, strict);
+					  reconstruct, reconstruct_sm, false, false, false, strict, true);
 	} catch (const Cyberiada::XMLException& e) {
 		lastLoadError = tr("XML graphml error:\n") + QString(e.str().c_str());
 	} catch (const Cyberiada::CybMLException& e) {
@@ -233,6 +243,7 @@ bool CyberiadaSMModel::loadDocument(const QString& path, bool reconstruct, bool 
 		return false;
 	}
 
+	bool readOnlyBefore = readOnlyDocument();
 	beginResetModel();
 	if (root) {
 		delete root;
@@ -252,12 +263,18 @@ bool CyberiadaSMModel::loadDocument(const QString& path, bool reconstruct, bool 
 	}
 	endResetModel();
 	undo->clear();
+	if (readOnlyDocument() != readOnlyBefore) emit readOnlyChanged(readOnlyDocument());
 	return true;
 }
 
 bool CyberiadaSMModel::readOnly() const
 {
-	return locked || m_inspected || m_readOnlyFlag;
+	return locked || m_inspected || m_readOnlyFlag || isArchitecture();
+}
+
+bool CyberiadaSMModel::isArchitecture() const
+{
+	return root && root->is_architecture();
 }
 
 void CyberiadaSMModel::setInspected(bool on)
@@ -381,7 +398,8 @@ void CyberiadaSMModel::restoreSnapshot(const std::string& snapshot)
 		Cyberiada::DocumentFormat f = Cyberiada::formatDetect;
 		Cyberiada::String format_str;
 		try {
-			root->decode(snapshot, f, format_str, Cyberiada::geometryFormatQt);
+			root->decode(snapshot, f, format_str, Cyberiada::geometryFormatQt,
+						 false, false, false, false, false, false, true);
 		} catch (const Cyberiada::Exception& e) {
 			// the snapshot came from this very document: a failure is a defect
 			qWarning() << "cannot restore the document:" << e.str().c_str();
@@ -654,6 +672,17 @@ QVariant CyberiadaSMModel::data(const QModelIndex &index, int role) const
 					target_name = QString("[") + id + "]";
 				}				
 				return QString(source_name + " -> " + target_name);
+			} else if (element->get_type() == Cyberiada::elementConnection) {
+				const Cyberiada::Connection* connection = static_cast<const Cyberiada::Connection*>(element);
+				return QString(connectionEndName(connection->source_element_id()) + " -> " +
+							   connectionEndName(connection->target_element_id()));
+			} else if (element->get_type() == Cyberiada::elementArchitecture) {
+				return tr("Architecture");
+			} else if (element->get_type() == Cyberiada::elementArchElement && role != Qt::EditRole) {
+				const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
+				QString name = QString::fromStdString(arch->get_name());
+				if (!arch->get_title().empty()) name += QString::fromUtf8(" \u00b7 ") + QString::fromStdString(arch->get_title());
+				return name;
 			} else {
 				QString name = element->get_name().c_str();
 				// a state machine with no geometry is not drawn on the scene: show
@@ -681,6 +710,17 @@ QVariant CyberiadaSMModel::data(const QModelIndex &index, int role) const
 	default:
 		return QVariant();
 	}
+}
+
+// a port as element.port, a junction by its id (EDIT-ARCH-17)
+QString CyberiadaSMModel::connectionEndName(const Cyberiada::ID& id) const
+{
+	const Cyberiada::Element* end = idToElement(QString::fromStdString(id));
+	if (!end) return QString("[") + QString::fromStdString(id) + "]";
+	if (end->get_type() == Cyberiada::elementPort && end->get_parent()) {
+		return QString::fromStdString(end->get_parent()->get_name() + "." + end->get_name());
+	}
+	return QString::fromStdString(end->get_id());
 }
 
 QIcon CyberiadaSMModel::getElementIcon(Cyberiada::ElementType type) const

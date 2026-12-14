@@ -70,6 +70,10 @@ public:
     void setShowComponentComments(bool value);
     // the batch mode shows them without touching the stored preferences
     void overrideShowComponentComments(bool value) { showComponentComments = value; }
+
+    // an architecture hides the unused board pins in place (docs/ARCH.md, Drawing)
+    bool getCompactPins() const { return compactPins; }
+    void setCompactPins(bool value);
     // a runtime override, like the service objects one: no signal, not persisted
     void overrideShowGrid(bool value) { showGrid = value; }
     // a runtime override of the element font, not persisted; it emits so the
@@ -269,6 +273,7 @@ signals:
     void repositoryChanged(bool);
     void serviceObjectsChanged(bool);
     void componentCommentsChanged(bool);
+    void compactPinsChanged(bool);
     void loggingChanged(bool);
     void printModeChanged(bool);
     void snapModeChanged(bool);
@@ -320,6 +325,7 @@ private:
     bool showOutline;
     bool showServiceObjects;
     bool showComponentComments;
+    bool compactPins = false;
     bool loggingEnabled;
     bool showText = true;
 

@@ -28,6 +28,7 @@
 #include <QApplication>
 
 #include "cyberiadasm_editor_subject_item.h"
+#include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_transition_item.h"
 #include "cyberiadasm_editor_scene.h"
 #include "dotsignal.h"
@@ -150,7 +151,7 @@ bool CyberiadaSMEditorSubjectItem::drawable(const Cyberiada::Comment* c, const C
 {
     const Cyberiada::Element* target = s.get_element();
     if (!c || !target || !c->has_geometry() || !map.value(c->get_id())) return false;
-    if (target->get_type() == Cyberiada::elementTransition) {
+    if (target->get_type() == Cyberiada::elementTransition || target->get_type() == Cyberiada::elementConnection) {
         return map.value(target->get_id()) != nullptr;
     }
     return target->has_geometry() && map.value(target->get_id()) != nullptr;
@@ -235,6 +236,14 @@ QPointF CyberiadaSMEditorSubjectItem::targetEnd() const
     QPointF toward = !pl.empty() ? toQPoint(pl.back()) + commentCentre() :
         (s.has_geometry_source_point() ? toQPoint(s.get_geometry_source_point()) + commentCentre() :
          commentCentre());
+    // a wire of an architecture: the foot on its drawn route (docs/ARCH.md)
+    if (ArchWireItem* w = dynamic_cast<ArchWireItem*>(targetItem())) {
+        QPainterPath path = w->mapToScene(w->path());
+        if (s.has_geometry_target_point()) {
+            return EdgeGeometry::nearestOnPath(path, toQPoint(s.get_geometry_target_point()) + path.pointAtPercent(0));
+        }
+        return EdgeGeometry::nearestOnPath(path, toward, SUBJECT_FOOT_MARGIN);
+    }
     if (CyberiadaSMEditorTransitionItem* t = targetTransition()) {
         // the foot lies on the path: the stored point is brought onto it after a
         // move of the transition, an unstored one keeps off the arrow and the label

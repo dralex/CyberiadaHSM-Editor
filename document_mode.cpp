@@ -31,6 +31,7 @@
 const char* const MODE_HSM = "hsm";
 const char* const MODE_INSPECTION = "inspection";
 const char* const MODE_FA = "fa";
+const char* const MODE_ARCH = "arch";
 const char* const MODE_DIFF = "diff";
 const char* const MODE_TEXT_DIFF = "text-diff";
 const char* const MODE_TEXT = "text";
@@ -44,6 +45,8 @@ static const ModeTraits modes[] = {
     { MODE_HSM,        "",                                           false, false, false, false, DIAGRAM_DOCKS },
     { MODE_INSPECTION, QT_TRANSLATE_NOOP("DocumentMode", "inspection"), true, true, false, false, DIAGRAM_DOCKS },
     { MODE_FA,         QT_TRANSLATE_NOOP("DocumentMode", "FA"),     false, false, true, false, DIAGRAM_DOCKS },
+    // read-only until the editing (docs/ARCH.md, stage 4)
+    { MODE_ARCH,       QT_TRANSLATE_NOOP("DocumentMode", "arch"),   true, true, false, false, DIAGRAM_DOCKS },
     { MODE_DIFF,       QT_TRANSLATE_NOOP("DocumentMode", "diff"),   true, true, false, false, modeDockChanges },
     { MODE_TEXT_DIFF,  QT_TRANSLATE_NOOP("DocumentMode", "text diff"), true, false, false, false, modeDockChanges },
     { MODE_TEXT,       QT_TRANSLATE_NOOP("DocumentMode", "text"),   false, false, false, true, 0 },
@@ -84,6 +87,7 @@ QString modeName(const QString& id)
     if (id == MODE_HSM) return QCoreApplication::translate("DocumentMode", "HSM diagram");
     if (id == MODE_INSPECTION) return QCoreApplication::translate("DocumentMode", "HSM inspection");
     if (id == MODE_FA) return QCoreApplication::translate("DocumentMode", "FA diagram");
+    if (id == MODE_ARCH) return QCoreApplication::translate("DocumentMode", "Architecture");
     if (id == MODE_DIFF) return QCoreApplication::translate("DocumentMode", "HSM diff");
     if (id == MODE_TEXT_DIFF) return QCoreApplication::translate("DocumentMode", "Text diff");
     if (id == MODE_TEXT) return QCoreApplication::translate("DocumentMode", "Plain text");
@@ -133,6 +137,8 @@ QString textFilePatterns()
 
 bool modeHasTool(const QString& mode, ToolType tool)
 {
+    // read-only until its own tools (docs/ARCH.md, stage 4)
+    if (mode == MODE_ARCH) return tool == ToolType::Select || tool == ToolType::Pan || tool == ToolType::Zoom;
     if (!modeTraits(mode).faTools) return true;
     switch (tool) {
     case ToolType::NewChoice:

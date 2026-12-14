@@ -1,0 +1,116 @@
+== document
+LocalDocument: {Document: {id: '', name: 'The Game Timer Box', geometry format: qt, meta: {name: 'The Game Timer Box', platform: 'ArduinoUno', description: 'Five keys, two LEDs, a 16x2 display and a speaker', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The Game Timer Box
+
+platform/ ArduinoUno
+
+description/ Five keys, two LEDs, a 16x2 display and a speaker
+
+geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'name': 'The box controller', 'run': 'diagrams/hsm-box.graphml'}, geometry: (540; 260; 480; 200), elements: {Port: {id: 'uno:D2', name: 'D2'}, Port: {id: 'uno:D3', name: 'D3'}, Port: {id: 'uno:D4', name: 'D4'}, Port: {id: 'uno:D5', name: 'D5'}, Port: {id: 'uno:D6', name: 'D6'}, Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:D8', name: 'D8'}, Port: {id: 'uno:D9', name: 'D9'}, Port: {id: 'uno:D10', name: 'D10'}, Port: {id: 'uno:A4', name: 'A4'}, Port: {id: 'uno:A5', name: 'A5'}}}, Element: {id: 'keyRed', name: 'keyRed', records: {'type': 'button', 'name': 'The red player's button'}, geometry: (335; 60; 70; 40), elements: {Port: {id: 'keyRed:1', name: '1'}, Port: {id: 'keyRed:2', name: '2'}}}, Element: {id: 'keyGreen', name: 'keyGreen', records: {'type': 'button', 'name': 'The green player's button'}, geometry: (425; 60; 70; 40), elements: {Port: {id: 'keyGreen:1', name: '1'}, Port: {id: 'keyGreen:2', name: '2'}}}, Element: {id: 'keyOk', name: 'keyOk', records: {'type': 'button', 'name': 'The OK button'}, geometry: (515; 60; 70; 40), elements: {Port: {id: 'keyOk:1', name: '1'}, Port: {id: 'keyOk:2', name: '2'}}}, Element: {id: 'keyLeft', name: 'keyLeft', records: {'type': 'button', 'name': 'The left button'}, geometry: (605; 60; 70; 40), elements: {Port: {id: 'keyLeft:1', name: '1'}, Port: {id: 'keyLeft:2', name: '2'}}}, Element: {id: 'keyRight', name: 'keyRight', records: {'type': 'button', 'name': 'The right button'}, geometry: (695; 60; 70; 40), elements: {Port: {id: 'keyRight:1', name: '1'}, Port: {id: 'keyRight:2', name: '2'}}}, Element: {id: 'ledRed', name: 'ledRed', records: {'type': 'led', 'name': 'The red player's LED', 'color': 'red'}, geometry: (135; 180; 70; 40), elements: {Port: {id: 'ledRed:anode', name: 'anode'}, Port: {id: 'ledRed:cathode', name: 'cathode'}}}, Element: {id: 'ledGreen', name: 'ledGreen', records: {'type': 'led', 'name': 'The green player's LED', 'color': 'green'}, geometry: (135; 250; 70; 40), elements: {Port: {id: 'ledGreen:anode', name: 'anode'}, Port: {id: 'ledGreen:cathode', name: 'cathode'}}}, Element: {id: 'display', name: 'display', records: {'type': 'lcd1602-i2c', 'address': '0x27'}, geometry: (920; 300; 140; 80), elements: {Port: {id: 'display:VCC', name: 'VCC'}, Port: {id: 'display:GND', name: 'GND'}, Port: {id: 'display:SDA', name: 'SDA'}, Port: {id: 'display:SCL', name: 'SCL'}}}, Element: {id: 'speaker', name: 'speaker', records: {'type': 'speaker'}, geometry: (145; 350; 90; 60), elements: {Port: {id: 'speaker:IN', name: 'IN'}, Port: {id: 'speaker:VCC', name: 'VCC'}, Port: {id: 'speaker:GND', name: 'GND'}}}, Element: {id: 'vcc', name: 'vcc', records: {'type': 'power', 'voltage': '5 V'}, geometry: (800; 15; 40; 30), elements: {Port: {id: 'vcc:1', name: '1'}}}, Element: {id: 'gnd', name: 'gnd', records: {'type': 'ground'}, geometry: (60; 435; 40; 30), elements: {Port: {id: 'gnd:1', name: '1'}}}, Comment: {id: 'cWiring', body: 'A key joins its pin to 5 V; the pins are pulled down to the ground by the resistors of the box, the LEDs have their series resistors. The circuit is not published yet, so the resistors are not drawn.', geometry: (970; 120; 240; 120), subjects: {{id: 'cWiring-keyOk', type: element, to: 'keyOk'}, {id: 'cWiring-ledRed', type: element, to: 'ledRed'}}}, Connection: {id: 'w1', source: 'keyRed:1', target: 'uno:D5'}, Connection: {id: 'w2', source: 'keyRed:2', target: 'vcc:1'}, Connection: {id: 'w3', source: 'keyGreen:1', target: 'uno:D6'}, Connection: {id: 'w4', source: 'keyGreen:2', target: 'vcc:1'}, Connection: {id: 'w5', source: 'keyOk:1', target: 'uno:D7'}, Connection: {id: 'w6', source: 'keyOk:2', target: 'vcc:1'}, Connection: {id: 'w7', source: 'keyLeft:1', target: 'uno:D8'}, Connection: {id: 'w8', source: 'keyLeft:2', target: 'vcc:1'}, Connection: {id: 'w9', source: 'keyRight:1', target: 'uno:D9'}, Connection: {id: 'w10', source: 'keyRight:2', target: 'vcc:1'}, Connection: {id: 'w11', source: 'uno:D2', target: 'ledRed:anode'}, Connection: {id: 'w12', source: 'ledRed:cathode', target: 'gnd:1'}, Connection: {id: 'w13', source: 'uno:D4', target: 'ledGreen:anode'}, Connection: {id: 'w14', source: 'ledGreen:cathode', target: 'gnd:1'}, Connection: {id: 'w15', source: 'display:SDA', target: 'uno:A4'}, Connection: {id: 'w16', source: 'display:SCL', target: 'uno:A5'}, Connection: {id: 'w17', source: 'display:VCC', target: 'vcc:1'}, Connection: {id: 'w18', source: 'display:GND', target: 'gnd:1'}, Connection: {id: 'w19', source: 'uno:D3', target: 'speaker:IN'}, Connection: {id: 'w20', source: 'uno:D10', target: 'speaker:VCC'}, Connection: {id: 'w21', source: 'speaker:GND', target: 'gnd:1'}}}}, bounding rect: (565; 225; 1050; 450)}, file: 'diagrams/arch-hsmbox.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'uno', pos: (540.00; 260.00), rect: (-244.50; -104.50; 489.00; 209.00)}
+      Port (virtual): {name: 'USB', pos: (-240.00; 0.00)}
+      Port (virtual): {name: 'D0', pos: (-208.00; -100.00)}
+      Port (virtual): {name: 'D1', pos: (-176.00; -100.00)}
+      Port (virtual): {name: 'D11', pos: (144.00; -100.00)}
+      Port (virtual): {name: 'D12', pos: (176.00; -100.00)}
+      Port (virtual): {name: 'D13', pos: (208.00; -100.00)}
+      Port (virtual): {name: 'A0', pos: (-203.08; 100.00)}
+      Port (virtual): {name: 'A1', pos: (-166.15; 100.00)}
+      Port (virtual): {name: 'A2', pos: (-129.23; 100.00)}
+      Port (virtual): {name: 'A3', pos: (-92.31; 100.00)}
+      Port (virtual): {name: 'IOREF', pos: (18.46; 100.00)}
+      Port (virtual): {name: 'RESET', pos: (55.38; 100.00)}
+      Port (virtual): {name: '3V3', pos: (92.31; 100.00)}
+      Port (virtual): {name: '5V', pos: (129.23; 100.00)}
+      Port (virtual): {name: 'GND', pos: (166.15; 100.00)}
+      Port (virtual): {name: 'VIN', pos: (203.08; 100.00)}
+      Port: {id: 'uno:D2', pos: (-144.00; -100.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D3', pos: (-112.00; -100.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D4', pos: (-80.00; -100.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D5', pos: (-48.00; -100.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D6', pos: (-16.00; -100.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D7', pos: (16.00; -100.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D8', pos: (48.00; -100.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D9', pos: (80.00; -100.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D10', pos: (112.00; -100.00), rect: (-8.50; -4.00; 17.00; 31.66)}
+      Port: {id: 'uno:A4', pos: (-55.38; 100.00), rect: (-8.50; -20.44; 17.00; 24.44)}
+      Port: {id: 'uno:A5', pos: (-18.46; 100.00), rect: (-8.50; -20.44; 17.00; 24.44)}
+    Element: {id: 'keyRed', pos: (335.00; 60.00), rect: (-39.50; -24.50; 79.00; 49.00)}
+      Port: {id: 'keyRed:1', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'keyRed:2', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'keyGreen', pos: (425.00; 60.00), rect: (-39.50; -24.50; 79.00; 49.00)}
+      Port: {id: 'keyGreen:1', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'keyGreen:2', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'keyOk', pos: (515.00; 60.00), rect: (-39.50; -24.50; 79.00; 49.00)}
+      Port: {id: 'keyOk:1', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'keyOk:2', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'keyLeft', pos: (605.00; 60.00), rect: (-39.50; -24.50; 79.00; 49.00)}
+      Port: {id: 'keyLeft:1', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'keyLeft:2', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'keyRight', pos: (695.00; 60.00), rect: (-39.50; -24.50; 79.00; 49.00)}
+      Port: {id: 'keyRight:1', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'keyRight:2', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'ledRed', pos: (135.00; 180.00), rect: (-39.50; -24.50; 94.13; 65.50)}
+      Port: {id: 'ledRed:anode', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'ledRed:cathode', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'ledGreen', pos: (135.00; 250.00), rect: (-39.50; -24.50; 113.38; 65.50)}
+      Port: {id: 'ledGreen:anode', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'ledGreen:cathode', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'display', pos: (920.00; 300.00), rect: (-74.50; -44.50; 149.00; 105.50)}
+      Port: {id: 'display:VCC', pos: (-70.00; -4.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+      Port: {id: 'display:GND', pos: (-70.00; 7.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+      Port: {id: 'display:SDA', pos: (-70.00; 18.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+      Port: {id: 'display:SCL', pos: (-70.00; 29.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+    Element: {id: 'speaker', pos: (145.00; 350.00), rect: (-49.50; -34.50; 99.00; 69.00)}
+      Port: {id: 'speaker:IN', pos: (-45.00; 3.75), rect: (-4.00; -8.50; 24.44; 17.00)}
+      Port: {id: 'speaker:VCC', pos: (-45.00; 12.50), rect: (-4.00; -8.50; 31.66; 17.00)}
+      Port: {id: 'speaker:GND', pos: (-45.00; 21.25), rect: (-4.00; -8.50; 31.66; 17.00)}
+    Element: {id: 'vcc', pos: (800.00; 15.00), rect: (-24.50; -19.50; 77.38; 39.00)}
+      Port: {id: 'vcc:1', pos: (0.00; 15.00), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'gnd', pos: (60.00; 435.00), rect: (-24.50; -19.50; 49.00; 39.00)}
+      Port: {id: 'gnd:1', pos: (0.00; -15.00), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Comment: {id: 'cWiring', pos: (970.00; 120.00), rect: (-120.00; -60.00; 240.00; 120.00)}
+      Subject Link: {index: 0, target: 'keyOk', from: (850.00; 104.18), to: (553.00; 65.01)}
+      Subject Link: {index: 1, target: 'ledRed', from: (850.00; 129.90), to: (173.00; 185.74)}
+    Connection: {id: 'w1', pos: (0.00; 0.00), rect: (292.00; 64.50; 208.00; 103.50)}
+      Route: {points: [(300.00; 72.50), (492.00; 72.50), (492.00; 160.00)], drawn, net: 'uno.D5'}
+    Connection: {id: 'w2', pos: (0.00; 0.00), rect: (362.00; 22.00; 446.00; 58.50)}
+      Route: {points: [(370.00; 72.50), (800.00; 72.50), (800.00; 30.00)], drawn, net: 'uno.IOREF'}
+    Connection: {id: 'w3', pos: (0.00; 0.00), rect: (382.00; 64.50; 150.00; 103.50)}
+      Route: {points: [(390.00; 72.50), (524.00; 72.50), (524.00; 160.00)], drawn, net: 'uno.D6'}
+    Connection: {id: 'w4', pos: (0.00; 0.00), rect: (452.00; 22.00; 356.00; 58.50)}
+      Route: {points: [(460.00; 72.50), (800.00; 72.50), (800.00; 30.00)], drawn, net: 'uno.IOREF'}
+    Connection: {id: 'w5', pos: (0.00; 0.00), rect: (472.00; 64.50; 92.00; 103.50)}
+      Route: {points: [(480.00; 72.50), (556.00; 72.50), (556.00; 160.00)], drawn, net: 'uno.D7'}
+    Connection: {id: 'w6', pos: (0.00; 0.00), rect: (542.00; 22.00; 266.00; 58.50)}
+      Route: {points: [(550.00; 72.50), (800.00; 72.50), (800.00; 30.00)], drawn, net: 'uno.IOREF'}
+    Connection: {id: 'w7', pos: (0.00; 0.00), rect: (562.00; 64.50; 34.00; 103.50)}
+      Route: {points: [(570.00; 72.50), (588.00; 72.50), (588.00; 160.00)], drawn, net: 'uno.D8'}
+    Connection: {id: 'w8', pos: (0.00; 0.00), rect: (632.00; 22.00; 176.00; 58.50)}
+      Route: {points: [(640.00; 72.50), (800.00; 72.50), (800.00; 30.00)], drawn, net: 'uno.IOREF'}
+    Connection: {id: 'w9', pos: (0.00; 0.00), rect: (612.00; 64.50; 56.00; 103.50)}
+      Route: {points: [(660.00; 72.50), (620.00; 72.50), (620.00; 160.00)], drawn, net: 'uno.D9'}
+    Connection: {id: 'w10', pos: (0.00; 0.00), rect: (722.00; 22.00; 86.00; 58.50)}
+      Route: {points: [(730.00; 72.50), (800.00; 72.50), (800.00; 30.00)], drawn, net: 'uno.IOREF'}
+    Connection: {id: 'w11', pos: (0.00; 0.00), rect: (92.00; 152.00; 312.00; 48.50)}
+      Route: {points: [(396.00; 160.00), (396.00; 192.50), (100.00; 192.50)], drawn, net: 'uno.D2'}
+    Connection: {id: 'w12', pos: (0.00; 0.00), rect: (52.00; 184.50; 126.00; 243.50)}
+      Route: {points: [(170.00; 192.50), (60.00; 192.50), (60.00; 420.00)], drawn, net: 'uno.GND'}
+    Connection: {id: 'w13', pos: (0.00; 0.00), rect: (92.00; 152.00; 376.00; 118.50)}
+      Route: {points: [(460.00; 160.00), (460.00; 262.50), (100.00; 262.50)], drawn, net: 'uno.D4'}
+    Connection: {id: 'w14', pos: (0.00; 0.00), rect: (52.00; 254.50; 126.00; 173.50)}
+      Route: {points: [(170.00; 262.50), (60.00; 262.50), (60.00; 420.00)], drawn, net: 'uno.GND'}
+    Connection: {id: 'w15', pos: (0.00; 0.00), rect: (476.62; 310.00; 381.38; 58.00)}
+      Route: {points: [(850.00; 318.00), (484.62; 318.00), (484.62; 360.00)], drawn, net: 'uno.A4'}
+    Connection: {id: 'w16', pos: (0.00; 0.00), rect: (513.54; 321.00; 344.46; 47.00)}
+      Route: {points: [(850.00; 329.00), (521.54; 329.00), (521.54; 360.00)], drawn, net: 'uno.A5'}
+    Connection: {id: 'w17', pos: (0.00; 0.00), rect: (792.00; 22.00; 66.00; 282.00)}
+      Route: {points: [(850.00; 296.00), (800.00; 296.00), (800.00; 30.00)], drawn, net: 'uno.IOREF'}
+    Connection: {id: 'w18', pos: (0.00; 0.00), rect: (52.00; 299.00; 806.00; 129.00)}
+      Route: {points: [(850.00; 307.00), (60.00; 307.00), (60.00; 420.00)], drawn, net: 'uno.GND'}
+    Connection: {id: 'w19', pos: (0.00; 0.00), rect: (92.00; 152.00; 344.00; 209.75)}
+      Route: {points: [(428.00; 160.00), (428.00; 353.75), (100.00; 353.75)], drawn, net: 'uno.D3'}
+    Connection: {id: 'w20', pos: (0.00; 0.00), rect: (92.00; 152.00; 568.00; 218.50)}
+      Route: {points: [(652.00; 160.00), (652.00; 362.50), (100.00; 362.50)], drawn, net: 'uno.D10'}
+    Connection: {id: 'w21', pos: (0.00; 0.00), rect: (52.00; 363.25; 56.00; 64.75)}
+      Route: {points: [(100.00; 371.25), (60.00; 371.25), (60.00; 420.00)], drawn, net: 'uno.GND'}

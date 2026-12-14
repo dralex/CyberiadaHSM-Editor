@@ -60,7 +60,12 @@
 #include "fontmanager.h"
 #include "editable_text_item.h"
 #include "subject_fragment.h"
+#include "cyberiadasm_editor_arch_items.h"
+#include "element_library.h"
+#include "project_root.h"
 #include <functional>
+#include <QDir>
+#include <QFileInfo>
 #include <QTextCursor>
 
 static double DEFAULT_SCENE_X = -500;
@@ -83,8 +88,13 @@ static const double SUBJECT_LINK_Z = 1.0e7 + 1.0;
 static void applyItemZ(QGraphicsItem* item, Cyberiada::ElementType type)
 {
     if (!item) return;
-    if (type == Cyberiada::elementTransition) {
+    if (type == Cyberiada::elementTransition || type == Cyberiada::elementConnection) {
         item->setZValue(1.0e7);
+        return;
+    }
+    // a junction dot over its wires
+    if (type == Cyberiada::elementJunction) {
+        item->setZValue(1.0e7 + 0.5);
         return;
     }
     QRectF r = item->boundingRect();
@@ -123,6 +133,7 @@ CyberiadaSMEditorScene::CyberiadaSMEditorScene(CyberiadaSMModel* _model, QObject
     });
     connect(&SettingsManager::instance(), &SettingsManager::serviceObjectsChanged, this, &CyberiadaSMEditorScene::slotServiceObjectsChanged);
     connect(&SettingsManager::instance(), &SettingsManager::componentCommentsChanged, this, &CyberiadaSMEditorScene::slotComponentCommentsChanged);
+    connect(&SettingsManager::instance(), &SettingsManager::compactPinsChanged, this, &CyberiadaSMEditorScene::slotCompactPinsChanged);
     // the underlines follow the texts once the items have taken the change (EDIT-EDGE-21)
     connect(&SettingsManager::instance(), &SettingsManager::showTransitionTextChanged,
             this, &CyberiadaSMEditorScene::updateSubjectLinks, Qt::QueuedConnection);
@@ -201,7 +212,7 @@ void CyberiadaSMEditorScene::abandonTextEdit()
 void CyberiadaSMEditorScene::slotModelReset()
 {
     updateTextLanguages();
-    if (model->firstSMIndex().isValid()) {
+    if (model->firstSMIndex().isValid() || model->isArchitecture()) {
         loadScene(false);
     } else {
         elementIdToItemMap.clear();
@@ -238,6 +249,7 @@ void CyberiadaSMEditorScene::reset()
 }
 
 void CyberiadaSMEditorScene::slotSelectionChanged() {
+    updateArchHighlight();
     if (selectedItems().size() > 0) {
         QGraphicsItem* currItem = nullptr;
         for (QGraphicsItem *item : selectedItems()) {
@@ -849,6 +861,89 @@ QGraphicsItem* CyberiadaSMEditorScene::addElementItem(Cyberiada::Element* child,
     return item;
 }
 
+void CyberiadaSMEditorScene::addArchItems(QGraphicsItem* parent, Cyberiada::ElementCollection* collection)
+{
+    if (!collection || !layoutOfArch) return;
+    for (Cyberiada::Element* child : collection->get_children()) {
+        QString id = QString::fromStdString(child->get_id());
+        QGraphicsItem* item = NULL;
+        switch (child->get_type()) {
+        case Cyberiada::elementLevel:
+        case Cyberiada::elementArchElement: {
+            const ArchElementPlace* place = layoutOfArch->element(id);
+            if (!place) continue;
+            if (child->get_type() == Cyberiada::elementLevel) {
+                item = new ArchLevelItem(model, child, parent, *place);
+            } else {
+                item = new ArchElementItem(model, child, parent, *place);
+            }
+            elementIdToItemMap.insert(child->get_id(), item);
+            addSceneItem(item);
+            applyItemZ(item, child->get_type());
+            if (child->get_type() == Cyberiada::elementLevel) {
+                addArchItems(item, static_cast<Cyberiada::ElementCollection*>(child));
+                continue;
+            }
+            for (const ArchPortPlace& port : place->ports) {
+                if (!port.port) continue;
+                Cyberiada::Element* element = const_cast<Cyberiada::Port*>(port.port);
+                QGraphicsItem* portItem = new ArchPortItem(model, element, item, *place, port, netsOfArch.data());
+                elementIdToItemMap.insert(element->get_id(), portItem);
+            }
+            continue;
+        }
+        case Cyberiada::elementJunction:
+            item = new ArchJunctionItem(model, child, parent, layoutOfArch->junction(id));
+            break;
+        case Cyberiada::elementConnection:
+            item = new ArchWireItem(model, child);
+            break;
+        case Cyberiada::elementComment:
+        case Cyberiada::elementFormalComment:
+            addElementItem(child, parent);
+            continue;
+        default:
+            continue;
+        }
+        elementIdToItemMap.insert(child->get_id(), item);
+        addSceneItem(item);
+        applyItemZ(item, child->get_type());
+    }
+}
+
+void CyberiadaSMEditorScene::requestOpenFile(const QString& file)
+{
+    QString base = QFileInfo(model->documentPath()).absolutePath();
+    emit openFileRequested(QDir(base).absoluteFilePath(file));
+}
+
+// a selected port, wire or junction lights its net (docs/ARCH.md, Drawing)
+void CyberiadaSMEditorScene::updateArchHighlight()
+{
+    if (!netsOfArch) return;
+    int net = -1;
+    for (QGraphicsItem* item : selectedItems()) {
+        if (ArchItem* arch = dynamic_cast<ArchItem*>(item)) {
+            if (arch->net() >= 0) {
+                net = arch->net();
+                break;
+            }
+        }
+    }
+    if (net == highlightedArchNet) return;
+    highlightedArchNet = net;
+    for (QGraphicsItem* item : items()) {
+        if (dynamic_cast<ArchItem*>(item)) item->update();
+    }
+}
+
+void CyberiadaSMEditorScene::slotCompactPinsChanged(bool)
+{
+    for (QGraphicsItem* item : items()) {
+        if (dynamic_cast<ArchItem*>(item)) item->update();
+    }
+}
+
 void CyberiadaSMEditorScene::addItemsRecursively(QGraphicsItem* parent, Cyberiada::ElementCollection* collection)
 {
     QGraphicsItem* new_parent = parent;
@@ -922,7 +1017,14 @@ void CyberiadaSMEditorScene::updateTextLanguages()
 
 bool CyberiadaSMEditorScene::hasTool(ToolType tool) const
 {
-    return !model || !model->isFA() || modeHasTool(MODE_FA, tool);
+    return modeHasTool(toolMode(), tool);
+}
+
+QString CyberiadaSMEditorScene::toolMode() const
+{
+    if (model && model->isArchitecture()) return MODE_ARCH;
+    if (model && model->isFA()) return MODE_FA;
+    return MODE_HSM;
 }
 
 void CyberiadaSMEditorScene::updateFAMode()
@@ -953,6 +1055,17 @@ void CyberiadaSMEditorScene::loadScene(bool fit)
 
     MY_ASSERT(elementIdToItemMap.isEmpty());
     MY_ASSERT(items().isEmpty());
+
+    layoutOfArch.reset();
+    netsOfArch.reset();
+    highlightedArchNet = -1;
+    if (model->isArchitecture()) {
+        // the definitions of the file's project first (EDIT-PROJ-8)
+        ElementLibrary::instance().setProjectFolder(projectRoot(model->documentPath()));
+        layoutOfArch.reset(new ArchLayout(model->rootDocument(), ArchElementItem::titleBand()));
+        netsOfArch.reset(new ArchNets(model->rootDocument(), *layoutOfArch));
+        addArchItems(NULL, model->rootDocument()->get_architecture());
+    }
 
     // every state machine of the document is drawn, in the shared global
     // coordinate space (7.2.1); the first is the default active one
