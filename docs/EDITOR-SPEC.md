@@ -4,7 +4,9 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.99 (2026-12-14), the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`,
+**Document version:** 0.100 (2026-12-15), the editing of an architecture specified (stage 4,
+§4.23: the board asked by File > New > Architecture..., the tools of the library until the
+platform catalog, F2 Rename, the verbs `set-title` and `set-run`); 0.99 (2026-12-14), the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`,
 implemented; the platform path moved to `EDIT-PROJ-10`; the name, the platform and the
 instances of an architecture in its metainformation Properties, `EDIT-ARCH-2`; an
 architecture read and drawn, read-only, §4.23; its blocks fitted to their texts and its wires
@@ -2588,11 +2590,15 @@ An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0
 (`docs/ELEMENTS.md`); the architecture is `docs/ARCH.md`. Specified in 0.98; 0.99 implements
 the reading (stage 3), read-only: `EDIT-ARCH-1` but File > New > Architecture..., `EDIT-ARCH-2`
 but the execution context, `EDIT-ARCH-4..7`, `EDIT-ARCH-11`, the display of `EDIT-ARCH-12` and
-the opening of `EDIT-ARCH-13`, the dump of `EDIT-ARCH-17`.
+the opening of `EDIT-ARCH-13`, the dump of `EDIT-ARCH-17`. 0.100 specifies the editing
+(stage 4): `EDIT-ARCH-1`, `3`, `5`, `6`, `8..10`, the editing of `EDIT-ARCH-12`, `13`, `14`,
+`17`; the checks (`EDIT-ARCH-15`), the implicit view (`EDIT-ARCH-16`), the execution context and
+the instances in the programs come with the platform catalog (stage 6).
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
-  platform and opens an untitled tab with its board. *ARCH-extension 3; design*
+  platform and the board (the boards of the library, or none) and opens an untitled tab with
+  the board placed. *ARCH-extension 3; design*
 - `EDIT-ARCH-2` MUST [A]: the root is drawn without a border and a title, on the HSM canvas
   with nothing painted on it but the items; the document's name and platform are its
   metainformation, a node of the tree with its Properties (`EDIT-META-1..4`), whose read-only
@@ -2601,7 +2607,9 @@ the opening of `EDIT-ARCH-13`, the dump of `EDIT-ARCH-17`.
 - `EDIT-ARCH-3` MUST [A]: the element tools are Select, Pan, Zoom, Wire, Junction, Power, Ground,
   Level, Comment, the board of the platform, the types the platform drives and those of the document,
   and More... (the library with a search); a click of an element tool places the element there
-  with an id proposed from its type (`button1`) and selected for editing. *design*
+  with an id proposed from its type (`button1`) and selected for editing. Until the platform
+  catalog (stage 6) the element tools are the boards, the virtual elements and the devices and
+  the passive elements of the library. *design*
 - `EDIT-ARCH-4` MUST [A]: an element is a block with its id and title on top, its symbol and
   its `show` parameters inside and its ports on the border by `side` and order; a board shows
   its headers, its internal hardware as small blocks and the `▣ run` chip; an element of an
@@ -2639,9 +2647,10 @@ the opening of `EDIT-ARCH-13`, the dump of `EDIT-ARCH-17`.
   parameter is edited as its definition says (a number with a unit chooser, a choice, a text),
   a required one marked and a default greyed; only the set values are stored. *ARCH-extension
   4.1; ELEMENTS.md; design*
-- `EDIT-ARCH-13` MUST [A]: renaming an element takes a formal name unique in the document, else
-  it is refused with the reason; the Level tool draws a band whose dropped elements become its
-  children; a double click on `▣ run` or an element with `architecture/` opens the file.
+- `EDIT-ARCH-13` MUST [A]: renaming an element (F2, a double click on its title band, the
+  Properties) takes a formal name unique in the document, else it is refused with the reason;
+  the Level tool draws a band whose dropped elements become its children; a double click on
+  `▣ run` or an element with `architecture/` opens the file.
   *ARCH-extension 4, 8, 9; design*
 - `EDIT-ARCH-14` MUST [I]: every edit is one undo step; save and reopen keep the document but
   the dropped ports (`EDIT-ARCH-6`). *design*
@@ -2653,10 +2662,12 @@ the opening of `EDIT-ARCH-13`, the dump of `EDIT-ARCH-17`.
   the board pin of its `pin`, the built-in settings on the board; its bar offers Create
   Architecture..., which writes the view beside the program with `run/` of it, links it in
   `CYBERIADA.md` (an option, on) and opens it. *PROJECT.md; design*
-- `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture <platform>`, `new-element`,
-  `rename-element`, `set-param`, `new-wire`, `new-junction`, `move-port` and `new-level`
-  (`docs/ARCH.md`, Batch) act as the tools; the dump lists the elements, the ports (stored or
-  virtual), the junctions, the connections and the levels, and their scene items. *design*
+- `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture <platform> [<board type>]`,
+  `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `new-wire`,
+  `new-junction`, `move-port` and `new-level`, with `move`, `delete` and the comment verbs of
+  HSM (`docs/ARCH.md`, Editing) act as the tools, a refusal exiting 4; the dump lists the
+  elements, the ports (stored or virtual), the junctions, the connections and the levels, and
+  their scene items. *design*
 
 ### 4.24 Data and records — DATA
 
