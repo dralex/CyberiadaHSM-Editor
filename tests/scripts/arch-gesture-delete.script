@@ -1,0 +1,5 @@
+# Delete of the selection: an element with its wires, a junction of three wires with them
+click 160 115
+delete-selected
+click 245 80
+delete-selected

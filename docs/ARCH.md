@@ -1,12 +1,14 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.5 (2026-12-15), stage 4b, `ArchEditor` and the batch verbs, done; 0.4
+**Document version:** 0.6 (2026-12-15), stage 4c, the tools, the drags, Rename, New
+Architecture and the Properties, done; 0.5 (2026-12-15), stage 4b, `ArchEditor` and the batch
+verbs, done; 0.4
 (2026-12-15), stage 4, the editing, specified: `ArchEditor`, the verbs, the tools, the drags, the
 properties; 0.3 (2026-12-14), stage 3, the read-only `arch` mode, done: the blocks
 fitted to their texts, the wires routed round them (`ArchRouter`), the notes grown to their
 text; 0.2 (2026-12-14), stage 2, the element library (ElementLibrary), done; the name, the
 platform and the instances in the metainformation Properties, not on the canvas; 0.1
-(2026-12-13), specified (stage 0); stage 1, the libraries, done (2026-12-14); stages 4-9 are not
+(2026-12-13), specified (stage 0); stage 1, the libraries, done (2026-12-14); stages 5-9 are not
 implemented.
 
 The requirements are `EDIT-PROJ`, `EDIT-ARCH` and `EDIT-DATA` in `EDITOR-SPEC.md` (§4.22-4.24).
@@ -205,16 +207,25 @@ the order of the file:
 | the Wire tool: press on a port or a junction, clicks for the bends, a click on a port, a junction or a wire | a connection; each segment is horizontal or vertical (the longer axis of the move); ending on a wire makes a junction there; Esc cancels; a port of a kind that cannot be wired (ARCH-10) refuses the end, the reason in the tooltip |
 | the Junction tool, a click on a wire | places a junction there and breaks the wire into two connections meeting at it |
 | drag a junction | moves it; its wires re-route their end segments |
-| drag an element | moves it with its ports; the wires keep their ends and re-route their end segments to stay orthogonal |
+| drag an element | moves it with its ports; the wires keep their ends and re-route their end segments to stay orthogonal; dropped into a level band it becomes its child, out of the bands the root's |
+| drag a comment | as an element, into or out of a band |
+| drag a level by its title | moves the band with its content |
 | drag a port | slides along the border of its element (as `EDIT-NODE-14`) |
-| drag a wire segment | moves it across itself; the neighbouring segments stretch |
+| drag an inner wire segment | moves it across itself; the neighbouring segments stretch, the route stored with its ends; an end segment follows its port |
+| a press and a release in place | selects only (the start-drag distance) |
 | select a port, a wire or a junction | highlights the whole net |
 | hover a board pin | the number, the capabilities, the net |
 | Delete | an element with its wires; a wire (its junctions stay); a junction of two wires joins them into one, a junction of more wires is removed with them |
 | F2, the properties | renames the id: a formal name unique in the document (ARCH-4) |
 | double click on `▣ run` or on an element with `architecture/` | opens the file |
-| the Level tool, a drag | a band across the canvas; the elements dropped into it become its children |
-| F2, a double click on the title band | Rename: the id in a dialog, refused with the reason (ARCH-4) |
+| the Level tool, a drag | a band across the drawn items holding the root content its centres are in; the kind the first of planning (1 s), scenario (10 ms), reaction (1 ms) the document has not, else `level` (10 ms); kind, time and name edited in the Properties |
+| F2, a double click on the title band | Rename: the id in a dialog, refused with the reason (ARCH-4) and asked again; a level: its name |
+| Esc | drops the gesture in progress (a wire, a band), then the tool for Select |
+| Copy, Cut, Paste | off: a state machine would take the elements (the batch refuses them, exit 4) |
+
+The gestures are the scene's (`cyberiadasm_editor_scene_arch.cpp`): applied through `ArchEditor` at
+the release with a dashed preview meanwhile, a refusal shown at the cursor and logged; the batch
+replays them by its gesture verbs (`tool`, `press`, `drag`, `release`, `click`, `key`).
 
 Every edit is one undo step (the document snapshot, as in HSM).
 
@@ -236,9 +247,14 @@ Every edit is one undo step (the document snapshot, as in HSM).
 └──────────────────────────────────────────────┘
 ```
 
-* A parameter is edited by its definition: a number with a unit chooser (`22` `kOhm`), a
-  choice list, a text; a required one is marked, a default shown greyed. Only the set values
-  are stored (ARCH-extension 4.1).
+* A parameter is edited by its definition: a number with its unit, an SI prefix allowed
+  (`22 kOhm`, normalized), a choice list (its first entry none: the default), a text; the row
+  of an unset required one is marked `(required)`, of a default `(default)` with the default
+  shown. Only the set values are stored (ARCH-extension 4.1).
+* Edited (stage 4c): the ID of an element (Rename), Title, the parameters and the built-in
+  settings, Run of a board, the Name, Kind and Time of a level; a text row is applied when its
+  line is left, a choice when chosen, each one `ArchEditor` edit; a refusal shows the reason at
+  the cursor and puts the row back. The other rows are read-only.
 * A board shows its built-in settings (`serial.baud`) and the `run` file chooser.
 * *In the programs* is the instance the sync writes; the row is read-only.
 * The metainformation node: Name, Platform and the free parameters; from stage 6 the
@@ -297,7 +313,7 @@ Every edit is one undo step (the document snapshot, as in HSM).
 | a new element | `new-element <type> <id> [<x> <y>]` | a type of the library; the id a formal name (`[A-Za-z_][A-Za-z0-9_]*`) unique in the document (ARCH-4); centred at the point, else under the drawn items at their left; the child of the level whose band holds the point |
 | rename | `rename-element <id> <new id>` | the id rule; its ports, connections and comment links follow |
 | the title | `set-title <id> [<text>]` | `name/`; none removes it |
-| a parameter | `set-param <id> <name> [<value>]` | a parameter of the definition, or a board's `<component>.<parameter>`: a choice of its list; a number with the unit of the definition (an SI prefix allowed: `22 kOhm`) within `min`..`max`; else a text; none, or the default, removes the record |
+| a parameter | `set-param <id> <name> [<value>]` | a parameter of the definition, or a board's `<component>.<parameter>`: a choice of its list; a number with the unit of the definition (an SI prefix allowed: `22 kOhm`) within `min`..`max`; else a text; none, or the default, removes the record; a level: `level` (a formal name) and `time` (seconds, `10 ms`) |
 | run | `set-run <id> [<file>]` | a board: `run/` relative to the architecture; none removes it |
 | move | `move <id> <x> <y> [<w> <h>]` (as HSM) | an element or a comment: its centre relative to its parent, the size kept or given; the stored polylines keep their source end and come back into a row or a column at the other; a junction: its point |
 | a port | `move-port <id>.<port> <x> <y>` | relative to the element's centre: the nearest point of its border; the port stored |
@@ -329,8 +345,10 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
 * File > New > Architecture... asks for the platform (a text) and the board (the boards of the
   library, or none).
 * The Properties edit the id (Rename), the title, the parameters by their definition (a choice
-  list; a number and a unit chooser of the SI prefixes; a text), Run of a board; each field one
-  `ArchEditor` edit.
+  list; a number with its unit; a text), Run of a board, a level's name, kind and time; each
+  field one `ArchEditor` edit.
+* The element tools carry the symbols of their definitions in the text color (a board, a
+  block when it has none); More... lists the library with a search.
 
 ## The implicit view and Create Architecture
 
@@ -448,7 +466,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 1 | the dialect in libcyberiadaml, mlpp, the binding and the py/js cores; EXT-ARCH in compat-tests | the library docs; done |
 | 2 | the element library files and symbols; ElementLibrary | ELEMENTS.md; done |
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2; done |
-| 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties | 3; 4a, 4b done |
+| 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties | 3; done |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1 |
 | 6 | PlatformCatalog, ExecutionContext, Checks, the implicit view, Create Architecture | 4, document 6 |
 | 7 | SyncEngine and Sync Configuration... | 6, the hsm-to-c instances |

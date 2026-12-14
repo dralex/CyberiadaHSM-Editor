@@ -1,0 +1,490 @@
+/* -----------------------------------------------------------------------------
+ * CyberiadaPro, the Cyberiada State Machine Editor
+ * -----------------------------------------------------------------------------
+ *
+ * The gestures of an architecture: the drags, the tools (docs/ARCH.md, Input)
+ *
+ * Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see https://www.gnu.org/licenses/
+ *
+ * ----------------------------------------------------------------------------- */
+
+#include <QApplication>
+#include <QGraphicsPathItem>
+#include <QGraphicsSceneMouseEvent>
+#include <QGraphicsView>
+#include <QKeyEvent>
+#include <QLineF>
+#include <QToolTip>
+#include <cfloat>
+
+#include "cyberiadasm_editor_scene.h"
+#include "cyberiadasm_editor_arch_items.h"
+#include "cyberiadasm_editor_comment_item.h"
+
+// the band of a level drawn by the Level tool: a smaller drag places nothing
+static const double LEVEL_BAND_MIN = 40;
+// the side of a junction or a port in the preview
+static const double PREVIEW_DOT = 6;
+static const double PREVIEW_Z = 1e6;
+// the kinds the Level tool offers in turn (Gat's three, docs/ARCH.md) and their time scales
+static const struct {
+    const char* kind;
+    const char* name;
+    const char* time;
+} LEVEL_DEFAULTS[] = {
+    { "planning", "Planning", "1 s" },
+    { "scenario", "Scenario", "10 ms" },
+    { "reaction", "Reaction", "1 ms" },
+};
+static const char* const LEVEL_OTHER_KIND = "level";
+static const char* const LEVEL_OTHER_NAME = "Level";
+static const char* const LEVEL_OTHER_TIME = "10 ms";
+
+static double segmentDistance(const QPointF& p, const QPointF& a, const QPointF& b)
+{
+    QPointF d = b - a;
+    double length = d.x() * d.x() + d.y() * d.y();
+    double t = length > 0 ? ((p.x() - a.x()) * d.x() + (p.y() - a.y()) * d.y()) / length : 0;
+    t = qBound(0.0, t, 1.0);
+    return QLineF(p, a + t * d).length();
+}
+
+// the next bend: horizontal or vertical by the longer axis of the move
+static QPointF orthogonalFrom(const QPointF& from, const QPointF& to)
+{
+    QPointF d = to - from;
+    return qAbs(d.x()) >= qAbs(d.y()) ? QPointF(to.x(), from.y()) : QPointF(from.x(), to.y());
+}
+
+static QRectF centredRect(const QPointF& center, const QSizeF& size)
+{
+    return QRectF(center.x() - size.width() / 2, center.y() - size.height() / 2, size.width(), size.height());
+}
+
+static bool isArchTool(ToolType tool)
+{
+    return tool == ToolType::ArchWire || tool == ToolType::ArchJunction || tool == ToolType::ArchLevel ||
+           tool == ToolType::ArchElement || tool == ToolType::NewComment;
+}
+
+QString CyberiadaSMEditorScene::archPortAt(const QPointF& point, QString* port, QPointF* anchor) const
+{
+    const ArchLayout* layout = layoutOfArch.data();
+    if (!layout) return QString();
+    QString found;
+    double best = ARCH_PORT_HIT;
+    for (const ArchElementPlace& place : layout->elements()) {
+        if (place.element->get_type() != Cyberiada::elementArchElement) continue;
+        QString id = QString::fromStdString(place.element->get_id());
+        const ArchElementItem* item = dynamic_cast<const ArchElementItem*>(elementIdToItemMap.value(id.toStdString()));
+        for (const ArchPortPlace& p : place.ports) {
+            // View > Compact pins hides it: not there to click
+            if (item && !item->portDrawn(p)) continue;
+            QPointF at = place.scene + p.pos;
+            double distance = QLineF(point, at).length();
+            if (distance <= best) {
+                best = distance;
+                found = id;
+                *port = p.name;
+                *anchor = at;
+            }
+        }
+    }
+    return found;
+}
+
+bool CyberiadaSMEditorScene::archEndAt(const QPointF& point, bool onWire, ArchWireEnd* end, QPointF* anchor) const
+{
+    *end = ArchWireEnd();
+    QString port;
+    QString element = archPortAt(point, &port, anchor);
+    if (!element.isEmpty()) {
+        end->element = element;
+        end->port = port;
+        return true;
+    }
+    for (QGraphicsItem* item : items(point)) {
+        if (ArchJunctionItem* junction = dynamic_cast<ArchJunctionItem*>(item)) {
+            end->junction = QString::fromStdString(junction->getElement()->get_id());
+            *anchor = layoutOfArch->junction(end->junction);
+            return true;
+        }
+    }
+    if (onWire && !ArchEditor::wireAt(*layoutOfArch, point, anchor).isEmpty()) {
+        end->atPoint = true;
+        end->point = point;
+        return true;
+    }
+    return false;
+}
+
+void CyberiadaSMEditorScene::archShowPreview(const QPainterPath& path)
+{
+    if (!archPreview) {
+        archPreview = new QGraphicsPathItem();
+        QPen pen(Qt::DashLine);
+        pen.setColor(Qt::gray);
+        pen.setCosmetic(true);
+        archPreview->setPen(pen);
+        archPreview->setZValue(PREVIEW_Z);
+        addItem(archPreview);
+    }
+    archPreview->setPath(path);
+}
+
+void CyberiadaSMEditorScene::archDropPreview()
+{
+    if (!archPreview) return;
+    removeItem(archPreview);
+    delete archPreview;
+    archPreview = nullptr;
+}
+
+void CyberiadaSMEditorScene::archRefused(const QString& reason, const QPointF& at)
+{
+    if (!views().isEmpty()) {
+        QGraphicsView* view = views().first();
+        QToolTip::showText(view->viewport()->mapToGlobal(view->mapFromScene(at)), reason, view->viewport());
+    }
+    emit archEditRefused(reason);
+}
+
+void CyberiadaSMEditorScene::archSelect(const QStringList& ids)
+{
+    clearSelection();
+    for (const QString& id : ids) {
+        if (QGraphicsItem* item = elementIdToItemMap.value(id.toStdString())) item->setSelected(true);
+    }
+}
+
+bool CyberiadaSMEditorScene::archCancel()
+{
+    bool cancelled = archWire.active || archBanding || archDrag.kind != ArchDrag::None;
+    archWire = ArchWireDraw();
+    archBanding = false;
+    archDrag = ArchDrag();
+    archDropPreview();
+    return cancelled;
+}
+
+void CyberiadaSMEditorScene::archDragPreview(const QPointF& delta)
+{
+    const ArchLayout* layout = layoutOfArch.data();
+    QPainterPath path;
+    switch (archDrag.kind) {
+    case ArchDrag::Element:
+    case ArchDrag::Level: {
+        const ArchElementPlace* place = layout->element(archDrag.id);
+        if (place) path.addRect(centredRect(archDrag.origin + delta, place->size));
+        break;
+    }
+    case ArchDrag::Comment: {
+        const ArchCommentPlace* place = layout->comment(archDrag.id);
+        if (place) path.addRect(place->rect().translated(place->scene - place->center + delta));
+        break;
+    }
+    case ArchDrag::Junction:
+        path.addEllipse(archDrag.origin + delta, PREVIEW_DOT, PREVIEW_DOT);
+        break;
+    case ArchDrag::Port: {
+        const ArchElementPlace* place = layout->element(archDrag.id);
+        if (place) {
+            QPointF on = place->scene + ArchLayout::nearestBorder(archDrag.origin + delta - place->scene, place->size);
+            path.addEllipse(on, PREVIEW_DOT, PREVIEW_DOT);
+        }
+        break;
+    }
+    case ArchDrag::Segment: {
+        const ArchWirePlace* place = layout->wire(archDrag.id);
+        if (!place) break;
+        QPolygonF route = place->route;
+        int i = archDrag.segment;
+        bool horizontal = qAbs(route[i].y() - route[i + 1].y()) < qAbs(route[i].x() - route[i + 1].x());
+        QPointF across = horizontal ? QPointF(0, delta.y()) : QPointF(delta.x(), 0);
+        route[i] += across;
+        route[i + 1] += across;
+        path.addPolygon(route);
+        break;
+    }
+    default:
+        break;
+    }
+    archShowPreview(path);
+}
+
+bool CyberiadaSMEditorScene::archPress(QGraphicsSceneMouseEvent* event)
+{
+    if (!layoutOfArch) return false;
+    QPointF p = event->scenePos();
+    if (currentTool == ToolType::Select) {
+        // the selection as usual; the drag is applied on release
+        QGraphicsScene::mousePressEvent(event);
+        archDrag = ArchDrag();
+        archDrag.press = p;
+        if (readOnly()) return true;
+        const ArchLayout* layout = layoutOfArch.data();
+        QString port;
+        QPointF anchor;
+        QString owner = archPortAt(p, &port, &anchor);
+        const ArchElementPlace* ownerPlace = owner.isEmpty() ? nullptr : layout->element(owner);
+        if (ownerPlace && !ownerPlace->symbolOnly()) {
+            archDrag.kind = ArchDrag::Port;
+            archDrag.id = owner;
+            archDrag.port = port;
+            archDrag.origin = anchor;
+            return true;
+        }
+        for (QGraphicsItem* item : items(p)) {
+            CyberiadaSMEditorAbstractItem* ci = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
+            if (!ci || !ci->getElement()) continue;
+            QString id = QString::fromStdString(ci->getElement()->get_id());
+            if (dynamic_cast<ArchJunctionItem*>(item)) {
+                archDrag.kind = ArchDrag::Junction;
+                archDrag.id = id;
+                archDrag.origin = layout->junction(id);
+            } else if (dynamic_cast<ArchElementItem*>(item)) {
+                const ArchElementPlace* place = layout->element(id);
+                if (!place) continue;
+                archDrag.kind = ArchDrag::Element;
+                archDrag.id = id;
+                archDrag.origin = place->scene;
+            } else if (dynamic_cast<CyberiadaSMEditorCommentItem*>(item)) {
+                const ArchCommentPlace* place = layout->comment(id);
+                if (!place) continue;
+                archDrag.kind = ArchDrag::Comment;
+                archDrag.id = id;
+                archDrag.origin = place->scene;
+            } else if (dynamic_cast<ArchWireItem*>(item)) {
+                const ArchWirePlace* place = layout->wire(id);
+                if (!place || place->route.size() < 2) continue;
+                int nearest = 0;
+                double best = DBL_MAX;
+                for (int i = 0; i + 1 < place->route.size(); i++) {
+                    double d = segmentDistance(p, place->route[i], place->route[i + 1]);
+                    if (d < best) {
+                        best = d;
+                        nearest = i;
+                    }
+                }
+                archDrag.kind = ArchDrag::Segment;
+                archDrag.id = id;
+                archDrag.segment = nearest;
+                archDrag.origin = p;
+            } else if (dynamic_cast<ArchLevelItem*>(item)) {
+                // a level is dragged by its title
+                const ArchElementPlace* place = layout->element(id);
+                if (!place) continue;
+                QRectF band = centredRect(place->scene, place->size);
+                QSizeF title = ArchLevelItem::titleSize(*place);
+                if (!QRectF(band.topLeft(), title).contains(p)) continue;
+                archDrag.kind = ArchDrag::Level;
+                archDrag.id = id;
+                archDrag.origin = place->scene;
+            } else {
+                continue;
+            }
+            break;
+        }
+        return true;
+    }
+    if (!isArchTool(currentTool)) return false;
+    // the tools act on the release: a click
+    if (currentTool == ToolType::ArchLevel && !readOnly()) {
+        archBanding = true;
+        archBandStart = p;
+    }
+    return true;
+}
+
+bool CyberiadaSMEditorScene::archMove(QGraphicsSceneMouseEvent* event)
+{
+    if (!layoutOfArch) return false;
+    QPointF p = event->scenePos();
+    if (archDrag.kind != ArchDrag::None && (event->buttons() & Qt::LeftButton)) {
+        QGraphicsScene::mouseMoveEvent(event);
+        if (!archDrag.moved && QLineF(p, archDrag.press).length() < QApplication::startDragDistance()) return true;
+        archDrag.moved = true;
+        archDragPreview(p - archDrag.press);
+        return true;
+    }
+    if (archBanding) {
+        QRectF drawn;
+        for (const ArchElementPlace& place : layoutOfArch->elements()) drawn |= centredRect(place.scene, place.size);
+        double left = drawn.isNull() ? p.x() : drawn.left();
+        double right = drawn.isNull() ? p.x() : drawn.right();
+        QPainterPath path;
+        path.addRect(QRectF(QPointF(qMin(left, p.x()), archBandStart.y()), QPointF(qMax(right, p.x()), p.y())).normalized());
+        archShowPreview(path);
+        return true;
+    }
+    if (archWire.active) {
+        QGraphicsScene::mouseMoveEvent(event);
+        QPolygonF line = archWire.points;
+        line.append(orthogonalFrom(line.last(), p));
+        QPainterPath path;
+        path.addPolygon(line);
+        archShowPreview(path);
+        return true;
+    }
+    return false;
+}
+
+bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
+{
+    if (!layoutOfArch) return false;
+    QPointF p = event->scenePos();
+    ArchEditor editor(model, ArchElementItem::metrics());
+    QString error;
+    if (currentTool == ToolType::Select) {
+        QGraphicsScene::mouseReleaseEvent(event);
+        ArchDrag drag = archDrag;
+        archDrag = ArchDrag();
+        archDropPreview();
+        // a press and release in place only selects
+        bool moved = drag.moved || QLineF(p, drag.press).length() >= QApplication::startDragDistance();
+        if (drag.kind == ArchDrag::None || !moved) return true;
+        QPointF delta = p - drag.press;
+        bool ok = true;
+        switch (drag.kind) {
+        case ArchDrag::Port: {
+            const ArchElementPlace* place = layoutOfArch->element(drag.id);
+            ok = place && editor.movePort(drag.id, drag.port, drag.origin + delta - place->scene, &error);
+            break;
+        }
+        case ArchDrag::Segment:
+            ok = editor.moveSegment(drag.id, drag.segment, delta, &error);
+            break;
+        default:
+            ok = editor.drop(drag.id, drag.origin + delta, &error);
+            break;
+        }
+        if (!ok) archRefused(error, p);
+        return true;
+    }
+    if (!isArchTool(currentTool)) return false;
+    if (readOnly()) return true;
+    switch (currentTool) {
+    case ToolType::ArchElement: {
+        QString made;
+        if (editor.newElement(archElementType, editor.proposedId(archElementType), &p, &error, &made)) {
+            archSelect(QStringList() << made);
+        } else {
+            archRefused(error, p);
+        }
+        break;
+    }
+    case ToolType::ArchJunction: {
+        QString made;
+        if (editor.newJunction(p, &error, &made)) archSelect(QStringList() << made);
+        else archRefused(error, p);
+        break;
+    }
+    case ToolType::NewComment: {
+        QString made;
+        if (editor.newComment(p, tr("New comment"), &error, &made)) archSelect(QStringList() << made);
+        else archRefused(error, p);
+        break;
+    }
+    case ToolType::ArchLevel: {
+        archBanding = false;
+        archDropPreview();
+        double top = qMin(archBandStart.y(), p.y());
+        double height = qAbs(p.y() - archBandStart.y());
+        if (height < LEVEL_BAND_MIN) break;
+        // the first of the three kinds not taken, else a level of its own
+        QSet<QString> taken;
+        for (const ArchElementPlace& place : layoutOfArch->elements()) {
+            if (place.element->get_type() == Cyberiada::elementLevel) {
+                taken.insert(QString::fromStdString(static_cast<const Cyberiada::Level*>(place.element)->get_level_kind()));
+            }
+        }
+        QString kind = LEVEL_OTHER_KIND, name = LEVEL_OTHER_NAME, time = LEVEL_OTHER_TIME;
+        for (const auto& level : LEVEL_DEFAULTS) {
+            if (taken.contains(level.kind)) continue;
+            kind = level.kind;
+            name = level.name;
+            time = level.time;
+            break;
+        }
+        QString made;
+        if (editor.newLevel(kind, time, top, height, name, &error, &made)) archSelect(QStringList() << made);
+        else archRefused(error, p);
+        break;
+    }
+    case ToolType::ArchWire: {
+        ArchWireEnd end;
+        QPointF anchor;
+        if (!archWire.active) {
+            // it starts on a port or a junction
+            if (!archEndAt(p, false, &end, &anchor)) break;
+            archWire.active = true;
+            archWire.start = end;
+            archWire.points = QPolygonF() << anchor;
+            break;
+        }
+        if (archEndAt(p, true, &end, &anchor)) {
+            QSet<QString> before;
+            for (const Cyberiada::Connection* c : model->rootDocument()->get_architecture()->get_connections()) {
+                before.insert(QString::fromStdString(c->get_id()));
+            }
+            ArchWireDraw wire = archWire;
+            if (editor.newWire(wire.start, end, wire.points.mid(1), &error)) {
+                archCancel();
+                QStringList made;
+                for (const Cyberiada::Connection* c : model->rootDocument()->get_architecture()->get_connections()) {
+                    QString id = QString::fromStdString(c->get_id());
+                    if (!before.contains(id)) made << id;
+                }
+                archSelect(made);
+            } else {
+                // the end refused, the wire still drawn (EDIT-ARCH-8)
+                archRefused(error, p);
+            }
+            break;
+        }
+        QPointF bend = orthogonalFrom(archWire.points.last(), p);
+        if (QLineF(bend, archWire.points.last()).length() > 0) archWire.points.append(bend);
+        break;
+    }
+    default:
+        break;
+    }
+    return true;
+}
+
+void CyberiadaSMEditorScene::keyPressEvent(QKeyEvent* event)
+{
+    // F2 renames the selected element or level (EDIT-ARCH-13)
+    if (event->key() == Qt::Key_F2 && model && model->isArchitecture() && !focusItem() &&
+        selectedItems().size() == 1) {
+        ArchItem* item = dynamic_cast<ArchItem*>(selectedItems().first());
+        if (item && (dynamic_cast<ArchElementItem*>(item) || dynamic_cast<ArchLevelItem*>(item))) {
+            emit archRenameRequested(QString::fromStdString(item->getElement()->get_id()));
+            event->accept();
+            return;
+        }
+    }
+    // Esc drops the gesture of an architecture, then its tool (EDIT-ARCH-8)
+    if (event->key() == Qt::Key_Escape && model && model->isArchitecture() && !focusItem()) {
+        if (!archCancel() && isArchTool(currentTool)) {
+            setCurrentTool(ToolType::Select);
+            emit toolChanged(ToolType::Select);
+        }
+        event->accept();
+        return;
+    }
+    QGraphicsScene::keyPressEvent(event);
+}

@@ -1,0 +1,10 @@
+# the drags: an element, a port along its border, an inner wire segment (EDIT-ARCH-5/9)
+press 45 80
+drag 55 120
+release 45 260
+press 328.63 321.19
+drag 350 340
+release 400 380
+press 215 100
+drag 222 100
+release 225 100

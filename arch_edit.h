@@ -58,18 +58,27 @@ public:
                     QString* created = nullptr);
     bool renameElement(const QString& id, const QString& newId, QString* error);
     bool setTitle(const QString& id, const QString& title, QString* error);
-    // an empty value or the default removes the record
+    // an empty value or the default removes the record; a level takes its kind (level) and time
     bool setParameter(const QString& id, const QString& name, const QString& value, QString* error);
     bool setRun(const QString& id, const QString& file, QString* error);
     // an element, a level, a junction or a comment; size null: kept
     bool move(const QString& id, const QPointF& center, const QSizeF* size, QString* error);
     // pos relative to the element's centre: the nearest point of its border
     bool movePort(const QString& element, const QString& port, const QPointF& pos, QString* error);
+    // a drag dropped: the element, junction, comment or level centred at the absolute point; an
+    // element, a junction or a comment dropped into a level band becomes its child, out of the
+    // bands the root's
+    bool drop(const QString& id, const QPointF& point, QString* error);
+    // an inner segment of the drawn route moved across itself by the offset (its perpendicular
+    // part), the neighbours stretching; the route stored with its ends placed
+    bool moveSegment(const QString& wire, int segment, const QPointF& offset, QString* error);
     // via: the absolute bends; none: routed
     bool newWire(const ArchWireEnd& from, const ArchWireEnd& to, const QPolygonF& via, QString* error);
     bool newJunction(const QPointF& at, QString* error, QString* created = nullptr);
+    // an informal comment centred at the absolute point, the child of the level there
+    bool newComment(const QPointF& at, const QString& body, QString* error, QString* created = nullptr);
     bool newLevel(const QString& kind, const QString& time, double top, double height, const QString& name,
-                  QString* error);
+                  QString* error, QString* created = nullptr);
     bool remove(const QString& id, QString* error);
 
     // the first free <type><n> (button1)

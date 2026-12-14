@@ -672,7 +672,8 @@ set_tests_properties(arch-render-links-text PROPERTIES
 
 # the edits refused with their reasons (docs/ARCH.md, Editing; EDIT-ARCH-17, exit 4): another
 # mode, a state machine tool or verb, a taken id, the metainformation, a wire moved, a forbidden
-# wire, a bad value, an unknown type, a read-only tab
+# wire, a bad value, an unknown type, a read-only tab, an element tool of no type, the clipboard,
+# a selected port deleted
 function(add_arch_reject_test case)
   add_test(NAME arch-${case}-reject
     COMMAND ${CMAKE_COMMAND}
@@ -688,7 +689,8 @@ function(add_arch_reject_test case)
     ENVIRONMENT "${L0_ENVIRONMENT}")
 endfunction()
 
-foreach(case mode tool rename delete move state wire param type read-only)
+foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard
+        delete-port)
   add_arch_reject_test(${case})
 endforeach()
 
@@ -717,6 +719,14 @@ add_arch_edit_test(edit-levels arch-levels arch-edit-levels-output.txt)
 add_arch_edit_test(edit-undo arch-min arch-min-output.txt)
 # File > New > Architecture...: the new tab with its board, edited
 add_arch_edit_test(new arch-min arch-new-output.txt)
+# the tools and the drags of the canvas (stage 4c, docs/ARCH.md, Input): the dump after the gestures
+add_arch_edit_test(gesture-place arch-min arch-gesture-place-output.txt)
+add_arch_edit_test(gesture-drag arch-min arch-gesture-drag-output.txt)
+add_arch_edit_test(gesture-wire arch-min arch-gesture-wire-output.txt)
+add_arch_edit_test(gesture-levels arch-levels arch-gesture-levels-output.txt)
+add_arch_edit_test(gesture-delete arch-min arch-gesture-delete-output.txt)
+# a drag undone: the document as read
+add_arch_edit_test(gesture-undo arch-min arch-min-output.txt)
 
 # the edits written and the copy reopened (EDIT-ARCH-14)
 add_test(NAME arch-edit-save

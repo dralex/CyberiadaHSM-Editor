@@ -137,8 +137,14 @@ QString textFilePatterns()
 
 bool modeHasTool(const QString& mode, ToolType tool)
 {
-    // read-only until its own tools (docs/ARCH.md, stage 4)
-    if (mode == MODE_ARCH) return tool == ToolType::Select || tool == ToolType::Pan || tool == ToolType::Zoom;
+    bool archTool = tool == ToolType::ArchWire || tool == ToolType::ArchJunction || tool == ToolType::ArchLevel ||
+                    tool == ToolType::ArchElement;
+    // its own tools and the informal comment (docs/ARCH.md, Editing)
+    if (mode == MODE_ARCH) {
+        return archTool || tool == ToolType::Select || tool == ToolType::Pan || tool == ToolType::Zoom ||
+               tool == ToolType::NewComment;
+    }
+    if (archTool) return false;
     if (!modeTraits(mode).faTools) return true;
     switch (tool) {
     case ToolType::NewChoice:

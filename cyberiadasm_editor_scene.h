@@ -40,6 +40,7 @@
 #include <QScopedPointer>
 #include <string>
 
+#include "arch_edit.h"
 #include "arch_layout.h"
 
 #include "cyberiadasm_model.h"
@@ -85,6 +86,15 @@ public:
     int archHighlightNet() const { return highlightedArchNet; }
     // a file named relative to the document, opened by the window (EDIT-ARCH-13)
     void requestOpenFile(const QString& file);
+    // F2 or a double click on a title band: the window asks for the new id (EDIT-ARCH-13)
+    void requestArchRename(const QString& id) { emit archRenameRequested(id); }
+    // the element type of the element tool of an architecture (EDIT-ARCH-3)
+    void setArchElementType(const QString& type) { archElementType = type; }
+    QString archToolElementType() const { return archElementType; }
+    // a wire is being drawn by the Wire tool (EDIT-ARCH-8)
+    bool archWiring() const { return archWire.active; }
+    // the items of the ids selected, the others not
+    void archSelect(const QStringList& ids);
     // the drawn comment links of a comment in the subject order (EDIT-EDGE-6/17-20)
     QList<CyberiadaSMEditorSubjectItem*> subjectLinks(const Cyberiada::ID& comment) const;
     // the ids of the selected elements in the document order (${selection}, EDIT-PLUG-9)
@@ -192,6 +202,9 @@ signals:
     void  textEditChanged();
     // the absolute path of a file to open (EDIT-ARCH-13)
     void  openFileRequested(const QString& path);
+    // an edit of an architecture refused: the reason (shown at the cursor too)
+    void  archEditRefused(const QString& reason);
+    void  archRenameRequested(const QString& id);
 
 public slots:
 	void  slotElementSelected(const QModelIndex& index);
@@ -220,8 +233,44 @@ protected:
     void  mouseMoveEvent(QGraphicsSceneMouseEvent* event) override;
     void  mouseReleaseEvent(QGraphicsSceneMouseEvent* event) override;
     void  mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) override;
+    void  keyPressEvent(QKeyEvent* event) override;
 
 private:
+    // the gestures of an architecture (cyberiadasm_editor_scene_arch.cpp, docs/ARCH.md Input):
+    // true when the event is taken
+    bool  archPress(QGraphicsSceneMouseEvent* event);
+    bool  archMove(QGraphicsSceneMouseEvent* event);
+    bool  archRelease(QGraphicsSceneMouseEvent* event);
+    // Esc: the gesture in progress dropped; true when there was one
+    bool  archCancel();
+    void  archRefused(const QString& reason, const QPointF& at);
+    void  archShowPreview(const QPainterPath& path);
+    void  archDropPreview();
+    // the port drawn at the point: its element id, else empty
+    QString archPortAt(const QPointF& point, QString* port, QPointF* anchor) const;
+    // a wire end at the point: a port, a junction or, when taken, a point on a wire
+    bool  archEndAt(const QPointF& point, bool onWire, ArchWireEnd* end, QPointF* anchor) const;
+    void  archDragPreview(const QPointF& delta);
+    struct ArchDrag {
+        enum Kind { None, Element, Port, Junction, Level, Comment, Segment } kind = None;
+        QString id;
+        QString port;
+        int segment = -1;
+        QPointF press;
+        // the absolute point the item is anchored at: its centre, the port, the junction
+        QPointF origin;
+        bool moved = false;
+    } archDrag;
+    struct ArchWireDraw {
+        bool active = false;
+        ArchWireEnd start;
+        // the anchor of the start, then the bends
+        QPolygonF points;
+    } archWire;
+    bool archBanding = false;
+    QPointF archBandStart;
+    QString archElementType;
+    QGraphicsPathItem* archPreview = nullptr;
     // the highlighting follows the platformLanguage and markupLanguage parameters
     void updateTextLanguages();
     void  addItemsRecursively(QGraphicsItem* parent, Cyberiada::ElementCollection* element);

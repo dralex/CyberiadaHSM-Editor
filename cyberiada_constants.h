@@ -183,6 +183,11 @@
 // the id of the board of File > New > Architecture...: board, board2, ... (EDIT-ARCH-1)
 #define ARCH_BOARD_ID            "board"
 #define ARCH_BOARD_FIRST_NUMBER  2
+// the size of a new comment of an architecture
+#define ARCH_COMMENT_WIDTH       200
+#define ARCH_COMMENT_HEIGHT      100
+// the reach of a click on a port of an architecture
+#define ARCH_PORT_HIT            6
 
 // Text constants
 #define FONT_SIZE     12
@@ -224,6 +229,12 @@ enum class ToolType {
     NewExitPoint,
     NewComment,
     NewFormalComment,
+    // the tools of an architecture (docs/ARCH.md, Editing); Comment is NewComment
+    ArchWire,
+    ArchJunction,
+    ArchLevel,
+    // the element of the scene's archToolElementType()
+    ArchElement,
 };
 
 #endif

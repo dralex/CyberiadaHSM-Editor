@@ -172,6 +172,8 @@ public:
     // the drawn route in the scene (the item stays at the origin)
     QPainterPath path() const;
     QPointF labelPoint() const;
+    // the bounds follow the route: the layout is known once the item is in the scene
+    void updateBounds();
 
 private:
     const ArchWirePlace* place() const;
@@ -189,6 +191,9 @@ public:
     QString title() const;
     // the title drawn at the top left of a level, with its padding
     static QSizeF titleSize(const ArchElementPlace& place);
+
+protected:
+    void mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) override;
 
 private:
     static QString titleOf(const Cyberiada::Element* element);

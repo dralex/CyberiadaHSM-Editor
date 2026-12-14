@@ -58,11 +58,14 @@ private slots:
 	void test_open_file();
 	void test_editor_rules();
 	void test_editor();
+	void test_editor_drags();
+	void test_property_edits();
 
 private:
 	QGraphicsItem* item(const char* id);
 	// the value of the first row of the name under the selected element
 	QString row(const QString& name);
+	QtProperty* property(const QString& name);
 	CyberiadaSMModel* model;
 	CyberiadaSMEditorScene* scene;
 	CyberiadaSMPropertiesWidget* view;
@@ -71,6 +74,17 @@ private:
 QGraphicsItem* TestArch::item(const char* id)
 {
 	return scene->getMap().value(id);
+}
+
+QtProperty* TestArch::property(const QString& name)
+{
+	QList<QtProperty*> pending = view->properties();
+	while (!pending.isEmpty()) {
+		QtProperty* p = pending.takeFirst();
+		pending << p->subProperties();
+		if (p->propertyName() == name && p->subProperties().isEmpty()) return p;
+	}
+	return nullptr;
 }
 
 QString TestArch::row(const QString& name)
@@ -120,7 +134,16 @@ void TestArch::test_modes()
 	QVERIFY(scene->hasTool(ToolType::Zoom));
 	QVERIFY(!scene->hasTool(ToolType::NewState));
 	QVERIFY(!scene->hasTool(ToolType::Transition));
-	QVERIFY(!scene->hasTool(ToolType::NewComment));
+	QVERIFY(!scene->hasTool(ToolType::NewFormalComment));
+	// its own tools and the informal comment (EDIT-ARCH-3); none of them in HSM
+	QVERIFY(scene->hasTool(ToolType::NewComment));
+	QVERIFY(scene->hasTool(ToolType::ArchWire));
+	QVERIFY(scene->hasTool(ToolType::ArchJunction));
+	QVERIFY(scene->hasTool(ToolType::ArchLevel));
+	QVERIFY(scene->hasTool(ToolType::ArchElement));
+	QVERIFY(!modeHasTool(MODE_HSM, ToolType::ArchWire));
+	QVERIFY(!modeHasTool(MODE_FA, ToolType::ArchElement));
+	// the scene moves the items through ArchEditor: no item moves itself
 	QVERIFY(!(item("uno")->flags() & QGraphicsItem::ItemIsMovable));
 	QVERIFY(item("uno")->flags() & QGraphicsItem::ItemIsSelectable);
 }
@@ -398,7 +421,8 @@ void TestArch::test_parameters()
 	view->setScene(&otherScene);
 	view->slotElementSelected(other.elementToIndex(other.idToElement("R1")));
 	QCOMPARE(row("R"), QString("22 kOhm"));
-	QCOMPARE(row("tolerance"), QString("5 % (default)"));
+	// a default: the row marked, its value shown to be edited
+	QCOMPARE(row("tolerance (default)"), QString("5 %"));
 	view->slotElementSelected(other.elementToIndex(other.idToElement("socket15")));
 	QCOMPARE(row("U_max"), QString("16 V"));
 	view->setModel(model);
@@ -504,6 +528,104 @@ void TestArch::test_editor()
 	QCOMPARE(edited.undoStack()->count(), 4);
 	while (edited.undoStack()->canUndo()) edited.undoStack()->undo();
 	QVERIFY(edited.idToElement("R1:1") && edited.idToElement("j1") && !edited.idToElement("led1"));
+}
+
+void TestArch::test_editor_drags()
+{
+	CyberiadaSMModel edited(nullptr);
+	QVERIFY(edited.loadDocument("diagrams/arch-levels.graphml"));
+	ArchEditor editor(&edited, ArchElementItem::metrics());
+	QString error;
+	// dropped into a band: the child of the level; out of the bands: the root's at the point
+	QVERIFY(editor.drop("pc", QPointF(450, 330), &error));
+	QCOMPARE(QString::fromStdString(edited.idToElement("pc")->get_parent()->get_id()), QString("lReaction"));
+	QVERIFY(editor.drop("ok", QPointF(55, 600), &error));
+	const Cyberiada::ArchElement* ok = static_cast<const Cyberiada::ArchElement*>(edited.idToElement("ok"));
+	QCOMPARE(ok->get_parent()->get_type(), Cyberiada::elementArchitecture);
+	QCOMPARE(QPointF(ok->get_geometry_rect().x, ok->get_geometry_rect().y), QPointF(55, 600));
+	QCOMPARE(edited.undoStack()->count(), 2);
+	// a level: its kind a formal name, its time a quantity of seconds
+	QVERIFY(editor.setParameter("lScenario", "level", "planning", &error));
+	QVERIFY(editor.setParameter("lScenario", "time", "2s", &error));
+	const Cyberiada::Level* level = static_cast<const Cyberiada::Level*>(edited.idToElement("lScenario"));
+	QCOMPARE(QString::fromStdString(level->get_level_kind()), QString("planning"));
+	QCOMPARE(QString::fromStdString(level->get_time()), QString("2 s"));
+	QVERIFY(!editor.setParameter("lScenario", "time", "fast", &error));
+	QCOMPARE(error, QString("'fast' is not a time (10 ms)"));
+	QVERIFY(!editor.setParameter("lScenario", "level", "two words", &error));
+	QVERIFY(!editor.setParameter("lScenario", "colour", "red", &error));
+	QCOMPARE(edited.undoStack()->count(), 4);
+	// a comment in a band is its child
+	QString made;
+	QVERIFY(editor.newComment(QPointF(560, 0), "note", &error, &made));
+	QCOMPARE(QString::fromStdString(edited.idToElement(made)->get_parent()->get_id()), QString("lScenario"));
+
+	// an inner segment moves across itself, its neighbours stretching; an end one stays
+	CyberiadaSMModel wired(nullptr);
+	QVERIFY(wired.loadDocument("diagrams/arch-min.graphml"));
+	ArchEditor wiring(&wired, ArchElementItem::metrics());
+	QVERIFY(!wiring.moveSegment("w3", 0, QPointF(10, 0), &error));
+	QCOMPARE(error, QString("an end segment of a wire follows its end"));
+	QVERIFY(wiring.moveSegment("w3", 1, QPointF(10, 7), &error));
+	ArchLayout after(wired.rootDocument(), ArchElementItem::metrics());
+	QVERIFY(after.wire("w3")->stored);
+	QCOMPARE(after.wire("w3")->route, QPolygonF() << QPointF(245, 80) << QPointF(225, 80)
+	                                              << QPointF(225, 172.5) << QPointF(227, 172.5));
+	QCOMPARE(wired.undoStack()->count(), 1);
+}
+
+void TestArch::test_property_edits()
+{
+	CyberiadaSMModel other(this);
+	CyberiadaSMEditorScene otherScene(&other);
+	QVERIFY(other.loadDocument("diagrams/arch-min.graphml"));
+	otherScene.loadScene();
+	view->setModel(&other);
+	view->setScene(&otherScene);
+	auto select = [&](const char* id) { view->slotElementSelected(other.elementToIndex(other.idToElement(id))); };
+	auto record = [&](const char* id, const char* name) {
+		const Cyberiada::ArchElement* e = static_cast<const Cyberiada::ArchElement*>(other.idToElement(id));
+		return QString::fromStdString(e->get_record(name));
+	};
+	select("R1");
+	// the type, the definition and the ports read-only; the values edited (docs/ARCH.md)
+	QVERIFY(!property("Element Type")->isEnabled());
+	QVERIFY(!property("Definition")->isEnabled());
+	QVERIFY(view->isArchEditRow(property("R")) && property("R")->isEnabled());
+	QVERIFY(view->isArchEditRow(property("tolerance (default)")));
+	QVERIFY(view->isArchEditRow(property("ID")));
+	// a value: posted, one undo step, the text normalized
+	view->commitArchEdit(property("R"), "4.7kOhm");
+	QCoreApplication::processEvents();
+	QCOMPARE(record("R1", "R"), QString("4.7 kOhm"));
+	QCOMPARE(other.undoStack()->count(), 1);
+	// a refusal: the reason, nothing changed
+	select("R1");
+	view->commitArchEdit(property("R"), "22 V");
+	QCoreApplication::processEvents();
+	QCOMPARE(view->lastArchError(), QString("'22 V' is not a number of Ohm"));
+	QCOMPARE(record("R1", "R"), QString("4.7 kOhm"));
+	QCOMPARE(other.undoStack()->count(), 1);
+	// the id renames the element
+	select("R1");
+	view->commitArchEdit(property("ID"), "Rtop");
+	QCoreApplication::processEvents();
+	QVERIFY(other.idToElement("Rtop") && !other.idToElement("R1"));
+	// a junction keeps the id of the library
+	select("j1");
+	QVERIFY(!property("ID")->isEnabled());
+	// a choice list: the value of the entry chosen
+	ArchEditor editor(&other, ArchElementItem::metrics());
+	QString error;
+	QVERIFY(editor.newElement("led", "led1", nullptr, &error));
+	select("led1");
+	QVERIFY(view->isArchEditRow(property("color")));
+	view->commitArchEdit(property("color"), "red");
+	QCoreApplication::processEvents();
+	QCOMPARE(record("led1", "color"), QString("red"));
+	QCOMPARE(other.undoStack()->count(), 4);
+	view->setModel(model);
+	view->setScene(scene);
 }
 
 QTEST_MAIN(TestArch)

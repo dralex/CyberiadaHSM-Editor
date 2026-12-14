@@ -701,6 +701,12 @@ void ArchElementItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event)
         event->accept();
         return;
     }
+    // the title band renames (EDIT-ARCH-13)
+    if (s && titleRect().contains(event->pos())) {
+        s->requestArchRename(elementId);
+        event->accept();
+        return;
+    }
     ArchItem::mouseDoubleClickEvent(event);
 }
 
@@ -940,16 +946,22 @@ QPainterPath ArchWireItem::shape() const
     return s;
 }
 
-void ArchWireItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget*)
+void ArchWireItem::updateBounds()
 {
     const ArchWirePlace* p = place();
     if (!p || p->route.size() < 2) return;
-    // the bounds follow the route: the layout is known once the item is in the scene
     QRectF b = p->route.boundingRect().adjusted(-ARROW_SIZE, -ARROW_SIZE, ARROW_SIZE, ARROW_SIZE) | labelRect();
     if (b != bounds) {
         prepareGeometryChange();
         bounds = b;
     }
+}
+
+void ArchWireItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget*)
+{
+    const ArchWirePlace* p = place();
+    if (!p || p->route.size() < 2) return;
+    updateBounds();
     bool highlighted = isSelected() || inHighlightedNet(net());
     QColor color = highlighted ? SettingsManager::instance().getSelectionColor() : lineColor();
     QPen pen(color, WIRE_WIDTH, p->dataLink ? Qt::DashLine : Qt::SolidLine);
@@ -1015,6 +1027,21 @@ QString ArchLevelItem::titleOf(const Cyberiada::Element* element)
     if (!level->get_time().empty()) parts << QString::fromStdString(level->get_time());
     parts.removeAll(QString());
     return parts.join(QString::fromUtf8(TITLE_SEPARATOR));
+}
+
+void ArchLevelItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event)
+{
+    // the title renames the level (EDIT-ARCH-13)
+    QString id = QString::fromStdString(element->get_id());
+    const ArchLayout* l = layout();
+    const ArchElementPlace* place = l ? l->element(id) : nullptr;
+    CyberiadaSMEditorScene* s = archScene();
+    if (s && place && QRectF(bounds.topLeft(), titleSize(*place)).contains(event->pos())) {
+        s->requestArchRename(id);
+        event->accept();
+        return;
+    }
+    ArchItem::mouseDoubleClickEvent(event);
 }
 
 QPainterPath ArchLevelItem::shape() const

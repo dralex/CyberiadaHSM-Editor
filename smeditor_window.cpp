@@ -401,6 +401,11 @@ CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::newDocument()
             [this, doc]() { if (doc == current) updateEditActions(); });
     connect(doc->scene(), &CyberiadaSMEditorScene::toolChanged, this,
             [this, doc](ToolType tool) { if (doc == current) slotSceneToolChanged(tool); });
+    // queued: the dialog and the rebuild of the scene after the event that asked
+    connect(doc->scene(), &CyberiadaSMEditorScene::archRenameRequested, this,
+            [this, doc](const QString& id) { if (doc == current) slotArchRename(id); }, Qt::QueuedConnection);
+    connect(doc->scene(), &CyberiadaSMEditorScene::archEditRefused, this,
+            [this](const QString& reason) { slotArchEditRefused(reason); });
     connect(doc->view(), &CyberiadaSMGraphicsView::scaleChanged, this,
             [this, doc](qreal scale) { if (doc == current) slotZoomScaleChanged(scale); });
     connect(doc->scene(), &CyberiadaSMEditorScene::codeLanguageChanged, this,
@@ -3109,6 +3114,7 @@ void CyberiadaSMEditorWindow::updateTextActions()
     // a Markdown text exports its rendered pages (EDIT-MODE-18)
     actionExport->setEnabled(text->mode() == MODE_MARKDOWN);
     for (QAction* tool : toolActMap) tool->setEnabled(false);
+    updateArchTools(QString(), true);
     enableCanvasSwitches(false);
     actionSave->setEnabled(!text->isClean() && !readOnly);
     actionSaveAs->setEnabled(true);
@@ -3533,6 +3539,7 @@ void CyberiadaSMEditorWindow::updateDiffActions()
         << actionSave << actionSaveAs << actionCompare << actionZoomToSM;
     for (QAction* action : off) action->setEnabled(false);
     for (QAction* tool : toolActMap) tool->setEnabled(false);
+    updateArchTools(QString(), true);
     // a text diff copies the selection of its focused side (EDIT-MODE-24)
     actionCopy->setEnabled(text && text->focusedPane()->textCursor().hasSelection());
     enableCanvasSwitches(diff != nullptr);
@@ -3905,9 +3912,10 @@ void CyberiadaSMEditorWindow::updateEditActions()
     // copying changes nothing: a read-only tab is copied from too
     actionCopy->setEnabled(copyable);
     actionDeleteElement->setEnabled(deletable && !readOnly);
-    actionPaste->setEnabled(clipboardElement != nullptr && !readOnly);
-    // centring needs a parent frame: never on the top level (EDIT-TOOL-18)
-    bool centerable = model()->canCenterInParent(el);
+    actionPaste->setEnabled(clipboardElement != nullptr && !readOnly && !model()->isArchitecture());
+    // centring needs a parent frame: never on the top level (EDIT-TOOL-18); an architecture
+    // places by the drags
+    bool centerable = !model()->isArchitecture() && model()->canCenterInParent(el);
     actionCenterHorizontally->setEnabled(centerable && !readOnly);
     actionCenterVertically->setEnabled(centerable && !readOnly);
 
@@ -3942,6 +3950,7 @@ void CyberiadaSMEditorWindow::updateEditActions()
             i.value()->setEnabled(!readOnly);
         }
     }
+    updateArchTools(mode, readOnly);
     if ((readOnly && currentTool != ToolType::Select && currentTool != ToolType::Pan &&
          currentTool != ToolType::Zoom) || !modeHasTool(mode, currentTool)) {
         actionSelectTool->setChecked(true);
@@ -4561,6 +4570,7 @@ void CyberiadaSMEditorWindow::initializeTools()
     actionSelectTool->setChecked(true);
 
     connect(toolGroup, &QActionGroup::triggered, this, &CyberiadaSMEditorWindow::slotToolSelected);
+    initArchTools();
 
     // the zoom tool-options toolbar: actions (not tools), shown only when the
     // zoom tool is active
@@ -4627,7 +4637,10 @@ void CyberiadaSMEditorWindow::initializeTools()
 void CyberiadaSMEditorWindow::slotToolSelected(QAction *action)
 {
     if (!current) return;   // a text tab has no canvas
-    currentTool = toolActMap.key(action, ToolType::Select);
+    // an element tool of an architecture places its type (EDIT-ARCH-3)
+    QString elementType = archElementTypeOf(action);
+    currentTool = elementType.isEmpty() ? toolActMap.key(action, ToolType::Select) : ToolType::ArchElement;
+    if (!elementType.isEmpty()) scene()->setArchElementType(elementType);
     // the scene is the source of truth; setting it emits nothing, so drive the
     // view and the option bars here
     scene()->setCurrentTool(currentTool);
@@ -4647,9 +4660,11 @@ void CyberiadaSMEditorWindow::slotToolSelected(QAction *action)
         {ToolType::NewSubmachineState, "new-submachine-state"},
         {ToolType::NewEntryPoint, "new-entry-point"}, {ToolType::NewExitPoint, "new-exit-point"},
         {ToolType::NewComment, "new-comment"}, {ToolType::NewFormalComment, "new-formal-comment"},
+        {ToolType::ArchWire, "wire"}, {ToolType::ArchJunction, "junction"}, {ToolType::ArchLevel, "level"},
     };
     QMap<ToolType, QString>::const_iterator v = verbs.find(currentTool);
     if (v != verbs.end()) GestureLog::instance().logGesture("tool " + v.value());
+    if (!elementType.isEmpty()) GestureLog::instance().logGesture("tool element " + elementType);
 }
 
 void CyberiadaSMEditorWindow::slotFitContent() {
@@ -4785,6 +4800,13 @@ void CyberiadaSMEditorWindow::slotNewChoise() {}
 void CyberiadaSMEditorWindow::slotDeleteElement()
 {
     if (!current) return;   // a text tab has no canvas
+    if (model()->isArchitecture()) {
+        QString error;
+        if (!scene()->selectedItems().isEmpty() && !archDeleteSelected(&error)) {
+            QMessageBox::warning(this, tr("Delete"), error);
+        }
+        return;
+    }
     // a focused point goes, not the transition selected with it (EDIT-KEYS-9)
     DotSignal* point = dynamic_cast<DotSignal*>(scene()->focusItem());
     if (point && point->isVisible() && point->isDeleteable()) {

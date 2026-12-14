@@ -1,0 +1,5 @@
+# a drag is one undo step: undone, the document as read (EDIT-ARCH-14)
+press 45 80
+drag 55 120
+release 45 260
+undo

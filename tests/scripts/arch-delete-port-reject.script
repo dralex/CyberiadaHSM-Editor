@@ -1,0 +1,3 @@
+# Delete of a selected port is refused, the document unchanged (docs/ARCH.md, Input)
+click 440 135
+delete-selected

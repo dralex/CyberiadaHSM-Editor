@@ -1,0 +1,368 @@
+/* -----------------------------------------------------------------------------
+ * CyberiadaPro, the Cyberiada State Machine Editor
+ * -----------------------------------------------------------------------------
+ *
+ * The window side of an architecture: the tools, Delete, Rename, New Architecture
+ * (docs/ARCH.md, Editing)
+ *
+ * Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see https://www.gnu.org/licenses/
+ *
+ * ----------------------------------------------------------------------------- */
+
+#include <QActionGroup>
+#include <QApplication>
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QInputDialog>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPainter>
+#include <QPushButton>
+#include <QSvgRenderer>
+#include <QToolButton>
+#include <QUndoStack>
+#include <QWidgetAction>
+
+#include "smeditor_window.h"
+#include "arch_edit.h"
+#include "cyberiadasm_editor_arch_items.h"
+#include "cyberiadasm_editor_scene.h"
+#include "cyberiadasm_model.h"
+#include "document_mode.h"
+#include "element_library.h"
+#include "gesture_log.h"
+
+static const int ICON_SIZE = 24;
+static const double ICON_PEN = 2;
+static const double ICON_DOT = 3.5;
+// the symbol drawn inside the icon
+static const double ICON_INSET = 2;
+static const char* const KIND_BOARD = "board";
+static const char* const KIND_VIRTUAL = "virtual";
+// a platform name, an example: not translated
+static const char* const PLATFORM_EXAMPLE = "ArduinoUno";
+
+enum class ArchIcon { Wire, Junction, Level, Board, Block };
+
+static QColor iconColor()
+{
+    return qApp->palette().color(QPalette::WindowText);
+}
+
+static QIcon archIcon(ArchIcon kind)
+{
+    QPixmap pixmap(ICON_SIZE, ICON_SIZE);
+    pixmap.fill(Qt::transparent);
+    QPainter p(&pixmap);
+    p.setRenderHint(QPainter::Antialiasing);
+    QColor color = iconColor();
+    p.setPen(QPen(color, ICON_PEN));
+    const double s = ICON_SIZE;
+    switch (kind) {
+    case ArchIcon::Wire:
+        p.drawPolyline(QPolygonF() << QPointF(s * 0.1, s * 0.25) << QPointF(s * 0.5, s * 0.25)
+                                   << QPointF(s * 0.5, s * 0.75) << QPointF(s * 0.9, s * 0.75));
+        break;
+    case ArchIcon::Junction:
+        p.drawLine(QPointF(s * 0.1, s * 0.5), QPointF(s * 0.9, s * 0.5));
+        p.drawLine(QPointF(s * 0.5, s * 0.5), QPointF(s * 0.5, s * 0.9));
+        p.setBrush(color);
+        p.drawEllipse(QPointF(s * 0.5, s * 0.5), ICON_DOT, ICON_DOT);
+        break;
+    case ArchIcon::Level:
+        p.drawRect(QRectF(s * 0.1, s * 0.2, s * 0.8, s * 0.6));
+        p.setBrush(color);
+        p.drawRect(QRectF(s * 0.1, s * 0.2, s * 0.4, s * 0.15));
+        break;
+    case ArchIcon::Board:
+        p.drawRect(QRectF(s * 0.2, s * 0.2, s * 0.6, s * 0.6));
+        for (double x = 0.3; x < 0.8; x += 0.2) {
+            p.drawLine(QPointF(s * x, s * 0.05), QPointF(s * x, s * 0.2));
+            p.drawLine(QPointF(s * x, s * 0.8), QPointF(s * x, s * 0.95));
+        }
+        break;
+    case ArchIcon::Block:
+        p.drawRect(QRectF(s * 0.15, s * 0.25, s * 0.7, s * 0.5));
+        break;
+    }
+    return QIcon(pixmap);
+}
+
+// the symbol of the definition in the text color of the palette, else a block
+static QIcon elementIcon(const ElementDefinition& definition)
+{
+    QSvgRenderer* symbol = ElementLibrary::instance().symbol(definition);
+    if (!symbol || !symbol->isValid()) {
+        return archIcon(definition.kind == KIND_BOARD ? ArchIcon::Board : ArchIcon::Block);
+    }
+    QPixmap pixmap(ICON_SIZE, ICON_SIZE);
+    pixmap.fill(Qt::transparent);
+    QPainter p(&pixmap);
+    p.setRenderHint(QPainter::Antialiasing);
+    symbol->render(&p, QRectF(ICON_INSET, ICON_INSET, ICON_SIZE - 2 * ICON_INSET, ICON_SIZE - 2 * ICON_INSET));
+    p.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    p.fillRect(pixmap.rect(), iconColor());
+    return QIcon(pixmap);
+}
+
+static QString elementTitle(const ElementDefinition& definition)
+{
+    QString title = ElementLibrary::instance().text(definition, definition.title);
+    return title.isEmpty() ? definition.id : title;
+}
+
+void CyberiadaSMEditorWindow::initArchTools()
+{
+    struct Tool {
+        QAction** action;
+        ToolType tool;
+        ArchIcon icon;
+        QString text;
+        QString tip;
+        const char* name;
+    };
+    const Tool tools[] = {
+        { &actionArchWire, ToolType::ArchWire, ArchIcon::Wire, tr("Wire"),
+          tr("Wire: click a port or a junction, the bends, then a port, a junction or a wire"), "actionArchWire" },
+        { &actionArchJunction, ToolType::ArchJunction, ArchIcon::Junction, tr("Junction"),
+          tr("Junction: click a wire"), "actionArchJunction" },
+        { &actionArchLevel, ToolType::ArchLevel, ArchIcon::Level, tr("Level"),
+          tr("Level: drag a band across the elements"), "actionArchLevel" },
+    };
+    for (const Tool& t : tools) {
+        QAction* a = new QAction(archIcon(t.icon), t.text, this);
+        a->setObjectName(t.name);
+        a->setToolTip(t.tip);
+        a->setCheckable(true);
+        a->setVisible(false);
+        toolGroup->addAction(a);
+        toolActMap[t.tool] = a;
+        toolTips.insert(a, t.tip);
+        // before Comment: Wire, Junction, Level, Comment (docs/ARCH.md, Editing)
+        elementToolBar->insertAction(actionNewComment, a);
+        *t.action = a;
+    }
+
+    // More...: every type of the library, with a search
+    archMoreMenu = new QMenu(this);
+    archMoreSearch = new QLineEdit(archMoreMenu);
+    archMoreSearch->setPlaceholderText(tr("Search"));
+    archMoreSearch->setClearButtonEnabled(true);
+    QWidgetAction* search = new QWidgetAction(archMoreMenu);
+    search->setDefaultWidget(archMoreSearch);
+    archMoreMenu->addAction(search);
+    connect(archMoreSearch, &QLineEdit::textChanged, this, [this](const QString& text) {
+        for (QAction* a : archMoreMenu->actions()) {
+            if (qobject_cast<QWidgetAction*>(a)) continue;
+            a->setVisible(text.isEmpty() || a->text().contains(text, Qt::CaseInsensitive));
+        }
+    });
+    connect(archMoreMenu, &QMenu::aboutToShow, this, [this]() {
+        archMoreSearch->clear();
+        archMoreSearch->setFocus();
+    });
+    actionArchMore = new QAction(tr("More..."), this);
+    actionArchMore->setObjectName("actionArchMore");
+    actionArchMore->setToolTip(tr("More elements of the library"));
+    actionArchMore->setMenu(archMoreMenu);
+    actionArchMore->setVisible(false);
+    elementToolBar->addAction(actionArchMore);
+    if (QToolButton* button = qobject_cast<QToolButton*>(elementToolBar->widgetForAction(actionArchMore))) {
+        button->setPopupMode(QToolButton::InstantPopup);
+    }
+
+    // File > New > Architecture..., after the automaton
+    actionNewArchitecture = new QAction(tr("Architecture..."), this);
+    actionNewArchitecture->setObjectName("actionNewArchitecture");
+    QList<QAction*> news = menuNew->actions();
+    int fa = news.indexOf(actionNewFA);
+    menuNew->insertAction(fa >= 0 && fa + 1 < news.size() ? news.at(fa + 1) : nullptr, actionNewArchitecture);
+    connect(actionNewArchitecture, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotNewArchitecture);
+}
+
+void CyberiadaSMEditorWindow::rebuildArchElementTools()
+{
+    QStringList ids = ElementLibrary::instance().ids();
+    if (ids == archElementIds && !archElementActions.isEmpty()) return;
+    archElementIds = ids;
+    for (QAction* a : archElementActions.keys()) {
+        toolGroup->removeAction(a);
+        elementToolBar->removeAction(a);
+        delete a;
+    }
+    archElementActions.clear();
+    for (QAction* s : archSeparators) {
+        elementToolBar->removeAction(s);
+        delete s;
+    }
+    archSeparators.clear();
+    for (QAction* a : archMoreMenu->actions()) {
+        if (!qobject_cast<QWidgetAction*>(a)) {
+            archMoreMenu->removeAction(a);
+            delete a;
+        }
+    }
+    // the boards, the virtual elements, the devices and the passive elements (EDIT-ARCH-3)
+    QList<const ElementDefinition*> groups[3];
+    for (const QString& id : ids) {
+        const ElementDefinition* d = ElementLibrary::instance().definition(id);
+        if (!d || !d->readable) continue;
+        int group = d->kind == KIND_BOARD ? 0 : (d->kind == KIND_VIRTUAL ? 1 : 2);
+        groups[group].append(d);
+    }
+    for (const QList<const ElementDefinition*>& group : groups) {
+        if (group.isEmpty()) continue;
+        archSeparators << elementToolBar->insertSeparator(actionArchMore);
+        for (const ElementDefinition* d : group) {
+            QIcon icon = elementIcon(*d);
+            QString title = elementTitle(*d);
+            QAction* a = new QAction(icon, title, this);
+            a->setObjectName("actionArchElement-" + d->id);
+            a->setToolTip(title + " (" + d->id + ")");
+            a->setCheckable(true);
+            toolGroup->addAction(a);
+            elementToolBar->insertAction(actionArchMore, a);
+            archElementActions.insert(a, d->id);
+            QAction* entry = archMoreMenu->addAction(icon, title + " (" + d->id + ")");
+            connect(entry, &QAction::triggered, a, &QAction::trigger);
+        }
+    }
+}
+
+void CyberiadaSMEditorWindow::updateArchTools(const QString& mode, bool readOnly)
+{
+    // the first document comes before the tools
+    if (!actionArchMore) return;
+    bool arch = mode == MODE_ARCH;
+    if (arch) rebuildArchElementTools();
+    // the HSM tools give way to the architecture ones, and back (docs/ARCH.md, Editing)
+    for (auto i = toolActMap.constBegin(); i != toolActMap.constEnd(); i++) {
+        bool archTool = !modeHasTool(MODE_HSM, i.key());
+        i.value()->setVisible(arch ? modeHasTool(MODE_ARCH, i.key()) : !archTool);
+    }
+    for (QAction* a : archElementActions.keys()) {
+        a->setVisible(arch);
+        a->setEnabled(arch && !readOnly);
+    }
+    for (QAction* s : archSeparators) s->setVisible(arch);
+    actionArchMore->setVisible(arch);
+    actionArchMore->setEnabled(arch && !readOnly);
+}
+
+bool CyberiadaSMEditorWindow::archDeleteSelected(QString* error)
+{
+    if (!current || !model()->isArchitecture()) {
+        *error = "not an architecture";
+        return false;
+    }
+    QStringList ids = scene()->selectedIds();
+    if (ids.isEmpty()) {
+        *error = "nothing is selected";
+        return false;
+    }
+    // the refusals of ArchEditor::remove first: a refusal changes nothing
+    for (const QString& id : ids) {
+        Cyberiada::Element* e = model()->idToElement(id);
+        if (e && e->get_type() == Cyberiada::elementPort) {
+            *error = "a port goes with its element and its wires";
+            return false;
+        }
+        if (e && e->get_type() == Cyberiada::elementFormalComment) {
+            *error = "the metainformation is not deleted";
+            return false;
+        }
+    }
+    ArchEditor editor(model(), ArchElementItem::metrics());
+    int before = model()->undoStack()->count();
+    model()->beginUndoStep(tr("Delete"));
+    bool ok = true;
+    for (const QString& id : ids) {
+        // gone with an element deleted before it
+        if (!model()->idToElement(id)) continue;
+        if (!editor.remove(id, error)) {
+            ok = false;
+            break;
+        }
+    }
+    model()->endUndoStep();
+    if (!ok && model()->undoStack()->count() > before) model()->undoStack()->undo();
+    return ok;
+}
+
+void CyberiadaSMEditorWindow::slotArchRename(const QString& id)
+{
+    // the batch renames by its verb (rename-element, set-title)
+    if (qApp->property("batchMode").toBool()) return;
+    if (!current || !model()->isArchitecture() || model()->readOnly()) return;
+    Cyberiada::Element* element = model()->idToElement(id);
+    if (!element) return;
+    bool level = element->get_type() == Cyberiada::elementLevel;
+    QString title = level ? tr("Rename Level") : tr("Rename");
+    QString value = level ? QString::fromStdString(element->get_name()) : id;
+    for (;;) {
+        bool ok = false;
+        QString text = QInputDialog::getText(this, title, level ? tr("Name:") : tr("Id:"), QLineEdit::Normal,
+                                             value, &ok).trimmed();
+        if (!ok || text == value) return;
+        ArchEditor editor(model(), ArchElementItem::metrics());
+        QString error;
+        if (level ? editor.setTitle(id, text, &error) : editor.renameElement(id, text, &error)) {
+            scene()->archSelect(QStringList() << (level ? id : text));
+            return;
+        }
+        // asked again with the reason (EDIT-ARCH-13)
+        QMessageBox::warning(this, title, error);
+        value = text;
+    }
+}
+
+void CyberiadaSMEditorWindow::slotArchEditRefused(const QString& reason)
+{
+    // the scene shows it at the cursor; the log keeps it for the diagnosis
+    GestureLog::instance().logGesture("# refused: " + reason);
+}
+
+void CyberiadaSMEditorWindow::slotNewArchitecture()
+{
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("New Architecture"));
+    QFormLayout* form = new QFormLayout(&dialog);
+    QLineEdit* platform = new QLineEdit(&dialog);
+    platform->setPlaceholderText(PLATFORM_EXAMPLE);
+    form->addRow(tr("Platform:"), platform);
+    QComboBox* board = new QComboBox(&dialog);
+    board->addItem(tr("(none)"), QString());
+    for (const QString& id : ElementLibrary::instance().ids()) {
+        const ElementDefinition* d = ElementLibrary::instance().definition(id);
+        if (d && d->readable && d->kind == KIND_BOARD) board->addItem(elementIcon(*d), elementTitle(*d), id);
+    }
+    form->addRow(tr("Board:"), board);
+    QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    form->addRow(buttons);
+    QPushButton* ok = buttons->button(QDialogButtonBox::Ok);
+    ok->setEnabled(false);
+    connect(platform, &QLineEdit::textChanged, ok,
+            [ok](const QString& text) { ok->setEnabled(!text.trimmed().isEmpty()); });
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    if (dialog.exec() != QDialog::Accepted) return;
+    QString error;
+    if (!newArchitectureDocument(platform->text(), board->currentData().toString(), &error)) {
+        QMessageBox::warning(this, tr("New Architecture"), error);
+    }
+}

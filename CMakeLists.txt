@@ -155,6 +155,7 @@ add_library(CyberiadaEditorCore STATIC
     cyberiadasm_undo.cpp
   cyberiadasm_view.cpp
   smeditor_window.cpp
+  smeditor_window_arch.cpp
   document_mode.h document_mode.cpp
   editor_document.h editor_document.cpp
   text_document.h text_document.cpp
@@ -206,6 +207,7 @@ add_library(CyberiadaEditorCore STATIC
   cyberiadasm_properties_widget.cpp
   cyberiadasm_editor_view.cpp
   cyberiadasm_editor_scene.cpp
+  cyberiadasm_editor_scene_arch.cpp
   cyberiadasm_editor_items.cpp
   batch_driver.h batch_driver.cpp
   batch_script.h batch_script.cpp

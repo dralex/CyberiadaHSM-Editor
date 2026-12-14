@@ -4,7 +4,9 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.101 (2026-12-15), the editing of an architecture by the batch verbs
+**Document version:** 0.102 (2026-12-15), the editing of an architecture in the window
+implemented (stage 4c, §4.23): the tools, the drags, Rename, File > New > Architecture... and the
+Properties; 0.101 (2026-12-15), the editing of an architecture by the batch verbs
 implemented (stage 4b, §4.23), the room kept by a pushed item counts the texts; 0.100 (2026-12-15), the editing of an architecture specified (stage 4,
 §4.23: the board asked by File > New > Architecture..., the tools of the library until the
 platform catalog, F2 Rename, the verbs `set-title` and `set-run`); 0.99 (2026-12-14), the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`,
@@ -2595,8 +2597,9 @@ the opening of `EDIT-ARCH-13`, the dump of `EDIT-ARCH-17`. 0.100 specifies the e
 (stage 4): `EDIT-ARCH-1`, `3`, `5`, `6`, `8..10`, the editing of `EDIT-ARCH-12`, `13`, `14`,
 `17`; the checks (`EDIT-ARCH-15`), the implicit view (`EDIT-ARCH-16`), the execution context and
 the instances in the programs come with the platform catalog (stage 6). 0.101 implements the
-edits through the batch verbs (stage 4b) and the `new-architecture` verb of `EDIT-ARCH-1`; the
-tools, the drags, the dialogs and the Properties editing come with stage 4c.
+edits through the batch verbs (stage 4b) and the `new-architecture` verb of `EDIT-ARCH-1`; 0.102
+the tools, the drags, the dialogs and the Properties editing (stage 4c): the stage 4 edits
+are implemented but those of the checks, the implicit view and the execution context.
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the

@@ -169,6 +169,8 @@ void CyberiadaSMEditorScene::slotModelAboutToBeReset()
     // a transient draw item of an in-progress gesture would dangle once the items are
     // rebuilt: drop it now so its later removeItem/delete cannot touch a freed object
     if (creationPreview) { removeItem(creationPreview); delete creationPreview; creationPreview = nullptr; creating = false; }
+    // the gesture of an architecture is dropped with the items it was over
+    archCancel();
     if (transitionDrawLine) { removeItem(transitionDrawLine); delete transitionDrawLine; transitionDrawLine = nullptr; }
     transitionSource = nullptr;
     // the links read their comments: they go before the document does
@@ -908,6 +910,8 @@ void CyberiadaSMEditorScene::addArchItems(QGraphicsItem* parent, Cyberiada::Elem
         elementIdToItemMap.insert(child->get_id(), item);
         addSceneItem(item);
         applyItemZ(item, child->get_type());
+        // hit by a click before its first paint (a batch run paints never)
+        if (ArchWireItem* wire = dynamic_cast<ArchWireItem*>(item)) wire->updateBounds();
     }
 }
 
@@ -1051,6 +1055,7 @@ void CyberiadaSMEditorScene::loadScene(bool fit)
     // gesture is not delivered to a freed item
     if (QGraphicsItem* grabber = mouseGrabberItem()) grabber->ungrabMouse();
     if (QGraphicsItem* focus = focusItem()) focus->clearFocus();
+    archDropPreview();
     clear();
 
     MY_ASSERT(elementIdToItemMap.isEmpty());
@@ -1256,6 +1261,10 @@ void CyberiadaSMEditorScene::mousePressEvent(QGraphicsSceneMouseEvent* event)
         loggingPressed = true;
         loggingLastPoint = event->scenePos();
     }
+    if (event->button() == Qt::LeftButton && model->isArchitecture() && archPress(event)) {
+        event->accept();
+        return;
+    }
     if (event->button() == Qt::LeftButton && isCreationTool(currentTool) &&
         handleCreationPress(event)) {
         event->accept();
@@ -1275,6 +1284,10 @@ void CyberiadaSMEditorScene::mouseMoveEvent(QGraphicsSceneMouseEvent* event)
             loggingLastPoint = p;
         }
     }
+    if (model && model->isArchitecture() && archMove(event)) {
+        event->accept();
+        return;
+    }
     if (transitionDrawLine) {
         transitionDrawLine->setLine(QLineF(transitionDrawLine->line().p1(), event->scenePos()));
         event->accept();
@@ -1290,7 +1303,9 @@ void CyberiadaSMEditorScene::mouseMoveEvent(QGraphicsSceneMouseEvent* event)
 
 void CyberiadaSMEditorScene::mouseReleaseEvent(QGraphicsSceneMouseEvent* event)
 {
-    if (transitionDrawLine && event->button() == Qt::LeftButton) {
+    if (event->button() == Qt::LeftButton && model->isArchitecture() && archRelease(event)) {
+        // applied through ArchEditor: the scene was rebuilt
+    } else if (transitionDrawLine && event->button() == Qt::LeftButton) {
         finishTransitionDraw(event->scenePos(), event->modifiers());   // creates the transition and reverts to Select
         // the finish path skips the base release handler; release any leaked grab
         // (a DotSignal grabbed the mouse on press) so later presses route correctly

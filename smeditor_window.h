@@ -43,6 +43,7 @@
 class QToolBar;
 class QImage;
 class QComboBox;
+class QLineEdit;
 class QMenu;
 class QUndoGroup;
 class QTabBar;
@@ -113,6 +114,9 @@ public:
     // (EDIT-ARCH-1); a board type not in the library is refused with no tab
     bool                    newArchitectureDocument(const QString& platform, const QString& board,
                                                     QString* error = nullptr);
+    // Delete in an architecture: the selected elements through ArchEditor, one undo step
+    // (docs/ARCH.md, Input); a refusal changes nothing
+    bool                    archDeleteSelected(QString* error);
     // a new untitled text tab in a text mode (EDIT-MODE-13)
     TextDocument*           newTextDocument(const QString& mode);
     // a text file in a text tab by its extension; a clean untitled tab gives way
@@ -708,6 +712,28 @@ private:
     QMap<ToolType, QToolBar*> toolOptionBars;
     QToolBar* zoomOptionsToolBar = nullptr;
     QComboBox* zoomCombo = nullptr;
+
+    // the tools of an architecture (smeditor_window_arch.cpp, EDIT-ARCH-3): instead of the
+    // HSM ones in the mode arch
+    void initArchTools();
+    // the element tools follow the library on the search path of the active tab
+    void rebuildArchElementTools();
+    void updateArchTools(const QString& mode, bool readOnly);
+    // the element type of an element tool, empty for another action
+    QString archElementTypeOf(QAction* action) const { return archElementActions.value(action); }
+    void slotArchRename(const QString& id);
+    void slotNewArchitecture();
+    void slotArchEditRefused(const QString& reason);
+    QAction* actionArchWire = nullptr;
+    QAction* actionArchJunction = nullptr;
+    QAction* actionArchLevel = nullptr;
+    QAction* actionArchMore = nullptr;
+    QAction* actionNewArchitecture = nullptr;
+    QMenu* archMoreMenu = nullptr;
+    QLineEdit* archMoreSearch = nullptr;
+    QList<QAction*> archSeparators;
+    QMap<QAction*, QString> archElementActions;
+    QStringList archElementIds;
 };
 
 #endif

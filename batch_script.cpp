@@ -46,6 +46,7 @@
 #include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_scene.h"
 #include "document_mode.h"
+#include "element_library.h"
 #include "smeditor_window.h"
 #include "cyberiada_constants.h"
 #include "cyberiadasm_dump.h"
@@ -892,7 +893,9 @@ static bool runGesture(CyberiadaSMEditorScene* scene, const QStringList& tokens,
 		return runTextVerb(scene, tokens, error);
 	}
 	if (cmd == "tool") {
-		if (tokens.size() != 2) { *error = "tool requires a name"; return false; }
+		// element <type>: the element tool of an architecture (EDIT-ARCH-3)
+		bool element = tokens.size() == 3 && tokens.at(1) == "element";
+		if (tokens.size() != 2 && !element) { *error = "tool requires a name (element <type>)"; return false; }
 		static const QMap<QString, ToolType> tools = {
 			{"select", ToolType::Select}, {"pan", ToolType::Pan}, {"zoom", ToolType::Zoom},
 			{"transition", ToolType::Transition},
@@ -905,6 +908,8 @@ static bool runGesture(CyberiadaSMEditorScene* scene, const QStringList& tokens,
 			{"new-entry-point", ToolType::NewEntryPoint},
 			{"new-exit-point", ToolType::NewExitPoint},
 			{"new-comment", ToolType::NewComment}, {"new-formal-comment", ToolType::NewFormalComment},
+			{"wire", ToolType::ArchWire}, {"junction", ToolType::ArchJunction}, {"level", ToolType::ArchLevel},
+			{"element", ToolType::ArchElement},
 		};
 		QMap<QString, ToolType>::const_iterator it = tools.find(tokens.at(1));
 		if (it == tools.end()) { *error = "unknown tool '" + tokens.at(1) + "'"; return false; }
@@ -913,6 +918,13 @@ static bool runGesture(CyberiadaSMEditorScene* scene, const QStringList& tokens,
 			*error = "the tool " + tokens.at(1) + " is not in the " +
 				(scene->toolMode() == MODE_FA ? QString("FA") : scene->toolMode()) + " mode";
 			return false;
+		}
+		if (element) {
+			if (!ElementLibrary::instance().definition(tokens.at(2))) {
+				*error = "no element type '" + tokens.at(2) + "' in the library";
+				return false;
+			}
+			scene->setArchElementType(tokens.at(2));
 		}
 		scene->setCurrentTool(it.value());
 		return true;
@@ -1756,10 +1768,15 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 			} else if (cmd == "delete-selected") {
 				if (scene->selectedItems().isEmpty()) {
 					message = "nothing is selected";
+				} else if (model->isArchitecture()) {
+					// the reason of a refusal, not a message box (docs/ARCH.md, Input)
+					ok = win->archDeleteSelected(&message);
 				} else {
 					win->actionDeleteElement->trigger();
 					ok = true;
 				}
+			} else if ((cmd == "copy" || cmd == "cut" || cmd == "paste") && model->isArchitecture()) {
+				message = "'" + cmd + "' is not a verb of an architecture";
 			} else if (cmd == "copy" || cmd == "cut") {
 				if (scene->selectedItems().isEmpty()) {
 					message = "nothing is selected";

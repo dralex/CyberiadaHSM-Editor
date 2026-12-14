@@ -23,7 +23,10 @@
 
 #include <QtTest>
 #include <QScrollBar>
+#include <QComboBox>
+#include <QLineEdit>
 #include <QMenu>
+#include <QWidgetAction>
 #include <cmath>
 #include "smeditor_window.h"
 #include "code_highlighter.h"
@@ -35,6 +38,7 @@
 #include "cyberiadasm_model.h"
 #include "cyberiadasm_editor_view.h"
 #include "cyberiadasm_editor_scene.h"
+#include "element_library.h"
 
 class TestWindow: public QObject {
 	Q_OBJECT
@@ -61,6 +65,7 @@ private slots:
 	void test_docks_follow_tab();
 	void test_dock_titles_bold();
 	void test_dock_sizes_on_switch();
+	void test_arch_tools();
 
 private:
 	CyberiadaSMEditorWindow* window;
@@ -428,8 +433,11 @@ void TestWindow::test_menu_refactor()
 	QVERIFY(window->menuFile->actions().contains(window->menuNew->menuAction()));
 	QList<QAction*> news = window->menuNew->actions();
 	QCOMPARE(news.mid(0, 2), QList<QAction*>() << window->actionNew << window->actionNewFA);
+	// an architecture after the automaton (EDIT-ARCH-1)
+	QAction* architecture = window->findChild<QAction*>("actionNewArchitecture");
+	QVERIFY(architecture && news.value(2) == architecture);
 	QMenu* newText = window->menuNew->findChild<QMenu*>("menuNewText");
-	QVERIFY(newText && news.value(2) == newText->menuAction());
+	QVERIFY(newText && news.value(3) == newText->menuAction());
 	QCOMPARE(newText->actions().size(), textModes().size());
 	QVERIFY(window->menuView->actions().contains(window->actionFASymbols));
 }
@@ -720,4 +728,76 @@ void TestWindow::test_dock_sizes_on_switch()
 }
 
 QTEST_MAIN(TestWindow)
+// the tools of an architecture instead of the HSM ones, an element tool, Esc, Delete, File >
+// New > Architecture... (EDIT-ARCH-1/3, docs/ARCH.md, Editing)
+void TestWindow::test_arch_tools()
+{
+	ElementLibrary::instance().setCustomPath(QStringList() << "../elements");
+	EditorDocument* first = window->currentTab();
+	QVERIFY(window->openFile("diagrams/arch-min.graphml"));
+	EditorDocument* arch = window->currentTab();
+	QAction* wire = window->findChild<QAction*>("actionArchWire");
+	QAction* led = window->findChild<QAction*>("actionArchElement-led");
+	QAction* board = window->findChild<QAction*>("actionArchElement-arduino-uno-r3");
+	QAction* more = window->findChild<QAction*>("actionArchMore");
+	QVERIFY(wire && led && board && more);
+	QVERIFY(wire->isVisible() && wire->isEnabled() && led->isVisible() && led->isEnabled() && more->isVisible());
+	QVERIFY(!window->actionNewState->isVisible() && !window->actionNewTransition->isVisible());
+	QVERIFY(!window->actionNewFormalComment->isVisible());
+	QVERIFY(window->actionNewComment->isVisible() && window->actionNewComment->isEnabled());
+	QVERIFY(!window->actionPaste->isEnabled());
+	// More... lists the readable types of the library
+	int entries = 0;
+	for (QAction* a : more->menu()->actions()) {
+		if (!qobject_cast<QWidgetAction*>(a)) entries++;
+	}
+	QCOMPARE(entries, ElementLibrary::instance().ids().size());
+	// an element tool arms the scene with its type; a click places it selected, the tool stays
+	CyberiadaSMEditorScene* scene = window->getScene();
+	led->trigger();
+	QCOMPARE(scene->getCurrentTool(), ToolType::ArchElement);
+	QCOMPARE(scene->archToolElementType(), QString("led"));
+	QPoint at = window->sceneView->mapFromScene(QPointF(100, 300));
+	QTest::mouseClick(window->sceneView->viewport(), Qt::LeftButton, Qt::NoModifier, at);
+	QVERIFY(window->getModel()->idToElement("led1"));
+	QCOMPARE(scene->selectedIds(), QStringList() << "led1");
+	QCOMPARE(scene->getCurrentTool(), ToolType::ArchElement);
+	// Esc: back to Select
+	window->sceneView->setFocus();
+	QTest::keyClick(window->sceneView->viewport(), Qt::Key_Escape);
+	QCOMPARE(scene->getCurrentTool(), ToolType::Select);
+	QVERIFY(window->actionSelectTool->isChecked());
+	// Delete: the selection through ArchEditor, R1 with its wires in one undo step
+	int steps = window->getModel()->undoStack()->count();
+	QTest::mouseClick(window->sceneView->viewport(), Qt::LeftButton, Qt::NoModifier,
+	                  window->sceneView->mapFromScene(QPointF(160, 115)));
+	QCOMPARE(scene->selectedIds(), QStringList() << "R1");
+	window->actionDeleteElement->trigger();
+	QVERIFY(!window->getModel()->idToElement("R1") && !window->getModel()->idToElement("w1"));
+	QVERIFY(window->getModel()->idToElement("led1"));
+	QCOMPARE(window->getModel()->undoStack()->count(), steps + 1);
+	// a diagram tab: the HSM tools back
+	window->setCurrentDocument(first);
+	QVERIFY(window->actionNewState->isVisible() && !wire->isVisible() && !led->isVisible() && !more->isVisible());
+	QVERIFY(window->closeDocument(arch, true));
+	// File > New > Architecture...: the platform and the board asked, the board placed
+	QTimer::singleShot(0, window, []() {
+		QWidget* dialog = QApplication::activeModalWidget();
+		QVERIFY(dialog);
+		QLineEdit* platform = dialog->findChild<QLineEdit*>();
+		QComboBox* boards = dialog->findChild<QComboBox*>();
+		QVERIFY(platform && boards);
+		platform->setText("ArduinoUno");
+		boards->setCurrentIndex(boards->findData("arduino-uno-r3"));
+		QMetaObject::invokeMethod(dialog, "accept");
+	});
+	window->findChild<QAction*>("actionNewArchitecture")->trigger();
+	EditorDocument* created = window->currentTab();
+	QVERIFY(created != first && window->getModel()->isArchitecture());
+	const Cyberiada::Element* placed = window->getModel()->idToElement("board");
+	QVERIFY(placed && placed->get_type() == Cyberiada::elementArchElement);
+	window->setCurrentDocument(first);
+	QVERIFY(window->closeDocument(created, true));
+}
+
 #include "l4-window.moc"

@@ -56,6 +56,12 @@ public:
 	void                     editMultilineProperty(QtProperty* property);
 	// open the fragment dialog for a subject's Fragment row (EDIT-TOOL-16)
 	void                     editFragmentProperty(QtProperty* property, const CodeLanguage* language);
+	// an editable row of an architecture (docs/ARCH.md, The properties): a text is committed
+	// when its line is left, a choice when it is chosen; each one ArchEditor edit
+	bool                     isArchEditRow(QtProperty* property) const { return archEdits.contains(property); }
+	void                     commitArchEdit(QtProperty* property, const QString& text);
+	// the reason of the last refused edit of an architecture, shown at the cursor
+	QString                  lastArchError() const { return archError; }
 
 public slots:
 	void                     slotElementSelected(const QModelIndex& index);
@@ -86,6 +92,19 @@ private:
     bool                     updating;
     // the free-form metainformation rows, mapped to their canonical parameter key
     QMap<QtProperty*, QString> metaStringKeys;
+    struct ArchEdit {
+        enum Kind { Id, Title, Parameter, Run, LevelName, LevelKind, LevelTime } kind;
+        // the parameter
+        QString name;
+        // as shown
+        QString value;
+        // a choice row: the values of its entries, the first one none (the default)
+        QStringList choices;
+    };
+    QMap<QtProperty*, ArchEdit> archEdits;
+    QString                  archError;
+    void                     applyArchEdit(ArchEdit::Kind kind, const QString& id, const QString& name,
+                                           const QString& value);
 
 
 	enum CyberiadaPropertyName {
@@ -204,7 +223,7 @@ private:
 
 	void                        clearProperties();
 	void                        newElement(Cyberiada::Element* new_element);
-	// the read-only rows of an element, a port, a junction, a level or a connection
+	// the rows of an element, a port, a junction, a level or a connection
 	void                        addArchProperties(QtProperty* element_group);
     void                        updateElement();
 	// the string value of a row, read from its own manager (string or multiline)

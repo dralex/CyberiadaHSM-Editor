@@ -1,0 +1,12 @@
+# the element, junction and comment tools place by a click; Esc leaves the tool (EDIT-ARCH-3/10)
+tool element led
+click 100 300
+click 100 420
+tool junction
+click 316.63 250
+click 600 30
+tool new-comment
+click 760 420
+tool element button
+key escape
+click 40 420

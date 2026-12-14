@@ -30,6 +30,7 @@
 #include <QSet>
 
 #include "arch_router.h"
+#include "cyberiada_constants.h"
 #include "cyberiadasm_model.h"
 #include "element_library.h"
 
@@ -531,6 +532,33 @@ bool ArchEditor::setTitle(const QString& id, const QString& title, QString* erro
 bool ArchEditor::setParameter(const QString& id, const QString& name, const QString& value, QString* error)
 {
     if (!editable(error)) return false;
+    Cyberiada::Element* found = find(id);
+    if (found && found->get_type() == Cyberiada::elementLevel) {
+        Cyberiada::Level* level = static_cast<Cyberiada::Level*>(found);
+        QString text = value.trimmed();
+        if (name == CYBERIADA_ARCH_RECORD_LEVEL) {
+            if (!formalName(text)) {
+                *error = "the kind of a level is a formal name";
+                return false;
+            }
+            return change("level", [&]() { level->set_record(CYBERIADA_ARCH_RECORD_LEVEL, toStd(text)); return true; },
+                          error);
+        }
+        if (name == CYBERIADA_ARCH_RECORD_TIME) {
+            double seconds = 0;
+            QString normalized;
+            if (!quantity(text, UNIT_TIME, &seconds, &normalized) || seconds <= 0) {
+                *error = "'" + text + "' is not a time (10 ms)";
+                return false;
+            }
+            return change("time", [&]() {
+                level->set_record(CYBERIADA_ARCH_RECORD_TIME, toStd(normalized));
+                return true;
+            }, error);
+        }
+        *error = "a level has its kind (level) and time";
+        return false;
+    }
     Cyberiada::ArchElement* element = archElement(id, error);
     if (!element) return false;
     for (const char* reserved : RESERVED) {
@@ -711,6 +739,69 @@ bool ArchEditor::movePort(const QString& id, const QString& name, const QPointF&
     }, error);
 }
 
+bool ArchEditor::drop(const QString& id, const QPointF& point, QString* error)
+{
+    if (!editable(error)) return false;
+    Cyberiada::Element* element = find(id);
+    if (!element) {
+        *error = "no element '" + id + "'";
+        return false;
+    }
+    Cyberiada::ElementType type = element->get_type();
+    if (type != Cyberiada::elementArchElement && type != Cyberiada::elementJunction &&
+        type != Cyberiada::elementComment) {
+        // a level is the root's; the rest is refused by move
+        return move(id, point, nullptr, error);
+    }
+    ArchLayout layout(document(), metrics);
+    QPointF origin;
+    Cyberiada::ElementCollection* parent = parentAt(layout, point, &origin);
+    if (parent == element->get_parent()) return move(id, point - origin, nullptr, error);
+    return change("move", [&]() {
+        if (type == Cyberiada::elementArchElement) storeDrawn(layout, static_cast<Cyberiada::ArchElement*>(element));
+        QList<SubjectRef> subjects = captureSubjects();
+        reparent(element, parent, point - origin);
+        rebindSubjects(subjects);
+        return true;
+    }, error);
+}
+
+bool ArchEditor::moveSegment(const QString& wire, int segment, const QPointF& offset, QString* error)
+{
+    if (!editable(error)) return false;
+    Cyberiada::Element* element = find(wire);
+    if (!element || element->get_type() != Cyberiada::elementConnection) {
+        *error = "no wire '" + wire + "'";
+        return false;
+    }
+    ArchLayout layout(document(), metrics);
+    const ArchWirePlace* place = layout.wire(wire);
+    if (!place) {
+        *error = "the wire '" + wire + "' is not drawn";
+        return false;
+    }
+    QPolygonF route = place->route;
+    // the end segments follow the ports
+    if (segment < 1 || segment + 2 >= route.size()) {
+        *error = "an end segment of a wire follows its end";
+        return false;
+    }
+    bool horizontal = qAbs(route[segment].y() - route[segment + 1].y()) <= EDIT_EPSILON;
+    QPointF across = horizontal ? QPointF(0, offset.y()) : QPointF(offset.x(), 0);
+    if (qAbs(across.x()) + qAbs(across.y()) <= EDIT_EPSILON) return true;
+    route[segment] += across;
+    route[segment + 1] += across;
+    QPolygonF via = route.mid(1, route.size() - 2);
+    Cyberiada::Connection* connection = static_cast<Cyberiada::Connection*>(element);
+    return change("move segment", [&]() {
+        pinPort(layout, str(connection->source_element_id()));
+        pinPort(layout, str(connection->target_element_id()));
+        connection->update(relativePolyline(via, route.first()));
+        connection->update(Cyberiada::Point(0, 0), Cyberiada::Point(0, 0));
+        return true;
+    }, error);
+}
+
 bool ArchEditor::resolve(const ArchLayout& layout, const ArchWireEnd& end, End* resolved, QString* error) const
 {
     if (end.atPoint) {
@@ -811,6 +902,24 @@ bool ArchEditor::newWire(const ArchWireEnd& from, const ArchWireEnd& to, const Q
     }, error);
 }
 
+bool ArchEditor::newComment(const QPointF& at, const QString& body, QString* error, QString* created)
+{
+    if (!editable(error)) return false;
+    ArchLayout layout(document(), metrics);
+    QPointF origin;
+    Cyberiada::ElementCollection* parent = parentAt(layout, at, &origin);
+    QString made;
+    bool ok = change("new comment", [&]() {
+        QPointF center = at - origin;
+        Cyberiada::Comment* comment = document()->new_comment(parent, toStd(body),
+            Cyberiada::Rect(center.x(), center.y(), ARCH_COMMENT_WIDTH, ARCH_COMMENT_HEIGHT));
+        made = str(comment->get_id());
+        return true;
+    }, error);
+    if (ok && created) *created = made;
+    return ok;
+}
+
 bool ArchEditor::newJunction(const QPointF& at, QString* error, QString* created)
 {
     if (!editable(error)) return false;
@@ -832,7 +941,7 @@ bool ArchEditor::newJunction(const QPointF& at, QString* error, QString* created
 }
 
 bool ArchEditor::newLevel(const QString& kind, const QString& time, double top, double height, const QString& name,
-                          QString* error)
+                          QString* error, QString* created)
 {
     if (!editable(error)) return false;
     if (kind.isEmpty()) {
@@ -895,11 +1004,13 @@ bool ArchEditor::newLevel(const QString& kind, const QString& time, double top, 
                                 place->rect().translated(place->scene - place->center) });
         }
     }
-    return change("new level", [&]() {
+    QString made;
+    bool ok = change("new level", [&]() {
         QList<SubjectRef> subjects = captureSubjects();
         Cyberiada::Level* level = document()->new_level(architecture(), toStd(name.isEmpty() ? kind : name),
                                                         toStd(kind), rectOf(band.center(), band.size()));
         level->set_record(CYBERIADA_ARCH_RECORD_TIME, toStd(timeText));
+        made = str(level->get_id());
         // the band grown to hold its content under its title: the layout keeps it then
         ArchLayout banded(document(), metrics);
         const ArchElementPlace* place = banded.element(str(level->get_id()));
@@ -916,6 +1027,8 @@ bool ArchEditor::newLevel(const QString& kind, const QString& time, double top, 
         rebindSubjects(subjects);
         return true;
     }, error);
+    if (ok && created) *created = made;
+    return ok;
 }
 
 bool ArchEditor::remove(const QString& id, QString* error)

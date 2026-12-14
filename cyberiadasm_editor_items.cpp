@@ -123,8 +123,9 @@ bool CyberiadaSMEditorAbstractItem::hasGeometry()
 bool CyberiadaSMEditorAbstractItem::isEditable() const
 {
     const CyberiadaSMEditorScene* s = dynamic_cast<const CyberiadaSMEditorScene*>(scene());
-    // inspected, or locked by a plugin session that keeps the view interactive (EDIT-PLUG-41)
-    return element->has_geometry() &&
+    // inspected, or locked by a plugin session that keeps the view interactive (EDIT-PLUG-41);
+    // an architecture is edited by the scene's gestures (docs/ARCH.md, Input)
+    return element->has_geometry() && !model->isArchitecture() &&
            s && const_cast<CyberiadaSMEditorScene*>(s)->getCurrentTool() == ToolType::Select &&
            !model->readOnly();
 }

@@ -83,6 +83,10 @@ void CyberiadaSMGraphicsView::setCurrentTool(ToolType tool) {
     case ToolType::NewExitPoint:
     case ToolType::NewComment:
     case ToolType::NewFormalComment:
+    case ToolType::ArchWire:
+    case ToolType::ArchJunction:
+    case ToolType::ArchLevel:
+    case ToolType::ArchElement:
         viewport()->setCursor(Qt::CrossCursor);
         break;
     default:

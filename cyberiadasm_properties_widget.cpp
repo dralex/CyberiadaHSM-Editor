@@ -21,6 +21,7 @@
  *
  * ----------------------------------------------------------------------------- */
 
+#include <QCursor>
 #include <QDebug>
 #include <QMenu>
 #include <QAction>
@@ -29,6 +30,7 @@
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QToolButton>
+#include <QToolTip>
 
 #include "myassert.h"
 #include "cyberiadasm_properties_widget.h"
@@ -40,7 +42,9 @@
 #include "dialogs/multilinetextdialog.h"
 #include "subject_fragment.h"
 #include "dialogs/fragmentdialog.h"
+#include "arch_edit.h"
 #include "arch_layout.h"
+#include "cyberiadasm_editor_arch_items.h"
 
 CyberiadaSMPropertiesWidget::CyberiadaSMPropertiesWidget(QWidget *parent):
 	QtTreePropertyBrowser(parent), model(NULL), element(NULL)
@@ -283,6 +287,7 @@ void CyberiadaSMPropertiesWidget::slotRowsAboutToBeRemoved(const QModelIndex& pa
 void CyberiadaSMPropertiesWidget::clearProperties()
 {
 	metaStringKeys.clear();
+	archEdits.clear();
 	groupManager->clear();
 	stringManager->clear();
 	enumManager->clear();
@@ -290,6 +295,47 @@ void CyberiadaSMPropertiesWidget::clearProperties()
 	rectManager->clear();
 	dateManager->clear();
 	boolManager->clear();
+}
+
+void CyberiadaSMPropertiesWidget::commitArchEdit(QtProperty* property, const QString& text)
+{
+    auto e = archEdits.constFind(property);
+    if (e == archEdits.constEnd() || !element || text == e->value) return;
+    // left twice (Return, then the focus): once
+    archEdits[property].value = text;
+    ArchEdit::Kind kind = e->kind;
+    QString name = e->name;
+    QString id = QString::fromStdString(element->get_id());
+    // posted: the edit resets the model, which removes the editor that asked
+    QMetaObject::invokeMethod(this, [this, kind, id, name, text]() { applyArchEdit(kind, id, name, text); },
+                              Qt::QueuedConnection);
+}
+
+void CyberiadaSMPropertiesWidget::applyArchEdit(ArchEdit::Kind kind, const QString& id, const QString& name,
+                                                const QString& value)
+{
+    if (!model || !model->isArchitecture()) return;
+    ArchEditor editor(model, ArchElementItem::metrics());
+    QString error;
+    bool ok = false;
+    switch (kind) {
+    case ArchEdit::Id:        ok = editor.renameElement(id, value.trimmed(), &error); break;
+    case ArchEdit::Title:
+    case ArchEdit::LevelName: ok = editor.setTitle(id, value.trimmed(), &error); break;
+    case ArchEdit::Run:       ok = editor.setRun(id, value.trimmed(), &error); break;
+    case ArchEdit::Parameter:
+    case ArchEdit::LevelKind:
+    case ArchEdit::LevelTime: ok = editor.setParameter(id, name, value, &error); break;
+    }
+    archError = ok ? QString() : error;
+    if (ok) {
+        // a renamed element is selected by its new id
+        if (scene) scene->archSelect(QStringList() << (kind == ArchEdit::Id ? value.trimmed() : id));
+        return;
+    }
+    // the rows back to the document, the reason at the cursor
+    QToolTip::showText(QCursor::pos(), error, this);
+    scheduleRebuild();
 }
 
 // a posted call, not a zero QTimer: Qt 5.12 runs QTimer::singleShot(0) on a member as a
@@ -555,6 +601,11 @@ QWidget* NameLineEditFactory::createEditor(QtStringPropertyManager* manager, QtP
     QWidget* editor = QtLineEditFactory::createEditor(manager, property, parent);
     QLineEdit* line = qobject_cast<QLineEdit*>(editor);
     if (line && owner->isNameProperty(property)) new AutoreplaceFilter(line, autoreplaceProse);
+    if (line && owner->isArchEditRow(property)) {
+        CyberiadaSMPropertiesWidget* widget = owner;
+        connect(line, &QLineEdit::editingFinished, widget,
+                [widget, line, property]() { widget->commitArchEdit(property, line->text()); });
+    }
     return editor;
 }
 
@@ -574,6 +625,15 @@ void CyberiadaSMPropertiesWidget::slotPropertyChanged(QtProperty* p)
     if (model && model->readOnly()) return;
 
     if (!element) return;
+
+    if (model->isArchitecture()) {
+        // a text row is committed by its line (commitArchEdit); a choice when it is chosen
+        auto e = archEdits.constFind(p);
+        if (e != archEdits.constEnd() && !e->choices.isEmpty()) {
+            commitArchEdit(p, e->choices.value(enumManager->value(p)));
+        }
+        return;
+    }
 
     const CyberiadaProperty& cp = findProperty(p);
     Cyberiada::ElementType type = element->get_type();
@@ -1196,15 +1256,30 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 {
 	const ArchLayout* layout = scene ? scene->archLayout() : nullptr;
 	const ArchNets* nets = scene ? scene->archNets() : nullptr;
+	// a row is read-only unless it is an edit (docs/ARCH.md, The properties)
 	auto row = [this](QtProperty* group, const QString& name, const QString& value) {
 		QtProperty* p = constructProperty(propArchString, name);
 		stringManager->setValue(p, value);
 		group->addSubProperty(p);
+		p->setEnabled(false);
+		return p;
+	};
+	auto edit = [this](QtProperty* p, ArchEdit::Kind kind, const QString& name, const QString& value) {
+		p->setEnabled(true);
+		archEdits.insert(p, ArchEdit{ kind, name, value, QStringList() });
+	};
+	auto text = [&](QtProperty* group, const QString& label, const QString& value, ArchEdit::Kind kind,
+	                const QString& name) {
+		edit(row(group, label, value), kind, name, value);
 	};
 	auto netText = [nets](int net) {
 		return nets && net >= 0 ? nets->members(net).join(", ") : QString();
 	};
 	QString id = QString::fromStdString(element->get_id());
+	if (QtProperty* idRow = findQtProperty(element_group, findPropertyStruct(propID).propName)) {
+		if (element->get_type() == Cyberiada::elementArchElement) edit(idRow, ArchEdit::Id, QString(), id);
+		else idRow->setEnabled(false);
+	}
 	switch (element->get_type()) {
 	case Cyberiada::elementArchElement: {
 		const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
@@ -1213,38 +1288,61 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 		row(element_group, tr("Element Type", "Property name"), type);
 		row(element_group, tr("Definition", "Property name"),
 		    place && place->known ? place->definition.file : tr("unknown type"));
-		row(element_group, tr("Title", "Property name"), QString::fromStdString(arch->get_title()));
-		if (!arch->get_run().empty()) row(element_group, tr("Run", "Property name"), QString::fromStdString(arch->get_run()));
+		text(element_group, tr("Title", "Property name"), QString::fromStdString(arch->get_title()), ArchEdit::Title,
+		     QString());
+		// a board runs a program (ARCH-extension 4.3)
+		QString run = QString::fromStdString(arch->get_run());
+		if (place && place->known && place->definition.kind == "board") {
+			text(element_group, tr("Run", "Property name"), run, ArchEdit::Run, QString());
+		} else if (!run.isEmpty()) {
+			row(element_group, tr("Run", "Property name"), run);
+		}
 		if (arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
 			row(element_group, tr("Architecture", "Property name"),
 			    QString::fromStdString(arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)));
 		}
-		// the stored values, the defaults of the others marked
+		// the stored values; a default shown with its row marked, a required one marked
 		QtProperty* parameters = constructProperty(propArchGroup, tr("Parameters", "Property name"));
 		QSet<QString> listed;
 		if (place && place->known) {
 			for (const ElementParameter& parameter : place->definition.parameters) {
 				listed.insert(parameter.name);
 				std::string name = parameter.name.toStdString();
-				if (arch->has_record(name)) {
-					row(parameters, parameter.name, QString::fromStdString(arch->get_record(name)));
-				} else if (!parameter.defaultValue.isUndefined() && !parameter.defaultValue.isNull()) {
-					QString value = parameter.defaultValue.toVariant().toString();
-					if (!parameter.unit.isEmpty()) value += " " + parameter.unit;
-					row(parameters, parameter.name, tr("%1 (default)").arg(value));
-				} else {
-					row(parameters, parameter.name, parameter.required ? tr("(required)") : QString());
+				bool stored = arch->has_record(name);
+				QString value = stored ? QString::fromStdString(arch->get_record(name)) : QString();
+				QString defaultText;
+				if (!parameter.defaultValue.isUndefined() && !parameter.defaultValue.isNull()) {
+					defaultText = parameter.defaultValue.toVariant().toString();
+					if (!parameter.unit.isEmpty()) defaultText += " " + parameter.unit;
 				}
+				QString label = parameter.name;
+				if (!stored && !defaultText.isEmpty()) label = tr("%1 (default)").arg(parameter.name);
+				else if (!stored && parameter.required) label = tr("%1 (required)").arg(parameter.name);
+				if (parameter.choices.isEmpty()) {
+					text(parameters, label, stored ? value : defaultText, ArchEdit::Parameter, parameter.name);
+					continue;
+				}
+				// a choice list: the first entry is none, the default then
+				QStringList choices = QStringList() << QString() << parameter.choices;
+				if (stored && !parameter.choices.contains(value)) choices << value;
+				QStringList names = choices;
+				names[0] = defaultText.isEmpty() ? QString() : tr("default: %1").arg(defaultText);
+				QtProperty* p = enumManager->addProperty(label);
+				enumManager->setEnumNames(p, names);
+				enumManager->setValue(p, stored ? choices.indexOf(value) : 0);
+				parameters->addSubProperty(p);
+				archEdits.insert(p, ArchEdit{ ArchEdit::Parameter, parameter.name, value, choices });
 			}
 		}
 		static const char* const reserved[] = { CYBERIADA_ARCH_RECORD_TYPE, CYBERIADA_ARCH_RECORD_NAME,
 		                                        CYBERIADA_ARCH_RECORD_DESCRIPTION, CYBERIADA_ARCH_RECORD_RUN,
 		                                        CYBERIADA_ARCH_RECORD_ARCHITECTURE };
 		for (const char* r : reserved) listed.insert(r);
+		// the built-in settings of a board (serial.baud) and the records the definition lacks
 		for (const Cyberiada::Record& record : arch->get_records()) {
 			QString name = QString::fromStdString(record.name);
 			if (listed.contains(name)) continue;
-			row(parameters, name, QString::fromStdString(record.value));
+			text(parameters, name, QString::fromStdString(record.value), ArchEdit::Parameter, name);
 		}
 		if (!parameters->subProperties().isEmpty()) addProperty(parameters);
 		if (place && !place->ports.isEmpty()) {
@@ -1291,8 +1389,12 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 		break;
 	case Cyberiada::elementLevel: {
 		const Cyberiada::Level* level = static_cast<const Cyberiada::Level*>(element);
-		row(element_group, tr("Kind", "Property name"), QString::fromStdString(level->get_level_kind()));
-		row(element_group, tr("Time", "Property name"), QString::fromStdString(level->get_time()));
+		text(element_group, tr("Name", "Property name"), QString::fromStdString(level->get_name()),
+		     ArchEdit::LevelName, QString());
+		text(element_group, tr("Kind", "Property name"), QString::fromStdString(level->get_level_kind()),
+		     ArchEdit::LevelKind, CYBERIADA_ARCH_RECORD_LEVEL);
+		text(element_group, tr("Time", "Property name"), QString::fromStdString(level->get_time()),
+		     ArchEdit::LevelTime, CYBERIADA_ARCH_RECORD_TIME);
 		break;
 	}
 	case Cyberiada::elementConnection: {

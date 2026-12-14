@@ -1,0 +1,10 @@
+# the Wire tool: a port, two bends, a port; a refused end keeps the wire; Esc drops it (EDIT-ARCH-8)
+new-element led led1 100 300
+tool wire
+click 160 312.5
+click 200 330
+click 200 197.62
+click 412.63 197.62
+click 40 312.5
+click 328.63 280
+key escape
