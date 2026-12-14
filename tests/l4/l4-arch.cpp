@@ -594,6 +594,9 @@ void TestArch::test_property_edits()
 	QVERIFY(view->isArchEditRow(property("R")) && property("R")->isEnabled());
 	QVERIFY(view->isArchEditRow(property("tolerance (default)")));
 	QVERIFY(view->isArchEditRow(property("ID")));
+	// the common rows: the name of an element is its id, its type the kind of the item
+	QVERIFY(!property("Name")->isEnabled() && !view->isArchEditRow(property("Name")));
+	QVERIFY(!property("Type")->isEnabled());
 	// a value: posted, one undo step, the text normalized
 	view->commitArchEdit(property("R"), "4.7kOhm");
 	QCoreApplication::processEvents();
@@ -624,6 +627,27 @@ void TestArch::test_property_edits()
 	QCoreApplication::processEvents();
 	QCOMPARE(record("led1", "color"), QString("red"));
 	QCOMPARE(other.undoStack()->count(), 4);
+
+	// a level: one name row, edited, beside its kind and time
+	CyberiadaSMModel levels(this);
+	CyberiadaSMEditorScene levelsScene(&levels);
+	QVERIFY(levels.loadDocument("diagrams/arch-levels.graphml"));
+	levelsScene.loadScene();
+	view->setModel(&levels);
+	view->setScene(&levelsScene);
+	view->slotElementSelected(levels.elementToIndex(levels.idToElement("lScenario")));
+	int names = 0;
+	QList<QtProperty*> pending = view->properties();
+	while (!pending.isEmpty()) {
+		QtProperty* p = pending.takeFirst();
+		pending << p->subProperties();
+		if (p->propertyName() == "Name") names++;
+	}
+	QCOMPARE(names, 1);
+	QVERIFY(view->isArchEditRow(property("Name")) && view->isArchEditRow(property("Time")));
+	view->commitArchEdit(property("Name"), "Sequencer");
+	QCoreApplication::processEvents();
+	QCOMPARE(QString::fromStdString(levels.idToElement("lScenario")->get_name()), QString("Sequencer"));
 	view->setModel(model);
 	view->setScene(scene);
 }

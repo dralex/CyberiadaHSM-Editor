@@ -1280,6 +1280,17 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 		if (element->get_type() == Cyberiada::elementArchElement) edit(idRow, ArchEdit::Id, QString(), id);
 		else idRow->setEnabled(false);
 	}
+	// the common rows: the type, and the name, which only a level edits (an element's is its id)
+	if (QtProperty* typeRow = findQtProperty(element_group, findPropertyStruct(propType).propName)) {
+		typeRow->setEnabled(false);
+	}
+	if (QtProperty* nameRow = findQtProperty(element_group, findPropertyStruct(propName).propName)) {
+		if (element->get_type() == Cyberiada::elementLevel) {
+			edit(nameRow, ArchEdit::LevelName, QString(), QString::fromStdString(element->get_name()));
+		} else {
+			nameRow->setEnabled(false);
+		}
+	}
 	switch (element->get_type()) {
 	case Cyberiada::elementArchElement: {
 		const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
@@ -1389,8 +1400,6 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 		break;
 	case Cyberiada::elementLevel: {
 		const Cyberiada::Level* level = static_cast<const Cyberiada::Level*>(element);
-		text(element_group, tr("Name", "Property name"), QString::fromStdString(level->get_name()),
-		     ArchEdit::LevelName, QString());
 		text(element_group, tr("Kind", "Property name"), QString::fromStdString(level->get_level_kind()),
 		     ArchEdit::LevelKind, CYBERIADA_ARCH_RECORD_LEVEL);
 		text(element_group, tr("Time", "Property name"), QString::fromStdString(level->get_time()),
