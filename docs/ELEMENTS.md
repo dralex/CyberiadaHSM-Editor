@@ -1,6 +1,7 @@
 # The Element Library — Format
 
-**Document version:** 0.1 (2026-12-13), specified, not implemented.
+**Document version:** 0.2 (2026-12-14), the speaker of hsm-box in the first set; 0.1
+(2026-12-13), specified, not implemented.
 
 The element library describes the **hardware** an architecture is built from: boards, devices,
 passive parts and the virtual elements of a drawing. It says what a part *is* (its ports, its
@@ -185,7 +186,7 @@ breaking change of the library.
 | `button` | device | 1, 2 | |
 | `led` | device | anode, cathode | `color` |
 | `lcd1602-i2c` | device | VCC, GND, SDA (`i2c-sda`, shared), SCL (`i2c-scl`, shared) | `address` (0x27, 0x3F) |
-| `dfplayer-mini` | device | VCC, GND, RX (`digital`: a software serial), TX, BUSY, SPK1, SPK2 | |
+| `speaker` | device | IN (`digital`: a square wave), VCC (`power`: a board pin may switch it), GND | |
 | `resistor` | passive | 1, 2 | `R`, `tolerance` |
 | `potentiometer` | passive | 1, W, 2 | `R` |
 | `socket` | passive | + | `U_max` |
