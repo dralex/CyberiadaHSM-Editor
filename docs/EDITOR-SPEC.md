@@ -5,7 +5,8 @@ editor behaviour. This document is used as the root specification for the test s
 used within the project.
 
 **Document version:** 0.99 (2026-12-14), the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`,
-implemented; the platform path moved to `EDIT-PROJ-10`); 0.98 (2026-12-13), the projects, the
+implemented; the platform path moved to `EDIT-PROJ-10`; the name, the platform and the
+instances of an architecture in its metainformation Properties, `EDIT-ARCH-2`); 0.98 (2026-12-13), the projects, the
 architecture mode and the records (`EDIT-PROJ`, `EDIT-ARCH`, `EDIT-DATA`, specified)
 
 **Related authorities:**
@@ -2587,9 +2588,11 @@ An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
   platform and opens an untitled tab with its board. *ARCH-extension 3; design*
-- `EDIT-ARCH-2` MUST [A]: the root is drawn without a border and a title; the canvas
-  background names the platform and lists the instances of the programs with their types,
-  pins, events and methods, switched by View > Instances (on by default). *design*
+- `EDIT-ARCH-2` MUST [A]: the root is drawn without a border and a title, on the HSM canvas
+  with nothing painted on it but the items; the document's name and platform are its
+  metainformation, a node of the tree with its Properties (`EDIT-META-1..4`), whose read-only
+  *Execution context* section lists the instances of the programs with their types, pins,
+  events and methods (0.99). *design*
 - `EDIT-ARCH-3` MUST [A]: the element tools are Select, Pan, Zoom, Wire, Junction, Power, Ground,
   Level, Comment, the board of the platform, the types the platform drives and those of the document,
   and More... (the library with a search); a click of an element tool places the element there

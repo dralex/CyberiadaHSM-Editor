@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
 **Document version:** 0.2 (2026-12-14), stage 2, the element library (ElementLibrary), done;
+the name, the platform and the instances in the metainformation Properties, not on the canvas;
 0.1 (2026-12-13), specified (stage 0); stage 1, the libraries, done (2026-12-14); stages 3-9 are
 not implemented.
 
@@ -73,9 +74,12 @@ the EXT-ARCH profile of compat-tests (testing spec §2.10). What it uses:
   switch to HSM or FA: the kinds of the documents differ.
 * File > New > Architecture... asks for the platform (the PlatformCatalog) and places its
   board.
-* The root is not drawn as a state machine: no border and no title, the canvas is the root.
-  The canvas background names the platform and lists the program instances
-  (ExecutionContext), switched by View > Instances.
+* The root is not drawn as a state machine: no border and no title. The canvas is the HSM
+  canvas (the grid, the snap); nothing is painted on it but the items.
+* The document's name and platform are its metainformation (`CGML_META`), a node of the tree
+  with its Properties, as in HSM (`EDIT-META-1..4`). From stage 6 these Properties show the
+  *Execution context*, read-only: per program, the built-ins and the instances with their
+  types, pins, events and methods (ExecutionContext).
 
 ## The items
 
@@ -147,6 +151,8 @@ Every edit is one undo step (the document snapshot, as in HSM).
   are stored (ARCH-extension 4.1).
 * A board shows its built-in settings (`serial.baud`) and the `run` file chooser.
 * *In the programs* is the instance the sync writes; the row is read-only.
+* The metainformation node: Name, Platform and the free parameters; from stage 6 the
+  *Execution context* section.
 
 ## The implicit view and Create Architecture
 
