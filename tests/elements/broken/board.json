@@ -1,0 +1,50 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "board",
+    "kind": "board",
+    "title": "Board",
+    "ports": {
+        "P1": {
+            "kind": "pin",
+            "number": 1
+        },
+        "P2": {
+            "kind": "pin",
+            "number": 2
+        }
+    },
+    "headers": [
+        {
+            "name": "top",
+            "side": "top",
+            "pins": [
+                "P1",
+                "P9"
+            ]
+        },
+        {
+            "name": "bottom",
+            "side": "under",
+            "pins": [
+                "P1",
+                "P2"
+            ]
+        },
+        "edge"
+    ],
+    "internal": {
+        "led": {
+            "title": "LED",
+            "element": "led",
+            "ports": [
+                "P2",
+                "P7"
+            ],
+            "parameters": {
+                "z": 1,
+                "a": 2
+            }
+        },
+        "radio": 5
+    }
+}

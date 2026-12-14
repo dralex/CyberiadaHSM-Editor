@@ -1,8 +1,8 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.2 (2026-12-14), stage 2, the element library (ElementLibrary); 0.1
-(2026-12-13), specified (stage 0); stage 1, the libraries, done (2026-12-14); stages 3-9 are not
-implemented.
+**Document version:** 0.2 (2026-12-14), stage 2, the element library (ElementLibrary), done;
+0.1 (2026-12-13), specified (stage 0); stage 1, the libraries, done (2026-12-14); stages 3-9 are
+not implemented.
 
 The requirements are `EDIT-PROJ`, `EDIT-ARCH` and `EDIT-DATA` in `EDITOR-SPEC.md` (§4.22-4.24).
 The formats are the architecture dialect (cyberiadaml-compat-tests `docs/ARCH-extension.md`),
@@ -171,8 +171,8 @@ of the file on the disk reloads them (the disk check of the Git core).
 
 **ElementLibrary** (`element_library.h`). The definitions on the search path of ELEMENTS.md:
 the project's `elements/`, then `--element-path` alone, else `CYBERIADA_ELEMENT_PATH`, the
-user's folder and the system's. One per window, as the plugin registry; the batch uses the
-window's.
+user's folder and the system's. One per process, as the plugin registry; the batch sets the
+project of the active tab's file before its dump.
 
 ```
 ElementLibrary                                     ElementDefinition (read once, cached)
@@ -265,7 +265,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | # | Stage | Depends on |
 |---|---|---|
 | 1 | the dialect in libcyberiadaml, mlpp, the binding and the py/js cores; EXT-ARCH in compat-tests | the library docs; done |
-| 2 | the element library files and symbols; ElementLibrary | ELEMENTS.md |
+| 2 | the element library files and symbols; ElementLibrary | ELEMENTS.md; done |
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2 |
 | 4 | the editing: the tools, the wires, the ports, the levels, the batch verbs, the laws | 3 |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1 |

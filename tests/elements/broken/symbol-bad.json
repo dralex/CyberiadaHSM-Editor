@@ -1,0 +1,8 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "symbol-bad",
+    "kind": "passive",
+    "title": "Symbol",
+    "symbol": "symbols/not-svg.svg",
+    "ports": {}
+}

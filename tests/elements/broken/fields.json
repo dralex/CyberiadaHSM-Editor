@@ -1,0 +1,23 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "fields",
+    "kind": "device",
+    "title": 7,
+    "colour": "red",
+    "symbol": "symbols/missing.svg",
+    "ports": {
+        "1": {
+            "kind": "pin",
+            "side": "left",
+            "pinout": "A"
+        }
+    },
+    "headers": [
+        {
+            "name": "h",
+            "pins": [
+                "1"
+            ]
+        }
+    ]
+}

@@ -25,6 +25,7 @@
 #define CYBERIADA_JSON_TEXT
 
 #include <QString>
+#include <QStringList>
 
 // the first error of a JSON text (EDIT-MODE-26, docs/MODES.md, JSON)
 struct JsonCheck {
@@ -41,5 +42,8 @@ struct JsonCheck {
 
 // the text read as strict JSON (RFC 8259): one value, no comment, no trailing comma
 JsonCheck checkJson(const QString& text);
+// the keys of the object at the path of keys from the root object, in the order of the
+// text (QJsonObject sorts them); empty when there is none; the text is valid JSON
+QStringList jsonObjectKeys(const QString& text, const QStringList& path);
 
 #endif

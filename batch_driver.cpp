@@ -40,13 +40,15 @@
 #include "plugin_runner.h"
 #include "batch_plugin.h"
 #include "interface_language.h"
+#include "element_library.h"
 
 int runGuiMode(CyberiadaSMEditorApplication& app, const QStringList& files,
 			   bool reconstruct, bool reconstruct_sm, bool strict, bool inspect)
 {
 	// the texts are set as the window is built, so the translators come first;
 	// the batch mode installs none (EDIT-UI-2)
-	installUiTranslators(app);
+	// the texts of the element library follow the interface (ELEMENTS.md)
+	ElementLibrary::instance().setLanguage(installUiTranslators(app));
 	CyberiadaSMEditorWindow win;
 	QString error;
 	bool ok = win.openFiles(files, &error, reconstruct, reconstruct_sm, strict, inspect);
@@ -146,6 +148,10 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 	if (options.dumpOutline) {
 		std::cout << "== outline" << std::endl;
 		dumpOutline(win.currentText(), std::cout);
+	}
+	if (options.dumpElements) {
+		std::cout << "== elements" << std::endl;
+		dumpElements(win.currentTab(), std::cout);
 	}
 	if (options.dumpRepository) {
 		std::cout << "== repository" << std::endl;

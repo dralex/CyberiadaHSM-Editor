@@ -187,6 +187,10 @@ app="$bdir/CyberiadaPro.app"
 
 say "bundling the .app (macdeployqt)"
 "$MACDEPLOYQT" "$app" -libpath="$PREFIX/lib"
+# the element library, the system folder of the editor: Contents/MacOS/../share (ELEMENTS.md)
+mkdir -p "$app/Contents/share/cyberiada-pro"
+rm -rf "$app/Contents/share/cyberiada-pro/elements"
+cp -R "$edir/elements" "$app/Contents/share/cyberiada-pro/elements"
 # every library the bundle loads must now come from the bundle or the system
 outside=$(find "$app/Contents" -type f \( -name '*.dylib' -o -perm -u+x \) -exec otool -L {} \; 2>/dev/null \
     | grep '^[[:space:]]' \

@@ -23,6 +23,9 @@ public:
     static bool adoptSettings(QSettings& legacy, QSettings& current);
     // adopt the store of the pre-release application name of this vendor once
     static bool adoptLegacySettings(const QString& legacyApplication);
+    // the user data folder of the plugins and the elements: <CYBERIADA_PRO_DATA_HOME>/
+    // <organization>/<application> as XDG_DATA_HOME lays it out, else the system's
+    static QString userDataFolder();
 
     void load();
     void loadDefaults();

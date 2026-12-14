@@ -173,6 +173,8 @@ add_library(CyberiadaEditorCore STATIC
   svg_markers.h svg_markers.cpp
   code_editor.h code_editor.cpp
   json_text.h json_text.cpp
+  element_library.h element_library.cpp
+  project_root.h project_root.cpp
   system_terminal.h system_terminal.cpp
   find_query.h find_query.cpp
   find_bar.h find_bar.cpp
@@ -355,6 +357,9 @@ if(UNIX AND NOT APPLE)
   install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/images/cyberiada.png
     DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps
     RENAME ${CYBERIADA_PACKAGE}.png COMPONENT runtime)
+  # the element library, the system folder of the editor (docs/ELEMENTS.md)
+  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/elements/
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/cyberiada-pro/elements COMPONENT runtime)
   # user-facing docs travel with the package (the editor has no ChangeLog yet)
   install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/README.md
                 ${CMAKE_CURRENT_SOURCE_DIR}/LICENSE

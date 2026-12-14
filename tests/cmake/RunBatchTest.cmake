@@ -211,6 +211,15 @@ endif()
 if(DEFINED DUMP_HISTORY)
   list(APPEND _args --dump-history)
 endif()
+if(DEFINED DUMP_ELEMENTS)
+  list(APPEND _args --dump-elements)
+endif()
+if(DEFINED ELEMENT_PATH)
+  string(REPLACE "|" ";" _element_paths "${ELEMENT_PATH}")
+  foreach(_p ${_element_paths})
+    list(APPEND _args --element-path ${_p})
+  endforeach()
+endif()
 if(DEFINED LIST_PLUGINS)
   list(APPEND _args --list-plugins)
 endif()
@@ -264,10 +273,10 @@ if(DEFINED WORKDIR)
   set(_workdir WORKING_DIRECTORY ${WORKDIR})
 endif()
 if(DEFINED DUMP_GOOD)
-  # the text, stack, outline and plugin cases compare their sections alone
+  # the text, stack, outline, element and plugin cases compare their sections alone
   if(NOT DEFINED DUMP_TEXT AND NOT DEFINED DUMP_STACK AND NOT DEFINED DUMP_PLUGIN AND
      NOT DEFINED DUMP_SESSION AND NOT DEFINED LIST_PLUGINS AND NOT DEFINED NO_DUMP AND
-     NOT DEFINED DUMP_OUTLINE)
+     NOT DEFINED DUMP_OUTLINE AND NOT DEFINED DUMP_ELEMENTS)
     list(APPEND _args --dump)
   endif()
   execute_process(COMMAND ${BATCH_BIN} ${_args}

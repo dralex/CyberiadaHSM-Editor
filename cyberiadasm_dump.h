@@ -60,6 +60,12 @@ void dumpTextDocument(const TextDocument* doc, std::ostream& os);
 // another tab or none (EDIT-MD-17)
 void dumpOutline(TextDocument* doc, std::ostream& os);
 
+class EditorDocument;
+// the element library of the tab's file (EDIT-PROJ-11): the folders of the search path, then
+// every definition by the id with its ports, parameters, headers, internal hardware, findings
+// and the files it shadows; the paths relative to the current folder
+void dumpElements(EditorDocument* doc, std::ostream& os);
+
 class DiffDocument;
 // the active diff tab: its sides, the geometry option, the counts and the rows
 // by state machine, each with its change and the ids of its sides (EDIT-MODE-16)

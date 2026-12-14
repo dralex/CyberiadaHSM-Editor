@@ -1,0 +1,18 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "button",
+    "kind": "device",
+    "title": "Project button",
+    "description": "The button of the project",
+    "ports": {
+        "1": {
+            "kind": "pin",
+            "side": "left",
+            "requires": "digital"
+        },
+        "2": {
+            "kind": "pin",
+            "side": "right"
+        }
+    }
+}

@@ -71,6 +71,14 @@
 #define CONFIG_HOME_VARIABLE    "CYBERIADA_PRO_CONFIG_HOME"
 #define DATA_HOME_VARIABLE      "CYBERIADA_PRO_DATA_HOME"
 
+// The project file and the element library (docs/PROJECT.md, docs/ELEMENTS.md)
+#define PROJECT_FILE            "CYBERIADA.md"
+#define ELEMENT_FORMAT          "Cyberiada-Element-0.1"
+#define ELEMENT_FOLDER          "elements"
+#define ELEMENT_SYSTEM_FOLDER   "share/cyberiada-pro/elements"
+#define ELEMENT_PATH_VARIABLE   "CYBERIADA_ELEMENT_PATH"
+#define ELEMENT_I18N_FOLDER     "i18n"
+
 // Plugin constants (docs/PLUGINS.md, docs/PLUGIN-API.md)
 #define PLUGIN_API_MAJOR        1
 #define PLUGIN_DESCRIPTOR_FILE  "plugin.json"

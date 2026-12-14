@@ -213,6 +213,10 @@ pack_editor() {
     # the editor's own.
     # cybersphere-agents and lapki-compiler (its Lapki writer is the binding's) are
     # not in the Windows release.
+    # the element library, the system folder next to the exe (ELEMENTS.md)
+    mkdir -p "$stage/share/cyberiada-pro"
+    cp -a "$ed/elements" "$stage/share/cyberiada-pro/elements"
+
     plugdir="$stage/share/cyberiada-pro/plugins"
     for spec in "hsm-to-python:hsm-to-python" "cybersphere-hsm-maker:hsm-maker" \
                 "fa-dispatcher-py:fa-dispatcher"; do

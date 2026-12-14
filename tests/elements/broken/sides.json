@@ -1,0 +1,23 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "sides",
+    "kind": "device",
+    "title": "Sides",
+    "ports": {
+        "n1": {
+            "kind": "pin"
+        },
+        "n2": {
+            "kind": "pin"
+        },
+        "n3": {
+            "kind": "pin"
+        },
+        "n4": {
+            "kind": "pin"
+        },
+        "n5": {
+            "kind": "pin"
+        }
+    }
+}

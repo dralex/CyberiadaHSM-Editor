@@ -1,5 +1,6 @@
 #include <QCoreApplication>
 #include <QDir>
+#include <QStandardPaths>
 
 #include "settings_manager.h"
 #include "markdown_tools.h"
@@ -49,6 +50,18 @@ static void applyConfigHome()
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, home);
 }
 Q_COREAPP_STARTUP_FUNCTION(applyConfigHome)
+
+QString SettingsManager::userDataFolder()
+{
+    QString home = qEnvironmentVariable(DATA_HOME_VARIABLE);
+    if (home.isEmpty()) return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    const QStringList parts = QStringList() << QCoreApplication::organizationName()
+                                            << QCoreApplication::applicationName();
+    for (const QString& part: parts) {
+        if (!part.isEmpty()) home += "/" + part;
+    }
+    return QDir::cleanPath(home);
+}
 
 bool SettingsManager::adoptLegacySettings(const QString& legacyApplication)
 {

@@ -1,0 +1,141 @@
+== elements
+folder project elements/project/elements
+folder element-path 1 ../elements
+element arduino-uno-r3 board "Arduino Uno R3" element-path 1 ../elements/arduino-uno-r3.json
+  description "The ATmega328P board: 14 digital pins, 6 analog inputs, USB"
+  port D0 pin number 0 capabilities digital,uart-rx
+  port D1 pin number 1 capabilities digital,uart-tx
+  port D2 pin number 2 capabilities digital,interrupt
+  port D3 pin number 3 capabilities digital,interrupt,pwm
+  port D4 pin number 4 capabilities digital
+  port D5 pin number 5 capabilities digital,pwm
+  port D6 pin number 6 capabilities digital,pwm
+  port D7 pin number 7 capabilities digital
+  port D8 pin number 8 capabilities digital
+  port D9 pin number 9 capabilities digital,pwm
+  port D10 pin number 10 capabilities digital,pwm
+  port D11 pin number 11 capabilities digital,pwm,spi-mosi
+  port D12 pin number 12 capabilities digital,spi-miso
+  port D13 pin number 13 capabilities digital,spi-sck
+  port A0 pin number 14 capabilities digital,analog
+  port A1 pin number 15 capabilities digital,analog
+  port A2 pin number 16 capabilities digital,analog
+  port A3 pin number 17 capabilities digital,analog
+  port A4 pin number 18 capabilities digital,analog,i2c-sda
+  port A5 pin number 19 capabilities digital,analog,i2c-scl
+  port IOREF power voltage "5 V" "I/O reference"
+  port RESET pin "Reset, active low"
+  port 3V3 power voltage "3.3 V"
+  port 5V power voltage "5 V"
+  port GND ground
+  port VIN power "Supply input, 7-12 V"
+  port USB usb
+  header digital top D0 D1 D2 D3 D4 D5 D6 D7 D8 D9 D10 D11 D12 D13
+  header analog bottom A0 A1 A2 A3 A4 A5
+  header power bottom IOREF RESET 3V3 5V GND VIN
+  header usb left USB
+  internal led13 "LED" element led ports D13
+  internal usbSerial "USB serial" ports D0 D1 USB
+  internal adc "ADC" bits=10
+element battery passive "Battery" element-path 1 ../elements/battery.json
+  description "A cell or a battery"
+  symbol symbols/battery.svg
+  port + pin top
+  port - pin bottom
+  parameter U unit V required show "Voltage"
+element bbc-microbit-v1 board "BBC micro:bit v1" element-path 1 ../elements/bbc-microbit-v1.json
+  description "The nRF51822 board: the edge connector, two buttons, the 5x5 LED matrix, the motion sensors, the radio"
+  port P0 pin number 0 capabilities digital,analog,pwm
+  port P1 pin number 1 capabilities digital,analog,pwm
+  port P2 pin number 2 capabilities digital,analog,pwm
+  port P3 pin number 3 capabilities digital,analog,pwm
+  port P4 pin number 4 capabilities digital,analog,pwm
+  port P5 pin number 5 capabilities digital,pwm
+  port P6 pin number 6 capabilities digital,pwm
+  port P7 pin number 7 capabilities digital,pwm
+  port P8 pin number 8 capabilities digital,pwm
+  port P9 pin number 9 capabilities digital,pwm
+  port P10 pin number 10 capabilities digital,analog,pwm
+  port P11 pin number 11 capabilities digital,pwm
+  port P12 pin number 12 capabilities digital,pwm
+  port P13 pin number 13 capabilities digital,pwm,spi-sck
+  port P14 pin number 14 capabilities digital,pwm,spi-miso
+  port P15 pin number 15 capabilities digital,pwm,spi-mosi
+  port P16 pin number 16 capabilities digital,pwm
+  port P19 pin number 19 capabilities digital,pwm,i2c-scl
+  port P20 pin number 20 capabilities digital,pwm,i2c-sda
+  port 3V power voltage "3 V"
+  port GND ground
+  port USB usb
+  header edge bottom P0 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16 P19 P20
+  header power bottom 3V GND
+  header usb top USB
+  internal buttonA "Button A" element button ports P5
+  internal buttonB "Button B" element button ports P11
+  internal matrix "LED matrix 5x5" ports P3 P4 P6 P7 P9 P10
+  internal accelerometer "Accelerometer" ports P19 P20
+  internal compass "Compass" ports P19 P20
+  internal radio "Radio"
+  internal temperature "Temperature sensor"
+  internal usbSerial "USB serial" ports USB
+element button device "Project button" project elements/project/elements/button.json
+  description "The button of the project"
+  port 1 pin left requires digital
+  port 2 pin right
+  shadowed element-path 1 ../elements/button.json
+element ground virtual "Ground" element-path 1 ../elements/ground.json
+  description "A ground symbol: one net with the GND pins"
+  symbol symbols/ground.svg
+  port 1 ground top
+element lcd1602-i2c device "LCD 1602 (I2C)" element-path 1 ../elements/lcd1602-i2c.json
+  description "A 16x2 character display with the PCF8574 I2C adapter"
+  symbol symbols/lcd1602-i2c.svg
+  port VCC power left voltage "5 V"
+  port GND ground left
+  port SDA pin left requires i2c-sda shared "Serial data"
+  port SCL pin left requires i2c-scl shared "Serial clock"
+  parameter address required show choices 0x27|0x3F "I2C address"
+element led device "LED" element-path 1 ../elements/led.json
+  description "A light-emitting diode, lit by the current from the anode"
+  symbol symbols/led.svg
+  port anode pin left requires digital
+  port cathode pin right
+  parameter color show choices red|green|yellow|blue|white "Color"
+element pc passive "Computer" element-path 1 ../elements/pc.json
+  description "A computer that powers the board and reads its port"
+  symbol symbols/pc.svg
+  port USB usb left
+element pin virtual "Named pin" element-path 1 ../elements/pin.json
+  description "Names the board pin of its net; an instance of the platform's pin driver"
+  symbol symbols/pin.svg
+  port 1 pin left
+element potentiometer passive "Potentiometer" element-path 1 ../elements/potentiometer.json
+  description "A variable resistor with a wiper"
+  symbol symbols/potentiometer.svg
+  port 1 pin left
+  port W pin top "Wiper"
+  port 2 pin right
+  parameter R unit Ohm required show "Resistance"
+element power virtual "Power" element-path 1 ../elements/power.json
+  description "A supply symbol: one net with the power pins of its voltage"
+  symbol symbols/power.svg
+  port 1 power bottom
+  parameter voltage unit V required show "Voltage"
+element resistor passive "Resistor" element-path 1 ../elements/resistor.json
+  description "A fixed resistor"
+  symbol symbols/resistor.svg
+  port 1 pin left
+  port 2 pin right
+  parameter R unit Ohm required show "Resistance"
+  parameter tolerance unit % default 5 "Tolerance"
+element socket passive "Socket" element-path 1 ../elements/socket.json
+  description "A test socket for a probe"
+  symbol symbols/socket.svg
+  port + pin right
+  parameter U_max unit V show "Maximum voltage"
+element speaker device "Speaker" element-path 1 ../elements/speaker.json
+  description "A speaker with an amplifier, sounding the square wave of its input"
+  symbol symbols/speaker.svg
+  port IN pin left requires digital "Square wave input"
+  port VCC power left voltage "5 V" "Amplifier supply: a board pin may switch it"
+  port GND ground left

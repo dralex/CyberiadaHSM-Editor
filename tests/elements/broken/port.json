@@ -1,0 +1,37 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "port",
+    "kind": "device",
+    "title": "Ports",
+    "ports": {
+        "a": {
+            "kind": "wire",
+            "side": "left"
+        },
+        "b": {
+            "kind": "pin",
+            "side": "middle"
+        },
+        "c": {
+            "kind": "pin",
+            "side": "left",
+            "capabilities": [
+                "digital",
+                "magic"
+            ],
+            "requires": "telepathy"
+        },
+        "d": {
+            "kind": "pin",
+            "side": "left",
+            "number": -1
+        },
+        "e": {
+            "kind": "pin",
+            "side": "left",
+            "number": 2.5,
+            "shared": "yes"
+        },
+        "f": "pin"
+    }
+}

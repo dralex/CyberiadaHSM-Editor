@@ -1,0 +1,37 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "parameters",
+    "kind": "passive",
+    "title": "Parameters",
+    "ports": {},
+    "parameters": {
+        "R": {
+            "unit": "Ohms",
+            "title": "Resistance"
+        },
+        "address": {
+            "choices": [
+                "0x27",
+                "0x3F"
+            ],
+            "default": "0x20"
+        },
+        "level": {
+            "unit": "%",
+            "min": 0,
+            "max": 100,
+            "default": 120
+        },
+        "mode": {
+            "choices": "fast",
+            "default": {
+                "x": 1
+            }
+        },
+        "gain": {
+            "required": "yes",
+            "min": "low"
+        },
+        "flat": 3
+    }
+}

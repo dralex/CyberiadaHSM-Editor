@@ -29,6 +29,7 @@
 #include "settings_manager.h"
 #include "fontmanager.h"
 #include "batch_driver.h"
+#include "element_library.h"
 #include "plugin_registry.h"
 #include "cyberiadasm_render.h"
 #include "version.h"
@@ -94,6 +95,8 @@ int main(int argc, char *argv[])
 	parser.addOption(dumpTabsOption);
 	QCommandLineOption dumpOutlineOption("dump-outline", "Dump the outline of the active Markdown tab: its headings and images.");
 	parser.addOption(dumpOutlineOption);
+	QCommandLineOption dumpElementsOption("dump-elements", "Dump the element library of the active tab's file: the folders, the definitions and their findings.");
+	parser.addOption(dumpElementsOption);
 	QCommandLineOption dumpRepositoryOption("dump-repository", "Dump the git repository of the active tab: the branch and the files with their status.");
 	parser.addOption(dumpRepositoryOption);
 	QCommandLineOption dumpHistoryOption("dump-history", "Dump the History dock: the commits of the file or the repository asked.");
@@ -137,6 +140,8 @@ int main(int argc, char *argv[])
 	parser.addOption(pluginParamOption);
 	QCommandLineOption pluginPathOption("plugin-path", "Look for the plugins in the folder only.", "dir");
 	parser.addOption(pluginPathOption);
+	QCommandLineOption elementPathOption("element-path", "Look for the elements in the folder, after the project's only.", "dir");
+	parser.addOption(elementPathOption);
 	QCommandLineOption listPluginsOption("list-plugins", "Print the plugins found (the == plugins section).");
 	parser.addOption(listPluginsOption);
 	QCommandLineOption dumpPluginOption("dump-plugin", "Print the == plugin and == diagnostics sections only.");
@@ -207,6 +212,8 @@ int main(int argc, char *argv[])
 		}
 		// --plugin-path replaces the plugin search path in both modes (EDIT-PLUG-1)
 		PluginRegistry::instance().setSearchPath(parser.values(pluginPathOption));
+		// --element-path replaces all but the project's folder (EDIT-PROJ-8)
+		ElementLibrary::instance().setCustomPath(parser.values(elementPathOption));
 		if (batch) {
 			QStringList args = parser.positionalArguments();
 			// a document file is required unless a script bootstraps the
@@ -249,6 +256,7 @@ int main(int argc, char *argv[])
 			options.svgMetadata = parser.isSet(svgMetadataOption);
 			options.dumpTabsLine = parser.isSet(dumpTabsOption);
 			options.dumpOutline = parser.isSet(dumpOutlineOption);
+			options.dumpElements = parser.isSet(dumpElementsOption);
 			options.dumpRepository = parser.isSet(dumpRepositoryOption);
 			options.dumpHistory = parser.isSet(dumpHistoryOption);
 			options.plugin = parser.value(pluginOption);

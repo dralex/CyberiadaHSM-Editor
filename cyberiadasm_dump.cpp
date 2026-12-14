@@ -32,6 +32,8 @@
 #include <QLineF>
 
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
 
 #include "cyberiadasm_dump.h"
 #include "text_document.h"
@@ -47,6 +49,8 @@
 #include "cyberiadasm_editor_scene.h"
 #include "editable_text_item.h"
 #include "settings_manager.h"
+#include "element_library.h"
+#include "project_root.h"
 
 // an untitled document before its first edit has no root yet
 void dumpDocument(CyberiadaSMModel* model, std::ostream& os)
@@ -557,5 +561,83 @@ void dumpDiagnostics(const PluginResult& result, std::ostream& os)
 		if (!d.element.isEmpty() && !d.linked) os << " (absent)";
 		if (d.line > 0) os << " line " << d.line;
 		os << ": " << d.message.toStdString() << std::endl;
+	}
+}
+
+// a JSON value written as JSON, on one line
+static QString compactJson(const QJsonValue& value)
+{
+	QJsonArray item;
+	item.append(value);
+	QString text = QString::fromUtf8(QJsonDocument(item).toJson(QJsonDocument::Compact));
+	return text.mid(1, text.length() - 2);
+}
+
+static QString quotedText(const QString& text)
+{
+	return "\"" + escapeText(text) + "\"";
+}
+
+void dumpElements(EditorDocument* doc, std::ostream& os)
+{
+	ElementLibrary& library = ElementLibrary::instance();
+	library.setProjectFolder(projectRoot(doc ? doc->filePath() : QString()));
+	const QDir current = QDir::current();
+	for (const ElementFolder& folder: library.searchPath()) {
+		os << "folder " << folder.origin.toStdString() << " "
+		   << current.relativeFilePath(folder.path).toStdString() << std::endl;
+	}
+	for (const QString& id: library.ids()) {
+		const ElementDefinition* def = library.definition(id);
+		if (!def) continue;
+		QString row = "element " + id + " " +
+			(def->readable ? def->kind + " " + quotedText(def->title) : QString("unreadable")) +
+			" " + def->folder.origin + " " + current.relativeFilePath(def->file);
+		os << row.toStdString() << std::endl;
+		if (!def->description.isEmpty()) os << "  description " << quotedText(def->description).toStdString() << std::endl;
+		if (!def->symbol.isEmpty()) os << "  symbol " << def->symbol.toStdString() << std::endl;
+		for (const ElementPort& port: def->ports) {
+			row = "  port " + port.name + " " + port.kind;
+			if (!port.side.isEmpty()) row += " " + port.side;
+			if (port.number >= 0) row += " number " + QString::number(port.number);
+			if (!port.capabilities.isEmpty()) row += " capabilities " + port.capabilities.join(",");
+			if (!port.requires.isEmpty()) row += " requires " + port.requires;
+			if (port.shared) row += " shared";
+			if (!port.voltage.isEmpty()) row += " voltage " + quotedText(port.voltage);
+			if (!port.title.isEmpty()) row += " " + quotedText(port.title);
+			os << row.toStdString() << std::endl;
+		}
+		for (const ElementParameter& parameter: def->parameters) {
+			row = "  parameter " + parameter.name;
+			if (!parameter.unit.isEmpty()) row += " unit " + parameter.unit;
+			if (!parameter.defaultValue.isUndefined()) row += " default " + compactJson(parameter.defaultValue);
+			if (parameter.required) row += " required";
+			if (parameter.show) row += " show";
+			if (!parameter.choices.isEmpty()) row += " choices " + parameter.choices.join("|");
+			if (parameter.hasMin) row += " min " + QString::number(parameter.min);
+			if (parameter.hasMax) row += " max " + QString::number(parameter.max);
+			if (!parameter.title.isEmpty()) row += " " + quotedText(parameter.title);
+			os << row.toStdString() << std::endl;
+		}
+		for (const ElementHeader& header: def->headers) {
+			row = "  header " + header.name + " " + (header.side.isEmpty() ? QString("-") : header.side);
+			if (!header.pins.isEmpty()) row += " " + header.pins.join(" ");
+			os << row.toStdString() << std::endl;
+		}
+		for (const ElementInternal& hardware: def->internal) {
+			row = "  internal " + hardware.name + " " + quotedText(hardware.title);
+			if (!hardware.element.isEmpty()) row += " element " + hardware.element;
+			if (!hardware.ports.isEmpty()) row += " ports " + hardware.ports.join(" ");
+			for (const auto& value: hardware.parameters) row += " " + value.first + "=" + compactJson(value.second);
+			os << row.toStdString() << std::endl;
+		}
+		for (const ElementFinding& finding: def->findings) {
+			os << "  finding " << finding.severity.toStdString() << " " << finding.rule.toStdString() << " "
+			   << finding.line << " " << escapeText(finding.message).toStdString() << std::endl;
+		}
+		for (const ElementFile& file: library.shadowed(id)) {
+			os << "  shadowed " << file.folder.origin.toStdString() << " "
+			   << current.relativeFilePath(file.file).toStdString() << std::endl;
+		}
 	}
 }

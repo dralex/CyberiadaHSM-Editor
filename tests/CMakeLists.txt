@@ -598,6 +598,29 @@ add_outline_test(md-outline texts/outline.md)
 add_outline_test(md-outline-edited texts/outline.md md-outline-edited)
 add_outline_test(md-outline-none diagrams/hierarchy.graphml)
 
+# the element library of the active tab's file (EDIT-PROJ-8, EDIT-PROJ-11): the search path
+# by --element-path, the definitions with their findings, a project overriding the shipped one
+function(add_elements_test name input paths)
+  add_test(NAME ${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${input}
+      -DELEMENT_PATH=${paths}
+      -DDUMP_ELEMENTS=1
+      -DEXPECTED=0
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/${name}.out
+      -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/${name}-output.txt
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_elements_test(elements-shipped diagrams/hierarchy.graphml ../elements)
+add_elements_test(elements-broken diagrams/hierarchy.graphml elements/broken)
+add_elements_test(elements-project elements/project/CYBERIADA.md ../elements)
+
 # the export of a text tab: a Markdown text to PDF only (EDIT-MODE-16/18)
 function(add_text_export_test name input output expected_code)
   set(_magic)
@@ -1076,6 +1099,7 @@ add_l4_test(markdown-outline)
 add_l4_test(text-fill)
 add_l4_test(indent)
 add_l4_test(markdown-formula)
+add_l4_test(elements)
 
 # The plugin layer: the batch plugin stage over the example plugins of
 # plugins/<set>/, which all run one helper with no dependencies (see

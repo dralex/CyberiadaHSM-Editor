@@ -1,0 +1,70 @@
+== elements
+folder element-path 1 elements/broken
+element board board "Board" element-path 1 elements/broken/board.json
+  port P1 pin number 1
+  port P2 pin number 2
+  header top top P1
+  header bottom - P2
+  internal led "LED" element led ports P2 z=1 a=2
+  finding error element-header 0 headers[0].pins: 'P9' is not a port
+  finding warning element-side 0 headers[1].side: 'under' is not a side
+  finding error element-header 0 headers[1].pins: 'P1' is in two headers
+  finding error element-value 0 headers[2]: not an object
+  finding error element-internal 0 internal.led.ports: 'P7' is not a port
+  finding error element-value 0 internal.radio: not an object
+element fields device "" element-path 1 elements/broken/fields.json
+  port 1 pin left
+  finding warning element-field 0 colour: unknown field
+  finding error element-value 0 title: not a string
+  finding warning element-symbol 0 symbol: 'symbols/missing.svg' is missing or not an SVG
+  finding warning element-field 0 ports.1.pinout: unknown field
+  finding warning element-field 0 headers: outside a board
+element format unreadable element-path 1 elements/broken/format.json
+  finding error element-format 0 the format 'Cyberiada-Element-0.2' is not Cyberiada-Element-0.1
+element format-none unreadable element-path 1 elements/broken/format-none.json
+  finding error element-format 0 no format
+element id unreadable element-path 1 elements/broken/id.json
+  finding error element-id 0 the id 'other' is not the file name 'id'
+element json-array unreadable element-path 1 elements/broken/json-array.json
+  finding error element-json 0 not a JSON object
+element json-syntax unreadable element-path 1 elements/broken/json-syntax.json
+  finding error element-json 3 unexpected ',' (column 30)
+element kind unreadable element-path 1 elements/broken/kind.json
+  finding error element-kind 0 the kind 'module' is not board, device, passive or virtual
+element parameters passive "Parameters" element-path 1 elements/broken/parameters.json
+  parameter R unit Ohms "Resistance"
+  parameter address choices 0x27|0x3F
+  parameter level unit % min 0 max 100
+  parameter mode
+  parameter gain
+  finding warning element-unit 0 parameters.R.unit: 'Ohms' is not a unit
+  finding error element-default 0 parameters.address.default: '0x20' is not a choice
+  finding error element-default 0 parameters.level.default: 120 is out of the range
+  finding error element-value 0 parameters.mode.choices: not a list
+  finding error element-value 0 parameters.mode.default: {"x":1} is not a value
+  finding error element-value 0 parameters.gain.required: not true or false
+  finding error element-value 0 parameters.gain.min: not a number
+  finding error element-value 0 parameters.flat: not an object
+element port device "Ports" element-path 1 elements/broken/port.json
+  port b pin right
+  port c pin left capabilities digital
+  port d pin left
+  port e pin left
+  finding error element-port-kind 0 ports.a.kind: 'wire' is not a port kind
+  finding warning element-side 0 ports.b.side: 'middle' is not a side
+  finding error element-capability 0 ports.c.capabilities: 'magic' is not a capability
+  finding error element-capability 0 ports.c.requires: 'telepathy' is not a capability
+  finding error element-number 0 ports.d.number: -1 is not a non-negative integer
+  finding error element-number 0 ports.e.number: 2.5 is not a non-negative integer
+  finding error element-value 0 ports.e.shared: not true or false
+  finding error element-value 0 ports.f: not an object
+element ports unreadable element-path 1 elements/broken/ports.json
+  finding error element-ports 0 the ports are not an object
+element sides device "Sides" element-path 1 elements/broken/sides.json
+  port n1 pin left
+  port n2 pin right
+  port n3 pin top
+  port n4 pin bottom
+  port n5 pin left
+element symbol-bad passive "Symbol" element-path 1 elements/broken/symbol-bad.json
+  finding warning element-symbol 0 symbol: 'symbols/not-svg.svg' is missing or not an SVG

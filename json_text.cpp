@@ -22,6 +22,8 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QCoreApplication>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QRegularExpression>
 #include <QVector>
 
@@ -384,4 +386,54 @@ JsonCheck checkJson(const QString& text)
         }
         if (value) expect = open.isEmpty() ? expectNothing : expectCommaOrEnd;
     }
+}
+
+QStringList jsonObjectKeys(const QString& text, const QStringList& path)
+{
+    // the open containers; an object reached through an array has no path
+    struct Open {
+        bool object;
+        bool addressed;
+        QStringList path;
+        QString key;
+        bool keyDue;
+    };
+    JsonLexer lexer(text);
+    QVector<Open> open;
+    QStringList keys;
+    for (JsonToken token = lexer.next(); token.kind != tokenEnd; token = lexer.next()) {
+        switch (token.kind) {
+        case tokenBeginObject:
+        case tokenBeginArray: {
+            Open next{token.kind == tokenBeginObject, open.isEmpty(), QStringList(), QString(), true};
+            if (!open.isEmpty() && open.last().object && open.last().addressed) {
+                next.addressed = true;
+                next.path = open.last().path;
+                next.path.append(open.last().key);
+            }
+            open.append(next);
+            break;
+        }
+        case tokenEndObject:
+        case tokenEndArray:
+            if (!open.isEmpty()) open.removeLast();
+            break;
+        case tokenComma:
+            if (!open.isEmpty() && open.last().object) open.last().keyDue = true;
+            break;
+        case tokenString:
+            if (!open.isEmpty() && open.last().object && open.last().keyDue) {
+                // the key unescaped as JSON reads it
+                QByteArray item = "[" + tokenText(text, token).toUtf8() + "]";
+                Open& object = open.last();
+                object.key = QJsonDocument::fromJson(item).array().at(0).toString();
+                object.keyDue = false;
+                if (object.addressed && object.path == path) keys.append(object.key);
+            }
+            break;
+        default:
+            break;
+        }
+    }
+    return keys;
 }
