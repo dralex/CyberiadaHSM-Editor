@@ -1,7 +1,8 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.1 (2026-12-13), specified (stage 0); stage 1, the libraries, done
-(2026-12-14); the editor stages are not implemented.
+**Document version:** 0.2 (2026-12-14), stage 2, the element library (ElementLibrary); 0.1
+(2026-12-13), specified (stage 0); stage 1, the libraries, done (2026-12-14); stages 3-9 are not
+implemented.
 
 The requirements are `EDIT-PROJ`, `EDIT-ARCH` and `EDIT-DATA` in `EDITOR-SPEC.md` (§4.22-4.24).
 The formats are the architecture dialect (cyberiadaml-compat-tests `docs/ARCH-extension.md`),
@@ -168,10 +169,34 @@ above the root of its work tree (a folder without git: the folder itself only). 
 are the links whose title is a role, read by md4c as the Markdown outline reads them; a change
 of the file on the disk reloads them (the disk check of the Git core).
 
-**ElementLibrary.** The definitions on the search path: the project's `elements/`, the user's
-folder, the system's, before them `--element-path` and `CYBERIADA_ELEMENT_PATH`. Read on the
-first use of an id, again on Rescan and when the project changes; the symbols through
-`QSvgRenderer`, the texts through `i18n/<lang>.json`.
+**ElementLibrary** (`element_library.h`). The definitions on the search path of ELEMENTS.md:
+the project's `elements/`, then `--element-path` alone, else `CYBERIADA_ELEMENT_PATH`, the
+user's folder and the system's. One per window, as the plugin registry; the batch uses the
+window's.
+
+```
+ElementLibrary                                     ElementDefinition (read once, cached)
+  setProjectFolder(dir)  the project root            id, kind, title, description, readable
+  setCustomPath(dirs)    --element-path              file, folder {label, path}
+  setLanguage(code)      the interface language      ports[]      name, kind, side, title, voltage,
+  searchPath()           [ElementFolder]                          number, capabilities, requires, shared
+  definition(id)         nullptr: no file of the id  parameters[] name, unit, default, required, choices,
+  ids()                  the ids on the path                      min, max, show, title, description
+  shadowed(id)           the files the first hides   headers[]    name, side, pins
+  text(def, english)     through i18n/<code>.json    internal[]   name, title, element, ports, parameters
+  symbol(def)            a QSvgRenderer, cached      symbol, findings[] {rule, severity, line, message}
+  rescan()               drops the cache
+```
+
+* A definition is read on the first use of its id, again after `rescan()` (Rescan, a change of
+  the project); a broken file gives a definition that is not `readable` with its findings, so
+  the checks report it and the canvas draws an unknown type (ARCH-9).
+* The order of the ports, the parameters and the internal hardware comes from the text:
+  `QJsonObject` sorts its keys, so `json_text` gives the keys of an object in the order of the
+  text (its strict tokenizer, as the JSON check of a text tab).
+* The project root is `projectRoot(file)` (`project_root.h`): the folder of the nearest
+  `CYBERIADA.md` up from the file, not above the folder holding `.git`; ProjectModel (stage 5)
+  is built on it.
 
 **PlatformCatalog.** The platform descriptions on the platform path: `--platform-path`,
 `CYBERIADA_PLATFORM_PATH`, and the folders a plugin names in a new `platforms` field of its
@@ -217,6 +242,7 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 | `new-level <kind> <time> <y> <height>` | a level band |
 | `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
+| `--dump-elements` | the element library of the active tab's file: the folders, the definitions, the shadowed files, the findings |
 
 The dump of an architecture tab lists the elements, the ports (stored or virtual), the
 junctions, the connections and the levels in `== document`, and their items with the roles

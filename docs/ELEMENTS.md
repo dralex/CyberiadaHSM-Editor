@@ -1,8 +1,9 @@
 # The Element Library — Format
 
-**Document version:** 0.3 (2026-12-14), the first set written (`elements/`, the symbols
-later), the LCD address required; 0.2, the speaker of hsm-box in the first set; 0.1
-(2026-12-13), specified, not implemented.
+**Document version:** 0.4 (2026-12-14), the search path settled, the reading of a definition
+and its findings, the symbols drawn, read by the editor (`ElementLibrary`, ARCH.md); 0.3
+(2026-12-14), the first set written (`elements/`), the LCD address required; 0.2, the speaker
+of hsm-box in the first set; 0.1 (2026-12-13), specified.
 
 The element library describes the **hardware** an architecture is built from: boards, devices,
 passive parts and the virtual elements of a drawing. It says what a part *is* (its ports, its
@@ -35,10 +36,20 @@ elements/                       system:  share/cyberiada-pro/elements (beside th
 ```
 
 * One file per element, named by its id: `<id>.json`, UTF-8 JSON.
-* The search path is the project's folder, then the user's, then the system one; the first
-  definition of an id wins, so a project or a user file overrides a system one (as for the
-  plugins). The Properties of an element show the file its definition comes from.
-* `--element-path <dirs>` and `CYBERIADA_ELEMENT_PATH` put folders before the user's one.
+* The search path:
+
+  ```
+  project   <project root>/elements       always first: the project was drawn with them
+  ─ --element-path <dir> [...]            when given, alone: it replaces the rest (as --plugin-path)
+  ─ otherwise:  CYBERIADA_ELEMENT_PATH    the folders of the variable (`:`, `;` on Windows)
+                user                      <the editor's data folder>/elements (CYBERIADA_PRO_DATA_HOME)
+                system                    share/cyberiada-pro/elements beside the program
+  ```
+
+  The project root is the folder of the nearest `CYBERIADA.md` up from the document, not above
+  its work tree (PROJECT.md). The first definition of an id wins; a later one is shadowed, so a
+  project or a user file overrides a system one. The Properties of an element show the file
+  its definition comes from.
 * The texts (titles, descriptions) are written in English; `i18n/<lang>.json` of the same
   folder maps them to the interface language (`{"Resistor": "Резистор"}`).
 
@@ -62,6 +73,9 @@ elements/                       system:  share/cyberiada-pro/elements (beside th
 | `ports` | the ports by name (required, may be empty) |
 | `parameters` | the physical parameters by name |
 | `headers`, `internal` | a board's pin layout and internal hardware |
+
+The ports, the parameters and the internal hardware keep the order of the file: it orders the
+ports on a side, the rows of the Properties and the inner blocks of a board.
 
 The kinds:
 
@@ -165,9 +179,22 @@ driver; the platform takes the value from the element (ARCH-extension 4.5).
 * Every element is a block: its id and title on top, the `show` parameters, the ports on the
   border. A board draws its headers and internal hardware; a device or a passive part draws
   its `symbol` inside; `power` and `ground` are drawn as their symbols only.
-* The symbols are drawn for the project in the style of GOST 2.7xx and IEC 60617, black
-  strokes on a 24 x 24 grid, under the editor's licence; one SVG serves the block (scaled)
-  and the tool icon.
+* The symbols are drawn for the project in the style of GOST 2.7xx and IEC 60617, under the
+  editor's licence; one SVG serves the block (scaled) and the tool icon.
+* A symbol is an SVG of the view box `0 0 24 24`: black strokes of width 1, no fill but the
+  solid marks (an arrowhead, a plate), no text.
+
+  ```
+     0                       24     the resistor: ports 1 (left) and 2 (right)
+     ┌───────────────────────┐
+     │      ┌─────────┐      │      a part with one port on a side draws the terminal of
+   1 ├──────┤         ├──────┤ 2   that port to the middle of the side; the block joins it
+     │      └─────────┘      │      to the port on its border by a straight line
+     └───────────────────────┘
+  ```
+
+  A module, with several ports on a side or a data port (the LCD, the speaker, the computer),
+  is a glyph without terminals: its ports are on the border of the block only.
 * A port's position is stored by the architecture only when the user moves it
   (ARCH-extension 5.1); otherwise it comes from `side` and the order of the ports.
 
@@ -199,7 +226,36 @@ breaking change of the library.
 
 It covers module 1 of the physics course (both boards), hsm-box and the Arduino and micro:bit
 examples of [PROJECT.md](PROJECT.md). The definitions are the files of `elements/` in this
-repository with `i18n/ru.json`; the symbols come with the architecture canvas.
+repository with `i18n/ru.json` and `symbols/`: every element but the boards has a symbol.
+
+## Reading a definition
+
+A definition is read whole when its id is first used. A broken file is reported, never
+repaired; the findings show in the Properties of its elements and in the checks.
+
+| Rule | Severity | When | The definition |
+|---|---|---|---|
+| `element-json` | error | not a JSON object (the line and the column) | not read: its id is an unknown type (ARCH-9) |
+| `element-format` | error | `format` is missing or another | not read |
+| `element-id` | error | `element` is missing or not the file name | not read |
+| `element-kind` | error | `kind` is not one of the four | not read |
+| `element-ports` | error | `ports` is missing or not an object | not read |
+| `element-value` | error | a field of the wrong JSON type | the field left out |
+| `element-field` | warning | an unknown field, or `headers`/`internal` outside a board | the field left out |
+| `element-port-kind` | error | a port kind not of the table | the port left out |
+| `element-side` | warning | a side not of the four | the side of the order |
+| `element-capability` | error | a capability or a `requires` not of the list | the name left out |
+| `element-number` | error | a pin `number` not a non-negative integer | the number left out |
+| `element-unit` | warning | a unit not of ARCH-extension 4.2 (a base unit with an SI prefix or none) | kept |
+| `element-default` | error | a `default` out of the `choices` or of `min`..`max` | the default left out |
+| `element-header` | error | a header pin that is not a port, or a pin in two headers | the pin left out |
+| `element-internal` | error | a port of the internal hardware that is not a port | the port left out |
+| `element-symbol` | warning | the `symbol` file is missing or not an SVG | drawn without a symbol |
+| `element-i18n` | warning | `i18n/<lang>.json` is not an object of strings | the texts of its folder untranslated |
+
+A port of a device, a passive part or a virtual element without a `side` takes the sides in
+turn, left, right, top, bottom, by its place in the file; a board places its pins by its
+headers.
 
 ## Open questions
 

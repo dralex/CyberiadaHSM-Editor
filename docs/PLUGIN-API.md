@@ -109,7 +109,7 @@ output" tab of the plugin dock.
 | `actions` | yes | at least one action; a plugin with session actions keeps one too, so that an editor before the sessions loads it; a plugin with `languages` may have none |
 | `session` | no | the session actions (see Sessions); an editor before the sessions ignores it |
 | `languages` | no | the language files the plugin brings (see Languages) |
-| `platforms` | no | the folders of the platform descriptions the plugin brings, one `platform.json` each, read by the projects of the editor (`EDIT-PROJ-8`); specified, not implemented |
+| `platforms` | no | the folders of the platform descriptions the plugin brings, one `platform.json` each, read by the projects of the editor (`EDIT-PROJ-10`); specified, not implemented |
 
 An action:
 

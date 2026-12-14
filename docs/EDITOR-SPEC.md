@@ -4,8 +4,9 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.98 (2026-12-13), the projects, the architecture mode and the records
-(`EDIT-PROJ`, `EDIT-ARCH`, `EDIT-DATA`, specified); 0.97 (2026-12-13)
+**Document version:** 0.99 (2026-12-14), the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`,
+implemented; the platform path moved to `EDIT-PROJ-10`); 0.98 (2026-12-13), the projects, the
+architecture mode and the records (`EDIT-PROJ`, `EDIT-ARCH`, `EDIT-DATA`, specified)
 
 **Related authorities:**
 
@@ -2521,7 +2522,7 @@ Markdown in 0.87; the list items of Markdown in 0.93.
 A Cyberiada project is a git work tree with `CYBERIADA.md`: the overview and the links to the
 ontology, the architecture, the programs and the data description by role. The vision and the
 interface are `docs/PROJECT.md`, the architecture `docs/ARCH.md`. Specified in 0.98, not
-implemented.
+implemented; the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 0.99.
 
 - `EDIT-PROJ-1` MUST [A]: the project of a file is the nearest `CYBERIADA.md` up from its
   folder, not above the root of its work tree (without git: in its folder only). Its entries
@@ -2558,15 +2559,24 @@ implemented.
   the part instances, the built-in settings, the constants — or says there is none; Apply
   edits each program as one undo step in its tab, opened when needed and left unsaved; a
   renamed element renames its instance only. *PROJECT.md; design*
-- `EDIT-PROJ-8` MUST [A]: the element library is read from the project's `elements/`, the
-  user's folder and the system's, `--element-path` and `CYBERIADA_ELEMENT_PATH` before them;
-  the platform descriptions from `--platform-path`, `CYBERIADA_PLATFORM_PATH` and the folders a
-  plugin descriptor names in `platforms`, counted as its `languages` are (`EDIT-PLUG-60`); the
-  first definition of an id wins. *ELEMENTS.md; design*
+- `EDIT-PROJ-8` MUST [A]: the element library is read from the project's `elements/` first,
+  then the folders of `--element-path` alone when given (they replace the rest, as
+  `--plugin-path`), else `CYBERIADA_ELEMENT_PATH`, the user's folder and the system's; the
+  first definition of an id wins, a later one is shadowed; the ports, the parameters and the
+  internal hardware keep the order of the file; a broken definition is reported with the rules
+  of ELEMENTS.md (Reading a definition), never repaired. *ELEMENTS.md; design*
 - `EDIT-PROJ-9` MUST [A]: the batch verbs `project open <dir>`, `project check`, `project sync
   [dry-run]`, `project create-architecture [file]` and the option `--dump-project` (the
   project, the entries, the platform, the findings, the sync state) act as the menu.
   *design*
+- `EDIT-PROJ-10` MUST [A]: the platform descriptions are read from `--platform-path`,
+  `CYBERIADA_PLATFORM_PATH` and the folders a plugin descriptor names in `platforms`, counted
+  as its `languages` are (`EDIT-PLUG-60`); the first description of a platform wins. *design*
+- `EDIT-PROJ-11` MUST [A]: the batch option `--dump-elements` prints the element library of the
+  active tab's file (`== elements`): the folders of the search path, every definition by the
+  path and the id with its file, kind, title, ports, parameters, headers, internal hardware,
+  symbol and findings, and the files it shadows; the paths are relative to the current folder.
+  *ELEMENTS.md; design*
 
 ### 4.23 The architecture mode — ARCH
 

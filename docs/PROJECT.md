@@ -139,8 +139,9 @@ architecture.
 
 ## The catalogue
 
-* The **element library**: JSON definitions on a search path (the system, the user, the
-  project `elements/`; `--element-path`, `CYBERIADA_ELEMENT_PATH`). The external elements
+* The **element library**: JSON definitions on a search path (ELEMENTS.md: the project's
+  `elements/` first, then `--element-path` or `CYBERIADA_ELEMENT_PATH`, the user, the system).
+  The external elements
   (resistor, button, LED, LCD, socket, battery) are shared by all boards.
 * A **board** is an element with its pins (their numbers, `D2 -> 2`, `A1 -> 15`, and
   capabilities: digital, analog, PWM, I2C) and its internal components (Uno: the D13 LED,
