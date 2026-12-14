@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.1 (2026-12-13), specified (stage 0), not implemented.
+**Document version:** 0.1 (2026-12-13), specified (stage 0); stage 1, the libraries, done
+(2026-12-14); the editor stages are not implemented.
 
 The requirements are `EDIT-PROJ`, `EDIT-ARCH` and `EDIT-DATA` in `EDITOR-SPEC.md` (§4.22-4.24).
 The formats are the architecture dialect (cyberiadaml-compat-tests `docs/ARCH-extension.md`),
@@ -34,7 +35,7 @@ the document, its items, its tools and its checks.
 
 ## The library side
 
-The editor reads and writes an architecture only through libcyberiadamlpp, specified in its
+The editor reads and writes an architecture only through libcyberiadamlpp, described in its
 `docs/API.md` (Architecture documents) over the C model of libcyberiadaml (`docs/API.md`) and
 the EXT-ARCH profile of compat-tests (testing spec §2.10). What it uses:
 
@@ -237,7 +238,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 
 | # | Stage | Depends on |
 |---|---|---|
-| 1 | the dialect in libcyberiadaml, mlpp, the binding and the py/js cores; EXT-ARCH in compat-tests | the library docs (specified) |
+| 1 | the dialect in libcyberiadaml, mlpp, the binding and the py/js cores; EXT-ARCH in compat-tests | the library docs; done |
 | 2 | the element library files and symbols; ElementLibrary | ELEMENTS.md |
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2 |
 | 4 | the editing: the tools, the wires, the ports, the levels, the batch verbs, the laws | 3 |
