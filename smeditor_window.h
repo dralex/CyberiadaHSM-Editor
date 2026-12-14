@@ -109,6 +109,10 @@ public:
     QTreeWidget*            changeList() const { return m_changeList; }
     // a new untitled diagram in a new tab
     CyberiadaSMEditorDocument* newDocument();
+    // a new untitled architecture of the platform in a new tab, the board placed when given
+    // (EDIT-ARCH-1); a board type not in the library is refused with no tab
+    bool                    newArchitectureDocument(const QString& platform, const QString& board,
+                                                    QString* error = nullptr);
     // a new untitled text tab in a text mode (EDIT-MODE-13)
     TextDocument*           newTextDocument(const QString& mode);
     // a text file in a text tab by its extension; a clean untitled tab gives way

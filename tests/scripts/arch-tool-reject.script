@@ -1,2 +1,2 @@
-# no creation tools while an architecture is read-only (docs/ARCH.md, stage 3)
+# the state machine tools are not in the arch mode (EDIT-MODE-7, docs/ARCH.md, Editing)
 tool new-state

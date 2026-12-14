@@ -1,0 +1,42 @@
+== document
+LocalDocument: {Document: {id: '', name: 'Architecture', geometry format: qt, meta: {name: 'Architecture', platform: 'ArduinoUno'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Architecture
+
+platform/ ArduinoUno'}, Element: {id: 'board', name: 'board', records: {'type': 'arduino-uno-r3'}, geometry: (0; 0; 300; 160), elements: {Port: {id: 'board:D2', name: 'D2'}}}, Element: {id: 'key1', name: 'key1', records: {'type': 'button'}, geometry: (-300; 0; 120; 80), elements: {Port: {id: 'key1:1', name: '1'}, Port: {id: 'key1:2', name: '2'}}}, Element: {id: 'gnd1', name: 'gnd1', records: {'type': 'ground'}, geometry: (-300; 120; 40; 40), elements: {Port: {id: 'gnd1:1', name: '1'}}}, Connection: {id: 'key1:1-board:D2', source: 'key1:1', target: 'board:D2'}, Connection: {id: 'key1:2-gnd1:1', source: 'key1:2', target: 'gnd1:1'}}}}, bounding rect: (-105; 30; 510; 220)}, format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'board', pos: (0.00; 0.00), rect: (-154.50; -84.50; 309.00; 169.00)}
+      Port (virtual): {name: 'USB', pos: (-150.00; 0.00)}
+      Port (virtual): {name: 'D0', pos: (-130.00; -80.00)}
+      Port (virtual): {name: 'D1', pos: (-110.00; -80.00)}
+      Port (virtual): {name: 'D3', pos: (-70.00; -80.00)}
+      Port (virtual): {name: 'D4', pos: (-50.00; -80.00)}
+      Port (virtual): {name: 'D5', pos: (-30.00; -80.00)}
+      Port (virtual): {name: 'D6', pos: (-10.00; -80.00)}
+      Port (virtual): {name: 'D7', pos: (10.00; -80.00)}
+      Port (virtual): {name: 'D8', pos: (30.00; -80.00)}
+      Port (virtual): {name: 'D9', pos: (50.00; -80.00)}
+      Port (virtual): {name: 'D10', pos: (70.00; -80.00)}
+      Port (virtual): {name: 'D11', pos: (90.00; -80.00)}
+      Port (virtual): {name: 'D12', pos: (110.00; -80.00)}
+      Port (virtual): {name: 'D13', pos: (130.00; -80.00)}
+      Port (virtual): {name: 'A0', pos: (-126.92; 80.00)}
+      Port (virtual): {name: 'A1', pos: (-103.85; 80.00)}
+      Port (virtual): {name: 'A2', pos: (-80.77; 80.00)}
+      Port (virtual): {name: 'A3', pos: (-57.69; 80.00)}
+      Port (virtual): {name: 'A4', pos: (-34.62; 80.00)}
+      Port (virtual): {name: 'A5', pos: (-11.54; 80.00)}
+      Port (virtual): {name: 'IOREF', pos: (11.54; 80.00)}
+      Port (virtual): {name: 'RESET', pos: (34.62; 80.00)}
+      Port (virtual): {name: '3V3', pos: (57.69; 80.00)}
+      Port (virtual): {name: '5V', pos: (80.77; 80.00)}
+      Port (virtual): {name: 'GND', pos: (103.85; 80.00)}
+      Port (virtual): {name: 'VIN', pos: (126.92; 80.00)}
+      Port: {id: 'board:D2', pos: (-90.00; -80.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+    Element: {id: 'key1', pos: (-300.00; 0.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port: {id: 'key1:1', pos: (60.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
+      Port: {id: 'key1:2', pos: (-60.00; 12.50), rect: (-4.00; -4.00; 17.22; 25.00)}
+    Element: {id: 'gnd1', pos: (-300.00; 120.00), rect: (-24.50; -24.50; 49.00; 49.00)}
+      Port: {id: 'gnd1:1', pos: (0.00; -20.00), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Connection: {id: 'key1:1-board:D2', pos: (0.00; 0.00), rect: (-248.00; -100.00; 166.00; 120.50)}
+      Route: {points: [(-240.00; 12.50), (-162.00; 12.50), (-162.00; -92.00), (-90.00; -92.00), (-90.00; -80.00)], drawn, net: 'board.D2'}
+    Connection: {id: 'key1:2-gnd1:1', pos: (0.00; 0.00), rect: (-380.00; 4.50; 88.00; 103.50)}
+      Route: {points: [(-360.00; 12.50), (-372.00; 12.50), (-372.00; 88.00), (-300.00; 88.00), (-300.00; 100.00)], drawn, net: 'board.GND'}

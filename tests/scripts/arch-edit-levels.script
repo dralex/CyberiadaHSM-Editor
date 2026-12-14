@@ -1,0 +1,5 @@
+# the levels (docs/ARCH.md, Editing; EDIT-ARCH-10/17): a deleted level leaves its content at the
+# root, a new band takes the root items it holds, a level moves with its content
+delete lReaction
+new-level reaction 1ms 250 80 Reaction
+move lScenario 300 90

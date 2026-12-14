@@ -1,0 +1,134 @@
+/* -----------------------------------------------------------------------------
+ * CyberiadaPro, the Cyberiada State Machine Editor
+ * -----------------------------------------------------------------------------
+ *
+ * The edits of an architecture (docs/ARCH.md, Editing)
+ *
+ * Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see https://www.gnu.org/licenses/
+ *
+ * ----------------------------------------------------------------------------- */
+
+#ifndef ARCH_EDIT_H
+#define ARCH_EDIT_H
+
+#include <functional>
+#include <QList>
+#include <QPointF>
+#include <QPolygonF>
+#include <QSizeF>
+#include <QString>
+
+#include "arch_layout.h"
+
+class CyberiadaSMModel;
+
+// an end of a new wire: a port of an element, a junction, or a point on a drawn wire
+struct ArchWireEnd {
+    QString element;
+    QString port;
+    QString junction;
+    QPointF point;
+    bool atPoint = false;
+    // <id>.<port>, <junction> or <x>,<y>
+    static bool parse(const QString& text, ArchWireEnd* end);
+};
+
+// each edit is checked first, a refusal leaving the document as it was with the reason in
+// error; then it is one undo step around a model reset. The points are absolute; a centre
+// given to move is relative to the parent, as the Qt geometry of the document
+class ArchEditor {
+public:
+    ArchEditor(CyberiadaSMModel* model, const ArchMetrics& metrics);
+
+    // at null: under the drawn items; created: the id made
+    bool newElement(const QString& type, const QString& id, const QPointF* at, QString* error,
+                    QString* created = nullptr);
+    bool renameElement(const QString& id, const QString& newId, QString* error);
+    bool setTitle(const QString& id, const QString& title, QString* error);
+    // an empty value or the default removes the record
+    bool setParameter(const QString& id, const QString& name, const QString& value, QString* error);
+    bool setRun(const QString& id, const QString& file, QString* error);
+    // an element, a level, a junction or a comment; size null: kept
+    bool move(const QString& id, const QPointF& center, const QSizeF* size, QString* error);
+    // pos relative to the element's centre: the nearest point of its border
+    bool movePort(const QString& element, const QString& port, const QPointF& pos, QString* error);
+    // via: the absolute bends; none: routed
+    bool newWire(const ArchWireEnd& from, const ArchWireEnd& to, const QPolygonF& via, QString* error);
+    bool newJunction(const QPointF& at, QString* error, QString* created = nullptr);
+    bool newLevel(const QString& kind, const QString& time, double top, double height, const QString& name,
+                  QString* error);
+    bool remove(const QString& id, QString* error);
+
+    // the first free <type><n> (button1)
+    QString proposedId(const QString& type) const;
+    static bool formalName(const QString& id);
+    // the wire whose drawn route passes the point within the reach, and the point on it
+    static QString wireAt(const ArchLayout& layout, const QPointF& point, QPointF* on = nullptr);
+    // what may be wired to what (ARCH-10): port kinds or "junction"; an unknown kind passes
+    static bool wirable(const QString& a, const QString& b, const QString& voltageA = QString(),
+                        const QString& voltageB = QString());
+    // a number of the unit with an SI prefix (22 kOhm): the value in the unit and the text
+    static bool quantity(const QString& text, const QString& unit, double* value, QString* normalized);
+
+private:
+    struct End {
+        QString id;
+        QString kind;
+        QString voltage;
+        QPointF point;
+        // a port: the element and its name
+        Cyberiada::ArchElement* element = nullptr;
+        QString port;
+    };
+    // a comment link by ids: rebound after the elements are copied or removed
+    struct SubjectRef {
+        QString comment;
+        int index;
+        QString target;
+    };
+
+    Cyberiada::Document* document() const;
+    Cyberiada::Architecture* architecture() const;
+    Cyberiada::Element* find(const QString& id) const;
+    Cyberiada::ArchElement* archElement(const QString& id, QString* error) const;
+    bool editable(QString* error) const;
+    bool change(const QString& text, const std::function<bool()>& edit, QString* error);
+    // the level whose drawn band holds the point, else the root, and its centre
+    Cyberiada::ElementCollection* parentAt(const ArchLayout& layout, const QPointF& point, QPointF* origin) const;
+    // the drawn rect of the element and the points of its stored ports written; pinning a
+    // port of a mirrored element stores all of its ports where drawn, so it stays mirrored
+    void storeDrawn(const ArchLayout& layout, Cyberiada::ArchElement* element, bool pinning = false) const;
+    // the port node of the element, made at no point when virtual
+    Cyberiada::Port* storedPort(Cyberiada::ArchElement* element, const QString& name) const;
+    // a port end of a wire with stored bends gets its drawn point: the bends are relative to
+    // it, and a file keeps the bends of an edge only between placed ends
+    void pinPort(const ArchLayout& layout, const QString& end) const;
+    // the connection broken at the point: it ends at a new junction, a second one goes on
+    Cyberiada::Junction* splitWire(const ArchLayout& layout, const QString& wire, const QPointF& point) const;
+    // the stored ports of no point left without a wire removed
+    void dropLoosePorts(const QStringList& ports) const;
+    QList<SubjectRef> captureSubjects() const;
+    void rebindSubjects(const QList<SubjectRef>& refs) const;
+    // a copy under the new parent at the centre relative to it; the original freed
+    void reparent(Cyberiada::Element* element, Cyberiada::ElementCollection* parent, const QPointF& center) const;
+    bool resolve(const ArchLayout& layout, const ArchWireEnd& end, End* resolved, QString* error) const;
+    QList<Cyberiada::Connection*> connectionsAt(const QString& end) const;
+
+    CyberiadaSMModel* model;
+    ArchMetrics metrics;
+};
+
+#endif

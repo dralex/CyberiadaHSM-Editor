@@ -1,0 +1,54 @@
+== document
+LocalDocument: {Document: {id: '', name: 'Levels', geometry format: qt, meta: {name: 'Levels', platform: 'ArduinoUno', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Levels
+
+platform/ ArduinoUno
+
+geometry/ short'}, Level: {id: 'lScenario', name: 'Scenario', records: {'level': 'scenario', 'time': '10 ms'}, geometry: (300; 90; 600; 212.75), elements: {Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'blink.graphml'}, geometry: (-80; 10; 400; 140), elements: {Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:GND', name: 'GND'}, Port: {id: 'uno:USB', name: 'USB'}}}, Junction: {id: 'j1', geometry: (200; 0)}}}, Element: {id: 'pc', name: 'pc', records: {'type': 'pc'}, geometry: (700; 85; 100; 50), elements: {Port: {id: 'pc:USB', name: 'USB'}}}, Connection: {id: 'w1', source: 'ok:1', target: 'j2'}, Connection: {id: 'w2', source: 'j2', target: 'j1'}, Connection: {id: 'w3', source: 'j1', target: 'uno:D7'}, Connection: {id: 'w4', source: 'ok:2', target: 'uno:GND'}, Connection: {id: 'd1', source: 'uno:USB', target: 'pc:USB'}, Level: {id: 'n0', name: 'Reaction', records: {'level': 'reaction', 'time': '1 ms'}, geometry: (375; 279.875; 798; 107), elements: {Element: {id: 'ok', name: 'ok', records: {'type': 'button', 'name': 'Start button'}, geometry: (-320; 11; 70; 40), elements: {Port: {id: 'ok:1', name: '1'}, Port: {id: 'ok:2', name: '2'}}}, Junction: {id: 'j2', geometry: (125; 11)}}}}}}, bounding rect: (375; 158.5; 798; 349.75)}, file: 'diagrams/arch-levels.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Level: {id: 'lScenario', pos: (300.00; 90.00), rect: (-301.00; -107.38; 602.00; 214.75)}
+      Element: {id: 'uno', pos: (-80.00; 10.00), rect: (-204.50; -86.88; 409.00; 173.75)}
+        Port (virtual): {name: 'D0', pos: (-173.33; -82.38)}
+        Port (virtual): {name: 'D1', pos: (-146.67; -82.38)}
+        Port (virtual): {name: 'D2', pos: (-120.00; -82.38)}
+        Port (virtual): {name: 'D3', pos: (-93.33; -82.38)}
+        Port (virtual): {name: 'D4', pos: (-66.67; -82.38)}
+        Port (virtual): {name: 'D5', pos: (-40.00; -82.38)}
+        Port (virtual): {name: 'D6', pos: (-13.33; -82.38)}
+        Port (virtual): {name: 'D8', pos: (40.00; -82.38)}
+        Port (virtual): {name: 'D9', pos: (66.67; -82.38)}
+        Port (virtual): {name: 'D10', pos: (93.33; -82.38)}
+        Port (virtual): {name: 'D11', pos: (120.00; -82.38)}
+        Port (virtual): {name: 'D12', pos: (146.67; -82.38)}
+        Port (virtual): {name: 'D13', pos: (173.33; -82.38)}
+        Port (virtual): {name: 'A0', pos: (-169.23; 82.38)}
+        Port (virtual): {name: 'A1', pos: (-138.46; 82.38)}
+        Port (virtual): {name: 'A2', pos: (-107.69; 82.38)}
+        Port (virtual): {name: 'A3', pos: (-76.92; 82.38)}
+        Port (virtual): {name: 'A4', pos: (-46.15; 82.38)}
+        Port (virtual): {name: 'A5', pos: (-15.38; 82.38)}
+        Port (virtual): {name: 'IOREF', pos: (15.38; 82.38)}
+        Port (virtual): {name: 'RESET', pos: (46.15; 82.38)}
+        Port (virtual): {name: '3V3', pos: (76.92; 82.38)}
+        Port (virtual): {name: '5V', pos: (107.69; 82.38)}
+        Port (virtual): {name: 'VIN', pos: (169.23; 82.38)}
+        Port: {id: 'uno:D7', pos: (13.33; -82.38), rect: (-8.50; -4.00; 17.00; 24.44)}
+        Port: {id: 'uno:GND', pos: (138.46; 82.38), rect: (-8.50; -27.66; 17.00; 31.66)}
+        Port: {id: 'uno:USB', pos: (-200.00; 0.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+      Junction: {id: 'j1', pos: (200.00; 0.00), rect: (-4.50; -4.50; 9.00; 9.00)}
+    Element: {id: 'pc', pos: (700.00; 85.00), rect: (-54.50; -35.00; 109.00; 70.00)}
+      Port: {id: 'pc:USB', pos: (-50.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Connection: {id: 'w1', pos: (0.00; 0.00), rect: (0.00; 282.88; 508.00; 58.50)}
+      Route: {points: [(20.00; 303.38), (8.00; 303.38), (8.00; 333.38), (500.00; 333.38), (500.00; 290.88)], drawn, net: 'uno.D7'}
+    Connection: {id: 'w2', pos: (0.00; 0.00), rect: (492.00; 82.00; 16.00; 216.88)}
+      Route: {points: [(500.00; 290.88), (500.00; 90.00)], drawn, net: 'uno.D7'}
+    Connection: {id: 'w3', pos: (0.00; 0.00), rect: (225.33; -2.38; 282.67; 100.38)}
+      Route: {points: [(500.00; 90.00), (500.00; 5.63), (233.33; 5.63), (233.33; 17.63)], drawn, net: 'uno.D7'}
+    Connection: {id: 'w4', pos: (0.00; 0.00), rect: (82.00; 174.38; 284.46; 137.00)}
+      Route: {points: [(90.00; 303.38), (358.46; 303.38), (358.46; 182.38)], drawn, net: 'uno.GND'}
+    Connection: {id: 'd1', pos: (0.00; 0.00), rect: (0.00; 89.50; 658.00; 112.88)}
+      Route: {points: [(20.00; 100.00), (8.00; 100.00), (8.00; 194.38), (638.00; 194.38), (638.00; 97.50), (650.00; 97.50)], drawn, data link, net: 'uno.USB'}
+    Level: {id: 'n0', pos: (375.00; 279.88), rect: (-400.00; -54.50; 800.00; 109.00)}
+      Element: {id: 'ok', pos: (-320.00; 11.00), rect: (-39.50; -35.00; 79.00; 70.00)}
+        Port: {id: 'ok:1', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+        Port: {id: 'ok:2', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Junction: {id: 'j2', pos: (125.00; 11.00), rect: (-4.50; -4.50; 9.00; 9.00)}

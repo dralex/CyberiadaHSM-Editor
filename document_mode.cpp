@@ -45,8 +45,8 @@ static const ModeTraits modes[] = {
     { MODE_HSM,        "",                                           false, false, false, false, DIAGRAM_DOCKS },
     { MODE_INSPECTION, QT_TRANSLATE_NOOP("DocumentMode", "inspection"), true, true, false, false, DIAGRAM_DOCKS },
     { MODE_FA,         QT_TRANSLATE_NOOP("DocumentMode", "FA"),     false, false, true, false, DIAGRAM_DOCKS },
-    // read-only until the editing (docs/ARCH.md, stage 4)
-    { MODE_ARCH,       QT_TRANSLATE_NOOP("DocumentMode", "arch"),   true, true, false, false, DIAGRAM_DOCKS },
+    // edited through the architecture verbs (docs/ARCH.md, Editing)
+    { MODE_ARCH,       QT_TRANSLATE_NOOP("DocumentMode", "arch"),   false, true, false, false, DIAGRAM_DOCKS },
     { MODE_DIFF,       QT_TRANSLATE_NOOP("DocumentMode", "diff"),   true, true, false, false, modeDockChanges },
     { MODE_TEXT_DIFF,  QT_TRANSLATE_NOOP("DocumentMode", "text diff"), true, false, false, false, modeDockChanges },
     { MODE_TEXT,       QT_TRANSLATE_NOOP("DocumentMode", "text"),   false, false, false, true, 0 },

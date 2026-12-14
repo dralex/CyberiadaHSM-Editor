@@ -1,0 +1,15 @@
+# every edit is one undo step: undone, the document is the one read (docs/ARCH.md, Editing)
+new-element button key1 40 300
+set-param R1 tolerance 1%
+rename-element R1 Rtop
+new-wire key1.1 Rtop.1 via 40,200
+new-junction 111.25,110
+new-level reaction 1ms 260 200
+delete j1
+undo
+undo
+undo
+undo
+undo
+undo
+undo

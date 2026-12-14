@@ -41,7 +41,9 @@
 #include "batch_plugin.h"
 #include "batch_driver.h"
 #include "plugin_registry.h"
+#include "arch_edit.h"
 #include "cyberiadasm_model.h"
+#include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_scene.h"
 #include "document_mode.h"
 #include "smeditor_window.h"
@@ -143,6 +145,107 @@ static bool parseActionText(const QString& text, bool transition, Cyberiada::Act
 	*type = Cyberiada::actionTransition;
 	if (trigger->isEmpty() && !transition) { *error = "the action trigger is required"; return false; }
 	return true;
+}
+
+// the verbs of an architecture (docs/ARCH.md, Editing): the edits through ArchEditor; the
+// comments, the metainformation and undo as in HSM (handled false); the rest refused
+static bool runArchCommand(CyberiadaSMModel* model, const QStringList& tokens, bool* handled, QString* error)
+{
+	static const QStringList passed = { "undo", "redo", "new-comment", "update-comment", "update-meta",
+										 "set-color", "new-subject", "delete-subject", "subject-points",
+										 "subject-polyline", "retarget-subject" };
+	const QString& cmd = tokens.first();
+	*handled = !passed.contains(cmd);
+	if (!*handled) return false;
+	ArchEditor editor(model, ArchElementItem::metrics());
+	double v[4];
+	if (cmd == "new-element") {
+		// new-element <type> <id> [<x> <y>]
+		if (tokens.size() != 3 && tokens.size() != 5) { *error = "new-element requires <type> <id> [<x> <y>]"; return false; }
+		QPointF at;
+		bool point = tokens.size() == 5;
+		if (point) {
+			if (!toNumbers(tokens, 3, 2, v)) { *error = "new-element requires the x y numbers"; return false; }
+			at = QPointF(v[0], v[1]);
+		}
+		return editor.newElement(tokens.at(1), tokens.at(2), point ? &at : nullptr, error);
+	}
+	if (cmd == "rename-element") {
+		if (tokens.size() != 3) { *error = "rename-element requires <id> <new id>"; return false; }
+		return editor.renameElement(tokens.at(1), tokens.at(2), error);
+	}
+	if (cmd == "set-title" || cmd == "set-run") {
+		if (tokens.size() < 2) { *error = cmd + " requires an element id"; return false; }
+		QString text = restOfLine(tokens, 2);
+		return cmd == "set-title" ? editor.setTitle(tokens.at(1), text, error)
+								  : editor.setRun(tokens.at(1), text, error);
+	}
+	if (cmd == "set-param") {
+		if (tokens.size() < 3) { *error = "set-param requires <id> <name> [<value>]"; return false; }
+		return editor.setParameter(tokens.at(1), tokens.at(2), restOfLine(tokens, 3), error);
+	}
+	if (cmd == "move") {
+		// move <id> <x> <y> [<w> <h>]: the centre relative to the parent, as in HSM
+		if (tokens.size() == 6 && toNumbers(tokens, 2, 4, v)) {
+			QSizeF size(v[2], v[3]);
+			return editor.move(tokens.at(1), QPointF(v[0], v[1]), &size, error);
+		}
+		if (tokens.size() == 4 && toNumbers(tokens, 2, 2, v)) {
+			return editor.move(tokens.at(1), QPointF(v[0], v[1]), nullptr, error);
+		}
+		*error = "move requires <id> <x> <y> [<w> <h>]";
+		return false;
+	}
+	if (cmd == "move-port") {
+		ArchWireEnd end;
+		if (tokens.size() != 4 || !ArchWireEnd::parse(tokens.at(1), &end) || end.element.isEmpty() ||
+			!toNumbers(tokens, 2, 2, v)) {
+			*error = "move-port requires <id>.<port> <x> <y>";
+			return false;
+		}
+		return editor.movePort(end.element, end.port, QPointF(v[0], v[1]), error);
+	}
+	if (cmd == "new-wire") {
+		// new-wire <end> <end> [via <x>,<y> ...]
+		ArchWireEnd from, to;
+		if (tokens.size() < 3 || !ArchWireEnd::parse(tokens.at(1), &from) || !ArchWireEnd::parse(tokens.at(2), &to) ||
+			(tokens.size() > 3 && (tokens.at(3) != "via" || tokens.size() == 4))) {
+			*error = "new-wire requires <end> <end> [via <x>,<y> ...]";
+			return false;
+		}
+		QPolygonF via;
+		for (int i = 4; i < tokens.size(); i++) {
+			ArchWireEnd bend;
+			if (!ArchWireEnd::parse(tokens.at(i), &bend) || !bend.atPoint) {
+				*error = "a via point is <x>,<y>: '" + tokens.at(i) + "'";
+				return false;
+			}
+			via.append(bend.point);
+		}
+		return editor.newWire(from, to, via, error);
+	}
+	if (cmd == "new-junction") {
+		ArchWireEnd at;
+		if (tokens.size() != 2 || !ArchWireEnd::parse(tokens.at(1), &at) || !at.atPoint) {
+			*error = "new-junction requires <x>,<y>";
+			return false;
+		}
+		return editor.newJunction(at.point, error);
+	}
+	if (cmd == "new-level") {
+		// new-level <kind> <time> <y> <height> [<name>]
+		if (tokens.size() < 5 || !toNumbers(tokens, 3, 2, v)) {
+			*error = "new-level requires <kind> <time> <y> <height> [<name>]";
+			return false;
+		}
+		return editor.newLevel(tokens.at(1), tokens.at(2), v[0], v[1], restOfLine(tokens, 5), error);
+	}
+	if (cmd == "delete") {
+		if (tokens.size() != 2) { *error = "delete requires an id"; return false; }
+		return editor.remove(tokens.at(1), error);
+	}
+	*error = "'" + cmd + "' is not a verb of an architecture";
+	return false;
 }
 
 static bool runCommand(CyberiadaSMModel* model, const QStringList& tokens, QString* error)
@@ -937,7 +1040,7 @@ static bool runSettingVerb(const QStringList& tokens, QString* error)
 // menu as the GUI drives them
 static bool isDocumentVerb(const QString& cmd)
 {
-	return cmd == "open" || cmd == "new-document" || cmd == "switch" || cmd == "close" ||
+	return cmd == "open" || cmd == "new-document" || cmd == "new-architecture" || cmd == "switch" || cmd == "close" ||
 		cmd == "mode" || cmd == "read-only" || cmd == "compare" || cmd == "geometry" ||
 		cmd == "refresh" || cmd == "save" || cmd == "next-change" || cmd == "previous-change" ||
 		cmd == "ignore-whitespace" || cmd == "disk-check" || cmd == "disk";
@@ -1048,6 +1151,14 @@ static bool runDocumentVerb(CyberiadaSMEditorWindow* win, const QStringList& tok
 			else { *error = "unknown open option " + tokens[i]; return false; }
 		}
 		return win->openFile(tokens[1], error, reconstruct, reconstruct_sm, strict);
+	}
+	if (cmd == "new-architecture") {
+		// new-architecture <platform> [<board type>]: an untitled tab of the dialect (EDIT-ARCH-1)
+		if (tokens.size() != 2 && tokens.size() != 3) {
+			*error = "new-architecture requires <platform> [<board type>]";
+			return false;
+		}
+		return win->newArchitectureDocument(tokens.at(1), tokens.size() == 3 ? tokens.at(2) : QString(), error);
 	}
 	if (cmd == "new-document") {
 		// new-document [hsm|fa|<text mode>]: an untitled tab, File > New (EDIT-MODE-5/13)
@@ -1672,7 +1783,10 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 				}
 				ok = true;
 			} else {
-				ok = runCommand(model, tokens, &message);
+				// an architecture takes its own verbs first (docs/ARCH.md, Editing)
+				bool handled = false;
+				if (model->isArchitecture()) ok = runArchCommand(model, tokens, &handled, &message);
+				if (!handled) ok = runCommand(model, tokens, &message);
 			}
 			if (!ok && message.isEmpty()) {
 				message = "command failed";

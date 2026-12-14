@@ -28,6 +28,7 @@
 #include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_comment_item.h"
 #include "cyberiadasm_properties_widget.h"
+#include "arch_edit.h"
 #include "arch_layout.h"
 #include "element_library.h"
 #include "document_mode.h"
@@ -41,7 +42,7 @@ class TestArch: public QObject {
 private slots:
 	void initTestCase();
 	void cleanupTestCase();
-	void test_read_only();
+	void test_modes();
 	void test_layout_elements();
 	void test_layout_ports();
 	void test_layout_routes();
@@ -55,6 +56,8 @@ private slots:
 	void test_properties();
 	void test_parameters();
 	void test_open_file();
+	void test_editor_rules();
+	void test_editor();
 
 private:
 	QGraphicsItem* item(const char* id);
@@ -103,11 +106,14 @@ void TestArch::cleanupTestCase()
 	delete view;
 }
 
-void TestArch::test_read_only()
+void TestArch::test_modes()
 {
-	// read-only until stage 4: the model refuses, the tools are off, no other mode
+	// the architecture edits are taken, the state machine ones refused; no other mode
 	QVERIFY(model->isArchitecture());
-	QVERIFY(model->readOnly());
+	QVERIFY(!model->readOnly());
+	QVERIFY(!model->readOnlyDocument());
+	QVERIFY(model->machineReadOnly());
+	QVERIFY(!model->newState(model->rootDocument()->get_architecture(), "Idle"));
 	QCOMPARE(scene->toolMode(), QString(MODE_ARCH));
 	QVERIFY(scene->hasTool(ToolType::Select));
 	QVERIFY(scene->hasTool(ToolType::Pan));
@@ -414,6 +420,90 @@ void TestArch::test_open_file()
 	scene->requestOpenFile("robot.graphml");
 	QCOMPARE(opened.count(), 1);
 	QCOMPARE(opened.first().first().toString(), QFileInfo("diagrams/robot.graphml").absoluteFilePath());
+}
+
+void TestArch::test_editor_rules()
+{
+	double value = 0;
+	QString text;
+	QVERIFY(ArchEditor::quantity("22 kOhm", "Ohm", &value, &text));
+	QCOMPARE(value, 22000.0);
+	QCOMPARE(text, QString("22 kOhm"));
+	QVERIFY(ArchEditor::quantity("4.7kOhm", "Ohm", &value, &text));
+	QCOMPARE(text, QString("4.7 kOhm"));
+	QVERIFY(ArchEditor::quantity("10", "Ohm", &value, &text));
+	QCOMPARE(text, QString("10 Ohm"));
+	// a prefix alone is no unit; metres are not milli-
+	QVERIFY(!ArchEditor::quantity("22 k", "Ohm", &value, &text));
+	QVERIFY(!ArchEditor::quantity("22 V", "Ohm", &value, &text));
+	QVERIFY(ArchEditor::quantity("5 m", "m", &value, &text));
+	QCOMPARE(value, 5.0);
+	QVERIFY(ArchEditor::quantity("5 mm", "m", &value, &text));
+	QCOMPARE(value, 0.005);
+	QVERIFY(ArchEditor::quantity("1ms", "s", &value, &text));
+	QCOMPARE(text, QString("1 ms"));
+	QVERIFY(ArchEditor::quantity("10", "", &value, &text));
+	QVERIFY(!ArchEditor::quantity("10k", "", &value, &text));
+	// ARCH-10
+	QVERIFY(ArchEditor::wirable("pin", "power"));
+	QVERIFY(ArchEditor::wirable("pin", "junction"));
+	QVERIFY(ArchEditor::wirable("ground", "ground"));
+	QVERIFY(!ArchEditor::wirable("power", "ground"));
+	QVERIFY(!ArchEditor::wirable("usb", "pin"));
+	QVERIFY(!ArchEditor::wirable("usb", "junction"));
+	QVERIFY(ArchEditor::wirable("usb", "usb"));
+	QVERIFY(ArchEditor::wirable("power", "power", "5 V", "5V"));
+	QVERIFY(!ArchEditor::wirable("power", "power", "5 V", "3.3 V"));
+	QVERIFY(ArchEditor::wirable("", "usb"));
+	QVERIFY(ArchEditor::formalName("key1"));
+	QVERIFY(!ArchEditor::formalName("1key"));
+	QVERIFY(!ArchEditor::formalName("a-b"));
+	ArchWireEnd end;
+	QVERIFY(ArchWireEnd::parse("uno.D7", &end));
+	QCOMPARE(end.element, QString("uno"));
+	QCOMPARE(end.port, QString("D7"));
+	QVERIFY(ArchWireEnd::parse("j1", &end));
+	QCOMPARE(end.junction, QString("j1"));
+	QVERIFY(ArchWireEnd::parse("10.5,-20", &end));
+	QVERIFY(end.atPoint);
+	QCOMPARE(end.point, QPointF(10.5, -20));
+	QVERIFY(!ArchWireEnd::parse("uno.", &end));
+}
+
+void TestArch::test_editor()
+{
+	CyberiadaSMModel edited(nullptr);
+	QVERIFY(edited.loadDocument("diagrams/arch-min.graphml"));
+	ArchEditor editor(&edited, ArchElementItem::metrics());
+	QCOMPARE(editor.proposedId("button"), QString("button1"));
+	QCOMPARE(editor.proposedId("lcd1602-i2c"), QString("lcd1602_i2c1"));
+	QString error;
+	// a refusal changes nothing and gives its reason
+	QVERIFY(!editor.renameElement("R1", "R2", &error));
+	QCOMPARE(error, QString("the id 'R2' is taken"));
+	QCOMPARE(edited.undoStack()->count(), 0);
+	// a rename carries its ports and wires: one undo step
+	QVERIFY(editor.renameElement("R1", "Rtop", &error));
+	QCOMPARE(edited.undoStack()->count(), 1);
+	QVERIFY(edited.idToElement("Rtop:1"));
+	QVERIFY(!edited.idToElement("R1:1"));
+	const Cyberiada::Connection* w1 = static_cast<const Cyberiada::Connection*>(edited.idToElement("w1"));
+	QCOMPARE(QString::fromStdString(w1->target_element_id()), QString("Rtop:1"));
+	// a junction of four wires goes with them; their unplaced ports too
+	QVERIFY(editor.remove("j1", &error));
+	QVERIFY(!edited.idToElement("w2") && !edited.idToElement("w5"));
+	QVERIFY(!edited.idToElement("Rtop:2") && !edited.idToElement("in15:1"));
+	QVERIFY(edited.idToElement("uno:A1"));
+	QString made;
+	QVERIFY(editor.newElement("led", "", nullptr, &error, &made));
+	QCOMPARE(made, QString("led1"));
+	QVERIFY(editor.setParameter("led1", "color", "red", &error));
+	QVERIFY(!editor.setParameter("led1", "color", "purple", &error));
+	QVERIFY(error.startsWith("'purple' is not one of"));
+	QVERIFY(!editor.setRun("led1", "x.graphml", &error));
+	QCOMPARE(edited.undoStack()->count(), 4);
+	while (edited.undoStack()->canUndo()) edited.undoStack()->undo();
+	QVERIFY(edited.idToElement("R1:1") && edited.idToElement("j1") && !edited.idToElement("led1"));
 }
 
 QTEST_MAIN(TestArch)

@@ -111,6 +111,14 @@ static QPointF borderPoint(const QPointF& p, const QSizeF& size, QString* side)
     return QPointF(x, hh);
 }
 
+QPointF ArchLayout::nearestBorder(const QPointF& point, const QSizeF& size, QString* side)
+{
+    QString found;
+    QPointF p = borderPoint(point, size, &found);
+    if (side) *side = found;
+    return p;
+}
+
 static QRectF centredRect(const QPointF& center, const QSizeF& size)
 {
     return QRectF(center.x() - size.width() / 2, center.y() - size.height() / 2, size.width(), size.height());
@@ -345,24 +353,33 @@ void ArchLayout::separate(const QList<int>& elements, const QList<int>& comments
         int comment;
         // as the file has it: which side of the other an item is
         QRectF file;
+        // the file's rect with the texts outside it: the room between them is the file's
+        QRectF room;
         QRectF drawn;
     };
     QList<Box> boxes;
     for (int index : elements) {
         const ArchElementPlace& place = places[index];
-        QRectF drawn = place.element->get_type() == Cyberiada::elementArchElement ? drawnRect(place, place.center)
-                                                                                 : centredRect(place.center, place.size);
-        boxes.append(Box{ index, -1, centredRect(place.center, place.fileSize), drawn });
+        bool block = place.element->get_type() == Cyberiada::elementArchElement;
+        QRectF drawn = block ? drawnRect(place, place.center) : centredRect(place.center, place.size);
+        QRectF file = centredRect(place.center, place.fileSize);
+        QRectF text = block && metrics.outside ? metrics.outside(place) : QRectF();
+        boxes.append(Box{ index, -1, file, text.isNull() ? file : file | text.translated(place.center), drawn });
     }
     for (int index : comments) {
         const ArchCommentPlace& note = notes[index];
-        boxes.append(Box{ -1, index, centredRect(note.center, note.fileSize), note.rect() });
+        QRectF file = centredRect(note.center, note.fileSize);
+        boxes.append(Box{ -1, index, file, file, note.rect() });
     }
     std::stable_sort(boxes.begin(), boxes.end(), [](const Box& a, const Box& b) {
         return a.file.top() < b.file.top() || (a.file.top() == b.file.top() && a.file.left() < b.file.left());
     });
-    // a grown item keeps the file's room to the next one, up to the room a wire passes in
+    // a grown item keeps the file's room to the next one, up to the room a wire passes in; a
+    // text running into the next one keeps the least room a wire takes
     const double room = 2 * ArchRouter::clearance();
+    auto gapOf = [room](double fileRoom) {
+        return fileRoom < -PLACE_EPSILON ? ArchRouter::clearance() : qBound(0.0, fileRoom, room);
+    };
     for (int k = 1; k < boxes.size(); k++) {
         Box& b = boxes[k];
         // each push may meet another item placed before
@@ -374,13 +391,15 @@ void ArchLayout::separate(const QList<int>& elements, const QList<int>& comments
                 // under the other in the file, their columns meeting as drawn
                 if (a.file.bottom() <= b.file.top() + PLACE_EPSILON &&
                     a.drawn.left() < b.drawn.right() && b.drawn.left() < a.drawn.right()) {
-                    double lack = a.drawn.bottom() + qMin(b.file.top() - a.file.bottom(), room) - b.drawn.top();
+                    double gap = gapOf(b.room.top() - a.room.bottom());
+                    double lack = a.drawn.bottom() + gap - b.drawn.top();
                     if (lack > PLACE_EPSILON) down = lack;
                 }
                 // beside it, their rows meeting
                 if (a.file.right() <= b.file.left() + PLACE_EPSILON &&
                     a.drawn.top() < b.drawn.bottom() && b.drawn.top() < a.drawn.bottom()) {
-                    double lack = a.drawn.right() + qMin(b.file.left() - a.file.right(), room) - b.drawn.left();
+                    double gap = gapOf(b.room.left() - a.room.right());
+                    double lack = a.drawn.right() + gap - b.drawn.left();
                     if (lack > PLACE_EPSILON) right = lack;
                 }
                 if (down == DBL_MAX && right == DBL_MAX) continue;

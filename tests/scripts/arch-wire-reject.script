@@ -1,0 +1,2 @@
+# a USB connector is not wired to a pin (ARCH-10, EDIT-ARCH-8)
+new-wire uno.USB ok.1

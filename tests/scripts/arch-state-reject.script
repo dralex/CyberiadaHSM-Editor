@@ -1,0 +1,2 @@
+# an architecture has no states: the verbs of a state machine are refused (docs/ARCH.md, Editing)
+new-state G Idle

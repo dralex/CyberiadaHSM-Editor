@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.100 (2026-12-15), the editing of an architecture specified (stage 4,
+**Document version:** 0.101 (2026-12-15), the editing of an architecture by the batch verbs
+implemented (stage 4b, §4.23), the room kept by a pushed item counts the texts; 0.100 (2026-12-15), the editing of an architecture specified (stage 4,
 §4.23: the board asked by File > New > Architecture..., the tools of the library until the
 platform catalog, F2 Rename, the verbs `set-title` and `set-run`); 0.99 (2026-12-14), the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`,
 implemented; the platform path moved to `EDIT-PROJ-10`; the name, the platform and the
@@ -2593,7 +2594,9 @@ but the execution context, `EDIT-ARCH-4..7`, `EDIT-ARCH-11`, the display of `EDI
 the opening of `EDIT-ARCH-13`, the dump of `EDIT-ARCH-17`. 0.100 specifies the editing
 (stage 4): `EDIT-ARCH-1`, `3`, `5`, `6`, `8..10`, the editing of `EDIT-ARCH-12`, `13`, `14`,
 `17`; the checks (`EDIT-ARCH-15`), the implicit view (`EDIT-ARCH-16`), the execution context and
-the instances in the programs come with the platform catalog (stage 6).
+the instances in the programs come with the platform catalog (stage 6). 0.101 implements the
+edits through the batch verbs (stage 4b) and the `new-architecture` verb of `EDIT-ARCH-1`; the
+tools, the drags, the dialogs and the Properties editing come with stage 4c.
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
@@ -2615,7 +2618,9 @@ the instances in the programs come with the platform catalog (stage 6).
   its headers, its internal hardware as small blocks and the `▣ run` chip; an element of an
   unknown type is a dashed block marked `?`. A block is drawn no smaller than its id, its port
   names and a readable symbol (a board: its pin names, title, internal blocks and chip), grown
-  round its centre, the items after it pushed to keep the file's room; a level holds its
+  round its centre, the items after it pushed to keep the file's room (their texts included; a
+text running into the next item keeps one clearance), an item stored at its drawn place not
+pushed again; a level holds its
   content under its title; a note grows down to the end of its text. *ELEMENTS.md; design*
 - `EDIT-ARCH-5` MUST [U]: a port lies on the border of its element and stays on it when the
   port is moved (as `EDIT-NODE-14`) or the element is moved or resized. *ARCH-extension 5;

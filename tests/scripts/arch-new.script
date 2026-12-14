@@ -1,0 +1,7 @@
+# File > New > Architecture...: an untitled tab of the platform with its board, then edited
+# (EDIT-ARCH-1/5/8/17)
+new-architecture ArduinoUno arduino-uno-r3
+new-element button key1 -300 0
+new-element ground gnd1 -300 120
+new-wire key1.1 board.D2
+new-wire key1.2 gnd1.1

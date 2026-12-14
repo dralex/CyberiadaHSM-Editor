@@ -670,7 +670,9 @@ set_tests_properties(arch-render-links-text PROPERTIES
   TIMEOUT 60
   ENVIRONMENT "${L0_ENVIRONMENT}")
 
-# read-only until stage 4: the edits, the tools and the other modes refused (exit 4)
+# the edits refused with their reasons (docs/ARCH.md, Editing; EDIT-ARCH-17, exit 4): another
+# mode, a state machine tool or verb, a taken id, the metainformation, a wire moved, a forbidden
+# wire, a bad value, an unknown type, a read-only tab
 function(add_arch_reject_test case)
   add_test(NAME arch-${case}-reject
     COMMAND ${CMAKE_COMMAND}
@@ -686,9 +688,51 @@ function(add_arch_reject_test case)
     ENVIRONMENT "${L0_ENVIRONMENT}")
 endfunction()
 
-foreach(case mode tool rename delete move meta)
+foreach(case mode tool rename delete move state wire param type read-only)
   add_arch_reject_test(${case})
 endforeach()
+
+# the edits of an architecture (docs/ARCH.md, Editing; EDIT-ARCH-8..13/17): the dump after a script
+function(add_arch_edit_test name input good)
+  add_test(NAME arch-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=diagrams/${input}.graphml
+      -DELEMENT_PATH=../elements
+      -DSCRIPT=scripts/arch-${name}.script
+      -DEXPECTED=0
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/arch-${name}.out
+      -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/${good}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(arch-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_arch_edit_test(edit-elements arch-min arch-edit-elements-output.txt)
+add_arch_edit_test(edit-wires arch-min arch-edit-wires-output.txt)
+add_arch_edit_test(edit-levels arch-levels arch-edit-levels-output.txt)
+# every edit undone: the document as read
+add_arch_edit_test(edit-undo arch-min arch-min-output.txt)
+# File > New > Architecture...: the new tab with its board, edited
+add_arch_edit_test(new arch-min arch-new-output.txt)
+
+# the edits written and the copy reopened (EDIT-ARCH-14)
+add_test(NAME arch-edit-save
+  COMMAND ${CMAKE_COMMAND}
+    -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+    -DINPUT=diagrams/arch-min.graphml
+    -DELEMENT_PATH=../elements
+    -DSCRIPT=scripts/arch-edit-save.script
+    -DEXPECTED=0
+    -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+    -DSAVE_OUT=${CMAKE_CURRENT_BINARY_DIR}/arch-edit-save.graphml
+    -DSAVE_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/arch-edit-saved.graphml
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+set_tests_properties(arch-edit-save PROPERTIES
+  TIMEOUT 60
+  ENVIRONMENT "${L0_ENVIRONMENT}")
 
 # the run chip opens its program in a tab (EDIT-ARCH-13)
 add_test(NAME arch-open

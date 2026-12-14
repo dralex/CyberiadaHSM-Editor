@@ -1,2 +1,2 @@
-# the model refuses the edits of an architecture as in an inspection (docs/ARCH.md, stage 3)
-rename uno Board
+# the id of an element is unique in the document (ARCH-4, EDIT-ARCH-13)
+rename-element ok uno

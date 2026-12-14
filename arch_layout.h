@@ -159,6 +159,8 @@ public:
 
     // the drawn sizes of what the file leaves out
     static QSizeF defaultSize(const ElementDefinition* definition);
+    // the nearest point of the border of a block of the size, the centre the origin, and its side
+    static QPointF nearestBorder(const QPointF& point, const QSizeF& size, QString* side = nullptr);
 
 private:
     // the sizes and the positions relative to the parent level (-1: the root); a level grown

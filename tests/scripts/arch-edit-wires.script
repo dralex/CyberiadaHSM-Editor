@@ -1,0 +1,11 @@
+# the wires (docs/ARCH.md, Editing; EDIT-ARCH-8/9/12/17): routed, with stored bends (their ends
+# placed), a junction breaking a wire, a wire ending on a wire, a junction of two wires joined,
+# a removed wire dropping its unplaced port, a junction of more wires removed with them
+new-element button key1 40 300
+new-wire key1.1 R1.1
+new-wire key1.2 uno.D7 via -40,312.5 -40,420 780,420 780,170 552,170
+new-junction 108,110
+new-wire in15.1 388.5,150
+delete n0
+delete w6
+delete j1

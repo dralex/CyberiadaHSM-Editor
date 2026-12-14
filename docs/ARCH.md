@@ -1,7 +1,8 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.4 (2026-12-15), stage 4, the editing, specified: `ArchEditor`, the
-verbs, the tools, the drags, the properties; 0.3 (2026-12-14), stage 3, the read-only `arch` mode, done: the blocks
+**Document version:** 0.5 (2026-12-15), stage 4b, `ArchEditor` and the batch verbs, done; 0.4
+(2026-12-15), stage 4, the editing, specified: `ArchEditor`, the verbs, the tools, the drags, the
+properties; 0.3 (2026-12-14), stage 3, the read-only `arch` mode, done: the blocks
 fitted to their texts, the wires routed round them (`ArchRouter`), the notes grown to their
 text; 0.2 (2026-12-14), stage 2, the element library (ElementLibrary), done; the name, the
 platform and the instances in the metainformation Properties, not on the canvas; 0.1
@@ -159,6 +160,9 @@ file keeps its rect until an edit stores the drawn one:
   the file's room to it, up to two clearances; a level then grows round its centre to hold its
   content under its title.
 * The parameter lines go under the block, or above it when its bottom has ports.
+* A grown block or its text pushes the next item right or down, keeping the room the file had
+  between them (their texts included, up to two clearances); a text running into the next item
+  keeps one clearance from it. An item stored at its drawn place is not pushed again.
 * A two-sided device of no stored port point is drawn mirrored when its wires are shorter so
   (the symbol mirrored with it).
 * A note grows down to the end of its name and body wrapped at its width, its top as the file's.
@@ -279,15 +283,18 @@ Every edit is one undo step (the document snapshot, as in HSM).
 * The model is no longer read-only for an architecture; the HSM verbs and tools that make
   states, transitions or pseudostates are refused in it (exit 4), as the modes other than
   `arch`.
-* The first edit of an element stores its drawn rect (the fit); a new element is stored with
-  it.
+* The first geometry edit of an element (a move, a port moved or pinned) stores its drawn rect,
+  the fit and any push included, so the drawing stays as seen; a new element is stored with it.
 * A stored port without a point that loses its last wire is removed with it; a port is stored
   by the wire that takes it (at no point) or by a move (at its point).
+* A wire with bends stores the drawn points of its two ends (the library keeps a polyline only
+  between ends of a stored geometry); a mirrored element stores all its ports then, so it stays
+  mirrored.
 
 | Operation | Verb | Rules |
 |---|---|---|
 | a new architecture | `new-architecture <platform> [<board type>]` | an untitled tab of the dialect with `platform/` in its metainformation, the board placed when given |
-| a new element | `new-element <type> <id> [<x> <y>]` | a type of the library; the id a formal name (`[A-Za-z_][A-Za-z0-9_]*`) unique in the document (ARCH-4); centred at the point, else in the row under the drawn items; the child of the level whose band holds the point |
+| a new element | `new-element <type> <id> [<x> <y>]` | a type of the library; the id a formal name (`[A-Za-z_][A-Za-z0-9_]*`) unique in the document (ARCH-4); centred at the point, else under the drawn items at their left; the child of the level whose band holds the point |
 | rename | `rename-element <id> <new id>` | the id rule; its ports, connections and comment links follow |
 | the title | `set-title <id> [<text>]` | `name/`; none removes it |
 | a parameter | `set-param <id> <name> [<value>]` | a parameter of the definition, or a board's `<component>.<parameter>`: a choice of its list; a number with the unit of the definition (an SI prefix allowed: `22 kOhm`) within `min`..`max`; else a text; none, or the default, removes the record |
@@ -296,8 +303,8 @@ Every edit is one undo step (the document snapshot, as in HSM).
 | a port | `move-port <id>.<port> <x> <y>` | relative to the element's centre: the nearest point of its border; the port stored |
 | a wire | `new-wire <end> <end> [via <x>,<y> ...]` | an end: `<id>.<port>`, a junction, or `<x>,<y>` on a drawn wire (a junction made there); two compatible kinds (ARCH-10), two different ends; the via points (absolute, each segment horizontal or vertical) become its polyline, else it is routed |
 | a junction | `new-junction <x>,<y>` | on a drawn wire (within 4 px): the junction there, the wire broken into two at it |
-| a level | `new-level <kind> <time> <y> <height> [<name>]` | a band across the drawn items (the name: the kind); the root elements and comments whose centres it holds become its children |
-| delete | `delete <id>` (as HSM) | an element: with its ports, wires and comment links; a wire: its junctions stay; a junction of two wires: joined into one, of more: removed with them; a level: its content kept, moved to the root |
+| a level | `new-level <kind> <time> <y> <height> [<name>]` | a band across the drawn items (the name: the kind), not over another band; the root elements, junctions and comments whose drawn centres it holds become its children, the band grown to hold them and its title |
+| delete | `delete <id>` (as HSM) | an element: with its ports, wires and comment links; a wire: its junctions stay; a junction of two wires: joined into one (the first keeps its id, label and links), of more: removed with them; a level: its content kept, moved to the root; the metainformation and a port: refused |
 | comments | `new-comment`, `update-comment`, the subjects (as HSM) | the root or a level the parent |
 
 The tools (the left toolbar of `arch`, instead of the HSM ones):
@@ -441,7 +448,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 1 | the dialect in libcyberiadaml, mlpp, the binding and the py/js cores; EXT-ARCH in compat-tests | the library docs; done |
 | 2 | the element library files and symbols; ElementLibrary | ELEMENTS.md; done |
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2; done |
-| 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties | 3; 4a done |
+| 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties | 3; 4a, 4b done |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1 |
 | 6 | PlatformCatalog, ExecutionContext, Checks, the implicit view, Create Architecture | 4, document 6 |
 | 7 | SyncEngine and Sync Configuration... | 6, the hsm-to-c instances |

@@ -25,6 +25,7 @@
 #define CYBERIADA_SM_MODEL_HEADER
 
 #include <QAbstractItemModel>
+#include <functional>
 #include <QUndoStack>
 #include <QIcon>
 #include <QDateTime>
@@ -56,6 +57,13 @@ public:
 	                                                   bool skip_empty_behavior);
 	// the inspected, the flagged or the plugin-locked document is never modified
 	bool                                readOnly() const;
+	// read-only, or an architecture: no states, transitions or pseudostates (docs/ARCH.md, Editing)
+	bool                                machineReadOnly() const;
+	// an edit of the document as one undo step around a model reset; a change returning
+	// false or throwing leaves the document as it was (docs/ARCH.md, Editing)
+	bool                                changeDocument(const QString& text, const std::function<bool()>& change);
+	// the empty document becomes an architecture of the platform, no undo step (EDIT-ARCH-1)
+	bool                                newArchitecture(const QString& name, const QString& platform);
 	// the document of an inspection tab, read and drawn as stored (EDIT-INSPECT-2):
 	// set before a load or a snapshot restore, which then skip the recovery
 	bool                                inspected() const { return m_inspected; }
@@ -66,9 +74,8 @@ public:
 	// the read-only flag of the tab (EDIT-MODE-4): the editing layout is kept
 	bool                                readOnlyFlag() const { return m_readOnlyFlag; }
 	void                                setReadOnlyFlag(bool on);
-	// inspected, flagged or an architecture (read-only until stage 4 of docs/ARCH.md): no
-	// editor is offered, a plugin lock aside
-	bool                                readOnlyDocument() const { return m_inspected || m_readOnlyFlag || isArchitecture(); }
+	// inspected or flagged: no editor is offered, a plugin lock aside
+	bool                                readOnlyDocument() const { return m_inspected || m_readOnlyFlag; }
 	// a document of the architecture dialect (EDIT-ARCH-1)
 	bool                                isArchitecture() const;
 	// a finite automaton: type/ fa in the metainformation (EXT-FA 5); an empty

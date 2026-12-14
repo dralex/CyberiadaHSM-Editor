@@ -269,7 +269,12 @@ bool CyberiadaSMModel::loadDocument(const QString& path, bool reconstruct, bool 
 
 bool CyberiadaSMModel::readOnly() const
 {
-	return locked || m_inspected || m_readOnlyFlag || isArchitecture();
+	return locked || m_inspected || m_readOnlyFlag;
+}
+
+bool CyberiadaSMModel::machineReadOnly() const
+{
+	return readOnly() || isArchitecture();
 }
 
 bool CyberiadaSMModel::isArchitecture() const
@@ -314,7 +319,7 @@ void CyberiadaSMModel::setNewDocumentFA(bool on)
 
 bool CyberiadaSMModel::setFA(bool on)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	if (isFA() == on) return true;
 	if (!root || root->get_state_machines().empty()) {
 		setNewDocumentFA(on);
@@ -336,8 +341,8 @@ void CyberiadaSMModel::setReadOnlyFlag(bool on)
 std::string CyberiadaSMModel::snapshot(bool* ok) const
 {
 	if (ok) *ok = true;
-	// the format needs a state machine: a document without one is empty
-	if (!root || root->get_state_machines().empty()) return std::string();
+	// the format needs a state machine or an architecture: a document without one is empty
+	if (!root || (root->get_state_machines().empty() && !root->is_architecture())) return std::string();
 	std::string buffer;
 	try {
 		root->encode(buffer, Cyberiada::formatCyberiada10);
@@ -433,9 +438,42 @@ private:
 	CyberiadaSMModel* model;
 };
 
-bool CyberiadaSMModel::reconstructGeometry()
+bool CyberiadaSMModel::changeDocument(const QString& text, const std::function<bool()>& change)
 {
 	if (readOnly() || !root) return false;
+	bool ok = true;
+	std::string before = snapshot(&ok);
+	if (!ok) return false;
+	UndoScope scope(this, text);
+	bool done = false;
+	beginResetModel();
+	try {
+		done = change();
+	} catch (...) {
+		endResetModel();
+		restoreSnapshot(before);
+		throw;
+	}
+	endResetModel();
+	if (!done) restoreSnapshot(before);
+	return done;
+}
+
+bool CyberiadaSMModel::newArchitecture(const QString& name, const QString& platform)
+{
+	if (readOnly() || (root && (!root->get_state_machines().empty() || root->is_architecture()))) return false;
+	beginResetModel();
+	if (!root) root = new Cyberiada::LocalDocument();
+	root->reset_architecture(name.toStdString(), platform.toStdString());
+	root->set_file(filePath.toStdString(), fileFormat);
+	endResetModel();
+	emit documentTypeChanged();
+	return true;
+}
+
+bool CyberiadaSMModel::reconstructGeometry()
+{
+	if (machineReadOnly() || !root) return false;
 	// rebuild the state machine border only when it was explicitly present, so a
 	// single frameless machine stays frameless (read before the geometry is
 	// cleaned); a document with several machines gets every border from the
@@ -501,14 +539,14 @@ void CyberiadaSMModel::markRegionsStored()
 
 void CyberiadaSMModel::storeRegions()
 {
-	if (readOnly()) return;
+	if (machineReadOnly()) return;
 	markRegionsStored();
 }
 
 void CyberiadaSMModel::setRegion(Cyberiada::Element* element, const Cyberiada::Rect& region)
 {
 	Cyberiada::State* state = dynamic_cast<Cyberiada::State*>(element);
-	if (readOnly() || !state) return;
+	if (machineReadOnly() || !state) return;
 	state->update_region_geometry_rect(region);
 }
 
@@ -532,7 +570,7 @@ QMarginsF CyberiadaSMModel::regionMargins(const Cyberiada::Rect& rect, const Cyb
 bool CyberiadaSMModel::updateBands(const QModelIndex& index, const Cyberiada::Rect& rect,
 								   const Cyberiada::Rect& region)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	Cyberiada::State* state = dynamic_cast<Cyberiada::State*>(indexToElement(index));
 	if (!state || !state->has_geometry() || !state->has_region_geometry()) return false;
 	UndoScope scope(this, tr("geometry"));
@@ -554,7 +592,7 @@ bool CyberiadaSMModel::updateBands(const QModelIndex& index, const Cyberiada::Re
 
 bool CyberiadaSMModel::growToFitText(const QModelIndex& index, const Cyberiada::Rect& rect)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	Cyberiada::State* state = dynamic_cast<Cyberiada::State*>(indexToElement(index));
 	if (!state || !state->has_geometry()) return false;
 	UndoScope scope(this, tr("geometry"));
@@ -746,7 +784,7 @@ QIcon CyberiadaSMModel::getIndexIcon(const QModelIndex& index) const
 
 bool CyberiadaSMModel::setData(const QModelIndex& index, const QVariant& value, int role)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	if(index.isValid() && role == Qt::EditRole && index.column() == 0) {
 		return updateTitle(index, value.toString());
 	}
@@ -755,7 +793,7 @@ bool CyberiadaSMModel::setData(const QModelIndex& index, const QVariant& value, 
 
 bool CyberiadaSMModel::updateID(const QModelIndex& index, const QString& new_value)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	UndoScope scope(this, tr("id"));
 	Cyberiada::Element* element = indexToElement(index);
 	if (!element) return false;
@@ -813,7 +851,7 @@ static bool siblingStateNamed(const Cyberiada::Element* element, const Cyberiada
 
 bool CyberiadaSMModel::updateTitle(const QModelIndex& index, const QString& new_value)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	UndoScope scope(this, tr("rename"));
 	Cyberiada::Element* element = indexToElement(index);
 	if (!element) return false;
@@ -840,7 +878,7 @@ bool CyberiadaSMModel::updateTitle(const QModelIndex& index, const QString& new_
 
 bool CyberiadaSMModel::updateSubmachineReference(const QModelIndex& index, const QString& new_value)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	UndoScope scope(this, tr("submachine reference"));
 	Cyberiada::Element* element = indexToElement(index);
 	if (!element || element->get_type() != Cyberiada::elementSubmachineState) return false;
@@ -939,7 +977,7 @@ bool CyberiadaSMModel::updateAction(const QModelIndex& index,
 									int action_index, const QString& new_trigger, const QString& new_guard,
 									const QString& new_behaviour)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	UndoScope scope(this, tr("action"));
 	Cyberiada::Element* element = indexToElement(index);
 	if (!element) return false;
@@ -1007,7 +1045,7 @@ bool CyberiadaSMModel::updateAction(const QModelIndex& index,
 bool CyberiadaSMModel::newAction(const QModelIndex& index, Cyberiada::ActionType type, const QString& trigger, const QString& guard,
 								 const QString& behaviour)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	UndoScope scope(this, tr("action"));
 	Cyberiada::Element* element = indexToElement(index);
 	if (!element) return false;
@@ -1058,7 +1096,7 @@ bool CyberiadaSMModel::newAction(const QModelIndex& index, Cyberiada::ActionType
 
 bool CyberiadaSMModel::deleteAction(const QModelIndex& index, int action_index)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	UndoScope scope(this, tr("action"));
 	Cyberiada::Element* element = indexToElement(index);
 	if (!element) return false;
@@ -1186,7 +1224,7 @@ bool CyberiadaSMModel::updateGeometry(const QModelIndex& index, const Cyberiada:
 
 bool CyberiadaSMModel::updateLabel(const QModelIndex& index, const Cyberiada::Point& label_point)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	UndoScope scope(this, tr("label"));
 	Cyberiada::Element* element = indexToElement(index);
 	if (!element) return false;
@@ -1204,7 +1242,7 @@ bool CyberiadaSMModel::updateLabel(const QModelIndex& index, const Cyberiada::Po
 
 bool CyberiadaSMModel::updateLabel(const QModelIndex& index, const Cyberiada::Rect& label_rect)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	UndoScope scope(this, tr("label"));
 	Cyberiada::Element* element = indexToElement(index);
 	if (!element) return false;
@@ -1372,7 +1410,7 @@ void CyberiadaSMModel::rebaseChildren(Cyberiada::ElementCollection* pc, double d
 
 bool CyberiadaSMModel::clearStateMachineBorder(const QModelIndex& index)
 {
-	if (readOnly() || !root) return false;
+	if (machineReadOnly() || !root) return false;
 	Cyberiada::Element* el = indexToElement(index);
 	if (!el || el->get_type() != Cyberiada::elementSM) return false;
 	Cyberiada::ElementCollection* sm = static_cast<Cyberiada::ElementCollection*>(el);
@@ -1562,7 +1600,7 @@ Cyberiada::Point CyberiadaSMModel::freeChildCentre(const Cyberiada::ElementColle
 
 bool CyberiadaSMModel::growToFitChildren(Cyberiada::Element* moved, bool directional)
 {
-	if (readOnly() || !moved) return false;
+	if (machineReadOnly() || !moved) return false;
 	// re-entrancy guard: the re-base below writes child geometry, which can loop
 	// back here through the scene
 	if (m_growing) return false;
@@ -1657,7 +1695,7 @@ bool CyberiadaSMModel::canCenterInParent(const Cyberiada::Element* e) const
 
 bool CyberiadaSMModel::centerInParent(const QModelIndex& index, Qt::Orientation orientation)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	Cyberiada::Element* element = indexToElement(index);
 	if (!canCenterInParent(element)) return false;
 	Cyberiada::Rect box;
@@ -1709,7 +1747,7 @@ static bool submachineParent(const Cyberiada::ElementCollection* parent)
 
 bool CyberiadaSMModel::updateParent(const QModelIndex &index, const Cyberiada::ID &new_parent_id)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	UndoScope scope(this, tr("reparent"));
     Cyberiada::Element* element = indexToElement(index);
     if (!element) return false;
@@ -1963,7 +2001,7 @@ Cyberiada::Name CyberiadaSMModel::uniqueMachineName(const Cyberiada::Name &base)
 
 Cyberiada::StateMachine *CyberiadaSMModel::newStateMachine(const Cyberiada::String &sm_name, const Cyberiada::Rect &r)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
 	UndoScope scope(this, tr("new state machine"));
     if (root == NULL) {
         root = new Cyberiada::LocalDocument();
@@ -1995,7 +2033,7 @@ Cyberiada::State *CyberiadaSMModel::newState(Cyberiada::ElementCollection *paren
                                              const Cyberiada::Action &a, const Cyberiada::Rect &r, const Cyberiada::Rect &region,
                                              const Cyberiada::Color &color)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
 	if (submachineParent(parent)) return NULL;
 	UndoScope scope(this, tr("new state"));
     if (root == NULL) {
@@ -2033,7 +2071,7 @@ Cyberiada::State *CyberiadaSMModel::newState(Cyberiada::ElementCollection *paren
 
 Cyberiada::InitialPseudostate *CyberiadaSMModel::newInitial(Cyberiada::ElementCollection *parent, const Cyberiada::Point &p)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
 	if (submachineParent(parent)) return NULL;
 	UndoScope scope(this, tr("new element"));
     if (root == NULL) {
@@ -2057,7 +2095,7 @@ Cyberiada::InitialPseudostate *CyberiadaSMModel::newInitial(Cyberiada::ElementCo
 
 Cyberiada::FinalState *CyberiadaSMModel::newFinal(Cyberiada::ElementCollection *parent, const Cyberiada::Point &p)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
 	if (submachineParent(parent)) return NULL;
 	UndoScope scope(this, tr("new element"));
     if (root == NULL) {
@@ -2081,7 +2119,7 @@ Cyberiada::FinalState *CyberiadaSMModel::newFinal(Cyberiada::ElementCollection *
 Cyberiada::ChoicePseudostate *CyberiadaSMModel::newChoice(Cyberiada::ElementCollection *parent, const Cyberiada::Rect &r,
                                                           const Cyberiada::Color &color)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
 	if (submachineParent(parent)) return NULL;
 	UndoScope scope(this, tr("new element"));
     if (root == NULL) {
@@ -2104,7 +2142,7 @@ Cyberiada::ChoicePseudostate *CyberiadaSMModel::newChoice(Cyberiada::ElementColl
 
 Cyberiada::TerminatePseudostate *CyberiadaSMModel::newTerminate(Cyberiada::ElementCollection *parent, const Cyberiada::Point &p)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
 	if (submachineParent(parent)) return NULL;
 	UndoScope scope(this, tr("new element"));
     if (root == NULL) {
@@ -2127,7 +2165,7 @@ Cyberiada::TerminatePseudostate *CyberiadaSMModel::newTerminate(Cyberiada::Eleme
 
 Cyberiada::HistoryPseudostate *CyberiadaSMModel::newShallowHistory(Cyberiada::ElementCollection *parent, const Cyberiada::Point &p)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
 	if (submachineParent(parent)) return NULL;
 	UndoScope scope(this, tr("new element"));
     if (root == NULL) {
@@ -2150,7 +2188,7 @@ Cyberiada::HistoryPseudostate *CyberiadaSMModel::newShallowHistory(Cyberiada::El
 
 Cyberiada::HistoryPseudostate *CyberiadaSMModel::newDeepHistory(Cyberiada::ElementCollection *parent, const Cyberiada::Point &p)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
 	if (submachineParent(parent)) return NULL;
 	UndoScope scope(this, tr("new element"));
     if (root == NULL) {
@@ -2173,7 +2211,7 @@ Cyberiada::HistoryPseudostate *CyberiadaSMModel::newDeepHistory(Cyberiada::Eleme
 
 Cyberiada::SubmachineState *CyberiadaSMModel::newSubmachineState(Cyberiada::ElementCollection *parent, const Cyberiada::ID &reference, const Cyberiada::Rect &r)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
 	if (submachineParent(parent)) return NULL;
 	UndoScope scope(this, tr("new element"));
     if (root == NULL) {
@@ -2218,7 +2256,7 @@ Cyberiada::SubmachineState *CyberiadaSMModel::newSubmachineState(Cyberiada::Elem
 
 Cyberiada::ConnectionPoint *CyberiadaSMModel::newEntryPoint(Cyberiada::ElementCollection *parent, const Cyberiada::Point &p)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
     if (root == NULL) {
         return nullptr;
     }
@@ -2245,7 +2283,7 @@ Cyberiada::ConnectionPoint *CyberiadaSMModel::newEntryPoint(Cyberiada::ElementCo
 
 Cyberiada::ConnectionPoint *CyberiadaSMModel::newExitPoint(Cyberiada::ElementCollection *parent, const Cyberiada::Point &p)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
     if (root == NULL) {
         return nullptr;
     }
@@ -2277,7 +2315,7 @@ Cyberiada::Transition *CyberiadaSMModel::newTransition(Cyberiada::StateMachine *
                                                        const Cyberiada::Point &label_point, const Cyberiada::Rect &label_rect,
                                                        const Cyberiada::Color &color)
 {
-	if (readOnly()) return NULL;
+	if (machineReadOnly()) return NULL;
 	// the transition's event name must follow the action grammar, or the saved edge
 	// action fails a strict reload (EDIT-TEXT-5)
 	if (!validEventName(QString::fromStdString(action.get_trigger()))) return NULL;
@@ -2531,7 +2569,7 @@ void CyberiadaSMModel::reconcileFragments()
 
 bool CyberiadaSMModel::deleteElement(const QModelIndex &index)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	UndoScope scope(this, tr("delete"));
     Cyberiada::Element* child_element = indexToElement(index);
     if (!child_element) return false;
@@ -2607,7 +2645,7 @@ Qt::ItemFlags CyberiadaSMModel::flags(const QModelIndex &index) const
 		return Qt::NoItemFlags;
 	}
 	Qt::ItemFlags default_flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable;
-	if (readOnly()) {
+	if (machineReadOnly()) {
 		return default_flags;
 	}
 	if (isSMIndex(index)) {
@@ -3307,7 +3345,7 @@ void CyberiadaSMModel::reattachCommentLinks(Cyberiada::Element* node,
 Cyberiada::Element* CyberiadaSMModel::pasteElement(Cyberiada::ElementCollection* parent,
                                                    const Cyberiada::Element* src)
 {
-    if (readOnly() || !parent || !src || !root) return NULL;
+    if (machineReadOnly() || !parent || !src || !root) return NULL;
     if (src->get_type() == Cyberiada::elementSM) return NULL;   // never paste a State Machine
     // a submachine state holds only entry/exit connection points (EDIT-SEM-4)
     if (submachineParent(parent)
@@ -3460,7 +3498,7 @@ bool CyberiadaSMModel::dropMimeData(const QMimeData *data,
                                     int row, int column,
                                     const QModelIndex &parent)
 {
-	if (readOnly()) return false;
+	if (machineReadOnly()) return false;
 	UndoScope scope(this, tr("reparent"));
     if(action == Qt::IgnoreAction) {
 		return true;

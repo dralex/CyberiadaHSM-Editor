@@ -1,0 +1,18 @@
+# the elements edited (docs/ARCH.md, Editing; EDIT-ARCH-5/6/12/13/17): placed at a point and under
+# the drawn items, titled, the parameters checked by their definitions (a unit with an SI prefix,
+# the default removed), a board setting and its program, renamed with its ports and wires, moved
+# and resized, a port moved to the border
+new-element button key1 40 300
+new-element resistor R3
+set-title key1 Кнопка A
+set-title in15
+set-param R3 R 4.7 kOhm
+set-param R3 tolerance 5 %
+set-param R1 tolerance 1%
+set-param R2 R 10000
+set-param uno serial.baud 115200
+set-run uno other.graphml
+rename-element R1 Rtop
+move R2 245 200
+move socket15 45 80 120 50
+move-port key1.1 -60 0

@@ -55,6 +55,10 @@
 #include <QUrl>
 
 #include "smeditor_window.h"
+#include "arch_edit.h"
+#include "cyberiadasm_editor_arch_items.h"
+#include "element_library.h"
+#include "cyberiada_constants.h"
 #include "text_diff_view.h"
 #include <QTextBlock>
 #include "code_editor.h"
@@ -404,6 +408,35 @@ CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::newDocument()
     connect(doc->scene(), &CyberiadaSMEditorScene::markupLanguageChanged, this,
             [this, doc]() { if (doc == current) syncChoiceMenus(); });
     return doc;
+}
+
+bool CyberiadaSMEditorWindow::newArchitectureDocument(const QString& platform, const QString& board,
+                                                      QString* error)
+{
+    QString reason;
+    if (platform.trimmed().isEmpty()) reason = tr("the platform is empty");
+    if (!board.isEmpty()) {
+        const ElementDefinition* definition = ElementLibrary::instance().definition(board);
+        if (!definition || !definition->readable || definition->kind != "board") {
+            reason = tr("'%1' is not a board of the element library").arg(board);
+        }
+    }
+    if (!reason.isEmpty()) {
+        if (error) *error = reason;
+        return false;
+    }
+    CyberiadaSMEditorDocument* doc = newDocument();
+    setCurrentDocument(doc);
+    CyberiadaSMModel* m = doc->model();
+    if (!m->newArchitecture(tr("Architecture"), platform.trimmed())) {
+        if (error) *error = tr("cannot make an architecture");
+        return false;
+    }
+    if (board.isEmpty()) return true;
+    ArchEditor editor(m, ArchElementItem::metrics());
+    QString id = ARCH_BOARD_ID;
+    for (int n = ARCH_BOARD_FIRST_NUMBER; m->idToElement(id); n++) id = ARCH_BOARD_ID + QString::number(n);
+    return editor.newElement(board, id, nullptr, error ? error : &reason);
 }
 
 TextDocument* CyberiadaSMEditorWindow::newTextDocument(const QString& mode)

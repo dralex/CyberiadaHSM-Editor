@@ -1,2 +1,2 @@
-# the items are selectable, not movable (docs/ARCH.md, stage 3)
-move uno -80 0 420 180
+# a wire follows its ends, it is not moved (docs/ARCH.md, Editing)
+move w1 0 0

@@ -1,0 +1,6 @@
+# the edits written: the new element and port, the stored bends with their ends placed, a level
+# (docs/ARCH.md, Editing; EDIT-ARCH-14)
+new-element button key1 40 300
+set-title key1 Кнопка A
+new-wire key1.1 R1.1 via 0,240 0,140
+new-level reaction 1ms 260 200 Reaction

@@ -180,6 +180,10 @@
 // the JSON-RPC errors the editor sends
 #define JSONRPC_METHOD_NOT_FOUND (-32601)
 
+// the id of the board of File > New > Architecture...: board, board2, ... (EDIT-ARCH-1)
+#define ARCH_BOARD_ID            "board"
+#define ARCH_BOARD_FIRST_NUMBER  2
+
 // Text constants
 #define FONT_SIZE     12
 #define FONT_SIZE_MIN 6
