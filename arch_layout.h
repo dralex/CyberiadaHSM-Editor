@@ -33,11 +33,39 @@
 #include <QSizeF>
 #include <QString>
 
+#include <functional>
+
 #include <cyberiada/cyberiadamlpp.h>
 
 #include "element_library.h"
 
 class QSvgRenderer;
+
+struct ArchElementPlace;
+
+// the sizes of the drawn texts (the items' fonts): a block is drawn no smaller than they
+// need (docs/ARCH.md, Drawing); the default ones size nothing
+struct ArchMetrics {
+    // the height of a block's title band
+    double titleBand = 0;
+    // the height of a port name beside its dot
+    double portRow = 0;
+    // the side of a readable symbol, with its inset
+    double symbolArea = 0;
+    // the width the title band needs for a text
+    std::function<double(const QString&)> titleWidth;
+    // the width a port name takes beside its dot
+    std::function<double(const QString&)> portWidth;
+    // the text drawn outside a block (its parameter lines), relative to its centre; null
+    // when there is none
+    std::function<QRectF(const ArchElementPlace&)> outside;
+    // the least size of a board: its pin names, title, internal parts and run chip
+    std::function<QSizeF(const ArchElementPlace&)> board;
+    // the title of a level at its top left, with its padding
+    std::function<QSizeF(const ArchElementPlace&)> levelTitle;
+    // the height of a comment's text in a box of the width
+    std::function<double(const Cyberiada::Comment*, double)> commentHeight;
+};
 
 // a port of the definition, stored or virtual
 struct ArchPortPlace {
@@ -59,7 +87,10 @@ struct ArchElementPlace {
     QPointF center;
     // the absolute centre
     QPointF scene;
+    // drawn: the file's or the default size, grown to the texts and the symbol
     QSizeF size;
+    // the size of the file's rect
+    QSizeF fileSize;
     // the rect is the file's
     bool stored = false;
     // an element of a readable definition
@@ -70,27 +101,44 @@ struct ArchElementPlace {
     QString title;
     QList<ArchPortPlace> ports;
     QSharedPointer<QSvgRenderer> symbol;
+    // drawn mirrored left to right: its wires are shorter so (no port point in the file)
+    bool mirrored = false;
     // power and ground: their symbol alone, no title band
     bool symbolOnly() const;
+};
+
+// a comment: drawn down to the end of its text, its top as the file's
+struct ArchCommentPlace {
+    const Cyberiada::Comment* comment = nullptr;
+    // the item's position: the file's centre, moved when a block grown above pushes it
+    QPointF center;
+    QPointF scene;
+    QSizeF fileSize;
+    // the drawn size: the file's, its height grown to the text
+    QSizeF size;
+    // the drawn rect relative to the parent's centre
+    QRectF rect() const;
 };
 
 struct ArchWirePlace {
     const Cyberiada::Connection* connection = nullptr;
     // absolute, from the source to the target
     QPolygonF route;
-    // the polyline is the file's
+    // the polyline is the file's; else routed around the blocks
     bool stored = false;
     // usb or serial: dashed, an arrow at the target
     bool dataLink = false;
+    // absolute: where the routes of its net branch on this one, each drawn once
+    QList<QPointF> branches;
 };
 
 // the file as it is, what it leaves out placed for the display only; the definitions
 // are read from the element library as it stands (its project set by the caller)
 class ArchLayout {
 public:
-    // titleBand: the height of a block's title (the items' font); the left and right ports
-    // of a device are spread below it when it leaves them room
-    explicit ArchLayout(const Cyberiada::Document* document, double titleBand = 0);
+    // metrics: the texts of the items; the left and right ports of a device are spread
+    // below its title band when it leaves them room
+    explicit ArchLayout(const Cyberiada::Document* document, const ArchMetrics& metrics = ArchMetrics());
 
     // the elements and the levels in the document order
     const QList<ArchElementPlace>& elements() const { return places; }
@@ -106,24 +154,46 @@ public:
     // the junction ids in the document order
     const QStringList& junctionIds() const { return junctionOrder; }
     const QList<ArchWirePlace>& wires() const { return routes; }
+    const ArchCommentPlace* comment(const QString& id) const;
     const ArchWirePlace* wire(const QString& id) const;
 
     // the drawn sizes of what the file leaves out
     static QSizeF defaultSize(const ElementDefinition* definition);
 
 private:
-    void placeCollection(const Cyberiada::ElementCollection* collection, const QPointF& scene);
+    // the sizes and the positions relative to the parent level (-1: the root); a level grown
+    // to hold its content
+    void placeCollection(const Cyberiada::ElementCollection* collection, int parent);
+    void growLevel(int level, const QList<int>& children, const QList<int>& comments);
     void placePorts(ArchElementPlace* place);
-    void placeWire(const Cyberiada::Connection* connection);
+    void placeWires(const Cyberiada::Architecture* architecture);
+    // a two-sided element of no stored port point faces its wires
+    void orient(const Cyberiada::Architecture* architecture);
+    // the size grown to what the block draws
+    QSizeF fitted(const ArchElementPlace& place, const QSizeF& size) const;
+    // the items of a collection that grew into the next ones push them down or right, as
+    // the file had them apart
+    void separate(const QList<int>& elements, const QList<int>& comments);
+    // the block with the text drawn outside it
+    QRectF drawnRect(const ArchElementPlace& place, const QPointF& center) const;
+    // the dots where the routes of a net branch
+    void placeBranches(const QList<int>& nets);
 
     QList<ArchElementPlace> places;
     QHash<QString, int> placeIndex;
+    // the level of each place, note and junction: -1 at the root
+    QList<int> placeParent;
+    QList<int> noteParent;
+    QHash<QString, QPair<int, QPointF>> junctionAnchors;
     QHash<QString, QPair<int, int>> storedPorts;
     QHash<QString, QPointF> junctions;
     QStringList junctionOrder;
     QList<ArchWirePlace> routes;
     QHash<QString, int> routeIndex;
-    double band;
+    // the wires go round the comments too
+    QList<ArchCommentPlace> notes;
+    QHash<QString, int> noteIndex;
+    ArchMetrics metrics;
 };
 
 // the nets: the ports and the junctions joined by the connections, every ground port in

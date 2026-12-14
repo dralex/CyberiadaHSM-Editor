@@ -1062,7 +1062,7 @@ void CyberiadaSMEditorScene::loadScene(bool fit)
     if (model->isArchitecture()) {
         // the definitions of the file's project first (EDIT-PROJ-8)
         ElementLibrary::instance().setProjectFolder(projectRoot(model->documentPath()));
-        layoutOfArch.reset(new ArchLayout(model->rootDocument(), ArchElementItem::titleBand()));
+        layoutOfArch.reset(new ArchLayout(model->rootDocument(), ArchElementItem::metrics()));
         netsOfArch.reset(new ArchNets(model->rootDocument(), *layoutOfArch));
         addArchItems(NULL, model->rootDocument()->get_architecture());
     }

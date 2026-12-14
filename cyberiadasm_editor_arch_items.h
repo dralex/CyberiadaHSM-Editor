@@ -92,6 +92,11 @@ public:
     bool portDrawn(const ArchPortPlace& port) const;
     // the height of the title band of a block
     static double titleBand();
+    // the side of a readable symbol with its inset: the design size of the symbols, else
+    // the title's height
+    static double symbolArea();
+    // the texts of the items for ArchLayout
+    static ArchMetrics metrics();
     // the board areas (docs/ARCH.md, Drawing), in the item coordinates
     QList<QRectF> internalRects() const;
     QRectF runRect() const;
@@ -108,8 +113,14 @@ private:
     // a device's block between the name columns of its sides of several ports
     static QRectF contentRect(const ArchElementPlace& place);
     // the parameter lines fit under the title band, else they go under the block
-    bool parametersInside(const ArchElementPlace& place, const QStringList& lines) const;
-    QStringList shownParameters(const ArchElementPlace& place, QList<bool>* defaults) const;
+    static bool parametersInside(const ArchElementPlace& place, const QStringList& lines);
+    static QStringList shownParameters(const ArchElementPlace& place, QList<bool>* defaults);
+    // the parameter lines drawn outside the block (relative to its centre), else null
+    static QRectF outside(const ArchElementPlace& place);
+    // the least size of a board (docs/ARCH.md, Drawing)
+    static QSizeF boardMinimum(const ArchElementPlace& place);
+    // the band of a board's side its pin names take, 0 for a side of no pins
+    static double boardLabelSpace(const ArchElementPlace& place, const QString& side);
     void paintSymbol(QPainter* painter, const QRectF& area, const QColor& color) const;
     void paintBoard(QPainter* painter, const QColor& color) const;
     QString elementId;
@@ -176,6 +187,11 @@ public:
     void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
     QPainterPath shape() const override;
     QString title() const;
+    // the title drawn at the top left of a level, with its padding
+    static QSizeF titleSize(const ArchElementPlace& place);
+
+private:
+    static QString titleOf(const Cyberiada::Element* element);
 };
 
 #endif

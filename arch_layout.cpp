@@ -27,6 +27,10 @@
 #include <QSvgRenderer>
 
 #include "arch_layout.h"
+#include "arch_router.h"
+
+#include <algorithm>
+#include <cfloat>
 
 // the drawn sizes of what the file leaves out
 static const double ELEMENT_WIDTH = 120;
@@ -41,6 +45,9 @@ static const double BOARD_MIN_HEIGHT = 160;
 static const double PLACE_GAP = 40;
 // the least part of a side under the title band that takes its ports
 static const double PORT_ROOM_MIN = 12;
+// the coordinates closer than this are the same
+static const double PLACE_EPSILON = 0.01;
+
 
 static const char* const SIDE_LEFT = "left";
 static const char* const SIDE_RIGHT = "right";
@@ -114,21 +121,106 @@ bool ArchElementPlace::symbolOnly() const
     return known && definition.kind == "virtual" && (definition.id == "power" || definition.id == "ground");
 }
 
-ArchLayout::ArchLayout(const Cyberiada::Document* document, double titleBand):
-    band(titleBand)
+ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& textMetrics):
+    metrics(textMetrics)
 {
     const Cyberiada::Architecture* architecture = document ? document->get_architecture() : nullptr;
     if (!architecture) return;
-    placeCollection(architecture, QPointF());
-    for (const Cyberiada::Connection* connection : architecture->get_connections()) placeWire(connection);
+    placeCollection(architecture, -1);
+    // a level before its content
+    for (int i = 0; i < places.size(); i++) {
+        places[i].scene = (placeParent[i] < 0 ? QPointF() : places[placeParent[i]].scene) + places[i].center;
+    }
+    for (int i = 0; i < notes.size(); i++) {
+        notes[i].scene = (noteParent[i] < 0 ? QPointF() : places[noteParent[i]].scene) + notes[i].center;
+    }
+    for (const QString& id : junctionOrder) {
+        const QPair<int, QPointF>& anchor = junctionAnchors[id];
+        junctions.insert(id, (anchor.first < 0 ? QPointF() : places[anchor.first].scene) + anchor.second);
+    }
+    orient(architecture);
+    placeWires(architecture);
 }
 
-void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection, const QPointF& scene)
+void ArchLayout::orient(const Cyberiada::Architecture* architecture)
+{
+    const std::vector<const Cyberiada::Connection*> connections = architecture->get_connections();
+    for (ArchElementPlace& place : places) {
+        if (place.element->get_type() != Cyberiada::elementArchElement || !place.known || place.symbolOnly() ||
+            place.definition.kind == "board" || place.ports.isEmpty()) {
+            continue;
+        }
+        bool sided = true;
+        for (const ArchPortPlace& port : place.ports) {
+            if ((port.side != SIDE_LEFT && port.side != SIDE_RIGHT) || (port.port && port.port->has_geometry())) {
+                sided = false;
+            }
+        }
+        if (!sided) continue;
+        // the lengths to the other ends as drawn and as mirrored
+        double straight = 0, mirrored = 0;
+        for (const ArchPortPlace& port : place.ports) {
+            if (!port.port) continue;
+            std::string id = port.port->get_id();
+            for (const Cyberiada::Connection* connection : connections) {
+                std::string other;
+                if (connection->source_element_id() == id) other = connection->target_element_id();
+                else if (connection->target_element_id() == id) other = connection->source_element_id();
+                else continue;
+                QPointF end;
+                if (!endPoint(QString::fromStdString(other), &end)) continue;
+                QPointF at = place.scene + port.pos, flipped = place.scene + QPointF(-port.pos.x(), port.pos.y());
+                straight += qAbs(end.x() - at.x()) + qAbs(end.y() - at.y());
+                mirrored += qAbs(end.x() - flipped.x()) + qAbs(end.y() - flipped.y());
+            }
+        }
+        if (mirrored >= straight) continue;
+        place.mirrored = true;
+        for (ArchPortPlace& port : place.ports) {
+            port.pos.setX(-port.pos.x());
+            port.side = port.side == SIDE_LEFT ? SIDE_RIGHT : SIDE_LEFT;
+        }
+    }
+}
+
+QSizeF ArchLayout::fitted(const ArchElementPlace& place, const QSizeF& size) const
+{
+    if (place.element->get_type() != Cyberiada::elementArchElement || place.symbolOnly()) return size;
+    if (place.known && place.definition.kind == "board") {
+        if (!metrics.board) return size;
+        QSizeF least = metrics.board(place);
+        return QSizeF(qMax(size.width(), least.width()), qMax(size.height(), least.height()));
+    }
+    double width = metrics.titleWidth ? metrics.titleWidth(QString::fromStdString(place.element->get_id())) : 0;
+    QHash<QString, QStringList> sides;
+    if (place.known) {
+        for (const ElementPort& port : place.definition.ports) sides[port.side].append(port.name);
+    }
+    // a side of several ports takes a column of their names, a side of one its lead
+    double columns = 0;
+    int rows = 0;
+    const char* const across[] = { SIDE_LEFT, SIDE_RIGHT };
+    for (const char* side : across) {
+        const QStringList& names = sides.value(side);
+        rows = qMax(rows, names.size());
+        if (names.size() < 2 || !metrics.portWidth) continue;
+        double column = 0;
+        for (const QString& name : names) column = qMax(column, metrics.portWidth(name));
+        columns += column;
+    }
+    int along = qMax(sides.value(SIDE_TOP).size(), sides.value(SIDE_BOTTOM).size());
+    width = qMax(width, qMax(columns + metrics.symbolArea, (along + 1) * metrics.portRow));
+    double height = metrics.titleBand + qMax(metrics.symbolArea, (rows + 1) * metrics.portRow);
+    return QSizeF(qMax(size.width(), width), qMax(size.height(), height));
+}
+
+void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection, int parent)
 {
     ElementLibrary& library = ElementLibrary::instance();
     QRectF placed;
     QList<int> drawn;
     QList<int> children;
+    QList<int> comments;
     for (const Cyberiada::Element* child : collection->get_children()) {
         Cyberiada::ElementType type = child->get_type();
         if (type == Cyberiada::elementArchElement || type == Cyberiada::elementLevel) {
@@ -152,17 +244,20 @@ void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection,
             if (box->has_geometry()) {
                 const Cyberiada::Rect& r = box->get_geometry_rect();
                 place.center = QPointF(r.x, r.y);
-                place.size = QSizeF(r.width, r.height);
+                place.fileSize = QSizeF(r.width, r.height);
+                place.size = fitted(place, place.fileSize);
                 place.stored = true;
                 placed |= centredRect(place.center, place.size);
             } else {
-                place.size = type == Cyberiada::elementLevel ? QSizeF(LEVEL_WIDTH, LEVEL_HEIGHT)
-                                                             : defaultSize(definition);
+                place.fileSize = type == Cyberiada::elementLevel ? QSizeF(LEVEL_WIDTH, LEVEL_HEIGHT)
+                                                                 : defaultSize(definition);
+                place.size = fitted(place, place.fileSize);
                 drawn.append(places.size());
             }
             placeIndex.insert(QString::fromStdString(child->get_id()), places.size());
             children.append(places.size());
             places.append(place);
+            placeParent.append(parent);
         } else if (type == Cyberiada::elementJunction) {
             const Cyberiada::Junction* junction = static_cast<const Cyberiada::Junction*>(child);
             QPointF point;
@@ -171,11 +266,22 @@ void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection,
                 placed |= QRectF(point, QSizeF());
             }
             QString id = QString::fromStdString(child->get_id());
-            junctions.insert(id, scene + point);
+            junctionAnchors.insert(id, qMakePair(parent, point));
             junctionOrder.append(id);
         } else if (type == Cyberiada::elementComment && child->has_geometry()) {
-            const Cyberiada::Rect& r = static_cast<const Cyberiada::Comment*>(child)->get_geometry_rect();
-            placed |= centredRect(QPointF(r.x, r.y), QSizeF(r.width, r.height));
+            const Cyberiada::Comment* comment = static_cast<const Cyberiada::Comment*>(child);
+            const Cyberiada::Rect& r = comment->get_geometry_rect();
+            ArchCommentPlace note;
+            note.comment = comment;
+            note.center = QPointF(r.x, r.y);
+            note.fileSize = QSizeF(r.width, r.height);
+            double text = metrics.commentHeight ? metrics.commentHeight(comment, r.width) : 0;
+            note.size = QSizeF(r.width, qMax(r.height, text));
+            placed |= centredRect(note.center, note.fileSize);
+            noteIndex.insert(QString::fromStdString(child->get_id()), notes.size());
+            comments.append(notes.size());
+            notes.append(note);
+            noteParent.append(parent);
         }
     }
     // in a row under the placed ones
@@ -187,12 +293,104 @@ void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection,
         x += place.size.width() + PLACE_GAP;
     }
     for (int index : children) {
-        places[index].scene = scene + places[index].center;
         if (places[index].element->get_type() == Cyberiada::elementArchElement) {
             placePorts(&places[index]);
         } else {
-            QPointF levelScene = places[index].scene;
-            placeCollection(static_cast<const Cyberiada::ElementCollection*>(places[index].element), levelScene);
+            placeCollection(static_cast<const Cyberiada::ElementCollection*>(places[index].element), index);
+        }
+    }
+    separate(children, comments);
+    if (parent >= 0) growLevel(parent, children, comments);
+}
+
+void ArchLayout::growLevel(int level, const QList<int>& children, const QList<int>& comments)
+{
+    QRectF content;
+    for (int index : children) {
+        const ArchElementPlace& place = places[index];
+        content |= place.element->get_type() == Cyberiada::elementArchElement ? drawnRect(place, place.center)
+                                                                               : centredRect(place.center, place.size);
+    }
+    for (int index : comments) content |= notes[index].rect();
+    ArchElementPlace& place = places[level];
+    QSizeF title = metrics.levelTitle ? metrics.levelTitle(place) : QSizeF();
+    // round its centre, so its content keeps its place
+    double width = qMax(place.size.width() / 2, title.width() / 2);
+    double height = place.size.height() / 2;
+    if (!content.isNull()) {
+        const double margin = ArchRouter::clearance();
+        width = qMax(width, qMax(-content.left(), content.right()) + margin);
+        height = qMax(height, qMax(-content.top() + title.height(), content.bottom()) + margin);
+    }
+    place.size = QSizeF(2 * width, 2 * height);
+}
+
+QRectF ArchLayout::drawnRect(const ArchElementPlace& place, const QPointF& center) const
+{
+    QRectF block = centredRect(center, place.size);
+    if (!metrics.outside) return block;
+    QRectF text = metrics.outside(place);
+    return text.isNull() ? block : block | text.translated(center);
+}
+
+QRectF ArchCommentPlace::rect() const
+{
+    return QRectF(center.x() - size.width() / 2, center.y() - fileSize.height() / 2, size.width(), size.height());
+}
+
+void ArchLayout::separate(const QList<int>& elements, const QList<int>& comments)
+{
+    struct Box {
+        int element;
+        int comment;
+        // as the file has it: which side of the other an item is
+        QRectF file;
+        QRectF drawn;
+    };
+    QList<Box> boxes;
+    for (int index : elements) {
+        const ArchElementPlace& place = places[index];
+        QRectF drawn = place.element->get_type() == Cyberiada::elementArchElement ? drawnRect(place, place.center)
+                                                                                 : centredRect(place.center, place.size);
+        boxes.append(Box{ index, -1, centredRect(place.center, place.fileSize), drawn });
+    }
+    for (int index : comments) {
+        const ArchCommentPlace& note = notes[index];
+        boxes.append(Box{ -1, index, centredRect(note.center, note.fileSize), note.rect() });
+    }
+    std::stable_sort(boxes.begin(), boxes.end(), [](const Box& a, const Box& b) {
+        return a.file.top() < b.file.top() || (a.file.top() == b.file.top() && a.file.left() < b.file.left());
+    });
+    // a grown item keeps the file's room to the next one, up to the room a wire passes in
+    const double room = 2 * ArchRouter::clearance();
+    for (int k = 1; k < boxes.size(); k++) {
+        Box& b = boxes[k];
+        // each push may meet another item placed before
+        for (int pass = 0; pass < k; pass++) {
+            QPointF shift;
+            for (int i = 0; i < k; i++) {
+                const Box& a = boxes[i];
+                double down = DBL_MAX, right = DBL_MAX;
+                // under the other in the file, their columns meeting as drawn
+                if (a.file.bottom() <= b.file.top() + PLACE_EPSILON &&
+                    a.drawn.left() < b.drawn.right() && b.drawn.left() < a.drawn.right()) {
+                    double lack = a.drawn.bottom() + qMin(b.file.top() - a.file.bottom(), room) - b.drawn.top();
+                    if (lack > PLACE_EPSILON) down = lack;
+                }
+                // beside it, their rows meeting
+                if (a.file.right() <= b.file.left() + PLACE_EPSILON &&
+                    a.drawn.top() < b.drawn.bottom() && b.drawn.top() < a.drawn.bottom()) {
+                    double lack = a.drawn.right() + qMin(b.file.left() - a.file.right(), room) - b.drawn.left();
+                    if (lack > PLACE_EPSILON) right = lack;
+                }
+                if (down == DBL_MAX && right == DBL_MAX) continue;
+                shift = down <= right ? QPointF(0, down) : QPointF(right, 0);
+                break;
+            }
+            if (shift.isNull()) break;
+            b.drawn.translate(shift);
+            if (b.element >= 0) places[b.element].center += shift;
+            else notes[b.comment].center += shift;
         }
     }
 }
@@ -223,9 +421,18 @@ void ArchLayout::placePorts(ArchElementPlace* place)
     // a device keeps its side ports out of its title band when the rest holds them
     double top = 0;
     if (place->known && place->definition.kind != "board" && !place->symbolOnly() &&
-        place->size.height() - band >= PORT_ROOM_MIN) {
-        top = band;
+        place->size.height() - metrics.titleBand >= PORT_ROOM_MIN) {
+        top = metrics.titleBand;
     }
+    // a stored point keeps its place on the border of a grown block
+    auto storedPoint = [place](const Cyberiada::Point& p) {
+        QPointF point(p.x, p.y);
+        if (!place->fileSize.isEmpty()) {
+            point = QPointF(point.x() * place->size.width() / place->fileSize.width(),
+                            point.y() * place->size.height() / place->fileSize.height());
+        }
+        return point;
+    };
     QSet<QString> done;
     for (const char* side : SIDES) {
         const QStringList& names = sides.value(side);
@@ -242,8 +449,7 @@ void ArchLayout::placePorts(ArchElementPlace* place)
             if (storedPort) {
                 port.port = storedPort;
                 if (storedPort->has_geometry()) {
-                    const Cyberiada::Point& p = storedPort->get_geometry_point();
-                    port.pos = borderPoint(QPointF(p.x, p.y), place->size, &port.side);
+                    port.pos = borderPoint(storedPoint(storedPort->get_geometry_point()), place->size, &port.side);
                 }
             }
             done.insert(names[i]);
@@ -262,8 +468,7 @@ void ArchLayout::placePorts(ArchElementPlace* place)
             port.definition = *definition;
             port.known = true;
         }
-        const Cyberiada::Point& p = storedPort->get_geometry_point();
-        port.pos = borderPoint(storedPort->has_geometry() ? QPointF(p.x, p.y) : QPointF(),
+        port.pos = borderPoint(storedPort->has_geometry() ? storedPoint(storedPort->get_geometry_point()) : QPointF(),
                                place->size, &port.side);
         place->ports.append(port);
     }
@@ -275,35 +480,142 @@ void ArchLayout::placePorts(ArchElementPlace* place)
     }
 }
 
-void ArchLayout::placeWire(const Cyberiada::Connection* connection)
+// a route is orthogonal: its points in a row or in a column
+static bool orthogonalRoute(const QPolygonF& route)
 {
-    ArchWirePlace wire;
-    wire.connection = connection;
-    QString source = QString::fromStdString(connection->source_element_id());
-    QString target = QString::fromStdString(connection->target_element_id());
-    QPointF from, to;
-    if (endPoint(source, &from) && endPoint(target, &to)) {
-        wire.route.append(from);
-        if (connection->has_polyline()) {
-            // relative to the source, as a transition's (docs/ARCH.md, Opening and the nets)
-            for (const Cyberiada::Point& p : connection->get_geometry_polyline()) {
-                wire.route.append(from + QPointF(p.x, p.y));
-            }
-            wire.stored = true;
-        } else if (from.x() != to.x() && from.y() != to.y()) {
-            const ArchPortPlace* port = storedPort(source);
-            bool across = !port || port->side == SIDE_LEFT || port->side == SIDE_RIGHT;
-            wire.route.append(across ? QPointF(to.x(), from.y()) : QPointF(from.x(), to.y()));
+    for (int i = 1; i < route.size(); i++) {
+        if (route[i].x() != route[i - 1].x() && route[i].y() != route[i - 1].y()) return false;
+    }
+    return true;
+}
+
+void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
+{
+    QList<QRectF> blocks;
+    for (const ArchCommentPlace& note : notes) blocks.append(note.rect().translated(note.scene - note.center));
+    for (const ArchElementPlace& place : places) {
+        if (place.element->get_type() == Cyberiada::elementLevel) {
+            QSizeF title = metrics.levelTitle ? metrics.levelTitle(place) : QSizeF();
+            QRectF band = centredRect(place.scene, place.size);
+            if (!title.isEmpty()) blocks.append(QRectF(band.topLeft(), title));
+            continue;
         }
-        wire.route.append(to);
+        // the text apart: its union with the block would cover the ports beside it
+        blocks.append(centredRect(place.scene, place.size));
+        QRectF text = metrics.outside ? metrics.outside(place) : QRectF();
+        if (!text.isNull()) blocks.append(text.translated(place.scene));
     }
-    const QStringList ends = { source, target };
-    for (const QString& end : ends) {
+    ArchRouter router(blocks);
+    const std::vector<const Cyberiada::Connection*> connections = architecture->get_connections();
+    // the nets of the routes: the connections joined by their ends
+    QList<int> net;
+    QHash<QString, int> firstAt;
+    std::function<int(int)> root = [&](int i) { return net[i] == i ? i : (net[i] = root(net[i])); };
+    for (int i = 0; i < int(connections.size()); i++) {
+        net.append(i);
+        const QString ends[] = { QString::fromStdString(connections[size_t(i)]->source_element_id()),
+                                 QString::fromStdString(connections[size_t(i)]->target_element_id()) };
+        for (const QString& end : ends) {
+            if (firstAt.contains(end)) net[root(i)] = root(firstAt.value(end));
+            else firstAt.insert(end, i);
+        }
+    }
+    auto out = [this](const QString& end) {
         const ArchPortPlace* port = storedPort(end);
-        if (port && (port->definition.kind == "usb" || port->definition.kind == "serial")) wire.dataLink = true;
+        return port ? ArchRouter::outward(port->side) : QPointF();
+    };
+    for (int i = 0; i < int(connections.size()); i++) {
+        const Cyberiada::Connection* connection = connections[size_t(i)];
+        ArchWirePlace wire;
+        wire.connection = connection;
+        QString source = QString::fromStdString(connection->source_element_id());
+        QString target = QString::fromStdString(connection->target_element_id());
+        QPointF from, to;
+        if (endPoint(source, &from) && endPoint(target, &to)) {
+            if (connection->has_polyline()) {
+                // relative to the source, as a transition's (docs/ARCH.md, Opening and the nets)
+                wire.route.append(from);
+                for (const Cyberiada::Point& p : connection->get_geometry_polyline()) {
+                    wire.route.append(from + QPointF(p.x, p.y));
+                }
+                wire.route.append(to);
+                // an end moved with its grown block comes back into a row or a column
+                if (!orthogonalRoute(wire.route)) wire.route = ArchRouter::orthogonal(wire.route, out(target));
+                wire.stored = true;
+            } else {
+                wire.route = router.route(ArchRouteEnd{ from, out(source) }, ArchRouteEnd{ to, out(target) },
+                                          root(i));
+                if (wire.route.size() < 2) {
+                    // no way round: one bend, as across the side of the source
+                    wire.route = QPolygonF() << from << to;
+                    wire.route = ArchRouter::orthogonal(wire.route, out(target));
+                }
+            }
+        }
+        const QStringList ends = { source, target };
+        for (const QString& end : ends) {
+            const ArchPortPlace* port = storedPort(end);
+            if (port && (port->definition.kind == "usb" || port->definition.kind == "serial")) wire.dataLink = true;
+        }
+        routeIndex.insert(QString::fromStdString(connection->get_id()), routes.size());
+        routes.append(wire);
     }
-    routeIndex.insert(QString::fromStdString(connection->get_id()), routes.size());
-    routes.append(wire);
+    QList<int> nets;
+    for (int i = 0; i < int(connections.size()); i++) nets.append(root(i));
+    placeBranches(nets);
+}
+
+void ArchLayout::placeBranches(const QList<int>& nets)
+{
+    QHash<int, QList<int>> members;
+    for (int i = 0; i < routes.size(); i++) members[nets[i]].append(i);
+    for (const QList<int>& wires : members) {
+        if (wires.size() < 2) continue;
+        // the ways a net's routes leave the point: right, left, down, up
+        auto ways = [&](const QPointF& p) {
+            bool way[] = { false, false, false, false };
+            for (int w : wires) {
+                const QPolygonF& route = routes[w].route;
+                for (int k = 1; k < route.size(); k++) {
+                    const QPointF& a = route[k - 1];
+                    const QPointF& b = route[k];
+                    if (qAbs(a.y() - b.y()) < PLACE_EPSILON && qAbs(a.y() - p.y()) < PLACE_EPSILON) {
+                        double lo = qMin(a.x(), b.x()), hi = qMax(a.x(), b.x());
+                        if (p.x() < lo - PLACE_EPSILON || p.x() > hi + PLACE_EPSILON) continue;
+                        if (hi > p.x() + PLACE_EPSILON) way[0] = true;
+                        if (lo < p.x() - PLACE_EPSILON) way[1] = true;
+                    } else if (qAbs(a.x() - b.x()) < PLACE_EPSILON && qAbs(a.x() - p.x()) < PLACE_EPSILON) {
+                        double lo = qMin(a.y(), b.y()), hi = qMax(a.y(), b.y());
+                        if (p.y() < lo - PLACE_EPSILON || p.y() > hi + PLACE_EPSILON) continue;
+                        if (hi > p.y() + PLACE_EPSILON) way[2] = true;
+                        if (lo < p.y() - PLACE_EPSILON) way[3] = true;
+                    }
+                }
+            }
+            int count = 0;
+            for (bool w : way) count += w ? 1 : 0;
+            return count;
+        };
+        QList<QPointF> done;
+        for (int w : wires) {
+            const QPolygonF& route = routes[w].route;
+            // the ends are ports and junctions, drawn with their dots
+            for (int k = 1; k + 1 < route.size(); k++) {
+                const QPointF& p = route[k];
+                bool seen = false;
+                for (const QPointF& q : done) seen |= QLineF(p, q).length() < PLACE_EPSILON;
+                if (seen || ways(p) < 3) continue;
+                done.append(p);
+                routes[w].branches.append(p);
+            }
+        }
+    }
+}
+
+const ArchCommentPlace* ArchLayout::comment(const QString& id) const
+{
+    auto i = noteIndex.constFind(id);
+    return i == noteIndex.constEnd() ? nullptr : &notes[i.value()];
 }
 
 const ArchElementPlace* ArchLayout::element(const QString& id) const

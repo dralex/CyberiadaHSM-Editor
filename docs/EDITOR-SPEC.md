@@ -7,7 +7,8 @@ used within the project.
 **Document version:** 0.99 (2026-12-14), the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`,
 implemented; the platform path moved to `EDIT-PROJ-10`; the name, the platform and the
 instances of an architecture in its metainformation Properties, `EDIT-ARCH-2`; an
-architecture read and drawn, read-only, §4.23); 0.98 (2026-12-13), the projects, the
+architecture read and drawn, read-only, §4.23; its blocks fitted to their texts and its wires
+routed round them, `EDIT-ARCH-4`, `EDIT-ARCH-7`); 0.98 (2026-12-13), the projects, the
 architecture mode and the records (`EDIT-PROJ`, `EDIT-ARCH`, `EDIT-DATA`, specified)
 
 **Related authorities:**
@@ -2604,7 +2605,10 @@ the opening of `EDIT-ARCH-13`, the dump of `EDIT-ARCH-17`.
 - `EDIT-ARCH-4` MUST [A]: an element is a block with its id and title on top, its symbol and
   its `show` parameters inside and its ports on the border by `side` and order; a board shows
   its headers, its internal hardware as small blocks and the `▣ run` chip; an element of an
-  unknown type is a dashed block marked `?`. *ELEMENTS.md; design*
+  unknown type is a dashed block marked `?`. A block is drawn no smaller than its id, its port
+  names and a readable symbol (a board: its pin names, title, internal blocks and chip), grown
+  round its centre, the items after it pushed to keep the file's room; a level holds its
+  content under its title; a note grows down to the end of its text. *ELEMENTS.md; design*
 - `EDIT-ARCH-5` MUST [U]: a port lies on the border of its element and stays on it when the
   port is moved (as `EDIT-NODE-14`) or the element is moved or resized. *ARCH-extension 5;
   design*
@@ -2612,7 +2616,9 @@ the opening of `EDIT-ARCH-13`, the dump of `EDIT-ARCH-17`.
   is wired or moved, and dropped on save when it is neither; a board pin without a wire is
   dimmed, and View > Compact pins hides it. *ARCH-extension 5; design*
 - `EDIT-ARCH-7` MUST [U]: every segment of a wire is horizontal or vertical and its ends lie
-  on its ports or junctions. *design*
+  on its ports or junctions; a wire of no stored polyline is routed round the blocks, their
+  texts and the level titles, beside the wires of the other nets, and a dot marks where the
+  routes of one net branch. *design*
 - `EDIT-ARCH-8` MUST [A]: the Wire tool starts on a port or a junction, adds a bend by a click
   (the segment horizontal or vertical by the longer axis of the move) and ends on a port, a
   junction or a wire, the last making a junction; Esc cancels; an end on a port of a kind that

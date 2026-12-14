@@ -26,6 +26,7 @@
 #include "cyberiadasm_model.h"
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_editor_arch_items.h"
+#include "cyberiadasm_editor_comment_item.h"
 #include "cyberiadasm_properties_widget.h"
 #include "arch_layout.h"
 #include "element_library.h"
@@ -44,6 +45,7 @@ private slots:
 	void test_layout_elements();
 	void test_layout_ports();
 	void test_layout_routes();
+	void test_layout_fit();
 	void test_nets();
 	void test_power_nets();
 	void test_items();
@@ -179,14 +181,33 @@ void TestArch::test_layout_routes()
 	QPolygonF expected;
 	expected << QPointF(440, 130) << QPointF(600, 130) << QPointF(600, 120) << QPointF(760, 120);
 	QCOMPARE(d1->route, expected);
-	// a drawn route: one bend, vertical first from a port on the top
+	// a drawn route: one bend, vertical first from a port on the top of the grown block
 	const ArchWirePlace* w1 = layout->wire("w1");
 	QVERIFY(w1);
 	QVERIFY(!w1->stored);
 	QVERIFY(!w1->dataLink);
 	expected.clear();
-	expected << QPointF(135, 320) << QPointF(135, 290) << QPointF(180, 290);
+	expected << QPointF(135, 309.5) << QPointF(135, 290) << QPointF(180, 290);
 	QCOMPARE(w1->route, expected);
+	// the stored wire to j1 runs along its last segment: a branch dot where they meet
+	QCOMPARE(w1->branches, QList<QPointF>() << QPointF(135, 290));
+	// no drawn route crosses a block
+	for (const ArchWirePlace& wire : layout->wires()) {
+		if (wire.stored) continue;
+		for (const ArchElementPlace& place : layout->elements()) {
+			if (place.element->get_type() != Cyberiada::elementArchElement) continue;
+			QRectF block(place.scene - QPointF(place.size.width() / 2, place.size.height() / 2), place.size);
+			QRectF inside = block.adjusted(1, 1, -1, -1);
+			for (int i = 1; i < wire.route.size(); i++) {
+				QLineF segment(wire.route[i - 1], wire.route[i]);
+				bool crosses = false;
+				const int samples = 16;
+				for (int s = 0; s <= samples; s++) crosses |= inside.contains(segment.pointAt(double(s) / samples));
+				QVERIFY2(!crosses, qPrintable(QString::fromStdString(wire.connection->get_id()) + " " +
+											  QString::fromStdString(place.element->get_id())));
+			}
+		}
+	}
 	// every route runs from its source to its target
 	for (const ArchWirePlace& wire : layout->wires()) {
 		QPointF from, to;
@@ -197,6 +218,38 @@ void TestArch::test_layout_routes()
 	}
 	QCOMPARE(layout->junction("j1"), QPointF(180, 290));
 	QCOMPARE(layout->junctionIds(), QStringList() << "j1");
+}
+
+void TestArch::test_layout_fit()
+{
+	const ArchLayout* layout = scene->archLayout();
+	ArchMetrics metrics = ArchElementItem::metrics();
+	// a block is drawn no smaller than its file size and its id
+	for (const ArchElementPlace& place : layout->elements()) {
+		QVERIFY(place.size.width() >= place.fileSize.width());
+		QVERIFY(place.size.height() >= place.fileSize.height());
+		if (place.element->get_type() != Cyberiada::elementArchElement || place.symbolOnly()) continue;
+		QVERIFY(place.size.width() >= metrics.titleWidth(QString::fromStdString(place.element->get_id())));
+	}
+	// ok: 70x40 in the file, its symbol kept readable under the title band
+	const ArchElementPlace* ok = layout->element("ok");
+	QVERIFY(ok);
+	QCOMPARE(ok->fileSize, QSizeF(70, 40));
+	QVERIFY(ok->size.height() >= metrics.titleBand + metrics.symbolArea);
+	// the note grows down to the end of its text, its top as the file's
+	const ArchCommentPlace* note = layout->comment("cNote");
+	QVERIFY(note);
+	QCOMPARE(note->size.width(), note->fileSize.width());
+	QVERIFY(note->size.height() >= CyberiadaSMEditorCommentItem::textHeight(note->comment, note->size.width()));
+	QCOMPARE(note->rect().top(), note->center.y() - note->fileSize.height() / 2);
+	// the level holds its board and its title
+	const ArchElementPlace* level = layout->element("lScenario");
+	const ArchElementPlace* uno = layout->element("uno");
+	QVERIFY(level && uno);
+	QRectF band(level->scene - QPointF(level->size.width() / 2, level->size.height() / 2), level->size);
+	QRectF board(uno->scene - QPointF(uno->size.width() / 2, uno->size.height() / 2), uno->size);
+	QVERIFY(band.contains(board));
+	QVERIFY(board.top() - band.top() >= metrics.levelTitle(*level).height());
 }
 
 void TestArch::test_nets()

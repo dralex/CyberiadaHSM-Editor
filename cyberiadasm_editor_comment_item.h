@@ -51,6 +51,8 @@ public:
     QRectF boundingRect() const override;
 
     void setTextPosition();
+    // the height of the name and the body wrapped in a box of the width (the arch layout)
+    static double textHeight(const Cyberiada::Comment* comment, double width);
 
     void syncFromModel() override;
     // the title draws the name, the body the body (EDIT-EDGE-21)
@@ -66,12 +68,15 @@ private slots:
 
 private:
     void applyBodyRole();
+    // the drawn rect of an architecture's comment (docs/ARCH.md, Drawing)
+    const struct ArchCommentPlace* archPlace() const;
+    class CyberiadaSMEditorScene* owner = nullptr;
     // give a shown, geometry-less comment in a state a text-sized rect so the
     // state grows to contain it (EDIT-NODE-2, polygon P-4)
     void fitToText();
 
-    EditableTextItem* title;   // the comment name, bold, at the top (when set)
-    EditableTextItem* body;
+    EditableTextItem* title = nullptr;   // the comment name, bold, at the top (when set)
+    EditableTextItem* body = nullptr;
     QBrush commentBrush;
 
     const Cyberiada::Comment* comment;

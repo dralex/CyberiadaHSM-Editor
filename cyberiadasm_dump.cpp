@@ -186,11 +186,16 @@ static void dumpArchPlaces(CyberiadaSMEditorScene* scene, const Cyberiada::Eleme
 		for (const QPointF& p : wire->route) {
 			points << QString("(%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y()));
 		}
+		QStringList branches;
+		for (const QPointF& p : wire->branches) {
+			branches << QString("(%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y()));
+		}
 		QStringList members = nets->members(nets->connectionNet(id));
 		os << indent << "Route: {points: [" << points.join(", ").toStdString() << "], "
 		   << (wire->stored ? "stored" : "drawn") << (wire->dataLink ? ", data link" : "")
-		   << ", net: '" << (members.isEmpty() ? std::string() : members.first().toStdString()) << "'}"
-		   << std::endl;
+		   << ", net: '" << (members.isEmpty() ? std::string() : members.first().toStdString()) << "'"
+		   << (branches.isEmpty() ? std::string() : ", branches: [" + branches.join(", ").toStdString() + "]")
+		   << "}" << std::endl;
 	}
 }
 

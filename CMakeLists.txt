@@ -176,6 +176,7 @@ add_library(CyberiadaEditorCore STATIC
   element_library.h element_library.cpp
   project_root.h project_root.cpp
   arch_layout.h arch_layout.cpp
+  arch_router.h arch_router.cpp
   system_terminal.h system_terminal.cpp
   find_query.h find_query.cpp
   find_bar.h find_bar.cpp

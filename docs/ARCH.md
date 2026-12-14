@@ -1,9 +1,11 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.2 (2026-12-14), stage 2, the element library (ElementLibrary), done;
-the name, the platform and the instances in the metainformation Properties, not on the canvas;
-0.1 (2026-12-13), specified (stage 0); stage 1, the libraries, done (2026-12-14); stages 3-9 are
-not implemented.
+**Document version:** 0.3 (2026-12-14), stage 3, the read-only `arch` mode, done: the blocks
+fitted to their texts, the wires routed round them (`ArchRouter`), the notes grown to their
+text; 0.2 (2026-12-14), stage 2, the element library (ElementLibrary), done; the name, the
+platform and the instances in the metainformation Properties, not on the canvas; 0.1
+(2026-12-13), specified (stage 0); stage 1, the libraries, done (2026-12-14); stages 4-9 are not
+implemented.
 
 The requirements are `EDIT-PROJ`, `EDIT-ARCH` and `EDIT-DATA` in `EDITOR-SPEC.md` (§4.22-4.24).
 The formats are the architecture dialect (cyberiadaml-compat-tests `docs/ARCH-extension.md`),
@@ -133,8 +135,49 @@ only, the document unchanged:
 | the rect of an element | a block of the default size (a board: sized by its headers) in a row under the drawn items |
 | the point of a port | evenly on its side (`side`; a board: the side of its header) in the order of the ports of that side: `length · (i + 1) / (n + 1)`; a device's left and right sides below its title band when at least 12 px of the side are left; a board pin outside every header is not drawn |
 | a stored point off the border | the nearest border point |
-| the polyline of a connection | one bend: horizontal first from a port on the left or right side or from a junction, vertical first from the top or the bottom |
+| the polyline of a connection | routed round the blocks (below); one bend when there is no way: horizontal first from a port on the left or right side or from a junction, vertical first from the top or the bottom |
 | a definition (unknown type) | a dashed block, `?` in place of the symbol, its stored ports at their points (without one: the border point nearest the centre) |
+
+**The fit.** A block is drawn no smaller than its texts need at the fonts of the canvas; the
+file keeps its rect until an edit stores the drawn one:
+
+```
+ file 70x40   ┌──────┐            drawn 92x61 ┌───────────────┐   no smaller than:
+ (keyGreen)   │keyGr…│   ──────►              │ keyGreen      │   the id + padding
+              └──────┘                        ├───────────────┤   the name columns of the sides of
+                                              ●     ─o o─     ●     several ports + the symbol (24 px
+                                              └───────────────┘     or the title height, + insets)
+                                                                    (rows + 1) port rows under the band
+```
+
+* It grows round the stored centre; the stored port points are scaled with it and snapped to
+  its border.
+* A board is no smaller than its pin names (the bands of its sides), its title, its internal
+  blocks in a row and its `▣ run` chip.
+* The items after a grown one (by the file's top, then left) are pushed down or right to keep
+  the file's room to it, up to two clearances; a level then grows round its centre to hold its
+  content under its title.
+* The parameter lines go under the block, or above it when its bottom has ports.
+* A two-sided device of no stored port point is drawn mirrored when its wires are shorter so
+  (the symbol mirrored with it).
+* A note grows down to the end of its name and body wrapped at its width, its top as the file's.
+
+**The routes.** `ArchRouter` (`arch_router.h`, no GUI) routes the wires of no stored polyline in
+the order of the file:
+
+```
+  ┌───┐ a stub out of the port: a clearance (12), or half the way to a facing block less a track
+  │ A ●──┐
+  └───┘  │  Dijkstra over the lines of the block margins, the stubs and the tracks beside the
+         │  wires of the other nets (8): a run costs its length, + 40 a bend, + 20 a unit along
+         └────────────┐  another net, + 4 a unit in a margin; no run crosses a block, a text
+                ┌───┐ │  outside a block or a level title
+                │ B ●─┘  into the target across its side; a dot where the routes of a net branch
+                └───┘
+```
+
+* A stored polyline is kept; an end moved with its grown block brings it back into a row or a
+  column.
 
 * A wire ends on its port items, not on the stored end points. A data link (`usb`, `serial`) is
   dashed with an arrow at the target; the label is at its point, else the middle of the longest
@@ -212,9 +255,10 @@ Every edit is one undo step (the document snapshot, as in HSM).
   every `ground` port into one net and the `power` ports of one voltage (a `power` element:
   its `voltage`; a board pin: its definition) into one; a port of no connection is a net of its
   own. The selection highlight, the tooltips, the Properties and the dump read it.
-* `ArchLayout` (`arch_layout.h`, no GUI) gives the drawn rect of every element, the point of
-  every port of its definition, stored or virtual, and the drawn route of every connection;
-  the items and the dump read it, so the batch and the GUI agree.
+* `ArchLayout` (`arch_layout.h`, no GUI) gives the drawn rect of every element and note, the
+  point of every port of its definition, stored or virtual, and the drawn route of every
+  connection (`ArchRouter`) with its branch dots; the items give it the sizes of their texts
+  (`ArchMetrics`), and the items and the dump read it, so the batch and the GUI agree.
 
 ## The implicit view and Create Architecture
 
@@ -315,8 +359,8 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 The dump of an architecture tab lists the elements, the stored ports, the junctions, the
 connections and the levels in `== document` (the library's dump) and their items in `== scene`
 as the HSM ones (`Element`, `Port`, `Junction`, `Connection`, `Level`), each element followed by
-its virtual ports (`Port (virtual): {name, pos}`) and each connection by its drawn route and
-net.
+its virtual ports (`Port (virtual): {name, pos}`) and each connection by its drawn route, its
+net and its branch dots (`branches`, when it has any).
 
 ## The polygon
 
@@ -346,9 +390,8 @@ Each stage is planned on request; the code waits for the specs it depends on.
 
 ## Open questions
 
-* The rotation and the mirroring of a symbol.
-* The title band of a small block (the state title font): a 70x40 button of the examples keeps
-  a symbol of about 12 px and no port names.
+* The rotation and the mirroring of a symbol as a stored choice (the dialect has no field; the
+  drawing mirrors a two-sided device of no stored port point only).
 * The quantity frames of the Markdown views (PROJECT.md) belong to stage 5 or a stage of their
   own.
 * An inspection of an architecture (the stored geometry only).

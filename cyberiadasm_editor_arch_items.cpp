@@ -30,6 +30,7 @@
 #include <QtMath>
 
 #include "cyberiadasm_editor_arch_items.h"
+#include "cyberiadasm_editor_comment_item.h"
 #include "cyberiadasm_editor_scene.h"
 #include "element_library.h"
 #include "fontmanager.h"
@@ -49,12 +50,11 @@ static const double TITLE_PADDING = 3;
 static const double SYMBOL_INSET = 6;
 // a small symbol keeps this part of its side as the inset
 static const double SYMBOL_INSET_PARTS = 8;
-static const double BOARD_LABEL_SPACE = 30;
 static const double BOARD_GAP = 6;
 static const double BOARD_PADDING = 4;
 static const double LABEL_GAP = 2;
-// the least symbol a block keeps under its parameter lines
-static const double SYMBOL_MIN = 12;
+// the design size of the symbols (ELEMENTS.md): a block keeps it under its parameter lines
+static const double SYMBOL_READABLE = 24;
 // the net members a tooltip lists before an ellipsis
 static const int TIP_MEMBERS = 8;
 static const QColor DIMMED_COLOR(170, 170, 170);
@@ -233,18 +233,8 @@ ArchElementItem::ArchElementItem(CyberiadaSMModel* model, Cyberiada::Element* el
     for (const ArchPortPlace& port : place.ports) {
         bounds |= ArchPortItem::portRect(port.pos, port.side, port.name, ArchPortItem::style(place, port));
     }
-    QList<bool> defaults;
-    QStringList parameters = shownParameters(place, &defaults);
-    QFontMetricsF fm(textFont());
-    double width = 0;
-    for (const QString& line : parameters) width = qMax(width, fm.horizontalAdvance(line));
-    if (symbolOnly(place) && !parameters.isEmpty()) {
-        // beside the symbol
-        bounds |= QRectF(r.right() + LABEL_GAP, r.center().y() - fm.height() / 2,
-                         fm.horizontalAdvance(parameters.join(" ")) + LABEL_GAP, fm.height());
-    } else if (!isBoard(place) && !parametersInside(place, parameters)) {
-        bounds |= QRectF(r.left(), r.bottom(), width + TITLE_PADDING, LABEL_GAP + parameters.size() * fm.height());
-    }
+    QRectF text = outside(place);
+    if (!text.isNull()) bounds |= text;
     QString tip = place.title.isEmpty() ? elementId : elementId + QString::fromUtf8(TITLE_SEPARATOR) + place.title;
     const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
     tip += "\n" + QString::fromStdString(arch->get_element_type());
@@ -270,6 +260,30 @@ double ArchElementItem::titleBand()
     return QFontMetricsF(titleFont()).height() + 2 * TITLE_PADDING;
 }
 
+double ArchElementItem::symbolArea()
+{
+    return qMax(SYMBOL_READABLE, QFontMetricsF(titleFont()).height()) + 2 * SYMBOL_INSET;
+}
+
+ArchMetrics ArchElementItem::metrics()
+{
+    ArchMetrics m;
+    m.titleBand = titleBand();
+    m.portRow = QFontMetricsF(portFont()).height() + PORT_LABEL_GAP;
+    m.symbolArea = symbolArea();
+    m.titleWidth = [](const QString& text) {
+        return QFontMetricsF(titleFont()).horizontalAdvance(text) + 2 * TITLE_PADDING;
+    };
+    m.portWidth = [](const QString& name) {
+        return QFontMetricsF(portFont()).horizontalAdvance(name) + PORT_RADIUS + 2 * PORT_LABEL_GAP;
+    };
+    m.outside = outside;
+    m.board = boardMinimum;
+    m.levelTitle = ArchLevelItem::titleSize;
+    m.commentHeight = CyberiadaSMEditorCommentItem::textHeight;
+    return m;
+}
+
 QRectF ArchElementItem::titleRect() const
 {
     QRectF r = block();
@@ -290,23 +304,23 @@ QRectF ArchElementItem::contentRect(const ArchElementPlace& place)
     return r.adjusted(left, 0, -right, 0);
 }
 
-bool ArchElementItem::parametersInside(const ArchElementPlace& place, const QStringList& lines) const
+bool ArchElementItem::parametersInside(const ArchElementPlace& place, const QStringList& lines)
 {
     QFontMetricsF fm(textFont());
     for (const QString& line : lines) {
         if (fm.horizontalAdvance(line) > contentRect(place).width() - 2 * TITLE_PADDING) return false;
     }
     double band = qMin(place.size.height(), titleBand());
-    double symbol = place.symbol || !place.known ? SYMBOL_MIN : 0;
+    double symbol = place.symbol || !place.known ? symbolArea() : 0;
     return band + lines.size() * fm.height() + symbol <= place.size.height();
 }
 
-QStringList ArchElementItem::shownParameters(const ArchElementPlace& place, QList<bool>* defaults) const
+QStringList ArchElementItem::shownParameters(const ArchElementPlace& place, QList<bool>* defaults)
 {
     QStringList lines;
     const ArchElementPlace* p = &place;
     if (!p->known) return lines;
-    const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
+    const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(place.element);
     bool valueOnly = symbolOnly(*p);
     for (const ElementParameter& parameter : p->definition.parameters) {
         if (!parameter.show) continue;
@@ -328,6 +342,29 @@ QStringList ArchElementItem::shownParameters(const ArchElementPlace& place, QLis
     return lines;
 }
 
+QRectF ArchElementItem::outside(const ArchElementPlace& place)
+{
+    QList<bool> defaults;
+    QStringList lines = shownParameters(place, &defaults);
+    if (lines.isEmpty() || isBoard(place)) return QRectF();
+    QRectF r(-place.size.width() / 2, -place.size.height() / 2, place.size.width(), place.size.height());
+    QFontMetricsF fm(textFont());
+    if (symbolOnly(place)) {
+        // beside the symbol
+        return QRectF(r.right() + LABEL_GAP, r.center().y() - fm.height() / 2,
+                      fm.horizontalAdvance(lines.join(" ")) + LABEL_GAP, fm.height());
+    }
+    if (parametersInside(place, lines)) return QRectF();
+    double width = 0;
+    for (const QString& line : lines) width = qMax(width, fm.horizontalAdvance(line));
+    double height = LABEL_GAP + lines.size() * fm.height();
+    // the wires leave a bottom of ports: the lines go above
+    for (const ArchPortPlace& port : place.ports) {
+        if (port.side == "bottom") return QRectF(r.left(), r.top() - height, width + TITLE_PADDING, height);
+    }
+    return QRectF(r.left(), r.bottom(), width + TITLE_PADDING, height);
+}
+
 bool ArchElementItem::portDrawn(const ArchPortPlace& port) const
 {
     const ArchElementPlace* p = place();
@@ -341,15 +378,57 @@ QRectF ArchElementItem::boardInner() const
     const ArchElementPlace* p = place();
     QRectF r = block();
     if (!p) return r;
-    double margins[4] = {};
-    const char* const sides[] = { "left", "right", "top", "bottom" };
-    for (const ArchPortPlace& port : p->ports) {
-        for (int i = 0; i < int(sizeof(sides) / sizeof(sides[0])); i++) {
-            if (port.side == sides[i]) margins[i] = BOARD_LABEL_SPACE;
-        }
+    return r.adjusted(boardLabelSpace(*p, "left") + BOARD_PADDING, boardLabelSpace(*p, "top") + BOARD_PADDING,
+                      -boardLabelSpace(*p, "right") - BOARD_PADDING, -boardLabelSpace(*p, "bottom") - BOARD_PADDING);
+}
+
+double ArchElementItem::boardLabelSpace(const ArchElementPlace& place, const QString& side)
+{
+    // the pins of the headers and the ports of a side of their own
+    QStringList names;
+    for (const ElementHeader& header : place.definition.headers) {
+        if (header.side == side) names << header.pins;
     }
-    return r.adjusted(margins[0] + BOARD_PADDING, margins[2] + BOARD_PADDING,
-                      -margins[1] - BOARD_PADDING, -margins[3] - BOARD_PADDING);
+    for (const ElementPort& port : place.definition.ports) {
+        if (port.side == side) names << port.name;
+    }
+    for (const ArchPortPlace& port : place.ports) {
+        if (port.side == side && !names.contains(port.name)) names << port.name;
+    }
+    if (names.isEmpty()) return 0;
+    QFontMetricsF fm(portFont());
+    double width = 0;
+    for (const QString& name : names) width = qMax(width, fm.horizontalAdvance(name));
+    return PORT_RADIUS + 2 * PORT_LABEL_GAP + width;
+}
+
+QSizeF ArchElementItem::boardMinimum(const ArchElementPlace& place)
+{
+    QFontMetricsF title(titleFont()), text(textFont());
+    QString id = QString::fromStdString(place.element->get_id());
+    double width = title.horizontalAdvance(place.title.isEmpty() ? id : id + QString::fromUtf8(TITLE_SEPARATOR) + place.title);
+    double height = title.height();
+    const double chip = text.height() + 2 * BOARD_PADDING;
+    ElementLibrary& library = ElementLibrary::instance();
+    double row = 0;
+    for (const ElementInternal& internal : place.definition.internal) {
+        if (row > 0) row += BOARD_GAP;
+        row += text.horizontalAdvance(library.text(place.definition, internal.title.isEmpty() ? internal.name
+                                                                                                 : internal.title)) +
+               2 * BOARD_PADDING;
+    }
+    if (!place.definition.internal.isEmpty()) {
+        width = qMax(width, row);
+        height += BOARD_GAP + chip;
+    }
+    std::string run = static_cast<const Cyberiada::ArchElement*>(place.element)->get_run();
+    if (!run.empty()) {
+        width = qMax(width, text.horizontalAdvance(QString::fromUtf8(RUN_MARK) + QString::fromStdString(run)) +
+                                2 * BOARD_PADDING);
+        height += BOARD_GAP + chip;
+    }
+    return QSizeF(width + 2 * BOARD_PADDING + boardLabelSpace(place, "left") + boardLabelSpace(place, "right"),
+                  height + 2 * BOARD_PADDING + boardLabelSpace(place, "top") + boardLabelSpace(place, "bottom"));
 }
 
 // the title line, then the internal blocks in a row, then the run chip
@@ -425,7 +504,19 @@ void ArchElementItem::paintSymbol(QPainter* painter, const QRectF& area, const Q
         painter->drawText(square, Qt::AlignCenter, UNKNOWN_MARK);
         return;
     }
-    if (p->symbol && p->symbol->isValid()) p->symbol->render(painter, square);
+    if (p->symbol && p->symbol->isValid()) {
+        if (p->mirrored) {
+            // left to right about the square's centre
+            painter->save();
+            painter->translate(square.center());
+            painter->scale(-1, 1);
+            painter->translate(-square.center());
+            p->symbol->render(painter, square);
+            painter->restore();
+        } else {
+            p->symbol->render(painter, square);
+        }
+    }
     if (symbolOnly(*p) || isBoard(*p)) return;
     // one port on a side: a lead from the symbol's side middle to the port
     QHash<QString, int> count;
@@ -544,7 +635,8 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
                                   title);
             }
             bool inside = parametersInside(*p, parameters);
-            double y = inside ? band.bottom() : r.bottom() + LABEL_GAP;
+            QRectF text = outside(*p);
+            double y = inside ? band.bottom() : text.top() < r.top() ? text.top() : text.top() + LABEL_GAP;
             for (int i = 0; i < parameters.size(); i++) {
                 QRectF content = inside ? contentRect(*p) : r;
                 QRectF line(content.left() + TITLE_PADDING, y,
@@ -864,6 +956,9 @@ void ArchWireItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWi
     painter->setPen(pen);
     painter->setBrush(Qt::NoBrush);
     painter->drawPolyline(p->route);
+    painter->setBrush(color);
+    for (const QPointF& branch : p->branches) painter->drawEllipse(branch, JUNCTION_RADIUS, JUNCTION_RADIUS);
+    painter->setBrush(Qt::NoBrush);
     if (p->dataLink) {
         QLineF last(p->route[p->route.size() - 2], p->route.last());
         if (last.length() > 0) {
@@ -901,6 +996,17 @@ ArchLevelItem::ArchLevelItem(CyberiadaSMModel* model, Cyberiada::Element* elemen
 }
 
 QString ArchLevelItem::title() const
+{
+    return titleOf(element);
+}
+
+QSizeF ArchLevelItem::titleSize(const ArchElementPlace& place)
+{
+    QFontMetricsF fm(FontManager::instance().font(fontRoleComment));
+    return QSizeF(fm.horizontalAdvance(titleOf(place.element)) + 2 * TITLE_PADDING, fm.height() + TITLE_PADDING);
+}
+
+QString ArchLevelItem::titleOf(const Cyberiada::Element* element)
 {
     const Cyberiada::Level* level = static_cast<const Cyberiada::Level*>(element);
     QStringList parts;

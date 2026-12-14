@@ -25,7 +25,10 @@
 #include <QPainter>
 #include <QColor>
 #include <QFileInfo>
+#include <QTextDocument>
+#include "arch_layout.h"
 #include "cyberiadasm_editor_comment_item.h"
+#include "cyberiadasm_editor_scene.h"
 #include "myassert.h"
 #include "cyberiada_constants.h"
 #include "fontmanager.h"
@@ -46,8 +49,11 @@ CyberiadaSMEditorCommentItem::CyberiadaSMEditorCommentItem(QObject *parent_objec
     elementIdToItemMap(elementItem)
 {
     comment = static_cast<const Cyberiada::Comment*>(element);
+    owner = dynamic_cast<CyberiadaSMEditorScene*>(parent_object);
 
-    if(comment->has_geometry()){
+    if (const ArchCommentPlace* place = archPlace()) {
+        setPos(place->center);
+    } else if (comment->has_geometry()) {
         Cyberiada::Rect r = comment->get_geometry_rect();
         setPos(QPointF(r.x, r.y));
     }
@@ -111,10 +117,38 @@ QRectF CyberiadaSMEditorCommentItem::boundingRect() const
         return body->boundingRect();
     }
     Cyberiada::Rect r = comment->get_geometry_rect();
+    double height = r.height;
+    // an architecture draws its note down to the end of its text (docs/ARCH.md, Drawing)
+    if (const ArchCommentPlace* place = archPlace()) height = place->size.height();
     return QRectF(- r.width / 2,
                   - r.height / 2,
                   r.width,
-                  r.height);
+                  height);
+}
+
+const ArchCommentPlace* CyberiadaSMEditorCommentItem::archPlace() const
+{
+    // the item is built before it joins its scene
+    const ArchLayout* layout = owner ? owner->archLayout() : nullptr;
+    return layout ? layout->comment(QString::fromStdString(element->get_id())) : nullptr;
+}
+
+double CyberiadaSMEditorCommentItem::textHeight(const Cyberiada::Comment* comment, double width)
+{
+    // the same with the text hidden: the toggle hides the text, the layout stays
+    // as the items wrap them: the box width less the text margin
+    double textWidth = width - 2 * COMMENT_TEXT_MARGIN;
+    auto measure = [textWidth](const std::string& text, FontRole role) {
+        QTextDocument document;
+        document.setDefaultFont(FontManager::instance().font(role));
+        document.setPlainText(QString::fromStdString(text));
+        document.setTextWidth(textWidth);
+        return document.size().height();
+    };
+    double height = 0;
+    if (comment->has_name() && !comment->get_name().empty()) height += measure(comment->get_name(), fontRoleStateTitle);
+    return height + measure(comment->get_body(), comment->get_type() == Cyberiada::elementFormalComment ?
+                                                 fontRoleFormalComment : fontRoleComment);
 }
 
 void CyberiadaSMEditorCommentItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget*)
@@ -227,7 +261,9 @@ QList<QGraphicsItem*> CyberiadaSMEditorCommentItem::ownedChildren() const
 void CyberiadaSMEditorCommentItem::syncFromModel()
 {
     prepareGeometryChange();
-    if (comment->has_geometry()) {
+    if (const ArchCommentPlace* place = archPlace()) {
+        setPos(place->center);
+    } else if (comment->has_geometry()) {
         Cyberiada::Rect r = comment->get_geometry_rect();
         setPos(r.x, r.y);
     }
