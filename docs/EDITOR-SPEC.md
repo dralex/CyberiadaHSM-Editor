@@ -6,7 +6,8 @@ used within the project.
 
 **Document version:** 0.99 (2026-12-14), the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`,
 implemented; the platform path moved to `EDIT-PROJ-10`; the name, the platform and the
-instances of an architecture in its metainformation Properties, `EDIT-ARCH-2`); 0.98 (2026-12-13), the projects, the
+instances of an architecture in its metainformation Properties, `EDIT-ARCH-2`; an
+architecture read and drawn, read-only, §4.23); 0.98 (2026-12-13), the projects, the
 architecture mode and the records (`EDIT-PROJ`, `EDIT-ARCH`, `EDIT-DATA`, specified)
 
 **Related authorities:**
@@ -2583,7 +2584,10 @@ implemented; the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 
 
 An architecture is a document of the dialect `Cyberiada-GraphML-Architecture-1.0`
 (cyberiadaml-compat-tests `docs/ARCH-extension.md`) drawn of the elements of the library
-(`docs/ELEMENTS.md`); the architecture is `docs/ARCH.md`. Specified in 0.98, not implemented.
+(`docs/ELEMENTS.md`); the architecture is `docs/ARCH.md`. Specified in 0.98; 0.99 implements
+the reading (stage 3), read-only: `EDIT-ARCH-1` but File > New > Architecture..., `EDIT-ARCH-2`
+but the execution context, `EDIT-ARCH-4..7`, `EDIT-ARCH-11`, the display of `EDIT-ARCH-12` and
+the opening of `EDIT-ARCH-13`, the dump of `EDIT-ARCH-17`.
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the

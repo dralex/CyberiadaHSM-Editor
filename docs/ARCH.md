@@ -98,7 +98,7 @@ the EXT-ARCH profile of compat-tests (testing spec §2.10). What it uses:
 | Item | Draws | Built from |
 |---|---|---|
 | `ElementItem` (like `StateItem`) | the block: the id and the title on top, the symbol inside, the `show` parameters; a board: the headers, the internal hardware as small blocks, the `▣ run` chip | the element + its definition |
-| `PortItem` (like the connection points) | a dot on the border with the port name; the number of a board pin in the tooltip | every port of the definition: a stored port, or a virtual one placed by `side` and order |
+| `PortItem` (like the connection points) | a dot on the border with the port name; the number of a board pin in the tooltip | a stored port; a virtual one (placed by `side` and order) is drawn by its `ElementItem` until an edit stores it |
 | `JunctionItem` | a black dot over the wires | a junction |
 | `WireItem` (like `TransitionItem`, no arrow) | the orthogonal polyline, the label; a data link dashed with an arrow from the sender | a connection |
 | `LevelItem` | a band titled with its kind and time scale (`scenario · 10 ms`) | a level |
@@ -107,6 +107,44 @@ the EXT-ARCH profile of compat-tests (testing spec §2.10). What it uses:
 * A port is stored only when it is wired or moved; a virtual `PortItem` becomes stored by the
   edit that wires or moves it, and a stored port that loses both is dropped on save.
 * `power` and `ground` are drawn as their symbols only; their nets join by name.
+
+**Drawing** (stage 3). The file is drawn as it is; what it leaves out is placed for the display
+only, the document unchanged:
+
+```
+ ┌ R1 · Resistor ──────────┐  the title band: id · title (name/, else the definition's title)
+ │ R 22 kOhm               │  the `show` parameters: the stored value, else the default (grey)
+ │     ┌─────────────┐     │  the symbol: the largest square under the band, centred
+ ●1────┤  ─┤▭▭▭├─  ├────2● │  one port on a side: a line from the symbol's side to the port
+ │     └─────────────┘     │  a port: a dot on the border, its name inside (small)
+ └─────────────────────────┘
+ ┌ uno · Arduino Uno R3 ─────────────────────────────────────┐
+ │ D0 D1 D2 ...                  a header: its pins on its side, labelled inside; unused grey │
+ ●USB  [LED] [USB serial] [ADC]   ▣ run main.graphml           the internal blocks, the chip │
+ │ A0 ... A5   IOREF ... VIN                                                               │
+ └───────────────────────────────────────────────────────────┘
+```
+
+| Left out of the file | Drawn |
+|---|---|
+| the rect of an element | a block of the default size (a board: sized by its headers) in a row under the drawn items |
+| the point of a port | evenly on its side (`side`; a board: the side of its header) in the order of the ports of that side: `length · (i + 1) / (n + 1)`; a board pin outside every header is not drawn |
+| a stored point off the border | the nearest border point |
+| the polyline of a connection | one bend: horizontal first from a port on the left or right side or from a junction, vertical first from the top or the bottom |
+| a definition (unknown type) | a dashed block, `?` in place of the symbol, its stored ports at their points |
+
+* A wire ends on its port items, not on the stored end points. A data link (`usb`, `serial`) is
+  dashed with an arrow at the target; the label is at its point, else the middle of the longest
+  segment.
+* `power` and `ground` have no border and no title band: the symbol fills the rect, the `show`
+  parameter (`5 V`) beside it.
+* A level is a band of its rect with a light fill, titled `name · kind · time` at its top left.
+* The units are shown as stored (`22 kOhm`); the localised units come with the parameter editors
+  (stage 4).
+* Read-only (stage 3): the items are selectable, not movable; a selected port, wire or
+  junction highlights its net; a board pin's tooltip gives its number, capabilities and net;
+  a double click on `▣ run` or on an element with `architecture/` opens the file; View > Compact
+  pins hides the unused board pins in place.
 
 ## Input
 
@@ -153,6 +191,27 @@ Every edit is one undo step (the document snapshot, as in HSM).
 * *In the programs* is the instance the sync writes; the row is read-only.
 * The metainformation node: Name, Platform and the free parameters; from stage 6 the
   *Execution context* section.
+* Read-only (stage 3): an element shows Type (with the file of its definition), ID, Title, the
+  parameters (the stored records; the defaults of the others greyed), Run and Architecture,
+  the ports with their nets, the findings of its definition; a port its element, kind, number,
+  capabilities and net; a connection its source, target, label and kind (wire or data link);
+  a junction its net; a level its name, kind and time.
+
+## Opening and the nets (stage 3)
+
+* Every `.graphml` is read with the architecture option; an architecture opens in `arch`,
+  read-only until stage 4: the model refuses the edits as in an inspection (`readOnly()`),
+  the creation tools are off, Save As writes a copy (the save and the reopen keep the document).
+* The library converts the geometry to the Qt one (centre-relative): an element and a level
+  to their parent, a port to its element, a junction to its parent; a connection's points and
+  polyline are relative to its source port or junction, as a transition's to its source.
+* `ArchNets` (`arch_nets.h`, no GUI) joins the ports and the junctions by the connections, then
+  every `ground` port into one net and the `power` ports of one voltage (a `power` element:
+  its `voltage`; a board pin: its definition) into one; a port of no connection is a net of its
+  own. The selection highlight, the tooltips, the Properties and the dump read it.
+* `ArchLayout` (`arch_layout.h`, no GUI) gives the drawn rect of every element, the point of
+  every port of its definition, stored or virtual, and the drawn route of every connection;
+  the items and the dump read it, so the batch and the GUI agree.
 
 ## The implicit view and Create Architecture
 
@@ -250,9 +309,11 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
 | `--dump-elements` | the element library of the active tab's file: the folders, the definitions, the shadowed files, the findings |
 
-The dump of an architecture tab lists the elements, the ports (stored or virtual), the
-junctions, the connections and the levels in `== document`, and their items with the roles
-`element`, `port`, `junction`, `wire`, `level` in `== scene`.
+The dump of an architecture tab lists the elements, the stored ports, the junctions, the
+connections and the levels in `== document` (the library's dump) and their items in `== scene`
+as the HSM ones (`Element`, `Port`, `Junction`, `Connection`, `Level`), each element followed by
+its virtual ports (`Port (virtual): {name, pos}`) and each connection by its drawn route and
+net.
 
 ## The polygon
 
