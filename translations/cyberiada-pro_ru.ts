@@ -335,7 +335,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorWindow</name>
     <message>
-        <location filename="../smeditor_window.cpp" line="+238"/>
+        <location filename="../smeditor_window.cpp" line="+242"/>
         <source>Output panel</source>
         <translation>Панель вывода</translation>
     </message>
@@ -345,7 +345,27 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Менеджер плагинов...</translation>
     </message>
     <message>
-        <location line="+299"/>
+        <location line="+173"/>
+        <source>the platform is empty</source>
+        <translation type="unfinished">платформа не указана</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>&apos;%1&apos; is not a board of the element library</source>
+        <translation type="unfinished">«%1» не является платой библиотеки элементов</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Architecture</source>
+        <translation type="unfinished">Архитектура</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>cannot make an architecture</source>
+        <translation type="unfinished">не удалось создать архитектуру</translation>
+    </message>
+    <message>
+        <location line="+140"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
@@ -1812,12 +1832,12 @@ Ctrl+клик мыши — открыть</translation>
 </translation>
     </message>
     <message>
-        <location line="+139"/>
+        <location line="+144"/>
         <source>edit</source>
         <translation>правка</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="+108"/>
         <source>geometry reconstruction</source>
         <translation>восстановление геометрии</translation>
     </message>
@@ -1865,12 +1885,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>геометрия</translation>
     </message>
     <message>
-        <location line="-938"/>
+        <location line="-971"/>
         <source>document type</source>
         <translation>тип документа</translation>
     </message>
     <message>
-        <location line="+257"/>
+        <location line="+290"/>
         <source>comment geometry</source>
         <translation>геометрия комментария</translation>
     </message>
