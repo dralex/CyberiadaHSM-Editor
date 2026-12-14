@@ -1,6 +1,7 @@
 # The Element Library — Format
 
-**Document version:** 0.2 (2026-12-14), the speaker of hsm-box in the first set; 0.1
+**Document version:** 0.3 (2026-12-14), the first set written (`elements/`, the symbols
+later), the LCD address required; 0.2, the speaker of hsm-box in the first set; 0.1
 (2026-12-13), specified, not implemented.
 
 The element library describes the **hardware** an architecture is built from: boards, devices,
@@ -185,7 +186,7 @@ breaking change of the library.
 | `bbc-microbit-v1` | board | P0-P20 of the edge connector, 3V, GND, USB; internal buttons A and B, the 5x5 matrix, the accelerometer, the compass, the radio | |
 | `button` | device | 1, 2 | |
 | `led` | device | anode, cathode | `color` |
-| `lcd1602-i2c` | device | VCC, GND, SDA (`i2c-sda`, shared), SCL (`i2c-scl`, shared) | `address` (0x27, 0x3F) |
+| `lcd1602-i2c` | device | VCC, GND, SDA (`i2c-sda`, shared), SCL (`i2c-scl`, shared) | `address` (0x27, 0x3F), required: it depends on the adapter chip |
 | `speaker` | device | IN (`digital`: a square wave), VCC (`power`: a board pin may switch it), GND | |
 | `resistor` | passive | 1, 2 | `R`, `tolerance` |
 | `potentiometer` | passive | 1, W, 2 | `R` |
@@ -197,7 +198,8 @@ breaking change of the library.
 | `ground` | virtual | 1 | |
 
 It covers module 1 of the physics course (both boards), hsm-box and the Arduino and micro:bit
-examples of [PROJECT.md](PROJECT.md).
+examples of [PROJECT.md](PROJECT.md). The definitions are the files of `elements/` in this
+repository with `i18n/ru.json`; the symbols come with the architecture canvas.
 
 ## Open questions
 

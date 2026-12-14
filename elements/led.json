@@ -1,0 +1,14 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "led",
+    "kind": "device",
+    "title": "LED",
+    "description": "A light-emitting diode, lit by the current from the anode",
+    "ports": {
+        "anode": {"kind": "pin", "side": "left", "requires": "digital"},
+        "cathode": {"kind": "pin", "side": "right"}
+    },
+    "parameters": {
+        "color": {"choices": ["red", "green", "yellow", "blue", "white"], "show": true, "title": "Color"}
+    }
+}

@@ -1,8 +1,9 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.2 (2026-12-13), the architecture format decided (named part
-instances, the three meanings of a platform, `run/`, the implicit root, the junction, its own
-`gFormat`); 0.1, the vision: specified, not implemented.
+**Document version:** 0.3 (2026-12-14), the examples written by hand in their repositories;
+0.2 (2026-12-13), the architecture format decided (named part instances, the three meanings
+of a platform, `run/`, the implicit root, the junction, its own `gFormat`); 0.1, the vision:
+specified, not implemented.
 The formats are detailed in their own documents (see Documents); the requirements will be
 `EDIT-PROJ-n` and `EDIT-ARCH-n` in `EDITOR-SPEC.md`.
 
@@ -281,16 +282,23 @@ red outline on an element with findings):
 
 ## Examples
 
-**Module 1 of the physics course** (Arduino Uno): two sockets, the divider 22 kΩ / 10 kΩ on
-A1, buttons on D2 and D3, the LCD on I2C 0x27. Before, the program carried `DIV_X1000 3200`
-and `K_UV 4883` copied by hand and the wiring lived in ASCII drawings; with a project:
+The examples are written by hand, as the editor will write them; the element definitions are
+the files of `elements/`.
+
+**Module 1 of the physics course** (Arduino Uno; hsm-physics-course `projects/voltmeter/`):
+two sockets, the divider 22 kΩ / 10 kΩ on A1, buttons on D2 and D3, the LCD on I2C 0x27, the
+computer on USB. Before, the program carried `DIV_X1000 3200` and `K_UV 4883` copied by hand
+and the wiring lived in ASCII drawings; with a project:
 
 ```
  data: m = 3.2, measured, experiment 1.4                   --> constants DIV_X1000/ 3200L
- data: k = 4.883 mV, measured, data/cal-2026-12-10.csv     --> constants K_UV_DEFAULT/ 4883L
+ data: k = 4.883 mV, measured, experiment 1.2              --> constants K_UV_DEFAULT/ 4883L
  buttonA: button "Кнопка A", wired to D2                   --> buttonA  type/ button  pin/ 2
  in15: pin "Вход 15 В", on the divider, the net with A1     --> in15  type/ pin  pin/ 15
 ```
+
+The project's `instrument.graphml` is the lesson 1.6 program after the sync: only the names of
+`in5` and `in15` come from the architecture; the course test runs it on the scenario of 1.6.
 
 The student keeps the formula (`to_mv()` with `k_uv`, `b_uv`): writing it is the lesson.
 
@@ -298,10 +306,22 @@ The student keeps the formula (`to_mv()` with `k_uv`, `b_uv`): writing it is the
 through 47 kΩ / 10 kΩ (`DIV_X1000/ 5700L`); the buttons and the matrix are built-ins of the
 board, named by the platform, nothing to wire.
 
-**hsm-box** (to be rewritten): today a project HAL hard-codes the box in singleton modules
-(`buttons` with `pinOk` and the event `KEY_OK`). With named parts the architecture holds the
-buttons `ok`, `left`, `right`, `red`, `green`, the LEDs, the `display` and the `player`; the
-program waits for `ok.CLICK`, and the project HAL goes away.
+**hsm-box** (the repository root is the project): the architecture holds the keys `keyRed`,
+`keyGreen`, `keyOk`, `keyLeft`, `keyRight` on D5-D9, the LEDs `ledRed`, `ledGreen` on D2 and
+D4, the `display` and the `speaker` (D3, its amplifier powered by D10), joined by the `power`
+and `ground` symbols; the program waits for `keyOk.DOWN`. The project HAL keeps only the
+`speaker` driver. `data.json` gives `TIME_LIMIT_S/ 3300` (an `int`, no suffix).
+
+What the examples showed:
+
+* The sync writes only the parameters it computes; the other lines of an instance stay. The
+  keys of the box keep `activeHigh/ 1` and `stableMs/ 50`, the author's lines.
+* `activeHigh` follows the wiring (a key to 5 V with a pull-down, or to GND), but no rule
+  derives a driver parameter from a net yet (open questions).
+* A parameter whose value differs between the variants of a part is required, so it is
+  stored even when it equals the usual value: the LCD `address`.
+* Unknown hardware is a comment, never an invented value: the resistors of the box.
+* The build line names the program relative to its project: `instrument.graphml <commit>`.
 
 **The turtle** (HSM-ROS2): the controller runs `turtle-square.graphml` on the scenario level,
 the robot API is hidden as a HAL, turtlesim with `turtle1` is the plant. A program waiting
@@ -313,6 +333,8 @@ for `RIGHT_OPEN_SPACE` gets a finding: the turtle has no scanner.
   multi-unit example.
 * ROS topics and services on the canvas: after it is decided whether ROS stays behind the
   HAL API; several robots need namespaces and addressed events in the ROS stack first.
+* A driver parameter given by the wiring (`activeHigh` of a key to 5 V or to GND): a rule
+  of the driver over the net, or the author's line as now.
 * The simulation: v1 inverts the static chain (1.5 V on a socket -> `@ANALOG 0 307`); plant
   models from the ontology formulas later.
 * The data screen: the visualisation of the records (DATA.md), the table view of `data.json`,

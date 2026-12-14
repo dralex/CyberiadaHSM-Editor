@@ -1,0 +1,16 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "lcd1602-i2c",
+    "kind": "device",
+    "title": "LCD 1602 (I2C)",
+    "description": "A 16x2 character display with the PCF8574 I2C adapter",
+    "ports": {
+        "VCC": {"kind": "power", "side": "left", "voltage": "5 V"},
+        "GND": {"kind": "ground", "side": "left"},
+        "SDA": {"kind": "pin", "side": "left", "requires": "i2c-sda", "shared": true, "title": "Serial data"},
+        "SCL": {"kind": "pin", "side": "left", "requires": "i2c-scl", "shared": true, "title": "Serial clock"}
+    },
+    "parameters": {
+        "address": {"choices": ["0x27", "0x3F"], "required": true, "show": true, "title": "I2C address", "description": "0x27 for the PCF8574 adapter, 0x3F for the PCF8574A"}
+    }
+}

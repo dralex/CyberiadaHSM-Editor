@@ -180,7 +180,7 @@ Markdown plots as before (the `#` lines are comments):
 # program: instrument.graphml
 # architecture: instrument-arch.graphml
 # data: data.json
-# source: device uno /dev/ttyACM0 9600
+# source: device uno /dev/ttyACM0 115200
 # started: 2026-12-13T10:12:03+03:00
 # column: t_ms = t [ms] Время от начала записи
 # column: N = N [1] Отсчет АЦП
@@ -230,7 +230,7 @@ and **Records** (a tab listing the records of the stores).
 ```
 ┌ Record Measurements ──────────────────────────────────────────────────────────────┐
 │ Program  [instrument.graphml ▾]                                                   │
-│ Source   (•) Device     [uno  /dev/ttyACM0 ▾]  9600 (serial.baud of uno)          │
+│ Source   (•) Device     [uno  /dev/ttyACM0 ▾]  115200 (serial.baud of uno)        │
 │          ( ) Simulator  scenario [programs/1-6/instrument.in        ] [ … ]       │
 │          ( ) Import     file [                         ] [ … ]  build [2edb105 ▾] │
 │ Store    [local (csv, data/) ▾]                                                   │
@@ -254,7 +254,7 @@ and **Records** (a tab listing the records of the stores).
 
 ```
 ┌ instrument-2026-12-13-101203 [record ● 412 rows] ─────────────────────────────────┐
-│ build 2edb105 · device uno /dev/ttyACM0 9600 · started 10:12:03            [Stop] │
+│ build 2edb105 · device uno /dev/ttyACM0 115200 · started 10:12:03          [Stop] │
 │   t_ms      N      U_mV                                                           │
 │   t, ms     N      U, mV                                                          │
 │   4100      307    1499                                                           │

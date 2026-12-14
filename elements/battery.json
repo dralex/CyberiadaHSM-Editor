@@ -1,0 +1,14 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "battery",
+    "kind": "passive",
+    "title": "Battery",
+    "description": "A cell or a battery",
+    "ports": {
+        "+": {"kind": "pin", "side": "top"},
+        "-": {"kind": "pin", "side": "bottom"}
+    },
+    "parameters": {
+        "U": {"unit": "V", "required": true, "show": true, "title": "Voltage"}
+    }
+}

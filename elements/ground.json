@@ -1,0 +1,10 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "ground",
+    "kind": "virtual",
+    "title": "Ground",
+    "description": "A ground symbol: one net with the GND pins",
+    "ports": {
+        "1": {"kind": "ground", "side": "top"}
+    }
+}

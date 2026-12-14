@@ -1,0 +1,10 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "pin",
+    "kind": "virtual",
+    "title": "Named pin",
+    "description": "Names the board pin of its net; an instance of the platform's pin driver",
+    "ports": {
+        "1": {"kind": "pin", "side": "left"}
+    }
+}

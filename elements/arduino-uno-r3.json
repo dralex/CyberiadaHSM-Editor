@@ -1,0 +1,47 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "arduino-uno-r3",
+    "kind": "board",
+    "title": "Arduino Uno R3",
+    "description": "The ATmega328P board: 14 digital pins, 6 analog inputs, USB",
+    "headers": [
+        {"name": "digital", "side": "top", "pins": ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13"]},
+        {"name": "analog", "side": "bottom", "pins": ["A0", "A1", "A2", "A3", "A4", "A5"]},
+        {"name": "power", "side": "bottom", "pins": ["IOREF", "RESET", "3V3", "5V", "GND", "VIN"]},
+        {"name": "usb", "side": "left", "pins": ["USB"]}
+    ],
+    "ports": {
+        "D0": {"kind": "pin", "number": 0, "capabilities": ["digital", "uart-rx"]},
+        "D1": {"kind": "pin", "number": 1, "capabilities": ["digital", "uart-tx"]},
+        "D2": {"kind": "pin", "number": 2, "capabilities": ["digital", "interrupt"]},
+        "D3": {"kind": "pin", "number": 3, "capabilities": ["digital", "interrupt", "pwm"]},
+        "D4": {"kind": "pin", "number": 4, "capabilities": ["digital"]},
+        "D5": {"kind": "pin", "number": 5, "capabilities": ["digital", "pwm"]},
+        "D6": {"kind": "pin", "number": 6, "capabilities": ["digital", "pwm"]},
+        "D7": {"kind": "pin", "number": 7, "capabilities": ["digital"]},
+        "D8": {"kind": "pin", "number": 8, "capabilities": ["digital"]},
+        "D9": {"kind": "pin", "number": 9, "capabilities": ["digital", "pwm"]},
+        "D10": {"kind": "pin", "number": 10, "capabilities": ["digital", "pwm"]},
+        "D11": {"kind": "pin", "number": 11, "capabilities": ["digital", "pwm", "spi-mosi"]},
+        "D12": {"kind": "pin", "number": 12, "capabilities": ["digital", "spi-miso"]},
+        "D13": {"kind": "pin", "number": 13, "capabilities": ["digital", "spi-sck"]},
+        "A0": {"kind": "pin", "number": 14, "capabilities": ["digital", "analog"]},
+        "A1": {"kind": "pin", "number": 15, "capabilities": ["digital", "analog"]},
+        "A2": {"kind": "pin", "number": 16, "capabilities": ["digital", "analog"]},
+        "A3": {"kind": "pin", "number": 17, "capabilities": ["digital", "analog"]},
+        "A4": {"kind": "pin", "number": 18, "capabilities": ["digital", "analog", "i2c-sda"]},
+        "A5": {"kind": "pin", "number": 19, "capabilities": ["digital", "analog", "i2c-scl"]},
+        "IOREF": {"kind": "power", "voltage": "5 V", "title": "I/O reference"},
+        "RESET": {"kind": "pin", "title": "Reset, active low"},
+        "3V3": {"kind": "power", "voltage": "3.3 V"},
+        "5V": {"kind": "power", "voltage": "5 V"},
+        "GND": {"kind": "ground"},
+        "VIN": {"kind": "power", "title": "Supply input, 7-12 V"},
+        "USB": {"kind": "usb"}
+    },
+    "internal": {
+        "led13": {"title": "LED", "element": "led", "ports": ["D13"]},
+        "usbSerial": {"title": "USB serial", "ports": ["D0", "D1", "USB"]},
+        "adc": {"title": "ADC", "parameters": {"bits": 10}}
+    }
+}

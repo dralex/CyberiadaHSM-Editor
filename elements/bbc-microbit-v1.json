@@ -1,0 +1,46 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "bbc-microbit-v1",
+    "kind": "board",
+    "title": "BBC micro:bit v1",
+    "description": "The nRF51822 board: the edge connector, two buttons, the 5x5 LED matrix, the motion sensors, the radio",
+    "headers": [
+        {"name": "edge", "side": "bottom", "pins": ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P19", "P20"]},
+        {"name": "power", "side": "bottom", "pins": ["3V", "GND"]},
+        {"name": "usb", "side": "top", "pins": ["USB"]}
+    ],
+    "ports": {
+        "P0": {"kind": "pin", "number": 0, "capabilities": ["digital", "analog", "pwm"]},
+        "P1": {"kind": "pin", "number": 1, "capabilities": ["digital", "analog", "pwm"]},
+        "P2": {"kind": "pin", "number": 2, "capabilities": ["digital", "analog", "pwm"]},
+        "P3": {"kind": "pin", "number": 3, "capabilities": ["digital", "analog", "pwm"]},
+        "P4": {"kind": "pin", "number": 4, "capabilities": ["digital", "analog", "pwm"]},
+        "P5": {"kind": "pin", "number": 5, "capabilities": ["digital", "pwm"]},
+        "P6": {"kind": "pin", "number": 6, "capabilities": ["digital", "pwm"]},
+        "P7": {"kind": "pin", "number": 7, "capabilities": ["digital", "pwm"]},
+        "P8": {"kind": "pin", "number": 8, "capabilities": ["digital", "pwm"]},
+        "P9": {"kind": "pin", "number": 9, "capabilities": ["digital", "pwm"]},
+        "P10": {"kind": "pin", "number": 10, "capabilities": ["digital", "analog", "pwm"]},
+        "P11": {"kind": "pin", "number": 11, "capabilities": ["digital", "pwm"]},
+        "P12": {"kind": "pin", "number": 12, "capabilities": ["digital", "pwm"]},
+        "P13": {"kind": "pin", "number": 13, "capabilities": ["digital", "pwm", "spi-sck"]},
+        "P14": {"kind": "pin", "number": 14, "capabilities": ["digital", "pwm", "spi-miso"]},
+        "P15": {"kind": "pin", "number": 15, "capabilities": ["digital", "pwm", "spi-mosi"]},
+        "P16": {"kind": "pin", "number": 16, "capabilities": ["digital", "pwm"]},
+        "P19": {"kind": "pin", "number": 19, "capabilities": ["digital", "pwm", "i2c-scl"]},
+        "P20": {"kind": "pin", "number": 20, "capabilities": ["digital", "pwm", "i2c-sda"]},
+        "3V": {"kind": "power", "voltage": "3 V"},
+        "GND": {"kind": "ground"},
+        "USB": {"kind": "usb"}
+    },
+    "internal": {
+        "buttonA": {"title": "Button A", "element": "button", "ports": ["P5"]},
+        "buttonB": {"title": "Button B", "element": "button", "ports": ["P11"]},
+        "matrix": {"title": "LED matrix 5x5", "ports": ["P3", "P4", "P6", "P7", "P9", "P10"]},
+        "accelerometer": {"title": "Accelerometer", "ports": ["P19", "P20"]},
+        "compass": {"title": "Compass", "ports": ["P19", "P20"]},
+        "radio": {"title": "Radio"},
+        "temperature": {"title": "Temperature sensor"},
+        "usbSerial": {"title": "USB serial", "ports": ["USB"]}
+    }
+}

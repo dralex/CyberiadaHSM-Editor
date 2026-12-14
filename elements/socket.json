@@ -1,0 +1,13 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "socket",
+    "kind": "passive",
+    "title": "Socket",
+    "description": "A test socket for a probe",
+    "ports": {
+        "+": {"kind": "pin", "side": "right"}
+    },
+    "parameters": {
+        "U_max": {"unit": "V", "show": true, "title": "Maximum voltage"}
+    }
+}

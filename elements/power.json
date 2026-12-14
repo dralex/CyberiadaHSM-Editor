@@ -1,0 +1,13 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "power",
+    "kind": "virtual",
+    "title": "Power",
+    "description": "A supply symbol: one net with the power pins of its voltage",
+    "ports": {
+        "1": {"kind": "power", "side": "bottom"}
+    },
+    "parameters": {
+        "voltage": {"unit": "V", "required": true, "show": true, "title": "Voltage"}
+    }
+}

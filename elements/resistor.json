@@ -1,0 +1,15 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "resistor",
+    "kind": "passive",
+    "title": "Resistor",
+    "description": "A fixed resistor",
+    "ports": {
+        "1": {"kind": "pin", "side": "left"},
+        "2": {"kind": "pin", "side": "right"}
+    },
+    "parameters": {
+        "R": {"unit": "Ohm", "required": true, "show": true, "title": "Resistance"},
+        "tolerance": {"unit": "%", "default": 5, "title": "Tolerance"}
+    }
+}

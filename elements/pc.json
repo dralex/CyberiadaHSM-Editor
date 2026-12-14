@@ -1,0 +1,10 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "pc",
+    "kind": "passive",
+    "title": "Computer",
+    "description": "A computer that powers the board and reads its port",
+    "ports": {
+        "USB": {"kind": "usb", "side": "left"}
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "potentiometer",
+    "kind": "passive",
+    "title": "Potentiometer",
+    "description": "A variable resistor with a wiper",
+    "ports": {
+        "1": {"kind": "pin", "side": "left"},
+        "W": {"kind": "pin", "side": "top", "title": "Wiper"},
+        "2": {"kind": "pin", "side": "right"}
+    },
+    "parameters": {
+        "R": {"unit": "Ohm", "required": true, "show": true, "title": "Resistance"}
+    }
+}
