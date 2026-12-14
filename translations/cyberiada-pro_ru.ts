@@ -118,7 +118,7 @@
 , чтобы включить</translation>
     </message>
     <message>
-        <location line="+153"/>
+        <location line="+202"/>
         <source>%1
 Ctrl+click to open</source>
         <translation>%1
@@ -130,7 +130,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Ctrl+клик мыши — изменить формулу</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+100"/>
         <source>fill</source>
         <translation>перенос строки</translation>
     </message>
@@ -2735,6 +2735,171 @@ Ctrl+клик мыши — открыть</translation>
     </message>
 </context>
 <context>
+    <name>ElementLibrary</name>
+    <message>
+        <location filename="../element_library.cpp" line="+114"/>
+        <source>not a string</source>
+        <translation type="unfinished">не строка</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>not true or false</source>
+        <translation type="unfinished">не true и не false</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>not a number</source>
+        <translation type="unfinished">не число</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>unknown field</source>
+        <translation type="unfinished">неизвестное поле</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location line="+351"/>
+        <location line="+33"/>
+        <source>not a list</source>
+        <translation type="unfinished">не список</translation>
+    </message>
+    <message>
+        <location line="-376"/>
+        <source>%1 is not a string</source>
+        <translation type="unfinished">%1 — не строка</translation>
+    </message>
+    <message>
+        <location line="+148"/>
+        <source>not an object of strings</source>
+        <translation type="unfinished">не объект строк</translation>
+    </message>
+    <message>
+        <location line="+44"/>
+        <source>cannot be read: %1</source>
+        <translation type="unfinished">не читается: %1</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 (column %2)</source>
+        <translation type="unfinished">%1 (столбец %2)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>not a JSON object</source>
+        <translation type="unfinished">не объект JSON</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>no format</source>
+        <translation type="unfinished">нет формата</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>the format %1 is not %2</source>
+        <translation type="unfinished">формат %1 — не %2</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>no element id</source>
+        <translation type="unfinished">нет идентификатора элемента</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>the id %1 is not the file name &apos;%2&apos;</source>
+        <translation type="unfinished">идентификатор %1 не совпадает с именем файла &apos;%2&apos;</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>the kind %1 is not board, device, passive or virtual</source>
+        <translation type="unfinished">вид %1 — не board, device, passive или virtual</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>the ports are not an object</source>
+        <translation type="unfinished">порты — не объект</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>no ports</source>
+        <translation type="unfinished">нет портов</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>%1 is missing or not an SVG</source>
+        <translation type="unfinished">%1 отсутствует или не SVG</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <location line="+57"/>
+        <location line="+9"/>
+        <location line="+56"/>
+        <location line="+29"/>
+        <location line="+6"/>
+        <location line="+17"/>
+        <source>not an object</source>
+        <translation type="unfinished">не объект</translation>
+    </message>
+    <message>
+        <location line="-165"/>
+        <source>%1 is not a port kind</source>
+        <translation type="unfinished">%1 — не вид порта</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+116"/>
+        <source>%1 is not a side</source>
+        <translation type="unfinished">%1 — не сторона</translation>
+    </message>
+    <message>
+        <location line="-103"/>
+        <source>%1 is not a non-negative integer</source>
+        <translation type="unfinished">%1 — не целое неотрицательное число</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+9"/>
+        <source>%1 is not a capability</source>
+        <translation type="unfinished">%1 — не возможность порта</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>%1 is not a unit</source>
+        <translation type="unfinished">%1 — не единица измерения</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <location line="+8"/>
+        <source>%1 is not a value</source>
+        <translation type="unfinished">%1 — не значение</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 is not a choice</source>
+        <translation type="unfinished">%1 нет среди вариантов</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 is out of the range</source>
+        <translation type="unfinished">%1 вне диапазона</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>outside a board</source>
+        <translation type="unfinished">вне платы</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <location line="+31"/>
+        <source>%1 is not a port</source>
+        <translation type="unfinished">%1 — не порт</translation>
+    </message>
+    <message>
+        <location line="-29"/>
+        <source>%1 is in two headers</source>
+        <translation type="unfinished">%1 входит в две колодки</translation>
+    </message>
+</context>
+<context>
     <name>ExportImageDialog</name>
     <message>
         <location filename="../dialogs/export_image_dialog.cpp" line="+37"/>
@@ -3417,7 +3582,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>JsonText</name>
     <message>
-        <location filename="../json_text.cpp" line="+184"/>
+        <location filename="../json_text.cpp" line="+186"/>
         <source>invalid escape sequence</source>
         <translation>недопустимая escape-последовательность</translation>
     </message>
@@ -4247,7 +4412,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>отклонен</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+128"/>
         <source>cannot read %1</source>
         <translation>не удается прочитать %1</translation>
     </message>
@@ -5064,7 +5229,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../batch_driver.cpp" line="+55"/>
+        <location filename="../batch_driver.cpp" line="+57"/>
         <source>Open State Machine</source>
         <translation>Открытие машины состояний</translation>
     </message>
