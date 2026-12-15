@@ -529,10 +529,12 @@ void TestProject::test_maker_failure()
 	QVERIFY(files(what.path()).isEmpty());
 	if (GitProcess::program().isEmpty()) return;
 	what.name = "no-repository";
-	qputenv("GIT_DEFAULT_HASH", "no-such-hash");
+	// no git of any version makes a repository under a plain file
+	write(home.filePath("no-folder"), "a\n");
+	qputenv("GIT_DIR", home.filePath("no-folder/git").toUtf8());
 	ProjectMaker maker(what);
 	bool made = maker.make(&error);
-	qunsetenv("GIT_DEFAULT_HASH");
+	qunsetenv("GIT_DIR");
 	QVERIFY(made);
 	QVERIFY2(maker.notice().contains("git init failed"), qPrintable(maker.notice()));
 	QVERIFY(QFileInfo::exists(maker.overview()));
