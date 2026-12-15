@@ -1,6 +1,7 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.1 (2026-12-13), the records and the stores; specified, not implemented.
+**Document version:** 0.2 (2026-12-15), `from` in a project of several architectures; 0.1
+(2026-12-13), the records and the stores; specified, not implemented.
 
 The data description (`data.json`, the `data` role of `CYBERIADA.md`) is the registry of the
 **quantities** of a project and of their **representations in code**. It holds facts: the
@@ -56,7 +57,7 @@ table view of the data description are later designs.
 | `uncertainty` | the absolute uncertainty in `unit` (the rounding check) |
 | `range` | `[min, max]` in `unit`: the values the quantity takes (the overflow check) |
 | `source` | where the value comes from: a record (`record:<id>`, below), a file, a datasheet, an experiment |
-| `from` | `<element>.<parameter>` of the project's architecture: the value is taken from it |
+| `from` | `[<architecture file>#]<element>.<parameter>`: the value is taken from the architecture, below |
 | `ontology` | `<file>#<anchor>`: the ontology section that introduces the quantity |
 | `storage` | `build` (default) or `persistent`: a value kept on the device (reserved, below) |
 
@@ -82,6 +83,11 @@ The kinds:
 
 * `from` converts the architecture value into `unit` (`22 kOhm` is `22000` in `Ohm`); a
   `given` quantity with `from` has no `value`.
+* The short form `R1.R` names the element of the only project architecture that has an `R1`,
+  whichever it is: a setup and the instrument in it have different ids. When several
+  architectures have one, the full form names the file, relative to `data.json` as the other
+  paths: `instrument-arch.graphml#R1.R`. A short form that fits several architectures is a
+  finding (DATA-4), never a guess.
 * `storage: persistent` marks a calibration kept on the device (EEPROM, flash). Until a
   platform has a storage module, the sync writes the value as for `build`; then it becomes
   the default the device starts with.
@@ -283,7 +289,7 @@ F7 in the tab of `data.json`, Shift+F7 for the project; the findings go to the D
 | DATA-1 | error | the schema: the format, a missing required field, an unknown kind, a role or a type; a `value` of an `observed` or `derived` quantity; `value` together with `from` |
 | DATA-2 | error | an id or a code name that is not a formal name; a quantity id, a symbol or a code name used twice in the project |
 | DATA-3 | error | an unknown unit; a code unit of another dimension than its quantity's; a `from` parameter of another dimension |
-| DATA-4 | error | `from` naming an element or a parameter the architecture does not have |
+| DATA-4 | error | `from` naming an element or a parameter no architecture of the project has; a short `from` whose element several of them have; a file that is not an architecture of the project |
 | DATA-5 | error | a constant of a quantity without a value |
 | DATA-6 | warning | a value outside its `range` |
 | DATA-7 | warning | an overflow: a constant's literal, or a variable over its quantity's `range`, out of its type on the platform |
