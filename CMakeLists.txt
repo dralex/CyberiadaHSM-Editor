@@ -6,6 +6,13 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "10.14" CACHE STRING "The oldest macOS to run on
 
 project(CyberiadaPro VERSION 1.0.0 LANGUAGES C CXX)
 
+# optimised with the symbols unless another type is asked for; a generator of
+# several configurations has its type given at the build
+get_property(_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if(NOT _multi_config AND NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE "RelWithDebInfo" CACHE STRING "The build type" FORCE)
+endif()
+
 # the release names: the package, install folder and translation domain, and
 # the vendor and application names that place the settings and the user data
 set(CYBERIADA_PACKAGE "cyberiada-pro")

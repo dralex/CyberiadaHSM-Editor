@@ -108,6 +108,9 @@ cmake -B build
 cmake --build build
 ```
 
+The build is optimised and carries the debug symbols (`RelWithDebInfo`) unless
+`-DCMAKE_BUILD_TYPE` names another type; `Debug` is several times slower.
+
 If the dependencies are not in the default system location, point
 `find_package` at them with `-DCMAKE_PREFIX_PATH=<prefix>`.
 
