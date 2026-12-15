@@ -3,7 +3,7 @@ LocalDocument: {Document: {id: '', name: 'Levels', geometry format: qt, meta: {n
 
 platform/ ArduinoUno
 
-geometry/ short'}, Level: {id: 'lScenario', name: 'Scenario', records: {'level': 'scenario', 'time': '10 ms'}, geometry: (325; 56.375; 600; 212.75), elements: {Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'blink.graphml'}, geometry: (-80; 10; 400; 140), elements: {Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:GND', name: 'GND'}, Port: {id: 'uno:USB', name: 'USB'}}}, Junction: {id: 'j1', geometry: (200; 0)}}}, Level: {id: 'lReaction', name: 'Reaction', records: {'level': 'reaction', 'time': '1 ms'}, geometry: (300; 280; 600; 120), elements: {Element: {id: 'ok', name: 'ok', records: {'type': 'button', 'name': 'Start button'}, geometry: (-245; 0; 70; 40), elements: {Port: {id: 'ok:1', name: '1'}, Port: {id: 'ok:2', name: '2'}}}, Junction: {id: 'j2', geometry: (200; 0)}}}, Connection: {id: 'w1', source: 'ok:1', target: 'j2'}, Connection: {id: 'w2', source: 'j2', target: 'j1'}, Connection: {id: 'w3', source: 'j1', target: 'uno:D7'}, Connection: {id: 'w4', source: 'ok:2', target: 'uno:GND'}, Connection: {id: 'd1', source: 'uno:USB', target: 'pc:USB'}, Level: {id: 'n0', name: 'Planning', records: {'level': 'planning', 'time': '1 s'}, geometry: (375; 675; 798; 150), elements: {Element: {id: 'pc', name: 'pc', records: {'type': 'pc'}, geometry: (-50; -19.5; 100; 61), elements: {Port: {id: 'pc:USB', name: 'USB'}}}}}}}}, bounding rect: (375; 350; 798; 800)}, file: 'diagrams/arch-levels.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+geometry/ short'}, Level: {id: 'lScenario', name: 'Scenario', records: {'level': 'scenario', 'time': '10 ms'}, geometry: (325; 56.375; 600; 212.75), elements: {Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'blink.graphml'}, geometry: (-80; 10; 400; 140), elements: {Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:GND', name: 'GND'}, Port: {id: 'uno:USB', name: 'USB'}}}, Junction: {id: 'j1', geometry: (200; 0)}}}, Level: {id: 'lReaction', name: 'Reaction', records: {'level': 'reaction', 'time': '1 ms'}, geometry: (300; 280; 600; 120), elements: {Element: {id: 'ok', name: 'ok', records: {'type': 'button', 'name': 'Start button'}, geometry: (-245; 0; 70; 40), elements: {Port: {id: 'ok:1', name: '1'}, Port: {id: 'ok:2', name: '2'}}}, Junction: {id: 'j2', geometry: (200; 0)}}}, Level: {id: 'n0', name: 'Planning', records: {'level': 'planning', 'time': '1 s'}, geometry: (375; 675; 798; 150), elements: {Element: {id: 'pc', name: 'pc', records: {'type': 'pc'}, geometry: (-50; -19.5; 100; 61), elements: {Port: {id: 'pc:USB', name: 'USB'}}}}}, Connection: {id: 'w1', source: 'ok:1', target: 'j2'}, Connection: {id: 'w2', source: 'j2', target: 'j1'}, Connection: {id: 'w3', source: 'j1', target: 'uno:D7'}, Connection: {id: 'w4', source: 'ok:2', target: 'uno:GND'}, Connection: {id: 'd1', source: 'uno:USB', target: 'pc:USB'}}}}, bounding rect: (375; 350; 798; 800)}, file: 'diagrams/arch-levels.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
 == scene
     Level: {id: 'lScenario', pos: (325.00; 56.38), rect: (-301.00; -107.38; 602.00; 214.75)}
       Element: {id: 'uno', pos: (-80.00; 10.00), rect: (-204.50; -86.88; 409.00; 173.75)}
@@ -41,6 +41,9 @@ geometry/ short'}, Level: {id: 'lScenario', name: 'Scenario', records: {'level':
         Port: {id: 'ok:1', pos: (-35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
         Port: {id: 'ok:2', pos: (35.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
       Junction: {id: 'j2', pos: (200.00; 0.00), rect: (-4.50; -4.50; 9.00; 9.00)}
+    Level: {id: 'n0', pos: (375.00; 675.00), rect: (-400.00; -85.00; 800.00; 170.00)}
+      Element: {id: 'pc', pos: (-50.00; -19.50), rect: (-54.50; -35.00; 109.00; 70.00)}
+        Port: {id: 'pc:USB', pos: (-50.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
     Connection: {id: 'w1', pos: (0.00; 0.00), rect: (0.00; 272.00; 508.00; 58.50)}
       Route: {points: [(20.00; 292.50), (8.00; 292.50), (8.00; 322.50), (500.00; 322.50), (500.00; 280.00)], drawn, net: 'uno.D7'}
     Connection: {id: 'w2', pos: (0.00; 0.00), rect: (492.00; 48.38; 41.00; 239.63)}
@@ -51,6 +54,3 @@ geometry/ short'}, Level: {id: 'lScenario', name: 'Scenario', records: {'level':
       Route: {points: [(90.00; 292.50), (383.46; 292.50), (383.46; 148.75)], drawn, net: 'uno.GND'}
     Connection: {id: 'd1', pos: (0.00; 0.00), rect: (-44.00; 58.38; 327.00; 617.63)}
       Route: {points: [(45.00; 66.38), (-36.00; 66.38), (-36.00; 668.00), (275.00; 668.00)], drawn, data link, net: 'uno.USB'}
-    Level: {id: 'n0', pos: (375.00; 675.00), rect: (-400.00; -85.00; 800.00; 170.00)}
-      Element: {id: 'pc', pos: (-50.00; -19.50), rect: (-54.50; -35.00; 109.00; 70.00)}
-        Port: {id: 'pc:USB', pos: (-50.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
