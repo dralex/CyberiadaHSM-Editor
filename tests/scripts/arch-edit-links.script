@@ -1,0 +1,9 @@
+# the links of a comment (EDIT-ARCH-25): onto a pin and a wire, by a fragment of a name, retargeted,
+# removed; the note grown to its new text, its links with it
+new-subject cNote uno:GND
+new-subject cNote w3 at 0 30
+new-subject cNote lScenario name Scen
+retarget-subject cNote 0 ok
+retarget-subject cNote 1 j1
+delete-subject cNote 2
+update-comment cNote The log goes to the robot computer by the cable of the board, a line for each measurement and one for each button, so the cable stays in its place while the box works.

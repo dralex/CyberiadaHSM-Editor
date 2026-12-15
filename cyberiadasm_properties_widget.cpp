@@ -337,15 +337,35 @@ void CyberiadaSMPropertiesWidget::applyArchEdit(ArchEdit::Kind kind, const QStri
         break;
     }
     }
-    archError = ok ? QString() : error;
     if (ok && kind == ArchEdit::Mark) {
+        archError.clear();
         // the document's own rows: no item of the canvas to select
         slotElementSelected(model->documentIndex());
         return;
     }
+    // a renamed element is selected by its new id
+    finishArchEdit(ok, kind == ArchEdit::Id ? value.trimmed() : id, error);
+}
+
+// the rect of a note by the rules of the move verb
+void CyberiadaSMPropertiesWidget::moveArchComment(const QRectF& rect)
+{
+    QString id = QString::fromStdString(element->get_id());
+    // posted as in commitArchEdit
+    QMetaObject::invokeMethod(this, [this, id, rect]() {
+        if (!model || !model->isArchitecture()) return;
+        QString error;
+        QSizeF size = rect.size();
+        bool ok = ArchEditor(model, ArchElementItem::metrics()).move(id, rect.topLeft(), &size, &error);
+        finishArchEdit(ok, id, error);
+    }, Qt::QueuedConnection);
+}
+
+void CyberiadaSMPropertiesWidget::finishArchEdit(bool ok, const QString& id, const QString& error)
+{
+    archError = ok ? QString() : error;
     if (ok) {
-        // a renamed element is selected by its new id
-        if (scene) scene->archSelect(QStringList() << (kind == ArchEdit::Id ? value.trimmed() : id));
+        if (scene) scene->archSelect(QStringList() << id);
         return;
     }
     // the rows back to the document, the reason at the cursor
@@ -644,10 +664,12 @@ void CyberiadaSMPropertiesWidget::slotPropertyChanged(QtProperty* p)
     if (model->isArchitecture()) {
         // a text row is committed by its line (commitArchEdit); a choice when it is chosen
         auto e = archEdits.constFind(p);
-        if (e != archEdits.constEnd() && !e->choices.isEmpty()) {
-            commitArchEdit(p, e->choices.value(enumManager->value(p)));
+        if (e != archEdits.constEnd()) {
+            if (!e->choices.isEmpty()) commitArchEdit(p, e->choices.value(enumManager->value(p)));
+            return;
         }
-        return;
+        // the rows of the comments and of the metainformation are those of HSM
+        if (element->get_type() != Cyberiada::elementRoot && !Cyberiada::element_is_comment(element)) return;
     }
 
     const CyberiadaProperty& cp = findProperty(p);
@@ -890,6 +912,10 @@ void CyberiadaSMPropertiesWidget::slotPropertyChanged(QtProperty* p)
                     if (cp.name == propGroupRect) {
                         QRectF newRect = rectManager->value(p);
                         Cyberiada::Rect req(newRect.x(), newRect.y(), newRect.width(), newRect.height());
+                        if (model->isArchitecture()) {
+                            moveArchComment(newRect);
+                            return;
+                        }
                         // route a container edit through its item so it clamps to
                         // content and holds the nested states, like a border drag
                         CyberiadaSMEditorAbstractItem* item = scene ?
@@ -2048,6 +2074,11 @@ Cyberiada::ConstElementList CyberiadaSMPropertiesWidget::getAllElements(ElementL
 	MY_ASSERT(model);
 	const Cyberiada::Document* doc = model->rootDocument();
 	MY_ASSERT(doc);
+	// an architecture has no machine and no transitions: only the subjects of its comments
+	if (const Cyberiada::Architecture* arch = doc->get_architecture()) {
+		if (kind != listSubject) return Cyberiada::ConstElementList();
+		return arch->find_elements_by_types(CyberiadaSMModel::archSubjectTypes());
+	}
 	const Cyberiada::StateMachine* sm = doc->get_parent_sm(element);
 	MY_ASSERT(sm);
 	Cyberiada::ConstElementList list;
@@ -2117,7 +2148,9 @@ QStringList CyberiadaSMPropertiesWidget::generateElementNames(ElementListKind ki
 	for (Cyberiada::ConstElementList::const_iterator i = elements.begin(); i != elements.end(); i++) {
 		const Cyberiada::Element* e = *i;
 		MY_ASSERT(e);
-		QString name = e->get_name().c_str();
+		// a port is named with its element, as in the wires (uno.D7)
+		QString name = e->get_type() == Cyberiada::elementPort ? model->connectionEndName(e->get_id()) :
+			QString(e->get_name().c_str());
 		if (name.isEmpty()) {
 			name = QString("[") + e->get_id().c_str() + "]";
 		}

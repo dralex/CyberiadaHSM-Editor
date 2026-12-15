@@ -2402,13 +2402,33 @@ Cyberiada::Comment *CyberiadaSMModel::newFormalComment(Cyberiada::ElementCollect
     return element;
 }
 
+const Cyberiada::ElementTypes& CyberiadaSMModel::archSubjectTypes()
+{
+	static const Cyberiada::ElementTypes types = { Cyberiada::elementArchElement, Cyberiada::elementPort,
+												   Cyberiada::elementJunction, Cyberiada::elementLevel,
+												   Cyberiada::elementConnection };
+	return types;
+}
+
+bool CyberiadaSMModel::isSubjectTarget(const Cyberiada::Element* element) const
+{
+	if (!root || !element) return false;
+	if (root->is_architecture()) {
+		const Cyberiada::ElementTypes& types = archSubjectTypes();
+		return std::find(types.begin(), types.end(), element->get_type()) != types.end();
+	}
+	return element->get_type() != Cyberiada::elementRoot && element->get_type() != Cyberiada::elementSM;
+}
+
 bool CyberiadaSMModel::subjectAllowed(const Cyberiada::Comment* comment, const Cyberiada::Element* target,
 									  Cyberiada::CommentSubjectType type, const QString& fragment) const
 {
-	if (!root || !comment || !target || target == comment) return false;
-	if (target->get_type() == Cyberiada::elementRoot || target->get_type() == Cyberiada::elementSM) return false;
-	const Cyberiada::StateMachine* machine = root->get_parent_sm(comment);
-	if (!machine || machine != root->get_parent_sm(target)) return false;
+	if (!comment || target == comment || !isSubjectTarget(target)) return false;
+	// an architecture is one scope and has no machine
+	if (!root->is_architecture()) {
+		const Cyberiada::StateMachine* machine = root->get_parent_sm(comment);
+		if (!machine || machine != root->get_parent_sm(target)) return false;
+	}
 	if (type == Cyberiada::commentSubjectElement) return true;
 	// one field holds it, as the strict reading checks (PNST 1044 6.7)
 	return SubjectFragment::locate(target, type, fragment).found();

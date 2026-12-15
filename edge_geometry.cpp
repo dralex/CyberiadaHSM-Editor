@@ -53,7 +53,7 @@ QPointF EdgeGeometry::findIntersectionWithItem(const CyberiadaSMEditorAbstractIt
     if (!item) return QPointF();
 
     int margin = 60;
-    QRectF adjustedRect = item->sceneBoundingRect().adjusted(-margin, -margin, margin, margin);
+    QRectF adjustedRect = item->borderRect().adjusted(-margin, -margin, margin, margin);
 
     if (!adjustedRect.contains(start)) {
         *hasIntersections = false;
@@ -69,7 +69,7 @@ QPointF EdgeGeometry::findIntersectionWithItem(const CyberiadaSMEditorAbstractIt
     // a pseudostate (initial/final/terminate) is a circle: attach on its border,
     // on the side facing the other endpoint, not at the centre
     if (item->type() == CyberiadaSMEditorAbstractItem::VertexItem) {
-        QPointF c = item->sceneBoundingRect().center();
+        QPointF c = item->borderRect().center();
         // the connected element is the ray end farther from the centre (the
         // caller passes either centre->toward or an external point->centre)
         QPointF ext = QLineF(start, c).length() >= QLineF(end, c).length() ? start : end;
@@ -84,7 +84,7 @@ QPointF EdgeGeometry::findIntersectionWithItem(const CyberiadaSMEditorAbstractIt
     // to the tip (a rect-edge midpoint) that faces its other end, whatever the
     // rect proportions are
     if (item->type() == CyberiadaSMEditorAbstractItem::ChoiceItem) {
-        QRectF r = item->sceneBoundingRect();
+        QRectF r = item->borderRect();
         QPointF c = r.center();
         const QPointF tips[4] = {
             QPointF(c.x(), r.top()),      // top
@@ -164,7 +164,7 @@ QPointF EdgeGeometry::attachedPoint(const CyberiadaSMEditorAbstractItem* item, c
                                     bool sideWhenCentred)
 {
     if (!item) return QPointF();
-    QPointF centre = item->sceneBoundingRect().center();
+    QPointF centre = item->borderRect().center();
     QPointF to = toward;
     if (toward == centre) {
         if (!sideWhenCentred) return QPointF();
@@ -262,7 +262,7 @@ void EdgeGeometry::rebaseOnResize(int side, QPointF& point, qreal d, const Cyber
     point.ry() -= cy;
     // re-attach to the NEW border: a point on an unmoved (e.g. perpendicular)
     // border keeps its place, while a point whose edge moved away is pulled back
-    QRectF r = item->sceneBoundingRect();   // already the new size at emit time
+    QRectF r = item->borderRect();   // already the new size at emit time
     if (link && item->type() == CyberiadaSMEditorAbstractItem::ChoiceItem) {
         point = rhombusNearest(point, r.width() / 2.0, r.height() / 2.0);
         return;
@@ -289,7 +289,7 @@ QPointF EdgeGeometry::rebaseLoopBend(const QPointF& v, qreal oldHw, qreal oldHh,
 QPointF EdgeGeometry::borderNearest(const CyberiadaSMEditorAbstractItem* item, const QPointF& p)
 {
     if (!item) return p;
-    QRectF r = item->sceneBoundingRect();
+    QRectF r = item->borderRect();
     if (item->type() == CyberiadaSMEditorAbstractItem::VertexItem ||
         item->type() == CyberiadaSMEditorAbstractItem::ChoiceItem) {
         return attachedPoint(item, p) + r.center();
@@ -330,7 +330,7 @@ QPointF EdgeGeometry::linkAttachedPoint(const CyberiadaSMEditorAbstractItem* ite
     if (!item || item->type() != CyberiadaSMEditorAbstractItem::ChoiceItem) {
         return attachedPoint(item, toward, true);
     }
-    QRectF r = item->sceneBoundingRect();
+    QRectF r = item->borderRect();
     QPointF d = toward - r.center();
     // coincident centres give no direction: the right side
     if (d.isNull()) d = QPointF(1.0, 0.0);
@@ -340,7 +340,7 @@ QPointF EdgeGeometry::linkAttachedPoint(const CyberiadaSMEditorAbstractItem* ite
 QPointF EdgeGeometry::linkBorderNearest(const CyberiadaSMEditorAbstractItem* item, const QPointF& p)
 {
     if (!item || item->type() != CyberiadaSMEditorAbstractItem::ChoiceItem) return borderNearest(item, p);
-    QRectF r = item->sceneBoundingRect();
+    QRectF r = item->borderRect();
     return rhombusNearest(p - r.center(), r.width() / 2.0, r.height() / 2.0) + r.center();
 }
 

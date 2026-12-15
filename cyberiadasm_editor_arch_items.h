@@ -67,6 +67,7 @@ public:
     ArchItem(CyberiadaSMModel* model, Cyberiada::Element* element, QGraphicsItem* parent);
 
     QRectF boundingRect() const override { return bounds; }
+    QRectF borderRect() const override { return mapRectToScene(border); }
     // the net the item belongs to, -1 for none
     virtual int net() const { return -1; }
 
@@ -88,6 +89,8 @@ protected:
     void hoverLeaveEvent(QGraphicsSceneHoverEvent* event) override;
 
     QRectF bounds;
+    // the block or the dot alone: the bounds hold the texts and the widths of the lines too
+    QRectF border;
 };
 
 class ArchElementItem: public ArchItem {

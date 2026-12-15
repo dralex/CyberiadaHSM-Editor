@@ -1830,6 +1830,8 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 			message = QString(e.str().c_str());
 		}
 		if (step) model->endUndoStep();
+		// a note edited is laid out by a posted call: before the next verb
+		if (model && model->isArchitecture()) QCoreApplication::sendPostedEvents(scene, QEvent::MetaCall);
 		if (!ok) {
 			*error = QString("line %1: %2").arg(lineno).arg(message);
 			return false;

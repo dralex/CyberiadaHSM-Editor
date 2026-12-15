@@ -307,6 +307,10 @@ public:
     // comment itself; a name or data fragment lies in one field of the target (EDIT-STRUCT-12)
     bool                                subjectAllowed(const Cyberiada::Comment* comment, const Cyberiada::Element* target,
                                                        Cyberiada::CommentSubjectType type, const QString& fragment) const;
+    // a comment link may end on it (EDIT-STRUCT-12, of an architecture EDIT-ARCH-25)
+    bool                                isSubjectTarget(const Cyberiada::Element* element) const;
+    // the types a link of an architecture ends on (ARCH-extension 11)
+    static const Cyberiada::ElementTypes& archSubjectTypes();
     bool                                deleteCommentSubject(const QModelIndex& index, int subject_index);
 
     bool                                deleteElement(const QModelIndex& index);

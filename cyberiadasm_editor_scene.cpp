@@ -557,6 +557,7 @@ void CyberiadaSMEditorScene::slotModelDataChanged(const QModelIndex &topLeft, co
         // stacking order so the smallest item still wins the click (EDIT-TOOL-12)
         applyItemZ(current_item, element->get_type());
     }
+    if (layoutOfArch && Cyberiada::element_is_comment(element)) archNoteEdited(element);
     // a comment may have changed its subjects; any other change may move a link end
     if (Cyberiada::element_is_comment(element) &&
         subjectLinksStale(static_cast<Cyberiada::Comment*>(element))) {
@@ -1783,7 +1784,7 @@ bool CyberiadaSMEditorScene::selectionFragment(const EditableTextItem* text, Cyb
     if (!cursor.hasSelection()) return false;
     CyberiadaSMEditorAbstractItem* owner = dynamic_cast<CyberiadaSMEditorAbstractItem*>(text->parentItem());
     Cyberiada::Element* element = owner ? owner->getElement() : nullptr;
-    if (!element || element->get_type() == Cyberiada::elementSM) return false;
+    if (!element || !model->isSubjectTarget(element)) return false;
     int from = cursor.selectionStart(), to = cursor.selectionEnd();
     QString drawn = text->toPlainText();
     bool transition = element->get_type() == Cyberiada::elementTransition;

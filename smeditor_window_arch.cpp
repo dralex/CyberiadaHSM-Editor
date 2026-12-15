@@ -38,11 +38,14 @@
 #include <QToolButton>
 #include <QUndoStack>
 #include <QWidgetAction>
+#include <algorithm>
+#include <functional>
 
 #include "smeditor_window.h"
 #include "arch_edit.h"
 #include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_scene.h"
+#include "cyberiadasm_editor_subject_item.h"
 #include "cyberiadasm_model.h"
 #include "document_mode.h"
 #include "element_library.h"
@@ -272,7 +275,15 @@ bool CyberiadaSMEditorWindow::archDeleteSelected(QString* error)
         return false;
     }
     QStringList ids = scene()->selectedIds();
-    if (ids.isEmpty()) {
+    // the selected comment links, the last one of a comment first: the indices before it stay
+    QList<QPair<int, QString>> links;
+    for (QGraphicsItem* item : scene()->selectedItems()) {
+        if (CyberiadaSMEditorSubjectItem* link = dynamic_cast<CyberiadaSMEditorSubjectItem*>(item)) {
+            links.append(qMakePair(link->getIndex(), QString::fromStdString(link->getComment()->get_id())));
+        }
+    }
+    std::sort(links.begin(), links.end(), std::greater<QPair<int, QString>>());
+    if (ids.isEmpty() && links.isEmpty()) {
         *error = "nothing is selected";
         return false;
     }
@@ -292,6 +303,9 @@ bool CyberiadaSMEditorWindow::archDeleteSelected(QString* error)
     int before = model()->undoStack()->count();
     model()->beginUndoStep(tr("Delete"));
     bool ok = true;
+    for (const QPair<int, QString>& link : links) {
+        model()->deleteCommentSubject(model()->elementToIndex(model()->idToElement(link.second)), link.first);
+    }
     for (const QString& id : ids) {
         // gone with an element deleted before it
         if (!model()->idToElement(id)) continue;

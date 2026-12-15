@@ -1,0 +1,18 @@
+# a comment and its link clicked, the end of the link dragged by its handle (EDIT-ARCH-25): along the
+# border of its block, onto another block (undone) and onto a wire; nothing under the handle moves;
+# another link deleted, its comment kept
+click 600 355
+click 709.5 241.5
+press 787 163
+drag 800 170
+release 820 163
+press 820 163
+drag 500 300
+release 135 345
+undo
+click 726 241.5
+press 820 163
+drag 600 200
+release 600 130
+click 518.2 238.7
+delete-selected

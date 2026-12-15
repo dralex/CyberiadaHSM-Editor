@@ -738,7 +738,7 @@ set_tests_properties(arch-render-links-text PROPERTIES
 # mode, a state machine tool or verb, a taken id, the metainformation, a wire moved, a forbidden
 # wire, an end moved to one or onto its wire, a bad value, an unknown type, a read-only tab, an element tool of no type, the clipboard,
 # a selected port deleted, an architecture inside itself or of a symbol, the level of the whole
-# diagram beside the bands, a boundary port of another kind
+# diagram beside the bands, a boundary port of another kind, a comment link to the metainformation
 function(add_arch_reject_test case)
   set(_input links)
   if(ARGN)
@@ -759,7 +759,8 @@ function(add_arch_reject_test case)
 endfunction()
 
 foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard
-        rewire rewire-itself delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire)
+        rewire rewire-itself delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire
+        subject)
   add_arch_reject_test(${case})
 endforeach()
 add_arch_reject_test(level-beside-mark instrument)
@@ -808,6 +809,9 @@ add_arch_edit_test(gesture-snap-levels arch-levels arch-gesture-snap-levels-outp
 # the ends of a wire moved by the verb and by its handles (EDIT-ARCH-24)
 add_arch_edit_test(edit-rewire arch-links arch-edit-rewire-output.txt)
 add_arch_edit_test(gesture-rewire arch-min arch-gesture-rewire-output.txt)
+# the links of the comments by the verbs and by the handles (EDIT-ARCH-25)
+add_arch_edit_test(edit-links arch-links arch-edit-links-output.txt)
+add_arch_edit_test(gesture-links arch-links arch-gesture-links-output.txt)
 # a drag undone: the document as read
 add_arch_edit_test(gesture-undo arch-min arch-min-output.txt)
 

@@ -22,12 +22,15 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QtTest>
+#include <QDir>
+#include <QTemporaryDir>
 #include <QGraphicsSceneMouseEvent>
 #include <QSignalSpy>
 #include "cyberiadasm_model.h"
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_comment_item.h"
+#include "cyberiadasm_editor_subject_item.h"
 #include "cyberiadasm_properties_widget.h"
 #include "arch_edit.h"
 #include "arch_layout.h"
@@ -66,6 +69,9 @@ private slots:
 	void test_wire_handles();
 	void test_grid();
 	void test_property_edits();
+	void test_every_item();
+	void test_link_properties();
+	void test_link_handles();
 	void test_references();
 	void test_reference_edits();
 	void test_reference_changed();
@@ -866,6 +872,16 @@ void TestArch::test_property_edits()
 	QCoreApplication::processEvents();
 	QCOMPARE(view->lastArchError(), QString("'' is not an end of a wire: <id>.<port> or a junction"));
 	QCOMPARE(other.undoStack()->count(), 3);
+	// the metainformation as in HSM, beside the level of the diagram
+	view->slotElementSelected(other.documentIndex());
+	QtStringPropertyManager* strings = dynamic_cast<QtStringPropertyManager*>(property("platform")->propertyManager());
+	QVERIFY(strings);
+	strings->setValue(property("platform"), "microbit-v1");
+	QCOMPARE(QString::fromStdString(other.rootDocument()->meta().get_string(CYBERIADA_META_PLATFORM)),
+	         QString("microbit-v1"));
+	other.undoStack()->undo();
+	QCOMPARE(QString::fromStdString(other.rootDocument()->meta().get_string(CYBERIADA_META_PLATFORM)),
+	         QString("ArduinoUno"));
 	// a choice list: the value of the entry chosen
 	ArchEditor editor(&other, ArchElementItem::metrics());
 	QString error;
@@ -899,6 +915,180 @@ void TestArch::test_property_edits()
 	QCOMPARE(QString::fromStdString(levels.idToElement("lScenario")->get_name()), QString("Sequencer"));
 	view->setModel(model);
 	view->setScene(scene);
+}
+
+// every element of every example selected: its rows built, then read again after a change; every
+// item clicked
+void TestArch::test_every_item()
+{
+	const QStringList files = QDir("diagrams").entryList(QStringList() << "arch-*.graphml");
+	QVERIFY(files.size() > 1);
+	for (const QString& file : files) {
+		CyberiadaSMModel opened(nullptr);
+		CyberiadaSMEditorScene canvas(&opened, nullptr);
+		QVERIFY2(opened.loadDocument("diagrams/" + file), qPrintable(file));
+		canvas.loadScene();
+		view->setModel(&opened);
+		view->setScene(&canvas);
+		QList<QModelIndex> pending;
+		pending << opened.documentIndex();
+		while (!pending.isEmpty()) {
+			QModelIndex index = pending.takeFirst();
+			for (int i = 0; i < opened.rowCount(index); i++) pending << opened.index(i, 0, index);
+			view->slotElementSelected(index);
+			QVERIFY2(!view->properties().isEmpty(), qPrintable(file));
+			emit opened.dataChanged(index, index);
+		}
+		QList<QPointF> points;
+		for (QGraphicsItem* i : canvas.items()) points << i->sceneBoundingRect().center();
+		for (const QPointF& p : points) {
+			mouse(&canvas, QEvent::GraphicsSceneMousePress, p);
+			mouse(&canvas, QEvent::GraphicsSceneMouseRelease, p);
+		}
+		QVERIFY2(opened.undoStack()->count() == 0, qPrintable(file));
+		view->setModel(model);
+		view->setScene(scene);
+	}
+}
+
+// EDIT-ARCH-25: the links of a comment in the Properties
+void TestArch::test_link_properties()
+{
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument("diagrams/arch-links.graphml"));
+	canvas.loadScene();
+	view->setModel(&edited);
+	view->setScene(&canvas);
+	view->slotElementSelected(edited.elementToIndex(edited.idToElement("cNote")));
+	auto rows = [this](const char* name) {
+		QList<QtProperty*> found, pending = view->properties();
+		while (!pending.isEmpty()) {
+			QtProperty* p = pending.takeFirst();
+			pending << p->subProperties();
+			if (p->propertyName() == name) found << p;
+		}
+		return found;
+	};
+	auto subject = [&edited](int i) {
+		return static_cast<const Cyberiada::Comment*>(edited.idToElement("cNote"))->get_subjects().at(size_t(i));
+	};
+	QList<QtProperty*> targets = rows("Subject Target");
+	QCOMPARE(targets.size(), 5);
+	QtEnumPropertyManager* m = dynamic_cast<QtEnumPropertyManager*>(targets.first()->propertyManager());
+	QVERIFY(m);
+	const QStringList names = m->enumNames(targets.first());
+	// the elements, the stored ports, the junction, the level and the connections; no comment
+	QCOMPARE(names, QStringList() << "Scenario" << "uno" << "uno.D2" << "uno.GND" << "uno.USB" << "robot"
+			 << "robot.USB" << "ok" << "ok.1" << "ok.2" << "[j1]" << "[w1]" << "[w2]" << "[w3]" << "[d1]");
+	const QStringList shown = QStringList() << "robot" << "uno.USB" << "[j1]" << "[d1]" << "Scenario";
+	for (int i = 0; i < shown.size(); i++) QCOMPARE(names.at(m->value(targets.at(i))), shown.at(i));
+	m->setValue(targets.at(0), names.indexOf("uno.D2"));
+	QCOMPARE(subject(0).get_element()->get_id(), std::string("uno:D2"));
+	QCOMPARE(edited.undoStack()->count(), 1);
+	QCoreApplication::sendPostedEvents();
+	// a name fragment starts with the whole name; there is no data to take one from
+	m->setValue(rows("Subject Type").at(4), int(Cyberiada::commentSubjectName));
+	QCOMPARE(subject(4).get_fragment(), std::string("Scenario"));
+	QCoreApplication::sendPostedEvents();
+	m->setValue(rows("Subject Type").at(1), int(Cyberiada::commentSubjectData));
+	QCOMPARE(int(subject(1).get_type()), int(Cyberiada::commentSubjectElement));
+	QCoreApplication::sendPostedEvents();
+	QCOMPARE(edited.undoStack()->count(), 2);
+	// the body and the rect: the note is drawn anew, its links follow
+	QtStringPropertyManager* texts = dynamic_cast<QtStringPropertyManager*>(rows("Body").first()->propertyManager());
+	QVERIFY(texts);
+	const double height = canvas.archLayout()->comment("cNote")->size.height();
+	texts->setValue(rows("Body").first(), QString("a long line of the note ").repeated(20));
+	QCoreApplication::sendPostedEvents();
+	QVERIFY(canvas.archLayout()->comment("cNote")->size.height() > height);
+	QtRectFPropertyManager* rects = nullptr;
+	QtProperty* rect = nullptr;
+	for (QtProperty* p : rows("Rect")) {
+		if (QtRectFPropertyManager* r = dynamic_cast<QtRectFPropertyManager*>(p->propertyManager())) { rects = r; rect = p; }
+	}
+	QVERIFY(rects);
+	const QPointF before = canvas.archLayout()->comment("cNote")->scene;
+	rects->setValue(rect, rects->value(rect).translated(40, 100));
+	QCoreApplication::sendPostedEvents();
+	QCOMPARE(canvas.archLayout()->comment("cNote")->scene, before + QPointF(40, 100));
+	QCOMPARE(canvas.getMap().value("cNote")->scenePos(), before + QPointF(40, 100));
+	// neither another comment nor the metainformation
+	const Cyberiada::Comment* note = static_cast<const Cyberiada::Comment*>(edited.idToElement("cNote"));
+	QVERIFY(!edited.subjectAllowed(note, edited.idToElement("nMeta"), Cyberiada::commentSubjectElement, QString()));
+	QVERIFY(!edited.subjectAllowed(note, edited.rootDocument()->get_architecture(), Cyberiada::commentSubjectElement,
+								   QString()));
+	view->setModel(model);
+	view->setScene(scene);
+}
+
+// EDIT-ARCH-25: the handles of a link over a block: the link moves, the block does not
+void TestArch::test_link_handles()
+{
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument("diagrams/arch-links.graphml"));
+	canvas.loadScene();
+	auto subject = [&edited]() {
+		return static_cast<const Cyberiada::Comment*>(edited.idToElement("cNote"))->get_subjects().at(0);
+	};
+	auto end = [&canvas]() {
+		QPainterPath path = canvas.subjectLinks("cNote").first()->path();
+		return path.pointAtPercent(1);
+	};
+	auto select = [&canvas]() {
+		canvas.clearSelection();
+		canvas.subjectLinks("cNote").first()->setSelected(true);
+	};
+	auto place = [&canvas](const char* id) { return *canvas.archLayout()->element(id); };
+	const QPointF robot = place("robot").scene, uno = place("uno").scene, ok = place("ok").scene;
+	// along the border of its block
+	const QPointF corner = robot + QPointF(place("robot").size.width() / 2, place("robot").size.height() / 2);
+	select();
+	drag(&canvas, end(), corner - QPointF(10, 0));
+	QCOMPARE(end(), corner - QPointF(10, 0));
+	QCOMPARE(place("robot").scene, robot);
+	QCOMPARE(edited.undoStack()->count(), 1);
+	// onto another block
+	select();
+	drag(&canvas, end(), ok);
+	QCOMPARE(subject().get_element()->get_id(), std::string("ok"));
+	QCOMPARE(place("robot").scene, robot);
+	QCOMPARE(place("ok").scene, ok);
+	// onto a wire: the foot on its route
+	const QPolygonF route = canvas.archLayout()->wire("w3")->route;
+	const QPointF middle = (route.at(route.size() - 2) + route.last()) / 2;
+	select();
+	drag(&canvas, end(), middle);
+	QCOMPARE(subject().get_element()->get_id(), std::string("w3"));
+	QVERIFY(QLineF(end(), middle).length() < 1);
+	// onto a pin the document does not store: its block
+	select();
+	drag(&canvas, end(), uno + canvas.archLayout()->port("uno", "D12")->pos);
+	QCOMPARE(subject().get_element()->get_id(), std::string("uno"));
+	QCOMPARE(place("uno").scene, uno);
+	// the end is written from the place of its target: the same after a reload
+	const QPointF last = end();
+	QTemporaryDir folder;
+	QVERIFY(folder.isValid());
+	const QString file = folder.filePath("links.graphml");
+	edited.saveAsDocument(file, Cyberiada::formatCyberiada10);
+	CyberiadaSMModel reopened(nullptr);
+	CyberiadaSMEditorScene again(&reopened, nullptr);
+	QVERIFY(reopened.loadDocument(file));
+	again.loadScene();
+	QVERIFY(QLineF(again.subjectLinks("cNote").first()->path().pointAtPercent(1), last).length() < 1);
+	// a press on the dot a link ends on is the port's and the junction's
+	for (const char* id : { "uno:USB", "j1" }) {
+		const QPointF dot = canvas.getMap().value(id)->scenePos();
+		mouse(&canvas, QEvent::GraphicsSceneMousePress, dot);
+		mouse(&canvas, QEvent::GraphicsSceneMouseRelease, dot);
+		QCOMPARE(canvas.selectedItems(), QList<QGraphicsItem*>() << canvas.getMap().value(id));
+	}
+	// undone step by step: the document as read
+	while (edited.undoStack()->canUndo()) edited.undoStack()->undo();
+	QCOMPARE(subject().get_element()->get_id(), std::string("robot"));
+	QVERIFY(!subject().has_geometry_target_point());
 }
 
 void TestArch::test_references()

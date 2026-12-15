@@ -100,6 +100,8 @@ public:
     virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) = 0;
 
     virtual QRectF boundingRect() const = 0;
+    // the scene rect the lines end on
+    virtual QRectF borderRect() const { return sceneBoundingRect(); }
 	virtual QVariant data(int key) const;
 
 	static QRectF toQtRect(const Cyberiada::Rect& r) {

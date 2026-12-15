@@ -109,6 +109,8 @@ private:
     static bool              isMark(const std::string& parameter);
     void                     applyArchEdit(ArchEdit::Kind kind, const QString& id, const QString& name,
                                            const QString& value);
+    void                     moveArchComment(const QRectF& rect);
+    void                     finishArchEdit(bool ok, const QString& id, const QString& error);
 
 
 	enum CyberiadaPropertyName {

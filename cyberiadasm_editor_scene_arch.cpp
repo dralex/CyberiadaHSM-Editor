@@ -33,6 +33,7 @@
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_comment_item.h"
+#include "dotsignal.h"
 #include "settings_manager.h"
 
 // the band of a level drawn by the Level tool: a smaller drag places nothing
@@ -366,6 +367,32 @@ void CyberiadaSMEditorScene::archDragPreview(const QPointF& delta)
     archShowPreview(path);
 }
 
+void CyberiadaSMEditorScene::archNoteEdited(const Cyberiada::Element* note)
+{
+    if (archRelayoutPosted) return;
+    const QString id = QString::fromStdString(note->get_id());
+    const ArchLayout fresh(model->rootDocument(), ArchElementItem::metrics());
+    const ArchCommentPlace* before = layoutOfArch->comment(id);
+    const ArchCommentPlace* now = fresh.comment(id);
+    if (!before && !now) return;
+    if (before && now && before->size == now->size && before->center == now->center) return;
+    archRelayoutPosted = true;
+    QMetaObject::invokeMethod(this, &CyberiadaSMEditorScene::archRelayout, Qt::QueuedConnection);
+}
+
+void CyberiadaSMEditorScene::archRelayout()
+{
+    archRelayoutPosted = false;
+    if (!layoutOfArch || !model || !model->rootDocument()) return;
+    QStringList selected;
+    for (QGraphicsItem* item : selectedItems()) {
+        CyberiadaSMEditorAbstractItem* ci = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
+        if (ci && ci->getElement()) selected << QString::fromStdString(ci->getElement()->get_id());
+    }
+    loadScene(false);
+    archSelect(selected);
+}
+
 bool CyberiadaSMEditorScene::archPress(QGraphicsSceneMouseEvent* event)
 {
     if (!layoutOfArch) return false;
@@ -382,6 +409,8 @@ bool CyberiadaSMEditorScene::archPress(QGraphicsSceneMouseEvent* event)
         }
         // the selection as usual; the drag is applied on release
         QGraphicsScene::mousePressEvent(event);
+        // a handle of a comment link drags itself, not what lies under it (EDIT-ARCH-25)
+        if (dynamic_cast<DotSignal*>(mouseGrabberItem())) return true;
         const ArchLayout* layout = layoutOfArch.data();
         QString port;
         QPointF anchor;

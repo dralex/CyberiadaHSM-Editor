@@ -26,6 +26,7 @@
 #include <QGraphicsSceneContextMenuEvent>
 #include <QMenu>
 #include <QApplication>
+#include <algorithm>
 
 #include "cyberiadasm_editor_subject_item.h"
 #include "cyberiadasm_editor_arch_items.h"
@@ -43,6 +44,7 @@
 static const qreal SUBJECT_POINT_SIZE = 6.0;
 static const qreal SUBJECT_FOOT_MARGIN = 0.25;
 static const qreal SUBJECT_HIT_WIDTH = 6.0;
+static const qreal SUBJECT_SIDE_EPSILON = 0.01;
 
 static QPointF toQPoint(const Cyberiada::Point& p)
 {
@@ -146,15 +148,20 @@ bool CyberiadaSMEditorSubjectItem::hasSubject() const
     return comment && index >= 0 && size_t(index) < comment->get_subjects().size();
 }
 
+// drawn with no geometry of its own: a line, and what the layout of an architecture places
+static bool placedAnyway(const Cyberiada::Element* element)
+{
+    Cyberiada::ElementType type = element->get_type();
+    const Cyberiada::ElementTypes& arch = CyberiadaSMModel::archSubjectTypes();
+    return type == Cyberiada::elementTransition || std::find(arch.begin(), arch.end(), type) != arch.end();
+}
+
 bool CyberiadaSMEditorSubjectItem::drawable(const Cyberiada::Comment* c, const Cyberiada::CommentSubject& s,
                                             const QMap<Cyberiada::ID, QGraphicsItem*>& map)
 {
     const Cyberiada::Element* target = s.get_element();
     if (!c || !target || !c->has_geometry() || !map.value(c->get_id())) return false;
-    if (target->get_type() == Cyberiada::elementTransition || target->get_type() == Cyberiada::elementConnection) {
-        return map.value(target->get_id()) != nullptr;
-    }
-    return target->has_geometry() && map.value(target->get_id()) != nullptr;
+    return (placedAnyway(target) || target->has_geometry()) && map.value(target->get_id()) != nullptr;
 }
 
 CyberiadaSMEditorAbstractItem* CyberiadaSMEditorSubjectItem::commentItem() const
@@ -205,16 +212,30 @@ QVector<QLineF> CyberiadaSMEditorSubjectItem::underline() const
     return EdgeGeometry::textRangeLines(text, from, from + fragment.length());
 }
 
+static QPointF borderCentre(const CyberiadaSMEditorAbstractItem* item)
+{
+    return item ? item->borderRect().center() : QPointF();
+}
+
+// the point of the item its link ends are stored from: the centre, but of a note an architecture
+// draws down to the end of its text the centre of the file; of a wire its source
+static QPointF frameOf(const CyberiadaSMEditorAbstractItem* item)
+{
+    if (const ArchWireItem* wire = dynamic_cast<const ArchWireItem*>(item)) {
+        return wire->mapToScene(wire->path()).pointAtPercent(0);
+    }
+    const CyberiadaSMEditorScene* sc = item ? dynamic_cast<const CyberiadaSMEditorScene*>(item->scene()) : nullptr;
+    return sc && sc->archLayout() ? item->scenePos() : borderCentre(item);
+}
+
 QPointF CyberiadaSMEditorSubjectItem::commentCentre() const
 {
-    CyberiadaSMEditorAbstractItem* c = commentItem();
-    return c ? c->sceneBoundingRect().center() : QPointF();
+    return frameOf(commentItem());
 }
 
 QPointF CyberiadaSMEditorSubjectItem::frameCentre() const
 {
-    CyberiadaSMEditorAbstractItem* n = targetNode();
-    return n ? n->sceneBoundingRect().center() : QPointF();
+    return frameOf(targetNode());
 }
 
 QModelIndex CyberiadaSMEditorSubjectItem::commentIndex() const
@@ -240,7 +261,7 @@ QPointF CyberiadaSMEditorSubjectItem::targetEnd() const
     if (ArchWireItem* w = dynamic_cast<ArchWireItem*>(targetItem())) {
         QPainterPath path = w->mapToScene(w->path());
         if (s.has_geometry_target_point()) {
-            return EdgeGeometry::nearestOnPath(path, toQPoint(s.get_geometry_target_point()) + path.pointAtPercent(0));
+            return EdgeGeometry::nearestOnPath(path, toQPoint(s.get_geometry_target_point()) + frameCentre());
         }
         return EdgeGeometry::nearestOnPath(path, toward, SUBJECT_FOOT_MARGIN);
     }
@@ -256,7 +277,7 @@ QPointF CyberiadaSMEditorSubjectItem::targetEnd() const
     if (s.has_geometry_target_point()) {
         return toQPoint(s.get_geometry_target_point()) + frameCentre();
     }
-    return EdgeGeometry::linkAttachedPoint(targetNode(), toward) + frameCentre();
+    return EdgeGeometry::linkAttachedPoint(targetNode(), toward) + borderCentre(targetNode());
 }
 
 QPointF CyberiadaSMEditorSubjectItem::sourceEnd() const
@@ -265,11 +286,20 @@ QPointF CyberiadaSMEditorSubjectItem::sourceEnd() const
     if (!hasSubject()) return QPointF();
     const Cyberiada::CommentSubject& s = subject();
     if (s.has_geometry_source_point()) {
-        return toQPoint(s.get_geometry_source_point()) + commentCentre();
+        QPointF p = toQPoint(s.get_geometry_source_point()) + commentCentre();
+        // a note grown to its text: an end on the lower side of the file lies on the drawn one
+        const CyberiadaSMEditorScene* sc = dynamic_cast<const CyberiadaSMEditorScene*>(scene());
+        if (sc && sc->archLayout() && comment->has_geometry()) {
+            QRectF r = commentItem()->borderRect();
+            bool beside = p.x() <= r.left() + SUBJECT_SIDE_EPSILON || p.x() >= r.right() - SUBJECT_SIDE_EPSILON;
+            double lower = comment->get_geometry_rect().height / 2 - SUBJECT_SIDE_EPSILON;
+            if (p.y() > r.bottom() || (!beside && s.get_geometry_source_point().y >= lower)) p.setY(r.bottom());
+        }
+        return p;
     }
     const Cyberiada::Polyline& pl = s.get_geometry_polyline();
     QPointF toward = !pl.empty() ? toQPoint(pl.front()) + commentCentre() : targetEnd();
-    return EdgeGeometry::attachedPoint(commentItem(), toward, true) + commentCentre();
+    return EdgeGeometry::attachedPoint(commentItem(), toward, true) + borderCentre(commentItem());
 }
 
 QPainterPath CyberiadaSMEditorSubjectItem::path() const
@@ -296,7 +326,15 @@ QPainterPath CyberiadaSMEditorSubjectItem::shape() const
 {
     QPainterPathStroker stroker;
     stroker.setWidth(SUBJECT_HIT_WIDTH);
-    return stroker.createStroke(path());
+    QPainterPath line = stroker.createStroke(path());
+    // a press on a port or a junction is its own, as under the wires (EDIT-ARCH-24)
+    const QGraphicsItem* target = targetItem();
+    if (dynamic_cast<const ArchPortItem*>(target) || dynamic_cast<const ArchJunctionItem*>(target)) {
+        QPainterPath dot;
+        dot.addEllipse(target->scenePos(), ARCH_PORT_HIT, ARCH_PORT_HIT);
+        line = line.subtracted(dot);
+    }
+    return line;
 }
 
 void CyberiadaSMEditorSubjectItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget*)
@@ -371,8 +409,9 @@ CyberiadaSMEditorAbstractItem* CyberiadaSMEditorSubjectItem::retargetUnder(const
         CyberiadaSMEditorAbstractItem* ci = dynamic_cast<CyberiadaSMEditorAbstractItem*>(gi);
         if (!ci || ci->type() == CyberiadaSMEditorAbstractItem::SMItem) continue;
         Cyberiada::Element* el = ci->getElement();
+        if (!el) continue;   // a pin not stored: its block
         if (el == comment || el == s.get_element()) return nullptr;
-        if (el->get_type() != Cyberiada::elementTransition && !el->has_geometry()) return nullptr;
+        if (!placedAnyway(el) && !el->has_geometry()) return nullptr;
         return model->subjectAllowed(comment, el, s.get_type(), fragment) ? ci : nullptr;
     }
     return nullptr;
@@ -384,6 +423,9 @@ QPointF CyberiadaSMEditorSubjectItem::dragEnd(int end, const QPointF& p) const
     if (retargetUnder(p)) return p;
     if (CyberiadaSMEditorTransitionItem* t = targetTransition()) {
         return EdgeGeometry::nearestOnPath(t->mapToScene(t->path()), p, 0.0, t->labelSceneRect());
+    }
+    if (ArchWireItem* w = dynamic_cast<ArchWireItem*>(targetItem())) {
+        return EdgeGeometry::nearestOnPath(w->mapToScene(w->path()), p);
     }
     return EdgeGeometry::linkBorderNearest(targetNode(), p);
 }
@@ -424,8 +466,9 @@ void CyberiadaSMEditorSubjectItem::slotReleaseDot(QGraphicsItem* owner, QPointF 
             frame = t->source()->sceneBoundingRect().center();
             foot = EdgeGeometry::nearestOnPath(t->mapToScene(t->path()), p, 0.0, t->labelSceneRect());
         } else {
-            frame = other->sceneBoundingRect().center();
-            foot = EdgeGeometry::linkBorderNearest(other, p);
+            frame = frameOf(other);
+            ArchWireItem* w = dynamic_cast<ArchWireItem*>(other);
+            foot = w ? EdgeGeometry::nearestOnPath(w->mapToScene(w->path()), p) : EdgeGeometry::linkBorderNearest(other, p);
         }
         if (model->updateCommentSubject(ci, index, other->getElement(), type, fragment) &&
             type == Cyberiada::commentSubjectElement) {

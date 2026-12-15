@@ -253,6 +253,7 @@ ArchElementItem::ArchElementItem(CyberiadaSMModel* model, Cyberiada::Element* el
     placeAt(place.scene);
     double m = PORT_RADIUS + WIRE_WIDTH;
     QRectF r(-place.size.width() / 2, -place.size.height() / 2, place.size.width(), place.size.height());
+    border = r;
     bounds = r.adjusted(-m, -m, m, m);
     for (const ArchPortPlace& port : place.ports) {
         bounds |= ArchPortItem::portRect(port.pos, port.side, port.name, ArchPortItem::style(place, port));
@@ -930,6 +931,7 @@ ArchPortItem::ArchPortItem(CyberiadaSMModel* model, Cyberiada::Element* element,
     portName(port.name)
 {
     placeAt(owner.scene + port.pos);
+    border = QRectF(-PORT_RADIUS, -PORT_RADIUS, 2 * PORT_RADIUS, 2 * PORT_RADIUS);
     bounds = portRect(QPointF(), port.side, portName, itemStyle(owner, port)).adjusted(-1, -1, 1, 1);
     setToolTip(portTip(owner, port, nets));
 }
@@ -985,6 +987,7 @@ ArchJunctionItem::ArchJunctionItem(CyberiadaSMModel* model, Cyberiada::Element* 
     ArchItem(model, element, parent)
 {
     placeAt(scenePoint);
+    border = QRectF(-JUNCTION_RADIUS, -JUNCTION_RADIUS, 2 * JUNCTION_RADIUS, 2 * JUNCTION_RADIUS);
     double m = JUNCTION_RADIUS + 1;
     bounds = QRectF(-m, -m, 2 * m, 2 * m);
 }
@@ -1173,8 +1176,8 @@ ArchLevelItem::ArchLevelItem(CyberiadaSMModel* model, Cyberiada::Element* elemen
     ArchItem(model, element, parent)
 {
     placeAt(place.scene);
-    bounds = QRectF(-place.size.width() / 2, -place.size.height() / 2, place.size.width(), place.size.height())
-        .adjusted(-1, -1, 1, 1);
+    border = QRectF(-place.size.width() / 2, -place.size.height() / 2, place.size.width(), place.size.height());
+    bounds = border.adjusted(-1, -1, 1, 1);
 }
 
 QString ArchLevelItem::title() const

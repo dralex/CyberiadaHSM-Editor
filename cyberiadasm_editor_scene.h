@@ -253,6 +253,10 @@ private:
     void  archRefused(const QString& reason, const QPointF& at);
     void  archShowPreview(const QPainterPath& path);
     void  archDropPreview();
+    // a note edited in the model alone (its text) is drawn by the layout of before: laid out
+    // again by a posted call, the item that asked is still in its handler
+    void  archNoteEdited(const Cyberiada::Element* note);
+    void  archRelayout();
     // the port drawn at the point: its element id, else empty
     QString archPortAt(const QPointF& point, QString* port, QPointF* anchor) const;
     // a wire end at the point: a port, a junction or, when taken, a point on a wire
@@ -343,6 +347,7 @@ private:
     bool                           findMarksOn = true;
     QMultiMap<Cyberiada::ID, CyberiadaSMEditorSubjectItem*> subjectItems;
     QScopedPointer<ArchLayout>     layoutOfArch;
+    bool                           archRelayoutPosted = false;
     QScopedPointer<ArchNets>       netsOfArch;
     int                            highlightedArchNet = -1;
 	
