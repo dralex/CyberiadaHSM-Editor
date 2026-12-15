@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.6 (2026-12-15), stage 4c, the tools, the drags, Rename, New
+**Document version:** 0.7 (2026-12-15), stage 4d, the sub-architectures: the `system` blocks and
+the boundary ports, the link icons, the level of a diagram, specified; 0.6 (2026-12-15), stage 4c, the tools, the drags, Rename, New
 Architecture and the Properties, done; 0.5 (2026-12-15), stage 4b, `ArchEditor` and the batch
 verbs, done; 0.4
 (2026-12-15), stage 4, the editing, specified: `ArchEditor`, the verbs, the tools, the drags, the
@@ -24,10 +25,11 @@ CyberiadaSMEditorWindow                                                         
  +-- ProjectService            the project of the active tab's file (one at a time)
  |     ProjectModel            CYBERIADA.md: the nearest up the tree, the entries by role (md4c)
  |     ElementLibrary          elements/ on the search path (ELEMENTS.md), the symbols, i18n
+ |     ArchReferences          the architectures the elements refer to: their boundary ports, level
  |     PlatformCatalog         the platform descriptions: boards, built-ins, drivers, events, types
  |     DataModel               data.json (DATA.md): quantities, code, stores
  |     ExecutionContext        per program: the built-ins + the instances (computed, not stored)
- |     Checks                  no GUI: the project, ARCH-9..15, DATA-1..15 -> findings
+ |     Checks                  no GUI: the project, ARCH-9..16, DATA-1..15 -> findings
  |     SyncEngine              architecture + data -> the rows of the program changes
  |     Recorder                a plugin session (`line`) -> RecordStore (csv; sqlite, cybersphere later)
  |
@@ -59,7 +61,7 @@ the EXT-ARCH profile of compat-tests (testing spec §2.10). What it uses:
 
 * The format rules (ARCH-1..8) are checked by the library under the strict flag, as EXT-FA
   (`check_arch()`, `ArchException`). The rules that need the element library or a platform
-  (ARCH-9..15) are the editor's Checks.
+  (ARCH-9..16) are the editor's Checks.
 * The editor opens every file with `architecture = true`; the other readers of the stack
   (hsm-to-c, hsmd, fa-dispatcher) leave it out and refuse an architecture.
 * The diff of the git compare takes architectures (`CYBERIADA_DIFF_FLAG_RECORDS`); the
@@ -79,7 +81,7 @@ the EXT-ARCH profile of compat-tests (testing spec §2.10). What it uses:
 * A `.graphml` of the architecture `gFormat` opens in `arch`. Document > Mode offers no
   switch to HSM or FA: the kinds of the documents differ.
 * File > New > Architecture... asks for the platform (the PlatformCatalog) and places its
-  board.
+  board; no platform: an architecture of other systems (Sub-architectures).
 * The root is not drawn as a state machine: no border and no title. The canvas is the HSM
   canvas (the grid, the snap); nothing is painted on it but the items.
 * The document's name and platform are its metainformation (`CGML_META`), a node of the tree
@@ -199,6 +201,63 @@ the order of the file:
   a double click on `▣ run` or on an element with `architecture/` opens the file; View > Compact
   pins hides the unused board pins in place.
 
+## Sub-architectures
+
+One document is one architecture. An element of the type `system` stands for another document;
+the blocks are opened by their icons.
+
+```
+ lab-arch.graphml                                        instrument-arch.graphml   level/ scenario
+ ┌ left · Left instrument      [A]┐                       ┌ uno · Arduino Uno R3 ───────────────┐
+ │                                │                       ● A1    [P] run instrument.graphml    ● USB
+ │ scenario · 10 ms           usb ●───● pc1               └──────────────────────────────────────┘ │
+ └────────────────────────────────┘                        R1, R2 ...                        usb ▷─┘
+      ▲            │                                                                        type/ boundary
+      │            └─ [A] a click opens the document             [P] a click opens the program
+      └── ArchReferences: instrument-arch.graphml as saved ──► its boundary ports, level, title
+```
+
+* **Boundary ports.** The ports of a `system` block are the `boundary` elements of its document, in
+  the order of the file: the name is the id, the title is `name/`. The kind is that of the inner
+  net: `usb` or `serial` when it has such a port, else `ground`, `power` (its voltage), `pin`,
+  else `any`. The side is that of the boundary element in its document: the left half is the left
+  side, the right half the right one.
+* **The nets.** `ground` and `power` join the nets of one document by name; those of a `system`
+  block join by its wires only, as each system has its own supply.
+* **The level.** `level/` and `time/` of the metainformation name the level of the whole diagram
+  (edited there, instead of the bands: `new-level` is refused beside it). The outer block shows it.
+* `architecture/` on another element (a computer, a board) is a link: the icon, no ports.
+* `ArchReferences` (`arch_reference.h`, no GUI) reads the documents from the disk, cached by path
+  and time of change:
+
+  | The reference | The block |
+  |---|---|
+  | read | the ports, the level; the title when the element has no `name/` |
+  | none, no such file, not readable, not an architecture, a cycle | the stored ports only; the icon dimmed, the reason in its tooltip and the findings |
+
+  A document changed on the disk is read again when the tab is activated or edited; the unsaved
+  edits of another tab are not seen until it is saved.
+
+**The link icons.**
+
+```
+   program        architecture       a title band:   ┌ pc1 · Computer         [A]┐
+   ┌────────┐     ┌────────┐         a board:        │ ...   ([P] run main.graphml) │
+   │ ■ → ●  │     │ ■──┐   │         images/sm-root.svg, images/arch-root.svg: one frame,
+   │ └──←   │     │    └──□│         the states and transitions or the blocks and wires in it
+   └────────┘     └────────┘
+```
+
+* `run/` has the program icon (on a board in the chip of the program, else in the title band),
+  `architecture/` the architecture icon at the right end of the title band.
+* A press and a release in place on an icon with the Select tool opens the file; a drag from it
+  moves the block. The cursor over it is a hand, the tooltip names the file. It works in a
+  read-only tab too.
+* The double click stays: on the chip, or on the body of a block with a link; on the title band
+  it renames.
+* The architecture icon marks the architectures everywhere the program icon marks the machines:
+  the root of the tree; its page (`document-new-arch`) is File > New > Architecture....
+
 ## Input
 
 | Gesture | Effect |
@@ -217,7 +276,7 @@ the order of the file:
 | hover a board pin | the number, the capabilities, the net |
 | Delete | an element with its wires; a wire (its junctions stay); a junction of two wires joins them into one, a junction of more wires is removed with them |
 | F2, the properties | renames the id: a formal name unique in the document (ARCH-4) |
-| double click on `▣ run` or on an element with `architecture/` | opens the file |
+| a click on a link icon; a double click on the run chip or on the body of an element with `architecture/` | opens the file |
 | the Level tool, a drag | a band across the drawn items holding the root content its centres are in; the kind the first of planning (1 s), scenario (10 ms), reaction (1 ms) the document has not, else `level` (10 ms); kind, time and name edited in the Properties |
 | F2, a double click on the title band | Rename: the id in a dialog, refused with the reason (ARCH-4) and asked again; a level: its name |
 | Esc | drops the gesture in progress (a wire, a band), then the tool for Select |
@@ -309,12 +368,13 @@ Every edit is one undo step (the document snapshot, as in HSM).
 
 | Operation | Verb | Rules |
 |---|---|---|
-| a new architecture | `new-architecture <platform> [<board type>]` | an untitled tab of the dialect with `platform/` in its metainformation, the board placed when given |
+| a new architecture | `new-architecture [<platform> [<board type>]]` | an untitled tab of the dialect with `platform/` in its metainformation, the board placed when given; no platform: an architecture of other systems |
 | a new element | `new-element <type> <id> [<x> <y>]` | a type of the library; the id a formal name (`[A-Za-z_][A-Za-z0-9_]*`) unique in the document (ARCH-4); centred at the point, else under the drawn items at their left; the child of the level whose band holds the point |
 | rename | `rename-element <id> <new id>` | the id rule; its ports, connections and comment links follow |
 | the title | `set-title <id> [<text>]` | `name/`; none removes it |
 | a parameter | `set-param <id> <name> [<value>]` | a parameter of the definition, or a board's `<component>.<parameter>`: a choice of its list; a number with the unit of the definition (an SI prefix allowed: `22 kOhm`) within `min`..`max`; else a text; none, or the default, removes the record; a level: `level` (a formal name) and `time` (seconds, `10 ms`) |
 | run | `set-run <id> [<file>]` | a board: `run/` relative to the architecture; none removes it |
+| the sub-architecture | `set-architecture <id> [<file>]` | `architecture/` relative to the document, not the document itself; none removes it; the wired ports stay stored, unknown when the new document has no such boundary port |
 | move | `move <id> <x> <y> [<w> <h>]` (as HSM) | an element or a comment: its centre relative to its parent, the size kept or given; the stored polylines keep their source end and come back into a row or a column at the other; a junction: its point |
 | a port | `move-port <id>.<port> <x> <y>` | relative to the element's centre: the nearest point of its border; the port stored |
 | a wire | `new-wire <end> <end> [via <x>,<y> ...]` | an end: `<id>.<port>`, a junction, or `<x>,<y>` on a drawn wire (a junction made there); two compatible kinds (ARCH-10), two different ends; the via points (absolute, each segment horizontal or vertical) become its polyline, else it is routed |
@@ -334,7 +394,8 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
  │ ▤ Comment │  click
  ├───────────┤
  │ ▦ boards  │  the boards of the library
- │ ⏚ ┬ ▷     │  ground, power, pin
+ │ ⏚ ┬ ▷ ⊐   │  ground, power, pin, boundary
+ │ [A]       │  system: asks for its document
  │ ─o o─ ▶|  │  the devices and the passive elements of the library, by kind (their symbols)
  │ ▾ More... │  the rest, with a search
  └───────────┘
@@ -342,11 +403,13 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
 
 * A click of an element tool places the element with the id `<type><n>` (the first free:
   `button1`), selected; the tool stays until Esc or Select.
-* File > New > Architecture... asks for the platform (a text) and the board (the boards of the
-  library, or none).
+* The System tool asks for the architecture file at the click and places the block with its
+  ports as one step; Cancel places nothing.
+* File > New > Architecture... asks for the platform (a text, may be empty) and the board (the
+  boards of the library, or none).
 * The Properties edit the id (Rename), the title, the parameters by their definition (a choice
-  list; a number with its unit; a text), Run of a board, a level's name, kind and time; each
-  field one `ArchEditor` edit.
+  list; a number with its unit; a text), Run of a board, Architecture, a level's name, kind and
+  time; each field one `ArchEditor` edit.
 * The element tools carry the symbols of their definitions in the text color (a board, a
   block when it has none); More... lists the library with a search.
 
@@ -412,7 +475,7 @@ build (the `.gitignore` of New Project).
 (an event no instance raises) and later the completion of the text editors.
 
 **Checks.** One engine without a GUI: the findings `{rule, severity, file, element, line,
-message}` of `CYBERIADA.md`, the architecture (ARCH-9..15), `data.json` (DATA-1..15) and the
+message}` of `CYBERIADA.md`, the architecture (ARCH-9..16), `data.json` (DATA-1..15) and the
 programs (out of sync, the variables). F7 checks the active architecture or data tab, Shift+F7
 the project; the Diagnostics show them with a File column; `ElementItem` draws a red outline
 when its element has findings. The batch `project check` prints them.
@@ -436,7 +499,7 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 | `--dump-project` | the project, the entries by role, the platform, the findings, the sync state |
 | `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs |
 | `project create-architecture [file]` | from the active program |
-| `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `move-port`, `new-wire`, `new-junction`, `new-level`; `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
+| `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `new-junction`, `new-level`; `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
 | `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
 | `--dump-elements` | the element library of the active tab's file: the folders, the definitions, the shadowed files, the findings |
@@ -466,7 +529,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 1 | the dialect in libcyberiadaml, mlpp, the binding and the py/js cores; EXT-ARCH in compat-tests | the library docs; done |
 | 2 | the element library files and symbols; ElementLibrary | ELEMENTS.md; done |
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2; done |
-| 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties | 3; done |
+| 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties; 4d the link icons and the sub-architectures | 3; 4a-4c done |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1 |
 | 6 | PlatformCatalog, ExecutionContext, Checks, the implicit view, Create Architecture | 4, document 6 |
 | 7 | SyncEngine and Sync Configuration... | 6, the hsm-to-c instances |
@@ -480,3 +543,6 @@ Each stage is planned on request; the code waits for the specs it depends on.
 * The quantity frames of the Markdown views (PROJECT.md) belong to stage 5 or a stage of their
   own.
 * An inspection of an architecture (the stored geometry only).
+* The values that differ between the systems of one document (the calibration of two equal
+  instruments): with the data description.
+* A `system` block opened in place: its document drawn inside, read-only.

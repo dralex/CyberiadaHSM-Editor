@@ -4,7 +4,9 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.102 (2026-12-15), the editing of an architecture in the window
+**Document version:** 0.103 (2026-12-15), the sub-architectures, the link icons of the programs and
+the architectures and the architecture icon specified (stage 4d, §4.23, `EDIT-ARCH-18..21`), several
+architectures in a project (`EDIT-PROJ-6`); 0.102 (2026-12-15), the editing of an architecture in the window
 implemented (stage 4c, §4.23): the tools, the drags, Rename, File > New > Architecture... and the
 Properties; 0.101 (2026-12-15), the editing of an architecture by the batch verbs
 implemented (stage 4b, §4.23), the room kept by a pushed item counts the texts; 0.100 (2026-12-15), the editing of an architecture specified (stage 4,
@@ -2557,8 +2559,7 @@ implemented; the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 
 - `EDIT-PROJ-5` MUST [A]: Open Project... takes a folder or a `CYBERIADA.md` and opens the
   overview in a Markdown tab; a folder without one is refused with the reason. *design*
 - `EDIT-PROJ-6` MUST [A]: Check Project runs the checks of `CYBERIADA.md` (an unknown role, a
-  missing target, a target of the wrong kind, a second architecture, a path outside the work
-  tree), of the architecture (`EDIT-ARCH-15`), of the data descriptions (`EDIT-DATA-1`) and of
+  missing target, a target of the wrong kind, a path outside the work tree), of the architecture (`EDIT-ARCH-15`), of the data descriptions (`EDIT-DATA-1`) and of
   the programs (an instance or a value out of sync, a bound variable missing or of another
   type, an event no instance or built-in raises); the findings go to the Diagnostics with a
   File column, a row opening the file at its element or line. *PROJECT.md; design*
@@ -2599,12 +2600,13 @@ the opening of `EDIT-ARCH-13`, the dump of `EDIT-ARCH-17`. 0.100 specifies the e
 the instances in the programs come with the platform catalog (stage 6). 0.101 implements the
 edits through the batch verbs (stage 4b) and the `new-architecture` verb of `EDIT-ARCH-1`; 0.102
 the tools, the drags, the dialogs and the Properties editing (stage 4c): the stage 4 edits
-are implemented but those of the checks, the implicit view and the execution context.
+are implemented but those of the checks, the implicit view and the execution context. 0.103
+specifies the sub-architectures (stage 4d): `EDIT-ARCH-18..21`.
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
-  platform and the board (the boards of the library, or none) and opens an untitled tab with
-  the board placed. *ARCH-extension 3; design*
+  platform (none: an architecture of other systems) and the board (the boards of the library, or
+  none) and opens an untitled tab with the board placed. *ARCH-extension 3; design*
 - `EDIT-ARCH-2` MUST [A]: the root is drawn without a border and a title, on the HSM canvas
   with nothing painted on it but the items; the document's name and platform are its
   metainformation, a node of the tree with its Properties (`EDIT-META-1..4`), whose read-only
@@ -2658,11 +2660,12 @@ pushed again; a level holds its
 - `EDIT-ARCH-13` MUST [A]: renaming an element (F2, a double click on its title band, the
   Properties) takes a formal name unique in the document, else it is refused with the reason;
   the Level tool draws a band whose dropped elements become its children; a double click on
-  `▣ run` or an element with `architecture/` opens the file.
+  the run chip or on the body of an element with `architecture/` opens the file (its title band
+  renames).
   *ARCH-extension 4, 8, 9; design*
 - `EDIT-ARCH-14` MUST [I]: every edit is one undo step; save and reopen keep the document but
   the dropped ports (`EDIT-ARCH-6`). *design*
-- `EDIT-ARCH-15` MUST [A]: Document > Check (F7) of an architecture tab runs ARCH-1..15 with the
+- `EDIT-ARCH-15` MUST [A]: Document > Check (F7) of an architecture tab runs ARCH-1..16 with the
   element library and the platform, and warns of a junction with fewer than two wires; the findings go to the Diagnostics linked to their
   elements, and an element with findings has a red outline. *ARCH-extension 12; design*
 - `EDIT-ARCH-16` MUST [A]: the implicit view of a program without an architecture is a
@@ -2670,12 +2673,31 @@ pushed again; a level holds its
   the board pin of its `pin`, the built-in settings on the board; its bar offers Create
   Architecture..., which writes the view beside the program with `run/` of it, links it in
   `CYBERIADA.md` (an option, on) and opens it. *PROJECT.md; design*
-- `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture <platform> [<board type>]`,
-  `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `new-wire`,
+- `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture [<platform> [<board type>]]`,
+  `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `new-wire`,
   `new-junction`, `move-port` and `new-level`, with `move`, `delete` and the comment verbs of
   HSM (`docs/ARCH.md`, Editing) act as the tools, a refusal exiting 4; the dump lists the
   elements, the ports (stored or virtual), the junctions, the connections and the levels, and
   their scene items. *design*
+- `EDIT-ARCH-18` MUST [A]: a block with `run/` shows the program icon (a board in the chip of the
+  program), a block with `architecture/` the architecture icon at the right end of its title band; a
+  left press and release in place on an icon with the Select tool opens the file, in a read-only
+  tab too; the cursor over it is a hand and the tooltip names the file; a drag from it moves the
+  block; the block is wide enough for its icons. *design*
+- `EDIT-ARCH-19` MUST [A]: an element of the type `system` has the ports of the `boundary` elements
+  of the document in its `architecture/`, as saved on the disk: the name from the id, the kind and
+  the voltage from the inner net, the side from the half of the diagram; its `power` and `ground`
+  ports join other nets by wires only. A missing, unreadable, foreign or cyclic reference leaves
+  the stored ports, dims the icon and gives the reason in the tooltip and the Properties. A
+  document changed on the disk is read again when the tab is activated. The System tool asks for
+  the file; `set-architecture` and the Architecture row of the Properties change it.
+  *ARCH-extension 10; ELEMENTS.md; design*
+- `EDIT-ARCH-20` MUST [A]: `level/` and `time/` of the metainformation are the level of the whole
+  diagram, edited in its Properties; a `system` block shows the level of its document; the Level tool
+  and `new-level` are refused in a document with it. *ARCH-extension 9; design*
+- `EDIT-ARCH-21` MUST [A]: the architecture has its icon (`arch-root`) as the state machine has its
+  own: the root of the tree and the link icons; its page icon is File > New > Architecture....
+  *design*
 
 ### 4.24 Data and records — DATA
 

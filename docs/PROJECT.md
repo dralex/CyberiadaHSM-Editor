@@ -1,6 +1,7 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.3 (2026-12-14), the examples written by hand in their repositories;
+**Document version:** 0.4 (2026-12-15), the levels against the composition decided: a document per
+system, linked by `architecture/`; 0.3 (2026-12-14), the examples written by hand in their repositories;
 0.2 (2026-12-13), the architecture format decided (named part instances, the three meanings
 of a platform, `run/`, the implicit root, the junction, its own `gFormat`); 0.1, the vision:
 specified, not implemented.
@@ -61,7 +62,8 @@ records, live and in the journal, compared across revisions) are planned.
   photo of the setup.
 * The target is a relative path inside the work tree; the role fixes its kind (the table
   above). The link text is the entry's title; the rest of its list item is its description.
-* One `architecture` per project; the other roles take any number.
+* Every role takes any number of entries: a project of several systems links an architecture per
+  system, the first one the top.
 * The editor reads the entries without interpretation of the prose: md4c gives the link,
   its title and its item.
 
@@ -78,7 +80,7 @@ records, live and in the journal, compared across revisions) are planned.
 ```
 
 Findings (Check): an unknown role, a missing target, a target of another kind, a path
-outside the work tree, a second `architecture`.
+outside the work tree.
 
 ## The architecture
 
@@ -97,8 +99,8 @@ completion and checks.
 
 The main features of the architecture:
 
-* **One platform per architecture** (`platform/` of its meta); a later hierarchy combines
-  architectures of different platforms.
+* **One platform per architecture** (`platform/` of its meta); an architecture of other systems
+  has none and combines architectures of different platforms.
 * **Elements** are blocks; an electrical part shows its circuit symbol inside the block. The
   key parameters are shown, all of them are in the properties.
 * **Ports** sit on the block border (as entry and exit points); a **board** shows all its pins
@@ -116,7 +118,17 @@ The main features of the architecture:
   `in15.analog_read()`). The parts carry tags of their events (View > Instances).
 * **Levels** are optional bands: planning, scenario, reaction by default (E. Gat, the three
   layer architecture), user-defined ones allowed. Connections go between adjacent levels:
-  goals, activation and parameters down, events up; each level documents its time scale.
+  goals, activation and parameters down, events up; each level documents its time scale. A
+  document of one level names it in its metainformation instead.
+* **Systems of systems** are separate documents, not nested levels: a `system` block refers to
+  the architecture of its inside, whose `boundary` elements are the ports of the block, so the
+  links survive between the two diagrams and one document serves several equal systems:
+
+  ```
+   lab-arch.graphml      [left ⧉]──usb── pc1      [right ⧉]──usb── pc2
+                            └──────────┬────────────┘   architecture/
+   instrument-arch.graphml    Arduino, R1, R2, the sockets, usb ▷      run/ ──► instrument.graphml
+  ```
 
 The document is a graph in the dialect `Cyberiada-GraphML-Architecture-1.0` of CyberiadaML
 (a draft, cyberiadaml-compat-tests `docs/ARCH-extension.md`; a standard of its own later, as
@@ -330,8 +342,8 @@ for `RIGHT_OPEN_SPACE` gets a finding: the turtle has no scanner.
 
 ## Open questions
 
-* The levels against the composition (several robots, mixed platforms): decided on a real
-  multi-unit example.
+* The values that differ between the systems of one document (the calibration of two equal
+  instruments).
 * ROS topics and services on the canvas: after it is decided whether ROS stays behind the
   HAL API; several robots need namespaces and addressed events in the ROS stack first.
 * A driver parameter given by the wiring (`activeHigh` of a key to 5 V or to GND): a rule

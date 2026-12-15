@@ -1,6 +1,7 @@
 # The Element Library — Format
 
-**Document version:** 0.4 (2026-12-14), the search path settled, the reading of a definition
+**Document version:** 0.5 (2026-12-15), the kind `system`, the `boundary` element and the port
+kind `any`: an element described by another architecture; 0.4 (2026-12-14), the search path settled, the reading of a definition
 and its findings, the symbols drawn, read by the editor (`ElementLibrary`, ARCH.md); 0.3
 (2026-12-14), the first set written (`elements/`), the LCD address required; 0.2, the speaker
 of hsm-box in the first set; 0.1 (2026-12-13), specified.
@@ -67,7 +68,7 @@ elements/                       system:  share/cyberiada-pro/elements (beside th
 |---|---|
 | `format` | `Cyberiada-Element-0.1` (required) |
 | `element` | the id: the file name without `.json`, no spaces (`lcd1602-i2c`); the `type/` of the architecture and the driver name of the platform (required) |
-| `kind` | `board`, `device`, `passive` or `virtual` (required) |
+| `kind` | `board`, `device`, `passive`, `virtual` or `system` (required) |
 | `title`, `description` | the texts shown in the tools and the Properties |
 | `symbol` | an SVG relative to the file, drawn inside the block and used as the tool icon |
 | `ports` | the ports by name (required, may be empty) |
@@ -84,7 +85,8 @@ The kinds:
 | `board` | runs programs (`run/`): Arduino Uno, micro:bit, a ROS node | its built-ins (the platform maps its internal hardware) |
 | `device` | expects a driver of the platform: a button, an LED, an LCD | an instance of a component (`ok.CLICK`); no driver on the platform is a finding (ARCH-11) |
 | `passive` | never driven: a resistor, a socket, a battery, a computer | nothing |
-| `virtual` | no hardware, a part of the drawing: the named `pin`, `power`, `ground` | the named `pin` is an instance; `power` and `ground` join nets |
+| `virtual` | no hardware, a part of the drawing: the named `pin`, `power`, `ground`, `boundary` | the named `pin` is an instance; `power` and `ground` join nets |
+| `system` | a system described by another architecture (`architecture/`); its ports are the boundary ports of that document, so its definition has none | nothing: its programs are in its own architecture |
 
 ## Ports
 
@@ -107,6 +109,7 @@ The port kinds and what may be wired to what (ARCH-10):
 | `ground` | ground | `pin`, `ground` |
 | `usb` | a USB connector, a data link | `usb` |
 | `serial` | a UART connector, a data link | `serial` |
+| `any` | a boundary port: it takes the kind of its net | every kind |
 
 The capabilities of a board pin: `digital`, `analog`, `pwm`, `interrupt`, `i2c-sda`, `i2c-scl`,
 `spi-mosi`, `spi-miso`, `spi-sck`, `uart-rx`, `uart-tx`. A device port's `requires` names one
@@ -173,6 +176,7 @@ driver; the platform takes the value from the element (ARCH-extension 4.5).
 | `pin` | `1` (`pin`) | | names a board pin with no device on it (`in15`); an instance of the platform's generic `pin` driver |
 | `power` | `1` (`power`) | `voltage` (required) | a supply symbol: every `power` of one voltage is one net with the board's power pins of that voltage |
 | `ground` | `1` (`ground`) | | a ground symbol: every `ground` is one net with the board's `GND` pins |
+| `boundary` | `1` (`any`) | | a port of the whole architecture: its id is the name of the port on the `system` element that refers to this document |
 
 ## Presentation
 
@@ -223,6 +227,8 @@ breaking change of the library.
 | `pin` | virtual | 1 | |
 | `power` | virtual | 1 | `voltage` |
 | `ground` | virtual | 1 | |
+| `boundary` | virtual | 1 (`any`) | |
+| `system` | system | those of its architecture | |
 
 It covers module 1 of the physics course (both boards), hsm-box and the Arduino and micro:bit
 examples of [PROJECT.md](PROJECT.md). The definitions are the files of `elements/` in this
@@ -238,7 +244,7 @@ repaired; the findings show in the Properties of its elements and in the checks.
 | `element-json` | error | not a JSON object (the line and the column) | not read: its id is an unknown type (ARCH-9) |
 | `element-format` | error | `format` is missing or another | not read |
 | `element-id` | error | `element` is missing or not the file name | not read |
-| `element-kind` | error | `kind` is not one of the four | not read |
+| `element-kind` | error | `kind` is not one of the five | not read |
 | `element-ports` | error | `ports` is missing or not an object | not read |
 | `element-value` | error | a field of the wrong JSON type | the field left out |
 | `element-field` | warning | an unknown field, or `headers`/`internal` outside a board | the field left out |
