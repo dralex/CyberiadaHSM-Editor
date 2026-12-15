@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.10 (2026-12-15), stage 5, the project, done; 0.9 (2026-12-15), stage 5
+**Document version:** 0.11 (2026-12-15), the speed of the routing (`EDIT-ARCH-22`); 0.10
+(2026-12-15), stage 5, the project, done; 0.9 (2026-12-15), stage 5
 specified: `ProjectModel`, `ProjectService`, the dock, New Project; 0.8 (2026-12-15), stage 4d, the sub-architectures, done; 0.7 (2026-12-15), stage 4d, the sub-architectures: the `system` blocks and
 the boundary ports, the link icons, the level of a diagram, specified; 0.6 (2026-12-15), stage 4c, the tools, the drags, Rename, New
 Architecture and the Properties, done; 0.5 (2026-12-15), stage 4b, `ArchEditor` and the batch
@@ -188,6 +189,22 @@ the order of the file:
 
 * A stored polyline is kept; an end moved with its grown block brings it back into a row or a
   column.
+
+**The speed of the routes.** The routing is the costly part of a drawing, and an edit builds the
+layout twice: for `ArchEditor` and for the scene made again (`EDIT-ARCH-22`).
+
+```
+  ArchLayout ──blocks, ends, nets──► ArchRouter::routes ──the same input──► the routes kept
+                                            │ another one
+                                            ▼
+                     a wire: the cost and the bar of every run of the grid, filled block by
+                     block and track by track, then the search, until no better end is left
+```
+
+* The routes depend on the rects of the blocks, the ends with their sides and the nets alone, so
+  the last results are kept by that input and never go stale. A text edit that keeps the sizes and
+  an undo of the last edits route nothing; a move routes once.
+* The order of the sums and of the ties is a part of the result: a change of it draws other routes.
 
 * A wire ends on its port items, not on the stored end points. A data link (`usb`, `serial`) is
   dashed with an arrow at the target; the label is at its point, else the middle of the longest

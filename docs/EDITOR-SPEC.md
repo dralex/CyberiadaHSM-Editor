@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.106 (2026-12-15), the project dock and menu, Open Project and New Project
+**Document version:** 0.107 (2026-12-15), the routing of an architecture repeated only for a
+changed drawing (`EDIT-ARCH-22`); 0.106 (2026-12-15), the project dock and menu, Open Project and New Project
 implemented (stage 5, `EDIT-PROJ-1..5`, `12`, of `EDIT-PROJ-9` the verbs of the stage); 0.105 (2026-12-15), the project dock and menu, Open Project and New Project
 specified in detail (stage 5, §4.22, `EDIT-PROJ-1..5`, `9`, `12`); 0.104 (2026-12-15), the sub-architectures implemented (stage 4d, §4.23,
 `EDIT-ARCH-18..21`): an architecture not saved yet takes no reference, a system block is drawn as
@@ -2735,6 +2736,9 @@ pushed again; a level holds its
 - `EDIT-ARCH-21` MUST [A]: the architecture has its icon (`arch-root`) as the state machine has its
   own: the root of the tree and the link icons; its page icon is File > New > Architecture....
   *design*
+- `EDIT-ARCH-22` MUST [A]: the wires are routed again only when a block, a text outside one, an
+  end of a routed wire or a net has changed: an edit of a text that keeps the sizes and an undo of
+  the last edits route nothing, a move of an element routes once. *design*
 
 ### 4.24 Data and records — DATA
 
