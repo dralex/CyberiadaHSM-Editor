@@ -184,6 +184,7 @@ add_library(CyberiadaEditorCore STATIC
   arch_reference.h arch_reference.cpp
   arch_layout.h arch_layout.cpp
   arch_router.h arch_router.cpp
+  timing_log.h timing_log.cpp
   arch_edit.h arch_edit.cpp
   system_terminal.h system_terminal.cpp
   find_query.h find_query.cpp

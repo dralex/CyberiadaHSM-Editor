@@ -63,6 +63,7 @@
 #include "cyberiadasm_editor_arch_items.h"
 #include "element_library.h"
 #include "project_root.h"
+#include "timing_log.h"
 #include <functional>
 #include <QDir>
 #include <QFileInfo>
@@ -1052,6 +1053,7 @@ void CyberiadaSMEditorScene::updateFAMode()
 
 void CyberiadaSMEditorScene::loadScene(bool fit)
 {
+    TimedStep step("scene");
     updateTextLanguages();
     faDocument = model && model->isFA();
     elementIdToItemMap.clear();

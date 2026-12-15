@@ -36,6 +36,7 @@
 #include "cyberiada_constants.h"
 #include "cyberiadasm_model.h"
 #include "element_library.h"
+#include "timing_log.h"
 
 // a point on a drawn wire: within this distance of its route
 static const double WIRE_REACH = 4;
@@ -193,6 +194,7 @@ bool ArchEditor::editable(QString* error) const
 
 bool ArchEditor::change(const QString& text, const std::function<bool()>& edit, QString* error)
 {
+    TimedStep step("edit");
     try {
         if (model->changeDocument(text, edit)) return true;
     } catch (const Cyberiada::Exception& e) {

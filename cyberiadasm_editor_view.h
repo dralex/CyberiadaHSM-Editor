@@ -31,6 +31,7 @@
 #include <QPaintEvent>
 
 #include "cyberiada_constants.h"
+#include "timing_log.h"
 
 class QRubberBand;
 
@@ -41,6 +42,7 @@ public:
 	CyberiadaSMGraphicsView(QWidget *parent = NULL);
 
 	void paintEvent(QPaintEvent * event) {
+        TimedStep step("repaint");
         QPaintEvent* newEvent = new QPaintEvent(event->region().boundingRect());
         QGraphicsView::paintEvent(newEvent);
 		delete newEvent;

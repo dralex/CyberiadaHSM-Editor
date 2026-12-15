@@ -30,6 +30,7 @@
 #include "cyberiadasm_properties_widget.h"
 #include "arch_edit.h"
 #include "arch_layout.h"
+#include "arch_router.h"
 #include "element_library.h"
 #include "document_mode.h"
 #include "settings_manager.h"
@@ -47,6 +48,7 @@ private slots:
 	void test_layout_ports();
 	void test_layout_routes();
 	void test_layout_fit();
+	void test_routings();
 	void test_nets();
 	void test_power_nets();
 	void test_items();
@@ -282,6 +284,41 @@ void TestArch::test_layout_fit()
 	QRectF board(uno->scene - QPointF(uno->size.width() / 2, uno->size.height() / 2), uno->size);
 	QVERIFY(band.contains(board));
 	QVERIFY(board.top() - band.top() >= metrics.levelTitle(*level).height());
+}
+
+// EDIT-ARCH-22: the wires are routed for a changed drawing only, whoever lays it out
+void TestArch::test_routings()
+{
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument("diagrams/arch-voltmeter.graphml"));
+	canvas.loadScene();
+	ArchEditor editor(&edited, ArchElementItem::metrics());
+	auto routes = [&canvas]() {
+		QList<QPolygonF> result;
+		for (const ArchWirePlace& wire : canvas.archLayout()->wires()) result.append(wire.route);
+		return result;
+	};
+	const QList<QPolygonF> opened = routes();
+	QVERIFY(!opened.isEmpty());
+	QString error;
+	// a move: the editor's layout finds the routes of the canvas, the new canvas routes once
+	int count = ArchRouter::routings();
+	QVERIFY2(editor.move("socket15", QPointF(45, 473), nullptr, &error), qPrintable(error));
+	QCOMPARE(ArchRouter::routings() - count, 1);
+	const QList<QPolygonF> moved = routes();
+	QVERIFY(moved != opened);
+	// the texts that keep the sizes
+	count = ArchRouter::routings();
+	QVERIFY2(editor.renameElement("socket15", "socket16", &error), qPrintable(error));
+	QVERIFY2(editor.setParameter("R1", "tolerance", "1%", &error), qPrintable(error));
+	QCOMPARE(routes(), moved);
+	// the undo and the redo of the last edits
+	while (edited.undoStack()->canUndo()) edited.undoStack()->undo();
+	QCOMPARE(routes(), opened);
+	while (edited.undoStack()->canRedo()) edited.undoStack()->redo();
+	QCOMPARE(routes(), moved);
+	QCOMPARE(ArchRouter::routings(), count);
 }
 
 void TestArch::test_nets()

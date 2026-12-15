@@ -29,6 +29,9 @@
 #include <QPointF>
 #include <QPolygonF>
 #include <QRectF>
+#include <QVector>
+
+#include <vector>
 
 // an end of a route: a port leaves its block across its side, a junction any way
 struct ArchRouteEnd {
@@ -37,17 +40,24 @@ struct ArchRouteEnd {
     QPointF out;
 };
 
+// a wire to route; the wires of one net may run along each other
+struct ArchRouteWire {
+    ArchRouteEnd from;
+    ArchRouteEnd to;
+    int net;
+};
+
 // the wires routed one after another: none crosses a block, each keeps a clearance from
 // the blocks where there is room and runs beside, not along, the wires of the other nets
 // routed before it
 class ArchRouter {
 public:
-    // the blocks in the scene coordinates
-    explicit ArchRouter(const QList<QRectF>& blocks);
-
-    // the polyline from the start to the end, its segments horizontal or vertical; empty
-    // when the blocks leave no way
-    QPolygonF route(const ArchRouteEnd& from, const ArchRouteEnd& to, int net);
+    // the polylines of the wires in their order, the segments horizontal or vertical; one is
+    // empty when the blocks leave no way. The blocks in the scene coordinates. The last
+    // results are kept by their input (EDIT-ARCH-22)
+    static QList<QPolygonF> routes(const QList<QRectF>& blocks, const QList<ArchRouteWire>& wires);
+    // the times the wires were routed, not taken from the kept results
+    static int routings();
 
     // the outward normal of a side: left, right, top or bottom
     static QPointF outward(const QString& side);
@@ -65,6 +75,17 @@ private:
         int net;
     };
 
+    // the runs of the grid between its neighbouring nodes: to the right and down of a node
+    struct Runs {
+        std::vector<double> cost;
+        std::vector<char> blocked;
+    };
+
+    explicit ArchRouter(const QList<QRectF>& blocks);
+
+    QPolygonF route(const ArchRouteEnd& from, const ArchRouteEnd& to, int net);
+    // the runs over the lines for a wire of the net, the horizontal or the vertical ones
+    Runs runs(const QVector<double>& xs, const QVector<double>& ys, int net, bool horizontal) const;
     // the first stop of a wire leaving the end: a clearance out, or half the way to a
     // block in front of it
     QPointF stub(const ArchRouteEnd& end) const;

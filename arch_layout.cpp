@@ -28,6 +28,7 @@
 
 #include "arch_layout.h"
 #include "arch_router.h"
+#include "timing_log.h"
 
 #include <algorithm>
 #include <cfloat>
@@ -168,6 +169,7 @@ ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& t
 {
     const Cyberiada::Architecture* architecture = document ? document->get_architecture() : nullptr;
     if (!architecture) return;
+    TimedStep step("layout");
     if (const Cyberiada::LocalDocument* local = dynamic_cast<const Cyberiada::LocalDocument*>(document)) {
         file = QString::fromStdString(local->get_file_path());
     }
@@ -577,7 +579,6 @@ void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
         QRectF text = metrics.outside ? metrics.outside(place) : QRectF();
         if (!text.isNull()) blocks.append(text.translated(place.scene));
     }
-    ArchRouter router(blocks);
     const std::vector<const Cyberiada::Connection*> connections = architecture->get_connections();
     // the nets of the routes: the connections joined by their ends
     QList<int> net;
@@ -596,6 +597,9 @@ void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
         const ArchPortPlace* port = storedPort(end);
         return port ? ArchRouter::outward(port->side) : QPointF();
     };
+    // the wires of no stored polyline and their places in the routes
+    QList<ArchRouteWire> drawn;
+    QList<int> drawnAt;
     for (int i = 0; i < int(connections.size()); i++) {
         const Cyberiada::Connection* connection = connections[size_t(i)];
         ArchWirePlace wire;
@@ -615,13 +619,8 @@ void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
                 if (!orthogonalRoute(wire.route)) wire.route = ArchRouter::orthogonal(wire.route, out(target));
                 wire.stored = true;
             } else {
-                wire.route = router.route(ArchRouteEnd{ from, out(source) }, ArchRouteEnd{ to, out(target) },
-                                          root(i));
-                if (wire.route.size() < 2) {
-                    // no way round: one bend, as across the side of the source
-                    wire.route = QPolygonF() << from << to;
-                    wire.route = ArchRouter::orthogonal(wire.route, out(target));
-                }
+                drawn.append(ArchRouteWire{ { from, out(source) }, { to, out(target) }, root(i) });
+                drawnAt.append(routes.size());
             }
         }
         const QStringList ends = { source, target };
@@ -631,6 +630,15 @@ void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
         }
         routeIndex.insert(QString::fromStdString(connection->get_id()), routes.size());
         routes.append(wire);
+    }
+    const QList<QPolygonF> routed = ArchRouter::routes(blocks, drawn);
+    for (int i = 0; i < routed.size(); i++) {
+        QPolygonF& route = routes[drawnAt[i]].route;
+        route = routed[i];
+        if (route.size() >= 2) continue;
+        // no way round: one bend, as across the side of the source
+        const ArchRouteWire& wire = drawn[i];
+        route = ArchRouter::orthogonal(QPolygonF() << wire.from.point << wire.to.point, wire.to.out);
     }
     QList<int> nets;
     for (int i = 0; i < int(connections.size()); i++) nets.append(root(i));
