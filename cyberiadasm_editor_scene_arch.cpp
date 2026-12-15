@@ -22,7 +22,6 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QApplication>
-#include <QApplication>
 #include <QGraphicsPathItem>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsView>
@@ -34,6 +33,7 @@
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_comment_item.h"
+#include "settings_manager.h"
 
 // the band of a level drawn by the Level tool: a smaller drag places nothing
 static const double LEVEL_BAND_MIN = 40;
@@ -74,6 +74,17 @@ static QPointF orthogonalFrom(const QPointF& from, const QPointF& to)
 static QRectF centredRect(const QPointF& center, const QSizeF& size)
 {
     return QRectF(center.x() - size.width() / 2, center.y() - size.height() / 2, size.width(), size.height());
+}
+
+// the step a gesture snaps to, 0 for none (EDIT-ARCH-23)
+static double gridStep(Qt::KeyboardModifiers mods)
+{
+    return snapActive(mods) ? SettingsManager::instance().getGridSpacing() : 0;
+}
+
+static bool isHorizontal(const QPointF& a, const QPointF& b)
+{
+    return qAbs(a.y() - b.y()) < qAbs(a.x() - b.x());
 }
 
 static bool isArchTool(ToolType tool)
@@ -121,7 +132,113 @@ QString CyberiadaSMEditorScene::archLinkAt(const QPointF& point) const
     return QString();
 }
 
-bool CyberiadaSMEditorScene::archEndAt(const QPointF& point, bool onWire, ArchWireEnd* end, QPointF* anchor) const
+QPointF CyberiadaSMEditorScene::archOnWire(const QPointF& point, Qt::KeyboardModifiers mods) const
+{
+    QPointF on;
+    QString wire = ArchEditor::wireAt(*layoutOfArch, point, &on);
+    const ArchWirePlace* place = wire.isEmpty() ? nullptr : layoutOfArch->wire(wire);
+    if (!place || !snapActive(mods)) return point;
+    const QPolygonF& route = place->route;
+    int segment = 0;
+    for (int i = 1; i + 1 < route.size(); i++) {
+        if (segmentDistance(on, route[i], route[i + 1]) < segmentDistance(on, route[segment], route[segment + 1])) {
+            segment = i;
+        }
+    }
+    const QPointF& a = route[segment];
+    const QPointF& b = route[segment + 1];
+    bool found = isHorizontal(a, b)
+        ? snapWithin(&on.rx(), qMin(a.x(), b.x()), qMax(a.x(), b.x()))
+        : snapWithin(&on.ry(), qMin(a.y(), b.y()), qMax(a.y(), b.y()));
+    // not onto an end of the wire, nor onto another wire crossing there
+    if (!found || QLineF(on, route.first()).length() <= ARCH_PORT_HIT ||
+        QLineF(on, route.last()).length() <= ARCH_PORT_HIT || ArchEditor::wireAt(*layoutOfArch, on) != wire) {
+        return point;
+    }
+    return on;
+}
+
+QPointF CyberiadaSMEditorScene::archBend(const QPointF& point, Qt::KeyboardModifiers mods) const
+{
+    const QPointF& last = archWire.points.last();
+    QPointF bend = orthogonalFrom(last, point);
+    if (!snapActive(mods)) return bend;
+    return isHorizontal(last, bend) ? QPointF(snapCoord(bend.x()), last.y()) : QPointF(last.x(), snapCoord(bend.y()));
+}
+
+QPointF CyberiadaSMEditorScene::archOnGrid(const QPointF& delta, Qt::KeyboardModifiers mods) const
+{
+    const ArchLayout* layout = layoutOfArch.data();
+    if (!snapActive(mods)) return delta;
+    switch (archDrag.kind) {
+    case ArchDrag::Element:
+    case ArchDrag::Level: {
+        const ArchElementPlace* place = layout->element(archDrag.id);
+        return place ? ArchEditor::onGrid(*place, archDrag.origin + delta, gridStep(mods)) - archDrag.origin : delta;
+    }
+    case ArchDrag::Comment: {
+        const ArchCommentPlace* place = layout->comment(archDrag.id);
+        if (!place) return delta;
+        QPointF corner = place->rect().topLeft() + place->scene - place->center;
+        return snapToGrid(corner + delta, mods) - corner;
+    }
+    case ArchDrag::Junction:
+        return snapToGrid(archDrag.origin + delta, mods) - archDrag.origin;
+    case ArchDrag::Port: {
+        const ArchElementPlace* place = layout->element(archDrag.id);
+        if (!place) return delta;
+        QString side;
+        QPointF on = place->scene + ArchLayout::nearestBorder(archDrag.origin + delta - place->scene, place->size, &side);
+        // clear of the corners: there the side is not known
+        QRectF block = centredRect(place->scene, place->size);
+        block.adjust(ARCH_PORT_HIT, ARCH_PORT_HIT, -ARCH_PORT_HIT, -ARCH_PORT_HIT);
+        bool found = side == "left" || side == "right" ? snapWithin(&on.ry(), block.top(), block.bottom())
+                                                       : snapWithin(&on.rx(), block.left(), block.right());
+        return found ? on - archDrag.origin : delta;
+    }
+    case ArchDrag::Segment: {
+        const ArchWirePlace* place = layout->wire(archDrag.id);
+        if (!place) return delta;
+        const QPointF& a = place->route[archDrag.segment];
+        if (isHorizontal(a, place->route[archDrag.segment + 1])) {
+            return QPointF(delta.x(), snapCoord(a.y() + delta.y()) - a.y());
+        }
+        return QPointF(snapCoord(a.x() + delta.x()) - a.x(), delta.y());
+    }
+    default:
+        return delta;
+    }
+}
+
+QString CyberiadaSMEditorScene::archHandleAt(const QPointF& point, bool* source) const
+{
+    const QList<QGraphicsItem*> selected = selectedItems();
+    ArchWireItem* wire = selected.size() == 1 ? dynamic_cast<ArchWireItem*>(selected.first()) : nullptr;
+    return wire && wire->handleAt(point, source) ? QString::fromStdString(wire->getElement()->get_id()) : QString();
+}
+
+void CyberiadaSMEditorScene::archRewirePreview(const QPointF& point, Qt::KeyboardModifiers mods)
+{
+    const ArchWirePlace* place = layoutOfArch->wire(archDrag.id);
+    if (!place || place->route.isEmpty()) return;
+    // from the end that stays to the one found under the cursor
+    QPointF stays = archDrag.source ? place->route.last() : place->route.first();
+    QPointF to = point;
+    ArchWireEnd end;
+    QPointF anchor;
+    QPainterPath path;
+    if (archEndAt(point, true, mods, &end, &anchor)) {
+        to = anchor;
+        path.addEllipse(to, PREVIEW_DOT, PREVIEW_DOT);
+    }
+    path.moveTo(stays);
+    path.lineTo(orthogonalFrom(stays, to));
+    path.lineTo(to);
+    archShowPreview(path);
+}
+
+bool CyberiadaSMEditorScene::archEndAt(const QPointF& point, bool onWire, Qt::KeyboardModifiers mods,
+                                       ArchWireEnd* end, QPointF* anchor) const
 {
     *end = ArchWireEnd();
     QString port;
@@ -138,9 +255,10 @@ bool CyberiadaSMEditorScene::archEndAt(const QPointF& point, bool onWire, ArchWi
             return true;
         }
     }
-    if (onWire && !ArchEditor::wireAt(*layoutOfArch, point, anchor).isEmpty()) {
+    if (onWire && !ArchEditor::wireAt(*layoutOfArch, point).isEmpty()) {
         end->atPoint = true;
-        end->point = point;
+        end->point = archOnWire(point, mods);
+        ArchEditor::wireAt(*layoutOfArch, end->point, anchor);
         return true;
     }
     return false;
@@ -236,8 +354,7 @@ void CyberiadaSMEditorScene::archDragPreview(const QPointF& delta)
         if (!place) break;
         QPolygonF route = place->route;
         int i = archDrag.segment;
-        bool horizontal = qAbs(route[i].y() - route[i + 1].y()) < qAbs(route[i].x() - route[i + 1].x());
-        QPointF across = horizontal ? QPointF(0, delta.y()) : QPointF(delta.x(), 0);
+        QPointF across = isHorizontal(route[i], route[i + 1]) ? QPointF(0, delta.y()) : QPointF(delta.x(), 0);
         route[i] += across;
         route[i + 1] += across;
         path.addPolygon(route);
@@ -254,10 +371,17 @@ bool CyberiadaSMEditorScene::archPress(QGraphicsSceneMouseEvent* event)
     if (!layoutOfArch) return false;
     QPointF p = event->scenePos();
     if (currentTool == ToolType::Select) {
-        // the selection as usual; the drag is applied on release
-        QGraphicsScene::mousePressEvent(event);
         archDrag = ArchDrag();
         archDrag.press = p;
+        // a handle of the selected wire is over the port: the selection stays (EDIT-ARCH-24)
+        QString rewired = event->button() == Qt::LeftButton ? archHandleAt(p, &archDrag.source) : QString();
+        if (!rewired.isEmpty()) {
+            archDrag.kind = ArchDrag::WireEnd;
+            archDrag.id = rewired;
+            return true;
+        }
+        // the selection as usual; the drag is applied on release
+        QGraphicsScene::mousePressEvent(event);
         const ArchLayout* layout = layoutOfArch.data();
         QString port;
         QPointF anchor;
@@ -344,7 +468,8 @@ bool CyberiadaSMEditorScene::archMove(QGraphicsSceneMouseEvent* event)
         QGraphicsScene::mouseMoveEvent(event);
         if (!archDrag.moved && QLineF(p, archDrag.press).length() < QApplication::startDragDistance()) return true;
         archDrag.moved = true;
-        archDragPreview(p - archDrag.press);
+        if (archDrag.kind == ArchDrag::WireEnd) archRewirePreview(p, event->modifiers());
+        else archDragPreview(archOnGrid(p - archDrag.press, event->modifiers()));
         return true;
     }
     if (archBanding) {
@@ -352,15 +477,20 @@ bool CyberiadaSMEditorScene::archMove(QGraphicsSceneMouseEvent* event)
         for (const ArchElementPlace& place : layoutOfArch->elements()) drawn |= centredRect(place.scene, place.size);
         double left = drawn.isNull() ? p.x() : drawn.left();
         double right = drawn.isNull() ? p.x() : drawn.right();
+        double from = snapToGrid(archBandStart, event->modifiers()).y();
+        double to = snapToGrid(p, event->modifiers()).y();
         QPainterPath path;
-        path.addRect(QRectF(QPointF(qMin(left, p.x()), archBandStart.y()), QPointF(qMax(right, p.x()), p.y())).normalized());
+        path.addRect(QRectF(QPointF(qMin(left, p.x()), from), QPointF(qMax(right, p.x()), to)).normalized());
         archShowPreview(path);
         return true;
     }
     if (archWire.active) {
         QGraphicsScene::mouseMoveEvent(event);
         QPolygonF line = archWire.points;
-        line.append(orthogonalFrom(line.last(), p));
+        ArchWireEnd end;
+        QPointF anchor;
+        bool found = archEndAt(p, true, event->modifiers(), &end, &anchor);
+        line.append(found ? orthogonalFrom(line.last(), anchor) : archBend(p, event->modifiers()));
         QPainterPath path;
         path.addPolygon(line);
         archShowPreview(path);
@@ -375,19 +505,40 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
     QPointF p = event->scenePos();
     ArchEditor editor(model, ArchElementItem::metrics());
     QString error;
+    const Qt::KeyboardModifiers mods = event->modifiers();
     if (currentTool == ToolType::Select) {
         QGraphicsScene::mouseReleaseEvent(event);
         ArchDrag drag = archDrag;
+        QPointF delta = archOnGrid(p - drag.press, mods);
         archDrag = ArchDrag();
         archDropPreview();
         // a press and release in place only selects, on a link icon opens its file
         bool moved = drag.moved || QLineF(p, drag.press).length() >= QApplication::startDragDistance();
+        if (drag.kind == ArchDrag::WireEnd) {
+            const ArchWirePlace* wire = layoutOfArch->wire(drag.id);
+            if (!wire) return true;
+            if (!moved) {
+                // the handle was over a port or a junction
+                archSelect(QStringList() << QString::fromStdString(drag.source ? wire->connection->source_element_id()
+                                                                              : wire->connection->target_element_id()));
+                return true;
+            }
+            ArchWireEnd end;
+            QPointF anchor;
+            // off any end and on the wire itself: nothing
+            if (!archEndAt(p, true, mods, &end, &anchor) ||
+                (end.atPoint && ArchEditor::wireAt(*layoutOfArch, end.point) == drag.id)) {
+                return true;
+            }
+            if (editor.rewire(drag.id, drag.source, end, &error)) archSelect(QStringList() << drag.id);
+            else archRefused(error, p);
+            return true;
+        }
         if (!moved && !drag.link.isEmpty()) {
             requestOpenFile(drag.link);
             return true;
         }
         if (drag.kind == ArchDrag::None || !moved) return true;
-        QPointF delta = p - drag.press;
         bool ok = true;
         switch (drag.kind) {
         case ArchDrag::Port: {
@@ -399,7 +550,7 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
             ok = editor.moveSegment(drag.id, drag.segment, delta, &error);
             break;
         default:
-            ok = editor.drop(drag.id, drag.origin + delta, &error);
+            ok = editor.drop(drag.id, drag.origin + delta, &error, gridStep(mods));
             break;
         }
         if (!ok) archRefused(error, p);
@@ -412,11 +563,12 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
         // a batch places the block, its file given by set-architecture
         const ElementDefinition* definition = ElementLibrary::instance().definition(archElementType);
         if (definition && definition->kind == KIND_SYSTEM && !qApp->property("batchMode").toBool()) {
-            emit archSystemRequested(archElementType, p);
+            emit archSystemRequested(archElementType, p, gridStep(mods));
             break;
         }
         QString made;
-        if (editor.newElement(archElementType, editor.proposedId(archElementType), &p, &error, &made)) {
+        if (editor.newElement(archElementType, editor.proposedId(archElementType), &p, &error, &made, QString(),
+                              gridStep(mods))) {
             archSelect(QStringList() << made);
         } else {
             archRefused(error, p);
@@ -425,21 +577,23 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
     }
     case ToolType::ArchJunction: {
         QString made;
-        if (editor.newJunction(p, &error, &made)) archSelect(QStringList() << made);
+        if (editor.newJunction(archOnWire(p, mods), &error, &made)) archSelect(QStringList() << made);
         else archRefused(error, p);
         break;
     }
     case ToolType::NewComment: {
         QString made;
-        if (editor.newComment(p, tr("New comment"), &error, &made)) archSelect(QStringList() << made);
+        if (editor.newComment(p, tr("New comment"), &error, &made, gridStep(mods))) archSelect(QStringList() << made);
         else archRefused(error, p);
         break;
     }
     case ToolType::ArchLevel: {
         archBanding = false;
         archDropPreview();
-        double top = qMin(archBandStart.y(), p.y());
-        double height = qAbs(p.y() - archBandStart.y());
+        double from = snapToGrid(archBandStart, mods).y();
+        double to = snapToGrid(p, mods).y();
+        double top = qMin(from, to);
+        double height = qAbs(to - from);
         if (height < LEVEL_BAND_MIN) break;
         // the first of the three kinds not taken, else a level of its own
         QSet<QString> taken;
@@ -466,13 +620,13 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
         QPointF anchor;
         if (!archWire.active) {
             // it starts on a port or a junction
-            if (!archEndAt(p, false, &end, &anchor)) break;
+            if (!archEndAt(p, false, mods, &end, &anchor)) break;
             archWire.active = true;
             archWire.start = end;
             archWire.points = QPolygonF() << anchor;
             break;
         }
-        if (archEndAt(p, true, &end, &anchor)) {
+        if (archEndAt(p, true, mods, &end, &anchor)) {
             QSet<QString> before;
             for (const Cyberiada::Connection* c : model->rootDocument()->get_architecture()->get_connections()) {
                 before.insert(QString::fromStdString(c->get_id()));
@@ -492,7 +646,7 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
             }
             break;
         }
-        QPointF bend = orthogonalFrom(archWire.points.last(), p);
+        QPointF bend = archBend(p, mods);
         if (QLineF(bend, archWire.points.last()).length() > 0) archWire.points.append(bend);
         break;
     }

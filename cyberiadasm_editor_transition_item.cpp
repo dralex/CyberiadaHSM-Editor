@@ -1192,7 +1192,6 @@ QPointF CyberiadaSMEditorTransitionItem::snapAlongBorder(const CyberiadaSMEditor
     // computed intersection lies on its edge up to the rounding error
     const qreal AXIS_EPSILON = 1e-6;
     const qreal ON_EDGE = 0.01;
-    qreal g = SettingsManager::instance().getGridSpacing();
     QPolygonF polygon = item->sceneTransform().map(item->shape()).toFillPolygon();
     for (int i = 0; i < polygon.size(); ++i) {
         QPointF a = polygon[i];
@@ -1207,10 +1206,8 @@ QPointF CyberiadaSMEditorTransitionItem::snapAlongBorder(const CyberiadaSMEditor
         if (qAbs(across) > ON_EDGE || along < lo - ON_EDGE || along > hi + ON_EDGE) continue;
         // the Ctrl-locked coordinate keeps the neighbour's (EDIT-TOOL-10)
         if ((horizontal && locked == LockX) || (vertical && locked == LockY)) return p;
-        qreal first = std::ceil(lo / g) * g;
-        qreal last = std::floor(hi / g) * g;
-        if (first > last) return p;   // no grid line on this edge
-        qreal snapped = qBound(first, snapCoord(along), last);
+        qreal snapped = along;
+        if (!snapWithin(&snapped, lo, hi)) return p;   // no grid line on this edge
         return horizontal ? QPointF(snapped, a.y()) : QPointF(a.x(), snapped);
     }
     return p;

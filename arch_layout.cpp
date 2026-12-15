@@ -796,7 +796,7 @@ static void documentOrder(const Cyberiada::ElementCollection* collection, QStrin
     }
 }
 
-ArchNets::ArchNets(const Cyberiada::Document* document, const ArchLayout& layout)
+ArchNets::ArchNets(const Cyberiada::Document* document, const ArchLayout& layout, const QString& without)
 {
     const Cyberiada::Architecture* architecture = document ? document->get_architecture() : nullptr;
     if (!architecture) return;
@@ -830,7 +830,9 @@ ArchNets::ArchNets(const Cyberiada::Document* document, const ArchLayout& layout
         }
     }
     for (const QString& id : junctionIds) names[node(junctionKey(id))] = id;
+    const std::string left = without.toStdString();
     for (const Cyberiada::Connection* connection : architecture->get_connections()) {
+        if (!left.empty() && connection->get_id() == left) continue;
         int ends[2] = { -1, -1 };
         const std::string* ids[] = { &connection->source_element_id(), &connection->target_element_id() };
         for (int i = 0; i < int(sizeof(ids) / sizeof(ids[0])); i++) {

@@ -332,7 +332,7 @@ void CyberiadaSMEditorWindow::slotArchRename(const QString& id)
     }
 }
 
-void CyberiadaSMEditorWindow::slotArchSystem(const QString& type, const QPointF& point)
+void CyberiadaSMEditorWindow::slotArchSystem(const QString& type, const QPointF& point, double grid)
 {
     if (!current || !model()->isArchitecture() || model()->readOnly()) return;
     QString title = tr("The Architecture of the System");
@@ -348,7 +348,7 @@ void CyberiadaSMEditorWindow::slotArchSystem(const QString& type, const QPointF&
     if (file.isEmpty()) return;
     ArchEditor editor(model(), ArchElementItem::metrics());
     QString error, made;
-    if (editor.newElement(type, editor.proposedId(type), &point, &error, &made, file)) {
+    if (editor.newElement(type, editor.proposedId(type), &point, &error, &made, file, grid)) {
         scene()->archSelect(QStringList() << made);
     } else {
         QMessageBox::warning(this, title, error);

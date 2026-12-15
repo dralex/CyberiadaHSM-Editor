@@ -736,7 +736,7 @@ set_tests_properties(arch-render-links-text PROPERTIES
 
 # the edits refused with their reasons (docs/ARCH.md, Editing; EDIT-ARCH-17, exit 4): another
 # mode, a state machine tool or verb, a taken id, the metainformation, a wire moved, a forbidden
-# wire, a bad value, an unknown type, a read-only tab, an element tool of no type, the clipboard,
+# wire, an end moved to one or onto its wire, a bad value, an unknown type, a read-only tab, an element tool of no type, the clipboard,
 # a selected port deleted, an architecture inside itself or of a symbol, the level of the whole
 # diagram beside the bands, a boundary port of another kind
 function(add_arch_reject_test case)
@@ -759,7 +759,7 @@ function(add_arch_reject_test case)
 endfunction()
 
 foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard
-        delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire)
+        rewire rewire-itself delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire)
   add_arch_reject_test(${case})
 endforeach()
 add_arch_reject_test(level-beside-mark instrument)
@@ -801,6 +801,13 @@ add_arch_edit_test(gesture-link arch-run arch-gesture-link-output.txt)
 add_arch_edit_test(gesture-wire arch-min arch-gesture-wire-output.txt)
 add_arch_edit_test(gesture-levels arch-levels arch-gesture-levels-output.txt)
 add_arch_edit_test(gesture-delete arch-min arch-gesture-delete-output.txt)
+# the gestures on the grid (EDIT-ARCH-23)
+add_arch_edit_test(gesture-snap arch-min arch-gesture-snap-output.txt)
+add_arch_edit_test(gesture-snap-tools arch-min arch-gesture-snap-tools-output.txt)
+add_arch_edit_test(gesture-snap-levels arch-levels arch-gesture-snap-levels-output.txt)
+# the ends of a wire moved by the verb and by its handles (EDIT-ARCH-24)
+add_arch_edit_test(edit-rewire arch-links arch-edit-rewire-output.txt)
+add_arch_edit_test(gesture-rewire arch-min arch-gesture-rewire-output.txt)
 # a drag undone: the document as read
 add_arch_edit_test(gesture-undo arch-min arch-min-output.txt)
 

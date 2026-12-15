@@ -934,6 +934,10 @@ void CyberiadaSMEditorScene::updateArchHighlight()
     if (!netsOfArch) return;
     int net = -1;
     for (QGraphicsItem* item : selectedItems()) {
+        // its handles are shown while it is selected alone (EDIT-ARCH-24)
+        if (dynamic_cast<ArchWireItem*>(item)) item->update();
+    }
+    for (QGraphicsItem* item : selectedItems()) {
         if (ArchItem* arch = dynamic_cast<ArchItem*>(item)) {
             if (arch->net() >= 0) {
                 net = arch->net();

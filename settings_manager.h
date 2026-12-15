@@ -390,6 +390,8 @@ private:
 bool snapActive(Qt::KeyboardModifiers mods);
 // the grid line nearest to a scene coordinate
 qreal snapCoord(qreal v);
+// the nearest grid line within [lo, hi]; false when there is none, the coordinate kept
+bool snapWithin(qreal* v, qreal lo, qreal hi);
 // round a scene point to the grid when the gesture snaps; unchanged otherwise
 QPointF snapToGrid(const QPointF& p, Qt::KeyboardModifiers mods);
 

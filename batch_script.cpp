@@ -231,6 +231,16 @@ static bool runArchCommand(CyberiadaSMModel* model, const QStringList& tokens, b
 		}
 		return editor.newWire(from, to, via, error);
 	}
+	if (cmd == "rewire") {
+		// rewire <wire> source|target <end>
+		ArchWireEnd end;
+		if (tokens.size() != 4 || (tokens.at(2) != "source" && tokens.at(2) != "target") ||
+			!ArchWireEnd::parse(tokens.at(3), &end)) {
+			*error = "rewire requires <wire> source|target <end>";
+			return false;
+		}
+		return editor.rewire(tokens.at(1), tokens.at(2) == "source", end, error);
+	}
 	if (cmd == "new-junction") {
 		ArchWireEnd at;
 		if (tokens.size() != 2 || !ArchWireEnd::parse(tokens.at(1), &at) || !at.atPoint) {

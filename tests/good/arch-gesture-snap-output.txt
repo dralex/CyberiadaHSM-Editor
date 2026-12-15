@@ -1,0 +1,59 @@
+== document
+LocalDocument: {Document: {id: '', name: 'Вольтметр-регистратор', geometry format: qt, meta: {name: 'Вольтметр-регистратор', platform: 'ArduinoUno', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Вольтметр-регистратор
+
+platform/ ArduinoUno
+
+geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'name': 'Прибор', 'serial.baud': '9600', 'run': 'instrument.graphml'}, geometry: (538.625; 280; 420; 164.75), elements: {Port: {id: 'uno:A1', name: 'A1', geometry: (-150; -82.375)}, Port: {id: 'uno:GND', name: 'GND', geometry: (-210; 70)}}}, Element: {id: 'socket15', name: 'socket15', records: {'type': 'socket', 'name': 'Гнездо 15 В', 'U_max': '16 V'}, geometry: (45; 255.5; 90; 61), elements: {Port: {id: 'socket15:plus', name: '+'}}}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor', 'R': '22 kOhm'}, geometry: (160; 80; 80; 30), elements: {Port: {id: 'R1:1', name: '1'}, Port: {id: 'R1:2', name: '2'}}}, Element: {id: 'R2', name: 'R2', records: {'type': 'resistor', 'R': '10 kOhm'}, geometry: (253; 263; 36; 80), elements: {Port: {id: 'R2:1', name: '1', geometry: (-18; 12.5)}, Port: {id: 'R2:2', name: '2'}}}, Element: {id: 'in15', name: 'in15', records: {'type': 'pin', 'name': 'Вход 15 В'}, geometry: (230; 30; 60; 20), elements: {Port: {id: 'in15:1', name: '1'}}}, Junction: {id: 'j1', geometry: (275; 100)}, Connection: {id: 'w1', source: 'socket15:plus', target: 'R1:1'}, Connection: {id: 'w2', source: 'R1:2', target: 'j1'}, Connection: {id: 'w3', source: 'j1', target: 'R2:1', sp: (0; 0), tp: (0; 0), polyline: [ (-20; 0), (-20; 92.5) ]}, Connection: {id: 'w4', source: 'j1', target: 'uno:A1'}, Connection: {id: 'w5', source: 'j1', target: 'in15:1'}, Connection: {id: 'w6', source: 'R2:2', target: 'uno:GND'}}}}, bounding rect: (364.312; 181.188; 768.625; 362.375)}, file: 'diagrams/arch-min.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'uno', pos: (538.63; 280.00), rect: (-214.50; -86.88; 429.00; 173.75)}
+      Link: {program: 'instrument.graphml', icon: (-163.84; 21.78)}
+      Port (virtual): {name: 'USB', pos: (-210.00; 0.00)}
+      Port (virtual): {name: 'D0', pos: (-182.00; -82.38)}
+      Port (virtual): {name: 'D1', pos: (-154.00; -82.38)}
+      Port (virtual): {name: 'D2', pos: (-126.00; -82.38)}
+      Port (virtual): {name: 'D3', pos: (-98.00; -82.38)}
+      Port (virtual): {name: 'D4', pos: (-70.00; -82.38)}
+      Port (virtual): {name: 'D5', pos: (-42.00; -82.38)}
+      Port (virtual): {name: 'D6', pos: (-14.00; -82.38)}
+      Port (virtual): {name: 'D7', pos: (14.00; -82.38)}
+      Port (virtual): {name: 'D8', pos: (42.00; -82.38)}
+      Port (virtual): {name: 'D9', pos: (70.00; -82.38)}
+      Port (virtual): {name: 'D10', pos: (98.00; -82.38)}
+      Port (virtual): {name: 'D11', pos: (126.00; -82.38)}
+      Port (virtual): {name: 'D12', pos: (154.00; -82.38)}
+      Port (virtual): {name: 'D13', pos: (182.00; -82.38)}
+      Port (virtual): {name: 'A0', pos: (-177.69; 82.38)}
+      Port (virtual): {name: 'A2', pos: (-113.08; 82.38)}
+      Port (virtual): {name: 'A3', pos: (-80.77; 82.38)}
+      Port (virtual): {name: 'A4', pos: (-48.46; 82.38)}
+      Port (virtual): {name: 'A5', pos: (-16.15; 82.38)}
+      Port (virtual): {name: 'IOREF', pos: (16.15; 82.38)}
+      Port (virtual): {name: 'RESET', pos: (48.46; 82.38)}
+      Port (virtual): {name: '3V3', pos: (80.77; 82.38)}
+      Port (virtual): {name: '5V', pos: (113.08; 82.38)}
+      Port (virtual): {name: 'VIN', pos: (177.69; 82.38)}
+      Port: {id: 'uno:A1', pos: (-150.00; -82.38), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:GND', pos: (-210.00; 70.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+    Element: {id: 'socket15', pos: (45.00; 255.50), rect: (-49.50; -35.00; 103.75; 86.50)}
+      Port: {id: 'socket15:plus', pos: (45.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'R1', pos: (160.00; 115.00), rect: (-44.50; -35.00; 94.13; 86.50)}
+      Port: {id: 'R1:1', pos: (-40.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'R1:2', pos: (40.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'R2', pos: (253.00; 263.00), rect: (-22.50; -44.50; 94.13; 105.50)}
+      Port: {id: 'R2:1', pos: (-18.00; 12.50), rect: (-4.00; -4.00; 17.22; 25.00)}
+      Port: {id: 'R2:2', pos: (18.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
+    Element: {id: 'in15', pos: (230.00; 30.00), rect: (-34.50; -35.00; 69.00; 70.00)}
+      Port: {id: 'in15:1', pos: (30.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Junction: {id: 'j1', pos: (275.00; 100.00), rect: (-4.50; -4.50; 9.00; 9.00)}
+    Connection: {id: 'w1', pos: (0.00; 0.00), rect: (82.00; 119.50; 46.00; 156.50)}
+      Route: {points: [(90.00; 268.00), (108.00; 268.00), (108.00; 127.50), (120.00; 127.50)], drawn, net: 'socket15.+'}
+    Connection: {id: 'w2', pos: (0.00; 0.00), rect: (192.00; 92.00; 91.00; 43.50)}
+      Route: {points: [(200.00; 127.50), (275.00; 127.50), (275.00; 100.00)], drawn, net: 'uno.A1'}
+    Connection: {id: 'w3', pos: (0.00; 0.00), rect: (227.00; 92.00; 56.00; 191.50)}
+      Route: {points: [(275.00; 100.00), (255.00; 100.00), (255.00; 275.50), (235.00; 275.50)], stored, net: 'uno.A1'}
+    Connection: {id: 'w4', pos: (0.00; 0.00), rect: (267.00; 92.00; 129.63; 113.63)}
+      Route: {points: [(275.00; 100.00), (388.63; 100.00), (388.63; 197.63)], drawn, net: 'uno.A1'}
+    Connection: {id: 'w5', pos: (0.00; 0.00), rect: (252.00; 34.50; 31.00; 73.50)}
+      Route: {points: [(275.00; 100.00), (275.00; 42.50), (260.00; 42.50)], drawn, net: 'uno.A1'}
+    Connection: {id: 'w6', pos: (0.00; 0.00), rect: (215.00; 203.00; 121.63; 155.00)}
+      Route: {points: [(271.00; 275.50), (283.00; 275.50), (283.00; 211.00), (223.00; 211.00), (223.00; 350.00), (328.63; 350.00)], drawn, net: 'uno.GND'}

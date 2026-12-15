@@ -1,0 +1,2 @@
+# the USB of a board does not take a wire of pins (ARCH-10, EDIT-ARCH-24)
+rewire w3 target uno.USB

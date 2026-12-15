@@ -209,8 +209,9 @@ signals:
     // an edit of an architecture refused: the reason (shown at the cursor too)
     void  archEditRefused(const QString& reason);
     void  archRenameRequested(const QString& id);
-    // the System tool placed an element of the type: the window asks for its file (EDIT-ARCH-19)
-    void  archSystemRequested(const QString& type, const QPointF& point);
+    // the System tool placed an element of the type: the window asks for its file (EDIT-ARCH-19);
+    // grid: the step the gesture snaps to, 0 for none
+    void  archSystemRequested(const QString& type, const QPointF& point, double grid);
 
 public slots:
 	void  slotElementSelected(const QModelIndex& index);
@@ -255,12 +256,24 @@ private:
     // the port drawn at the point: its element id, else empty
     QString archPortAt(const QPointF& point, QString* port, QPointF* anchor) const;
     // a wire end at the point: a port, a junction or, when taken, a point on a wire
-    bool  archEndAt(const QPointF& point, bool onWire, ArchWireEnd* end, QPointF* anchor) const;
+    bool  archEndAt(const QPointF& point, bool onWire, Qt::KeyboardModifiers mods, ArchWireEnd* end,
+                    QPointF* anchor) const;
+    // a point on a wire slid to the grid line within its segment
+    QPointF archOnWire(const QPointF& point, Qt::KeyboardModifiers mods) const;
+    // the next bend of the drawn wire
+    QPointF archBend(const QPointF& point, Qt::KeyboardModifiers mods) const;
+    // the move of the dragged item that brings it on the grid (EDIT-ARCH-23)
+    QPointF archOnGrid(const QPointF& delta, Qt::KeyboardModifiers mods) const;
+    // the handle of the selected wire at the point: its id, else empty (EDIT-ARCH-24)
+    QString archHandleAt(const QPointF& point, bool* source) const;
+    void  archRewirePreview(const QPointF& point, Qt::KeyboardModifiers mods);
     void  archDragPreview(const QPointF& delta);
     struct ArchDrag {
-        enum Kind { None, Element, Port, Junction, Level, Comment, Segment } kind = None;
+        enum Kind { None, Element, Port, Junction, Level, Comment, Segment, WireEnd } kind = None;
         QString id;
         QString port;
+        // of a wire end
+        bool source = false;
         int segment = -1;
         QPointF press;
         // the absolute point the item is anchored at: its centre, the port, the junction

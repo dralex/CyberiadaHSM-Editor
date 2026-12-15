@@ -44,6 +44,9 @@ static const double PORT_FONT_SCALE = 0.8;
 static const double JUNCTION_RADIUS = 3.5;
 static const double WIRE_WIDTH = 1.5;
 static const double WIRE_HIT_WIDTH = 6;
+// the half side of the handle at the end of a selected wire, as of a transition's points
+static const double HANDLE_HALF = 4;
+static const QColor HANDLE_COLOR(Qt::green);
 static const double ARROW_SIZE = 8;
 static const double ARROW_HALF_ANGLE = M_PI / 6;
 // the ? of an unknown type in the symbol square
@@ -1059,11 +1062,49 @@ QRectF ArchWireItem::labelRect() const
     return QRectF(at.x() - size.width() / 2, at.y() - size.height() - LABEL_GAP, size.width(), size.height());
 }
 
+bool ArchWireItem::handlesShown() const
+{
+    const CyberiadaSMEditorScene* s = archScene();
+    return isSelected() && s && !s->readOnly() && s->selectedItems().size() == 1;
+}
+
+bool ArchWireItem::handleAt(const QPointF& point, bool* source) const
+{
+    const ArchWirePlace* p = place();
+    if (!handlesShown() || !p || p->route.size() < 2) return false;
+    double first = QLineF(point, p->route.first()).length();
+    double last = QLineF(point, p->route.last()).length();
+    *source = first < last;
+    return qMin(first, last) <= ARCH_PORT_HIT;
+}
+
+// the end moved along its segment off the port
+static QPointF offPort(const QPointF& end, const QPointF& next)
+{
+    QLineF segment(end, next);
+    double length = segment.length();
+    return length > 0 ? segment.pointAt(qMin(ARCH_PORT_HIT / length, 0.5)) : end;
+}
+
 QPainterPath ArchWireItem::shape() const
 {
     QPainterPathStroker stroker;
     stroker.setWidth(WIRE_HIT_WIDTH);
-    QPainterPath s = stroker.createStroke(path());
+    QPainterPath line;
+    const ArchWirePlace* p = place();
+    if (p && p->route.size() > 1) {
+        // a press on a port is the port's, not of the wires over it (EDIT-ARCH-24)
+        const ArchLayout* l = layout();
+        const Cyberiada::Connection* c = static_cast<const Cyberiada::Connection*>(element);
+        QPolygonF route = p->route;
+        int last = route.size() - 1;
+        if (l->storedPort(QString::fromStdString(c->source_element_id()))) route[0] = offPort(route[0], route[1]);
+        if (l->storedPort(QString::fromStdString(c->target_element_id()))) {
+            route[last] = offPort(route[last], route[last - 1]);
+        }
+        line.addPolygon(route);
+    }
+    QPainterPath s = stroker.createStroke(line);
     QRectF label = labelRect();
     if (!label.isNull()) s.addRect(label);
     return s;
@@ -1114,6 +1155,12 @@ void ArchWireItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWi
         painter->setPen(color);
         painter->drawText(label, Qt::AlignCenter,
                           QString::fromStdString(static_cast<const Cyberiada::Connection*>(element)->get_label()));
+    }
+    if (handlesShown()) {
+        painter->setPen(QPen(Qt::black, 0));
+        painter->setBrush(HANDLE_COLOR);
+        const QPointF half(HANDLE_HALF, HANDLE_HALF);
+        for (const QPointF& end : { p->route.first(), p->route.last() }) painter->drawRect(QRectF(end - half, end + half));
     }
 }
 

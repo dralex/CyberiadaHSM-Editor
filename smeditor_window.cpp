@@ -413,7 +413,9 @@ CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::newDocument()
     // queued: the dialog and the rebuild of the scene after the event that asked
     // queued: the dialog waits for the end of the click
     connect(doc->scene(), &CyberiadaSMEditorScene::archSystemRequested, this,
-            [this, doc](const QString& type, const QPointF& point) { if (doc == current) slotArchSystem(type, point); },
+            [this, doc](const QString& type, const QPointF& point, double grid) {
+                if (doc == current) slotArchSystem(type, point, grid);
+            },
             Qt::QueuedConnection);
     connect(doc->scene(), &CyberiadaSMEditorScene::archRenameRequested, this,
             [this, doc](const QString& id) { if (doc == current) slotArchRename(id); }, Qt::QueuedConnection);

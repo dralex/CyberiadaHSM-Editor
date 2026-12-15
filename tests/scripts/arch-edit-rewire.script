@@ -1,0 +1,9 @@
+# the ends of a wire moved by a verb (EDIT-ARCH-24): a data link with stored bends and a label onto
+# another computer: routed again, its label and its comment link kept; a wire onto a pin, then onto a
+# junction, the pin it left removed; onto a wire, broken there; onto its own end: nothing
+new-element pc pc1 900 400
+rewire d1 source pc1.USB
+rewire w3 target uno.D4
+rewire w3 target j1
+rewire w1 target 8,200
+rewire w1 source ok.1

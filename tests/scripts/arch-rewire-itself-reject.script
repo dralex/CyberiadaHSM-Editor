@@ -1,0 +1,2 @@
+# a wire does not end on itself (EDIT-ARCH-24)
+rewire w2 source 8,100

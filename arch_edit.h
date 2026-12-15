@@ -53,9 +53,11 @@ class ArchEditor {
 public:
     ArchEditor(CyberiadaSMModel* model, const ArchMetrics& metrics);
 
-    // at null: under the drawn items; created: the id made; architecture: the file of a system
+    // at null: under the drawn items; created: the id made; architecture: the file of a system;
+    // grid: the step of the grid it is brought on (onGrid), 0 for none
     bool newElement(const QString& type, const QString& id, const QPointF* at, QString* error,
-                    QString* created = nullptr, const QString& architecture = QString());
+                    QString* created = nullptr, const QString& architecture = QString(),
+                    double grid = 0);
     bool renameElement(const QString& id, const QString& newId, QString* error);
     bool setTitle(const QString& id, const QString& title, QString* error);
     // an empty value or the default removes the record; a level takes its kind (level) and time
@@ -65,22 +67,31 @@ public:
     bool setArchitecture(const QString& id, const QString& file, QString* error);
     // level or time of the whole diagram, in the metainformation; empty removes it
     bool setMark(const QString& name, const QString& value, QString* error);
-    // an element, a level, a junction or a comment; size null: kept
-    bool move(const QString& id, const QPointF& center, const QSizeF* size, QString* error);
+    // an element, a level, a junction or a comment; size null: kept; grid: the step of the grid
+    // the place is on, kept though a grown neighbour pushes the item (EDIT-ARCH-23); 0 for none
+    bool move(const QString& id, const QPointF& center, const QSizeF* size, QString* error, double grid = 0);
     // pos relative to the element's centre: the nearest point of its border
     bool movePort(const QString& element, const QString& port, const QPointF& pos, QString* error);
     // a drag dropped: the element, junction, comment or level centred at the absolute point; an
     // element, a junction or a comment dropped into a level band becomes its child, out of the
-    // bands the root's
-    bool drop(const QString& id, const QPointF& point, QString* error);
+    // bands the root's; grid as of move
+    bool drop(const QString& id, const QPointF& point, QString* error, double grid = 0);
     // an inner segment of the drawn route moved across itself by the offset (its perpendicular
     // part), the neighbours stretching; the route stored with its ends placed
     bool moveSegment(const QString& wire, int segment, const QPointF& offset, QString* error);
     // via: the absolute bends; none: routed
     bool newWire(const ArchWireEnd& from, const ArchWireEnd& to, const QPolygonF& via, QString* error);
+    // the source or the target of the wire moved to the end by the rules of a new wire; the wire is
+    // routed again (EDIT-ARCH-24)
+    bool rewire(const QString& wire, bool source, const ArchWireEnd& end, QString* error);
     bool newJunction(const QPointF& at, QString* error, QString* created = nullptr);
-    // an informal comment centred at the absolute point, the child of the level there
-    bool newComment(const QPointF& at, const QString& body, QString* error, QString* created = nullptr);
+    // the centre of the block nearest to the given one with its top left corner on the grid of the
+    // step; of a power or ground symbol, with its port there (EDIT-ARCH-23)
+    static QPointF onGrid(const ArchElementPlace& place, const QPointF& center, double grid);
+    // an informal comment centred at the absolute point, the child of the level there; grid: its
+    // corner brought on it, 0 for none
+    bool newComment(const QPointF& at, const QString& body, QString* error, QString* created = nullptr,
+                    double grid = 0);
     bool newLevel(const QString& kind, const QString& time, double top, double height, const QString& name,
                   QString* error, QString* created = nullptr);
     bool remove(const QString& id, QString* error);
@@ -139,14 +150,27 @@ private:
     void pinPort(const ArchLayout& layout, const QString& end) const;
     // the connection broken at the point: it ends at a new junction, a second one goes on
     Cyberiada::Junction* splitWire(const ArchLayout& layout, const QString& wire, const QPointF& point) const;
-    // the stored ports of no point left without a wire removed
-    void dropLoosePorts(const QStringList& ports) const;
+    // the stored ports of no point and no comment link left without a wire removed; links: as
+    // captured before the edit
+    void dropLoosePorts(const QStringList& ports, const QList<SubjectRef>& links) const;
     QList<SubjectRef> captureSubjects() const;
     void rebindSubjects(const QList<SubjectRef>& refs) const;
     // a copy under the new parent at the centre relative to it; the original freed
     void reparent(Cyberiada::Element* element, Cyberiada::ElementCollection* parent, const QPointF& center) const;
-    bool resolve(const ArchLayout& layout, const ArchWireEnd& end, End* resolved, QString* error) const;
+    // without: the wire whose end is moved, not a part of the nets
+    bool resolve(const ArchLayout& layout, const ArchWireEnd& end, End* resolved, QString* error,
+                 const QString& without = QString()) const;
+    // the two ends may be wired; without: as above
+    bool joinable(const End& a, const End& b, QString* error, const QString& without = QString()) const;
+    // the node a wire ends on, made when it is not stored: a port, or a junction on a wire
+    Cyberiada::Element* endElement(const ArchWireEnd& end, const End& resolved) const;
     QList<Cyberiada::Connection*> connectionsAt(const QString& end) const;
+    // the moved item is drawn on the grid of the step: when a neighbour grown to its texts pushes
+    // it, the other ones are stored as they were drawn before; pushed off a text, it goes on to the
+    // next line
+    void keepOnGrid(const ArchLayout& before, const QString& moved, double grid) const;
+    // the elements, the levels and the comments as drawn, but one
+    void storePlaces(const ArchLayout& layout, const QString& except) const;
 
     CyberiadaSMModel* model;
     ArchMetrics metrics;

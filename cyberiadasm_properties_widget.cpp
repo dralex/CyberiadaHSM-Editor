@@ -328,6 +328,14 @@ void CyberiadaSMPropertiesWidget::applyArchEdit(ArchEdit::Kind kind, const QStri
     case ArchEdit::Parameter:
     case ArchEdit::LevelKind:
     case ArchEdit::LevelTime: ok = editor.setParameter(id, name, value, &error); break;
+    case ArchEdit::WireSource:
+    case ArchEdit::WireTarget: {
+        ArchWireEnd end;
+        ok = ArchWireEnd::parse(value.trimmed(), &end);
+        if (ok) ok = editor.rewire(id, kind == ArchEdit::WireSource, end, &error);
+        else error = "'" + value + "' is not an end of a wire: <id>.<port> or a junction";
+        break;
+    }
     }
     archError = ok ? QString() : error;
     if (ok && kind == ArchEdit::Mark) {
@@ -1449,8 +1457,10 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 	case Cyberiada::elementConnection: {
 		const Cyberiada::Connection* connection = static_cast<const Cyberiada::Connection*>(element);
 		const ArchWirePlace* wire = layout ? layout->wire(id) : nullptr;
-		row(element_group, tr("Source", "Property name"), model->connectionEndName(connection->source_element_id()));
-		row(element_group, tr("Target", "Property name"), model->connectionEndName(connection->target_element_id()));
+		text(element_group, tr("Source", "Property name"), model->connectionEndName(connection->source_element_id()),
+		     ArchEdit::WireSource, QString());
+		text(element_group, tr("Target", "Property name"), model->connectionEndName(connection->target_element_id()),
+		     ArchEdit::WireTarget, QString());
 		row(element_group, tr("Label", "Property name"), QString::fromStdString(connection->get_label()));
 		row(element_group, tr("Kind", "Property name"), wire && wire->dataLink ? tr("data link") : tr("wire"));
 		row(element_group, tr("Net", "Property name"), netText(nets ? nets->connectionNet(id) : -1));

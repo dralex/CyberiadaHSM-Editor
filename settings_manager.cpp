@@ -1,6 +1,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QStandardPaths>
+#include <cmath>
 
 #include "settings_manager.h"
 #include "markdown_tools.h"
@@ -84,6 +85,16 @@ qreal snapCoord(qreal v)
 {
     double g = SettingsManager::instance().getGridSpacing();
     return qRound(v / g) * g;
+}
+
+bool snapWithin(qreal* v, qreal lo, qreal hi)
+{
+    double g = SettingsManager::instance().getGridSpacing();
+    qreal first = std::ceil(lo / g) * g;
+    qreal last = std::floor(hi / g) * g;
+    if (first > last) return false;
+    *v = qBound(first, snapCoord(*v), last);
+    return true;
 }
 
 QPointF snapToGrid(const QPointF& p, Qt::KeyboardModifiers mods)

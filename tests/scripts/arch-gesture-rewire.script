@@ -1,0 +1,25 @@
+# the ends of a wire (EDIT-ARCH-24): a handle of the selected wire dragged onto a pin, the port it
+# left removed; onto a USB connector: refused, onto nothing: nothing; a click on a handle selects the
+# port, which slides then; onto a junction; onto a wire, broken there
+click 290 172.5
+press 328.63 321.19
+drag 340 340
+release 360.94 362.38
+press 360.94 362.38
+drag 340 300
+release 328.63 280
+press 360.94 362.38
+drag 340 400
+release 300 500
+click 360.94 362.38
+press 360.94 362.38
+drag 350 362
+release 346 362
+click 108 110
+press 90 92.5
+drag 150 90
+release 245 80
+click 272 60
+press 245 80
+drag 300 120
+release 388.63 150

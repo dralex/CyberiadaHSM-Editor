@@ -42,6 +42,8 @@
 static const double WIRE_REACH = 4;
 // geometry compared as equal within
 static const double EDIT_EPSILON = 0.01;
+// the pushes of a snapped item followed: the neighbours stored, then the texts under them
+static const int GRID_PASSES = 8;
 // a level drawn on an empty canvas
 static const double LEVEL_MIN_WIDTH = 600;
 static const QChar PORT_SEPARATOR = '.';
@@ -344,6 +346,50 @@ Cyberiada::Port* ArchEditor::storedPort(Cyberiada::ArchElement* element, const Q
     return document()->new_port(element, toStd(name), Cyberiada::Point());
 }
 
+void ArchEditor::keepOnGrid(const ArchLayout& before, const QString& moved, double grid) const
+{
+    Cyberiada::Element* element = find(moved);
+    bool note = element->get_type() == Cyberiada::elementComment;
+    for (int pass = 0; pass < GRID_PASSES; pass++) {
+        const ArchLayout after(document(), metrics);
+        const ArchElementPlace* place = after.element(moved);
+        const ArchCommentPlace* comment = after.comment(moved);
+        if (!place && !comment) return;
+        Cyberiada::Rect r = note ? static_cast<Cyberiada::Comment*>(element)->get_geometry_rect()
+                                 : static_cast<Cyberiada::ElementCollection*>(element)->get_geometry_rect();
+        QPointF push = (note ? comment->center : place->center) - QPointF(r.x, r.y);
+        if (qAbs(push.x()) + qAbs(push.y()) <= EDIT_EPSILON) return;
+        if (pass == 0) {
+            storePlaces(before, moved);
+            continue;
+        }
+        // off the text under another block: to the next lines, the push is down or to the right
+        r.x += std::ceil((push.x() - EDIT_EPSILON) / grid) * grid;
+        r.y += std::ceil((push.y() - EDIT_EPSILON) / grid) * grid;
+        if (note) static_cast<Cyberiada::Comment*>(element)->update_geometry(r);
+        else static_cast<Cyberiada::ElementCollection*>(element)->update_geometry(r);
+    }
+}
+
+void ArchEditor::storePlaces(const ArchLayout& layout, const QString& except) const
+{
+    for (const ArchElementPlace& place : layout.elements()) {
+        QString id = str(place.element->get_id());
+        Cyberiada::Element* element = id == except ? nullptr : find(id);
+        if (element && element->get_type() == Cyberiada::elementArchElement) {
+            storeDrawn(layout, static_cast<Cyberiada::ArchElement*>(element));
+        } else if (element && element->get_type() == Cyberiada::elementLevel) {
+            static_cast<Cyberiada::Level*>(element)->update_geometry(rectOf(place.center, place.size));
+        }
+    }
+    for (Cyberiada::Element* element : document()->find_elements_by_type(Cyberiada::elementComment)) {
+        const ArchCommentPlace* place = layout.comment(str(element->get_id()));
+        if (place && str(element->get_id()) != except) {
+            static_cast<Cyberiada::Comment*>(element)->update_geometry(rectOf(place->rect().center(), place->size));
+        }
+    }
+}
+
 void ArchEditor::pinPort(const ArchLayout& layout, const QString& end) const
 {
     Cyberiada::Element* e = find(end);
@@ -365,9 +411,12 @@ QList<Cyberiada::Connection*> ArchEditor::connectionsAt(const QString& end) cons
     return result;
 }
 
-void ArchEditor::dropLoosePorts(const QStringList& ports) const
+void ArchEditor::dropLoosePorts(const QStringList& ports, const QList<SubjectRef>& links) const
 {
+    QSet<QString> linked;
+    for (const SubjectRef& link : links) linked.insert(link.target);
     for (const QString& id : ports) {
+        if (linked.contains(id)) continue;
         Cyberiada::Element* port = find(id);
         if (!port || port->get_type() != Cyberiada::elementPort || port->has_geometry()) continue;
         if (!connectionsAt(id).isEmpty()) continue;
@@ -463,7 +512,7 @@ Cyberiada::Junction* ArchEditor::splitWire(const ArchLayout& layout, const QStri
 }
 
 bool ArchEditor::newElement(const QString& type, const QString& id, const QPointF* at, QString* error,
-                            QString* created, const QString& architecture)
+                            QString* created, const QString& architecture, double grid)
 {
     if (!editable(error)) return false;
     const ElementDefinition* definition = ElementLibrary::instance().definition(type);
@@ -503,7 +552,13 @@ bool ArchEditor::newElement(const QString& type, const QString& id, const QPoint
                                                                        rectOf(point - origin, size));
         if (!reference.isEmpty()) element->set_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE, toStd(reference));
         // the drawn size: the fit to its texts
-        storeDrawn(ArchLayout(document(), metrics), element);
+        ArchLayout fitted(document(), metrics);
+        storeDrawn(fitted, element);
+        const ArchElementPlace* place = grid > 0 ? fitted.element(name) : nullptr;
+        if (place) {
+            element->update_geometry(rectOf(onGrid(*place, place->scene, grid) - origin, place->size));
+            keepOnGrid(layout, name, grid);
+        }
         return true;
     }, error);
     if (ok && created) *created = name;
@@ -762,7 +817,7 @@ bool ArchEditor::setMark(const QString& name, const QString& value, QString* err
     }, error);
 }
 
-bool ArchEditor::move(const QString& id, const QPointF& center, const QSizeF* size, QString* error)
+bool ArchEditor::move(const QString& id, const QPointF& center, const QSizeF* size, QString* error, double grid)
 {
     if (!editable(error)) return false;
     Cyberiada::Element* element = find(id);
@@ -789,6 +844,7 @@ bool ArchEditor::move(const QString& id, const QPointF& center, const QSizeF* si
                 port->update_geometry(Cyberiada::Point(p.x * to.width() / r.width, p.y * to.height() / r.height));
             }
             e->update_geometry(rectOf(center, to));
+            if (grid > 0) keepOnGrid(layout, id, grid);
             return true;
         }, error);
     }
@@ -796,7 +852,11 @@ bool ArchEditor::move(const QString& id, const QPointF& center, const QSizeF* si
         Cyberiada::Level* level = static_cast<Cyberiada::Level*>(element);
         const ArchElementPlace* place = layout.element(id);
         QSizeF to = size ? *size : (place ? place->size : QSizeF());
-        return change("move", [&]() { level->update_geometry(rectOf(center, to)); return true; }, error);
+        return change("move", [&]() {
+            level->update_geometry(rectOf(center, to));
+            if (grid > 0) keepOnGrid(layout, id, grid);
+            return true;
+        }, error);
     }
     case Cyberiada::elementJunction: {
         if (size) {
@@ -815,7 +875,11 @@ bool ArchEditor::move(const QString& id, const QPointF& center, const QSizeF* si
         const Cyberiada::Rect& r = comment->get_geometry_rect();
         QSizeF to = size ? *size : (comment->has_geometry() ? QSizeF(r.width, r.height)
                                                              : (place ? place->fileSize : QSizeF()));
-        return change("move", [&]() { comment->update_geometry(rectOf(center, to)); return true; }, error);
+        return change("move", [&]() {
+            comment->update_geometry(rectOf(center, to));
+            if (grid > 0) keepOnGrid(layout, id, grid);
+            return true;
+        }, error);
     }
     case Cyberiada::elementPort:
         *error = "a port is moved by move-port";
@@ -852,7 +916,7 @@ bool ArchEditor::movePort(const QString& id, const QString& name, const QPointF&
     }, error);
 }
 
-bool ArchEditor::drop(const QString& id, const QPointF& point, QString* error)
+bool ArchEditor::drop(const QString& id, const QPointF& point, QString* error, double grid)
 {
     if (!editable(error)) return false;
     Cyberiada::Element* element = find(id);
@@ -864,16 +928,17 @@ bool ArchEditor::drop(const QString& id, const QPointF& point, QString* error)
     if (type != Cyberiada::elementArchElement && type != Cyberiada::elementJunction &&
         type != Cyberiada::elementComment) {
         // a level is the root's; the rest is refused by move
-        return move(id, point, nullptr, error);
+        return move(id, point, nullptr, error, grid);
     }
     ArchLayout layout(document(), metrics);
     QPointF origin;
     Cyberiada::ElementCollection* parent = parentAt(layout, point, &origin);
-    if (parent == element->get_parent()) return move(id, point - origin, nullptr, error);
+    if (parent == element->get_parent()) return move(id, point - origin, nullptr, error, grid);
     return change("move", [&]() {
         if (type == Cyberiada::elementArchElement) storeDrawn(layout, static_cast<Cyberiada::ArchElement*>(element));
         QList<SubjectRef> subjects = captureSubjects();
         reparent(element, parent, point - origin);
+        if (grid > 0 && type != Cyberiada::elementJunction) keepOnGrid(layout, id, grid);
         rebindSubjects(subjects);
         return true;
     }, error);
@@ -915,7 +980,8 @@ bool ArchEditor::moveSegment(const QString& wire, int segment, const QPointF& of
     }, error);
 }
 
-bool ArchEditor::resolve(const ArchLayout& layout, const ArchWireEnd& end, End* resolved, QString* error) const
+bool ArchEditor::resolve(const ArchLayout& layout, const ArchWireEnd& end, End* resolved, QString* error,
+                         const QString& without) const
 {
     if (end.atPoint) {
         QPointF on;
@@ -952,7 +1018,7 @@ bool ArchEditor::resolve(const ArchLayout& layout, const ArchWireEnd& end, End* 
     resolved->kind = port->known ? port->definition.kind : QString();
     resolved->voltage = port->definition.voltage;
     if (resolved->kind == KIND_ANY) {
-        ArchNets nets(document(), layout);
+        ArchNets nets(document(), layout, without);
         resolved->kind = nets.kind(nets.portNet(end.element, end.port), &resolved->voltage);
     }
     if (resolved->kind == KIND_POWER && element->has_record(VOLTAGE_PARAMETER)) {
@@ -962,14 +1028,9 @@ bool ArchEditor::resolve(const ArchLayout& layout, const ArchWireEnd& end, End* 
     return true;
 }
 
-bool ArchEditor::newWire(const ArchWireEnd& from, const ArchWireEnd& to, const QPolygonF& via, QString* error)
+bool ArchEditor::joinable(const End& a, const End& b, QString* error, const QString& without) const
 {
-    if (!editable(error)) return false;
-    ArchLayout layout(document(), metrics);
-    End a, b;
-    if (!resolve(layout, from, &a, error) || !resolve(layout, to, &b, error)) return false;
-    if ((!a.id.isEmpty() && a.id == b.id) || (from.atPoint && to.atPoint &&
-                                              QLineF(a.point, b.point).length() < EDIT_EPSILON)) {
+    if (!a.id.isEmpty() && a.id == b.id) {
         *error = "a wire joins two different ends";
         return false;
     }
@@ -977,16 +1038,79 @@ bool ArchEditor::newWire(const ArchWireEnd& from, const ArchWireEnd& to, const Q
         *error = "a " + a.kind + " is not wired to a " + b.kind + " (ARCH-10)";
         return false;
     }
-    if (!a.id.isEmpty() && !b.id.isEmpty()) {
-        for (Cyberiada::Connection* c : connectionsAt(a.id)) {
-            QString other = str(c->source_element_id()) == a.id ? str(c->target_element_id())
-                                                                 : str(c->source_element_id());
-            if (other == b.id) {
-                *error = "'" + a.id + "' and '" + b.id + "' are wired already";
-                return false;
-            }
+    if (a.id.isEmpty() || b.id.isEmpty()) return true;
+    for (Cyberiada::Connection* c : connectionsAt(a.id)) {
+        if (str(c->get_id()) == without) continue;
+        QString other = str(c->source_element_id()) == a.id ? str(c->target_element_id())
+                                                             : str(c->source_element_id());
+        if (other == b.id) {
+            *error = "'" + a.id + "' and '" + b.id + "' are wired already";
+            return false;
         }
     }
+    return true;
+}
+
+Cyberiada::Element* ArchEditor::endElement(const ArchWireEnd& end, const End& resolved) const
+{
+    if (end.atPoint) {
+        // the layout of the document as changed so far: a first split moved the wires
+        ArchLayout now(document(), metrics);
+        QPointF on;
+        QString wire = wireAt(now, end.point, &on);
+        return wire.isEmpty() ? nullptr : splitWire(now, wire, on);
+    }
+    if (resolved.element) return storedPort(resolved.element, resolved.port);
+    return find(resolved.id);
+}
+
+bool ArchEditor::rewire(const QString& wire, bool source, const ArchWireEnd& end, QString* error)
+{
+    if (!editable(error)) return false;
+    Cyberiada::Element* element = find(wire);
+    if (!element || element->get_type() != Cyberiada::elementConnection) {
+        *error = "no wire '" + wire + "'";
+        return false;
+    }
+    Cyberiada::Connection* connection = static_cast<Cyberiada::Connection*>(element);
+    ArchLayout layout(document(), metrics);
+    if (end.atPoint && wireAt(layout, end.point) == wire) {
+        *error = "a wire does not end on itself";
+        return false;
+    }
+    const QString left = str(source ? connection->source_element_id() : connection->target_element_id());
+    const QString kept = str(source ? connection->target_element_id() : connection->source_element_id());
+    ArchWireEnd other;
+    if (!layout.portOf(kept, &other.element, &other.port)) other.junction = kept;
+    End moved, stays;
+    if (!resolve(layout, end, &moved, error, wire) || !resolve(layout, other, &stays, error, wire)) return false;
+    if (moved.id == left) return true;
+    if (!joinable(moved, stays, error, wire)) return false;
+    return change("move wire end", [&]() {
+        QList<SubjectRef> subjects = captureSubjects();
+        Cyberiada::Element* to = endElement(end, moved);
+        if (!to) return false;
+        if (source) connection->update(to->get_id(), toStd(kept));
+        else connection->update(toStd(kept), to->get_id());
+        // the bends and the place of the label were those of the old route
+        connection->clean_geometry();
+        dropLoosePorts(QStringList() << left, subjects);
+        rebindSubjects(subjects);
+        return true;
+    }, error);
+}
+
+bool ArchEditor::newWire(const ArchWireEnd& from, const ArchWireEnd& to, const QPolygonF& via, QString* error)
+{
+    if (!editable(error)) return false;
+    ArchLayout layout(document(), metrics);
+    End a, b;
+    if (!resolve(layout, from, &a, error) || !resolve(layout, to, &b, error)) return false;
+    if (from.atPoint && to.atPoint && QLineF(a.point, b.point).length() < EDIT_EPSILON) {
+        *error = "a wire joins two different ends";
+        return false;
+    }
+    if (!joinable(a, b, error)) return false;
     for (int i = 0; i + 1 < via.size(); i++) {
         if (qAbs(via[i].x() - via[i + 1].x()) > EDIT_EPSILON && qAbs(via[i].y() - via[i + 1].y()) > EDIT_EPSILON) {
             *error = "the via points make a slanted segment";
@@ -994,17 +1118,6 @@ bool ArchEditor::newWire(const ArchWireEnd& from, const ArchWireEnd& to, const Q
         }
     }
     return change("new wire", [&]() {
-        auto endElement = [&](const ArchWireEnd& end, const End& r) -> Cyberiada::Element* {
-            if (end.atPoint) {
-                // the layout of the document as changed so far: a first split moved the wires
-                ArchLayout now(document(), metrics);
-                QPointF on;
-                QString wire = wireAt(now, end.point, &on);
-                return wire.isEmpty() ? nullptr : splitWire(now, wire, on);
-            }
-            if (r.element) return storedPort(r.element, r.port);
-            return find(r.id);
-        };
         Cyberiada::Element* source = endElement(from, a);
         Cyberiada::Element* target = endElement(to, b);
         if (!source || !target) return false;
@@ -1019,7 +1132,19 @@ bool ArchEditor::newWire(const ArchWireEnd& from, const ArchWireEnd& to, const Q
     }, error);
 }
 
-bool ArchEditor::newComment(const QPointF& at, const QString& body, QString* error, QString* created)
+static QPointF nearestCrossing(const QPointF& p, double grid)
+{
+    return QPointF(qRound(p.x() / grid), qRound(p.y() / grid)) * grid;
+}
+
+QPointF ArchEditor::onGrid(const ArchElementPlace& place, const QPointF& center, double grid)
+{
+    QPointF at = place.symbolOnly() && !place.ports.isEmpty()
+        ? place.ports.first().pos : QPointF(-place.size.width() / 2, -place.size.height() / 2);
+    return nearestCrossing(center + at, grid) - at;
+}
+
+bool ArchEditor::newComment(const QPointF& at, const QString& body, QString* error, QString* created, double grid)
 {
     if (!editable(error)) return false;
     ArchLayout layout(document(), metrics);
@@ -1027,10 +1152,12 @@ bool ArchEditor::newComment(const QPointF& at, const QString& body, QString* err
     Cyberiada::ElementCollection* parent = parentAt(layout, at, &origin);
     QString made;
     bool ok = change("new comment", [&]() {
-        QPointF center = at - origin;
+        const QPointF half(ARCH_COMMENT_WIDTH / 2.0, ARCH_COMMENT_HEIGHT / 2.0);
+        QPointF center = (grid > 0 ? nearestCrossing(at - half, grid) + half : at) - origin;
         Cyberiada::Comment* comment = document()->new_comment(parent, toStd(body),
             Cyberiada::Rect(center.x(), center.y(), ARCH_COMMENT_WIDTH, ARCH_COMMENT_HEIGHT));
         made = str(comment->get_id());
+        if (grid > 0) keepOnGrid(layout, made, grid);
         return true;
     }, error);
     if (ok && created) *created = made;
@@ -1176,7 +1303,7 @@ bool ArchEditor::remove(const QString& id, QString* error)
                 }
             }
             static_cast<Cyberiada::ElementCollection*>(e->get_parent())->remove_element(toStd(id));
-            dropLoosePorts(others);
+            dropLoosePorts(others, subjects);
             rebindSubjects(subjects);
             return true;
         }, error);
@@ -1187,7 +1314,7 @@ bool ArchEditor::remove(const QString& id, QString* error)
             QList<SubjectRef> subjects = captureSubjects();
             QStringList ends = { str(c->source_element_id()), str(c->target_element_id()) };
             architecture()->remove_element(toStd(id));
-            dropLoosePorts(ends);
+            dropLoosePorts(ends, subjects);
             rebindSubjects(subjects);
             return true;
         }, error);
@@ -1234,7 +1361,7 @@ bool ArchEditor::remove(const QString& id, QString* error)
                 }
             }
             static_cast<Cyberiada::ElementCollection*>(element->get_parent())->remove_element(toStd(id));
-            dropLoosePorts(others);
+            dropLoosePorts(others, subjects);
             rebindSubjects(subjects);
             return true;
         }, error);

@@ -93,7 +93,8 @@ private:
     // the free-form metainformation rows, mapped to their canonical parameter key
     QMap<QtProperty*, QString> metaStringKeys;
     struct ArchEdit {
-        enum Kind { Id, Title, Parameter, Run, Architecture, LevelName, LevelKind, LevelTime, Mark } kind;
+        enum Kind { Id, Title, Parameter, Run, Architecture, LevelName, LevelKind, LevelTime, Mark,
+                    WireSource, WireTarget } kind;
         // the parameter; of a mark, the level of the whole diagram: level or time
         QString name;
         // as shown

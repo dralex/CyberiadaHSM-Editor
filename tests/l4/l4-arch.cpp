@@ -22,6 +22,7 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QtTest>
+#include <QGraphicsSceneMouseEvent>
 #include <QSignalSpy>
 #include "cyberiadasm_model.h"
 #include "cyberiadasm_editor_scene.h"
@@ -61,6 +62,9 @@ private slots:
 	void test_editor_rules();
 	void test_editor();
 	void test_editor_drags();
+	void test_rewire();
+	void test_wire_handles();
+	void test_grid();
 	void test_property_edits();
 	void test_references();
 	void test_reference_edits();
@@ -636,6 +640,173 @@ void TestArch::test_editor_drags()
 	QCOMPARE(wired.undoStack()->count(), 1);
 }
 
+// EDIT-ARCH-24: the end of a wire moved, one undo step; a port a comment links to is kept
+void TestArch::test_rewire()
+{
+	CyberiadaSMModel edited(nullptr);
+	QVERIFY(edited.loadDocument("diagrams/arch-min.graphml"));
+	ArchEditor editor(&edited, ArchElementItem::metrics());
+	QString error;
+	auto wire = [&edited](const char* id) {
+		return static_cast<const Cyberiada::Connection*>(edited.idToElement(id));
+	};
+	auto end = [](const QString& text) {
+		ArchWireEnd e;
+		ArchWireEnd::parse(text, &e);
+		return e;
+	};
+	// the stored bends were those of the old route
+	QVERIFY(editor.moveSegment("w3", 1, QPointF(10, 0), &error));
+	QVERIFY(wire("w3")->has_polyline());
+	QVERIFY2(editor.rewire("w3", false, end("R1.1"), &error), qPrintable(error));
+	QCOMPARE(QString::fromStdString(wire("w3")->target_element_id()), QString("R1:1"));
+	QVERIFY(!wire("w3")->has_geometry());
+	// the port it left had its point pinned by the bends; one of no point goes with its last wire
+	QVERIFY(edited.idToElement("R2:1"));
+	QVERIFY(!editor.rewire("w1", true, end("j1"), &error));
+	QCOMPARE(error, QString("'j1' and 'R1:1' are wired already"));
+	QVERIFY(editor.rewire("w1", false, end("in15.1"), &error));
+	QVERIFY(editor.rewire("w1", true, end("uno.D2"), &error));
+	QVERIFY(!edited.idToElement("socket15:plus"));
+	QCOMPARE(edited.undoStack()->count(), 4);
+	// its own end: nothing to do
+	QVERIFY(editor.rewire("w1", true, end("uno.D2"), &error));
+	QCOMPARE(edited.undoStack()->count(), 4);
+	while (edited.undoStack()->canUndo()) edited.undoStack()->undo();
+	QCOMPARE(QString::fromStdString(wire("w1")->source_element_id()), QString("socket15:plus"));
+	QCOMPARE(QString::fromStdString(wire("w3")->target_element_id()), QString("R2:1"));
+
+	// a comment link holds the port
+	Cyberiada::Comment* note = nullptr;
+	QString made;
+	QVERIFY(editor.newComment(QPointF(100, 400), "the input", &error, &made));
+	note = static_cast<Cyberiada::Comment*>(edited.idToElement(made));
+	note->add_subject(Cyberiada::CommentSubject(made.toStdString() + "-link", edited.idToElement("socket15:plus")));
+	QVERIFY(editor.rewire("w1", true, end("uno.D2"), &error));
+	QVERIFY(edited.idToElement("socket15:plus"));
+	note = static_cast<Cyberiada::Comment*>(edited.idToElement(made));
+	QCOMPARE(int(note->get_subjects().size()), 1);
+}
+
+static void mouse(CyberiadaSMEditorScene* scene, QEvent::Type type, const QPointF& at,
+				  Qt::KeyboardModifiers mods = Qt::NoModifier)
+{
+	QGraphicsSceneMouseEvent event(type);
+	event.setScenePos(at);
+	event.setModifiers(mods);
+	event.setButton(type == QEvent::GraphicsSceneMouseMove ? Qt::NoButton : Qt::LeftButton);
+	event.setButtons(type == QEvent::GraphicsSceneMouseRelease ? Qt::NoButton : Qt::LeftButton);
+	QApplication::sendEvent(scene, &event);
+}
+
+static void drag(CyberiadaSMEditorScene* scene, const QPointF& from, const QPointF& to,
+				 Qt::KeyboardModifiers mods = Qt::NoModifier)
+{
+	mouse(scene, QEvent::GraphicsSceneMousePress, from, mods);
+	mouse(scene, QEvent::GraphicsSceneMouseMove, (from + to) / 2, mods);
+	mouse(scene, QEvent::GraphicsSceneMouseMove, to, mods);
+	mouse(scene, QEvent::GraphicsSceneMouseRelease, to, mods);
+}
+
+// EDIT-ARCH-24: the handles of the wire selected alone, over its ports; a port under no handle is
+// the port's, though its wires are drawn over it
+void TestArch::test_wire_handles()
+{
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument("diagrams/arch-min.graphml"));
+	canvas.loadScene();
+	auto wire = [&canvas](const char* id) { return dynamic_cast<ArchWireItem*>(canvas.getMap().value(id)); };
+	auto ends = [&canvas](const char* id) {
+		const QPolygonF& route = canvas.archLayout()->wire(id)->route;
+		return QPair<QPointF, QPointF>(route.first(), route.last());
+	};
+	bool source = false;
+	QVERIFY(!wire("w6")->handlesShown());
+	canvas.archSelect(QStringList() << "w6");
+	QVERIFY(wire("w6")->handlesShown());
+	QVERIFY(wire("w6")->handleAt(ends("w6").first, &source) && source);
+	QVERIFY(wire("w6")->handleAt(ends("w6").second + QPointF(ARCH_PORT_HIT, 0), &source) && !source);
+	QVERIFY(!wire("w6")->handleAt(ends("w6").second + QPointF(0, 2 * ARCH_PORT_HIT), &source));
+	canvas.archSelect(QStringList() << "w6" << "w1");
+	QVERIFY(!wire("w6")->handlesShown());
+	// the document is not edited: no handles
+	edited.setReadOnlyFlag(true);
+	canvas.archSelect(QStringList() << "w6");
+	QVERIFY(!wire("w6")->handlesShown());
+	edited.setReadOnlyFlag(false);
+
+	// with no wire selected a press on a wired port is the port's and slides it
+	canvas.clearSelection();
+	QPointF gnd = ends("w6").second;
+	mouse(&canvas, QEvent::GraphicsSceneMousePress, gnd);
+	mouse(&canvas, QEvent::GraphicsSceneMouseRelease, gnd);
+	QCOMPARE(canvas.selectedItems(), QList<QGraphicsItem*>() << canvas.getMap().value("uno:GND"));
+	drag(&canvas, gnd, gnd + QPointF(0, 15));
+	QCOMPARE(ends("w6").second, gnd + QPointF(0, 15));
+	QCOMPARE(edited.undoStack()->count(), 1);
+	// with its wire selected the handle is dragged: onto a pin, then off any end
+	QPointF pin = canvas.archLayout()->element("uno")->scene + canvas.archLayout()->port("uno", "A0")->pos;
+	canvas.archSelect(QStringList() << "w6");
+	drag(&canvas, ends("w6").second, pin);
+	const Cyberiada::Connection* w6 = static_cast<const Cyberiada::Connection*>(edited.idToElement("w6"));
+	QCOMPARE(QString::fromStdString(w6->target_element_id()), QString("uno:A0"));
+	QCOMPARE(edited.undoStack()->count(), 2);
+	QVERIFY(wire("w6")->handlesShown());
+	drag(&canvas, ends("w6").second, QPointF(200, 600));
+	QCOMPARE(edited.undoStack()->count(), 2);
+	QVERIFY(wire("w6")->handlesShown());
+	// refused with its reason: a USB connector, its own other end
+	QSignalSpy refused(&canvas, &CyberiadaSMEditorScene::archEditRefused);
+	drag(&canvas, ends("w6").second, canvas.archLayout()->element("uno")->scene +
+		 canvas.archLayout()->port("uno", "USB")->pos);
+	drag(&canvas, ends("w6").second, ends("w6").first);
+	QCOMPARE(refused.count(), 2);
+	QCOMPARE(edited.undoStack()->count(), 2);
+	// Esc drops the gesture
+	mouse(&canvas, QEvent::GraphicsSceneMousePress, ends("w6").second);
+	mouse(&canvas, QEvent::GraphicsSceneMouseMove, gnd);
+	QKeyEvent escape(QEvent::KeyPress, Qt::Key_Escape, Qt::NoModifier);
+	QApplication::sendEvent(&canvas, &escape);
+	mouse(&canvas, QEvent::GraphicsSceneMouseRelease, gnd);
+	QCOMPARE(edited.undoStack()->count(), 2);
+}
+
+// EDIT-ARCH-23: what is dropped with snap on lies on the grid and is drawn there
+void TestArch::test_grid()
+{
+	SettingsManager& settings = SettingsManager::instance();
+	const bool mode = settings.getSnapMode();
+	settings.overrideSnapMode(true);
+	const double grid = settings.getGridSpacing();
+	auto onGrid = [grid](double v) { return qAbs(v / grid - qRound(v / grid)) * grid < 0.01; };
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument("diagrams/arch-hsmbox.graphml"));
+	canvas.loadScene();
+	auto place = [&canvas](const QString& id) { return *canvas.archLayout()->element(id); };
+	// every block in turn, beside and over the neighbours grown to their texts
+	const QPointF moves[] = { QPointF(37, 61), QPointF(-83, 140), QPointF(64, -52) };
+	QStringList ids;
+	for (const ArchElementPlace& p : canvas.archLayout()->elements()) ids << QString::fromStdString(p.element->get_id());
+	for (const QString& id : ids) {
+		for (const QPointF& by : moves) {
+			const QPointF from = place(id).scene;
+			canvas.clearSelection();
+			drag(&canvas, from, from + by);
+			ArchElementPlace after = place(id);
+			QPointF at = after.symbolOnly() ? after.scene + after.ports.first().pos
+			                                : after.scene - QPointF(after.size.width() / 2, after.size.height() / 2);
+			QVERIFY2(onGrid(at.x()) && onGrid(at.y()), qPrintable(id));
+		}
+	}
+	// Alt keeps the point
+	const QPointF from = place("display").scene;
+	drag(&canvas, from, from + QPointF(13, 7), Qt::AltModifier);
+	QCOMPARE(place("display").scene, from + QPointF(13, 7));
+	settings.overrideSnapMode(mode);
+}
+
 void TestArch::test_property_edits()
 {
 	CyberiadaSMModel other(this);
@@ -679,6 +850,22 @@ void TestArch::test_property_edits()
 	// a junction keeps the id of the library
 	select("j1");
 	QVERIFY(!property("ID")->isEnabled());
+	// the ends of a wire (EDIT-ARCH-24)
+	select("w6");
+	QVERIFY(view->isArchEditRow(property("Source")) && property("Target")->valueText() == "uno.GND");
+	view->commitArchEdit(property("Target"), "uno.D7");
+	QCoreApplication::processEvents();
+	QCOMPARE(QString::fromStdString(static_cast<const Cyberiada::Connection*>(other.idToElement("w6"))
+	                                    ->target_element_id()), QString("uno:D7"));
+	select("w6");
+	view->commitArchEdit(property("Target"), "uno.USB");
+	QCoreApplication::processEvents();
+	QCOMPARE(view->lastArchError(), QString("a usb is not wired to a pin (ARCH-10)"));
+	select("w6");
+	view->commitArchEdit(property("Target"), "");
+	QCoreApplication::processEvents();
+	QCOMPARE(view->lastArchError(), QString("'' is not an end of a wire: <id>.<port> or a junction"));
+	QCOMPARE(other.undoStack()->count(), 3);
 	// a choice list: the value of the entry chosen
 	ArchEditor editor(&other, ArchElementItem::metrics());
 	QString error;
@@ -688,7 +875,7 @@ void TestArch::test_property_edits()
 	view->commitArchEdit(property("color"), "red");
 	QCoreApplication::processEvents();
 	QCOMPARE(record("led1", "color"), QString("red"));
-	QCOMPARE(other.undoStack()->count(), 4);
+	QCOMPARE(other.undoStack()->count(), 5);
 
 	// a level: one name row, edited, beside its kind and time
 	CyberiadaSMModel levels(this);

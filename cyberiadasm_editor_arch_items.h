@@ -198,6 +198,10 @@ public:
     QPointF labelPoint() const;
     // the bounds follow the route: the layout is known once the item is in the scene
     void updateBounds();
+    // the wire alone selected in a document that is edited: its ends have handles (EDIT-ARCH-24)
+    bool handlesShown() const;
+    // the handle at the scene point: the source's or the target's; false when there is none
+    bool handleAt(const QPointF& point, bool* source) const;
 
 private:
     const ArchWirePlace* place() const;

@@ -216,7 +216,8 @@ private:
 // one net, the power ports of one voltage in one (docs/ARCH.md, Opening and the nets)
 class ArchNets {
 public:
-    ArchNets(const Cyberiada::Document* document, const ArchLayout& layout);
+    // without: the id of a connection left out
+    ArchNets(const Cyberiada::Document* document, const ArchLayout& layout, const QString& without = QString());
 
     // the net of a port of an element or of a junction; -1 for none
     int portNet(const QString& element, const QString& port) const;

@@ -1,0 +1,15 @@
+# the levels on the grid (EDIT-ARCH-23): a level by its top left corner, the band of the Level tool by
+# its top and bottom, an element dropped into a band
+snap on
+grid 25
+press 10 -2
+drag 20 -20
+release 23 -55
+tool level
+press -60 612
+drag 0 650
+release 0 738
+tool select
+press 700 85
+drag 600 200
+release 317 661

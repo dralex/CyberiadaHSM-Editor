@@ -1,0 +1,19 @@
+# the drags on the grid (EDIT-ARCH-23): an inner wire segment by its free coordinate, an element by
+# its top left corner, a port along its side, a junction by its point; Alt keeps the point
+snap on
+grid 25
+press 215 100
+drag 222 100
+release 229 100
+press 45 80
+drag 55 120
+release 45 260
+press 328.63 321.19
+drag 330 335
+release 330 341
+press 245 80
+drag 255 90
+release 263 93
+press 245 160 alt
+drag 250 250
+release 253 263

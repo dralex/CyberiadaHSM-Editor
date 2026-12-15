@@ -763,7 +763,7 @@ private:
     // the boards of the library added to a list by their titles, the type as the data
     static void addBoardItems(QComboBox* combo);
     // the System tool: the file of the system, then its block at the point (EDIT-ARCH-19)
-    void slotArchSystem(const QString& type, const QPointF& point);
+    void slotArchSystem(const QString& type, const QPointF& point, double grid);
     void slotArchEditRefused(const QString& reason);
     QAction* actionArchWire = nullptr;
     QAction* actionArchJunction = nullptr;
