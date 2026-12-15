@@ -29,7 +29,7 @@ from polygon import catalog as CAT
 from polygon import coverage as COV
 from polygon import dump as D
 from polygon import oracles
-from polygon.drills import nesting, features, compound, text
+from polygon.drills import nesting, features, compound, text, arch
 from tests.helpers import GOOD
 
 ALL_DRILLS = [nesting.NestingDrill, nesting.PseudostateDrill,
@@ -38,7 +38,7 @@ ALL_DRILLS = [nesting.NestingDrill, nesting.PseudostateDrill,
               features.ResizeDrill, features.CopyPasteDrill,
               features.SubmachineDrill,
               compound.CompoundDrill,
-              text.MarkdownDrill, text.CodeDrill]
+              text.MarkdownDrill, text.CodeDrill, arch.ArchDrill]
 
 
 def dump_with_stack(name):
@@ -75,6 +75,24 @@ class DrillTest(unittest.TestCase):
         step1 = code.next(dump_with_stack("geometry"))
         self.assertTrue(step1[0][0].endswith("seed-code.py"))
         self.assertEqual(step1[3], "text-mode python")
+
+    def test_arch_drill_builds_blocks_and_wires(self):
+        cov = COV.Coverage(Path(tempfile.mkdtemp()) / "c.json")
+        ad = arch.ArchDrill(CAT.Catalog(), cov, 1, budget=12)
+        # the drill opens the arch seed, not the empty HSM start
+        self.assertTrue(ad.start_document.endswith("seed-arch.graphml"))
+        steps = []
+        while True:
+            step = ad.next(dump_with_stack("hierarchy"))
+            if step is None:
+                break
+            steps.append(step)
+        verbs = [l for step in steps for l in step[0]]
+        self.assertTrue(any(v.startswith("new-element ") for v in verbs))
+        self.assertTrue(any(v.startswith("new-wire ") for v in verbs))
+        self.assertTrue(any(v.startswith("rewire ") for v in verbs))
+        # every step carries an invariant fact and the kind 'arch'
+        self.assertTrue(all(step[2] == "arch" and step[3] for step in steps))
 
     def test_nesting_builds_a_chain(self):
         cov = COV.Coverage(Path(tempfile.mkdtemp()) / "c.json")

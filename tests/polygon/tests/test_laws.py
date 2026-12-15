@@ -372,3 +372,55 @@ class StandardTextLawTest(unittest.TestCase):
         second.parent = d.document.root
         self.assertIn("META-5", reqs(d))
 
+
+# a minimal architecture dump (battery B1 - resistor R1, one wire), as the editor
+# prints it: two blocks with a border port each, a routed connection B1.+ -> R1.1
+MINI_ARCH = """== document
+LocalDocument: {Document: {id: '', name: 'Architecture', geometry format: qt, meta: {name: 'Architecture'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Architecture'}, Element: {id: 'B1', name: 'B1', records: {'type': 'battery'}, geometry: (200; 200; 120; 80), elements: {Port: {id: 'B1:+', name: '+'}}}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor'}, geometry: (360; 200; 120; 80), elements: {Port: {id: 'R1:1', name: '1'}}}, Connection: {id: 'B1:+-R1:1', source: 'B1:+', target: 'R1:1'}}}}, bounding rect: (280; 200; 280; 80)}, format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'B1', pos: (200.00; 200.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port: {id: 'B1:+', pos: (0.00; -40.00), rect: (-4.00; -4.00; 17.22; 47.00)}
+    Element: {id: 'R1', pos: (360.00; 200.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port: {id: 'R1:1', pos: (-60.00; 12.50), rect: (-4.00; -4.00; 17.22; 25.00)}
+    Connection: {id: 'B1:+-R1:1', pos: (0.00; 0.00), rect: (192.00; 140.00; 116.00; 80.50)}
+      Route: {points: [(200.00; 160.00), (200.00; 148.00), (288.00; 148.00), (288.00; 212.50), (300.00; 212.50)], drawn, net: 'B1.+'}
+"""
+
+
+class ArchLawTest(unittest.TestCase):
+    """The architecture laws fire on an arch dump and never on an HSM one."""
+
+    def _arch(self):
+        return D.parse_dump(MINI_ARCH)
+
+    def _scene(self, dump, id_):
+        return dump.scene_items()[id_]
+
+    def test_the_fixture_is_arch_and_clean(self):
+        d = self._arch()
+        self.assertTrue(d.document.is_arch)
+        self.assertEqual(reqs(d), [])
+
+    def test_port_detached_from_its_block(self):
+        d = self._arch()
+        # fling the port far from its block (a move/reparent gone wrong)
+        self._scene(d, "B1:+").pos = (0.0, -400.0)
+        self.assertIn("ARCH-1", reqs(d))
+
+    def test_wire_end_off_its_anchor(self):
+        d = self._arch()
+        conn = self._scene(d, "B1:+-R1:1")
+        conn.routes[0][0] = (900.0, 900.0)       # the source end leaves the port
+        self.assertIn("ARCH-2", reqs(d))
+
+    def test_wire_names_a_missing_anchor(self):
+        d = self._arch()
+        d.document.find("B1:+-R1:1").target = "ghost"
+        self.assertIn("ARCH-2", reqs(d))
+
+    def test_arch_laws_silent_on_an_hsm_document(self):
+        # a plain state machine is not an arch dump: the arch laws never fire
+        d = wrap([node(D.KIND_SIMPLE, "n0", "A")])
+        self.assertFalse(getattr(d.document, "is_arch", False))
+        self.assertEqual([r for r in reqs(d) if r.startswith("ARCH-")], [])
+

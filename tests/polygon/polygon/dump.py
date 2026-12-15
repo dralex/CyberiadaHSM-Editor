@@ -322,7 +322,13 @@ class Document:
     root: Element
     file: str = ""
     format: str = ""
+    dialect: str = ""        # the gFormat string, e.g. Cyberiada-GraphML-Architecture-1.0
     meta: list = field(default_factory=list)
+
+    @property
+    def is_arch(self):
+        """The document is an architecture diagram (the arch dialect)."""
+        return "Architecture" in self.dialect
 
     def walk(self):
         return self.root.walk()
@@ -368,6 +374,7 @@ def parse_document(text):
     meta = _get(doc_entries, "meta", [])
     return Document(root=root, file=_get(entries, "file", ""),
                     format=_get(entries, "format", ""),
+                    dialect=_get(entries, "format_str", ""),
                     meta=meta if isinstance(meta, list) else [])
 
 

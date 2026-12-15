@@ -47,6 +47,7 @@ from .drills import nesting as DRILLS
 from .drills import features as DRILLF
 from .drills import compound as DRILLC
 from .drills import text as DRILLT
+from .drills import arch as DRILLA
 import json
 
 HARNESS_HINT = ("the LLM commands need the cybersphere agents harness (cybersphere-agents, "
@@ -171,6 +172,7 @@ DRILL_CLASSES = {
     "compound": DRILLC.CompoundDrill,
     "markdown": DRILLT.MarkdownDrill,
     "code": DRILLT.CodeDrill,
+    "arch": DRILLA.ArchDrill,
 }
 
 
@@ -194,12 +196,16 @@ def cmd_drill(args):
     catalog = CAT.Catalog()
     coverage = COV.Coverage(env.polygon / "coverage.json")
     which = list(DRILL_CLASSES) if args.which == "all" else [args.which]
-    start = env.polygon / "corpus" / "empty.graphml"
+    empty = env.polygon / "corpus" / "empty.graphml"
     total = 0
     for name in which:
         producer = DRILL_CLASSES[name](catalog, coverage, args.seed, budget=args.rounds)
         if getattr(args, "boundary", False) and hasattr(producer, "boundary"):
             producer.boundary = True
+        # a drill may name its own start document (the arch drill opens an
+        # architecture seed, so the oracle reruns resolve the element library)
+        seed_doc = getattr(producer, "start_document", None)
+        start = env.polygon / seed_doc if seed_doc else empty
         folder = S.session_folder(env.polygon, "drill-" + name, args.seed)
         session = S.Session(env, cfg, start, producer, _register(env), coverage, folder,
                             producer_name="drill:" + name, seed=args.seed, minimize=not args.no_minimize,

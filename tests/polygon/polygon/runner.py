@@ -82,12 +82,14 @@ class RunResult:
 
 def run(env, document, script=None, dump=False, stack=False, export=None,
         save=None, timeout=30.0, workdir=None, extra=(), text=False, dump_text=False,
-        strict=False, tabs=False, outline=False):
+        strict=False, tabs=False, outline=False, element_path=None):
     """Run the editor in batch mode on the document; the outputs go to the
     workdir. A script is a path to a script file. text shows the canvas texts
     (the polygon's full-functional mode); dump_text adds the == text section;
     tabs/outline add the == tabs / == outline sections (the open documents and
-    the active Markdown tab's outline)."""
+    the active Markdown tab's outline). element_path points the architecture
+    element library search at a folder (an arch document resolves its block
+    types there; it must be passed on every re-run so a reopen keeps them)."""
     command = [str(env.binary), "--batch", "--text" if text else "--no-text"]
     files = {}
     if script is not None:
@@ -107,6 +109,8 @@ def run(env, document, script=None, dump=False, stack=False, export=None,
         command.append("--dump-outline")
     if strict:
         command.append("--strict")
+    if element_path is not None:
+        command += ["--element-path", str(element_path)]
     if export is not None:
         command += ["--export", str(export)]
         files["export"] = str(export)

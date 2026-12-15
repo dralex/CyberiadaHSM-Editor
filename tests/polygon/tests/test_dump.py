@@ -92,6 +92,20 @@ class DumpTest(unittest.TestCase):
         self.assertLessEqual(abs(title.abs[0] - ox - title.pos[0]), 1.0)
         self.assertLessEqual(abs(title.abs[1] - oy - title.pos[1]), 1.0)
 
+    def test_arch_dialect_and_scene(self):
+        arch = load("arch-min")
+        self.assertTrue(arch.document.is_arch)
+        self.assertEqual(arch.document.dialect, "Cyberiada-GraphML-Architecture-1.0")
+        items = arch.scene_items()
+        # the arch scene carries blocks, their ports, junctions and routed wires
+        kinds = {it.kind for root in arch.scene for it in root.walk()}
+        self.assertTrue({"Element", "Port", "Connection"} <= kinds)
+        # a connection's source and target survive into the document
+        conn = arch.document.find("w1")
+        self.assertEqual((conn.source, conn.target), ("socket15:plus", "R1:1"))
+        # a plain state machine is not an arch document
+        self.assertFalse(load("hierarchy").document.is_arch)
+
     def test_text_tab(self):
         # a text tab dumps its own == text: fields and lines, no canvas text items
         text = (GOOD / "plugin-lang-open-output.txt").read_text()

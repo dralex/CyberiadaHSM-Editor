@@ -552,6 +552,77 @@ def machine_names(dump):                                 # EDIT-META-5
             seen[name] = m.id
 
 
+# --- architecture laws (the arch dialect: blocks, ports, wires) ----------
+# the arch canvas draws blocks (Element), their border ports (Port), junctions
+# (Junction) and routed wires (Connection); these laws run only on an arch
+# document (dump.document.is_arch) and leave an HSM dump untouched.
+ARCH_ELEMENT = "Element"
+ARCH_PORT = "Port"
+ARCH_CONNECTION = "Connection"
+
+
+def _is_arch(dump):
+    return dump.document is not None and dump.document.is_arch
+
+
+def arch_port_attached(dump):                            # EDIT-ARCH-1 (port stays on its block)
+    # a port is a dot on its element's border (docs/ARCH.md, the layout): its
+    # drawn dot stays on its block - its scene position lies within the block's
+    # drawn rect (padded so the dots stand clear). The plain logical rect is not
+    # the test: a board puts pins on a header, a device below a title band, and a
+    # block grows to a minimum size, so the dot legitimately sits off the stored
+    # w/h. What never holds is a dot flung away from its block - a port left
+    # floating in empty canvas after a move or a reparent (the arch analogue of
+    # the off-border EDGE-1). A virtual (unstored) port carries no scene item of
+    # its own; the editor places it on the border by construction, so it is exempt.
+    if not _is_arch(dump):
+        return
+    items = dump.scene_items()
+    for e in dump.document.walk():
+        if e.kind != ARCH_ELEMENT:
+            continue
+        block = items.get(e.id)
+        if block is None or _degenerate(block.rect):
+            continue
+        bx, by, bw, bh = block.abs_rect
+        for port in e.children:
+            if port.kind != ARCH_PORT:
+                continue
+            item = items.get(port.id)
+            if item is None:
+                continue
+            ox, oy = item.origin
+            if not (bx - TOL <= ox <= bx + bw + TOL and by - TOL <= oy <= by + bh + TOL):
+                yield Violation("ARCH-1", "port %s is detached from %s, at (%g; %g)"
+                                % (port.id, e.id, ox, oy))
+
+
+def arch_wire_ends_on_anchors(dump):                     # EDIT-ARCH-2 (wire meets its anchors)
+    # a connection's routed polyline begins and ends on the two anchors it names
+    # - a port's border dot or a junction (the EDGE-1 analogue for wires). A route
+    # endpoint left off its anchor is a wire "hanging in the air"; a source or
+    # target that names no existing anchor is a dangling wire.
+    if not _is_arch(dump):
+        return
+    items = dump.scene_items()
+    for e in dump.document.walk():
+        if e.kind != ARCH_CONNECTION:
+            continue
+        conn = items.get(e.id)
+        if conn is None or not conn.routes:
+            continue
+        ends = [p for route in conn.routes if route for p in (route[0], route[-1])]
+        for role, aid in (("source", e.source), ("target", e.target)):
+            anchor = items.get(aid)
+            if anchor is None:
+                yield Violation("ARCH-2", "wire %s names a missing %s anchor %r" % (e.id, role, aid))
+                continue
+            ax, ay = anchor.origin
+            if not any(abs(px - ax) <= TOL and abs(py - ay) <= TOL for px, py in ends):
+                yield Violation("ARCH-2", "wire %s does not meet its %s %s at (%g; %g)"
+                                % (e.id, role, aid, ax, ay))
+
+
 def scene_no_orphans(dump):                              # EDIT-UI-8
     # the editor's scene-graph self-audit (the == audit section): a graphics item
     # no live owner tracks - a handle a rebuild left in the scene, which an async
@@ -568,7 +639,8 @@ HARD = [unique_ids, no_cycle, endpoints_same_machine, composite_by_children,
         no_dangling, subject_targets, link_starts_on_comment, link_ends_on_choice, fragment_on_underline, link_fragment_no_target, one_initial_per_parent, one_history_per_kind, endpoint_kinds, submachine_children,
         meta_hidden, containment, no_overlap, points_named, submachine_reference,
         single_behaviour_blocks, event_names, event_handling, machine_names,
-        endpoint_on_border, loop_outside, scene_no_orphans]
+        endpoint_on_border, loop_outside,
+        arch_port_attached, arch_wire_ends_on_anchors, scene_no_orphans]
 GATED = []
 
 

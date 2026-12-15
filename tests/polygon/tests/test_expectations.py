@@ -61,6 +61,14 @@ class ExpectationTest(unittest.TestCase):
         self.assertEqual(len(X.evaluate("rect-inside node-0-0 node-0-0-1\nno-overlap node-0-0 node-0-0-1\n"
                                         "transition node-0-0-2 node-0-0-1", dump)), 3)
 
+    def test_arch_wire_fact(self):
+        dump = load("arch-min")
+        # a real connection holds; a bogus pair and a wrong direction fail
+        self.assertEqual(X.evaluate("wire socket15:plus R1:1\nexists j1", dump), [])
+        fails = X.evaluate("wire socket15:plus ghost\nwire R1:1 socket15:plus", dump)
+        self.assertEqual([f for f, _ in fails],
+                         ["wire socket15:plus ghost", "wire R1:1 socket15:plus"])
+
     def test_text_tab_facts(self):
         # a text-document dump has no == document; the text facts still apply
         dump = load("plugin-lang-open")

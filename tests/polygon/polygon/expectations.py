@@ -169,6 +169,13 @@ def check(fact, dump):
         if any(tr.source == t[1] and tr.target == t[2] for tr in doc.transitions()):
             return None
         return "no transition %s -> %s" % (t[1], t[2])
+    if verb == "wire":
+        # wire <src> <tgt>: an architecture connection between two anchors
+        if len(t) != 3:
+            return "usage: wire <src> <tgt>"
+        if any(c.source == t[1] and c.target == t[2] for c in doc.elements("Connection")):
+            return None
+        return "no wire %s -> %s" % (t[1], t[2])
     if verb == "action":
         if len(t) < 4:
             return "usage: action <id> <i> <text>"

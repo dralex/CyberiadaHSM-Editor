@@ -83,6 +83,12 @@ class Env:
         return self.tests / "diagrams"
 
     @property
+    def elements(self):
+        """The shipped architecture element library (the block type definitions
+        an arch document resolves through --element-path)."""
+        return self.root / "elements"
+
+    @property
     def polygon(self):
         return self.tests / "polygon"
 

@@ -334,6 +334,20 @@ steps (`oracles.Round.tier1` skips the diagram tiers when a dump carries no `== 
 the `== text`, `== tabs` and `== outline` sections (the latter two now parsed by `polygon/dump.py`)
 feed the `text-mode`, `text-line`, `text-modified` and `outline-heading`/`outline-headings` facts.
 
+The **architecture drill** (`arch`) reaches the architecture canvas (`EDITOR-SPEC` EDIT-ARCH,
+`docs/ARCH.md`) the diagram producers never touch. Its start document is the arch seed
+(`corpus/seed-arch.graphml`, a battery–resistor–led loop) rather than the empty HSM start, so the
+oracle reruns resolve the block types through `--element-path` (the shipped `elements/` library,
+threaded by `polygon/runner.py` and picked up for every rerun in `oracles.Round` when the start
+document is the arch dialect). It escalates the arch edits — `new-element` from the library,
+`new-wire`, `move`, `move-port`, `rewire`, `set-param`, `delete`, `undo`/`redo` — and each step
+rides the save-reopen and undo-all oracles plus two standing arch laws: **ARCH-1** (a port's drawn
+dot stays within its block, never flung into empty canvas — the arch analogue of the off-border
+`EDIT-EDGE-1`) and **ARCH-2** (a connection's routed polyline begins and ends on the two anchors it
+names, a port or a junction, and names no missing anchor). Both laws run only on an arch document
+(`dump.document.is_arch`, the `format_str` dialect) and are silent on a state machine. The `wire
+<src> <tgt>` fact names an architecture connection, as `transition` does for a diagram edge.
+
 Git is **not** a polygon drill, by design. Git state is stateful and external, so it is tested
 one-shot where a fresh repo is created first: the `git-*` batch CTests (a `.setup` shell-creates
 the repo in a clean dir, the editor script runs `stage`/`commit`/`branch`/`switch`/`compare`/
@@ -551,7 +565,10 @@ stored transition endpoint lying on its state's border, a rounded corner include
 `transition_handles` source/target points — an auto endpoint is exempt), a
 self-loop drawn outside its state (`EDGE-22`, its scene rect reaching past the state box), one
 initial per level, endpoint kinds, containment, sibling no-overlap, the hidden
-metainformation node) register as defects and are silent on the good corpus. The
+metainformation node, and, on an architecture document only (`dump.document.is_arch`), a
+port staying within its block (`ARCH-1`) and a connection's route meeting the two anchors it
+names (`ARCH-2`, from the `== scene` ports/junctions and routes)) register as defects and
+are silent on the good corpus. The
 fuzzer draws comment links too (`draw-link`: the transition tool from a comment to a state,
 a choice or another comment) and
 comments a selection (`comment-selection`: a state title or a comment body opened,

@@ -119,17 +119,33 @@ class Round:
         self.text = getattr(config, "text", True)   # show and check the canvas texts
         # the fields the format does not preserve are no difference
         self.ignore = set(CAT.format_profile()) | set(getattr(config, "ignore", ()))
+        # an architecture document resolves its block types through the element
+        # library; detect it from the start file and point every run (the main
+        # run and the reopen/strict/undo reruns) at the shipped library, so the
+        # types stay known on a reopen and new-element works
+        self.element_path = self._element_path()
+
+    def _element_path(self):
+        explicit = getattr(self.config, "element_path", None)
+        if explicit is not None:
+            return explicit
+        try:
+            head = self.start.read_text(errors="replace")
+        except OSError:
+            return None
+        return self.env.elements if "Cyberiada-GraphML-Architecture" in head else None
 
     def run(self, script_text, name, **options):
         script = runner.write_script(self.workdir / (name + ".script"), script_text)
         options.setdefault("text", self.text)
+        options.setdefault("element_path", self.element_path)
         return runner.run(self.env, self.start, script=script, timeout=self.config.timeout,
                           workdir=self.workdir, **options)
 
     def start_dump(self):
         if self._start_dump is None:
             result = runner.run(self.env, self.start, dump=True, timeout=self.config.timeout,
-                                workdir=self.workdir, text=self.text)
+                                workdir=self.workdir, text=self.text, element_path=self.element_path)
             self._start_dump = result
         return self._start_dump
 
@@ -255,7 +271,7 @@ class Round:
                                     "the save run exited %d: %s" % (save.exit, " ".join(save.messages()))))
         else:
             reopen = runner.run(self.env, saved, dump=True, timeout=self.config.timeout,
-                                workdir=self.workdir, text=self.text)
+                                workdir=self.workdir, text=self.text, element_path=self.element_path)
             findings += self._compare("save-reopen", main.stdout, reopen, "reopen")
             if getattr(self.config, "strict", True):
                 findings += self.strict_reload(saved)
@@ -266,7 +282,8 @@ class Round:
         standard's requirements the format cannot express structurally
         (PNST 1044 6.8, 8.1, 8.3) are checked by libcyberiadaml itself."""
         strict = runner.run(self.env, saved, dump=True, timeout=self.config.timeout,
-                            workdir=self.workdir, text=self.text, strict=True)
+                            workdir=self.workdir, text=self.text, strict=True,
+                            element_path=self.element_path)
         crash = crash_finding(strict, "strict")
         if crash:
             return [crash]

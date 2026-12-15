@@ -26,6 +26,7 @@ Cyberiada-GraphML, and verified law-clean and save-reopen stable before adoption
 | `orchestrate-grand.graphml` | generated (`tools/combine.py orchestrate-grand`) — vacuum-robot + maze-solver + turtle-square + dog, embedded (stress) |
 | `orchestrate-robot-ext.graphml` | generated (`tools/combine.py orchestrate-robot-ext`) — the robot orchestrator referencing the machines by file name (external) |
 | `orchestrate-home-ext.graphml` | generated (`tools/combine.py orchestrate-home-ext`) — the home orchestrator with external file references |
+| `seed-arch.graphml` | editor-generated (`new-architecture` + battery/resistor/led wired through `elements/`) — the start document of the architecture drill; the arch dialect `Cyberiada-GraphML-Architecture-1.0` |
 
 The gate is `tools/gate.py` (load, save to native, save/reopen stable, standing laws silent,
 strict reload through libcyberiadaml); the corpus was re-gated on 2026-09-24 against the
