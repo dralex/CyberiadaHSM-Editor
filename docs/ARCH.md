@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.12 (2026-12-15), the snap of the gestures and the ends of a wire moved
+**Document version:** 0.13 (2026-12-15), the comment links edited (`EDIT-ARCH-25`); 0.12
+(2026-12-15), the snap of the gestures and the ends of a wire moved
 (`EDIT-ARCH-23`, `EDIT-ARCH-24`); 0.11 (2026-12-15), the speed of the routing (`EDIT-ARCH-22`); 0.10
 (2026-12-15), stage 5, the project, done; 0.9 (2026-12-15), stage 5
 specified: `ProjectModel`, `ProjectService`, the dock, New Project; 0.8 (2026-12-15), stage 4d, the sub-architectures, done; 0.7 (2026-12-15), stage 4d, the sub-architectures: the `system` blocks and
@@ -294,11 +295,12 @@ the blocks are opened by their icons.
 | drag a level by its title | moves the band with its content |
 | drag a port | slides along the border of its element (as `EDIT-NODE-14`) |
 | a wire alone selected, drag a handle at its end | moves the end onto another port, a junction or another wire (a junction made there); anywhere else nothing changes |
+| a comment link selected, drag a handle at its end | as in HSM (`EDIT-EDGE-20`): slides along the border, onto another element, port, junction, level or wire it links there; nothing under the handle moves |
 | drag an inner wire segment | moves it across itself; the neighbouring segments stretch, the route stored with its ends; an end segment follows its port |
 | a press and a release in place | selects only (the start-drag distance): the port under the cursor, not the wires ending on it |
 | select a port, a wire or a junction | highlights the whole net |
 | hover a board pin | the number, the capabilities, the net |
-| Delete | an element with its wires; a wire (its junctions stay); a junction of two wires joins them into one, a junction of more wires is removed with them |
+| Delete | an element with its wires; a comment link, never its comment; a wire (its junctions stay); a junction of two wires joins them into one, a junction of more wires is removed with them |
 | F2, the properties | renames the id: a formal name unique in the document (ARCH-4) |
 | a click on a link icon; a double click on the run chip or on the body of an element with `architecture/` | opens the file |
 | the Level tool, a drag | a band across the drawn items holding the root content its centres are in; the kind the first of planning (1 s), scenario (10 ms), reaction (1 ms) the document has not, else `level` (10 ms); kind, time and name edited in the Properties |
@@ -366,6 +368,10 @@ Every edit is one undo step (the document snapshot, as in HSM).
   (`uno.D7` or a junction); a text row is applied when its
   line is left, a choice when chosen, each one `ArchEditor` edit; a refusal shows the reason at
   the cursor and puts the row back. The other rows are read-only.
+* A comment and the metainformation have their rows of HSM, edited as there; the rect of a comment
+  goes by the rules of `move`, and a note is laid out again after its text. The Subject Target
+  lists the elements, the stored ports (`uno.D7`), the junctions, the levels and the connections
+  (`EDIT-ARCH-25`).
 * A board shows its built-in settings (`serial.baud`) and the `run` file chooser.
 * *In the programs* is the instance the sync writes; the row is read-only.
 * The metainformation node: Name, Platform and the free parameters; from stage 6 the
@@ -434,7 +440,7 @@ Every edit is one undo step (the document snapshot, as in HSM).
 | a junction | `new-junction <x>,<y>` | on a drawn wire (within 4 px): the junction there, the wire broken into two at it |
 | a level | `new-level <kind> <time> <y> <height> [<name>]` | a band across the drawn items (the name: the kind), not over another band; the root elements, junctions and comments whose drawn centres it holds become its children, the band grown to hold them and its title |
 | delete | `delete <id>` (as HSM) | an element: with its ports, wires and comment links; a wire: its junctions stay; a junction of two wires: joined into one (the first keeps its id, label and links), of more: removed with them; a level: its content kept, moved to the root; the metainformation and a port: refused |
-| comments | `new-comment`, `update-comment`, the subjects (as HSM) | the root or a level the parent |
+| comments | `new-comment`, `update-comment`, the subjects (as HSM) | the root or a level the parent; a subject: an element, a stored port, a junction, a level or a connection |
 
 The tools (the left toolbar of `arch`, instead of the HSM ones):
 

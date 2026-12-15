@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.108 (2026-12-15), the snap of an architecture and the ends of its wires
+**Document version:** 0.109 (2026-12-15), the comment links of an architecture (`EDIT-ARCH-25`,
+`EDIT-STRUCT-12`); 0.108 (2026-12-15), the snap of an architecture and the ends of its wires
 moved (`EDIT-ARCH-23`, `EDIT-ARCH-24`); 0.107 (2026-12-15), the routing of an architecture
 repeated only for a
 changed drawing (`EDIT-ARCH-22`); 0.106 (2026-12-15), the project dock and menu, Open Project and New Project
@@ -200,7 +201,7 @@ over those rows; nothing more than the existing dump is needed.
   refused, as the strict reading of PNST 1044 does. A transition carries no name, so a **name**
   fragment on a transition is refused — only a data fragment of its label is valid (PNST 1044 8.5,
   `CGML-8.5-4`). A link or a retarget breaking these rules is refused and the subject stays as it
-  was. *PNST 1044 6.7/8.5*
+  was. In an architecture the targets are those of `EDIT-ARCH-25`. *PNST 1044 6.7/8.5*
 - `EDIT-STRUCT-13` MUST [U]: an edit of the target's text that leaves no field holding a
   fragment turns that subject into an element subject of the same target in the same undo
   step; the link keeps its source point and gets the box of `EDIT-EDGE-6`. *PNST 1044 6.7*
@@ -2758,6 +2759,14 @@ pushed again; a level holds its
   nothing holds it (`EDIT-ARCH-6`), a junction it left stays. A press on a port without the handle selects the port
   and slides it. The Source and the Target of the Properties and the verb `rewire` do the same.
   *design*
+- `EDIT-ARCH-25` MUST [A]: a comment of an architecture links to an element, a stored port, a
+  junction, a level or a connection, never to another comment or the metainformation
+  (ARCH-extension 11); a name fragment is taken from the name of the target, there are no data
+  fragments. The comment selected shows its links in the Properties, the targets listed as in the
+  wires (`uno.D7`); the list, the handles of a selected link (`EDIT-EDGE-20`) and the verbs of the
+  subjects retarget it. A dragged handle of a link moves nothing under it. A link ends on the drawn
+  border of a block, the dot of a port or a junction and the route of a wire; a press on that dot
+  is the port's or the junction's, as under a wire. Delete removes a selected link alone. *design*
 
 ### 4.24 Data and records — DATA
 
