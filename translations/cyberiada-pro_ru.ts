@@ -39,9 +39,22 @@
     </message>
 </context>
 <context>
+    <name>ArchElementItem</name>
+    <message>
+        <location filename="../cyberiadasm_editor_arch_items.cpp" line="+794"/>
+        <source>Open the program %1</source>
+        <translation type="unfinished">Открыть программу %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Open the architecture %1</source>
+        <translation type="unfinished">Открыть архитектуру %1</translation>
+    </message>
+</context>
+<context>
     <name>ArchItem</name>
     <message>
-        <location filename="../cyberiadasm_editor_arch_items.cpp" line="+131"/>
+        <location line="-646"/>
         <source>net: %1</source>
         <translation type="unfinished">цепь: %1</translation>
     </message>
@@ -247,7 +260,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="-126"/>
         <location line="+134"/>
         <location line="+216"/>
-        <location filename="../cyberiadasm_editor_scene_arch.cpp" line="+397"/>
+        <location filename="../cyberiadasm_editor_scene_arch.cpp" line="+417"/>
         <source>New comment</source>
         <translation>Новый комментарий</translation>
     </message>
@@ -1937,7 +1950,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>обновление геометрии</translation>
     </message>
     <message>
-        <location line="+283"/>
+        <location line="+287"/>
         <source>id</source>
         <translation>идентификатор</translation>
     </message>
@@ -1964,9 +1977,9 @@ Ctrl+клик мыши — открыть</translation>
         <translation>действие</translation>
     </message>
     <message>
-        <location line="-524"/>
+        <location line="-528"/>
         <location line="+22"/>
-        <location line="+533"/>
+        <location line="+537"/>
         <location line="+19"/>
         <location line="+114"/>
         <location line="+14"/>
@@ -1975,7 +1988,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>геометрия</translation>
     </message>
     <message>
-        <location line="-971"/>
+        <location line="-975"/>
         <source>document type</source>
         <translation>тип документа</translation>
     </message>
@@ -1990,7 +2003,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Архитектура</translation>
     </message>
     <message>
-        <location line="+510"/>
+        <location line="+514"/>
         <location line="+18"/>
         <source>label</source>
         <translation>подпись</translation>
@@ -2166,13 +2179,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1311"/>
+        <location line="+1322"/>
         <source>Element</source>
         <comment>Property name</comment>
         <translation>Элемент</translation>
     </message>
     <message>
-        <location line="-1310"/>
+        <location line="-1321"/>
         <location line="+21"/>
         <source>Geometry</source>
         <comment>Property name</comment>
@@ -2283,26 +2296,25 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1304"/>
         <source>Name</source>
         <comment>Property name</comment>
         <translation>Имя</translation>
     </message>
     <message>
-        <location line="-1303"/>
+        <location line="+1"/>
         <source>Submachine</source>
         <comment>Property name</comment>
         <translation>Вложенная машина состояний</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1313"/>
+        <location line="+1322"/>
         <source>Source</source>
         <comment>Property name</comment>
         <translation>Исходная вершина</translation>
     </message>
     <message>
-        <location line="-1312"/>
+        <location line="-1321"/>
         <source>Subject Target</source>
         <comment>Property name</comment>
         <translation>Цель предмета комментирования</translation>
@@ -2315,13 +2327,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1311"/>
+        <location line="+1320"/>
         <source>Target</source>
         <comment>Property name</comment>
         <translation>Целевая вершина</translation>
     </message>
     <message>
-        <location line="-1310"/>
+        <location line="-1319"/>
         <source>Trigger</source>
         <comment>Property name</comment>
         <translation>Событие</translation>
@@ -2651,7 +2663,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Редакториовать текст</translation>
     </message>
     <message>
-        <location line="+750"/>
+        <location line="+761"/>
         <source>Element Type</source>
         <comment>Property name</comment>
         <translation type="unfinished">Тип элемента</translation>
@@ -2735,14 +2747,14 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+15"/>
-        <location line="+18"/>
+        <location line="+16"/>
         <location line="+12"/>
         <source>Kind</source>
         <comment>Property name</comment>
         <translation type="unfinished">Вид</translation>
     </message>
     <message>
-        <location line="-28"/>
+        <location line="-26"/>
         <source>Number</source>
         <comment>Property name</comment>
         <translation type="unfinished">Номер</translation>
@@ -2756,7 +2768,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+3"/>
         <location line="+4"/>
-        <location line="+19"/>
+        <location line="+17"/>
         <source>Net</source>
         <comment>Property name</comment>
         <translation type="unfinished">Цепь</translation>
