@@ -4,6 +4,7 @@ LocalDocument: {Document: {id: '', name: 'Run', geometry format: qt, meta: {name
 platform/ ArduinoUno'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'hierarchy.graphml'}, geometry: (210; 90; 420; 180)}}}}, bounding rect: (210; 90; 420; 180)}, file: 'diagrams/arch-run.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
 == scene
     Element: {id: 'uno', pos: (210.00; 90.00), rect: (-214.50; -94.50; 429.00; 189.00)}
+      Link: {program: 'hierarchy.graphml', icon: (-163.84; 14.16)}
       Port (virtual): {name: 'USB', pos: (-210.00; 0.00)}
       Port (virtual): {name: 'D0', pos: (-182.00; -90.00)}
       Port (virtual): {name: 'D1', pos: (-154.00; -90.00)}

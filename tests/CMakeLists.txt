@@ -722,6 +722,8 @@ add_arch_edit_test(new arch-min arch-new-output.txt)
 # the tools and the drags of the canvas (stage 4c, docs/ARCH.md, Input): the dump after the gestures
 add_arch_edit_test(gesture-place arch-min arch-gesture-place-output.txt)
 add_arch_edit_test(gesture-drag arch-min arch-gesture-drag-output.txt)
+# a drag from a link icon moves the block, its file not opened (EDIT-ARCH-18)
+add_arch_edit_test(gesture-link arch-run arch-gesture-link-output.txt)
 add_arch_edit_test(gesture-wire arch-min arch-gesture-wire-output.txt)
 add_arch_edit_test(gesture-levels arch-levels arch-gesture-levels-output.txt)
 add_arch_edit_test(gesture-delete arch-min arch-gesture-delete-output.txt)
@@ -744,20 +746,26 @@ set_tests_properties(arch-edit-save PROPERTIES
   TIMEOUT 60
   ENVIRONMENT "${L0_ENVIRONMENT}")
 
-# the run chip opens its program in a tab (EDIT-ARCH-13)
-add_test(NAME arch-open
-  COMMAND ${CMAKE_COMMAND}
-    -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
-    -DINPUT=diagrams/arch-run.graphml
-    -DELEMENT_PATH=../elements
-    -DSCRIPT=scripts/arch-open.script
-    -DDUMP_TABS=1
-    -DNO_DUMP=1
-    -DEXPECTED=0
-    -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
-    -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/arch-open.out
-    -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/arch-open-output.txt
-    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+# the run chip opens its program in a tab by a double click (EDIT-ARCH-13) and by a click
+# (EDIT-ARCH-18), in a read-only tab too
+foreach(case open link link-read-only)
+  add_test(NAME arch-${case}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=diagrams/arch-run.graphml
+      -DELEMENT_PATH=../elements
+      -DSCRIPT=scripts/arch-${case}.script
+      -DDUMP_TABS=1
+      -DNO_DUMP=1
+      -DEXPECTED=0
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/arch-${case}.out
+      -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/arch-${case}-output.txt
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(arch-${case} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endforeach()
 # Save As writes the document as read and the copy reopens (EDIT-ARCH-14)
 add_test(NAME arch-save
   COMMAND ${CMAKE_COMMAND}
@@ -769,7 +777,7 @@ add_test(NAME arch-save
     -DSAVE_OUT=${CMAKE_CURRENT_BINARY_DIR}/arch-save.graphml
     -DSAVE_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/arch-links-saved.graphml
     -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
-set_tests_properties(arch-open arch-save PROPERTIES
+set_tests_properties(arch-save PROPERTIES
   TIMEOUT 60
   ENVIRONMENT "${L0_ENVIRONMENT}")
 

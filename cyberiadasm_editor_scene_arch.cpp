@@ -106,6 +106,19 @@ QString CyberiadaSMEditorScene::archPortAt(const QPointF& point, QString* port, 
     return found;
 }
 
+QString CyberiadaSMEditorScene::archLinkAt(const QPointF& point) const
+{
+    for (QGraphicsItem* item : items(point)) {
+        CyberiadaSMEditorAbstractItem* ci = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
+        if (!ci || !ci->getElement()) continue;
+        // what is drawn over the block takes the click
+        const ArchElementItem* element = dynamic_cast<const ArchElementItem*>(item);
+        ArchLink link;
+        return element && element->linkAt(element->mapFromScene(point), &link) ? link.file : QString();
+    }
+    return QString();
+}
+
 bool CyberiadaSMEditorScene::archEndAt(const QPointF& point, bool onWire, ArchWireEnd* end, QPointF* anchor) const
 {
     *end = ArchWireEnd();
@@ -234,11 +247,14 @@ bool CyberiadaSMEditorScene::archPress(QGraphicsSceneMouseEvent* event)
         QGraphicsScene::mousePressEvent(event);
         archDrag = ArchDrag();
         archDrag.press = p;
-        if (readOnly()) return true;
         const ArchLayout* layout = layoutOfArch.data();
         QString port;
         QPointF anchor;
         QString owner = archPortAt(p, &port, &anchor);
+        if (owner.isEmpty() && event->button() == Qt::LeftButton && event->modifiers() == Qt::NoModifier) {
+            archDrag.link = archLinkAt(p);
+        }
+        if (readOnly()) return true;
         const ArchElementPlace* ownerPlace = owner.isEmpty() ? nullptr : layout->element(owner);
         if (ownerPlace && !ownerPlace->symbolOnly()) {
             archDrag.kind = ArchDrag::Port;
@@ -353,8 +369,12 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
         ArchDrag drag = archDrag;
         archDrag = ArchDrag();
         archDropPreview();
-        // a press and release in place only selects
+        // a press and release in place only selects, on a link icon opens its file
         bool moved = drag.moved || QLineF(p, drag.press).length() >= QApplication::startDragDistance();
+        if (!moved && !drag.link.isEmpty()) {
+            requestOpenFile(drag.link);
+            return true;
+        }
         if (drag.kind == ArchDrag::None || !moved) return true;
         QPointF delta = p - drag.press;
         bool ok = true;

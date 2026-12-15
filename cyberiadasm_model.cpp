@@ -179,7 +179,7 @@ CyberiadaSMModel::CyberiadaSMModel(QObject *parent):
 	icons[Cyberiada::elementExitPoint] = QIcon(":/Icons/images/exit-point.png");
 	icons[Cyberiada::elementTransition] = QIcon(":/Icons/images/trans.png");;
 	// an architecture borrows the nearest kinds until its own tools (docs/ARCH.md, stage 4)
-	icons[Cyberiada::elementArchitecture] = icons[Cyberiada::elementSM];
+	icons[Cyberiada::elementArchitecture] = QIcon(":/Icons/images/arch-root.png");
 	icons[Cyberiada::elementArchElement] = icons[Cyberiada::elementSimpleState];
 	icons[Cyberiada::elementPort] = icons[Cyberiada::elementEntryPoint];
 	icons[Cyberiada::elementJunction] = icons[Cyberiada::elementChoice];
@@ -778,6 +778,10 @@ QIcon CyberiadaSMModel::getIndexIcon(const QModelIndex& index) const
 	// a not-drawn state machine (no geometry) carries the greyed icon (EDIT-STRUCT-11)
 	if (element->get_type() == Cyberiada::elementSM && !element->has_geometry()) {
 		return grayedSMIcon;
+	}
+	// the root of an architecture carries the icon of the architectures (EDIT-ARCH-21)
+	if (element->get_type() == Cyberiada::elementRoot && root && root->is_architecture()) {
+		return getElementIcon(Cyberiada::elementArchitecture);
 	}
 	return getElementIcon(element->get_type());
 }

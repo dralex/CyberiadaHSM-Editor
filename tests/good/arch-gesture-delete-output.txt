@@ -6,6 +6,7 @@ platform/ ArduinoUno
 geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'name': 'Прибор', 'serial.baud': '9600', 'run': 'instrument.graphml'}, geometry: (510; 280; 420; 160), elements: {Port: {id: 'uno:A1', name: 'A1', geometry: (-150; -80)}, Port: {id: 'uno:GND', name: 'GND', geometry: (-210; 40)}}}, Element: {id: 'socket15', name: 'socket15', records: {'type': 'socket', 'name': 'Гнездо 15 В', 'U_max': '16 V'}, geometry: (45; 80; 90; 40)}, Element: {id: 'R2', name: 'R2', records: {'type': 'resistor', 'R': '10 kOhm'}, geometry: (245; 160; 30; 80), elements: {Port: {id: 'R2:2', name: '2'}}}, Element: {id: 'in15', name: 'in15', records: {'type': 'pin', 'name': 'Вход 15 В'}, geometry: (230; 30; 60; 20)}, Connection: {id: 'w6', source: 'R2:2', target: 'uno:GND'}}}}, bounding rect: (360; 190; 720; 340)}, file: 'diagrams/arch-min.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
 == scene
     Element: {id: 'uno', pos: (538.63; 280.00), rect: (-214.50; -86.88; 429.00; 173.75)}
+      Link: {program: 'instrument.graphml', icon: (-163.84; 21.78)}
       Port (virtual): {name: 'USB', pos: (-210.00; 0.00)}
       Port (virtual): {name: 'D0', pos: (-182.00; -82.38)}
       Port (virtual): {name: 'D1', pos: (-154.00; -82.38)}

@@ -200,6 +200,7 @@ QSizeF ArchLayout::fitted(const ArchElementPlace& place, const QSizeF& size) con
         return QSizeF(qMax(size.width(), least.width()), qMax(size.height(), least.height()));
     }
     double width = metrics.titleWidth ? metrics.titleWidth(QString::fromStdString(place.element->get_id())) : 0;
+    if (metrics.linksWidth) width += metrics.linksWidth(place);
     QHash<QString, QStringList> sides;
     if (place.known) {
         for (const ElementPort& port : place.definition.ports) sides[port.side].append(port.name);

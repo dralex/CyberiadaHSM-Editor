@@ -440,6 +440,26 @@ void TestArch::test_open_file()
 	QCOMPARE(uno->fileAt(run.center()), QString("main.graphml"));
 	QCOMPARE(uno->fileAt(QPointF(run.left() - 1, run.center().y())), QString());
 	QCOMPARE(robot->fileAt(QPointF()), QString("robot.graphml"));
+	// the link icons: the program in the chip, the architecture at the right end of the title
+	// band, which otherwise renames (EDIT-ARCH-18)
+	QCOMPARE(uno->links().size(), 1);
+	QCOMPARE(uno->links().first().kind, ArchLink::Program);
+	QCOMPARE(uno->links().first().area, run);
+	QVERIFY(run.contains(uno->links().first().icon));
+	QCOMPARE(robot->links().size(), 1);
+	ArchLink link = robot->links().first();
+	QCOMPARE(link.kind, ArchLink::Architecture);
+	ArchLink found;
+	QVERIFY(robot->linkAt(link.icon.center(), &found));
+	QCOMPARE(found.file, QString("robot.graphml"));
+	QCOMPARE(robot->fileAt(link.icon.center()), QString("robot.graphml"));
+	QPointF band(link.icon.left() - link.icon.width(), link.icon.center().y());
+	QVERIFY(!robot->linkAt(band, &found));
+	QCOMPARE(robot->fileAt(band), QString());
+	QCOMPARE(scene->archLinkAt(robot->mapToScene(link.icon.center())), QString("robot.graphml"));
+	QCOMPARE(scene->archLinkAt(robot->mapToScene(QPointF())), QString());
+	ArchElementItem* ok = dynamic_cast<ArchElementItem*>(item("ok"));
+	QVERIFY(ok && ok->links().isEmpty());
 	QSignalSpy opened(scene, &CyberiadaSMEditorScene::openFileRequested);
 	scene->requestOpenFile("robot.graphml");
 	QCOMPARE(opened.count(), 1);

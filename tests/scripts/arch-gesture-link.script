@@ -1,0 +1,4 @@
+# pressed on the link icon and dragged: the block moves
+press 46 104
+drag 96 144
+release 96 144

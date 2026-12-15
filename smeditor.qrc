@@ -20,6 +20,9 @@
         <file>images/init-state.png</file>
         <file>images/logo.png</file>
         <file>images/sm-root.png</file>
+        <file>images/sm-root.svg</file>
+        <file>images/arch-root.png</file>
+        <file>images/arch-root.svg</file>
         <file>images/sm.png</file>
         <file>images/state-comp.png</file>
         <file>images/state.png</file>
@@ -56,6 +59,7 @@
         <file>images/redo.png</file>
         <file>images/document-new.png</file>
         <file>images/document-new-md.png</file>
+        <file>images/document-new-arch.png</file>
         <file>images/document-open.png</file>
         <file>images/terminal.png</file>
         <file>images/file-code.png</file>

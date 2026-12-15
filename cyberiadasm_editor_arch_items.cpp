@@ -22,6 +22,7 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QFontMetricsF>
+#include <QFile>
 #include <QGraphicsSceneMouseEvent>
 #include <QPainter>
 #include <QPainterPathStroker>
@@ -35,6 +36,7 @@
 #include "element_library.h"
 #include "fontmanager.h"
 #include "settings_manager.h"
+#include "svg_markers.h"
 
 static const double PORT_RADIUS = 3;
 static const double PORT_LABEL_GAP = 2;
@@ -64,7 +66,11 @@ static const QColor LEVEL_BORDER(200, 205, 215);
 static const QColor INTERNAL_FILL(248, 248, 248);
 static const char* const UNKNOWN_MARK = "?";
 static const char* const TITLE_SEPARATOR = " · ";
-static const char* const RUN_MARK = "▣ run ";
+static const char* const RUN_MARK = "run ";
+// between a link icon and what is beside it
+static const double LINK_GAP = 4;
+static const char* const PROGRAM_ICON = ":/Icons/images/sm-root.svg";
+static const char* const ARCHITECTURE_ICON = ":/Icons/images/arch-root.svg";
 
 static bool showText()
 {
@@ -92,6 +98,17 @@ static QFont portFont()
 static bool isBoard(const ArchElementPlace& place)
 {
     return place.known && place.definition.kind == "board";
+}
+
+static const Cyberiada::ArchElement* archElement(const ArchElementPlace& place)
+{
+    return static_cast<const Cyberiada::ArchElement*>(place.element);
+}
+
+// a link icon is as high as the title beside it
+static double linkSide()
+{
+    return QFontMetricsF(titleFont()).height();
 }
 
 static bool symbolOnly(const ArchElementPlace& place)
@@ -274,6 +291,7 @@ ArchMetrics ArchElementItem::metrics()
     m.titleWidth = [](const QString& text) {
         return QFontMetricsF(titleFont()).horizontalAdvance(text) + 2 * TITLE_PADDING;
     };
+    m.linksWidth = linksWidth;
     m.portWidth = [](const QString& name) {
         return QFontMetricsF(portFont()).horizontalAdvance(name) + PORT_RADIUS + 2 * PORT_LABEL_GAP;
     };
@@ -286,8 +304,85 @@ ArchMetrics ArchElementItem::metrics()
 
 QRectF ArchElementItem::titleRect() const
 {
+    const ArchElementPlace* p = place();
+    if (p && isBoard(*p)) {
+        QRectF inner = boardInner();
+        return QRectF(inner.left(), inner.top(), inner.width(), QFontMetricsF(titleFont()).height());
+    }
     QRectF r = block();
     return QRectF(r.left(), r.top(), r.width(), qMin(r.height(), titleBand()));
+}
+
+QList<ArchLink> ArchElementItem::titleLinks(const ArchElementPlace& place)
+{
+    QList<ArchLink> result;
+    if (place.element->get_type() != Cyberiada::elementArchElement || place.symbolOnly()) return result;
+    const Cyberiada::ArchElement* arch = archElement(place);
+    ArchLink link;
+    if (!isBoard(place) && !arch->get_run().empty()) {
+        link.kind = ArchLink::Program;
+        link.file = QString::fromStdString(arch->get_run());
+        result.append(link);
+    }
+    if (arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
+        link.kind = ArchLink::Architecture;
+        link.file = QString::fromStdString(arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE));
+        result.append(link);
+    }
+    return result;
+}
+
+double ArchElementItem::linksWidth(const ArchElementPlace& place)
+{
+    return titleLinks(place).size() * (linkSide() + LINK_GAP);
+}
+
+QList<ArchLink> ArchElementItem::links() const
+{
+    QList<ArchLink> result;
+    const ArchElementPlace* p = place();
+    if (!p) return result;
+    const double side = linkSide();
+    result = titleLinks(*p);
+    QRectF band = titleRect();
+    double x = band.right() - (isBoard(*p) ? 0 : TITLE_PADDING);
+    for (int i = result.size() - 1; i >= 0; i--) {
+        x -= side;
+        result[i].icon = result[i].area = QRectF(x, band.center().y() - side / 2, side, side);
+        x -= LINK_GAP;
+    }
+    QRectF run = runRect();
+    if (!run.isNull()) {
+        ArchLink link;
+        link.kind = ArchLink::Program;
+        link.file = QString::fromStdString(archElement(*p)->get_run());
+        link.icon = QRectF(run.left() + BOARD_PADDING, run.center().y() - side / 2, side, side);
+        link.area = run;
+        result.prepend(link);
+    }
+    return result;
+}
+
+bool ArchElementItem::linkAt(const QPointF& pos, ArchLink* link) const
+{
+    for (const ArchLink& l : links()) {
+        if (!l.area.contains(pos)) continue;
+        *link = l;
+        return true;
+    }
+    return false;
+}
+
+void ArchElementItem::paintLinkIcon(QPainter* painter, const QRectF& rect, ArchLink::Kind kind)
+{
+    // drawn from the SVG at any zoom and in the exports
+    auto read = [](const char* name) {
+        QFile file(name);
+        return file.open(QIODevice::ReadOnly) ? expandSvgMarkers(file.readAll()) : QByteArray();
+    };
+    static QSvgRenderer program(read(PROGRAM_ICON));
+    static QSvgRenderer architecture(read(ARCHITECTURE_ICON));
+    (kind == ArchLink::Program ? program : architecture).render(painter, rect);
 }
 
 QRectF ArchElementItem::contentRect(const ArchElementPlace& place)
@@ -406,7 +501,8 @@ QSizeF ArchElementItem::boardMinimum(const ArchElementPlace& place)
 {
     QFontMetricsF title(titleFont()), text(textFont());
     QString id = QString::fromStdString(place.element->get_id());
-    double width = title.horizontalAdvance(place.title.isEmpty() ? id : id + QString::fromUtf8(TITLE_SEPARATOR) + place.title);
+    double width = title.horizontalAdvance(place.title.isEmpty() ? id : id + QString::fromUtf8(TITLE_SEPARATOR) + place.title) +
+                   linksWidth(place);
     double height = title.height();
     const double chip = text.height() + 2 * BOARD_PADDING;
     ElementLibrary& library = ElementLibrary::instance();
@@ -421,11 +517,11 @@ QSizeF ArchElementItem::boardMinimum(const ArchElementPlace& place)
         width = qMax(width, row);
         height += BOARD_GAP + chip;
     }
-    std::string run = static_cast<const Cyberiada::ArchElement*>(place.element)->get_run();
+    std::string run = archElement(place)->get_run();
     if (!run.empty()) {
-        width = qMax(width, text.horizontalAdvance(QString::fromUtf8(RUN_MARK) + QString::fromStdString(run)) +
-                                2 * BOARD_PADDING);
-        height += BOARD_GAP + chip;
+        QSizeF size = runSize(QString::fromStdString(run));
+        width = qMax(width, size.width());
+        height += BOARD_GAP + size.height();
     }
     return QSizeF(width + 2 * BOARD_PADDING + boardLabelSpace(place, "left") + boardLabelSpace(place, "right"),
                   height + 2 * BOARD_PADDING + boardLabelSpace(place, "top") + boardLabelSpace(place, "bottom"));
@@ -452,6 +548,14 @@ QList<QRectF> ArchElementItem::internalRects() const
     return rects;
 }
 
+// the program icon and the name of its file
+QSizeF ArchElementItem::runSize(const QString& file)
+{
+    QFontMetricsF text(textFont());
+    return QSizeF(linkSide() + LINK_GAP + text.horizontalAdvance(RUN_MARK + file) + 2 * BOARD_PADDING,
+                  qMax(linkSide(), text.height()) + 2 * BOARD_PADDING);
+}
+
 QRectF ArchElementItem::runRect() const
 {
     const ArchElementPlace* p = place();
@@ -462,15 +566,16 @@ QRectF ArchElementItem::runRect() const
     double h = text.height() + 2 * BOARD_PADDING;
     double y = inner.top() + title.height() + BOARD_GAP;
     if (!p->definition.internal.isEmpty()) y += h + BOARD_GAP;
-    QString chip = QString::fromUtf8(RUN_MARK) + QString::fromStdString(arch->get_run());
-    return QRectF(inner.left(), y, text.horizontalAdvance(chip) + 2 * BOARD_PADDING, h);
+    return QRectF(QPointF(inner.left(), y), runSize(QString::fromStdString(arch->get_run())));
 }
 
 QString ArchElementItem::fileAt(const QPointF& pos) const
 {
     const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
-    QRectF run = runRect();
-    if (!run.isNull() && run.contains(pos)) return QString::fromStdString(arch->get_run());
+    ArchLink link;
+    if (linkAt(pos, &link)) return link.file;
+    // the title band renames
+    if (titleRect().contains(pos)) return QString();
     if (arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
         return QString::fromStdString(arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE));
     }
@@ -546,16 +651,16 @@ void ArchElementItem::paintSymbol(QPainter* painter, const QRectF& area, const Q
 void ArchElementItem::paintBoard(QPainter* painter, const QColor& color) const
 {
     const ArchElementPlace* p = place();
-    const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
     QRectF inner = boardInner();
     QFontMetricsF title(titleFont());
     if (showText()) {
+        double room = inner.width() - linksWidth(*p);
         painter->setFont(titleFont());
         painter->setPen(color);
         QString text = elementId + QString::fromUtf8(TITLE_SEPARATOR) + p->title;
         // the id stays whole, the title goes first
-        if (title.horizontalAdvance(text) > inner.width()) text = title.elidedText(elementId, Qt::ElideRight, inner.width());
-        painter->drawText(QRectF(inner.left(), inner.top(), inner.width(), title.height()),
+        if (title.horizontalAdvance(text) > room) text = title.elidedText(elementId, Qt::ElideRight, room);
+        painter->drawText(QRectF(inner.left(), inner.top(), room, title.height()),
                           Qt::AlignLeft | Qt::AlignVCenter, text);
     }
     ElementLibrary& library = ElementLibrary::instance();
@@ -577,8 +682,8 @@ void ArchElementItem::paintBoard(QPainter* painter, const QColor& color) const
         painter->setBrush(Qt::white);
         painter->drawRoundedRect(run, BOARD_PADDING, BOARD_PADDING);
         if (showText()) {
-            painter->drawText(run, Qt::AlignCenter,
-                              QString::fromUtf8(RUN_MARK) + QString::fromStdString(arch->get_run()));
+            painter->drawText(run.adjusted(BOARD_PADDING + linkSide() + LINK_GAP, 0, 0, 0), Qt::AlignLeft | Qt::AlignVCenter,
+                              RUN_MARK + QString::fromStdString(archElement(*p)->get_run()));
         }
     }
 }
@@ -626,13 +731,13 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
                 title += QString::fromUtf8(TITLE_SEPARATOR) + p->title;
             }
             QFontMetricsF tf(titleFont()), fm(textFont());
-            double room = band.width() - 2 * TITLE_PADDING;
+            double room = band.width() - 2 * TITLE_PADDING - linksWidth(*p);
             if (showText()) {
                 // the id stays whole, the title goes first
                 if (tf.horizontalAdvance(title) > room) title = tf.elidedText(elementId, Qt::ElideRight, room);
                 painter->setFont(titleFont());
-                painter->drawText(band.adjusted(TITLE_PADDING, 0, -TITLE_PADDING, 0), Qt::AlignLeft | Qt::AlignVCenter,
-                                  title);
+                painter->drawText(QRectF(band.left() + TITLE_PADDING, band.top(), room, band.height()),
+                                  Qt::AlignLeft | Qt::AlignVCenter, title);
             }
             bool inside = parametersInside(*p, parameters);
             QRectF text = outside(*p);
@@ -654,6 +759,7 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
             QRectF area(content.left(), top, content.width(), r.bottom() - top);
             paintSymbol(painter, area, color);
         }
+        for (const ArchLink& link : links()) paintLinkIcon(painter, link.icon, link.kind);
     }
     // the virtual ports; the stored ones are items of their own
     const ArchNets* n = nets();
@@ -680,6 +786,15 @@ void ArchElementItem::hoverMoveEvent(QGraphicsSceneHoverEvent* event)
                 break;
             }
         }
+    }
+    // the hand over a link icon: a click opens its file
+    CyberiadaSMEditorScene* s = archScene();
+    ArchLink link;
+    if (tip.isEmpty() && s && s->getCurrentTool() == ToolType::Select && linkAt(event->pos(), &link)) {
+        tip = (link.kind == ArchLink::Program ? tr("Open the program %1") : tr("Open the architecture %1")).arg(link.file);
+        setCursor(Qt::PointingHandCursor);
+    } else {
+        unsetCursor();
     }
     // the element's own tip otherwise
     if (!tip.isEmpty()) setToolTip(tip);

@@ -1,0 +1,3 @@
+# a click on the run chip of the board opens its program (EDIT-ARCH-18); on its title it selects
+click 60 45
+click 46 104

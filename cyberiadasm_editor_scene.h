@@ -88,6 +88,8 @@ public:
     void requestOpenFile(const QString& file);
     // F2 or a double click on a title band: the window asks for the new id (EDIT-ARCH-13)
     void requestArchRename(const QString& id) { emit archRenameRequested(id); }
+    // the file of the link icon at the point (EDIT-ARCH-18); empty for none
+    QString archLinkAt(const QPointF& point) const;
     // the element type of the element tool of an architecture (EDIT-ARCH-3)
     void setArchElementType(const QString& type) { archElementType = type; }
     QString archToolElementType() const { return archElementType; }
@@ -260,6 +262,8 @@ private:
         // the absolute point the item is anchored at: its centre, the port, the junction
         QPointF origin;
         bool moved = false;
+        // the file of the link icon under the press: a release in place opens it
+        QString link;
     } archDrag;
     struct ArchWireDraw {
         bool active = false;

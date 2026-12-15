@@ -7,6 +7,7 @@ geometry/ short'}, Level: {id: 'lScenario', name: 'Scenario', records: {'level':
 == scene
     Level: {id: 'lScenario', pos: (300.00; 90.00), rect: (-301.00; -107.38; 602.00; 214.75)}
       Element: {id: 'uno', pos: (-80.00; 10.00), rect: (-204.50; -86.88; 409.00; 173.75)}
+        Link: {program: 'blink.graphml', icon: (-153.84; 21.78)}
         Port (virtual): {name: 'D0', pos: (-173.33; -82.38)}
         Port (virtual): {name: 'D1', pos: (-146.67; -82.38)}
         Port (virtual): {name: 'D2', pos: (-120.00; -82.38)}

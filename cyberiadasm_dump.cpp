@@ -47,6 +47,7 @@
 #include "smeditor_window.h"
 #include "cyberiadasm_model.h"
 #include "cyberiadasm_editor_scene.h"
+#include "cyberiadasm_editor_arch_items.h"
 #include "editable_text_item.h"
 #include "settings_manager.h"
 #include "element_library.h"
@@ -173,6 +174,14 @@ static void dumpArchPlaces(CyberiadaSMEditorScene* scene, const Cyberiada::Eleme
 	if (element->get_type() == Cyberiada::elementArchElement) {
 		const ArchElementPlace* place = layout->element(id);
 		if (!place) return;
+		const ArchElementItem* item = dynamic_cast<const ArchElementItem*>(scene->getMap().value(element->get_id(), NULL));
+		for (const ArchLink& link : item ? item->links() : QList<ArchLink>()) {
+			QPointF p = link.icon.center();
+			os << indent << "Link: {" << (link.kind == ArchLink::Program ? "program" : "architecture")
+			   << ": '" << link.file.toStdString() << "', "
+			   << QString("icon: (%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y())).toStdString()
+			   << "}" << std::endl;
+		}
 		for (const ArchPortPlace& port : place->ports) {
 			if (port.port) continue;
 			os << indent << "Port (virtual): {name: '" << port.name.toStdString() << "', "

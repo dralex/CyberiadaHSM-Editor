@@ -47,6 +47,17 @@ struct ArchPortStyle {
     double maxWidth = DBL_MAX;
 };
 
+// a link of a block: a click on its icon opens the program or the architecture (EDIT-ARCH-18)
+struct ArchLink {
+    enum Kind { Program, Architecture };
+    Kind kind = Program;
+    // as stored: relative to the document
+    QString file;
+    // in the item coordinates; the area is what a click takes: the icon, the chip of a board
+    QRectF icon;
+    QRectF area;
+};
+
 // read-only in stage 3: selectable, not movable; the scene's ArchLayout gives the geometry
 class ArchItem: public CyberiadaSMEditorAbstractItem {
     Q_OBJECT
@@ -86,6 +97,10 @@ public:
     void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
     QPainterPath shape() const override;
 
+    // the link icons: the program, the architecture
+    QList<ArchLink> links() const;
+    // the link under the point; false for none
+    bool linkAt(const QPointF& pos, ArchLink* link) const;
     // the file a double click at the point opens, relative to the document; empty for none
     QString fileAt(const QPointF& pos) const;
     // View > Compact pins hides an unwired board pin
@@ -100,6 +115,7 @@ public:
     // the board areas (docs/ARCH.md, Drawing), in the item coordinates
     QList<QRectF> internalRects() const;
     QRectF runRect() const;
+    static void paintLinkIcon(QPainter* painter, const QRectF& rect, ArchLink::Kind kind);
 
 protected:
     void hoverMoveEvent(QGraphicsSceneHoverEvent* event) override;
@@ -108,8 +124,14 @@ protected:
 private:
     const ArchElementPlace* place() const;
     QRectF block() const;
+    // the title band; of a board, its title line
     QRectF titleRect() const;
     QRectF boardInner() const;
+    // the icons of the title band in their order; a board has its program in the run chip
+    static QList<ArchLink> titleLinks(const ArchElementPlace& place);
+    // the width they take at the right end of the band
+    static double linksWidth(const ArchElementPlace& place);
+    static QSizeF runSize(const QString& file);
     // a device's block between the name columns of its sides of several ports
     static QRectF contentRect(const ArchElementPlace& place);
     // the parameter lines fit under the title band, else they go under the block

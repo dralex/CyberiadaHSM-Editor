@@ -54,6 +54,8 @@ struct ArchMetrics {
     double symbolArea = 0;
     // the width the title band needs for a text
     std::function<double(const QString&)> titleWidth;
+    // the width the link icons of a block take in its title band
+    std::function<double(const ArchElementPlace&)> linksWidth;
     // the width a port name takes beside its dot
     std::function<double(const QString&)> portWidth;
     // the text drawn outside a block (its parameter lines), relative to its centre; null

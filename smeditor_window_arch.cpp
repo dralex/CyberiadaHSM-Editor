@@ -187,7 +187,7 @@ void CyberiadaSMEditorWindow::initArchTools()
     }
 
     // File > New > Architecture..., after the automaton
-    actionNewArchitecture = new QAction(tr("Architecture..."), this);
+    actionNewArchitecture = new QAction(QIcon(":/Icons/images/document-new-arch.png"), tr("Architecture..."), this);
     actionNewArchitecture->setObjectName("actionNewArchitecture");
     QList<QAction*> news = menuNew->actions();
     int fa = news.indexOf(actionNewFA);

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 67.733333 67.733333">
+<!-- the architecture: a board and two devices on its wires, in the frame of sm-root -->
+<g stroke="#000000" stroke-width="2.5153">
+<rect x="7.53" y="7.53" width="52.68" height="52.68" fill="none"/>
+<path d="M33 21.5H43M33 46.2H43" stroke-width="2" fill="none"/>
+<rect x="13.5" y="16.4" width="19.5" height="35" fill="#5599ff"/>
+<rect x="42.5" y="14.7" width="12" height="13.5" fill="#ffcc00"/>
+<rect x="42.5" y="39.4" width="12" height="13.5" fill="#ffcc00"/>
+</g>
+<circle cx="33" cy="21.5" r="3"/>
+<circle cx="33" cy="46.2" r="3"/>
+</svg>

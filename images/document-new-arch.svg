@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 67.733333 67.733333">
+<!-- arch-root on the page of document-new -->
+<path d="M50.92 53.76H16.81V13.97H36.14L50.92 29.89Z" fill="#ffffff" stroke="#000000" stroke-width="2.4" stroke-linejoin="round"/>
+<g stroke="#000000" stroke-width="1.5">
+<path d="M31.5 32.5H38M31.5 43H38" stroke-width="1.2" fill="none"/>
+<rect x="21.5" y="27" width="10" height="19.5" fill="#5599ff"/>
+<rect x="38" y="29" width="7.5" height="7.5" fill="#ffcc00"/>
+<rect x="38" y="39.5" width="7.5" height="7" fill="#ffcc00"/>
+</g>
+<circle cx="31.5" cy="32.5" r="1.8"/>
+<circle cx="31.5" cy="43" r="1.8"/>
+</svg>
