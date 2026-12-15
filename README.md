@@ -58,6 +58,14 @@ The most interesting plugins are:
 * ![HSM-ROS2 Node Generator](https://github.com/kruzhok-team/hsm_robot_ros_generator): generating and checking HSM-based ROS2 code; 
 * ![HSM-ROS2 Turtle](https://github.com/dralex/turtle_driver): running ROS2 turtle controlled by a HSM diagram;
 
+## Projects
+
+A Cyberiada project is a folder with a `CYBERIADA.md`: the overview, whose links name the
+ontology, the architecture, the programs and the data description of a system
+([docs/PROJECT.md](docs/PROJECT.md)). Project > New Project... makes one with its files and its
+git repository, Open Project... opens one; the Project dock lists the files by their roles and
+marks the missing and the wrong ones.
+
 ## Git
 
 The editor shows and changes the git repository of the active tab itself

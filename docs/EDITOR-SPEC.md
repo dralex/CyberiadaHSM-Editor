@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.105 (2026-12-15), the project dock and menu, Open Project and New Project
+**Document version:** 0.106 (2026-12-15), the project dock and menu, Open Project and New Project
+implemented (stage 5, `EDIT-PROJ-1..5`, `12`, of `EDIT-PROJ-9` the verbs of the stage); 0.105 (2026-12-15), the project dock and menu, Open Project and New Project
 specified in detail (stage 5, §4.22, `EDIT-PROJ-1..5`, `9`, `12`); 0.104 (2026-12-15), the sub-architectures implemented (stage 4d, §4.23,
 `EDIT-ARCH-18..21`): an architecture not saved yet takes no reference, a system block is drawn as
 wide as its title; 0.103 (2026-12-15), the sub-architectures, the link icons of the programs and
@@ -2538,7 +2539,8 @@ Markdown in 0.87; the list items of Markdown in 0.93.
 A Cyberiada project is a git work tree with `CYBERIADA.md`: the overview and the links to the
 ontology, the architecture, the programs and the data description by role. The vision and the
 interface are `docs/PROJECT.md`, the architecture `docs/ARCH.md`. Specified in 0.98; the
-element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 0.99; 0.105 details stage 5:
+element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 0.99; 0.105 details and 0.106
+implements stage 5:
 `EDIT-PROJ-1..5`, `EDIT-PROJ-12`, and of `EDIT-PROJ-9` `project open`, `project new` and
 `--dump-project`. The entries of the later stages are not in the menu before they work:
 Records, Record Measurements... (stage 8), Create Architecture..., Check Project (stage 6),

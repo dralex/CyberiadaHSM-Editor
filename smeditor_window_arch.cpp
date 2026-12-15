@@ -56,8 +56,6 @@ static const double ICON_INSET = 2;
 static const char* const KIND_BOARD = "board";
 static const char* const KIND_VIRTUAL = "virtual";
 static const char* const KIND_SYSTEM = "system";
-// a platform name, an example: not translated
-static const char* const PLATFORM_EXAMPLE = "ArduinoUno";
 
 enum class ArchIcon { Wire, Junction, Level, Board, Block };
 
@@ -363,21 +361,26 @@ void CyberiadaSMEditorWindow::slotArchEditRefused(const QString& reason)
     GestureLog::instance().logGesture("# refused: " + reason);
 }
 
+void CyberiadaSMEditorWindow::addBoardItems(QComboBox* combo)
+{
+    for (const QString& id : ElementLibrary::instance().ids()) {
+        const ElementDefinition* d = ElementLibrary::instance().definition(id);
+        if (d && d->readable && d->kind == KIND_BOARD) combo->addItem(elementIcon(*d), elementTitle(*d), id);
+    }
+}
+
 void CyberiadaSMEditorWindow::slotNewArchitecture()
 {
     QDialog dialog(this);
     dialog.setWindowTitle(tr("New Architecture"));
     QFormLayout* form = new QFormLayout(&dialog);
     QLineEdit* platform = new QLineEdit(&dialog);
-    platform->setPlaceholderText(PLATFORM_EXAMPLE);
+    platform->setPlaceholderText(ARCH_PLATFORM_EXAMPLE);
     platform->setToolTip(tr("Empty for an architecture of other systems, which runs no program itself"));
     form->addRow(tr("Platform:"), platform);
     QComboBox* board = new QComboBox(&dialog);
     board->addItem(tr("(none)"), QString());
-    for (const QString& id : ElementLibrary::instance().ids()) {
-        const ElementDefinition* d = ElementLibrary::instance().definition(id);
-        if (d && d->readable && d->kind == KIND_BOARD) board->addItem(elementIcon(*d), elementTitle(*d), id);
-    }
+    addBoardItems(board);
     form->addRow(tr("Board:"), board);
     QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
     form->addRow(buttons);

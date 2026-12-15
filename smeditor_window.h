@@ -35,6 +35,7 @@
 #include "cyberiadasm_editor_document.h"
 #include "text_document.h"
 #include "diff_document.h"
+#include "project_model.h"
 #include "repository_service.h"
 #include "text_diff_document.h"
 #include "plugin_runner.h"
@@ -55,6 +56,10 @@ class PluginDock;
 class FindBar;
 class DiskBar;
 class RepositoryView;
+struct NewProject;
+class QComboBox;
+class ProjectService;
+class ProjectView;
 class HistoryView;
 class MergeDialog;
 class QFileSystemWatcher;
@@ -181,6 +186,20 @@ public:
     bool                    answerDiskBar(const QString& answer, QString* error);
     // the bar above the page of the active tab
     DiskBar*                diskBar() const { return m_diskBar; }
+
+    // PROJ (EDIT-PROJ-1..5, docs/ARCH.md): the project of the active tab's file, invalid outside one
+    const ProjectModel&     project() const;
+    // it is read again for the active tab
+    void                    updateProject();
+    ProjectView*            projectView() const { return m_projectView; }
+    QDockWidget*            projectDock = nullptr;
+    QAction*                actionProject = nullptr;
+    // the overview of a folder or of a CYBERIADA.md opened (EDIT-PROJ-5)
+    bool                    openProject(const QString& path, QString* error);
+    // the files of a new project made, its architecture and its overview opened (EDIT-PROJ-4)
+    bool                    newProject(const NewProject& what, QString* error, QString* notice = nullptr);
+    // an entry of the project by its index, opened in its mode
+    void                    openProjectEntry(int entry);
 
     // GIT (EDIT-GIT-2/3, docs/GIT.md): the file of a tab for git, a diff tab's target's file
     QString                 gitFilePath(EditorDocument* doc) const;
@@ -568,6 +587,24 @@ private:
     void                    updateDiskWatch();
     void                    slotDiskChanged(const QString& path);
     void                    slotDiskPending();
+    // the Project dock and menu (smeditor_window_project.cpp)
+    ProjectService*         m_projectService = nullptr;
+    ProjectView*            m_projectView = nullptr;
+    QMenu*                  m_projectMenu = nullptr;
+    QMenu*                  m_programsMenu = nullptr;
+    QAction*                actionOverview = nullptr;
+    QAction*                actionProjectArchitecture = nullptr;
+    QAction*                actionProjectData = nullptr;
+    void                    createProjectDock();
+    void                    initProjectMenu();
+    void                    projectChanged();
+    bool                    m_projectFitted = false;
+    void                    updateProjectMarks();
+    void                    updateProjectActions();
+    void                    openOverview();
+    void                    openFirstEntry(ProjectRole role);
+    void                    slotNewProject();
+    void                    slotOpenProject();
     // the Repository dock: the status read at most once a second, only while it is shown
     RepositoryView*         m_repositoryView = nullptr;
     QPointer<RepositoryService> m_repository;
@@ -723,6 +760,8 @@ private:
     QString archElementTypeOf(QAction* action) const { return archElementActions.value(action); }
     void slotArchRename(const QString& id);
     void slotNewArchitecture();
+    // the boards of the library added to a list by their titles, the type as the data
+    static void addBoardItems(QComboBox* combo);
     // the System tool: the file of the system, then its block at the point (EDIT-ARCH-19)
     void slotArchSystem(const QString& type, const QPointF& point);
     void slotArchEditRefused(const QString& reason);

@@ -51,6 +51,7 @@
 #include "editable_text_item.h"
 #include "settings_manager.h"
 #include "element_library.h"
+#include "project_model.h"
 #include "project_root.h"
 
 // an untitled document before its first edit has no root yet
@@ -644,6 +645,30 @@ static QString compactJson(const QJsonValue& value)
 static QString quotedText(const QString& text)
 {
 	return "\"" + escapeText(text) + "\"";
+}
+
+void dumpProject(const ProjectModel& project, std::ostream& os)
+{
+	if (!project.isValid()) {
+		os << "none" << std::endl;
+		return;
+	}
+	const QDir folder(project.folder());
+	os << "project " << folder.dirName().toStdString() << " " << quotedText(project.title()).toStdString() << std::endl;
+	for (const ProjectEntry& e: project.entries()) {
+		QString target = e.file.isEmpty() ? e.target : folder.relativeFilePath(e.file);
+		if (!e.fragment.isEmpty()) target += "#" + e.fragment;
+		// joined, not formatted: a file name may hold a %1
+		QString row = projectRoleName(e.role) + " " + target + " " + QString::number(e.line) + ":" +
+			QString::number(e.column) + " " + quotedText(e.title);
+		os << row.toStdString() << std::endl;
+		if (!e.description.isEmpty()) os << "  description " << quotedText(e.description).toStdString() << std::endl;
+	}
+	for (const ProjectFinding& f: project.findings()) {
+		QString row = QString("finding %1 %2 %3:%4 ").arg(f.rule, f.severity).arg(f.line).arg(f.column) +
+			escapeText(f.message);
+		os << row.toStdString() << std::endl;
+	}
 }
 
 void dumpElements(EditorDocument* doc, std::ostream& os)

@@ -1,0 +1,32 @@
+== project
+project findings "The box"
+ontology docs/ontology.md#the-scale 4:38 "ontology"
+architecture box-arch.graphml 7:3 "The box & its keys"
+  description "the keys, $U = k N$, the photo and the rest of the item"
+program box.graphml 11:3 "The program"
+  description "first;"
+program box.graphml 11:48 "the same"
+  description "second"
+data data.json 12:19 "The data"
+ontology docs/missing.md 24:3 "Missing"
+architecture box.graphml 25:3 "Not an architecture"
+program box-arch.graphml 26:3 "Not a program"
+program data.json 27:3 "Not a diagram"
+ontology data.json 28:3 "Not a Markdown file"
+data other.json 29:3 "Not a data description"
+ontology docs 30:3 "A folder"
+program /etc/box.graphml 31:3 "Absolute"
+program https://example.com/box.graphml 32:3 "A web address"
+ontology docs/ontology.md 33:3 ""
+  description "a link without a text"
+finding PROJ-1 warning 22:3 unknown role "journal": the roles are ontology, architecture, program and data
+finding PROJ-1 warning 23:3 unknown role "Architecture": the roles are ontology, architecture, program and data
+finding PROJ-2 error 24:3 file not found: docs/missing.md
+finding PROJ-3 error 25:3 box.graphml is not an architecture
+finding PROJ-3 error 26:3 box-arch.graphml is an architecture, not a program
+finding PROJ-3 error 27:3 data.json is not a GraphML file
+finding PROJ-3 error 28:3 data.json is not a Markdown file
+finding PROJ-3 error 29:3 other.json is not a data description
+finding PROJ-3 error 30:3 docs is a folder
+finding PROJ-4 error 31:3 not a file of the work tree: /etc/box.graphml
+finding PROJ-4 error 32:3 not a file of the work tree: https://example.com/box.graphml

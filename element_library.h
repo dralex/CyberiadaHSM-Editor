@@ -173,4 +173,17 @@ private:
     QMap<QString, QSharedPointer<QSvgRenderer>> symbols;
 };
 
+// the library read for another project while it lives
+class ProjectLibraryScope {
+public:
+    explicit ProjectLibraryScope(const QString& root): before(ElementLibrary::instance().projectFolder())
+        { ElementLibrary::instance().setProjectFolder(root); }
+    ~ProjectLibraryScope() { ElementLibrary::instance().setProjectFolder(before); }
+    ProjectLibraryScope(const ProjectLibraryScope&) = delete;
+    ProjectLibraryScope& operator=(const ProjectLibraryScope&) = delete;
+
+private:
+    QString before;
+};
+
 #endif

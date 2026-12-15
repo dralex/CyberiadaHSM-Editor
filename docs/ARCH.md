@@ -1,7 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.9 (2026-12-15), stage 5, the project, specified: `ProjectModel`,
-`ProjectService`, the dock, New Project; 0.8 (2026-12-15), stage 4d, the sub-architectures, done; 0.7 (2026-12-15), stage 4d, the sub-architectures: the `system` blocks and
+**Document version:** 0.10 (2026-12-15), stage 5, the project, done; 0.9 (2026-12-15), stage 5
+specified: `ProjectModel`, `ProjectService`, the dock, New Project; 0.8 (2026-12-15), stage 4d, the sub-architectures, done; 0.7 (2026-12-15), stage 4d, the sub-architectures: the `system` blocks and
 the boundary ports, the link icons, the level of a diagram, specified; 0.6 (2026-12-15), stage 4c, the tools, the drags, Rename, New
 Architecture and the Properties, done; 0.5 (2026-12-15), stage 4b, `ArchEditor` and the batch
 verbs, done; 0.4
@@ -460,14 +460,17 @@ only). The entries are the links whose title is a role, read by md4c (the rules 
   activation of the window and a change on the disk of `CYBERIADA.md`, of a target or of their
   folders (a file made or gone); several changes give one reading. The batch watches nothing
   and reads before each dump. `changed()` comes only when what was read differs.
-* The dock shows the project as saved; F7 reads the text being edited.
+* The dock (`ProjectView`, `project_view.h`) shows the project as saved; F7 reads the text being
+  edited. It opens as high as its entries, then its height is the user's. The current row is the
+  file of the active tab, unless its group is closed.
 
-**ProjectMaker** (`project_maker.h`). New Project without a GUI: `NewProject {folder, title,
+**ProjectMaker** (`project_maker.h`). New Project without a GUI: `NewProject {folder, name, title,
 platform, board, the parts}` → `problem()`, the reason it cannot be made (the line of the
 dialog), and `make()`. The diagrams are written through the libraries as a save of a tab writes
-them, the board through `ArchEditor`, the texts as UTF-8 with `\n`; `git init` runs through
+them, the board through `ArchEditor::newDocument` (as File > New > Architecture...), the texts as UTF-8 with `\n`; `git init` runs through
 `GitProcess`. It keeps the list of what it made and removes it on a failure; a failed `git init`
-is a notice, the project stays.
+is a notice, the project stays. The board is one of the shared library (`ProjectLibraryScope`):
+a new project has no elements of its own.
 
 **ElementLibrary** (`element_library.h`). The definitions on the search path of ELEMENTS.md:
 the project's `elements/`, then `--element-path` alone, else `CYBERIADA_ELEMENT_PATH`, the
@@ -580,7 +583,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 2 | the element library files and symbols; ElementLibrary | ELEMENTS.md; done |
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2; done |
 | 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties; 4d the link icons and the sub-architectures | 3; done |
-| 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1 |
+| 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1; done |
 | 6 | PlatformCatalog, ExecutionContext, Checks with Check Project, the implicit view, Create Architecture | 4, document 6 |
 | 7 | SyncEngine and Sync Configuration... | 6, the hsm-to-c instances |
 | 8 | the Recorder, CsvStore, the record tab, Records | 5, the hsm-to-c monitor session |

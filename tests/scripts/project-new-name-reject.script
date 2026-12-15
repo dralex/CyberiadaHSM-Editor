@@ -1,0 +1,2 @@
+# a name no folder has on Windows
+project new "a:b" without=git

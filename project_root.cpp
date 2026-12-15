@@ -29,19 +29,24 @@
 
 static const char* const GIT_FOLDER = ".git";
 
+QString workTreeRoot(const QString& folder)
+{
+    if (folder.isEmpty()) return QString();
+    // by the path, not by QDir::cdUp: a folder not made yet has a work tree too
+    for (QString path = QDir::cleanPath(QDir(folder).absolutePath()); ; ) {
+        if (QFileInfo::exists(QDir(path).filePath(GIT_FOLDER))) return path;
+        QString parent = QFileInfo(path).path();
+        if (parent == path) return QString();
+        path = parent;
+    }
+}
+
 QString projectRoot(const QString& file)
 {
     if (file.isEmpty()) return QString();
     const QDir start = QFileInfo(file).absoluteDir();
-    // the work tree: the nearest folder holding .git (a folder or a file of a worktree)
-    QString top = start.absolutePath();
-    for (QDir dir = start; ; ) {
-        if (QFileInfo::exists(dir.filePath(GIT_FOLDER))) {
-            top = dir.absolutePath();
-            break;
-        }
-        if (!dir.cdUp()) break;
-    }
+    QString top = workTreeRoot(start.absolutePath());
+    if (top.isEmpty()) top = start.absolutePath();
     for (QDir dir = start; ; ) {
         if (QFileInfo(dir.filePath(PROJECT_FILE)).isFile()) return dir.absolutePath();
         if (dir.absolutePath() == top || !dir.cdUp()) break;

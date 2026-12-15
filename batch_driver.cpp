@@ -41,6 +41,7 @@
 #include "batch_plugin.h"
 #include "interface_language.h"
 #include "element_library.h"
+#include "project_model.h"
 
 int runGuiMode(CyberiadaSMEditorApplication& app, const QStringList& files,
 			   bool reconstruct, bool reconstruct_sm, bool strict, bool inspect)
@@ -152,6 +153,11 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 	if (options.dumpElements) {
 		std::cout << "== elements" << std::endl;
 		dumpElements(win.currentTab(), std::cout);
+	}
+	if (options.dumpProject) {
+		std::cout << "== project" << std::endl;
+		win.updateProject();
+		dumpProject(win.project(), std::cout);
 	}
 	if (options.dumpRepository) {
 		std::cout << "== repository" << std::endl;

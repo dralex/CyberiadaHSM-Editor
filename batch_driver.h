@@ -73,6 +73,7 @@ struct BatchOptions {
 	bool dumpOutline = false;
 	// == elements: the element library of the active tab's file (EDIT-PROJ-11)
 	bool dumpElements = false;
+	bool dumpProject = false;
 	// the repository of the active tab and the History dock (EDIT-GIT-22)
 	bool dumpRepository = false;
 	bool dumpHistory = false;

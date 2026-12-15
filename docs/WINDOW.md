@@ -1,6 +1,7 @@
 # The Editor Window — Documents and Tabs
 
-**Document version:** 0.35 (2026-12-13) — the disk bar of a tab without edits and the tab
+**Document version:** 0.36 (2026-12-15) — the Project dock and menu (`EDIT-PROJ-2/3`); 0.35
+(2026-12-13) — the disk bar of a tab without edits and the tab
 mark (`EDIT-DOC-14/15/20`); 0.34 (2026-11-30) — the Repository dock's folder, branch and actions
 lines over its tabs, the filters inside Files, Fetch, Pull, Push and Merge (`EDIT-GIT-24..31`),
 specified; 0.33 (2026-11-27) — the modes, the read-only flag and the plugins in
@@ -38,7 +39,8 @@ plugin sessions its chapter Level 2 (`EDIT-PLUG-36..49`).
 
 ```
 CyberiadaSMEditorWindow (QMainWindow)                                   GLOBAL
- | menuBar (File, Edit, Document, View, Git, Plugins, Help)   ModeTraits (document_mode.h)
+ | menuBar (File, Edit, Document, Project, View, Git,       ModeTraits (document_mode.h)
+ |          Plugins, Help)
  | mainToolBar, diagramToolBar, panelsToolBar (top)  elementToolBar | textToolBar (left)
  | zoomOptionsToolBar  zoomCombo
  | Plugins menu + plugin toolbars (PluginsMenu, before zoomOptionsToolBar, so after Panels)
@@ -46,6 +48,7 @@ CyberiadaSMEditorWindow (QMainWindow)                                   GLOBAL
  | documents : QList<EditorDocument*>   current
  |
  | RepositoryService (docs/GIT.md): one per work tree   the window watches the files of the tabs
+ | ProjectService (docs/ARCH.md): the project of the active tab's file
  |
  | central widget (QVBoxLayout)              | right dock area (EDIT-UI-6)
  |  +--------------------------------------+ | +---------------------------------+
@@ -64,15 +67,21 @@ CyberiadaSMEditorWindow (QMainWindow)                                   GLOBAL
  |                                           | | outlineDock "Outline"      [_][x]|
  |                                           | |   outlineView (a Markdown tab)  |
  |                                           | +---------------------------------+
+ |                                           | | projectDock "Project"      [_][x]|
+ |                                           | |   title, [CYBERIADA.md], the    |
+ |                                           | |   entries by role; a tab whose  |
+ |                                           | |   file is in a project          |
+ |                                           | +---------------------------------+
  |                                           | | repositoryDock "Repository"[_][x]|
  |                                           | |   folder, branch + upstream,    |
  |                                           | |   actions (+ busy line + Stop), |
  |                                           | |   tabs [Files|History]; every   |
  |                                           | |   tab, git in use               |
  |                                           | +---------------------------------+
- |  View > Structure tree / Properties / Changes / Outline / Repository: the docks'
- |  toggle actions, kept in the settings; applyDocks shows the docks of ModeTraits::docks as
- |  chosen, greys the others; the git docks in every tab while git is in use
+ |  View > Structure tree / Properties / Changes / Outline / Project / Repository: the
+ |  docks' toggle actions, kept in the settings; applyDocks shows the docks of
+ |  ModeTraits::docks as chosen, greys the others; the Project dock in every tab whose file is
+ |  in a project, the Repository dock in every tab while git is in use
  +-------------------------------------------+-------------------------------------
  | pluginDock (QDockWidget, bottom, full width, hidden until the first run)   pluginRuns
  |   + the "Git output" tab of the editor's git commands (EDIT-GIT-17)
@@ -103,6 +112,7 @@ setCurrentDocument(doc)
   apply ModeTraits(doc.mode) and the read-only flag: tools, docks, Document menu, actions
   applyDocks: the docks of ModeTraits::docks shown as View chose, the others hidden and
                                  their View entries greyed; the settings stay
+  ProjectService.setFile(doc.filePath): its project read again (the dock, the Project menu)
   SMView.setModel(doc.model) + setRootIndex   propertiesWidget.setModel/setScene(doc)
                                  (a diagram; a text tab empties them, a diff tab lists changes)
   outlineView.setModel(text.outline())  a Markdown tab, read first when out of date; nullptr
@@ -152,6 +162,7 @@ setCurrentDocument(doc)
 | Autoreplace | global | the switch and the rules are settings; each text follows them by its kind (`EDIT-AUTO-1..8`, `docs/AUTOREPLACE.md`) |
 | Color scheme | global | one current scheme for the source editors of all text tabs, changed in the Preferences (`EDIT-COLOR-1..8`, `docs/COLOR-SCHEMES.md`) |
 | Text editor font | global | one font for the source editors and the text diff sides, apart from the diagram font, changed in the Preferences (`EDIT-MODE-27`) |
+| Project menu and dock | document | the project of the active tab's file, read again on a switch, a save, an activation and a change on the disk (`EDIT-PROJ-1..3`); outside a project only New Project... and Open Project... are enabled and the dock is hidden, the choice of View > Project kept |
 | Document > Reconstruct geometry, Update geometry | document | the active diagram; disabled in a tab that is not editable (`EDIT-MODE-4`) |
 | Zoom in/out, Fit, Zoom to SM, zoom combo | document | the active view; disabled in a text tab |
 | Toolbars | global | Main and Panels always, a Panels button only for a dock of the tab (`EDIT-UI-9`); Diagram in a diagram or a diff tab, Elements in a diagram tab, Text in a text tab, none of the three in a text diff tab; the entries of a hidden one greyed in the menus; one the user closed stays closed (`EDIT-MD-1`) |

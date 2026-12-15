@@ -156,6 +156,7 @@ add_library(CyberiadaEditorCore STATIC
   cyberiadasm_view.cpp
   smeditor_window.cpp
   smeditor_window_arch.cpp
+  smeditor_window_project.cpp
   document_mode.h document_mode.cpp
   editor_document.h editor_document.cpp
   text_document.h text_document.cpp
@@ -176,6 +177,10 @@ add_library(CyberiadaEditorCore STATIC
   json_text.h json_text.cpp
   element_library.h element_library.cpp
   project_root.h project_root.cpp
+  project_model.h project_model.cpp
+  project_service.h project_service.cpp
+  project_maker.h project_maker.cpp
+  project_view.h project_view.cpp
   arch_reference.h arch_reference.cpp
   arch_layout.h arch_layout.cpp
   arch_router.h arch_router.cpp
@@ -190,6 +195,7 @@ add_library(CyberiadaEditorCore STATIC
   repository_service.h repository_service.cpp
   repository_icons.h repository_icons.cpp
   repository_model.h repository_model.cpp
+  elided_label.h
   repository_view.h repository_view.cpp
   history_view.h history_view.cpp
   shortcut_map.h shortcut_map.cpp
@@ -213,6 +219,7 @@ add_library(CyberiadaEditorCore STATIC
   batch_driver.h batch_driver.cpp
   batch_script.h batch_script.cpp
   batch_git.h batch_git.cpp
+  batch_project.h batch_project.cpp
   cyberiadasm_dump.h cyberiadasm_dump.cpp
   cyberiadasm_render.h cyberiadasm_render.cpp
   dotsignal.h dotsignal.cpp
@@ -244,6 +251,7 @@ add_library(CyberiadaEditorCore STATIC
   dialogs/revision_dialog.h dialogs/revision_dialog.cpp
   dialogs/branch_dialog.h dialogs/branch_dialog.cpp
   dialogs/merge_dialog.h dialogs/merge_dialog.cpp
+  dialogs/new_project_dialog.h dialogs/new_project_dialog.cpp
   dialogs/file_dialog.h dialogs/file_dialog.cpp
   dialogs/open_file_dialog.h dialogs/open_file_dialog.cpp dialogs/open_file_dialog.ui
   dialogs/save_file_dialog.h dialogs/save_file_dialog.cpp dialogs/save_file_dialog.ui

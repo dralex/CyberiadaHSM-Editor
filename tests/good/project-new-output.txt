@@ -1,0 +1,13 @@
+== tabs
+count: 5
+0 notes.md markdown
+1 box-arch.graphml arch
+2 CYBERIADA.md markdown active
+3 inner-arch.graphml arch
+4 CYBERIADA.md markdown
+== project
+project box "The box"
+ontology docs/ontology.md 3:3 "Ontology"
+architecture box-arch.graphml 4:3 "Architecture"
+program box.graphml 5:3 "Program"
+data data.json 6:3 "Data"

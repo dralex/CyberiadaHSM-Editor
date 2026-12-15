@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QLineF>
@@ -200,6 +201,31 @@ bool ArchEditor::change(const QString& text, const std::function<bool()>& edit, 
     }
     if (error->isEmpty()) *error = "the document was not changed";
     return false;
+}
+
+bool ArchEditor::isBoard(const QString& type, QString* error)
+{
+    if (type.isEmpty()) return true;
+    const ElementDefinition* definition = ElementLibrary::instance().definition(type);
+    if (definition && definition->readable && definition->kind == KIND_BOARD) return true;
+    *error = QCoreApplication::translate("ArchEditor", "'%1' is not a board of the element library").arg(type);
+    return false;
+}
+
+bool ArchEditor::newDocument(CyberiadaSMModel* model, const ArchMetrics& metrics, const QString& name,
+                             const QString& platform, const QString& board, QString* boardId, QString* error)
+{
+    if (!isBoard(board, error)) return false;
+    if (!model->newArchitecture(name, platform.trimmed())) {
+        *error = QCoreApplication::translate("ArchEditor", "cannot make an architecture");
+        return false;
+    }
+    if (board.isEmpty()) return true;
+    QString id = ARCH_BOARD_ID;
+    for (int n = ARCH_BOARD_FIRST_NUMBER; model->idToElement(id); n++) id = ARCH_BOARD_ID + QString::number(n);
+    if (!ArchEditor(model, metrics).newElement(board, id, nullptr, error)) return false;
+    if (boardId) *boardId = id;
+    return true;
 }
 
 bool ArchEditor::formalName(const QString& id)

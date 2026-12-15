@@ -681,8 +681,9 @@ QStringList markdownFilesUnder(const QString& dir)
     return files;
 }
 
-QString markdownLinkLine(const QString& text, const QString& target)
+QString markdownLinkLine(const QString& text, const QString& target, const QString& title)
 {
     bool wrap = target.contains(' ') || target.contains('(') || target.contains(')');
-    return "[" + markdownLabel(text) + "](" + (wrap ? "<" + target + ">" : target) + ")";
+    return "[" + markdownLabel(text) + "](" + (wrap ? "<" + target + ">" : target) +
+        (title.isEmpty() ? QString() : " \"" + title + "\"") + ")";
 }

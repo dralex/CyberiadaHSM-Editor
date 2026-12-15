@@ -85,6 +85,12 @@ public:
                   QString* error, QString* created = nullptr);
     bool remove(const QString& id, QString* error);
 
+    // a readable board of the library, or none (an empty type); the reason in error, else
+    static bool isBoard(const QString& type, QString* error);
+    // the empty document becomes an architecture of the platform with the board on it when one is
+    // given, its id in boardId (EDIT-ARCH-1)
+    static bool newDocument(CyberiadaSMModel* model, const ArchMetrics& metrics, const QString& name,
+                            const QString& platform, const QString& board, QString* boardId, QString* error);
     // the first free <type><n> (button1)
     QString proposedId(const QString& type) const;
     static bool formalName(const QString& id);

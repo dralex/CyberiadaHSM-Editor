@@ -621,6 +621,68 @@ add_elements_test(elements-shipped diagrams/hierarchy.graphml ../elements)
 add_elements_test(elements-broken diagrams/hierarchy.graphml elements/broken)
 add_elements_test(elements-project elements/project/CYBERIADA.md ../elements)
 
+# the project of the active tab's file (EDIT-PROJ-1, EDIT-PROJ-9, EDIT-PROJ-12): the entries of
+# CYBERIADA.md with the findings PROJ-1..4, the check of its tab; none outside a project
+function(add_project_test name input)
+  set(_script)
+  if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/project-${name}.script)
+    set(_script -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scripts/project-${name}.script)
+  endif()
+  add_test(NAME project-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${input}
+      ${_script}
+      -DDUMP_PROJECT=1
+      -DNO_DUMP=1
+      -DEXPECTED=0
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/project-${name}.out
+      -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/project-${name}-output.txt
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(project-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_project_test(check projects/findings/CYBERIADA.md)
+# a file of the project's own folder, and one outside any project
+add_project_test(program projects/findings/box.graphml)
+add_project_test(none diagrams/hierarchy.graphml)
+
+# a project made in a fresh folder and one made inside it, or refused (EDIT-PROJ-4/5)
+function(add_new_project_test name expected_code)
+  set(_work ${CMAKE_CURRENT_BINARY_DIR}/project-${name})
+  set(_good)
+  if(expected_code EQUAL 0)
+    set(_good -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/project-${name}.out
+              -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/project-${name}-output.txt)
+  endif()
+  add_test(NAME project-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DCLEAN_DIR=${_work}
+      "-DSEED=${CMAKE_CURRENT_SOURCE_DIR}/texts/notes.md>${_work}/notes.md"
+      -DINPUT=notes.md
+      -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scripts/project-${name}.script
+      -DELEMENT_PATH=${CMAKE_CURRENT_SOURCE_DIR}/../elements
+      -DDUMP_TABS=1
+      -DDUMP_PROJECT=1
+      -DNO_DUMP=1
+      -DEXPECTED=${expected_code}
+      -DWORKDIR=${_work}
+      ${_good}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(project-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_new_project_test(new 0)
+foreach(_refused open new-name new-full new-board new-part new-key)
+  add_new_project_test(${_refused}-reject 4)
+endforeach()
+
 # an architecture read with the shipped library (EDIT-ARCH-1/2/4/6/17, stage 3): the dump of the
 # document and the items (the virtual ports, the routes, the nets) and the render
 function(add_arch_test name)
@@ -1273,6 +1335,7 @@ add_l4_test(indent)
 add_l4_test(markdown-formula)
 add_l4_test(elements)
 add_l4_test(arch)
+add_l4_test(project)
 
 # The plugin layer: the batch plugin stage over the example plugins of
 # plugins/<set>/, which all run one helper with no dependencies (see

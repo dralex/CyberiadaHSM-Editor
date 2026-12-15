@@ -138,6 +138,11 @@ public:
     void setGitEnabled(bool value);
     // the Repository dock (EDIT-UI-6, EDIT-GIT-5): shown, its layout (0 tree, 1 groups),
     // Changed only and Untracked; Ignored is not stored
+    // the folder the last project was made in (EDIT-PROJ-4)
+    QString getProjectsFolder() const { return projectsFolder; }
+    void setProjectsFolder(const QString& value);
+    bool getShowProject() const { return showProject; }
+    void setShowProject(bool value);
     bool getShowRepository() const { return showRepository; }
     void setShowRepository(bool value);
     int getRepositoryLayout() const { return repositoryLayout; }
@@ -270,6 +275,7 @@ signals:
     void propertiesChanged(bool);
     void changesChanged(bool);
     void outlineChanged(bool);
+    void projectDockChanged(bool);
     void repositoryChanged(bool);
     void serviceObjectsChanged(bool);
     void componentCommentsChanged(bool);
@@ -354,6 +360,8 @@ private:
     bool autoIndent = true;
     QString gitProgram;
     bool gitEnabled = true;
+    bool showProject = true;
+    QString projectsFolder;
     bool showRepository = true;
     int repositoryLayout = 0;
     bool repositoryChangedOnly = false;

@@ -134,6 +134,8 @@ void SettingsManager::load() {
     autoIndent = s.value("editor/autoIndent", true).toBool();
     gitProgram = s.value("git/program", QString()).toString();
     gitEnabled = s.value("git/enabled", true).toBool();
+    showProject = s.value("display/showProject", true).toBool();
+    projectsFolder = s.value("project/folder").toString();
     showRepository = s.value("display/showRepository", true).toBool();
     // the History is a tab of the Repository dock (EDIT-UI-6, 0.81): the old key goes
     s.remove("display/showHistory");
@@ -224,6 +226,7 @@ void SettingsManager::loadDefaults()
     setShowProperties(true);
     setShowChanges(true);
     setShowOutline(true);
+    setShowProject(true);
     setShowRepository(true);
     setShowServiceObjects(false);
     setShowComponentComments(false);
@@ -410,6 +413,23 @@ void SettingsManager::setGitEnabled(bool value)
         gitEnabled = value;
         QSettings().setValue("git/enabled", value);
         emit gitSettingsChanged();
+    }
+}
+
+void SettingsManager::setProjectsFolder(const QString& value)
+{
+    if (projectsFolder != value) {
+        projectsFolder = value;
+        QSettings().setValue("project/folder", value);
+    }
+}
+
+void SettingsManager::setShowProject(bool value)
+{
+    if (showProject != value) {
+        showProject = value;
+        QSettings().setValue("display/showProject", value);
+        emit projectDockChanged(value);
     }
 }
 

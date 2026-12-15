@@ -222,6 +222,6 @@ QList<MarkdownFinding> markdownCheck(const QString& text, const QString& baseDir
 // and the links to folders skipped (EDIT-MD-9)
 QStringList markdownFilesUnder(const QString& dir);
 // [text](target), the target written as <target> with a space or a parenthesis (EDIT-MD-9)
-QString markdownLinkLine(const QString& text, const QString& target);
+QString markdownLinkLine(const QString& text, const QString& target, const QString& title = QString());
 
 #endif

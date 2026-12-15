@@ -30,4 +30,8 @@
 // .git (a file outside git: its own folder only); empty when there is none
 QString projectRoot(const QString& file);
 
+// the work tree of a folder: the nearest one up holding .git (a folder, or the file of a
+// linked work tree); empty without git
+QString workTreeRoot(const QString& folder);
+
 #endif

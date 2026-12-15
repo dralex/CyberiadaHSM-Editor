@@ -77,6 +77,7 @@
 #include "dialogs/insert_formula_dialog.h"
 #include "markdown_formula.h"
 #include "markdown_tools.h"
+#include "project_model.h"
 #include "markdown_objects.h"
 #include "markdown_outline_model.h"
 #include "markdown_outline_view.h"
@@ -286,6 +287,7 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
     actionUndo->setEnabled(false);
     actionRedo->setEnabled(false);
     initGitMenu();
+    initProjectMenu();
     initShortcuts();
     updateEditActions();
     updateTitle();   // start as a clean "untitled" document
@@ -360,8 +362,12 @@ void CyberiadaSMEditorWindow::addTab(EditorDocument* doc)
                 // Keep or Keep my edits (EDIT-DOC-15)
                 if (doc == active) updateDiskBar();
                 updateRepositoryMarks();
-                // a save writes a file of the work tree (EDIT-GIT-6)
-                if (clean) scheduleRepositoryRead();
+                updateProjectMarks();
+                // a save writes a file of the work tree (EDIT-GIT-6), and of the project
+                if (clean) {
+                    scheduleRepositoryRead();
+                    updateProject();
+                }
             });
     connect(doc, &EditorDocument::findResultChanged, this,
             [this, doc](int current, int total, bool more) {
@@ -374,7 +380,10 @@ void CyberiadaSMEditorWindow::addTab(EditorDocument* doc)
                 if (doc == active) { updateTitle(); updatePluginActions(); updateTerminalAction(); }
                 updateDiskWatch();
                 // a Save As may move the tab to another work tree (EDIT-GIT-2)
-                if (doc == active) updateRepositoryDock(true);
+                if (doc == active) {
+                    updateRepositoryDock(true);
+                    updateProject();
+                }
             });
     connect(doc, &EditorDocument::modeChanged, this, [this, doc]() { documentStateChanged(doc); });
     connect(doc, &EditorDocument::readOnlyChanged, this, [this, doc]() { documentStateChanged(doc); });
@@ -423,28 +432,13 @@ bool CyberiadaSMEditorWindow::newArchitectureDocument(const QString& platform, c
                                                       QString* error)
 {
     QString reason;
-    if (!board.isEmpty()) {
-        const ElementDefinition* definition = ElementLibrary::instance().definition(board);
-        if (!definition || !definition->readable || definition->kind != "board") {
-            reason = tr("'%1' is not a board of the element library").arg(board);
-        }
-    }
-    if (!reason.isEmpty()) {
-        if (error) *error = reason;
-        return false;
-    }
+    if (!error) error = &reason;
+    // a refusal leaves no empty tab
+    if (!ArchEditor::isBoard(board, error)) return false;
     CyberiadaSMEditorDocument* doc = newDocument();
     setCurrentDocument(doc);
-    CyberiadaSMModel* m = doc->model();
-    if (!m->newArchitecture(tr("Architecture"), platform.trimmed())) {
-        if (error) *error = tr("cannot make an architecture");
-        return false;
-    }
-    if (board.isEmpty()) return true;
-    ArchEditor editor(m, ArchElementItem::metrics());
-    QString id = ARCH_BOARD_ID;
-    for (int n = ARCH_BOARD_FIRST_NUMBER; m->idToElement(id); n++) id = ARCH_BOARD_ID + QString::number(n);
-    return editor.newElement(board, id, nullptr, error ? error : &reason);
+    return ArchEditor::newDocument(doc->model(), ArchElementItem::metrics(), tr("Architecture"), platform, board,
+                                   nullptr, error);
 }
 
 TextDocument* CyberiadaSMEditorWindow::newTextDocument(const QString& mode)
@@ -606,6 +600,7 @@ bool CyberiadaSMEditorWindow::closeDocument(EditorDocument* doc, bool discard)
     doc->disconnect(this);
     delete doc;
     updateDiskWatch();
+    updateProjectMarks();
     return true;
 }
 
@@ -707,6 +702,7 @@ void CyberiadaSMEditorWindow::setCurrentDocument(EditorDocument* tab)
     }
     updateDiskBar();
     updateRepositoryDock();
+    updateProject();
     QTimer::singleShot(0, this, &CyberiadaSMEditorWindow::restoreSavedView);
 }
 
@@ -721,6 +717,7 @@ void CyberiadaSMEditorWindow::changeEvent(QEvent* event)
             if (!m_gitRunning) checkDisk();
             // a work tree made or gone meanwhile: the folder is looked up again (EDIT-GIT-2)
             updateRepositoryDock(true);
+            updateProject();
         }, Qt::QueuedConnection);
     }
 }
@@ -1933,6 +1930,7 @@ void CyberiadaSMEditorWindow::afterGitCommand(RepositoryService* service)
     if (!m_diskPending.isEmpty()) m_diskTimer->start();
     service->refresh(qApp->property("batchMode").toBool());
     updateRepositoryMarks();
+    updateProject();
     updateHistory();
 }
 
@@ -3027,6 +3025,11 @@ void CyberiadaSMEditorWindow::slotFileNewFA()
     setCurrentDocument(doc);
 }
 
+static bool isProjectFile(const TextDocument* text)
+{
+    return text->hasFile() && QFileInfo(text->filePath()).fileName() == PROJECT_FILE;
+}
+
 QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkMarkdown(TextDocument* text)
 {
     QList<PluginDiagnostic> diagnostics;
@@ -3036,7 +3039,24 @@ QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkMarkdown(TextDocument* tex
         TextDocument* tab = findTextTab(path);
         return tab ? tab->text() : QString();
     };
+    // the entries of a CYBERIADA.md by the rules of the project (EDIT-PROJ-12)
+    QSet<QPair<int, int>> entries;
+    if (isProjectFile(text)) {
+        const ProjectModel project = ProjectModel::parse(text->text(), text->baseDir());
+        for (const ProjectFinding& f : project.findings()) {
+            PluginDiagnostic d;
+            d.severity = f.severity;
+            d.rule = f.rule;
+            d.line = f.line;
+            d.column = f.column;
+            d.message = f.message;
+            diagnostics << d;
+            entries.insert(qMakePair(f.line, f.column));
+        }
+    }
     for (const MarkdownFinding& f : markdownCheck(text->text(), text->baseDir(), openText)) {
+        // told by its entry already
+        if (entries.contains(qMakePair(f.line, f.column))) continue;
         PluginDiagnostic d;
         d.severity = "warning";
         d.line = f.line;
@@ -3044,6 +3064,9 @@ QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkMarkdown(TextDocument* tex
         d.message = f.message;
         diagnostics << d;
     }
+    std::stable_sort(diagnostics.begin(), diagnostics.end(), [](const PluginDiagnostic& a, const PluginDiagnostic& b) {
+        return a.line < b.line || (a.line == b.line && a.column < b.column);
+    });
     // the findings link to the lines of the source (EDIT-PLUG-57)
     pluginDockWidget->showDiagnostics(diagnostics, text);
     pluginDockWidget->show();
@@ -3058,7 +3081,8 @@ void CyberiadaSMEditorWindow::slotCheck()
     if (TextDocument* text = currentText()) {
         if (checkMarkdown(text).isEmpty() && text->mode() == MODE_MARKDOWN &&
             !qApp->property("batchMode").toBool()) {
-            QMessageBox::information(this, tr("Check"), tr("The text has no broken link."));
+            QMessageBox::information(this, tr("Check"), isProjectFile(text) ? tr("The links and the roles of the project have no findings.")
+                                                                              : tr("The text has no broken link."));
         }
         return;
     }
@@ -4152,6 +4176,7 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     outlineDock->setWidget(m_outlineView);
     addDockWidget(Qt::RightDockWidgetArea, outlineDock);
     resizeDocks(QList<QDockWidget*>() << outlineDock, QList<int>() << PANE_DOCK_WIDTH, Qt::Horizontal);
+    createProjectDock();
     createRepositoryDock();
 
     actionStructureTree = treeDock->toggleViewAction();
@@ -4166,6 +4191,7 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     menuView->insertAction(actionTransitionText, actionProperties);
     menuView->insertAction(actionTransitionText, actionChanges);
     menuView->insertAction(actionTransitionText, actionOutline);
+    menuView->insertAction(actionTransitionText, actionProject);
     menuView->insertAction(actionTransitionText, actionRepository);
     menuView->insertAction(actionTransitionText, actionClosePanel);
     menuView->insertSeparator(actionTransitionText);
@@ -4174,17 +4200,20 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     propertiesDock->installEventFilter(this);
     changesDock->installEventFilter(this);
     outlineDock->installEventFilter(this);
+    projectDock->installEventFilter(this);
     repositoryDock->installEventFilter(this);
     // the choice changes by a View entry or a close button only, never by a tab switch
     connect(actionStructureTree, &QAction::triggered, &sm, &SettingsManager::setShowStructureTree);
     connect(actionProperties, &QAction::triggered, &sm, &SettingsManager::setShowProperties);
     connect(actionChanges, &QAction::triggered, &sm, &SettingsManager::setShowChanges);
     connect(actionOutline, &QAction::triggered, &sm, &SettingsManager::setShowOutline);
+    connect(actionProject, &QAction::triggered, &sm, &SettingsManager::setShowProject);
     connect(actionRepository, &QAction::triggered, &sm, &SettingsManager::setShowRepository);
     connect(&sm, &SettingsManager::structureTreeChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     connect(&sm, &SettingsManager::propertiesChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     connect(&sm, &SettingsManager::changesChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     connect(&sm, &SettingsManager::outlineChanged, this, &CyberiadaSMEditorWindow::applyDocks);
+    connect(&sm, &SettingsManager::projectDockChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     connect(&sm, &SettingsManager::repositoryChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     applyDocks();
 }
@@ -4210,6 +4239,9 @@ void CyberiadaSMEditorWindow::applyDocks()
         rows[i].entry->setEnabled(has);
         rows[i].dock->setVisible(has && rows[i].chosen);
     }
+    // the project dock is in every tab whose file is in a project (EDIT-PROJ-2)
+    actionProject->setEnabled(project().isValid());
+    projectDock->setVisible(project().isValid() && sm.getShowProject());
     // the git dock is in every tab while git is in use (EDIT-UI-6, EDIT-GIT-1)
     bool git = !GitProcess::program().isEmpty();
     actionRepository->setEnabled(git);
@@ -4294,6 +4326,7 @@ bool CyberiadaSMEditorWindow::eventFilter(QObject* watched, QEvent* event)
         if (watched == propertiesDock) SettingsManager::instance().setShowProperties(false);
         if (watched == changesDock) SettingsManager::instance().setShowChanges(false);
         if (watched == outlineDock) SettingsManager::instance().setShowOutline(false);
+        if (watched == projectDock) SettingsManager::instance().setShowProject(false);
         if (watched == repositoryDock) SettingsManager::instance().setShowRepository(false);
     }
     return QMainWindow::eventFilter(watched, event);
@@ -4391,7 +4424,10 @@ void CyberiadaSMEditorWindow::rebuildRecentMenu()
     const QStringList recent = SettingsManager::instance().getRecentFiles();
     recentMenu->setEnabled(!recent.isEmpty());
     for (const QString& path : recent) {
-        QAction* a = recentMenu->addAction(QFileInfo(path).fileName());
+        QFileInfo info(path);
+        // every project has the same file name: its folder tells it (EDIT-PROJ-5)
+        QString name = info.fileName() == PROJECT_FILE ? info.dir().dirName() + "/" + info.fileName() : info.fileName();
+        QAction* a = recentMenu->addAction(name);
         a->setToolTip(path);
         connect(a, &QAction::triggered, this, [this, path]() { openRecentFile(path); });
     }

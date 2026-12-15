@@ -1,0 +1,4 @@
+# a whole project of a board, one inside it without git, and the first opened again by its folder
+project new box title="The box" platform=ArduinoUno board=arduino-uno-r3 without=git
+project new box/inner without=git,gitignore,data,ontology
+project open box

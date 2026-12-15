@@ -37,6 +37,7 @@
 
 #include "batch_script.h"
 #include "batch_git.h"
+#include "batch_project.h"
 #include "autoreplace.h"
 #include "batch_plugin.h"
 #include "batch_driver.h"
@@ -1504,7 +1505,8 @@ static bool checkVerb(CyberiadaSMEditorWindow* win, const QStringList& tokens, Q
 	std::cout << "== check" << std::endl;
 	if (findings.isEmpty()) std::cout << "none" << std::endl;
 	for (const PluginDiagnostic& f : findings) {
-		std::cout << f.line << ":" << f.column << " " << qPrintable(f.message) << std::endl;
+		std::cout << f.line << ":" << f.column << " " << (f.rule.isEmpty() ? "" : qPrintable(f.rule + " "))
+				  << qPrintable(f.message) << std::endl;
 	}
 	return true;
 }
@@ -1742,11 +1744,12 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 		bool pluginVerb = cmd == "plugin";
 		// the git verbs act on the work tree of the tab, any tab (EDIT-GIT-21)
 		bool gitVerb = isGitVerb(cmd);
-		bool step = !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !isSettingVerb(cmd) && cmd != "undo" &&
+		bool projectVerb = isProjectVerb(cmd);
+		bool step = !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !projectVerb && !isSettingVerb(cmd) && cmd != "undo" &&
 			cmd != "redo" && !isGesture(cmd);
 		// a text tab takes the document, the Markdown, the plugin, the git and the setting verbs
 		// only (EDIT-MODE-16, EDIT-MD-12)
-		if (!model && !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !isSettingVerb(cmd)) {
+		if (!model && !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !projectVerb && !isSettingVerb(cmd)) {
 			*error = QString("line %1: the active tab holds no diagram").arg(lineno);
 			return false;
 		}
@@ -1759,8 +1762,8 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 				// the verbs change the active document
 				model = win->getModel();
 				scene = win->getScene();
-			} else if (gitVerb) {
-				ok = runGitVerb(win, trimmed, &message);
+			} else if (gitVerb || projectVerb) {
+				ok = gitVerb ? runGitVerb(win, trimmed, &message) : runProjectVerb(win, trimmed, &message);
 				// a verb may read the tabs of the work tree again
 				model = win->getModel();
 				scene = win->getScene();

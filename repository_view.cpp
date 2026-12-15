@@ -22,7 +22,6 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QActionGroup>
-#include <QEvent>
 #include <QHBoxLayout>
 #include <QItemSelectionModel>
 #include <QLabel>
@@ -35,28 +34,13 @@
 #include <QTreeView>
 #include <QVBoxLayout>
 
+#include "elided_label.h"
 #include "history_view.h"
 #include "repository_view.h"
 
 // the shares of the branch line: the button its text first, then the upstream
 static const int UPSTREAM_STRETCH = 1;
 static const int BRANCH_STRETCH = 100;
-
-// a label of one line that never widens the dock: its text cut to its room
-static QLabel* roomLabel(const char* name, QWidget* parent)
-{
-    QLabel* label = new QLabel(parent);
-    label->setObjectName(name);
-    label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    label->setMargin(label->fontMetrics().averageCharWidth() / 2);
-    return label;
-}
-
-static void elide(QLabel* label, const QString& text)
-{
-    int room = label->contentsRect().width() - 2 * label->margin();
-    label->setText(label->fontMetrics().elidedText(text, Qt::ElideRight, qMax(0, room)));
-}
 
 RepositoryView::RepositoryView(QWidget* parent):
     QWidget(parent), m_model(new RepositoryModel(this))
@@ -71,8 +55,7 @@ RepositoryView::RepositoryView(QWidget* parent):
     QHBoxLayout* row = new QHBoxLayout(m_headingRow);
     row->setContentsMargins(0, 0, 0, 0);
     row->setSpacing(0);
-    m_heading = roomLabel("repositoryHeading", m_headingRow);
-    m_heading->installEventFilter(this);
+    m_heading = new ElidedLabel("repositoryHeading", m_headingRow);
     row->addWidget(m_heading);
     m_headingRow->hide();
     layout->addWidget(m_headingRow);
@@ -96,8 +79,7 @@ RepositoryView::RepositoryView(QWidget* parent):
     m_branch->setFont(bold);
     m_branch->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     row->addWidget(m_branch, BRANCH_STRETCH);
-    m_upstream = roomLabel("repositoryUpstream", m_branchRow);
-    m_upstream->installEventFilter(this);
+    m_upstream = new ElidedLabel("repositoryUpstream", m_branchRow);
     row->addWidget(m_upstream, UPSTREAM_STRETCH);
     m_branchRow->hide();
     layout->addWidget(m_branchRow);
@@ -120,8 +102,7 @@ RepositoryView::RepositoryView(QWidget* parent):
     row = new QHBoxLayout(m_busyRow);
     row->setContentsMargins(0, 0, 0, 0);
     row->setSpacing(0);
-    m_busy = roomLabel("repositoryBusy", m_busyRow);
-    m_busy->installEventFilter(this);
+    m_busy = new ElidedLabel("repositoryBusy", m_busyRow);
     row->addWidget(m_busy, 1);
     QToolButton* stop = new QToolButton(m_busyRow);
     stop->setObjectName("repositoryStop");
@@ -227,47 +208,44 @@ RepositoryView::RepositoryView(QWidget* parent):
 
 void RepositoryView::setHeading(const QString& text, const QString& toolTip)
 {
-    m_headingText = text;
+    m_heading->setFullText(text);
     m_heading->setToolTip(toolTip);
     m_headingRow->setVisible(!text.isEmpty());
     // the actions act on a work tree only
     m_actionBar->setVisible(!text.isEmpty());
-    elideLabels();
 }
 
-void RepositoryView::elideLabels()
+QString RepositoryView::heading() const
 {
-    elide(m_heading, m_headingText);
-    elide(m_upstream, m_upstreamText);
-    elide(m_busy, m_busyText);
+    return m_heading->fullText();
 }
 
-bool RepositoryView::eventFilter(QObject* watched, QEvent* event)
+QString RepositoryView::upstreamText() const
 {
-    if ((watched == m_heading || watched == m_upstream || watched == m_busy) && event->type() == QEvent::Resize) {
-        elideLabels();
-    }
-    return QWidget::eventFilter(watched, event);
+    return m_upstream->fullText();
+}
+
+QString RepositoryView::busyText() const
+{
+    return m_busy->fullText();
 }
 
 void RepositoryView::setBranch(const QString& text, const QString& upstream, const QString& toolTip)
 {
     m_branch->setText(text);
     m_branch->setToolTip(toolTip);
-    m_upstreamText = upstream;
+    m_upstream->setFullText(upstream);
     m_upstream->setToolTip(toolTip);
     // the button takes no more than its text: the rest goes to the upstream
     m_branch->setMaximumWidth(text.isEmpty() ? 0 : m_branch->sizeHint().width());
     m_branchRow->setVisible(!text.isEmpty());
-    elideLabels();
 }
 
 void RepositoryView::setBusy(const QString& text)
 {
-    m_busyText = text;
+    m_busy->setFullText(text);
     m_busy->setToolTip(text);
     m_busyRow->setVisible(!text.isEmpty());
-    elideLabels();
 }
 
 bool RepositoryView::historyShown() const

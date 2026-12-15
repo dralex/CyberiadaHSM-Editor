@@ -1,0 +1,2 @@
+# the folder of the tests is not empty
+project new . without=git

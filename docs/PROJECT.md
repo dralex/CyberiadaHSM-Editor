@@ -1,11 +1,12 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.5 (2026-12-15), the reading of `CYBERIADA.md` with its findings
+**Document version:** 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
+implemented; 0.5 (2026-12-15), the reading of `CYBERIADA.md` with its findings
 (`PROJ-1..4`), New Project and Open Project in detail (stage 5); 0.4 (2026-12-15), the levels against the composition decided: a document per
 system, linked by `architecture/`; 0.3 (2026-12-14), the examples written by hand in their repositories;
 0.2 (2026-12-13), the architecture format decided (named part instances, the three meanings
 of a platform, `run/`, the implicit root, the junction, its own `gFormat`); 0.1, the vision:
-specified, not implemented.
+specified, the parts by the stages of [ARCH.md](ARCH.md).
 The formats are detailed in their own documents (see Documents); the requirements are
 `EDIT-PROJ-n` and `EDIT-ARCH-n` in `EDITOR-SPEC.md`, the stages in [ARCH.md](ARCH.md).
 
