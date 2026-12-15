@@ -299,8 +299,9 @@ The examples are written by hand, as the editor will write them; the element def
 the files of `elements/`.
 
 **Module 1 of the physics course** (Arduino Uno; hsm-physics-course `projects/voltmeter/`):
-two sockets, the divider 22 kΩ / 10 kΩ on A1, buttons on D2 and D3, the LCD on I2C 0x27, the
-computer on USB. Before, the program carried `DIV_X1000 3200` and `K_UV 4883` copied by hand
+two sockets, the divider 22 kΩ / 10 kΩ on A1, buttons on D2 and D3, the LCD on I2C 0x27. The
+setup is the architecture above it (`setup-arch.graphml`): the instrument as a `system` with
+the ports `usb`, `probe5`, `probe15`, `gnd`, the measured battery and the computer. Before, the program carried `DIV_X1000 3200` and `K_UV 4883` copied by hand
 and the wiring lived in ASCII drawings; with a project:
 
 ```
