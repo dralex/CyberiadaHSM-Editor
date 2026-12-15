@@ -37,6 +37,7 @@ geometry/ full'}, Level: {id: 'lScenario', name: 'Scenario', records: {'level': 
         Port: {id: 'uno:USB', pos: (210.00; 0.00), rect: (-27.66; -8.50; 31.66; 17.00)}
     Element: {id: 'robot', pos: (830.00; 120.00), rect: (-74.50; -44.50; 149.00; 89.00)}
       Link: {architecture: 'robot.graphml', icon: (57.50; -27.50)}
+      Reference: {missing}
       Port: {id: 'robot:USB', pos: (-70.00; 0.00), rect: (-4.00; -4.00; 31.66; 25.00)}
     Element: {id: 'ok', pos: (135.00; 340.00), rect: (-39.50; -35.00; 79.00; 70.00)}
       Port: {id: 'ok:1', pos: (0.00; -30.50), rect: (-4.00; -4.00; 17.22; 47.00)}

@@ -56,6 +56,8 @@ struct ArchLink {
     // in the item coordinates; the area is what a click takes: the icon, the chip of a board
     QRectF icon;
     QRectF area;
+    // why the architecture was not read: the icon is dimmed
+    QString reason;
 };
 
 // read-only in stage 3: selectable, not movable; the scene's ArchLayout gives the geometry
@@ -115,7 +117,7 @@ public:
     // the board areas (docs/ARCH.md, Drawing), in the item coordinates
     QList<QRectF> internalRects() const;
     QRectF runRect() const;
-    static void paintLinkIcon(QPainter* painter, const QRectF& rect, ArchLink::Kind kind);
+    static void paintLinkIcon(QPainter* painter, const ArchLink& link);
 
 protected:
     void hoverMoveEvent(QGraphicsSceneHoverEvent* event) override;

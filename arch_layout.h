@@ -37,6 +37,7 @@
 
 #include <cyberiada/cyberiadamlpp.h>
 
+#include "arch_reference.h"
 #include "element_library.h"
 
 class QSvgRenderer;
@@ -99,12 +100,19 @@ struct ArchElementPlace {
     bool known = false;
     // a copy: another tab may change the library's project
     ElementDefinition definition;
-    // name/, else the definition's title in the interface language
+    // name/, else the name of its architecture (a system), else the definition's title in
+    // the interface language
     QString title;
+    // the document of its architecture/; a system takes its ports from it
+    ArchReference reference;
     QList<ArchPortPlace> ports;
     QSharedPointer<QSvgRenderer> symbol;
     // drawn mirrored left to right: its wires are shorter so (no port point in the file)
     bool mirrored = false;
+    // described by another architecture
+    bool system() const;
+    // the title band: the id and the title, of an unknown element its type
+    QString caption() const;
     // power and ground: their symbol alone, no title band
     bool symbolOnly() const;
 };
@@ -161,6 +169,8 @@ public:
 
     // the drawn sizes of what the file leaves out
     static QSizeF defaultSize(const ElementDefinition* definition);
+    // a referenced document is not as it was read any more
+    bool referencesChanged() const;
     // the nearest point of the border of a block of the size, the centre the origin, and its side
     static QPointF nearestBorder(const QPointF& point, const QSizeF& size, QString* side = nullptr);
 
@@ -183,6 +193,8 @@ private:
     // the dots where the routes of a net branch
     void placeBranches(const QList<int>& nets);
 
+    // the file the references are relative to
+    QString file;
     QList<ArchElementPlace> places;
     QHash<QString, int> placeIndex;
     // the level of each place, note and junction: -1 at the root
@@ -214,6 +226,9 @@ public:
     QStringList members(int net) const;
     // a connection ends on the port
     bool wired(const QString& element, const QString& port) const;
+    // what the net is for a port that takes the kind of its net: usb or serial, else ground,
+    // power and its voltage, pin, else any
+    QString kind(int net, QString* voltage = nullptr) const;
 
 private:
     int node(const QString& key);
@@ -222,6 +237,9 @@ private:
 
     QHash<QString, int> nodes;
     QStringList names;
+    // the port kinds of the nodes and the voltages of the power ones
+    QStringList kinds;
+    QStringList voltages;
     mutable QList<int> parent;
     QHash<QString, int> connectionNode;
     QSet<QString> wiredPorts;

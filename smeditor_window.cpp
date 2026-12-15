@@ -402,6 +402,10 @@ CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::newDocument()
     connect(doc->scene(), &CyberiadaSMEditorScene::toolChanged, this,
             [this, doc](ToolType tool) { if (doc == current) slotSceneToolChanged(tool); });
     // queued: the dialog and the rebuild of the scene after the event that asked
+    // queued: the dialog waits for the end of the click
+    connect(doc->scene(), &CyberiadaSMEditorScene::archSystemRequested, this,
+            [this, doc](const QString& type, const QPointF& point) { if (doc == current) slotArchSystem(type, point); },
+            Qt::QueuedConnection);
     connect(doc->scene(), &CyberiadaSMEditorScene::archRenameRequested, this,
             [this, doc](const QString& id) { if (doc == current) slotArchRename(id); }, Qt::QueuedConnection);
     connect(doc->scene(), &CyberiadaSMEditorScene::archEditRefused, this,
@@ -419,7 +423,6 @@ bool CyberiadaSMEditorWindow::newArchitectureDocument(const QString& platform, c
                                                       QString* error)
 {
     QString reason;
-    if (platform.trimmed().isEmpty()) reason = tr("the platform is empty");
     if (!board.isEmpty()) {
         const ElementDefinition* definition = ElementLibrary::instance().definition(board);
         if (!definition || !definition->readable || definition->kind != "board") {
@@ -673,6 +676,8 @@ void CyberiadaSMEditorWindow::setCurrentDocument(EditorDocument* tab)
     if (CyberiadaSMEditorDocument* doc = current) {
         sceneView = doc->view();
         CyberiadaSMModel* m = doc->model();
+        // the architectures it refers to may have changed on the disk (EDIT-ARCH-19)
+        doc->scene()->refreshArchReferences();
         SMView->setModel(m);
         SMView->setRootIndex(m->rootIndex());
         propertiesWidget->setModel(m);
@@ -730,6 +735,7 @@ void CyberiadaSMEditorWindow::checkDisk(EditorDocument* doc, bool follow)
     for (EditorDocument* tab : tabs) {
         if (documents.contains(tab)) checkDiskTab(tab, follow);
     }
+    if (current && current->scene()->refreshArchReferences()) propertiesWidget->scheduleRebuild();
 }
 
 void CyberiadaSMEditorWindow::checkDiskTab(EditorDocument* doc, bool follow)

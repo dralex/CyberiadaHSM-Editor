@@ -27,12 +27,13 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPainter>
-#include <QPushButton>
 #include <QSvgRenderer>
 #include <QToolButton>
 #include <QUndoStack>
@@ -54,6 +55,7 @@ static const double ICON_DOT = 3.5;
 static const double ICON_INSET = 2;
 static const char* const KIND_BOARD = "board";
 static const char* const KIND_VIRTUAL = "virtual";
+static const char* const KIND_SYSTEM = "system";
 // a platform name, an example: not translated
 static const char* const PLATFORM_EXAMPLE = "ArduinoUno";
 
@@ -217,12 +219,13 @@ void CyberiadaSMEditorWindow::rebuildArchElementTools()
             delete a;
         }
     }
-    // the boards, the virtual elements, the devices and the passive elements (EDIT-ARCH-3)
+    // the boards and the system, the virtual elements, the devices and the passive elements
+    // (EDIT-ARCH-3)
     QList<const ElementDefinition*> groups[3];
     for (const QString& id : ids) {
         const ElementDefinition* d = ElementLibrary::instance().definition(id);
         if (!d || !d->readable) continue;
-        int group = d->kind == KIND_BOARD ? 0 : (d->kind == KIND_VIRTUAL ? 1 : 2);
+        int group = d->kind == KIND_BOARD || d->kind == KIND_SYSTEM ? 0 : (d->kind == KIND_VIRTUAL ? 1 : 2);
         groups[group].append(d);
     }
     for (const QList<const ElementDefinition*>& group : groups) {
@@ -331,6 +334,29 @@ void CyberiadaSMEditorWindow::slotArchRename(const QString& id)
     }
 }
 
+void CyberiadaSMEditorWindow::slotArchSystem(const QString& type, const QPointF& point)
+{
+    if (!current || !model()->isArchitecture() || model()->readOnly()) return;
+    QString title = tr("The Architecture of the System");
+    QString own = model()->documentPath();
+    if (own.isEmpty()) {
+        QMessageBox::information(this, title, tr("Save the architecture first: the reference to "
+                                                 "another one is relative to its file."));
+        return;
+    }
+    QString file = QFileDialog::getOpenFileName(this, title, QFileInfo(own).absolutePath(),
+                                                tr("CyberiadaML graph (*.graphml)") + ";;" + tr("All files (*)"),
+                                                nullptr, QFileDialog::DontUseNativeDialog);
+    if (file.isEmpty()) return;
+    ArchEditor editor(model(), ArchElementItem::metrics());
+    QString error, made;
+    if (editor.newElement(type, editor.proposedId(type), &point, &error, &made, file)) {
+        scene()->archSelect(QStringList() << made);
+    } else {
+        QMessageBox::warning(this, title, error);
+    }
+}
+
 void CyberiadaSMEditorWindow::slotArchEditRefused(const QString& reason)
 {
     // the scene shows it at the cursor; the log keeps it for the diagnosis
@@ -344,6 +370,7 @@ void CyberiadaSMEditorWindow::slotNewArchitecture()
     QFormLayout* form = new QFormLayout(&dialog);
     QLineEdit* platform = new QLineEdit(&dialog);
     platform->setPlaceholderText(PLATFORM_EXAMPLE);
+    platform->setToolTip(tr("Empty for an architecture of other systems, which runs no program itself"));
     form->addRow(tr("Platform:"), platform);
     QComboBox* board = new QComboBox(&dialog);
     board->addItem(tr("(none)"), QString());
@@ -354,10 +381,6 @@ void CyberiadaSMEditorWindow::slotNewArchitecture()
     form->addRow(tr("Board:"), board);
     QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
     form->addRow(buttons);
-    QPushButton* ok = buttons->button(QDialogButtonBox::Ok);
-    ok->setEnabled(false);
-    connect(platform, &QLineEdit::textChanged, ok,
-            [ok](const QString& text) { ok->setEnabled(!text.trimmed().isEmpty()); });
     connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     if (dialog.exec() != QDialog::Accepted) return;

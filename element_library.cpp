@@ -46,9 +46,11 @@ namespace {
 const char* const SEVERITY_ERROR = "error";
 const char* const SEVERITY_WARNING = "warning";
 const char* const BOARD_KIND = "board";
+// its ports are those of its architecture
+const char* const SYSTEM_KIND = "system";
 
-const char* const KINDS[] = {"board", "device", "passive", "virtual"};
-const char* const PORT_KINDS[] = {"pin", "power", "ground", "usb", "serial"};
+const char* const KINDS[] = {"board", "device", "passive", "virtual", "system"};
+const char* const PORT_KINDS[] = {"pin", "power", "ground", "usb", "serial", "any"};
 // also the sides a port without one takes in turn
 const char* const SIDES[] = {"left", "right", "top", "bottom"};
 const char* const CAPABILITIES[] = {"digital", "analog", "pwm", "interrupt", "i2c-sda", "i2c-scl",
@@ -340,6 +342,7 @@ QSvgRenderer* ElementLibrary::symbol(const ElementDefinition& definition)
 
 void ElementLibrary::rescan()
 {
+    scans++;
     cache.clear();
     missing.clear();
     folderTexts.clear();
@@ -391,11 +394,11 @@ ElementDefinition ElementLibrary::read(const ElementFolder& folder, const QStrin
     }
     const QJsonValue kind = root.value("kind");
     if (!kind.isString() || !listed(KINDS, kind.toString())) {
-        r.add("element-kind", SEVERITY_ERROR, QString(), QCoreApplication::translate("ElementLibrary", "the kind %1 is not board, device, passive or virtual")
+        r.add("element-kind", SEVERITY_ERROR, QString(), QCoreApplication::translate("ElementLibrary", "the kind %1 is not board, device, passive, virtual or system")
               .arg(shown(kind)));
         return def;
     }
-    if (!root.value("ports").isObject()) {
+    if (!root.value("ports").isObject() && !(kind == QJsonValue(SYSTEM_KIND) && !root.contains("ports"))) {
         r.add("element-ports", SEVERITY_ERROR, QString(), root.contains("ports") ?
               QCoreApplication::translate("ElementLibrary", "the ports are not an object") : QCoreApplication::translate("ElementLibrary", "no ports"));
         return def;

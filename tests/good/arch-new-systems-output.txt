@@ -1,0 +1,13 @@
+== document
+LocalDocument: {Document: {id: '', name: 'Architecture', geometry format: qt, meta: {name: 'Architecture'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Architecture'}, Element: {id: 'probe', name: 'probe', records: {'type': 'boundary'}, geometry: (0; 0; 120; 80), elements: {Port: {id: 'probe:1', name: '1'}}}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor'}, geometry: (200; 0; 120; 80), elements: {Port: {id: 'R1:1', name: '1'}}}, Connection: {id: 'probe:1-R1:1', source: 'probe:1', target: 'R1:1'}, Element: {id: 's1', name: 's1', records: {'type': 'system', 'architecture': 'arch-supply.graphml'}, geometry: (200; 200; 220; 90)}}}}, bounding rect: (125; 102.5; 370; 285)}, format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'probe', pos: (0.00; 0.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port: {id: 'probe:1', pos: (60.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
+    Element: {id: 'R1', pos: (200.00; 0.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port (virtual): {name: '2', pos: (60.00; 12.50)}
+      Port: {id: 'R1:1', pos: (-60.00; 12.50), rect: (-4.00; -4.00; 17.22; 25.00)}
+    Connection: {id: 'probe:1-R1:1', pos: (0.00; 0.00), rect: (52.00; 4.50; 96.00; 16.00)}
+      Route: {points: [(60.00; 12.50), (140.00; 12.50)], drawn, net: 'probe.1'}
+    Element: {id: 's1', pos: (200.00; 200.00), rect: (-114.50; -49.50; 229.00; 99.00)}
+      Link: {architecture: 'arch-supply.graphml', icon: (97.50; -32.50)}
+      Reference: {unsaved}

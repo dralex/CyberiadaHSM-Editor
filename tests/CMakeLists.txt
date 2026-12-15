@@ -649,8 +649,10 @@ function(add_arch_test name)
     ENVIRONMENT "${L0_ENVIRONMENT}")
 endfunction()
 
-# the five examples of cyberiadaml-compat-tests fixtures/arch, an unknown type and a run chip
-foreach(diagram min levels links voltmeter hsmbox unknown run)
+# the seven examples of cyberiadaml-compat-tests fixtures/arch, an unknown type, a run chip and
+# the systems of every state of their architecture: read, missing, unreadable, another kind, a
+# cycle, none (EDIT-ARCH-19)
+foreach(diagram min levels links voltmeter hsmbox systems instrument unknown run references)
   add_arch_test(${diagram})
 endforeach()
 
@@ -673,12 +675,17 @@ set_tests_properties(arch-render-links-text PROPERTIES
 # the edits refused with their reasons (docs/ARCH.md, Editing; EDIT-ARCH-17, exit 4): another
 # mode, a state machine tool or verb, a taken id, the metainformation, a wire moved, a forbidden
 # wire, a bad value, an unknown type, a read-only tab, an element tool of no type, the clipboard,
-# a selected port deleted
+# a selected port deleted, an architecture inside itself or of a symbol, the level of the whole
+# diagram beside the bands, a boundary port of another kind
 function(add_arch_reject_test case)
+  set(_input links)
+  if(ARGN)
+    set(_input ${ARGN})
+  endif()
   add_test(NAME arch-${case}-reject
     COMMAND ${CMAKE_COMMAND}
       -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
-      -DINPUT=diagrams/arch-links.graphml
+      -DINPUT=diagrams/arch-${_input}.graphml
       -DELEMENT_PATH=../elements
       -DSCRIPT=scripts/arch-${case}-reject.script
       -DEXPECTED=4
@@ -690,9 +697,10 @@ function(add_arch_reject_test case)
 endfunction()
 
 foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard
-        delete-port)
+        delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire)
   add_arch_reject_test(${case})
 endforeach()
+add_arch_reject_test(level-beside-mark instrument)
 
 # the edits of an architecture (docs/ARCH.md, Editing; EDIT-ARCH-8..13/17): the dump after a script
 function(add_arch_edit_test name input good)
@@ -719,6 +727,10 @@ add_arch_edit_test(edit-levels arch-levels arch-edit-levels-output.txt)
 add_arch_edit_test(edit-undo arch-min arch-min-output.txt)
 # File > New > Architecture...: the new tab with its board, edited
 add_arch_edit_test(new arch-min arch-new-output.txt)
+# the same of no platform, with a boundary port and a system (EDIT-ARCH-1/19)
+add_arch_edit_test(new-systems arch-min arch-new-systems-output.txt)
+# the architecture of a system given, changed and removed, the level of the diagram (EDIT-ARCH-19/20)
+add_arch_edit_test(edit-systems arch-systems arch-edit-systems-output.txt)
 # the tools and the drags of the canvas (stage 4c, docs/ARCH.md, Input): the dump after the gestures
 add_arch_edit_test(gesture-place arch-min arch-gesture-place-output.txt)
 add_arch_edit_test(gesture-drag arch-min arch-gesture-drag-output.txt)

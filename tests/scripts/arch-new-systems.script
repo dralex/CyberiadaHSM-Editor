@@ -1,0 +1,8 @@
+# File > New > Architecture... of no platform (EDIT-ARCH-1): a boundary port takes the kind of
+# its net (EDIT-ARCH-19)
+new-architecture
+new-element boundary probe 0 0
+new-element resistor R1 200 0
+new-wire probe.1 R1.1
+new-element system s1 200 200
+set-architecture s1 arch-supply.graphml

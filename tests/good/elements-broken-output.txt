@@ -30,7 +30,7 @@ element json-array unreadable element-path 1 elements/broken/json-array.json
 element json-syntax unreadable element-path 1 elements/broken/json-syntax.json
   finding error element-json 3 unexpected ',' (column 30)
 element kind unreadable element-path 1 elements/broken/kind.json
-  finding error element-kind 0 the kind 'module' is not board, device, passive or virtual
+  finding error element-kind 0 the kind 'module' is not board, device, passive, virtual or system
 element parameters passive "Parameters" element-path 1 elements/broken/parameters.json
   parameter R unit Ohms "Resistance"
   parameter address choices 0x27|0x3F

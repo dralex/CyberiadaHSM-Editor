@@ -1,0 +1,3 @@
+# a supply symbol is a part of the drawing
+new-element ground gnd9 900 900
+set-architecture gnd9 arch-supply.graphml

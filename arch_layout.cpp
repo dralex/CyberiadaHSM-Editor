@@ -35,6 +35,9 @@
 // the drawn sizes of what the file leaves out
 static const double ELEMENT_WIDTH = 120;
 static const double ELEMENT_HEIGHT = 80;
+// a system: its ports on both sides of its level and its symbol
+static const double SYSTEM_WIDTH = 220;
+static const double SYSTEM_HEIGHT = 90;
 static const double SYMBOL_ONLY_SIZE = 40;
 static const double LEVEL_WIDTH = 600;
 static const double LEVEL_HEIGHT = 200;
@@ -48,6 +51,15 @@ static const double PORT_ROOM_MIN = 12;
 // the coordinates closer than this are the same
 static const double PLACE_EPSILON = 0.01;
 
+
+static const char* const CAPTION_SEPARATOR = " · ";
+static const char* const KIND_POWER = "power";
+static const char* const KIND_GROUND = "ground";
+static const char* const KIND_ANY = "any";
+// what a net is, the first one found
+static const char* const NET_KINDS[] = { "usb", "serial", KIND_GROUND, KIND_POWER, "pin" };
+// of a power symbol
+static const char* const VOLTAGE_PARAMETER = "voltage";
 
 static const char* const SIDE_LEFT = "left";
 static const char* const SIDE_RIGHT = "right";
@@ -72,6 +84,7 @@ static bool symbolOnly(const ElementDefinition* definition)
 QSizeF ArchLayout::defaultSize(const ElementDefinition* definition)
 {
     if (symbolOnly(definition)) return QSizeF(SYMBOL_ONLY_SIZE, SYMBOL_ONLY_SIZE);
+    if (definition && definition->readable && definition->kind == "system") return QSizeF(SYSTEM_WIDTH, SYSTEM_HEIGHT);
     if (!definition || !definition->readable || definition->kind != "board") {
         return QSizeF(ELEMENT_WIDTH, ELEMENT_HEIGHT);
     }
@@ -119,9 +132,30 @@ QPointF ArchLayout::nearestBorder(const QPointF& point, const QSizeF& size, QStr
     return p;
 }
 
+bool ArchLayout::referencesChanged() const
+{
+    for (const ArchElementPlace& place : places) {
+        if (!place.reference.current()) return true;
+    }
+    return false;
+}
+
 static QRectF centredRect(const QPointF& center, const QSizeF& size)
 {
     return QRectF(center.x() - size.width() / 2, center.y() - size.height() / 2, size.width(), size.height());
+}
+
+bool ArchElementPlace::system() const
+{
+    return known && definition.kind == "system";
+}
+
+QString ArchElementPlace::caption() const
+{
+    QString id = QString::fromStdString(element->get_id());
+    QString text = known || element->get_type() != Cyberiada::elementArchElement
+        ? title : QString::fromStdString(static_cast<const Cyberiada::ArchElement*>(element)->get_element_type());
+    return text.isEmpty() ? id : id + QString::fromUtf8(CAPTION_SEPARATOR) + text;
 }
 
 bool ArchElementPlace::symbolOnly() const
@@ -134,6 +168,9 @@ ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& t
 {
     const Cyberiada::Architecture* architecture = document ? document->get_architecture() : nullptr;
     if (!architecture) return;
+    if (const Cyberiada::LocalDocument* local = dynamic_cast<const Cyberiada::LocalDocument*>(document)) {
+        file = QString::fromStdString(local->get_file_path());
+    }
     placeCollection(architecture, -1);
     // a level before its content
     for (int i = 0; i < places.size(); i++) {
@@ -199,7 +236,9 @@ QSizeF ArchLayout::fitted(const ArchElementPlace& place, const QSizeF& size) con
         QSizeF least = metrics.board(place);
         return QSizeF(qMax(size.width(), least.width()), qMax(size.height(), least.height()));
     }
-    double width = metrics.titleWidth ? metrics.titleWidth(QString::fromStdString(place.element->get_id())) : 0;
+    // a system is known by its title, a part by its id
+    QString title = place.system() ? place.caption() : QString::fromStdString(place.element->get_id());
+    double width = metrics.titleWidth ? metrics.titleWidth(title) : 0;
     if (metrics.linksWidth) width += metrics.linksWidth(place);
     QHash<QString, QStringList> sides;
     if (place.known) {
@@ -243,6 +282,14 @@ void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection,
                 if (definition) place.definition = *definition;
                 place.known = definition && definition->readable;
                 place.title = QString::fromStdString(element->get_title());
+                if (element->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
+                    place.reference = ArchReferences::instance().reference(
+                        file, QString::fromStdString(element->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)));
+                }
+                if (place.system()) {
+                    place.definition.ports = place.reference.ports;
+                    if (place.title.isEmpty()) place.title = place.reference.name;
+                }
                 if (place.title.isEmpty() && place.known) place.title = library.text(*definition, definition->title);
                 if (place.known && !definition->symbolFile.isEmpty()) {
                     place.symbol = QSharedPointer<QSvgRenderer>(new QSvgRenderer(definition->symbolFile));
@@ -438,9 +485,14 @@ void ArchLayout::placePorts(ArchElementPlace* place)
             }
         }
     }
-    // a device keeps its side ports out of its title band when the rest holds them
+    // a stored port of no point the definition lacks (an unknown type, a system that was not
+    // read): down the left side after the known ones
+    for (const QString& name : storedOrder) {
+        if (!stored.value(name)->has_geometry() && !place->definition.port(name)) sides[SIDE_LEFT].append(name);
+    }
+    // a block keeps its side ports out of its title band when the rest holds them
     double top = 0;
-    if (place->known && place->definition.kind != "board" && !place->symbolOnly() &&
+    if (!(place->known && (place->definition.kind == "board" || place->symbolOnly())) &&
         place->size.height() - metrics.titleBand >= PORT_ROOM_MIN) {
         top = metrics.titleBand;
     }
@@ -458,11 +510,11 @@ void ArchLayout::placePorts(ArchElementPlace* place)
         const QStringList& names = sides.value(side);
         for (int i = 0; i < names.size(); i++) {
             const ElementPort* definition = place->definition.port(names[i]);
-            if (!definition || done.contains(names[i])) continue;
+            if ((!definition && !stored.contains(names[i])) || done.contains(names[i])) continue;
             ArchPortPlace port;
             port.name = names[i];
-            port.definition = *definition;
-            port.known = true;
+            if (definition) port.definition = *definition;
+            port.known = definition != nullptr;
             port.side = side;
             port.pos = sidePoint(side, i, names.size(), place->size, top);
             const Cyberiada::Port* storedPort = stored.value(names[i]);
@@ -711,6 +763,17 @@ static QString voltageKey(const QString& text)
     return m.hasMatch() ? QString::number(m.captured(1).toDouble()) : QString();
 }
 
+// the voltage of a power port: the parameter of a power symbol, else the definition's
+static QString powerVoltage(const ArchElementPlace& place, const ArchPortPlace& port)
+{
+    const Cyberiada::ArchElement* element = static_cast<const Cyberiada::ArchElement*>(place.element);
+    if (place.definition.kind != "virtual") return port.definition.voltage;
+    if (element->has_record(VOLTAGE_PARAMETER)) return QString::fromStdString(element->get_record(VOLTAGE_PARAMETER));
+    const ElementParameter* parameter = place.definition.parameter(VOLTAGE_PARAMETER);
+    return parameter && !parameter->defaultValue.isUndefined() ? parameter->defaultValue.toVariant().toString()
+                                                               : QString();
+}
+
 // the elements and the junctions depth first, the nodes of a net in the document order
 static void documentOrder(const Cyberiada::ElementCollection* collection, QStringList* elements, QStringList* junctions)
 {
@@ -743,22 +806,15 @@ ArchNets::ArchNets(const Cyberiada::Document* document, const ArchLayout& layout
         for (const ArchPortPlace& port : place.ports) {
             int n = node(portKey(id, port.name));
             names[n] = name + "." + port.name;
-            if (!(symbol || board) || !port.known) continue;
-            if (port.definition.kind == "ground") {
+            if (!port.known) continue;
+            kinds[n] = port.definition.kind;
+            if (port.definition.kind == KIND_POWER) voltages[n] = powerVoltage(place, port);
+            if (!(symbol || board)) continue;
+            if (port.definition.kind == KIND_GROUND) {
                 if (ground < 0) ground = n;
                 else join(ground, n);
-            } else if (port.definition.kind == "power") {
-                const Cyberiada::ArchElement* element = static_cast<const Cyberiada::ArchElement*>(place.element);
-                QString voltage = port.definition.voltage;
-                if (symbol) {
-                    voltage = element->has_record("voltage") ? QString::fromStdString(element->get_record("voltage"))
-                                                             : QString();
-                    const ElementParameter* parameter = place.definition.parameter("voltage");
-                    if (voltage.isEmpty() && parameter && !parameter->defaultValue.isUndefined()) {
-                        voltage = parameter->defaultValue.toVariant().toString();
-                    }
-                }
-                QString key = voltageKey(voltage);
+            } else if (port.definition.kind == KIND_POWER) {
+                QString key = voltageKey(voltages[n]);
                 if (key.isEmpty()) continue;
                 if (power.contains(key)) join(power.value(key), n);
                 else power.insert(key, n);
@@ -791,6 +847,8 @@ int ArchNets::node(const QString& key)
     nodes.insert(key, n);
     parent.append(n);
     names.append(QString());
+    kinds.append(QString());
+    voltages.append(QString());
     return n;
 }
 
@@ -838,6 +896,23 @@ QStringList ArchNets::members(int net) const
         if (find(n) == net) result.append(names[n]);
     }
     return result;
+}
+
+QString ArchNets::kind(int net, QString* voltage) const
+{
+    QSet<QString> found;
+    QString volts;
+    for (int n = 0; net >= 0 && n < parent.size(); n++) {
+        if (find(n) != net) continue;
+        found.insert(kinds[n]);
+        if (volts.isEmpty()) volts = voltages[n];
+    }
+    for (const char* kind : NET_KINDS) {
+        if (!found.contains(kind)) continue;
+        if (voltage && QLatin1String(kind) == KIND_POWER) *voltage = volts;
+        return kind;
+    }
+    return KIND_ANY;
 }
 
 bool ArchNets::wired(const QString& element, const QString& port) const

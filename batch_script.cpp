@@ -156,10 +156,14 @@ static bool runArchCommand(CyberiadaSMModel* model, const QStringList& tokens, b
 										 "set-color", "new-subject", "delete-subject", "subject-points",
 										 "subject-polyline", "retarget-subject" };
 	const QString& cmd = tokens.first();
-	*handled = !passed.contains(cmd);
+	// the level of the whole diagram is checked, the rest of the metainformation as in HSM
+	bool mark = cmd == "update-meta" && tokens.size() > 1 &&
+		(tokens.at(1) == CYBERIADA_ARCH_RECORD_LEVEL || tokens.at(1) == CYBERIADA_ARCH_RECORD_TIME);
+	*handled = mark || !passed.contains(cmd);
 	if (!*handled) return false;
 	ArchEditor editor(model, ArchElementItem::metrics());
 	double v[4];
+	if (mark) return editor.setMark(tokens.at(1), restOfLine(tokens, 2), error);
 	if (cmd == "new-element") {
 		// new-element <type> <id> [<x> <y>]
 		if (tokens.size() != 3 && tokens.size() != 5) { *error = "new-element requires <type> <id> [<x> <y>]"; return false; }
@@ -175,11 +179,12 @@ static bool runArchCommand(CyberiadaSMModel* model, const QStringList& tokens, b
 		if (tokens.size() != 3) { *error = "rename-element requires <id> <new id>"; return false; }
 		return editor.renameElement(tokens.at(1), tokens.at(2), error);
 	}
-	if (cmd == "set-title" || cmd == "set-run") {
+	if (cmd == "set-title" || cmd == "set-run" || cmd == "set-architecture") {
 		if (tokens.size() < 2) { *error = cmd + " requires an element id"; return false; }
 		QString text = restOfLine(tokens, 2);
-		return cmd == "set-title" ? editor.setTitle(tokens.at(1), text, error)
-								  : editor.setRun(tokens.at(1), text, error);
+		if (cmd == "set-title") return editor.setTitle(tokens.at(1), text, error);
+		return cmd == "set-run" ? editor.setRun(tokens.at(1), text, error)
+								: editor.setArchitecture(tokens.at(1), text, error);
 	}
 	if (cmd == "set-param") {
 		if (tokens.size() < 3) { *error = "set-param requires <id> <name> [<value>]"; return false; }
@@ -1165,12 +1170,12 @@ static bool runDocumentVerb(CyberiadaSMEditorWindow* win, const QStringList& tok
 		return win->openFile(tokens[1], error, reconstruct, reconstruct_sm, strict);
 	}
 	if (cmd == "new-architecture") {
-		// new-architecture <platform> [<board type>]: an untitled tab of the dialect (EDIT-ARCH-1)
-		if (tokens.size() != 2 && tokens.size() != 3) {
-			*error = "new-architecture requires <platform> [<board type>]";
+		// new-architecture [<platform> [<board type>]]: an untitled tab of the dialect (EDIT-ARCH-1)
+		if (tokens.size() > 3) {
+			*error = "new-architecture takes [<platform> [<board type>]]";
 			return false;
 		}
-		return win->newArchitectureDocument(tokens.at(1), tokens.size() == 3 ? tokens.at(2) : QString(), error);
+		return win->newArchitectureDocument(tokens.value(1), tokens.value(2), error);
 	}
 	if (cmd == "new-document") {
 		// new-document [hsm|fa|<text mode>]: an untitled tab, File > New (EDIT-MODE-5/13)

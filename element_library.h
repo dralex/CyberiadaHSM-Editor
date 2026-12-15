@@ -150,6 +150,8 @@ public:
     QSvgRenderer* symbol(const ElementDefinition& definition);
     // read the files again on the next use
     void rescan();
+    // changes with every rescan: what was read with the definitions is out of date
+    int state() const { return scans; }
 
     // a definition read from the file, outside the cache (the tests, the checks)
     static ElementDefinition read(const ElementFolder& folder, const QString& file);
@@ -160,6 +162,7 @@ private:
     // the translations of the folder in the language, read once
     const QMap<QString, QString>& translations(const QString& folder, QList<ElementFinding>* findings);
 
+    int scans = 0;
     QString project;
     QStringList customPath;
     QString language;

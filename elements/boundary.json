@@ -1,0 +1,11 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "boundary",
+    "kind": "virtual",
+    "title": "Boundary port",
+    "description": "A port of the whole architecture: its id is the port's name on the system of the outer diagram",
+    "symbol": "symbols/boundary.svg",
+    "ports": {
+        "1": {"kind": "any", "side": "right"}
+    }
+}

@@ -53,14 +53,18 @@ class ArchEditor {
 public:
     ArchEditor(CyberiadaSMModel* model, const ArchMetrics& metrics);
 
-    // at null: under the drawn items; created: the id made
+    // at null: under the drawn items; created: the id made; architecture: the file of a system
     bool newElement(const QString& type, const QString& id, const QPointF* at, QString* error,
-                    QString* created = nullptr);
+                    QString* created = nullptr, const QString& architecture = QString());
     bool renameElement(const QString& id, const QString& newId, QString* error);
     bool setTitle(const QString& id, const QString& title, QString* error);
     // an empty value or the default removes the record; a level takes its kind (level) and time
     bool setParameter(const QString& id, const QString& name, const QString& value, QString* error);
     bool setRun(const QString& id, const QString& file, QString* error);
+    // an absolute file is stored relative to the document; empty removes the reference
+    bool setArchitecture(const QString& id, const QString& file, QString* error);
+    // level or time of the whole diagram, in the metainformation; empty removes it
+    bool setMark(const QString& name, const QString& value, QString* error);
     // an element, a level, a junction or a comment; size null: kept
     bool move(const QString& id, const QPointF& center, const QSizeF* size, QString* error);
     // pos relative to the element's centre: the nearest point of its border
@@ -114,6 +118,8 @@ private:
     Cyberiada::Element* find(const QString& id) const;
     Cyberiada::ArchElement* archElement(const QString& id, QString* error) const;
     bool editable(QString* error) const;
+    // the file of an architecture/ as it is stored: relative to the document
+    bool referencePath(const QString& file, QString* path, QString* error) const;
     bool change(const QString& text, const std::function<bool()>& edit, QString* error);
     // the level whose drawn band holds the point, else the root, and its centre
     Cyberiada::ElementCollection* parentAt(const ArchLayout& layout, const QPointF& point, QPointF* origin) const;

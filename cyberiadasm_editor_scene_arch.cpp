@@ -22,6 +22,7 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QApplication>
+#include <QApplication>
 #include <QGraphicsPathItem>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsView>
@@ -49,6 +50,7 @@ static const struct {
     { "scenario", "Scenario", "10 ms" },
     { "reaction", "Reaction", "1 ms" },
 };
+static const char* const KIND_SYSTEM = "system";
 static const char* const LEVEL_OTHER_KIND = "level";
 static const char* const LEVEL_OTHER_NAME = "Level";
 static const char* const LEVEL_OTHER_TIME = "10 ms";
@@ -173,6 +175,15 @@ void CyberiadaSMEditorScene::archRefused(const QString& reason, const QPointF& a
         QToolTip::showText(view->viewport()->mapToGlobal(view->mapFromScene(at)), reason, view->viewport());
     }
     emit archEditRefused(reason);
+}
+
+bool CyberiadaSMEditorScene::refreshArchReferences()
+{
+    if (!layoutOfArch || !layoutOfArch->referencesChanged()) return false;
+    // the document stays, its items are made again with the selection brought back
+    slotModelAboutToBeReset();
+    slotModelReset();
+    return true;
 }
 
 void CyberiadaSMEditorScene::archSelect(const QStringList& ids)
@@ -398,6 +409,12 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
     if (readOnly()) return true;
     switch (currentTool) {
     case ToolType::ArchElement: {
+        // a batch places the block, its file given by set-architecture
+        const ElementDefinition* definition = ElementLibrary::instance().definition(archElementType);
+        if (definition && definition->kind == KIND_SYSTEM && !qApp->property("batchMode").toBool()) {
+            emit archSystemRequested(archElementType, p);
+            break;
+        }
         QString made;
         if (editor.newElement(archElementType, editor.proposedId(archElementType), &p, &error, &made)) {
             archSelect(QStringList() << made);

@@ -62,6 +62,8 @@ public:
 	void                     commitArchEdit(QtProperty* property, const QString& text);
 	// the reason of the last refused edit of an architecture, shown at the cursor
 	QString                  lastArchError() const { return archError; }
+	// the rebuild after the change in hand: the changed row may be the sender
+	void                     scheduleRebuild();
 
 public slots:
 	void                     slotElementSelected(const QModelIndex& index);
@@ -80,8 +82,6 @@ protected:
 private:
 	// clear and rebuild the property tree for the current element (row set changed)
 	void                     rebuildProperties();
-	// the rebuild after the change in hand: the changed row may be the sender
-	void                     scheduleRebuild();
 
 	CyberiadaSMModel*        model;
 	// the editor factories are unset: the document is read-only
@@ -93,8 +93,8 @@ private:
     // the free-form metainformation rows, mapped to their canonical parameter key
     QMap<QtProperty*, QString> metaStringKeys;
     struct ArchEdit {
-        enum Kind { Id, Title, Parameter, Run, LevelName, LevelKind, LevelTime } kind;
-        // the parameter
+        enum Kind { Id, Title, Parameter, Run, Architecture, LevelName, LevelKind, LevelTime, Mark } kind;
+        // the parameter; of a mark, the level of the whole diagram: level or time
         QString name;
         // as shown
         QString value;
@@ -103,6 +103,9 @@ private:
     };
     QMap<QtProperty*, ArchEdit> archEdits;
     QString                  archError;
+    // a row of an architecture: shown, edited only when archEdits has it
+    QtProperty*              archRow(QtProperty* group, const QString& name, const QString& value);
+    static bool              isMark(const std::string& parameter);
     void                     applyArchEdit(ArchEdit::Kind kind, const QString& id, const QString& name,
                                            const QString& value);
 

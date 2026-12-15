@@ -1,0 +1,39 @@
+== document
+LocalDocument: {Document: {id: '', name: 'Laboratory', geometry format: qt, meta: {name: 'Laboratory', geometry: 'short', level: 'planning', time: '1 s'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Laboratory
+
+geometry/ short
+
+level/ planning
+
+time/ 1 s'}, Element: {id: 'pc1', name: 'pc1', records: {'type': 'pc', 'architecture': 'arch-instrument.graphml'}, geometry: (60; 60; 120; 80), elements: {Port: {id: 'pc1:USB', name: 'USB'}}}, Element: {id: 'pc2', name: 'pc2', records: {'type': 'pc'}, geometry: (60; 200; 120; 80), elements: {Port: {id: 'pc2:USB', name: 'USB'}}}, Element: {id: 'left', name: 'left', records: {'type': 'system', 'name': 'Left instrument'}, geometry: (350; 65; 220; 90), elements: {Port: {id: 'left:usb', name: 'usb'}}}, Element: {id: 'right', name: 'right', records: {'type': 'system', 'name': 'Right instrument', 'architecture': 'arch-supply.graphml'}, geometry: (350; 205; 220; 90), elements: {Port: {id: 'right:usb', name: 'usb'}}}, Connection: {id: 'd1', source: 'left:usb', target: 'pc1:USB'}, Connection: {id: 'd2', source: 'right:usb', target: 'pc2:USB'}, Element: {id: 'third', name: 'third', records: {'type': 'system', 'architecture': 'arch-instrument.graphml'}, geometry: (350; 400; 220; 90), elements: {Port: {id: 'third:probe', name: 'probe'}}}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor'}, geometry: (350; 560; 120; 80), elements: {Port: {id: 'R1:1', name: '1'}}}, Connection: {id: 'third:probe-R1:1', source: 'third:probe', target: 'R1:1'}}}}, bounding rect: (230; 310; 460; 580)}, file: 'diagrams/arch-systems.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'pc1', pos: (60.00; 60.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Link: {architecture: 'arch-instrument.graphml', icon: (47.50; -27.50)}
+      Reference: {read, name: 'Instrument', level: 'scenario · 10 ms', ports: [usb: usb left, probe: pin left]}
+      Port: {id: 'pc1:USB', pos: (60.00; 12.50), rect: (-27.66; -4.00; 31.66; 25.00)}
+    Element: {id: 'pc2', pos: (60.00; 200.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port: {id: 'pc2:USB', pos: (60.00; 12.50), rect: (-27.66; -4.00; 31.66; 25.00)}
+    Element: {id: 'left', pos: (350.00; 65.00), rect: (-114.50; -49.50; 229.00; 99.00)}
+      Reference: {none}
+      Port: {id: 'left:usb', pos: (-110.00; 12.50), rect: (-4.00; -4.00; 31.66; 25.00)}
+    Element: {id: 'right', pos: (350.00; 205.00), rect: (-134.50; -49.50; 269.00; 99.00)}
+      Link: {architecture: 'arch-supply.graphml', icon: (117.50; -32.50)}
+      Reference: {read, name: 'Supply', ports: [vcc: power 5 V right, gnd: ground right, spare: any left]}
+      Port (virtual): {name: 'spare', pos: (-130.00; 1.67)}
+      Port (virtual): {name: 'vcc', pos: (130.00; 1.67)}
+      Port (virtual): {name: 'gnd', pos: (130.00; 23.33)}
+      Port: {id: 'right:usb', pos: (-130.00; 23.33), rect: (-4.00; -8.50; 31.66; 17.00)}
+    Connection: {id: 'd1', pos: (0.00; 0.00), rect: (112.00; 64.50; 136.00; 21.00)}
+      Route: {points: [(240.00; 77.50), (132.00; 77.50), (132.00; 72.50), (120.00; 72.50)], drawn, data link, net: 'pc1.USB'}
+    Connection: {id: 'd2', pos: (0.00; 0.00), rect: (112.00; 204.50; 116.00; 31.83)}
+      Route: {points: [(220.00; 228.33), (132.00; 228.33), (132.00; 212.50), (120.00; 212.50)], drawn, data link, net: 'pc2.USB'}
+    Element: {id: 'third', pos: (350.00; 400.00), rect: (-114.50; -49.50; 229.00; 99.00)}
+      Link: {architecture: 'arch-instrument.graphml', icon: (97.50; -32.50)}
+      Reference: {read, name: 'Instrument', level: 'scenario · 10 ms', ports: [usb: usb left, probe: pin left]}
+      Port (virtual): {name: 'usb', pos: (-110.00; 1.67)}
+      Port: {id: 'third:probe', pos: (-110.00; 23.33), rect: (-4.00; -8.50; 46.09; 17.00)}
+    Element: {id: 'R1', pos: (350.00; 560.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port (virtual): {name: '2', pos: (60.00; 12.50)}
+      Port: {id: 'R1:1', pos: (-60.00; 12.50), rect: (-4.00; -4.00; 17.22; 25.00)}
+    Connection: {id: 'third:probe-R1:1', pos: (0.00; 0.00), rect: (220.00; 415.33; 78.00; 165.17)}
+      Route: {points: [(240.00; 423.33), (228.00; 423.33), (228.00; 572.50), (290.00; 572.50)], drawn, net: 'third.probe'}

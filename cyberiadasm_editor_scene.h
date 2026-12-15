@@ -97,6 +97,8 @@ public:
     bool archWiring() const { return archWire.active; }
     // the items of the ids selected, the others not
     void archSelect(const QStringList& ids);
+    // drawn again when an architecture it refers to changed on the disk (EDIT-ARCH-19)
+    bool refreshArchReferences();
     // the drawn comment links of a comment in the subject order (EDIT-EDGE-6/17-20)
     QList<CyberiadaSMEditorSubjectItem*> subjectLinks(const Cyberiada::ID& comment) const;
     // the ids of the selected elements in the document order (${selection}, EDIT-PLUG-9)
@@ -207,6 +209,8 @@ signals:
     // an edit of an architecture refused: the reason (shown at the cursor too)
     void  archEditRefused(const QString& reason);
     void  archRenameRequested(const QString& id);
+    // the System tool placed an element of the type: the window asks for its file (EDIT-ARCH-19)
+    void  archSystemRequested(const QString& type, const QPointF& point);
 
 public slots:
 	void  slotElementSelected(const QModelIndex& index);

@@ -1,0 +1,52 @@
+== document
+LocalDocument: {Document: {id: '', name: 'References', geometry format: qt, meta: {name: 'References', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ References
+
+geometry/ short'}, Element: {id: 's1', name: 's1', records: {'type': 'system', 'architecture': 'arch-supply.graphml'}, geometry: (100; 65; 200; 90), elements: {Port: {id: 's1:vcc', name: 'vcc'}, Port: {id: 's1:gnd', name: 'gnd'}}}, Element: {id: 's2', name: 's2', records: {'type': 'system', 'name': 'Second supply', 'architecture': 'arch-supply.graphml'}, geometry: (100; 205; 200; 90), elements: {Port: {id: 's2:vcc', name: 'vcc'}, Port: {id: 's2:gnd', name: 'gnd'}}}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor', 'R': '1 kOhm'}, geometry: (345; 50; 90; 60), elements: {Port: {id: 'R1:1', name: '1'}, Port: {id: 'R1:2', name: '2'}}}, Element: {id: 'R2', name: 'R2', records: {'type': 'resistor', 'R': '1 kOhm'}, geometry: (345; 190; 90; 60), elements: {Port: {id: 'R2:1', name: '1'}, Port: {id: 'R2:2', name: '2'}}}, Element: {id: 'missing', name: 'missing', records: {'type': 'system', 'architecture': 'no-such-file.graphml'}, geometry: (580; 65; 200; 90), elements: {Port: {id: 'missing:data', name: 'data'}}}, Element: {id: 'broken', name: 'broken', records: {'type': 'system', 'architecture': 'broken-xml.graphml'}, geometry: (580; 205; 200; 90)}, Element: {id: 'machine', name: 'machine', records: {'type': 'system', 'architecture': 'hierarchy.graphml'}, geometry: (580; 345; 200; 90)}, Element: {id: 'loop', name: 'loop', records: {'type': 'system', 'architecture': 'arch-loop.graphml'}, geometry: (100; 345; 200; 90)}, Element: {id: 'empty', name: 'empty', records: {'type': 'system'}, geometry: (340; 345; 200; 90)}, Element: {id: 'pc1', name: 'pc1', records: {'type': 'pc', 'architecture': 'arch-instrument.graphml'}, geometry: (840; 65; 200; 90), elements: {Port: {id: 'pc1:USB', name: 'USB'}}}, Connection: {id: 'w1', source: 's1:vcc', target: 'R1:1'}, Connection: {id: 'w2', source: 'R1:2', target: 's1:gnd'}, Connection: {id: 'w3', source: 's2:vcc', target: 'R2:1'}, Connection: {id: 'w4', source: 'R2:2', target: 's2:gnd'}, Connection: {id: 'd1', source: 'missing:data', target: 'pc1:USB'}}}}, bounding rect: (470; 205; 940; 370)}, file: 'diagrams/arch-references.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 's1', pos: (100.00; 65.00), rect: (-104.50; -49.50; 209.00; 99.00)}
+      Link: {architecture: 'arch-supply.graphml', icon: (87.50; -32.50)}
+      Reference: {read, name: 'Supply', ports: [vcc: power 5 V right, gnd: ground right, spare: any left]}
+      Port (virtual): {name: 'spare', pos: (-100.00; 12.50)}
+      Port: {id: 's1:vcc', pos: (100.00; 1.67), rect: (-27.66; -8.50; 31.66; 17.00)}
+      Port: {id: 's1:gnd', pos: (100.00; 23.33), rect: (-27.66; -8.50; 31.66; 17.00)}
+    Element: {id: 's2', pos: (100.00; 205.00), rect: (-105.63; -49.50; 211.25; 99.00)}
+      Link: {architecture: 'arch-supply.graphml', icon: (88.63; -32.50)}
+      Reference: {read, name: 'Supply', ports: [vcc: power 5 V right, gnd: ground right, spare: any left]}
+      Port (virtual): {name: 'spare', pos: (-101.13; 12.50)}
+      Port: {id: 's2:vcc', pos: (101.13; 1.67), rect: (-27.66; -8.50; 31.66; 17.00)}
+      Port: {id: 's2:gnd', pos: (101.13; 23.33), rect: (-27.66; -8.50; 31.66; 17.00)}
+    Element: {id: 'R1', pos: (345.00; 50.00), rect: (-49.50; -35.00; 99.00; 86.50)}
+      Port: {id: 'R1:1', pos: (-45.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'R1:2', pos: (45.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'R2', pos: (345.00; 190.00), rect: (-49.50; -35.00; 99.00; 86.50)}
+      Port: {id: 'R2:1', pos: (-45.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'R2:2', pos: (45.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'missing', pos: (580.00; 65.00), rect: (-104.50; -49.50; 209.00; 99.00)}
+      Link: {architecture: 'no-such-file.graphml', icon: (87.50; -32.50)}
+      Reference: {missing}
+      Port: {id: 'missing:data', pos: (100.00; 12.50), rect: (-34.88; -4.00; 38.88; 25.00)}
+    Element: {id: 'broken', pos: (580.00; 205.00), rect: (-104.50; -49.50; 209.00; 99.00)}
+      Link: {architecture: 'broken-xml.graphml', icon: (87.50; -32.50)}
+      Reference: {unreadable}
+    Element: {id: 'machine', pos: (580.00; 345.00), rect: (-104.50; -49.50; 209.00; 99.00)}
+      Link: {architecture: 'hierarchy.graphml', icon: (87.50; -32.50)}
+      Reference: {not an architecture}
+    Element: {id: 'loop', pos: (100.00; 345.00), rect: (-104.50; -49.50; 209.00; 99.00)}
+      Link: {architecture: 'arch-loop.graphml', icon: (87.50; -32.50)}
+      Reference: {cycle, name: 'Loop'}
+    Element: {id: 'empty', pos: (340.00; 345.00), rect: (-104.50; -49.50; 209.00; 99.00)}
+      Reference: {none}
+    Element: {id: 'pc1', pos: (840.00; 65.00), rect: (-104.50; -49.50; 209.00; 99.00)}
+      Link: {architecture: 'arch-instrument.graphml', icon: (87.50; -32.50)}
+      Reference: {read, name: 'Instrument', level: 'scenario · 10 ms', ports: [usb: usb left, probe: pin left]}
+      Port: {id: 'pc1:USB', pos: (-100.00; 12.50), rect: (-4.00; -4.00; 31.66; 25.00)}
+    Connection: {id: 'w1', pos: (0.00; 0.00), rect: (192.00; 54.50; 116.00; 20.17)}
+      Route: {points: [(200.00; 66.67), (288.00; 66.67), (288.00; 62.50), (300.00; 62.50)], drawn, net: 's1.vcc'}
+    Connection: {id: 'w2', pos: (0.00; 0.00), rect: (192.00; 54.50; 218.00; 67.00)}
+      Route: {points: [(390.00; 62.50), (402.00; 62.50), (402.00; 113.50), (212.00; 113.50), (212.00; 88.33), (200.00; 88.33)], drawn, net: 's1.gnd'}
+    Connection: {id: 'w3', pos: (0.00; 0.00), rect: (193.13; 194.50; 114.88; 20.17)}
+      Route: {points: [(201.13; 206.67), (288.00; 206.67), (288.00; 202.50), (300.00; 202.50)], drawn, net: 's2.vcc'}
+    Connection: {id: 'w4', pos: (0.00; 0.00), rect: (193.13; 194.50; 216.88; 67.00)}
+      Route: {points: [(390.00; 202.50), (402.00; 202.50), (402.00; 253.50), (213.13; 253.50), (213.13; 228.33), (201.13; 228.33)], drawn, net: 's2.gnd'}
+    Connection: {id: 'd1', pos: (0.00; 0.00), rect: (672.00; 69.50; 76.00; 16.00)}
+      Route: {points: [(680.00; 77.50), (740.00; 77.50)], drawn, data link, net: 'missing.data'}

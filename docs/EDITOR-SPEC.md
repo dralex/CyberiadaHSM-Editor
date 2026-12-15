@@ -4,7 +4,9 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.103 (2026-12-15), the sub-architectures, the link icons of the programs and
+**Document version:** 0.104 (2026-12-15), the sub-architectures implemented (stage 4d, §4.23,
+`EDIT-ARCH-18..21`): an architecture not saved yet takes no reference, a system block is drawn as
+wide as its title; 0.103 (2026-12-15), the sub-architectures, the link icons of the programs and
 the architectures and the architecture icon specified (stage 4d, §4.23, `EDIT-ARCH-18..21`), several
 architectures in a project (`EDIT-PROJ-6`); 0.102 (2026-12-15), the editing of an architecture in the window
 implemented (stage 4c, §4.23): the tools, the drags, Rename, File > New > Architecture... and the
@@ -2601,7 +2603,7 @@ the instances in the programs come with the platform catalog (stage 6). 0.101 im
 edits through the batch verbs (stage 4b) and the `new-architecture` verb of `EDIT-ARCH-1`; 0.102
 the tools, the drags, the dialogs and the Properties editing (stage 4c): the stage 4 edits
 are implemented but those of the checks, the implicit view and the execution context. 0.103
-specifies the sub-architectures (stage 4d): `EDIT-ARCH-18..21`.
+specifies the sub-architectures (stage 4d): `EDIT-ARCH-18..21`; 0.104 implements them.
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
@@ -2621,8 +2623,8 @@ specifies the sub-architectures (stage 4d): `EDIT-ARCH-18..21`.
 - `EDIT-ARCH-4` MUST [A]: an element is a block with its id and title on top, its symbol and
   its `show` parameters inside and its ports on the border by `side` and order; a board shows
   its headers, its internal hardware as small blocks and the `▣ run` chip; an element of an
-  unknown type is a dashed block marked `?`. A block is drawn no smaller than its id, its port
-  names and a readable symbol (a board: its pin names, title, internal blocks and chip), grown
+  unknown type is a dashed block marked `?`. A block is drawn no smaller than its id (a system: its title
+  too), its port names and a readable symbol (a board: its pin names, title, internal blocks and chip), grown
   round its centre, the items after it pushed to keep the file's room (their texts included; a
 text running into the next item keeps one clearance), an item stored at its drawn place not
 pushed again; a level holds its
@@ -2688,12 +2690,13 @@ pushed again; a level holds its
   of the document in its `architecture/`, as saved on the disk: the name from the id, the kind and
   the voltage from the inner net, the side from the half of the diagram; its `power` and `ground`
   ports join other nets by wires only. A missing, unreadable, foreign or cyclic reference leaves
-  the stored ports, dims the icon and gives the reason in the tooltip and the Properties. A
+  the stored ports, dims the icon and gives the reason in the tooltip and the Properties; an
+  architecture of no file yet is asked to be saved first. A
   document changed on the disk is read again when the tab is activated. The System tool asks for
   the file; `set-architecture` and the Architecture row of the Properties change it.
   *ARCH-extension 10; ELEMENTS.md; design*
 - `EDIT-ARCH-20` MUST [A]: `level/` and `time/` of the metainformation are the level of the whole
-  diagram, edited in its Properties; a `system` block shows the level of its document; the Level tool
+  diagram, edited in its Properties (Diagram Level, Diagram Time); a `system` block shows the level of its document; the Level tool
   and `new-level` are refused in a document with it. *ARCH-extension 9; design*
 - `EDIT-ARCH-21` MUST [A]: the architecture has its icon (`arch-root`) as the state machine has its
   own: the root of the tree and the link icons; its page icon is File > New > Architecture....

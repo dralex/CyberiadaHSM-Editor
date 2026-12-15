@@ -1,0 +1,6 @@
+# a boundary port on a USB net takes no pin (EDIT-ARCH-19)
+new-element boundary out 900 700
+new-element boundary two 900 900
+new-element resistor R9 1200 900
+new-wire out.1 robot.USB
+new-wire out.1 R9.1

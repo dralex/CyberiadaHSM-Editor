@@ -69,6 +69,8 @@ static const char* const TITLE_SEPARATOR = " · ";
 static const char* const RUN_MARK = "run ";
 // between a link icon and what is beside it
 static const double LINK_GAP = 4;
+// the icon of an architecture that was not read
+static const double LINK_DIMMED = 0.35;
 static const char* const PROGRAM_ICON = ":/Icons/images/sm-root.svg";
 static const char* const ARCHITECTURE_ICON = ":/Icons/images/arch-root.svg";
 
@@ -137,10 +139,12 @@ static QString portTip(const ArchElementPlace& element, const ArchPortPlace& por
 {
     QString id = QString::fromStdString(element.element->get_id());
     QStringList lines;
-    lines << id + "." + port.name;
+    lines << id + "." + port.name +
+             (port.definition.title.isEmpty() ? QString() : QString::fromUtf8(TITLE_SEPARATOR) + port.definition.title);
     if (port.known) {
         QString kind = port.definition.kind;
         if (port.definition.number >= 0) kind += QString(" %1").arg(port.definition.number);
+        if (!port.definition.voltage.isEmpty()) kind += " " + port.definition.voltage;
         if (!port.definition.capabilities.isEmpty()) kind += ": " + port.definition.capabilities.join(", ");
         lines << kind;
     }
@@ -327,6 +331,7 @@ QList<ArchLink> ArchElementItem::titleLinks(const ArchElementPlace& place)
     if (arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
         link.kind = ArchLink::Architecture;
         link.file = QString::fromStdString(arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE));
+        link.reason = place.reference.reason();
         result.append(link);
     }
     return result;
@@ -373,7 +378,7 @@ bool ArchElementItem::linkAt(const QPointF& pos, ArchLink* link) const
     return false;
 }
 
-void ArchElementItem::paintLinkIcon(QPainter* painter, const QRectF& rect, ArchLink::Kind kind)
+void ArchElementItem::paintLinkIcon(QPainter* painter, const ArchLink& link)
 {
     // drawn from the SVG at any zoom and in the exports
     auto read = [](const char* name) {
@@ -382,7 +387,10 @@ void ArchElementItem::paintLinkIcon(QPainter* painter, const QRectF& rect, ArchL
     };
     static QSvgRenderer program(read(PROGRAM_ICON));
     static QSvgRenderer architecture(read(ARCHITECTURE_ICON));
-    (kind == ArchLink::Program ? program : architecture).render(painter, rect);
+    double opacity = painter->opacity();
+    if (!link.reason.isEmpty()) painter->setOpacity(opacity * LINK_DIMMED);
+    (link.kind == ArchLink::Program ? program : architecture).render(painter, link.icon);
+    painter->setOpacity(opacity);
 }
 
 QRectF ArchElementItem::contentRect(const ArchElementPlace& place)
@@ -433,6 +441,11 @@ QStringList ArchElementItem::shownParameters(const ArchElementPlace& place, QLis
         }
         lines << (valueOnly ? value : parameter.name + " " + value);
         defaults->append(isDefault);
+    }
+    // the level of the whole diagram it refers to (EDIT-ARCH-20)
+    if (place.system() && !place.reference.levelText().isEmpty()) {
+        lines << place.reference.levelText();
+        defaults->append(false);
     }
     return lines;
 }
@@ -500,8 +513,7 @@ double ArchElementItem::boardLabelSpace(const ArchElementPlace& place, const QSt
 QSizeF ArchElementItem::boardMinimum(const ArchElementPlace& place)
 {
     QFontMetricsF title(titleFont()), text(textFont());
-    QString id = QString::fromStdString(place.element->get_id());
-    double width = title.horizontalAdvance(place.title.isEmpty() ? id : id + QString::fromUtf8(TITLE_SEPARATOR) + place.title) +
+    double width = title.horizontalAdvance(place.caption()) +
                    linksWidth(place);
     double height = title.height();
     const double chip = text.height() + 2 * BOARD_PADDING;
@@ -657,7 +669,7 @@ void ArchElementItem::paintBoard(QPainter* painter, const QColor& color) const
         double room = inner.width() - linksWidth(*p);
         painter->setFont(titleFont());
         painter->setPen(color);
-        QString text = elementId + QString::fromUtf8(TITLE_SEPARATOR) + p->title;
+        QString text = p->caption();
         // the id stays whole, the title goes first
         if (title.horizontalAdvance(text) > room) text = title.elidedText(elementId, Qt::ElideRight, room);
         painter->drawText(QRectF(inner.left(), inner.top(), room, title.height()),
@@ -723,13 +735,7 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
             QRectF band = titleRect();
             painter->setPen(QPen(color, 1));
             painter->drawLine(band.bottomLeft(), band.bottomRight());
-            QString title = elementId;
-            if (!p->known) {
-                title += QString::fromUtf8(TITLE_SEPARATOR) +
-                         QString::fromStdString(static_cast<const Cyberiada::ArchElement*>(element)->get_element_type());
-            } else if (!p->title.isEmpty()) {
-                title += QString::fromUtf8(TITLE_SEPARATOR) + p->title;
-            }
+            QString title = p->caption();
             QFontMetricsF tf(titleFont()), fm(textFont());
             double room = band.width() - 2 * TITLE_PADDING - linksWidth(*p);
             if (showText()) {
@@ -759,7 +765,7 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
             QRectF area(content.left(), top, content.width(), r.bottom() - top);
             paintSymbol(painter, area, color);
         }
-        for (const ArchLink& link : links()) paintLinkIcon(painter, link.icon, link.kind);
+        for (const ArchLink& link : links()) paintLinkIcon(painter, link);
     }
     // the virtual ports; the stored ones are items of their own
     const ArchNets* n = nets();
@@ -792,6 +798,7 @@ void ArchElementItem::hoverMoveEvent(QGraphicsSceneHoverEvent* event)
     ArchLink link;
     if (tip.isEmpty() && s && s->getCurrentTool() == ToolType::Select && linkAt(event->pos(), &link)) {
         tip = (link.kind == ArchLink::Program ? tr("Open the program %1") : tr("Open the architecture %1")).arg(link.file);
+        if (!link.reason.isEmpty()) tip += "\n" + link.reason;
         setCursor(Qt::PointingHandCursor);
     } else {
         unsetCursor();
@@ -802,6 +809,7 @@ void ArchElementItem::hoverMoveEvent(QGraphicsSceneHoverEvent* event)
         QString own = p->title.isEmpty() ? elementId : elementId + QString::fromUtf8(TITLE_SEPARATOR) + p->title;
         own += "\n" + QString::fromStdString(static_cast<const Cyberiada::ArchElement*>(element)->get_element_type());
         if (p->known && !p->definition.file.isEmpty()) own += " (" + p->definition.file + ")";
+        if (p->system() && p->reference.state == ArchReference::None) own += "\n" + tr("no architecture file");
         setToolTip(own);
     }
     ArchItem::hoverMoveEvent(event);

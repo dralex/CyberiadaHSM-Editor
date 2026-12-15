@@ -25,6 +25,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <QDir>
+#include <QFileInfo>
 #include <QLineF>
 #include <QRegularExpression>
 #include <QSet>
@@ -50,7 +52,10 @@ static const char* const KIND_JUNCTION = "junction";
 static const char* const KIND_PIN = "pin";
 static const char* const KIND_POWER = "power";
 static const char* const KIND_GROUND = "ground";
+// a boundary port off any net: it takes the kind of what it is wired to
+static const char* const KIND_ANY = "any";
 static const char* const KIND_BOARD = "board";
+static const char* const KIND_VIRTUAL = "virtual";
 static const char* const UNIT_TIME = "s";
 static const char* const UNIT_VOLT = "V";
 // the voltage of a power symbol
@@ -237,6 +242,7 @@ bool ArchEditor::wirable(const QString& a, const QString& b, const QString& volt
 {
     // an unknown type has no kinds: the check of the document finds it
     if (a.isEmpty() || b.isEmpty()) return true;
+    if (a == KIND_ANY || b == KIND_ANY) return true;
     auto electrical = [](const QString& kind) {
         return kind == KIND_PIN || kind == KIND_POWER || kind == KIND_GROUND || kind == KIND_JUNCTION;
     };
@@ -429,7 +435,7 @@ Cyberiada::Junction* ArchEditor::splitWire(const ArchLayout& layout, const QStri
 }
 
 bool ArchEditor::newElement(const QString& type, const QString& id, const QPointF* at, QString* error,
-                            QString* created)
+                            QString* created, const QString& architecture)
 {
     if (!editable(error)) return false;
     const ElementDefinition* definition = ElementLibrary::instance().definition(type);
@@ -446,6 +452,8 @@ bool ArchEditor::newElement(const QString& type, const QString& id, const QPoint
         *error = "the id '" + name + "' is taken";
         return false;
     }
+    QString reference;
+    if (!architecture.isEmpty() && !referencePath(architecture, &reference, error)) return false;
     ArchLayout layout(document(), metrics);
     QSizeF size = ArchLayout::defaultSize(definition);
     QPointF point;
@@ -465,6 +473,7 @@ bool ArchEditor::newElement(const QString& type, const QString& id, const QPoint
     bool ok = change("new element", [&]() {
         Cyberiada::ArchElement* element = document()->new_arch_element(parent, toStd(name), toStd(type),
                                                                        rectOf(point - origin, size));
+        if (!reference.isEmpty()) element->set_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE, toStd(reference));
         // the drawn size: the fit to its texts
         storeDrawn(ArchLayout(document(), metrics), element);
         return true;
@@ -645,6 +654,82 @@ bool ArchEditor::setRun(const QString& id, const QString& file, QString* error)
     return change("run", [&]() {
         if (path.isEmpty()) element->remove_record(CYBERIADA_ARCH_RECORD_RUN);
         else element->set_record(CYBERIADA_ARCH_RECORD_RUN, toStd(path));
+        return true;
+    }, error);
+}
+
+bool ArchEditor::referencePath(const QString& file, QString* path, QString* error) const
+{
+    *path = file;
+    QString own = model->documentPath();
+    if (QFileInfo(file).isAbsolute()) {
+        if (own.isEmpty()) {
+            *error = "save the architecture first: the reference is relative to its file";
+            return false;
+        }
+        *path = QFileInfo(own).absoluteDir().relativeFilePath(file);
+    }
+    if (own.isEmpty()) return true;
+    QFileInfo target(QFileInfo(own).absoluteDir().absoluteFilePath(*path));
+    if (QDir::cleanPath(target.absoluteFilePath()) == QDir::cleanPath(QFileInfo(own).absoluteFilePath()) ||
+        (target.exists() && target.canonicalFilePath() == QFileInfo(own).canonicalFilePath())) {
+        *error = "an architecture is not a part of itself";
+        return false;
+    }
+    return true;
+}
+
+bool ArchEditor::setArchitecture(const QString& id, const QString& file, QString* error)
+{
+    if (!editable(error)) return false;
+    Cyberiada::ArchElement* element = archElement(id, error);
+    if (!element) return false;
+    const ElementDefinition* definition = ElementLibrary::instance().definition(str(element->get_element_type()));
+    if (definition && definition->kind == KIND_VIRTUAL) {
+        *error = "'" + id + "' is a part of the drawing: it has no architecture";
+        return false;
+    }
+    QString path = file.trimmed();
+    if (path.isEmpty() && !element->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) return true;
+    if (!path.isEmpty() && !referencePath(path, &path, error)) return false;
+    return change("architecture", [&]() {
+        if (path.isEmpty()) element->remove_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE);
+        else element->set_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE, toStd(path));
+        return true;
+    }, error);
+}
+
+bool ArchEditor::setMark(const QString& name, const QString& value, QString* error)
+{
+    if (!editable(error)) return false;
+    QString text = value.trimmed();
+    if (!text.isEmpty()) {
+        if (name == CYBERIADA_ARCH_RECORD_LEVEL) {
+            if (!formalName(text)) {
+                *error = "the kind of a level is a formal name";
+                return false;
+            }
+            for (const Cyberiada::Element* child : architecture()->get_children()) {
+                if (child->get_type() != Cyberiada::elementLevel) continue;
+                *error = "the diagram has the level band '" + str(child->get_name()) +
+                    "': the bands or one level of the whole diagram";
+                return false;
+            }
+        } else {
+            double seconds = 0;
+            QString normalized;
+            if (!quantity(text, UNIT_TIME, &seconds, &normalized) || seconds <= 0) {
+                *error = "'" + text + "' is not a time (10 ms)";
+                return false;
+            }
+            text = normalized;
+        }
+    }
+    if (str(document()->meta().get_string(toStd(name))) == text) return true;
+    return change("level", [&]() {
+        if (text.isEmpty()) document()->meta().remove_string(toStd(name));
+        else document()->meta().set_string(toStd(name), toStd(text));
+        document()->update_metainfo_element();
         return true;
     }, error);
 }
@@ -838,6 +923,10 @@ bool ArchEditor::resolve(const ArchLayout& layout, const ArchWireEnd& end, End* 
     resolved->port = end.port;
     resolved->kind = port->known ? port->definition.kind : QString();
     resolved->voltage = port->definition.voltage;
+    if (resolved->kind == KIND_ANY) {
+        ArchNets nets(document(), layout);
+        resolved->kind = nets.kind(nets.portNet(end.element, end.port), &resolved->voltage);
+    }
     if (resolved->kind == KIND_POWER && element->has_record(VOLTAGE_PARAMETER)) {
         resolved->voltage = str(element->get_record(VOLTAGE_PARAMETER));
     }
@@ -946,6 +1035,11 @@ bool ArchEditor::newLevel(const QString& kind, const QString& time, double top, 
     if (!editable(error)) return false;
     if (kind.isEmpty()) {
         *error = "a level needs its kind";
+        return false;
+    }
+    QString mark = str(document()->meta().get_string(CYBERIADA_ARCH_RECORD_LEVEL));
+    if (!mark.isEmpty()) {
+        *error = "the whole diagram is of the level '" + mark + "' (its metainformation): it takes no bands";
         return false;
     }
     if (height <= 0) {

@@ -24,6 +24,7 @@
 #include <QtTest>
 #include <QScrollBar>
 #include <QComboBox>
+#include <QFileDialog>
 #include <QLineEdit>
 #include <QMenu>
 #include <QWidgetAction>
@@ -39,6 +40,8 @@
 #include "cyberiadasm_editor_view.h"
 #include "cyberiadasm_editor_scene.h"
 #include "element_library.h"
+#include "arch_edit.h"
+#include "cyberiadasm_editor_arch_items.h"
 
 class TestWindow: public QObject {
 	Q_OBJECT
@@ -66,6 +69,7 @@ private slots:
 	void test_dock_titles_bold();
 	void test_dock_sizes_on_switch();
 	void test_arch_tools();
+	void test_arch_systems();
 
 private:
 	CyberiadaSMEditorWindow* window;
@@ -725,6 +729,87 @@ void TestWindow::test_dock_sizes_on_switch()
 	window->setCurrentDocument(first);
 	QVERIFY(window->closeDocument(text, true));
 	QVERIFY(window->closeDocument(second, true));
+}
+
+void TestWindow::test_arch_systems()
+{
+	// the levels of a system on diagrams of their own (EDIT-ARCH-18/19)
+	ElementLibrary::instance().setCustomPath(QStringList() << "../elements");
+	EditorDocument* first = window->currentTab();
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	QVERIFY(QFile::copy("diagrams/arch-systems.graphml", dir.filePath("outer.graphml")));
+	QVERIFY(QFile::copy("diagrams/arch-instrument.graphml", dir.filePath("arch-instrument.graphml")));
+	QVERIFY(window->openFile(dir.filePath("outer.graphml")));
+	EditorDocument* outer = window->currentTab();
+	CyberiadaSMEditorScene* scene = window->getScene();
+	CyberiadaSMModel* outerModel = window->getModel();
+
+	// the System tool asks for the file, then places the block in one undo step
+	QAction* system = window->findChild<QAction*>("actionArchElement-system");
+	QAction* boundary = window->findChild<QAction*>("actionArchElement-boundary");
+	QVERIFY(system && boundary && system->isEnabled() && !system->icon().isNull());
+	system->trigger();
+	QString chosen = dir.filePath("arch-instrument.graphml");
+	bool asked = false;
+	auto answer = [&asked, &chosen]() {
+		QFileDialog* dialog = qobject_cast<QFileDialog*>(QApplication::activeModalWidget());
+		if (!dialog) return;
+		asked = true;
+		if (chosen.isEmpty()) {
+			dialog->reject();
+			return;
+		}
+		QLineEdit* name = dialog->findChild<QLineEdit*>("fileNameEdit");
+		QVERIFY(name);
+		name->setText(chosen);
+		QMetaObject::invokeMethod(dialog, "accept");
+	};
+	QPointF at(350, 400);
+	window->sceneView->centerOn(at);
+	QTest::mouseClick(window->sceneView->viewport(), Qt::LeftButton, Qt::NoModifier, window->sceneView->mapFromScene(at));
+	// the click asks the window by a queued call: the dialog runs in it
+	QTimer::singleShot(0, window, answer);
+	QTRY_VERIFY(asked);
+	QTRY_VERIFY(outerModel->idToElement("system1"));
+	QCOMPARE(outerModel->undoStack()->count(), 1);
+	QCOMPARE(scene->selectedIds(), QStringList() << "system1");
+	QCOMPARE(scene->archLayout()->element("system1")->reference.state, ArchReference::Read);
+	// Cancel places nothing
+	asked = false;
+	chosen.clear();
+	at = QPointF(350, 600);
+	window->sceneView->centerOn(at);
+	QTest::mouseClick(window->sceneView->viewport(), Qt::LeftButton, Qt::NoModifier, window->sceneView->mapFromScene(at));
+	QTimer::singleShot(0, window, answer);
+	QTRY_VERIFY(asked);
+	QCoreApplication::processEvents();
+	QVERIFY(!outerModel->idToElement("system2"));
+	QCOMPARE(outerModel->undoStack()->count(), 1);
+
+	// the icon of the block opens its architecture in a tab
+	window->actionSelectTool->trigger();
+	ArchElementItem* left = dynamic_cast<ArchElementItem*>(scene->getMap().value("left"));
+	QVERIFY(left);
+	QPointF icon = left->mapToScene(left->links().first().icon.center());
+	window->sceneView->centerOn(icon);
+	QTest::mouseClick(window->sceneView->viewport(), Qt::LeftButton, Qt::NoModifier, window->sceneView->mapFromScene(icon));
+	QTRY_VERIFY(window->currentTab() != outer);
+	EditorDocument* inner = window->currentTab();
+	QCOMPARE(QFileInfo(inner->filePath()).fileName(), QString("arch-instrument.graphml"));
+	// its edit is seen outside once it is saved, when the tab is back
+	QString error;
+	ArchEditor editor(window->getModel(), ArchElementItem::metrics());
+	QVERIFY(editor.renameElement("probe", "voltage", &error));
+	window->setCurrentDocument(outer);
+	QVERIFY(scene->archLayout()->port("left", "probe"));
+	window->setCurrentDocument(inner);
+	window->getModel()->saveDocument();
+	window->setCurrentDocument(outer);
+	QVERIFY(scene->archLayout()->port("left", "voltage") && !scene->archLayout()->port("left", "probe"));
+	window->setCurrentDocument(first);
+	QVERIFY(window->closeDocument(inner, true));
+	QVERIFY(window->closeDocument(outer, true));
 }
 
 QTEST_MAIN(TestWindow)

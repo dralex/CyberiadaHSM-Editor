@@ -1,0 +1,23 @@
+== document
+LocalDocument: {Document: {id: '', name: 'Laboratory', geometry format: qt, meta: {name: 'Laboratory', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Laboratory
+
+geometry/ short'}, Element: {id: 'pc1', name: 'pc1', records: {'type': 'pc'}, geometry: (60; 60; 120; 80), elements: {Port: {id: 'pc1:USB', name: 'USB'}}}, Element: {id: 'pc2', name: 'pc2', records: {'type': 'pc'}, geometry: (60; 200; 120; 80), elements: {Port: {id: 'pc2:USB', name: 'USB'}}}, Element: {id: 'left', name: 'left', records: {'type': 'system', 'name': 'Left instrument', 'architecture': 'arch-instrument.graphml'}, geometry: (350; 65; 220; 90), elements: {Port: {id: 'left:usb', name: 'usb'}}}, Element: {id: 'right', name: 'right', records: {'type': 'system', 'name': 'Right instrument', 'architecture': 'arch-instrument.graphml'}, geometry: (350; 205; 220; 90), elements: {Port: {id: 'right:usb', name: 'usb'}}}, Connection: {id: 'd1', source: 'left:usb', target: 'pc1:USB'}, Connection: {id: 'd2', source: 'right:usb', target: 'pc2:USB'}}}}, bounding rect: (230; 135; 460; 230)}, file: 'diagrams/arch-systems.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'pc1', pos: (60.00; 60.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port: {id: 'pc1:USB', pos: (60.00; 12.50), rect: (-27.66; -4.00; 31.66; 25.00)}
+    Element: {id: 'pc2', pos: (60.00; 200.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port: {id: 'pc2:USB', pos: (60.00; 12.50), rect: (-27.66; -4.00; 31.66; 25.00)}
+    Element: {id: 'left', pos: (350.00; 65.00), rect: (-124.88; -49.50; 249.75; 99.00)}
+      Link: {architecture: 'arch-instrument.graphml', icon: (107.88; -32.50)}
+      Reference: {read, name: 'Instrument', level: 'scenario · 10 ms', ports: [usb: usb left, probe: pin left]}
+      Port (virtual): {name: 'probe', pos: (-120.38; 23.33)}
+      Port: {id: 'left:usb', pos: (-120.38; 1.67), rect: (-4.00; -8.50; 31.66; 17.00)}
+    Element: {id: 'right', pos: (350.00; 205.00), rect: (-134.50; -49.50; 269.00; 99.00)}
+      Link: {architecture: 'arch-instrument.graphml', icon: (117.50; -32.50)}
+      Reference: {read, name: 'Instrument', level: 'scenario · 10 ms', ports: [usb: usb left, probe: pin left]}
+      Port (virtual): {name: 'probe', pos: (-130.00; 23.33)}
+      Port: {id: 'right:usb', pos: (-130.00; 1.67), rect: (-4.00; -8.50; 31.66; 17.00)}
+    Connection: {id: 'd1', pos: (0.00; 0.00), rect: (112.00; 58.67; 125.63; 21.83)}
+      Route: {points: [(229.63; 66.67), (132.00; 66.67), (132.00; 72.50), (120.00; 72.50)], drawn, data link, net: 'pc1.USB'}
+    Connection: {id: 'd2', pos: (0.00; 0.00), rect: (112.00; 198.67; 116.00; 21.83)}
+      Route: {points: [(220.00; 206.67), (132.00; 206.67), (132.00; 212.50), (120.00; 212.50)], drawn, data link, net: 'pc2.USB'}

@@ -71,7 +71,7 @@ elements/                       system:  share/cyberiada-pro/elements (beside th
 | `kind` | `board`, `device`, `passive`, `virtual` or `system` (required) |
 | `title`, `description` | the texts shown in the tools and the Properties |
 | `symbol` | an SVG relative to the file, drawn inside the block and used as the tool icon |
-| `ports` | the ports by name (required, may be empty) |
+| `ports` | the ports by name (required, may be empty; a `system` has none) |
 | `parameters` | the physical parameters by name |
 | `headers`, `internal` | a board's pin layout and internal hardware |
 
@@ -245,7 +245,7 @@ repaired; the findings show in the Properties of its elements and in the checks.
 | `element-format` | error | `format` is missing or another | not read |
 | `element-id` | error | `element` is missing or not the file name | not read |
 | `element-kind` | error | `kind` is not one of the five | not read |
-| `element-ports` | error | `ports` is missing or not an object | not read |
+| `element-ports` | error | `ports` is missing (but of a `system`, which has none) or not an object | not read |
 | `element-value` | error | a field of the wrong JSON type | the field left out |
 | `element-field` | warning | an unknown field, or `headers`/`internal` outside a board | the field left out |
 | `element-port-kind` | error | a port kind not of the table | the port left out |

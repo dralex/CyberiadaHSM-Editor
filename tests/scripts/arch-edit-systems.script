@@ -1,0 +1,11 @@
+# an architecture of other systems (EDIT-ARCH-1/19/20): the reference removed with its ports
+# but the wired one, given back, another element linked, the level of the whole diagram
+set-architecture left
+set-architecture right arch-supply.graphml
+set-architecture pc1 arch-instrument.graphml
+new-element system third 350 400
+set-architecture third arch-instrument.graphml
+new-element resistor R1 350 560
+new-wire third.probe R1.1
+update-meta level planning
+update-meta time 1s

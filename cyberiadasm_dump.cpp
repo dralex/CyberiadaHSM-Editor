@@ -182,6 +182,19 @@ static void dumpArchPlaces(CyberiadaSMEditorScene* scene, const Cyberiada::Eleme
 			   << QString("icon: (%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y())).toStdString()
 			   << "}" << std::endl;
 		}
+		const ArchReference& reference = place->reference;
+		if (reference.state != ArchReference::None || place->system()) {
+			QStringList ports;
+			for (const ElementPort& port : reference.ports) {
+				ports << port.name + ": " + port.kind + (port.voltage.isEmpty() ? QString() : " " + port.voltage) +
+						 " " + port.side;
+			}
+			os << indent << "Reference: {" << reference.stateName().toStdString();
+			if (!reference.name.isEmpty()) os << ", name: '" << reference.name.toStdString() << "'";
+			if (!reference.levelText().isEmpty()) os << ", level: '" << reference.levelText().toStdString() << "'";
+			if (!ports.isEmpty()) os << ", ports: [" << ports.join(", ").toStdString() << "]";
+			os << "}" << std::endl;
+		}
 		for (const ArchPortPlace& port : place->ports) {
 			if (port.port) continue;
 			os << indent << "Port (virtual): {name: '" << port.name.toStdString() << "', "

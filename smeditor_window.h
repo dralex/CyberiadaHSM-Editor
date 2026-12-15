@@ -723,6 +723,8 @@ private:
     QString archElementTypeOf(QAction* action) const { return archElementActions.value(action); }
     void slotArchRename(const QString& id);
     void slotNewArchitecture();
+    // the System tool: the file of the system, then its block at the point (EDIT-ARCH-19)
+    void slotArchSystem(const QString& type, const QPointF& point);
     void slotArchEditRefused(const QString& reason);
     QAction* actionArchWire = nullptr;
     QAction* actionArchJunction = nullptr;

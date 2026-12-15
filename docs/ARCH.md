@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.7 (2026-12-15), stage 4d, the sub-architectures: the `system` blocks and
+**Document version:** 0.8 (2026-12-15), stage 4d, the sub-architectures, done; 0.7 (2026-12-15), stage 4d, the sub-architectures: the `system` blocks and
 the boundary ports, the link icons, the level of a diagram, specified; 0.6 (2026-12-15), stage 4c, the tools, the drags, Rename, New
 Architecture and the Properties, done; 0.5 (2026-12-15), stage 4b, `ArchEditor` and the batch
 verbs, done; 0.4
@@ -232,11 +232,14 @@ the blocks are opened by their icons.
 
   | The reference | The block |
   |---|---|
-  | read | the ports, the level; the title when the element has no `name/` |
-  | none, no such file, not readable, not an architecture, a cycle | the stored ports only; the icon dimmed, the reason in its tooltip and the findings |
+  | read | the ports, the level; the document's name as the title when the element has no `name/` |
+  | none, no such file, not readable, not an architecture, a cycle, the holding document not saved yet | the stored ports only, down the left side; the icon dimmed, the reason in its tooltip and the findings (ARCH-16) |
 
-  A document changed on the disk is read again when the tab is activated or edited; the unsaved
-  edits of another tab are not seen until it is saved.
+  A document changed on the disk is read again when the tab is activated or edited, or the window
+  is; the unsaved edits of another tab are not seen until it is saved. The inner documents are
+  read with the element library of the open one (its project's `elements/` first).
+* A boundary port in its own document takes the kind of its net too: wired to a USB connector, it
+  refuses a pin (ARCH-10).
 
 **The link icons.**
 
@@ -404,7 +407,8 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
 * A click of an element tool places the element with the id `<type><n>` (the first free:
   `button1`), selected; the tool stays until Esc or Select.
 * The System tool asks for the architecture file at the click and places the block with its
-  ports as one step; Cancel places nothing.
+  ports as one step; Cancel places nothing. The document is saved first: the reference is relative
+  to its file. A batch places the block, its file given by `set-architecture`.
 * File > New > Architecture... asks for the platform (a text, may be empty) and the board (the
   boards of the library, or none).
 * The Properties edit the id (Rename), the title, the parameters by their definition (a choice
@@ -499,7 +503,7 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 | `--dump-project` | the project, the entries by role, the platform, the findings, the sync state |
 | `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs |
 | `project create-architecture [file]` | from the active program |
-| `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `new-junction`, `new-level`; `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
+| `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
 | `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
 | `--dump-elements` | the element library of the active tab's file: the folders, the definitions, the shadowed files, the findings |
@@ -507,7 +511,9 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 The dump of an architecture tab lists the elements, the stored ports, the junctions, the
 connections and the levels in `== document` (the library's dump) and their items in `== scene`
 as the HSM ones (`Element`, `Port`, `Junction`, `Connection`, `Level`), each element followed by
-its virtual ports (`Port (virtual): {name, pos}`) and each connection by its drawn route, its
+its link icons (`Link: {program|architecture, icon}`), its architecture (`Reference: {state, name,
+level, ports}`, the ports as `<name>: <kind> <side>`) and its virtual ports
+(`Port (virtual): {name, pos}`), and each connection by its drawn route, its
 net and its branch dots (`branches`, when it has any).
 
 ## The polygon
@@ -529,7 +535,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 1 | the dialect in libcyberiadaml, mlpp, the binding and the py/js cores; EXT-ARCH in compat-tests | the library docs; done |
 | 2 | the element library files and symbols; ElementLibrary | ELEMENTS.md; done |
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2; done |
-| 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties; 4d the link icons and the sub-architectures | 3; 4a-4c done |
+| 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties; 4d the link icons and the sub-architectures | 3; done |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1 |
 | 6 | PlatformCatalog, ExecutionContext, Checks, the implicit view, Create Architecture | 4, document 6 |
 | 7 | SyncEngine and Sync Configuration... | 6, the hsm-to-c instances |

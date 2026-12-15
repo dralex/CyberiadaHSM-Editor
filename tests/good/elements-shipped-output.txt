@@ -77,6 +77,10 @@ element bbc-microbit-v1 board "BBC micro:bit v1" element-path 1 ../elements/bbc-
   internal radio "Radio"
   internal temperature "Temperature sensor"
   internal usbSerial "USB serial" ports USB
+element boundary virtual "Boundary port" element-path 1 ../elements/boundary.json
+  description "A port of the whole architecture: its id is the port's name on the system of the outer diagram"
+  symbol symbols/boundary.svg
+  port 1 any right
 element button device "Button" element-path 1 ../elements/button.json
   description "A push button: pressed, it joins its two terminals"
   symbol symbols/button.svg
@@ -138,3 +142,6 @@ element speaker device "Speaker" element-path 1 ../elements/speaker.json
   port IN pin left requires digital "Square wave input"
   port VCC power left voltage "5 V" "Amplifier supply: a board pin may switch it"
   port GND ground left
+element system system "System" element-path 1 ../elements/system.json
+  description "A system described by another architecture; its ports are the boundary ports of that diagram"
+  symbol symbols/system.svg

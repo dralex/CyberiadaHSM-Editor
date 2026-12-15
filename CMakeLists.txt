@@ -176,6 +176,7 @@ add_library(CyberiadaEditorCore STATIC
   json_text.h json_text.cpp
   element_library.h element_library.cpp
   project_root.h project_root.cpp
+  arch_reference.h arch_reference.cpp
   arch_layout.h arch_layout.cpp
   arch_router.h arch_router.cpp
   arch_edit.h arch_edit.cpp

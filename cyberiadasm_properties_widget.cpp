@@ -323,11 +323,18 @@ void CyberiadaSMPropertiesWidget::applyArchEdit(ArchEdit::Kind kind, const QStri
     case ArchEdit::Title:
     case ArchEdit::LevelName: ok = editor.setTitle(id, value.trimmed(), &error); break;
     case ArchEdit::Run:       ok = editor.setRun(id, value.trimmed(), &error); break;
+    case ArchEdit::Architecture: ok = editor.setArchitecture(id, value.trimmed(), &error); break;
+    case ArchEdit::Mark:      ok = editor.setMark(name, value, &error); break;
     case ArchEdit::Parameter:
     case ArchEdit::LevelKind:
     case ArchEdit::LevelTime: ok = editor.setParameter(id, name, value, &error); break;
     }
     archError = ok ? QString() : error;
+    if (ok && kind == ArchEdit::Mark) {
+        // the document's own rows: no item of the canvas to select
+        slotElementSelected(model->documentIndex());
+        return;
+    }
     if (ok) {
         // a renamed element is selected by its new id
         if (scene) scene->archSelect(QStringList() << (kind == ArchEdit::Id ? value.trimmed() : id));
@@ -970,8 +977,8 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 		for (std::vector<std::pair<Cyberiada::String, Cyberiada::String>>::const_iterator i = doc->meta().strings.begin();
 			 i != doc->meta().strings.end();
 			 i++) {
-			// the geometry declaration has its own row
-			if (i->first == CYBERIADA_META_GEOMETRY) continue;
+			// the geometry declaration has its own row, as the level of an architecture
+			if (i->first == CYBERIADA_META_GEOMETRY || (model->isArchitecture() && isMark(i->first))) continue;
 			// the description is a multiline text edited through the dialog (EDIT-TEXT-10)
 			bool multiline = (i->first == METAINFORMATION_KEY_DESCRIPTION);
 			QtProperty* platform_string_prop = constructProperty(
@@ -995,6 +1002,17 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 			QtProperty* event_propagation_prop = constructProperty(propMetaEventPropagation);
 			enumManager->setValue(event_propagation_prop, int(doc->meta().event_propagation));
 			meta_group_prop->addSubProperty(event_propagation_prop);
+		} else {
+			// the level of the whole diagram (EDIT-ARCH-20), checked when the line is left
+			const std::pair<const char*, QString> marks[] = {
+				{ CYBERIADA_ARCH_RECORD_LEVEL, tr("Diagram Level", "Property name") },
+				{ CYBERIADA_ARCH_RECORD_TIME, tr("Diagram Time", "Property name") } };
+			for (const std::pair<const char*, QString>& mark : marks) {
+				QString value = QString::fromStdString(doc->meta().get_string(mark.first));
+				QtProperty* p = archRow(meta_group_prop, mark.second, value);
+				p->setEnabled(true);
+				archEdits.insert(p, ArchEdit{ ArchEdit::Mark, mark.first, value, QStringList() });
+			}
 		}
 
 		QtProperty* geometry_prop = constructProperty(propMetaGeometry);
@@ -1252,17 +1270,27 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
     updating = false;
 }
 
+bool CyberiadaSMPropertiesWidget::isMark(const std::string& parameter)
+{
+	return parameter == CYBERIADA_ARCH_RECORD_LEVEL || parameter == CYBERIADA_ARCH_RECORD_TIME;
+}
+
+QtProperty* CyberiadaSMPropertiesWidget::archRow(QtProperty* group, const QString& name, const QString& value)
+{
+	QtProperty* p = constructProperty(propArchString, name);
+	stringManager->setValue(p, value);
+	group->addSubProperty(p);
+	p->setEnabled(false);
+	return p;
+}
+
 void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 {
 	const ArchLayout* layout = scene ? scene->archLayout() : nullptr;
 	const ArchNets* nets = scene ? scene->archNets() : nullptr;
 	// a row is read-only unless it is an edit (docs/ARCH.md, The properties)
 	auto row = [this](QtProperty* group, const QString& name, const QString& value) {
-		QtProperty* p = constructProperty(propArchString, name);
-		stringManager->setValue(p, value);
-		group->addSubProperty(p);
-		p->setEnabled(false);
-		return p;
+		return archRow(group, name, value);
 	};
 	auto edit = [this](QtProperty* p, ArchEdit::Kind kind, const QString& name, const QString& value) {
 		p->setEnabled(true);
@@ -1308,9 +1336,16 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 		} else if (!run.isEmpty()) {
 			row(element_group, tr("Run", "Property name"), run);
 		}
-		if (arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
-			row(element_group, tr("Architecture", "Property name"),
-			    QString::fromStdString(arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)));
+		// another architecture: of a system its description, of any other a link
+		if (arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE) ||
+		    (place && place->known && place->definition.kind != "virtual")) {
+			text(element_group, tr("Architecture", "Property name"),
+			     QString::fromStdString(arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)
+			                                ? arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE) : std::string()),
+			     ArchEdit::Architecture, QString());
+		}
+		if (place && !place->reference.levelText().isEmpty()) {
+			row(element_group, tr("Level", "Property name"), place->reference.levelText());
 		}
 		// the stored values; a default shown with its row marked, a required one marked
 		QtProperty* parameters = constructProperty(propArchGroup, tr("Parameters", "Property name"));
@@ -1366,7 +1401,11 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 			}
 			addProperty(ports);
 		}
-		if (place && (!place->known || !place->definition.findings.isEmpty())) {
+		QString reason = place ? place->reference.reason() : QString();
+		if (place && place->system() && place->reference.state == ArchReference::None) {
+			reason = tr("the system has no architecture");
+		}
+		if (place && (!place->known || !place->definition.findings.isEmpty() || !reason.isEmpty())) {
 			QtProperty* findings = constructProperty(propArchGroup, tr("Findings", "Property name"));
 			if (!place->known) {
 				row(findings, "ARCH-9", tr("the type %1 is not in the element library").arg(type));
@@ -1374,6 +1413,7 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 			for (const ElementFinding& finding : place->definition.findings) {
 				row(findings, finding.rule, finding.message);
 			}
+			if (!reason.isEmpty()) row(findings, "ARCH-16", reason);
 			addProperty(findings);
 		}
 		break;
@@ -1451,7 +1491,7 @@ void CyberiadaSMPropertiesWidget::updateElement()
         for (std::vector<std::pair<Cyberiada::String, Cyberiada::String>>::const_iterator i = doc->meta().strings.begin();
              i != doc->meta().strings.end();
              i++) {
-            if (i->first == CYBERIADA_META_GEOMETRY) continue;
+            if (i->first == CYBERIADA_META_GEOMETRY || (model->isArchitecture() && isMark(i->first))) continue;
             QtProperty* platform_string_prop = findQtProperty(meta_group_prop, i->first.c_str());
             // the description is a multiline row (EDIT-TEXT-10); refresh its own manager
             if (i->first == METAINFORMATION_KEY_DESCRIPTION) {

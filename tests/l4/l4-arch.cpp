@@ -60,6 +60,9 @@ private slots:
 	void test_editor();
 	void test_editor_drags();
 	void test_property_edits();
+	void test_references();
+	void test_reference_edits();
+	void test_reference_changed();
 
 private:
 	QGraphicsItem* item(const char* id);
@@ -499,6 +502,8 @@ void TestArch::test_editor_rules()
 	QVERIFY(ArchEditor::wirable("power", "power", "5 V", "5V"));
 	QVERIFY(!ArchEditor::wirable("power", "power", "5 V", "3.3 V"));
 	QVERIFY(ArchEditor::wirable("", "usb"));
+	QVERIFY(ArchEditor::wirable("any", "usb"));
+	QVERIFY(ArchEditor::wirable("ground", "any"));
 	QVERIFY(ArchEditor::formalName("key1"));
 	QVERIFY(!ArchEditor::formalName("1key"));
 	QVERIFY(!ArchEditor::formalName("a-b"));
@@ -670,6 +675,173 @@ void TestArch::test_property_edits()
 	QCOMPARE(QString::fromStdString(levels.idToElement("lScenario")->get_name()), QString("Sequencer"));
 	view->setModel(model);
 	view->setScene(scene);
+}
+
+void TestArch::test_references()
+{
+	// the systems of arch-references, one of each state of its architecture (EDIT-ARCH-19)
+	CyberiadaSMModel other(this);
+	CyberiadaSMEditorScene otherScene(&other);
+	QVERIFY(other.loadDocument("diagrams/arch-references.graphml"));
+	otherScene.loadScene();
+	const ArchLayout* layout = otherScene.archLayout();
+	auto state = [layout](const char* id) { return layout->element(id)->reference.state; };
+	QCOMPARE(state("s1"), ArchReference::Read);
+	QCOMPARE(state("missing"), ArchReference::Missing);
+	QCOMPARE(state("broken"), ArchReference::Unreadable);
+	QCOMPARE(state("machine"), ArchReference::Foreign);
+	QCOMPARE(state("loop"), ArchReference::Cycle);
+	QCOMPARE(state("empty"), ArchReference::None);
+	QCOMPARE(state("R1"), ArchReference::None);
+	// the ports: the kind of the inner net, the half of the diagram
+	const ArchPortPlace* vcc = layout->port("s1", "vcc");
+	QVERIFY(vcc && vcc->known);
+	QCOMPARE(vcc->definition.kind, QString("power"));
+	QCOMPARE(vcc->definition.voltage, QString("5 V"));
+	QCOMPARE(vcc->definition.title, QString("Output"));
+	QCOMPARE(vcc->side, QString("right"));
+	QCOMPARE(layout->port("s1", "gnd")->definition.kind, QString("ground"));
+	QCOMPARE(layout->port("s1", "spare")->definition.kind, QString("any"));
+	QCOMPARE(layout->port("s1", "spare")->side, QString("left"));
+	// name/ of the element, else the name of its document; a link of another element names nothing
+	QCOMPARE(layout->element("s1")->caption(), QString::fromUtf8("s1 · Supply"));
+	QCOMPARE(layout->element("s2")->caption(), QString::fromUtf8("s2 · Second supply"));
+	QCOMPARE(layout->element("pc1")->caption(), QString::fromUtf8("pc1 · Computer"));
+	QVERIFY(!layout->port("pc1", "probe"));
+	// the stored port of a system that was not read stays, known to nobody
+	const ArchPortPlace* data = layout->port("missing", "data");
+	QVERIFY(data && data->port && !data->known);
+	// each system has its own supply: the wires alone join its nets
+	const ArchNets* nets = otherScene.archNets();
+	QVERIFY(nets->portNet("s1", "gnd") != nets->portNet("s2", "gnd"));
+	QVERIFY(nets->portNet("s1", "vcc") != nets->portNet("s2", "vcc"));
+	QCOMPARE(nets->portNet("s1", "vcc"), nets->portNet("R1", "1"));
+	// the icon says why it was not read
+	ArchElementItem* missing = dynamic_cast<ArchElementItem*>(otherScene.getMap().value("missing"));
+	ArchElementItem* s1 = dynamic_cast<ArchElementItem*>(otherScene.getMap().value("s1"));
+	QVERIFY(missing && s1);
+	QCOMPARE(s1->links().size(), 1);
+	QVERIFY(s1->links().first().reason.isEmpty());
+	QCOMPARE(missing->links().first().reason, QString("there is no such file"));
+	// the Properties: the reference, its findings, the level of the diagram
+	view->setModel(&other);
+	view->setScene(&otherScene);
+	auto select = [&](const char* id) { view->slotElementSelected(other.elementToIndex(other.idToElement(id))); };
+	select("missing");
+	QCOMPARE(row("Architecture"), QString("no-such-file.graphml"));
+	QCOMPARE(row("ARCH-16"), QString("there is no such file"));
+	select("empty");
+	QCOMPARE(row("ARCH-16"), QString("the system has no architecture"));
+	select("s1");
+	QCOMPARE(row("ARCH-16"), QString("(no row ARCH-16)"));
+	QCOMPARE(row("Level"), QString("(no row Level)"));
+	select("pc1");
+	QCOMPARE(row("Level"), QString::fromUtf8("scenario · 10 ms"));
+	view->setModel(model);
+	view->setScene(scene);
+}
+
+void TestArch::test_reference_edits()
+{
+	CyberiadaSMModel other(this);
+	CyberiadaSMEditorScene otherScene(&other);
+	QVERIFY(other.loadDocument("diagrams/arch-systems.graphml"));
+	otherScene.loadScene();
+	ArchEditor editor(&other, ArchElementItem::metrics());
+	QString error, made;
+	// an absolute file is kept relative to the document; the block and its file are one step
+	QPointF at(350, 400);
+	QVERIFY(editor.newElement("system", "third", &at, &error, &made,
+	                          QFileInfo("diagrams/arch-supply.graphml").absoluteFilePath()));
+	QCOMPARE(other.undoStack()->count(), 1);
+	const Cyberiada::ArchElement* third = static_cast<const Cyberiada::ArchElement*>(other.idToElement("third"));
+	QCOMPARE(QString::fromStdString(third->get_record("architecture")), QString("arch-supply.graphml"));
+	QVERIFY(otherScene.archLayout()->port("third", "vcc"));
+	// not itself, by any path
+	QVERIFY(!editor.setArchitecture("third", QFileInfo("diagrams/arch-systems.graphml").absoluteFilePath(), &error));
+	QVERIFY(!editor.setArchitecture("third", "../diagrams/arch-systems.graphml", &error));
+	QCOMPARE(error, QString("an architecture is not a part of itself"));
+	// a supply is wired by its kinds
+	ArchWireEnd vcc, gnd, usb;
+	QVERIFY(ArchWireEnd::parse("third.vcc", &vcc) && ArchWireEnd::parse("third.gnd", &gnd) &&
+	        ArchWireEnd::parse("pc1.USB", &usb));
+	QVERIFY(!editor.newWire(vcc, usb, QPolygonF(), &error));
+	QVERIFY(!editor.newWire(vcc, gnd, QPolygonF(), &error));
+	QCOMPARE(other.undoStack()->count(), 1);
+
+	// the rows: the reference of any element but a symbol, the level of the whole diagram
+	view->setModel(&other);
+	view->setScene(&otherScene);
+	view->slotElementSelected(other.elementToIndex(other.idToElement("pc2")));
+	QVERIFY(view->isArchEditRow(property("Architecture")));
+	view->commitArchEdit(property("Architecture"), "arch-instrument.graphml");
+	QCoreApplication::processEvents();
+	QCOMPARE(otherScene.archLayout()->element("pc2")->reference.state, ArchReference::Read);
+	view->slotElementSelected(other.documentIndex());
+	QVERIFY(view->isArchEditRow(property("Diagram Level")) && view->isArchEditRow(property("Diagram Time")));
+	view->commitArchEdit(property("Diagram Level"), "planning");
+	QCoreApplication::processEvents();
+	// the document stays shown, its other rows as before
+	QCOMPARE(row("Diagram Level"), QString("planning"));
+	QCOMPARE(row("name"), QString("Laboratory"));
+	QCOMPARE(QString::fromStdString(other.rootDocument()->meta().get_string("level")), QString("planning"));
+	view->commitArchEdit(property("Diagram Time"), "soon");
+	QCoreApplication::processEvents();
+	QCOMPARE(view->lastArchError(), QString("'soon' is not a time (10 ms)"));
+	// no bands beside it; removed, they are allowed again
+	QVERIFY(!editor.newLevel("scenario", "10 ms", 600, 200, "Scenario", &error));
+	view->commitArchEdit(property("Diagram Level"), "");
+	QCoreApplication::processEvents();
+	QVERIFY(editor.newLevel("scenario", "10 ms", 600, 200, "Scenario", &error));
+	QVERIFY(!editor.setMark("level", "planning", &error));
+	view->setModel(model);
+	view->setScene(scene);
+
+	// a document of no file has nothing to be relative to
+	CyberiadaSMModel untitled(this);
+	QVERIFY(untitled.newArchitecture("Untitled", QString()));
+	ArchEditor first(&untitled, ArchElementItem::metrics());
+	QVERIFY(!first.newElement("system", "s1", nullptr, &error, &made,
+	                          QFileInfo("diagrams/arch-supply.graphml").absoluteFilePath()));
+	QVERIFY(error.startsWith("save the architecture first"));
+	QVERIFY(!untitled.idToElement("s1"));
+}
+
+void TestArch::test_reference_changed()
+{
+	// the document of a system written by another program: read again, the selection kept
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	QVERIFY(QFile::copy("diagrams/arch-systems.graphml", dir.filePath("outer.graphml")));
+	QString inner = dir.filePath("arch-instrument.graphml");
+	QVERIFY(QFile::copy("diagrams/arch-instrument.graphml", inner));
+	CyberiadaSMModel outer(this);
+	CyberiadaSMEditorScene outerScene(&outer);
+	QVERIFY(outer.loadDocument(dir.filePath("outer.graphml")));
+	outerScene.loadScene();
+	QVERIFY(outerScene.archLayout()->port("left", "probe"));
+	QVERIFY(!outerScene.refreshArchReferences());
+	CyberiadaSMModel edited(this);
+	QVERIFY(edited.loadDocument(inner));
+	ArchEditor editor(&edited, ArchElementItem::metrics());
+	QString error;
+	QVERIFY(editor.renameElement("probe", "voltage", &error));
+	QVERIFY(editor.setMark("time", "20 ms", &error));
+	edited.saveDocument();
+	outerScene.archSelect(QStringList() << "left");
+	QVERIFY(outerScene.refreshArchReferences());
+	QCOMPARE(outerScene.selectedIds(), QStringList() << "left");
+	QVERIFY(outerScene.archLayout()->port("left", "voltage"));
+	QVERIFY(!outerScene.archLayout()->port("left", "probe"));
+	QCOMPARE(outerScene.archLayout()->element("left")->reference.time, QString("20 ms"));
+	// the file gone, and back
+	QVERIFY(QFile::rename(inner, dir.filePath("away.graphml")));
+	QVERIFY(outerScene.refreshArchReferences());
+	QCOMPARE(outerScene.archLayout()->element("left")->reference.state, ArchReference::Missing);
+	QVERIFY(!outerScene.refreshArchReferences());
+	QVERIFY(QFile::rename(dir.filePath("away.graphml"), inner));
+	QVERIFY(outerScene.refreshArchReferences());
+	QCOMPARE(outerScene.archLayout()->element("right")->reference.state, ArchReference::Read);
 }
 
 QTEST_MAIN(TestArch)

@@ -1,0 +1,8 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "system",
+    "kind": "system",
+    "title": "System",
+    "description": "A system described by another architecture; its ports are the boundary ports of that diagram",
+    "symbol": "symbols/system.svg"
+}
