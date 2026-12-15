@@ -383,6 +383,22 @@ SUBJECT_LINE = re.compile(
     r"(?:, fragment: '((?:[^'\\]|\\.)*)')?"
     r"(?:, underline: \[([^\]]*)\])?\}$")
 UNDERLINE_SEGMENT = re.compile(r"\(([^;]+); ([^;]+); ([^)]+)\)")
+# the architecture canvas leaf lines, each under its block or wire: a virtual pin
+# (a named point, no rect), the program link icon, and a connection's routed
+# polyline (the points, then free-text flags the oracle does not read here)
+VIRTUAL_PORT_LINE = re.compile(
+    r"^( *)Port \(virtual\): \{name: '(.*?)', pos: \(([^;]+); ([^)]+)\)\}$")
+# a block's program or sub-architecture link icon
+PROGRAM_LINK_LINE = re.compile(
+    r"^( *)Link: \{(?:program|architecture): '(.*?)', icon: \(([^;]+); ([^)]+)\)\}$")
+# an architecture annotation link to an element, drawn like a comment subject link
+LINK_INDEX_LINE = re.compile(
+    r"^( *)Link: \{index: (\d+), target: '(.*?)', "
+    r"from: \(([^;]+); ([^)]+)\), to: \(([^;]+); ([^)]+)\)\}$")
+ROUTE_LINE = re.compile(r"^( *)Route: \{points: \[([^\]]*)\](?:, [^}]*)?\}$")
+# a sub-architecture block's reference summary (its name/level/ports, or {none})
+REFERENCE_LINE = re.compile(r"^( *)Reference: \{(.*)\}$")
+POINT_RE = re.compile(r"\(([^;]+); ([^)]+)\)")
 
 
 def _unescape(text):
@@ -414,6 +430,13 @@ class SceneItem:
     # the centre of the region holding the children, off the item centre: the
     # scene dump omits that StateRegion, the document gives it (EDIT-NODE-3)
     region: tuple = (0.0, 0.0)
+    # the architecture canvas draws leaf annotations under a block or a wire: the
+    # named virtual pins of an element, the program link icon, and the routed
+    # polyline of a connection. They carry no id/rect of their own.
+    ports: list = field(default_factory=list)       # (name, (x, y)) per virtual port
+    program: tuple = None                            # (program, (iconx, icony))
+    routes: list = field(default_factory=list)       # list of point lists
+    reference: str = None                            # a sub-architecture summary body
 
     @property
     def origin(self):
@@ -468,6 +491,44 @@ def parse_scene(text):
                                                end=(float(tx), float(ty)),
                                                fragment=None if frag is None else _unescape(frag),
                                                underline=segments))
+            continue
+        port = VIRTUAL_PORT_LINE.match(line)
+        if port:
+            indent, name, x, y = port.groups()
+            owner = [i for i in stack if i.depth == len(indent) // 2 - 1]
+            if owner:
+                owner[-1].ports.append((name, (float(x), float(y))))
+            continue
+        plink = PROGRAM_LINK_LINE.match(line)
+        if plink:
+            indent, program, x, y = plink.groups()
+            owner = [i for i in stack if i.depth == len(indent) // 2 - 1]
+            if owner:
+                owner[-1].program = (program, (float(x), float(y)))
+            continue
+        alink = LINK_INDEX_LINE.match(line)
+        if alink:
+            indent, index, target, fx, fy, tx, ty = alink.groups()
+            owner = [i for i in stack if i.depth == len(indent) // 2 - 1]
+            if owner:
+                owner[-1].links.append(SubjectLink(index=int(index), target=target,
+                                                   start=(float(fx), float(fy)),
+                                                   end=(float(tx), float(ty))))
+            continue
+        route = ROUTE_LINE.match(line)
+        if route:
+            indent, points = route.groups()
+            owner = [i for i in stack if i.depth == len(indent) // 2 - 1]
+            if owner:
+                owner[-1].routes.append([(float(a), float(b))
+                                         for a, b in POINT_RE.findall(points)])
+            continue
+        ref = REFERENCE_LINE.match(line)
+        if ref:
+            indent, body = ref.groups()
+            owner = [i for i in stack if i.depth == len(indent) // 2 - 1]
+            if owner:
+                owner[-1].reference = body
             continue
         match = SCENE_LINE.match(line)
         if not match:

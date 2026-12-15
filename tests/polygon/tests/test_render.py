@@ -42,9 +42,12 @@ class PngTest(unittest.TestCase):
                 self.assertGreater(image.width, 0)
                 self.assertGreater(image.height, 0)
                 self.assertEqual(len(image.rows), image.height)
-                # the margin around the diagram is white
-                self.assertFalse(image.ink(1, 1))
-                self.assertFalse(image.ink(image.width - 2, image.height - 2))
+                # a state-machine diagram floats in a white margin; an
+                # architecture canvas draws full-width level bands to the content
+                # bounds, so its render legitimately inks the frame edge
+                if not path.name.startswith("arch-"):
+                    self.assertFalse(image.ink(1, 1))
+                    self.assertFalse(image.ink(image.width - 2, image.height - 2))
 
     def test_geometry_render_matches_its_dump(self):
         dump = D.parse_dump((GOOD / "geometry-output.txt").read_text())
