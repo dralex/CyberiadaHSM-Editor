@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.11 (2026-12-15), the speed of the routing (`EDIT-ARCH-22`); 0.10
+**Document version:** 0.12 (2026-12-15), the snap of the gestures and the ends of a wire moved
+(`EDIT-ARCH-23`, `EDIT-ARCH-24`); 0.11 (2026-12-15), the speed of the routing (`EDIT-ARCH-22`); 0.10
 (2026-12-15), stage 5, the project, done; 0.9 (2026-12-15), stage 5
 specified: `ProjectModel`, `ProjectService`, the dock, New Project; 0.8 (2026-12-15), stage 4d, the sub-architectures, done; 0.7 (2026-12-15), stage 4d, the sub-architectures: the `system` blocks and
 the boundary ports, the link icons, the level of a diagram, specified; 0.6 (2026-12-15), stage 4c, the tools, the drags, Rename, New
@@ -114,8 +115,9 @@ the EXT-ARCH profile of compat-tests (testing spec §2.10). What it uses:
 | `LevelItem` | a band titled with its kind and time scale (`scenario · 10 ms`) | a level |
 
 * An element of an unknown type is a dashed block with `?` and a finding (ARCH-9).
-* A port is stored only when it is wired or moved; a virtual `PortItem` becomes stored by the
-  edit that wires or moves it, and a stored port that loses both is dropped on save.
+* A port is stored only when it is wired, moved or linked by a comment; a virtual `PortItem`
+  becomes stored by the edit that does it, and is dropped by the edit that takes its last wire when
+  it is neither moved nor linked.
 * `power` and `ground` are drawn as their symbols only; their nets join by name.
 
 **Drawing** (stage 3). The file is drawn as it is; what it leaves out is placed for the display
@@ -291,8 +293,9 @@ the blocks are opened by their icons.
 | drag a comment | as an element, into or out of a band |
 | drag a level by its title | moves the band with its content |
 | drag a port | slides along the border of its element (as `EDIT-NODE-14`) |
+| a wire alone selected, drag a handle at its end | moves the end onto another port, a junction or another wire (a junction made there); anywhere else nothing changes |
 | drag an inner wire segment | moves it across itself; the neighbouring segments stretch, the route stored with its ends; an end segment follows its port |
-| a press and a release in place | selects only (the start-drag distance) |
+| a press and a release in place | selects only (the start-drag distance): the port under the cursor, not the wires ending on it |
 | select a port, a wire or a junction | highlights the whole net |
 | hover a board pin | the number, the capabilities, the net |
 | Delete | an element with its wires; a wire (its junctions stay); a junction of two wires joins them into one, a junction of more wires is removed with them |
@@ -302,6 +305,33 @@ the blocks are opened by their icons.
 | F2, a double click on the title band | Rename: the id in a dialog, refused with the reason (ARCH-4) and asked again; a level: its name |
 | Esc | drops the gesture in progress (a wire, a band), then the tool for Select |
 | Copy, Cut, Paste | off: a state machine would take the elements (the batch refuses them, exit 4) |
+
+**The ends of a wire** (`EDIT-ARCH-24`). The handles are drawn over the ports and take the press
+before them, so a port slides when no wire on it is selected:
+
+```
+   a wire selected        a handle dragged         released on a port or a junction
+  ┌─────┐   ┌────┐       ┌─────┐   ┌────┐         ┌─────┐   ┌────┐
+  │  D2 ■───■ 1  │       │  D2 ●╌┐ ■ 1  │         │  D2 ●   ■ 1  │   the same wire, routed again;
+  │  D3 ●   └────┘       │  D3 ◎╌┘ └────┘         │  D3 ■───┘────┘   elsewhere: nothing
+  └─────┘                └─────┘  the port found  └─────┘
+```
+
+**The snap** (`EDIT-ARCH-23`), with Snap on and `Alt` not held:
+
+| Gesture | On the grid |
+|---|---|
+| an element, a comment, a level: placed, dragged | its top left corner |
+| a power or ground symbol | its port |
+| a port dragged | its place along its side |
+| a junction dragged | its point |
+| the Junction tool, a wire ended on a wire | the place along the segment of the wire |
+| the bends of the Wire tool, an inner segment dragged | the coordinate that is free |
+| the Level tool | the top and the bottom of the band |
+
+When a neighbour drawn larger than its stored rect would push the snapped item, the drawn rects of the
+neighbours are stored with it. Dropped onto the parameter lines under another block, an item goes on
+to the next grid line past them.
 
 The gestures are the scene's (`cyberiadasm_editor_scene_arch.cpp`): applied through `ArchEditor` at
 the release with a dashed preview meanwhile, a refusal shown at the cursor and logged; the batch
@@ -332,7 +362,8 @@ Every edit is one undo step (the document snapshot, as in HSM).
   of an unset required one is marked `(required)`, of a default `(default)` with the default
   shown. Only the set values are stored (ARCH-extension 4.1).
 * Edited (stage 4c): the ID of an element (Rename), Title, the parameters and the built-in
-  settings, Run of a board, the Name, Kind and Time of a level; a text row is applied when its
+  settings, Run of a board, the Name, Kind and Time of a level, the Source and the Target of a wire
+  (`uno.D7` or a junction); a text row is applied when its
   line is left, a choice when chosen, each one `ArchEditor` edit; a refusal shows the reason at
   the cursor and puts the row back. The other rows are read-only.
 * A board shows its built-in settings (`serial.baud`) and the `run` file chooser.
@@ -399,6 +430,7 @@ Every edit is one undo step (the document snapshot, as in HSM).
 | move | `move <id> <x> <y> [<w> <h>]` (as HSM) | an element or a comment: its centre relative to its parent, the size kept or given; the stored polylines keep their source end and come back into a row or a column at the other; a junction: its point |
 | a port | `move-port <id>.<port> <x> <y>` | relative to the element's centre: the nearest point of its border; the port stored |
 | a wire | `new-wire <end> <end> [via <x>,<y> ...]` | an end: `<id>.<port>`, a junction, or `<x>,<y>` on a drawn wire (a junction made there); two compatible kinds (ARCH-10), two different ends; the via points (absolute, each segment horizontal or vertical) become its polyline, else it is routed |
+| an end of a wire | `rewire <wire> source\|target <end>` | the end as of `new-wire`, by the same rules; the wire keeps its id, label and links and is routed again, its stored bends and label place dropped; the port it left is removed when it has no point, no other wire and no comment link |
 | a junction | `new-junction <x>,<y>` | on a drawn wire (within 4 px): the junction there, the wire broken into two at it |
 | a level | `new-level <kind> <time> <y> <height> [<name>]` | a band across the drawn items (the name: the kind), not over another band; the root elements, junctions and comments whose drawn centres it holds become its children, the band grown to hold them and its title |
 | delete | `delete <id>` (as HSM) | an element: with its ports, wires and comment links; a wire: its junctions stay; a junction of two wires: joined into one (the first keeps its id, label and links), of more: removed with them; a level: its content kept, moved to the root; the metainformation and a port: refused |
@@ -555,7 +587,7 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 | `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs |
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts `architecture`, `program`, `data`, `ontology`, `git`, `gitignore`; the values are quoted as those of a plugin |
 | `project create-architecture [file]` | from the active program |
-| `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
+| `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `rewire`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
 | `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
 | `--dump-elements` | the element library of the active tab's file: the folders, the definitions, the shadowed files, the findings |

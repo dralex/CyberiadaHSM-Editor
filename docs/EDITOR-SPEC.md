@@ -4,7 +4,9 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.107 (2026-12-15), the routing of an architecture repeated only for a
+**Document version:** 0.108 (2026-12-15), the snap of an architecture and the ends of its wires
+moved (`EDIT-ARCH-23`, `EDIT-ARCH-24`); 0.107 (2026-12-15), the routing of an architecture
+repeated only for a
 changed drawing (`EDIT-ARCH-22`); 0.106 (2026-12-15), the project dock and menu, Open Project and New Project
 implemented (stage 5, `EDIT-PROJ-1..5`, `12`, of `EDIT-PROJ-9` the verbs of the stage); 0.105 (2026-12-15), the project dock and menu, Open Project and New Project
 specified in detail (stage 5, §4.22, `EDIT-PROJ-1..5`, `9`, `12`); 0.104 (2026-12-15), the sub-architectures implemented (stage 4d, §4.23,
@@ -594,7 +596,8 @@ the third is a derived display value the format does not store):
   a layout pass. *design*
 - `EDIT-TOOL-8` MUST [A]: with snap-to-grid on (the toolbar toggle), a placed, moved or resized
   geometry snaps to the grid spacing (the grid lines are its multiples in scene coordinates); with
-  it off the geometry is unrounded. The transition points follow `EDIT-EDGE-15`/`16`. *design*
+  it off the geometry is unrounded. The transition points follow `EDIT-EDGE-15`/`16`, an
+  architecture `EDIT-ARCH-23`. *design*
 - `EDIT-TOOL-9` MUST [A]: holding `Alt` suspends snap-to-grid while it is held; the modifier is
   read from the gesture, so a scripted `alt` suspends it too. *design*
 - `EDIT-TOOL-10` MUST [A]: holding `Ctrl` locks a move to a single axis (the dominant one). *design*
@@ -2668,8 +2671,8 @@ pushed again; a level holds its
   port is moved (as `EDIT-NODE-14`) or the element is moved or resized. *ARCH-extension 5;
   design*
 - `EDIT-ARCH-6` MUST [A]: every port of the definition is drawn; a port is stored only when it
-  is wired or moved, and dropped on save when it is neither; a board pin without a wire is
-  dimmed, and View > Compact pins hides it. *ARCH-extension 5; design*
+  is wired, moved or linked by a comment, and dropped with its last wire when it is neither of the
+  others; a board pin without a wire is dimmed, and View > Compact pins hides it. *ARCH-extension 5; design*
 - `EDIT-ARCH-7` MUST [U]: every segment of a wire is horizontal or vertical and its ends lie
   on its ports or junctions; a wire of no stored polyline is routed round the blocks, their
   texts and the level titles, beside the wires of the other nets, and a dot marks where the
@@ -2712,7 +2715,7 @@ pushed again; a level holds its
   `CYBERIADA.md` (an option, on) and opens it. *PROJECT.md; design*
 - `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture [<platform> [<board type>]]`,
   `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `new-wire`,
-  `new-junction`, `move-port` and `new-level`, with `move`, `delete` and the comment verbs of
+  `rewire`, `new-junction`, `move-port` and `new-level`, with `move`, `delete` and the comment verbs of
   HSM (`docs/ARCH.md`, Editing) act as the tools, a refusal exiting 4; the dump lists the
   elements, the ports (stored or virtual), the junctions, the connections and the levels, and
   their scene items. *design*
@@ -2739,6 +2742,22 @@ pushed again; a level holds its
 - `EDIT-ARCH-22` MUST [A]: the wires are routed again only when a block, a text outside one, an
   end of a routed wire or a net has changed: an edit of a text that keeps the sizes and an undo of
   the last edits route nothing, a move of an element routes once. *design*
+- `EDIT-ARCH-23` MUST [A]: with snap on (`EDIT-TOOL-8`; `Alt` suspends it, `EDIT-TOOL-9`) the
+  gestures of the canvas lie on the grid, in the preview too: an element, a comment and a level by
+  the top left corner, a power or ground symbol by its port, a dragged junction by its point, the
+  Level band by its top and bottom, a bend of a drawn wire and a dragged inner segment by the
+  coordinate that is free. A port slides to the nearest grid line within its side, a junction
+  placed on a wire and an end drawn onto one to the nearest grid line within its segment; where
+  there is no line, the point is kept. A neighbour grown to its texts does not push a snapped
+  item off the grid. The batch verbs take the coordinates as given. *design*
+- `EDIT-ARCH-24` MUST [A]: a wire alone selected has a handle at each of its ends; a handle
+  dragged onto another port, a junction or another wire (a junction made there) moves the end
+  there by the rules of a new wire (`EDIT-ARCH-8`), a refusal giving its reason at the cursor; a
+  release anywhere else changes nothing. The wire keeps its id, label and comment links and is
+  routed again, its stored bends and label place dropped; the port it left is stored no more when
+  nothing holds it (`EDIT-ARCH-6`), a junction it left stays. A press on a port without the handle selects the port
+  and slides it. The Source and the Target of the Properties and the verb `rewire` do the same.
+  *design*
 
 ### 4.24 Data and records — DATA
 
