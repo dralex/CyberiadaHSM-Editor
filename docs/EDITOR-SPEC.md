@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.104 (2026-12-15), the sub-architectures implemented (stage 4d, §4.23,
+**Document version:** 0.105 (2026-12-15), the project dock and menu, Open Project and New Project
+specified in detail (stage 5, §4.22, `EDIT-PROJ-1..5`, `9`, `12`); 0.104 (2026-12-15), the sub-architectures implemented (stage 4d, §4.23,
 `EDIT-ARCH-18..21`): an architecture not saved yet takes no reference, a system block is drawn as
 wide as its title; 0.103 (2026-12-15), the sub-architectures, the link icons of the programs and
 the architectures and the architecture icon specified (stage 4d, §4.23, `EDIT-ARCH-18..21`), several
@@ -1200,14 +1201,16 @@ The interface translations and their workflow are in `docs/TRANSLATION.md`.
   dialogs, apart from the structure tree (0.81); it is in every tab, so a diagram tab shows the
   tree, the properties and the Repository at once. Its View entry is *Repository*, shown by
   default; without a git program or with *Use git* off (`EDIT-GIT-1`) it is hidden and its
-  entry greyed. Each dock has a button of the Panels toolbar too (`EDIT-UI-9`, 0.82). *design*
+  entry greyed. The Project dock (`EDIT-PROJ-2`, 0.105) is right above it, in every tab whose
+  file is in a project. Each dock has a button of the Panels toolbar too (`EDIT-UI-9`, 0.82). *design*
 
   ```
   tab                         Structure tree   Properties   Changes   Outline   Repository
-  HSM, inspection, FA               x              x                                 x
+  HSM, inspection, FA, arch         x              x                                 x
   diff, text diff                                               x                    x
   Markdown                                                                x          x
   text, a language                                                                   x
+  any, its file in a project: Project, above Repository
   ```
 - `EDIT-UI-7` MUST [A]: `CYBERIADA_PRO_CONFIG_HOME` keeps the preferences in the ini file
   `<folder>/Cyberiada/CyberiadaPro.ini` and `CYBERIADA_PRO_DATA_HOME` the user data, the user
@@ -1230,6 +1233,7 @@ The interface translations and their workflow are in `docs/TRANSLATION.md`.
   hidden without git (`EDIT-GIT-1`); the separator only between two shown groups. The toolbar
   is in every tab, closable and movable as the others; one the user closed stays closed. No
   default keys (`docs/SHORTCUTS.md`) and no batch verb: the docks are a choice of the GUI.
+  *Project* (0.105) comes before *Repository*, hidden outside a project.
   *design*
 
   ```
@@ -2533,33 +2537,51 @@ Markdown in 0.87; the list items of Markdown in 0.93.
 
 A Cyberiada project is a git work tree with `CYBERIADA.md`: the overview and the links to the
 ontology, the architecture, the programs and the data description by role. The vision and the
-interface are `docs/PROJECT.md`, the architecture `docs/ARCH.md`. Specified in 0.98, not
-implemented; the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 0.99.
+interface are `docs/PROJECT.md`, the architecture `docs/ARCH.md`. Specified in 0.98; the
+element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 0.99; 0.105 details stage 5:
+`EDIT-PROJ-1..5`, `EDIT-PROJ-12`, and of `EDIT-PROJ-9` `project open`, `project new` and
+`--dump-project`. The entries of the later stages are not in the menu before they work:
+Records, Record Measurements... (stage 8), Create Architecture..., Check Project (stage 6),
+Sync Configuration... (stage 7).
 
 - `EDIT-PROJ-1` MUST [A]: the project of a file is the nearest `CYBERIADA.md` up from its
   folder, not above the root of its work tree (without git: in its folder only). Its entries
   are the links whose title is a role — `architecture`, `program`, `ontology`, `data` — the
-  link text the entry's title; the other links are ordinary. A change of the file on the disk
-  reloads them. *PROJECT.md; design*
+  link text the entry's title, the text after it in its list item the description; the other
+  links are ordinary. The title of the project is the first heading, else the folder's name. A
+  change on the disk of the file or of a target, a save and a tab switch read them again.
+  *PROJECT.md; design*
 - `EDIT-PROJ-2` MUST [A]: the Project dock, at the right above the Repository dock with a
   button of the Panels toolbar (`EDIT-UI-9`), is shown while the active tab's file is in a
-  project: the title, then the entries grouped by role with the markers *missing*, *findings*
-  and *out of sync*; a double click opens an entry in its mode (an architecture in `arch`, a
-  program as a diagram, an ontology in Markdown, a data description in JSON). *design*
+  project: the title with the button `CYBERIADA.md`, which opens the overview and has a warning
+  icon when a link has an unknown role, then the entries grouped by role (Ontology,
+  Architecture, Programs, Data) with the markers *missing*, *findings* and, from stage 7, *out
+  of sync*; the files open in tabs are bold, the tooltip gives the path, the description and
+  the findings; a double click or Enter opens an entry in its mode (an architecture in `arch`,
+  a program as a diagram, an ontology in Markdown at its heading, a data description in JSON),
+  a missing one tells so. View > Project hides and shows it as the others (`EDIT-UI-6`).
+  *design*
 - `EDIT-PROJ-3` MUST [A]: the Project menu (Alt+P), after Document: New Project...,
   Open Project..., Overview, Architecture, Data Description, Records, Programs ▸, Create
   Architecture..., Sync Configuration... (Ctrl+Shift+Y), Record Measurements... (Ctrl+Shift+R),
   Check Project (Shift+F7); outside a project only New Project... and Open Project... are
-  enabled. Architecture opens the implicit view (`EDIT-ARCH-16`) when the project has no
-  architecture. *design*
-- `EDIT-PROJ-4` MUST [A]: New Project... asks for the folder, the name, the title and the
-  platform, with the boxes of the files (architecture, program, data description, ontology) and
-  of git (init, `.gitignore` of the platform's build outputs); it refuses a folder that is not
-  empty, writes `CYBERIADA.md` with the links of the files it makes, the architecture with the
-  platform's board and `run/` of the program, the program with `platform/`, `data.json` with the
-  `local` store, and opens `CYBERIADA.md` and the architecture. *design*
-- `EDIT-PROJ-5` MUST [A]: Open Project... takes a folder or a `CYBERIADA.md` and opens the
-  overview in a Markdown tab; a folder without one is refused with the reason. *design*
+  enabled. Architecture and Data Description open the first entry of their role, Programs
+  lists the programs; an entry of no file is greyed. Architecture opens the implicit view
+  (`EDIT-ARCH-16`) when the project has no architecture (stage 6). *design*
+- `EDIT-PROJ-4` MUST [A]: New Project... asks for the folder, the name, the title, the platform
+  and its board, with the boxes of the files (architecture, program, data description,
+  ontology) and of git (init, `.gitignore` of the build outputs); it refuses a name that is no
+  folder name and a folder that is not empty, the reason shown while typing and Create
+  disabled; it writes `CYBERIADA.md` with the links of the files it makes, the architecture
+  with the board and `run/` of the program, the program with `platform/`, an initial state and
+  a state, `data.json` with the `local` store, the ontology with its heading; it commits
+  nothing, its git box is off inside a work tree and greyed without git; a failure removes what
+  was made; then the architecture opens and `CYBERIADA.md` in front of it. Until the platform
+  catalog (stage 6) the platform is a text, the board one of the library and `.gitignore` has
+  `build/`. *PROJECT.md; design*
+- `EDIT-PROJ-5` MUST [A]: Open Project... picks a `CYBERIADA.md` and opens it as the overview in
+  a Markdown tab; the batch verb takes its folder too and refuses one without the file with the
+  reason. File > Open Recent names a `CYBERIADA.md` with its folder. *design*
 - `EDIT-PROJ-6` MUST [A]: Check Project runs the checks of `CYBERIADA.md` (an unknown role, a
   missing target, a target of the wrong kind, a path outside the work tree), of the architecture (`EDIT-ARCH-15`), of the data descriptions (`EDIT-DATA-1`) and of
   the programs (an instance or a value out of sync, a bound variable missing or of another
@@ -2576,10 +2598,12 @@ implemented; the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 
   first definition of an id wins, a later one is shadowed; the ports, the parameters and the
   internal hardware keep the order of the file; a broken definition is reported with the rules
   of ELEMENTS.md (Reading a definition), never repaired. *ELEMENTS.md; design*
-- `EDIT-PROJ-9` MUST [A]: the batch verbs `project open <dir>`, `project check`, `project sync
-  [dry-run]`, `project create-architecture [file]` and the option `--dump-project` (the
-  project, the entries, the platform, the findings, the sync state) act as the menu.
-  *design*
+- `EDIT-PROJ-9` MUST [A]: the batch verbs `project open <dir>`, `project new <dir> [title="..."]
+  [platform=<id>] [board=<type>] [without=<part>,...]`, `project check`, `project sync
+  [dry-run]`, `project create-architecture [file]` act as the menu, and the option
+  `--dump-project` prints the project of the active tab's file (`== project`): the entries with
+  their places and descriptions, the findings, later the platform and the sync state; `none`
+  outside a project. *ARCH.md; design*
 - `EDIT-PROJ-10` MUST [A]: the platform descriptions are read from `--platform-path`,
   `CYBERIADA_PLATFORM_PATH` and the folders a plugin descriptor names in `platforms`, counted
   as its `languages` are (`EDIT-PLUG-60`); the first description of a platform wins. *design*
@@ -2588,6 +2612,11 @@ implemented; the element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 
   path and the id with its file, kind, title, ports, parameters, headers, internal hardware,
   symbol and findings, and the files it shadows; the paths are relative to the current folder.
   *ELEMENTS.md; design*
+- `EDIT-PROJ-12` MUST [A]: Document > Check (F7) in the tab of a `CYBERIADA.md` reports the
+  entries of its text with the broken links of `EDIT-MD-8`, by the rules of PROJECT.md: an
+  unknown role (PROJ-1, a warning), a missing target (PROJ-2), a target of another kind
+  (PROJ-3), a target outside the work tree (PROJ-4); one finding per link, linked to its line.
+  *PROJECT.md; design*
 
 ### 4.23 The architecture mode — ARCH
 

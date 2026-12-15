@@ -1,12 +1,13 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.4 (2026-12-15), the levels against the composition decided: a document per
+**Document version:** 0.5 (2026-12-15), the reading of `CYBERIADA.md` with its findings
+(`PROJ-1..4`), New Project and Open Project in detail (stage 5); 0.4 (2026-12-15), the levels against the composition decided: a document per
 system, linked by `architecture/`; 0.3 (2026-12-14), the examples written by hand in their repositories;
 0.2 (2026-12-13), the architecture format decided (named part instances, the three meanings
 of a platform, `run/`, the implicit root, the junction, its own `gFormat`); 0.1, the vision:
 specified, not implemented.
-The formats are detailed in their own documents (see Documents); the requirements will be
-`EDIT-PROJ-n` and `EDIT-ARCH-n` in `EDITOR-SPEC.md`.
+The formats are detailed in their own documents (see Documents); the requirements are
+`EDIT-PROJ-n` and `EDIT-ARCH-n` in `EDITOR-SPEC.md`, the stages in [ARCH.md](ARCH.md).
 
 A **Cyberiada project** is a git work tree whose files describe one controlled system: what
 is true in the domain (the ontology), what is built (the architecture), how it is controlled
@@ -66,6 +67,10 @@ records, live and in the journal, compared across revisions) are planned.
   system, the first one the top.
 * The editor reads the entries without interpretation of the prose: md4c gives the link,
   its title and its item.
+* The **project title** is the first heading of the file, else the name of its folder.
+* The **description** of an entry is the text after its link in the same list item, up to the
+  next entry, without the dash before it; an entry outside a list has none.
+* A target may name a heading (`docs/ontology.md#scale`): the entry opens there.
 
 ```markdown
 # Вольтметр-регистратор
@@ -79,8 +84,17 @@ records, live and in the journal, compared across revisions) are planned.
 * [Лабораторный журнал](journal.md) – прогноз, таблицы, графики, выводы
 ```
 
-Findings (Check): an unknown role, a missing target, a target of another kind, a path
-outside the work tree.
+The findings (F7 in the tab of `CYBERIADA.md`, the markers of the Project dock):
+
+| Rule | Severity | Finding |
+|---|---|---|
+| PROJ-1 | warning | an unknown role: the title of a link to a file is none of the four words (`"Architecture"`, `"journal"`) |
+| PROJ-2 | error | a missing target |
+| PROJ-3 | error | a target of another kind: an `architecture` whose `gFormat` is not the architecture's, a `program` that is an architecture or no GraphML, an `ontology` that is not Markdown, `data` without the format `Cyberiada-Data-...` |
+| PROJ-4 | error | a target outside the work tree: an absolute path, a web address, a path above its root |
+
+A web address with any other title and an image with a title are ordinary. The kind is told by
+the head of the file; its contents are checked by the checks of its own kind.
 
 ## The architecture
 
@@ -209,8 +223,14 @@ Project (Alt+P)                                       after Document
   Check Project          Shift+F7    every project check -> Diagnostics
 ```
 
+* Overview opens `CYBERIADA.md`; Architecture and Data Description open the first entry of the
+  role, the others are in the dock; Programs lists all of them.
+* An entry without a file of its role is greyed; outside a project only New and Open are enabled.
+
 The **Project dock** (right, above Repository; shown while the active tab's file is in a
-project) lists the entries by role with markers: out of sync, missing, findings.
+project) lists the entries by role with markers: out of sync, missing, findings. The button
+`CYBERIADA.md` opens the overview, with a warning icon when a link has an unknown role; the
+description of an entry and its findings are in its tooltip; a double click opens the entry.
 
 ```
 + Project ----------------------------------------+
@@ -221,6 +241,47 @@ project) lists the entries by role with markers: out of sync, missing, findings.
 | v Data          Величины                        |
 +-------------------------------------------------+
 ```
+
+**Open Project...** picks a `CYBERIADA.md` (the file dialog shows no other file, so the folders
+that are projects are seen) and opens it as the overview; the batch verb takes the folder too.
+
+**New Project...** makes a folder with the files chosen:
+
+```
++ New Project ---------------------------------------------------------------+
+| Folder    [~/projects                              ] [...]                  |
+| Name      [voltmeter                               ]  the folder, the files |
+| Title     [Вольтметр-регистратор                   ]  # of CYBERIADA.md     |
+| Platform  [ArduinoUno                              ]                        |
+| Board     [Arduino Uno R3                         v]                        |
+| Files     [x] Architecture [x] Program [x] Data description [x] Ontology    |
+| Git       [x] Initialize a repository   [x] .gitignore                      |
+| ! ~/projects/voltmeter exists and is not empty                              |
+|                                                       [Cancel] [Create]     |
++-----------------------------------------------------------------------------+
+```
+
+```
+voltmeter/
+  CYBERIADA.md              # the title; a list of the links, a role each
+  docs/ontology.md          # the title, empty
+  voltmeter-arch.graphml    platform/ ArduinoUno, the board with run/ voltmeter.graphml
+  voltmeter.graphml         platform/ ArduinoUno, the initial state and one state
+  data.json                 Cyberiada-Data-0.1, no quantities, the store `local`
+  .gitignore                build/
+  .git/                     git init; nothing is committed
+```
+
+* The name is a folder name on every system: not empty, not `.` or `..`, none of
+  `/ \ : * ? " < > |` and no control characters; the folder is made when missing and refused
+  when not empty. The line over the buttons tells the reason and Create waits.
+* The title is the name until it is typed. The platform is a text and the board one of the
+  element library until the platform catalog (stage 6) gives the platforms, their boards,
+  languages and build outputs; without a board the architecture is empty and runs nothing.
+* Inside a work tree (an instrument of a course repository) the git box is off: the project
+  belongs to that repository. Without git it is greyed with the reason.
+* A failure leaves nothing behind: the files written and the folders made are removed.
+* Then the architecture opens and the overview in front of it.
 
 The **architecture tab** (mode Architecture, marker `[arch]`): the left toolbar holds
 Select, Pan, Zoom, Wire, Junction (a black dot breaking a wire in two), the board, the
@@ -287,6 +348,7 @@ red outline on an element with findings):
 |---|---|
 | `--dump-project` | the roles, the files, the kinds, the sync state of the opened file's project |
 | `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs |
+| `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts are `architecture`, `program`, `data`, `ontology`, `git`, `gitignore` |
 | `project create-architecture [file]` | from the active program |
 | `project record --simulator <scenario>`, `project import-record`, `--dump-record` | the records (DATA.md) |
 | `new-element <type> <id> [x y]`, `rename-element <id> <new id>`, `set-param <element> <name> <value>` | the architecture |

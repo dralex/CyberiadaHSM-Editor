@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.8 (2026-12-15), stage 4d, the sub-architectures, done; 0.7 (2026-12-15), stage 4d, the sub-architectures: the `system` blocks and
+**Document version:** 0.9 (2026-12-15), stage 5, the project, specified: `ProjectModel`,
+`ProjectService`, the dock, New Project; 0.8 (2026-12-15), stage 4d, the sub-architectures, done; 0.7 (2026-12-15), stage 4d, the sub-architectures: the `system` blocks and
 the boundary ports, the link icons, the level of a diagram, specified; 0.6 (2026-12-15), stage 4c, the tools, the drags, Rename, New
 Architecture and the Properties, done; 0.5 (2026-12-15), stage 4b, `ArchEditor` and the batch
 verbs, done; 0.4
@@ -433,10 +434,40 @@ it in `arch`.
 
 ## The project services
 
-**ProjectModel.** The project of a file is the nearest `CYBERIADA.md` up from its folder, not
-above the root of its work tree (a folder without git: the folder itself only). The entries
-are the links whose title is a role, read by md4c as the Markdown outline reads them; a change
-of the file on the disk reloads them (the disk check of the Git core).
+**ProjectModel** (`project_model.h`). The project of a file is the nearest `CYBERIADA.md` up
+from its folder, not above the root of its work tree (a folder without git: the folder itself
+only). The entries are the links whose title is a role, read by md4c (the rules of PROJECT.md).
+
+```
+ active tab ──file──► ProjectService ──projectRoot()──► ProjectModel::read(folder)
+                        one per window                    title, description of every entry
+ QFileSystemWatcher ──►  refresh()                        entries[]  {role, title, description, file,
+   CYBERIADA.md, the targets, their folders                           fragment, line, column}
+ a save, an activation ─►   │ changed()                   findings[] {rule, severity, line, column,
+                            ▼                                         message}   PROJ-1..4
+                      ProjectView (the dock)   Project menu   --dump-project
+ F7 in a CYBERIADA.md ──► ProjectModel::parse(the text of the tab, folder) ──► Diagnostics
+```
+
+* A value without a GUI: one reading gives the title, the entries in the order of the text and
+  the findings. The batch and the checks (stage 6) use it as it is.
+* The line and the column of an entry are those of its `[`: md4c gives the texts as pointers
+  into the source.
+* The kind of a target is told by its head, not by loading it: the root element and the
+  `gFormat` of a GraphML, the extension of a Markdown file, the `format` of a JSON. A project
+  is read again at every tab switch, so a reading must stay cheap.
+* `ProjectService` reads the project of the active tab's file: at a tab switch, a save, the
+  activation of the window and a change on the disk of `CYBERIADA.md`, of a target or of their
+  folders (a file made or gone); several changes give one reading. The batch watches nothing
+  and reads before each dump. `changed()` comes only when what was read differs.
+* The dock shows the project as saved; F7 reads the text being edited.
+
+**ProjectMaker** (`project_maker.h`). New Project without a GUI: `NewProject {folder, title,
+platform, board, the parts}` → `problem()`, the reason it cannot be made (the line of the
+dialog), and `make()`. The diagrams are written through the libraries as a save of a tab writes
+them, the board through `ArchEditor`, the texts as UTF-8 with `\n`; `git init` runs through
+`GitProcess`. It keeps the list of what it made and removes it on a failure; a failed `git init`
+is a notice, the project stays.
 
 **ElementLibrary** (`element_library.h`). The definitions on the search path of ELEMENTS.md:
 the project's `elements/`, then `--element-path` alone, else `CYBERIADA_ELEMENT_PATH`, the
@@ -464,8 +495,8 @@ ElementLibrary                                     ElementDefinition (read once,
   `QJsonObject` sorts its keys, so `json_text` gives the keys of an object in the order of the
   text (its strict tokenizer, as the JSON check of a text tab).
 * The project root is `projectRoot(file)` (`project_root.h`): the folder of the nearest
-  `CYBERIADA.md` up from the file, not above the folder holding `.git`; ProjectModel (stage 5)
-  is built on it.
+  `CYBERIADA.md` up from the file, not above the folder holding `.git`; ProjectService is built
+  on it.
 
 **PlatformCatalog.** The platform descriptions on the platform path: `--platform-path`,
 `CYBERIADA_PLATFORM_PATH`, and the folders a plugin names in a new `platforms` field of its
@@ -500,13 +531,26 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 
 | Verb or option | Effect |
 |---|---|
-| `--dump-project` | the project, the entries by role, the platform, the findings, the sync state |
+| `--dump-project` | the project, its entries in the order of the text, the findings (stage 5); the platform, the sync state later |
 | `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs |
+| `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts `architecture`, `program`, `data`, `ontology`, `git`, `gitignore`; the values are quoted as those of a plugin |
 | `project create-architecture [file]` | from the active program |
 | `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
 | `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
 | `--dump-elements` | the element library of the active tab's file: the folders, the definitions, the shadowed files, the findings |
+
+`--dump-project` writes the project of the active tab's file, the paths relative to its folder,
+or `none` outside a project:
+
+```
+== project
+project voltmeter "Вольтметр-регистратор"
+ontology docs/ontology.md 6:3 "Измерение напряжения АЦП"
+  description "$U = k N + b$, делитель"
+architecture instrument-arch.graphml 7:3 "Прибор на Arduino Uno"
+finding PROJ-2 error 9:3 file not found: data.json
+```
 
 The dump of an architecture tab lists the elements, the stored ports, the junctions, the
 connections and the levels in `== document` (the library's dump) and their items in `== scene`
@@ -537,7 +581,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2; done |
 | 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties; 4d the link icons and the sub-architectures | 3; done |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1 |
-| 6 | PlatformCatalog, ExecutionContext, Checks, the implicit view, Create Architecture | 4, document 6 |
+| 6 | PlatformCatalog, ExecutionContext, Checks with Check Project, the implicit view, Create Architecture | 4, document 6 |
 | 7 | SyncEngine and Sync Configuration... | 6, the hsm-to-c instances |
 | 8 | the Recorder, CsvStore, the record tab, Records | 5, the hsm-to-c monitor session |
 | 9 | the visualisation of the records | a later design |
@@ -546,8 +590,8 @@ Each stage is planned on request; the code waits for the specs it depends on.
 
 * The rotation and the mirroring of a symbol as a stored choice (the dialect has no field; the
   drawing mirrors a two-sided device of no stored port point only).
-* The quantity frames of the Markdown views (PROJECT.md) belong to stage 5 or a stage of their
-  own.
+* The quantity frames of the Markdown views (PROJECT.md) are a stage of their own: they need the
+  `DataModel`, which no stage before 6 reads.
 * An inspection of an architecture (the stored geometry only).
 * The values that differ between the systems of one document (the calibration of two equal
   instruments): with the data description.
