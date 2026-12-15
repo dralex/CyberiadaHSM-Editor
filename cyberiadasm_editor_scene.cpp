@@ -115,6 +115,12 @@ static void showError(const QString& title, const QString& text)
 CyberiadaSMEditorScene::CyberiadaSMEditorScene(CyberiadaSMModel* _model, QObject *_parent):
     QGraphicsScene(_parent), model(_model), currentSM(NULL)
 {
+    // the scene is rebuilt constantly (every model reset reloads it) and items
+    // are removed then freed deferred (clearSubjectLinks); the BSP index purges
+    // removed items lazily, so a deferred delete can free an item still named in
+    // the tree and the next paint dereferences it. NoIndex removes the item from
+    // the scene at once, which these small diagrams can afford.
+    setItemIndexMethod(QGraphicsScene::NoIndex);
     // gridSize = 25;
     // gridEnabled = true;
     // gridSnap = true;

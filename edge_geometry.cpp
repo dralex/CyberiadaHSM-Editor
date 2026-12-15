@@ -62,6 +62,7 @@ QPointF EdgeGeometry::findIntersectionWithItem(const CyberiadaSMEditorAbstractIt
 
     QPointF dir = end - start;
     if (dir.isNull()) {
+        *hasIntersections = false;
         return QPointF();
     }
 

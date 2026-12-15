@@ -1,0 +1,25 @@
+edit n1 title
+comment-selection
+press 580 180
+drag 500 165
+release 500 165
+tool transition
+press 820 180
+drag 420 135
+release 420 135
+redo
+undo
+undo
+press 600 150
+release 500 150
+press 580 180
+drag 500 260
+release 500 260
+press 517 230
+release 557 230
+press 180 180
+release 220 195
+tool transition
+press 820 180
+drag 140 165
+release 140 165

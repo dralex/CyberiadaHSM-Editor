@@ -342,7 +342,10 @@ the third is a derived display value the format does not store):
   perpendicular border stays put), and keeps an endpoint whose edge moved attached to the new
   border. This holds however the node geometry changes — an interactive border drag, a move or
   resize through the model, a grow to fit the children, a reparent — so a transition never hangs
-  off a state that was moved, resized or reparented. A loaded document is recovered the same way:
+  off a state that was moved, resized or reparented. Dragging an endpoint onto the centre of its
+  own node leaves no border ray to project it onto; the endpoint then holds where it was rather
+  than collapsing off the border (a self-loop endpoint dragged to the node centre keeps its
+  place). A loaded document is recovered the same way:
   an endpoint stored off its border is snapped onto it on load (an inspection tab shows it as
   stored, `EDIT-INSPECT-*`). *design*
 - `EDIT-EDGE-2` MUST [U]: an endpoint of a point-based circle elements (initial

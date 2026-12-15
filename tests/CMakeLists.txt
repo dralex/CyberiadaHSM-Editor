@@ -965,6 +965,7 @@ add_l2_test(subject-handles comment-transition)
 add_l2_test(gestures geometry)
 add_l2_test(transition-notation geometry)
 add_l2_test(edge-points polyline)
+add_l2_test(loop-endpoint-centre polyline)
 add_l2_test(copy-paste empty)
 add_l2_test(set-color empty)
 add_l2_test(reconstruct-two-sms two-sms)
@@ -1027,6 +1028,25 @@ add_l2_text_test(subject-fragment comment-transition)
 add_l2_text_test(comment-selection comment-transition)
 add_l2_text_test(render-markdown markdown-render-comments)
 add_l2_text_test(auto-type comment-transition)
+
+# a comment subject link survives an undo rebuild and a later transition redraw
+# without leaving a freed item in the scene for the next paint (polygon P-22):
+# the orphan audit walks and paints every item, so a dangling one crashes here
+add_test(NAME l2-loop-redraw-audit
+  COMMAND ${CMAKE_COMMAND}
+    -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+    -DINPUT=diagrams/polyline.graphml
+    -DSCRIPT=scripts/loop-redraw-audit.script
+    -DTEXT=1
+    -DDUMP_AUDIT=1
+    -DEXPECTED=0
+    -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+    -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/l2-loop-redraw-audit.out
+    -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/loop-redraw-audit-output.txt
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+set_tests_properties(l2-loop-redraw-audit PROPERTIES
+  TIMEOUT 60
+  ENVIRONMENT "${L0_ENVIRONMENT}")
 
 # a setting verb with a wrong argument is a script error (EDIT-TEXT-14)
 add_test(NAME l2-render-markdown-reject

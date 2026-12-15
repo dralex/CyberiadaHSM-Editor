@@ -1,0 +1,9 @@
+# dragging a self-loop's source endpoint onto the node centre must keep it on
+# the border, not fling it to the scene origin (polygon P-20 / P-21):
+# the centre leaves a degenerate border ray, so the endpoint holds (EDIT-EDGE-1)
+# t1 is the self-loop on n1; click its first segment to show its handles
+click 650 150
+# grab the source endpoint on n1's right border (abs 600;150), drag to n1 centre
+press 600 150
+drag 500 150
+release 500 150

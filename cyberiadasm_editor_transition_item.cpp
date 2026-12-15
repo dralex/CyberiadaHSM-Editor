@@ -1011,10 +1011,13 @@ void CyberiadaSMEditorTransitionItem::slotMoveDot(QGraphicsItem *signalOwner, qr
                     if (cItem == target()) {
                         setSource(cItem);
                         hasIntersections = false;
-                        QPointF newPoint = snappedIntersection(source(), p, sourceCenter(), &hasIntersections, mods, locked) -
-                                           sourceCenter();
-                        isSourceTraking = false;
-                        setSourcePoint(newPoint);
+                        QPointF hit = snappedIntersection(source(), p, sourceCenter(), &hasIntersections, mods, locked);
+                        // a drag onto the node centre leaves no border ray; keep
+                        // the endpoint rather than flinging it off the border
+                        if (hasIntersections) {
+                            isSourceTraking = false;
+                            setSourcePoint(hit - sourceCenter());
+                        }
                         return;
                     }
 
@@ -1091,10 +1094,13 @@ void CyberiadaSMEditorTransitionItem::slotMoveDot(QGraphicsItem *signalOwner, qr
                         // loop
                         setTarget(cItem);
                         hasIntersections = false;
-                        QPointF newPoint = snappedIntersection(target(), p, targetCenter(), &hasIntersections, mods, locked) -
-                                           targetCenter();
-                        isTargetTraking = false;
-                        setTargetPoint(newPoint);
+                        QPointF hit = snappedIntersection(target(), p, targetCenter(), &hasIntersections, mods, locked);
+                        // a drag onto the node centre leaves no border ray; keep
+                        // the endpoint rather than flinging it off the border
+                        if (hasIntersections) {
+                            isTargetTraking = false;
+                            setTargetPoint(hit - targetCenter());
+                        }
                         return;
                     }
 
