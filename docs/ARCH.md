@@ -1,6 +1,8 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.13 (2026-12-15), the comment links edited (`EDIT-ARCH-25`); 0.12
+**Document version:** 0.14 (2026-12-16), stage 6 specified: `PlatformCatalog` with the project HAL,
+`ExecutionContext`, the checks with their rules, the implicit view of any program; 0.13
+(2026-12-15), the comment links edited (`EDIT-ARCH-25`); 0.12
 (2026-12-15), the snap of the gestures and the ends of a wire moved
 (`EDIT-ARCH-23`, `EDIT-ARCH-24`); 0.11 (2026-12-15), the speed of the routing (`EDIT-ARCH-22`); 0.10
 (2026-12-15), stage 5, the project, done; 0.9 (2026-12-15), stage 5
@@ -30,10 +32,10 @@ CyberiadaSMEditorWindow                                                         
  |     ProjectModel            CYBERIADA.md: the nearest up the tree, the entries by role (md4c)
  |     ElementLibrary          elements/ on the search path (ELEMENTS.md), the symbols, i18n
  |     ArchReferences          the architectures the elements refer to: their boundary ports, level
- |     PlatformCatalog         the platform descriptions: boards, built-ins, drivers, events, types
+ |     PlatformCatalog         the platform descriptions + the project HAL: boards, modules, drivers
  |     DataModel               data.json (DATA.md): quantities, code, stores
  |     ExecutionContext        per program: the built-ins + the instances (computed, not stored)
- |     Checks                  no GUI: the project, ARCH-9..16, DATA-1..15 -> findings
+ |     Checks                  no GUI: the project, ARCH-1..16, PROG-1..3 -> findings
  |     SyncEngine              architecture + data -> the rows of the program changes
  |     Recorder                a plugin session (`line`) -> RecordStore (csv; sqlite, cybersphere later)
  |
@@ -84,14 +86,14 @@ the EXT-ARCH profile of compat-tests (testing spec §2.10). What it uses:
 
 * A `.graphml` of the architecture `gFormat` opens in `arch`. Document > Mode offers no
   switch to HSM or FA: the kinds of the documents differ.
-* File > New > Architecture... asks for the platform (the PlatformCatalog) and places its
-  board; no platform: an architecture of other systems (Sub-architectures).
+* File > New > Architecture... asks for the platform (a list of the PlatformCatalog, another one
+  may be typed) and places its board; no platform: an architecture of other systems (Sub-architectures).
 * The root is not drawn as a state machine: no border and no title. The canvas is the HSM
   canvas (the grid, the snap); nothing is painted on it but the items.
 * The document's name and platform are its metainformation (`CGML_META`), a node of the tree
   with its Properties, as in HSM (`EDIT-META-1..4`). From stage 6 these Properties show the
-  *Execution context*, read-only: per program, the built-ins and the instances with their
-  types, pins, events and methods (ExecutionContext).
+  *Execution context*, read-only: the built-ins and the instances with their types, pins,
+  events and methods (ExecutionContext).
 
 ## The items
 
@@ -373,7 +375,8 @@ Every edit is one undo step (the document snapshot, as in HSM).
   lists the elements, the stored ports (`uno.D7`), the junctions, the levels and the connections
   (`EDIT-ARCH-25`).
 * A board shows its built-in settings (`serial.baud`) and the `run` file chooser.
-* *In the programs* is the instance the sync writes; the row is read-only.
+* *In the programs* is the instance the sync writes, with the events and the methods of its
+  driver; the rows are read-only.
 * The metainformation node: Name, Platform and the free parameters; from stage 6 the
   *Execution context* section.
 * Read-only (stage 3): an element shows Type (with the file of its definition), ID, Title, the
@@ -483,9 +486,43 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
  CGML_COMPONENT serial baud/ 9600   the built-in settings on the board   [Create Architecture...]
 ```
 
-Create Architecture... writes the view as a document beside the program, links it in
-`CYBERIADA.md` with the role `architecture` (an option), sets `run/` to the program and opens
-it in `arch`.
+`ImplicitArchitecture` (`implicit_architecture.h`, no GUI) makes the document through
+`ArchEditor`, so its blocks, ports and wires obey the rules of an edit.
+
+* Any program with a `platform/` that has a description with a board has the view, in a project or
+  not. The machine is the first one of the document, as hsm-to-c takes it.
+* What the program says is drawn, nothing is invented:
+
+| In the program | In the view |
+|---|---|
+| a driver parameter with a `port` and a pin number | a wire from the port to the board pin of the number |
+| (the element's definition) a port whose `requires` exactly one board pin has | a wire to it: the LCD on A4, A5 |
+| a parameter the element's definition has (`address/ 0x27`) | the same parameter |
+| the other parameters of the driver (`activeHigh/ 1`) | left in the program |
+| the parameters of a module or of a built-in instance (`serial`, `baud/ 9600`) | a setting of the board (`serial.baud/ 9600`) |
+| `constants`, the modules of the project HAL | nothing |
+
+  The power, the ground and the resistors are the author's to add.
+* Project > Architecture opens it when no architecture of the project runs the active program. The
+  tab is the program as it was then; the menu entry makes it again, in the same tab.
+* It is an `arch` document with the read-only flag and the title of the program; the bar above
+  the canvas (`ImplicitBar`, as `DiskBar`) tells what it is and holds Create Architecture...
+
+```
++ Create Architecture ---------------------------------------+
+| Program   instrument.graphml  (ArduinoUno)                 |
+| File      [instrument-arch.graphml              ] [...]     |
+| [x] Link it in CYBERIADA.md as "architecture"               |
+| ! instrument-arch.graphml exists                            |
+|                                      [Cancel] [Create]      |
++------------------------------------------------------------+
+```
+
+Create Architecture... writes the view as a document beside the program with `run/` to it, links
+it in `CYBERIADA.md` (the box is greyed outside a project) and opens it in `arch`. A file that
+exists is refused. The link is a list item before the entry of the program, with the name of the
+architecture as its text; a `CYBERIADA.md` open in a tab takes it there as one undo step, saved when
+the tab had no other edits.
 
 ## The project services
 
@@ -556,22 +593,90 @@ ElementLibrary                                     ElementDefinition (read once,
   `CYBERIADA.md` up from the file, not above the folder holding `.git`; ProjectService is built
   on it.
 
-**PlatformCatalog.** The platform descriptions on the platform path: `--platform-path`,
-`CYBERIADA_PLATFORM_PATH`, and the folders a plugin names in a new `platforms` field of its
-descriptor, as it names its `languages` (`EDIT-PLUG-60`): hsm-to-c brings its own. A platform
-gives its board element, its built-ins with their settings, the drivers of the part types (the
-events, the methods, the instance parameters), the sizes of the C types and the outputs of a
-build (the `.gitignore` of New Project).
+**PlatformCatalog** (`platform_catalog.h`). The platform descriptions, `<folder>/<id>/platform.json`
+(hsm-to-c `docs/SPECIFICATION.md`, The Platform), on the search path: the folders of
+`--platform-path` alone when given, else those of `CYBERIADA_PLATFORM_PATH` and the folders the
+plugins switched on name in `platforms` (`PLUGIN-API.md`); the first description of an id wins.
+One per process, as the element library.
 
-**ExecutionContext.** Per program: the built-ins of its platform and the instances of its
-`CGML_COMPONENT` comments with the events and the methods of their drivers. It feeds the checks
-(an event no instance raises) and later the completion of the text editors.
+```
+PlatformCatalog                              PlatformDescription (a value)
+  setCustomPath(dirs)  --platform-path         id, language, file, findings[]
+  setPluginPath(dirs)  the registry's scan     board {element, builtins, pins}
+  searchPath()         [PlatformFolder]        modules[]   name, project, inputEvents, parameters,
+  ids()                                                    events, methods
+  platform(id)         nullptr: unknown        drivers[]   type, project, parameters, events, methods
+  forFile(id, file)    with the project HAL    instances[] id, type, values   (led13, buttonA)
+  rescan()                                     ignore      the outputs of a build
+                                             parameter: name, type or choices, default, optional,
+                                                        port, shared, description
+```
 
-**Checks.** One engine without a GUI: the findings `{rule, severity, file, element, line,
-message}` of `CYBERIADA.md`, the architecture (ARCH-9..16), `data.json` (DATA-1..15) and the
-programs (out of sync, the variables). F7 checks the active architecture or data tab, Shift+F7
-the project; the Diagnostics show them with a File column; `ElementItem` draws a red outline
-when its element has findings. The batch `project check` prints them.
+* The **project HAL** is `hal/<id>.json` of the folder of the diagram, else of its parent, as hsmc
+  finds it. Its drivers and modules are added to those of the platform, one of the same name
+  replacing the platform's; without it the `speaker` of hsm-box has no driver.
+* Only what the editor uses is read; the build fields are the generator's and are not checked. A
+  broken file gives no platform and one finding, `platform-json` with its line.
+* The order of the modules, the drivers, the parameters and the events is that of the file
+  (`jsonObjectKeys`).
+* A document has the platform when `platform/` names it and its `platformLanguage/` is the
+  language of the description or not set: a Lapki diagram of `ArduinoUno` is not a program of
+  hsm-to-c.
+* New Project and New Architecture list the platforms. The board follows the platform chosen, the
+  program gets the `platformLanguage/` and `.gitignore` the `ignore` of the description.
+
+**ExecutionContext** (`execution_context.h`). What a program sees: the modules and the built-in
+instances of the platform, then the instances with their type, title, values, events
+(`ok.CLICK`) and methods (`in15.analog_read()`).
+
+* Of a program (`ofProgram`): the instances are the `CGML_COMPONENT` comments of the machine whose
+  `type/` is a driver.
+* Of an architecture (`ofArchitecture`): its driven elements — those whose type has a driver — with
+  the pin numbers of their nets.
+* It is computed when asked, never stored. The Properties show it, the checks test the events of the
+  programs against it, the sync (stage 7) compares the two and the completion of the text editors
+  reads it later.
+
+**Checks** (`project_checks.h`). One engine without a GUI over documents already read: the
+findings `{rule, severity, file, element, line, column, message}`.
+
+```
+ F7        the active tab ───────────► checkArchitecture(document, file)   ──► Diagnostics
+                                       checkProgram(document, file)             the outlines (arch)
+ Shift+F7  ProjectModel ─► the entries ─► open tab: its snapshot ─► both ──► Diagnostics + File
+                           + their run/    else the file                        the marks of the dock
+```
+
+| Rule | Severity | Finding |
+|---|---|---|
+| ARCH-1..8 | error | the library's (`check_arch()`) |
+| ARCH-9 | error | an unknown or unreadable type; a port or a parameter not of the definition; a value of another unit, out of the choices or the range; a required parameter not set; with the findings of the definition itself (ELEMENTS.md, Reading a definition), once a definition |
+| ARCH-10 | error | a connection or a net of kinds that may not be wired |
+| ARCH-11 | error | a `device` without a driver on the platform; a setting `<component>.<parameter>/` of an element that is no board, or naming no parameter of a module or of a built-in instance |
+| ARCH-12 | error | a port a driver parameter names, or with `requires`, whose net has not exactly one numbered board pin, or a pin without the capability |
+| ARCH-13 | error | a board pin of two driven elements whose ports are not all `shared` |
+| ARCH-14 | error | a driven element named as a module or a built-in instance |
+| ARCH-15 | error | a connection of two levels that are not neighbours; a `system` on another level than its diagram's |
+| ARCH-16 | error | `architecture/` missing, unreadable, of another kind or in a cycle; a `system` without it; a stored port the architecture has not |
+| `arch-board` | warning | a board that is not the one of the platform |
+| `arch-run` | error | `run/` naming a missing file, no state machine, or a program of another platform |
+| `arch-junction` | warning | a junction with fewer than two wires |
+| PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the drivers and the events are not checked |
+| PROG-2 | error | a `CGML_COMPONENT` whose `type/` is neither a module nor a driver of the platform |
+| PROG-3 | warning | an event nothing raises: `<id>.<EVENT>` of an unknown instance or not of its driver; a plain event that is no signal of a module, when no module delivers any event (`inputEvents`, the serial port of the Uno) |
+
+* Without a description of the platform ARCH-11..14, `arch-board`, PROG-2 and PROG-3 are left out.
+* Document > Check (F7) works in an architecture tab and in a state machine tab whose `platform/` is
+  described. Project > Check Project (Shift+F7) checks `CYBERIADA.md`, every architecture and program
+  entry and the programs of `run/`, each file once; `data.json` from stage 7.
+* A file open in a tab is checked as edited there, the others as saved.
+* The Diagnostics have a File column when the findings name more than one file; a row opens its file
+  and selects the element, or goes to the line.
+* `ArchElementItem` draws a red outline when its element, one of its ports or its wires' end there has
+  an error or a warning. The outlines of a tab go with its next edit, as the Diagnostics turn grey,
+  and are never exported.
+* After Check Project the entries of the dock with errors or warnings are marked until the next
+  check or a change of the project.
 
 **SyncEngine.** Computes the rows `{program, component, parameter, now, new, source}`: the
 part instances from the elements, the built-in settings from the board, the constants from the
@@ -589,13 +694,17 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 
 | Verb or option | Effect |
 |---|---|
-| `--dump-project` | the project, its entries in the order of the text, the findings (stage 5); the platform, the sync state later |
-| `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs |
+| `--dump-project` | the project, its entries in the order of the text, the findings (stage 5); the sync state later |
+| `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs; `project check` prints `== check` and a `<file>: [<element>] <severity> <rule> <message>` per finding, or `none` |
+| `check` | F7 in an architecture or a program tab: the same lines without the file |
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts `architecture`, `program`, `data`, `ontology`, `git`, `gitignore`; the values are quoted as those of a plugin |
-| `project create-architecture [file]` | from the active program |
+| `project architecture` | Project > Architecture: the architecture that runs the active program, its implicit view, or the first entry |
+| `project create-architecture [<file>] [link=no]` | from the active program |
 | `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `rewire`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
 | `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
+| `--dump-platforms` | the platforms of the active tab's file: the folders, the descriptions with the project HAL, the findings |
+| `--dump-context` | the execution context of the active program or architecture |
 | `--dump-elements` | the element library of the active tab's file: the folders, the definitions, the shadowed files, the findings |
 
 `--dump-project` writes the project of the active tab's file, the paths relative to its folder,
@@ -639,8 +748,8 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2; done |
 | 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties; 4d the link icons and the sub-architectures | 3; done |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1; done |
-| 6 | PlatformCatalog, ExecutionContext, Checks with Check Project, the implicit view, Create Architecture | 4, document 6 |
-| 7 | SyncEngine and Sync Configuration... | 6, the hsm-to-c instances |
+| 6 | 6b the platforms of hsm-to-c; 6c PlatformCatalog, ExecutionContext; 6d Checks with Check Project; 6e the implicit view, Create Architecture | 4, document 6 |
+| 7 | the design of the data screen; DataModel with DATA-1..13; SyncEngine and Sync Configuration..., the programs out of sync | 6, the hsm-to-c instances |
 | 8 | the Recorder, CsvStore, the record tab, Records | 5, the hsm-to-c monitor session |
 | 9 | the visualisation of the records | a later design |
 
@@ -649,7 +758,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 * The rotation and the mirroring of a symbol as a stored choice (the dialect has no field; the
   drawing mirrors a two-sided device of no stored port point only).
 * The quantity frames of the Markdown views (PROJECT.md) are a stage of their own: they need the
-  `DataModel`, which no stage before 6 reads.
+  `DataModel` of stage 7.
 * An inspection of an architecture (the stored geometry only).
 * The values that differ between the systems of one document (the calibration of two equal
   instruments): with the data description.

@@ -1,7 +1,7 @@
 # The Plugin Interface
 
-**Document version:** 0.19 (2026-12-13), plugin contract `api` 1, session protocol 2 (`line`,
-specified), `platforms` (specified); 0.18 (2026-12-12), session protocol 1. In
+**Document version:** 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+session protocol 2 (`line`, specified); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
 This is the brief for a plugin author. A plugin gives CyberiadaPro, the Cyberiada HSM editor, a
@@ -106,10 +106,10 @@ output" tab of the plugin dock.
 | `env` | no | extra environment variables; the values may use `${plugin_dir}` |
 | `parameters` | no | the parameters, shared by the actions (see Parameters) |
 | `requires` | no | the programs, variables and plugins the plugin needs (see Conditions) |
-| `actions` | yes | at least one action; a plugin with session actions keeps one too, so that an editor before the sessions loads it; a plugin with `languages` may have none |
+| `actions` | yes | at least one action; a plugin with session actions keeps one too, so that an editor before the sessions loads it; a plugin with `languages` or `platforms` may have none |
 | `session` | no | the session actions (see Sessions); an editor before the sessions ignores it |
 | `languages` | no | the language files the plugin brings (see Languages) |
-| `platforms` | no | the folders of the platform descriptions the plugin brings, one `platform.json` each, read by the projects of the editor (`EDIT-PROJ-10`); specified, not implemented |
+| `platforms` | no | the folders of platform descriptions the plugin brings (see Platforms) |
 
 An action:
 
@@ -573,6 +573,37 @@ their own mode. No rebuild of the editor is needed.
   text tabs into Plain text and its `platformLanguage` into an unknown value.
 * A plugin with `languages` may have no action. An editor before the languages ignores the
   field, and rejects a plugin without actions.
+
+## Platforms
+
+A plugin that builds programs for controllers may bring the descriptions of its platforms. The
+editor reads from them what a program sees — the modules, the drivers of the parts, their events
+and methods — and uses it in the projects: the checks (F7), the Properties, the implicit
+architecture, the platform lists of the dialogs.
+
+```json
+{
+  "api": 1,
+  "id": "hsm-to-c",
+  "name": "HSM to C",
+  "platforms": ["platforms"],
+  "actions": []
+}
+```
+
+```
+hsm-to-c/plugin.json
+         platforms/ArduinoUno/platform.json
+                   MicrobitV1/platform.json
+```
+
+* Each folder named holds a folder per platform with its `platform.json`; the format is the one of
+  hsm-to-c (`docs/SPECIFICATION.md`, The Platform). The editor reads `id`, `language`, `board`,
+  `components`, `drivers`, `instances`, `inputEvents` and `ignore`, and skips the others.
+* The folders lie in the plugin directory; a missing one or one outside it is a warning.
+* The first description of a platform wins, in the order of the search path. The platforms count
+  as the languages do: while the plugin is enabled, read at start, on Rescan and after a switch.
+* A plugin with `platforms` may have no action. An editor before the platforms ignores the field.
 
 ## Exit codes, errors, cancel
 

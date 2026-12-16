@@ -4,7 +4,9 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.109 (2026-12-15), the comment links of an architecture (`EDIT-ARCH-25`,
+**Document version:** 0.110 (2026-12-16), the platforms, the execution context, the checks of a
+project and the implicit architecture specified in detail (stage 6, `EDIT-PROJ-3`, `4`, `6`, `9`,
+`10`, `13`, `EDIT-ARCH-2`, `12`, `15`, `16`, `EDIT-MODE-9`, `EDIT-PLUG-15`, `67`); 0.109 (2026-12-15), the comment links of an architecture (`EDIT-ARCH-25`,
 `EDIT-STRUCT-12`); 0.108 (2026-12-15), the snap of an architecture and the ends of its wires
 moved (`EDIT-ARCH-23`, `EDIT-ARCH-24`); 0.107 (2026-12-15), the routing of an architecture
 repeated only for a
@@ -932,7 +934,8 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   *design*
 - `EDIT-PLUG-15` MUST [A]: the findings of a run are shown in Diagnostics; a click selects and
   centres the element, a finding whose element is absent has no link, and the findings turn
-  grey once the document changes. *design*
+  grey once the document changes. Findings of more than one file (`EDIT-PROJ-6`) have a File
+  column and a row opens its file. *design*
 - `EDIT-PLUG-16` MUST [A]: a `files` result lists the new and changed files under the action's
   outdir in the path order; a listed file whose extension a text mode knows (`EDIT-MODE-13`)
   is a link that opens it in a text tab, a `.graphml` one in a diagram tab. *design*
@@ -1163,6 +1166,12 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   the first document opened and the `open:` block, a line per listed path: `<tab> <path>`, or
   `- <path>: <reason>` for one not opened, the path being `<outdir>/<path>` under the action's
   outdir, else named as `EDIT-PLUG-28` names a directory, else its file name. *design*
+- `EDIT-PLUG-67` MUST [A]: the folders a descriptor's `platforms` names in the plugin directory
+  bring platform descriptions, `<folder>/<id>/platform.json` each (`EDIT-PROJ-10`), counted as
+  `languages` are (`EDIT-PLUG-60`): while the plugin is enabled, its actions usable or not, in the
+  order of the search path, read at start, on Rescan and after a switch; a missing folder or one
+  outside the plugin directory is a warning, a `platforms` that is not a list of strings rejects
+  the descriptor; a plugin with `platforms` may have no action. *design*
 - `EDIT-PLUG-66` MUST [A]: a `string` parameter with `machine` is an editable combo box of the
   state machines of the document in the document order, each by its name, by its id when the
   name is empty or shared; its value is the text. Its default is the current machine — the
@@ -1306,7 +1315,8 @@ has a read-only flag; the architecture is `docs/MODES.md`. Specified in 0.47, th
   changed. *EXT-FA 3.1; design*
 - `EDIT-MODE-9` SHOULD [A]: Document > Check of an FA tab runs the EXT-FA check and shows each
   violation in Diagnostics with its requirement, linked to its element (`EDIT-PLUG-15`), or
-  says there is none; it is disabled in the other tabs but a Markdown one (`EDIT-MD-8`).
+  says there is none; it is disabled in the other tabs but a Markdown one (`EDIT-MD-8`), an
+  architecture (`EDIT-ARCH-15`) and a program of a described platform (`EDIT-PROJ-13`).
   *EXT-FA 5; design*
 - `EDIT-MODE-10` MUST [A]: Document > Compare with... on a diagram tab opens a diff tab: the
   target is the tab's snapshot, the base another open diagram tab, a file, or the tab's saved
@@ -2576,10 +2586,12 @@ Sync Configuration... (stage 7).
 - `EDIT-PROJ-3` MUST [A]: the Project menu (Alt+P), after Document: New Project...,
   Open Project..., Overview, Architecture, Data Description, Records, Programs ▸, Create
   Architecture..., Sync Configuration... (Ctrl+Shift+Y), Record Measurements... (Ctrl+Shift+R),
-  Check Project (Shift+F7); outside a project only New Project... and Open Project... are
-  enabled. Architecture and Data Description open the first entry of their role, Programs
-  lists the programs; an entry of no file is greyed. Architecture opens the implicit view
-  (`EDIT-ARCH-16`) when the project has no architecture (stage 6). *design*
+  Check Project (Shift+F7). Data Description opens the first entry of its role, Programs lists
+  the programs; an entry of no file is greyed. Architecture opens the architecture of the project
+  that runs the active program; when none does, the implicit view of the program
+  (`EDIT-ARCH-16`); in another tab the first architecture of the project. Outside a project only
+  New Project..., Open Project... and, in a program of a platform with a board, Architecture and
+  Create Architecture... are enabled. *design*
 - `EDIT-PROJ-4` MUST [A]: New Project... asks for the folder, the name, the title, the platform
   and its board, with the boxes of the files (architecture, program, data description,
   ontology) and of git (init, `.gitignore` of the build outputs); it refuses a name that is no
@@ -2588,17 +2600,20 @@ Sync Configuration... (stage 7).
   with the board and `run/` of the program, the program with `platform/`, an initial state and
   a state, `data.json` with the `local` store, the ontology with its heading; it commits
   nothing, its git box is off inside a work tree and greyed without git; a failure removes what
-  was made; then the architecture opens and `CYBERIADA.md` in front of it. Until the platform
-  catalog (stage 6) the platform is a text, the board one of the library and `.gitignore` has
-  `build/`. *PROJECT.md; design*
+  was made; then the architecture opens and `CYBERIADA.md` in front of it. The platforms listed
+  are the described ones (`EDIT-PROJ-10`), another may be typed; the board follows the platform,
+  the program takes its language and `.gitignore` its build outputs, else `build/`.
+  *PROJECT.md; design*
 - `EDIT-PROJ-5` MUST [A]: Open Project... picks a `CYBERIADA.md` and opens it as the overview in
   a Markdown tab; the batch verb takes its folder too and refuses one without the file with the
   reason. File > Open Recent names a `CYBERIADA.md` with its folder. *design*
 - `EDIT-PROJ-6` MUST [A]: Check Project runs the checks of `CYBERIADA.md` (an unknown role, a
-  missing target, a target of the wrong kind, a path outside the work tree), of the architecture (`EDIT-ARCH-15`), of the data descriptions (`EDIT-DATA-1`) and of
-  the programs (an instance or a value out of sync, a bound variable missing or of another
-  type, an event no instance or built-in raises); the findings go to the Diagnostics with a
-  File column, a row opening the file at its element or line. *PROJECT.md; design*
+  missing target, a target of the wrong kind, a path outside the work tree), of every
+  architecture (`EDIT-ARCH-15`) and program (`EDIT-PROJ-13`), linked or run by an architecture,
+  from stage 7 of the data descriptions (`EDIT-DATA-1`) and of the programs out of sync; a file
+  open in a tab is checked as edited; the findings go to the Diagnostics with a File column, a
+  row opening the file at its element or line, and mark the entries of the dock until the next
+  check or a change of the project. *PROJECT.md, ARCH.md; design*
 - `EDIT-PROJ-7` MUST [A]: Sync Configuration... shows the rows program, component, parameter,
   now, new and source of every change the architecture and the data make to the programs —
   the part instances, the built-in settings, the constants — or says there is none; Apply
@@ -2612,13 +2627,16 @@ Sync Configuration... (stage 7).
   of ELEMENTS.md (Reading a definition), never repaired. *ELEMENTS.md; design*
 - `EDIT-PROJ-9` MUST [A]: the batch verbs `project open <dir>`, `project new <dir> [title="..."]
   [platform=<id>] [board=<type>] [without=<part>,...]`, `project check`, `project sync
-  [dry-run]`, `project create-architecture [file]` act as the menu, and the option
+  [dry-run]`, `project architecture`, `project create-architecture [<file>] [link=no]` act as the
+  menu, `check` as F7, and the option
   `--dump-project` prints the project of the active tab's file (`== project`): the entries with
-  their places and descriptions, the findings, later the platform and the sync state; `none`
+  their places and descriptions, the findings, later the sync state; `none`
   outside a project. *ARCH.md; design*
-- `EDIT-PROJ-10` MUST [A]: the platform descriptions are read from `--platform-path`,
-  `CYBERIADA_PLATFORM_PATH` and the folders a plugin descriptor names in `platforms`, counted
-  as its `languages` are (`EDIT-PLUG-60`); the first description of a platform wins. *design*
+- `EDIT-PROJ-10` MUST [A]: the platform descriptions, `<folder>/<id>/platform.json`, are read from
+  the folders of `--platform-path` alone when given, else of `CYBERIADA_PLATFORM_PATH` and of the
+  plugins (`EDIT-PLUG-67`); the first description of a platform wins, a broken one is reported and
+  not used. `hal/<id>.json` of the folder of a diagram, else of its parent, adds the drivers and
+  the modules of the project. `--dump-platforms` prints them (`== platforms`). *design*
 - `EDIT-PROJ-11` MUST [A]: the batch option `--dump-elements` prints the element library of the
   active tab's file (`== elements`): the folders of the search path, every definition by the
   path and the id with its file, kind, title, ports, parameters, headers, internal hardware,
@@ -2629,6 +2647,13 @@ Sync Configuration... (stage 7).
   unknown role (PROJ-1, a warning), a missing target (PROJ-2), a target of another kind
   (PROJ-3), a target outside the work tree (PROJ-4); one finding per link, linked to its line.
   *PROJECT.md; design*
+- `EDIT-PROJ-13` MUST [A]: what a program sees is computed from its platform, its project HAL and
+  its `CGML_COMPONENT` comments: the modules, the built-in instances and the instances with
+  their events and methods; the Properties of its metainformation show it read-only (*Execution
+  context*) and `--dump-context` prints it (`== context`). Document > Check (F7) of the program
+  finds a component of a type the platform has not (PROG-2) and an event nothing raises
+  (PROG-3); a platform without a description, or of another language than the program's, is told
+  once (PROG-1) and nothing else is checked. *ARCH.md; design*
 
 ### 4.23 The architecture mode — ARCH
 
@@ -2644,7 +2669,8 @@ the instances in the programs come with the platform catalog (stage 6). 0.101 im
 edits through the batch verbs (stage 4b) and the `new-architecture` verb of `EDIT-ARCH-1`; 0.102
 the tools, the drags, the dialogs and the Properties editing (stage 4c): the stage 4 edits
 are implemented but those of the checks, the implicit view and the execution context. 0.103
-specifies the sub-architectures (stage 4d): `EDIT-ARCH-18..21`; 0.104 implements them.
+specifies the sub-architectures (stage 4d): `EDIT-ARCH-18..21`; 0.104 implements them. 0.110
+details the checks, the implicit view and the execution context (stage 6).
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
@@ -2653,8 +2679,8 @@ specifies the sub-architectures (stage 4d): `EDIT-ARCH-18..21`; 0.104 implements
 - `EDIT-ARCH-2` MUST [A]: the root is drawn without a border and a title, on the HSM canvas
   with nothing painted on it but the items; the document's name and platform are its
   metainformation, a node of the tree with its Properties (`EDIT-META-1..4`), whose read-only
-  *Execution context* section lists the instances of the programs with their types, pins,
-  events and methods (0.99). *design*
+  *Execution context* section lists what its programs see (`EDIT-PROJ-13`): the built-ins of the
+  platform and an instance per driven element with its type, pins, events and methods. *design*
 - `EDIT-ARCH-3` MUST [A]: the element tools are Select, Pan, Zoom, Wire, Junction, Power, Ground,
   Level, Comment, the board of the platform, the types the platform drives and those of the document,
   and More... (the library with a search); a click of an element tool places the element there
@@ -2709,13 +2735,19 @@ pushed again; a level holds its
 - `EDIT-ARCH-14` MUST [I]: every edit is one undo step; save and reopen keep the document but
   the dropped ports (`EDIT-ARCH-6`). *design*
 - `EDIT-ARCH-15` MUST [A]: Document > Check (F7) of an architecture tab runs ARCH-1..16 with the
-  element library and the platform, and warns of a junction with fewer than two wires; the findings go to the Diagnostics linked to their
-  elements, and an element with findings has a red outline. *ARCH-extension 12; design*
-- `EDIT-ARCH-16` MUST [A]: the implicit view of a program without an architecture is a
-  read-only tab `[arch, implicit]`: the platform's board, an element per part instance wired to
-  the board pin of its `pin`, the built-in settings on the board; its bar offers Create
-  Architecture..., which writes the view beside the program with `run/` of it, links it in
-  `CYBERIADA.md` (an option, on) and opens it. *PROJECT.md; design*
+  element library and the platform, checks its board and its `run/` against the platform, and
+  warns of a junction with fewer than two wires; the findings go to the Diagnostics linked to
+  their elements; until the next edit an element with an error or a warning, of its own, of its
+  ports or of its wires, has a red outline, never exported. Without a description of the platform
+  the rules that need it are left out with one finding (PROG-1). *ARCH-extension 12; design*
+- `EDIT-ARCH-16` MUST [A]: the implicit view of a program without an architecture, in a project or
+  not, is a read-only tab `[arch, implicit]`: the platform's board, an element per part instance
+  wired to the board pin of its driver's pin parameter and to the only pin with the capability a
+  port requires, the parameters the element's definition has, the built-in settings on the board;
+  nothing the program does not say is added. Asked again it is made again in its tab. Its bar
+  offers Create Architecture..., which writes the view beside the program with `run/` of it,
+  refusing a file that exists, links it in `CYBERIADA.md` (an option, on; greyed outside a
+  project) and opens it. *PROJECT.md; design*
 - `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture [<platform> [<board type>]]`,
   `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `new-wire`,
   `rewire`, `new-junction`, `move-port` and `new-level`, with `move`, `delete` and the comment verbs of

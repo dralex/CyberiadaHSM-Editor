@@ -1,6 +1,7 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
+**Document version:** 0.7 (2026-12-16), the checks, the implicit view of any program and Create
+Architecture in detail (stage 6); 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
 implemented; 0.5 (2026-12-15), the reading of `CYBERIADA.md` with its findings
 (`PROJ-1..4`), New Project and Open Project in detail (stage 5); 0.4 (2026-12-15), the levels against the composition decided: a document per
 system, linked by `architecture/`; 0.3 (2026-12-14), the examples written by hand in their repositories;
@@ -224,9 +225,12 @@ Project (Alt+P)                                       after Document
   Check Project          Shift+F7    every project check -> Diagnostics
 ```
 
-* Overview opens `CYBERIADA.md`; Architecture and Data Description open the first entry of the
-  role, the others are in the dock; Programs lists all of them.
-* An entry without a file of its role is greyed; outside a project only New and Open are enabled.
+* Overview opens `CYBERIADA.md`; Data Description opens the first entry of the role, the others
+  are in the dock; Programs lists all of them.
+* Architecture opens the architecture that runs the active program, its implicit view when none
+  does, and in another tab the first entry.
+* An entry without a file of its role is greyed. Outside a project New, Open and, in a program of
+  a platform with a board, Architecture and Create Architecture... are enabled.
 
 The **Project dock** (right, above Repository; shown while the active tab's file is in a
 project) lists the entries by role with markers: out of sync, missing, findings. The button
@@ -253,7 +257,7 @@ that are projects are seen) and opens it as the overview; the batch verb takes t
 | Folder    [~/projects                              ] [...]                  |
 | Name      [voltmeter                               ]  the folder, the files |
 | Title     [Вольтметр-регистратор                   ]  # of CYBERIADA.md     |
-| Platform  [ArduinoUno                              ]                        |
+| Platform  [ArduinoUno                             v]                        |
 | Board     [Arduino Uno R3                         v]                        |
 | Files     [x] Architecture [x] Program [x] Data description [x] Ontology    |
 | Git       [x] Initialize a repository   [x] .gitignore                      |
@@ -276,9 +280,9 @@ voltmeter/
 * The name is a folder name on every system: not empty, not `.` or `..`, none of
   `/ \ : * ? " < > |` and no control characters; the folder is made when missing and refused
   when not empty. The line over the buttons tells the reason and Create waits.
-* The title is the name until it is typed. The platform is a text and the board one of the
-  element library until the platform catalog (stage 6) gives the platforms, their boards,
-  languages and build outputs; without a board the architecture is empty and runs nothing.
+* The title is the name until it is typed. The list has the described platforms, another one may
+  be typed; a platform chosen gives its board, the language of the program and the lines of
+  `.gitignore`; without a board the architecture is empty and runs nothing.
 * Inside a work tree (an instrument of a course repository) the git box is off: the project
   belongs to that repository. Without git it is greyed with the reason.
 * A failure leaves nothing behind: the files written and the folders made are removed.
@@ -304,10 +308,23 @@ input and the services are in [ARCH.md](ARCH.md).
 +---------------------------------------------------------------------+--------------------+
 ```
 
-For a program without an architecture, Project > Architecture opens the **implicit view**:
-read-only, the platform's board and the program's instances as parts wired to their pins
-(`CGML_COMPONENT ok`, `type/ button`, `pin/ 7` -> a button `ok` on D7); **Create
-Architecture...** turns it into a document.
+For a program without an architecture, in a project or not, Project > Architecture opens the
+**implicit view**: read-only, the platform's board and the program's instances as parts wired to
+their pins (`CGML_COMPONENT ok`, `type/ button`, `pin/ 7` -> a button `ok` on D7); **Create
+Architecture...** in the bar above it or in the menu turns it into a document beside the program,
+linked in `CYBERIADA.md`. The power, the ground and the parts the program does not know are drawn
+by the author.
+
+```
++ hsm-box.graphml [arch, implicit] ---------------------------------------------------------+
+| The architecture as hsm-box.graphml tells it, read-only          [Create Architecture...] |
++-------------------------------------------------------------------------------------------+
+| keyRed o---- D5 +--------------------+ D2 ----o ledRed                                     |
+| keyOk  o---- D7 | uno                | D4 ----o ledGreen                                   |
+| ...             | [run hsm-box]      | A4 A5 =o display                                    |
+|                 +--------------------+                                                     |
++-------------------------------------------------------------------------------------------+
+```
 
 **Formalised quantities** are framed in the Markdown files of the project, in the rendered
 view and in the source alike. A symbol of a TeX formula (a letter or a command with its
@@ -338,10 +355,10 @@ red outline on an element with findings):
 
 | Where | Findings |
 |---|---|
-| architecture | an unknown element; a required parameter missing; a driven part without a driver on the platform; a driver's port not reaching exactly one numbered board pin; a pin used by two parts; a wire on I2C pins in use; the level rules; an event of the program no instance or built-in raises (`ok.CLICK` without `ok`) |
-| program | a synced instance or value differs from the architecture or the data; a bound variable missing or of another type |
+| architecture | an unknown element; a required parameter missing; a driven part without a driver on the platform; a driver's port not reaching exactly one numbered board pin; a pin used by two parts; a wire on I2C pins in use; the level rules; a board or a program of another platform |
+| program | a component of a type the platform has not; an event nothing raises (`ok.CLICK` without `ok`); from stage 7 a synced instance or value that differs from the architecture or the data, a bound variable missing or of another type |
 | `CYBERIADA.md` | the entries (see above) |
-| `data.json` | the schema; the units; a representation out of its type over the range; a rounding over the uncertainty; one symbol for two quantities; a quantity's symbol missing from its ontology section |
+| `data.json` (stage 7) | the schema; the units; a representation out of its type over the range; a rounding over the uncertainty; one symbol for two quantities; a quantity's symbol missing from its ontology section |
 
 **Batch**:
 
@@ -350,7 +367,10 @@ red outline on an element with findings):
 | `--dump-project` | the roles, the files, the kinds, the sync state of the opened file's project |
 | `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs |
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts are `architecture`, `program`, `data`, `ontology`, `git`, `gitignore` |
-| `project create-architecture [file]` | from the active program |
+| `project architecture` | Architecture: the one that runs the active program, else its implicit view |
+| `project create-architecture [<file>] [link=no]` | from the active program |
+| `check` | F7 of an architecture or a program tab |
+| `--dump-platforms`, `--dump-context` | the platforms found; what the active program sees |
 | `project record --simulator <scenario>`, `project import-record`, `--dump-record` | the records (DATA.md) |
 | `new-element <type> <id> [x y]`, `rename-element <id> <new id>`, `set-param <element> <name> <value>` | the architecture |
 | `new-wire <element>.<port> <element>.<port>` | |
@@ -414,8 +434,8 @@ for `RIGHT_OPEN_SPACE` gets a finding: the turtle has no scanner.
   of the driver over the net, or the author's line as now.
 * The simulation: v1 inverts the static chain (1.5 V on a socket -> `@ANALOG 0 307`); plant
   models from the ontology formulas later.
-* The data screen: the visualisation of the records (DATA.md), the table view of `data.json`,
-  the `sqlite` and `cybersphere` stores.
+* The data screen, designed before stage 7: the table view of `data.json`, the visualisation of the
+  records (DATA.md), the `sqlite` and `cybersphere` stores.
 
 ## Documents
 

@@ -1,9 +1,9 @@
 # The Document Modes — Architecture
 
-**Document version:** 0.23 (2026-12-01) — stages 1 to 9 implemented (see Stages); 0.16: the
+**Document version:** 0.24 (2026-12-16) — stages 1 to 9 implemented (see Stages); 0.16: the
 text toolbar and the Markdown tools of a text tab (`EDIT-MD-1..12`, `docs/MARKDOWN.md`, Tools);
 0.17: the outline dock of a Markdown tab (`EDIT-MD-13..17`); 0.18: the fill of a Markdown and a
-Plain text tab (`EDIT-MD-18..23`); 0.19: the mode line of a source editor (`EDIT-MODE-31`); 0.20: Insert Formula (`EDIT-MD-24..27`); 0.21: the indentation (`EDIT-INDENT-1..9`); 0.22: the code blocks of Markdown indented by their language (`EDIT-INDENT-10`); 0.23: Return starts the next item of a Markdown list (`EDIT-INDENT-11`).
+Plain text tab (`EDIT-MD-18..23`); 0.19: the mode line of a source editor (`EDIT-MODE-31`); 0.20: Insert Formula (`EDIT-MD-24..27`); 0.21: the indentation (`EDIT-INDENT-1..9`); 0.22: the code blocks of Markdown indented by their language (`EDIT-INDENT-10`); 0.23: Return starts the next item of a Markdown list (`EDIT-INDENT-11`); 0.24: Check of an architecture and of a program (`EDIT-ARCH-15`, `EDIT-PROJ-13`).
 The requirements are `EDIT-MODE-1..28` in `EDITOR-SPEC.md` §4.14, the plugin parts
 `EDIT-PLUG-56..60`.
 
@@ -354,8 +354,8 @@ Edit > Insert Image..., Insert Diagram..., Insert Link..., Insert Formula...
   Undo, Redo and Tools; Language, Markup and the two geometry actions move to Document; Edit >
   Inspector mode is gone.
 * A Mode entry the tab cannot reach is disabled; Read-only is checked and disabled in an
-  inspection or a diff tab; Geometry and Refresh act on a diff tab only; Check on an FA and a
-  Markdown tab only; the inserts and Update Diagram Images on a Markdown tab only.
+  inspection or a diff tab; Geometry and Refresh act on a diff tab only; Check on an FA, a
+  Markdown, an architecture tab and a state machine of a described platform (`docs/ARCH.md`) only; the inserts and Update Diagram Images on a Markdown tab only.
 * Properties... selects the Document element in the structure tree and the properties.
 
 ## Plugins
