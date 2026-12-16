@@ -184,6 +184,24 @@ void CyberiadaSMEditorDocument::inspectSnapshot(const std::string& snapshot,
     announceTitle();
 }
 
+void CyberiadaSMEditorDocument::showImplicit(const std::string& snapshot, CyberiadaSMEditorDocument* program,
+                                             const QString& file, const QString& title,
+                                             const QList<ImplicitArchitecture::Missing>& missing)
+{
+    m_implicit = true;
+    m_program = program;
+    m_programFile = file;
+    m_sourceTitle = title;
+    m_missing = missing;
+    // the project and the links are the program's
+    m_model->setBaseFile(file);
+    m_model->restoreSnapshot(snapshot);
+    m_model->undoStack()->clear();
+    setReadOnlyFlag(true);
+    refreshMode();
+    announceTitle();
+}
+
 void CyberiadaSMEditorDocument::leaveInspection()
 {
     if (!m_model->inspected()) return;
@@ -218,6 +236,10 @@ bool CyberiadaSMEditorDocument::saveAs(const QString& path, Cyberiada::DocumentF
                                        QString* error)
 {
     dropGitFact();
+    if (m_implicit) {
+        if (error) *error = tr("the implicit view is written by Create Architecture");
+        return false;
+    }
     try {
         m_scene->migrateLabelsToRect();
         m_model->setEditorView(m_view->viewState());

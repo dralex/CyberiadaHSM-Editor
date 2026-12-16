@@ -1344,7 +1344,7 @@ QtProperty* CyberiadaSMPropertiesWidget::addInstanceRow(QtProperty* group, const
 
 void CyberiadaSMPropertiesWidget::addContextProperties()
 {
-	const PlatformDescription platform = ExecutionContext::platformOf(model->rootDocument(), model->documentPath());
+	const PlatformDescription platform = ExecutionContext::platformOf(model->rootDocument(), model->baseFile());
 	if (!platform.readable) return;
 	QtProperty* group = constructProperty(propArchGroup, tr("Execution Context", "Property name"));
 	QList<QtProperty*> closed;
@@ -1499,7 +1499,7 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 			addProperty(ports);
 		}
 		// the instance the programs use (EDIT-ARCH-12)
-		const PlatformDescription platform = ExecutionContext::platformOf(model->rootDocument(), model->documentPath());
+		const PlatformDescription platform = ExecutionContext::platformOf(model->rootDocument(), model->baseFile());
 		const PlatformComponent* driver = platform.readable ? platform.driver(type) : nullptr;
 		if (place && nets && driver) {
 			QtProperty* programs = constructProperty(propArchGroup, tr("In the Programs", "Property name"));

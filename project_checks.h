@@ -70,6 +70,9 @@ public:
 
     explicit ProjectChecks(const OpenDocuments& tabs = OpenDocuments());
 
+    // a diagram or an architecture of the disk; null when it cannot be read
+    static QSharedPointer<Cyberiada::LocalDocument> readDocument(const QString& file);
+
     // file: of the document, empty when it has none
     QList<CheckFinding> checkArchitecture(const Cyberiada::Document* document, const QString& file);
     // a state machine document, an automaton by its own rules (EXT-FA)

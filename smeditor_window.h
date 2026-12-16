@@ -58,6 +58,7 @@ class DiskBar;
 class RepositoryView;
 struct NewProject;
 class QComboBox;
+class ImplicitBar;
 class ProjectChecks;
 class ProjectService;
 class ProjectView;
@@ -209,6 +210,14 @@ public:
     static void             addBoardItems(QComboBox* combo);
     // the described platforms added to an editable list; one chosen or typed chooses its board
     static void             addPlatformItems(QComboBox* platforms, QComboBox* boards);
+    // Project > Architecture: the one that runs the active program, else the implicit view of the
+    // program, else the first of the project (EDIT-PROJ-3, EDIT-ARCH-16)
+    bool                    openArchitecture(QString* error);
+    // the implicit view of the active program written to the file, the default one when empty,
+    // linked in the project and opened; notice: the link was not added
+    bool                    createArchitecture(const QString& file, bool link, QString* error, QString* notice);
+    // the bar above an implicit view
+    ImplicitBar*            implicitBar() const { return m_implicitBar; }
     // an entry of the project by its index, opened in its mode
     void                    openProjectEntry(int entry);
 
@@ -608,6 +617,20 @@ private:
     QAction*                actionProjectArchitecture = nullptr;
     QAction*                actionProjectData = nullptr;
     QAction*                actionCheckProject = nullptr;
+    QAction*                actionCreateArchitecture = nullptr;
+    // the implicit view of a program (smeditor_window_implicit.cpp)
+    struct ActiveProgram;
+    ImplicitBar*            m_implicitBar = nullptr;
+    ActiveProgram           activeProgram() const;
+    // the architecture of the project that runs the program; empty for none
+    QString                 architectureOf(const QString& program) const;
+    bool                    showImplicit(const ActiveProgram& program, QString* error);
+    bool                    linkArchitecture(const QString& file, const QString& name, const QString& program,
+                                             QString* error);
+    void                    updateArchitectureActions();
+    void                    updateImplicitBar();
+    void                    slotProjectArchitecture();
+    void                    slotCreateArchitecture();
     void                    createProjectDock();
     void                    initProjectMenu();
     void                    projectChanged();

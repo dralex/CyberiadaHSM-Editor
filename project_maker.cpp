@@ -33,7 +33,6 @@
 #include "cyberiadasm_model.h"
 #include "element_library.h"
 #include "git_process.h"
-#include "markdown_tools.h"
 #include "platform_catalog.h"
 #include "project_maker.h"
 #include "project_model.h"
@@ -42,7 +41,6 @@
 // not in a folder name on any system, Windows being the strictest
 static const char* const FORBIDDEN = "/\\:*?\"<>|";
 
-static const char* const ARCHITECTURE_SUFFIX = "-arch.graphml";
 static const char* const PROGRAM_SUFFIX = ".graphml";
 static const char* const ONTOLOGY_FOLDER = "docs";
 static const char* const ONTOLOGY_FILE = "ontology.md";
@@ -153,9 +151,7 @@ bool ProjectMaker::makeFiles(QString* error)
     if (!makeFolder(folder.path(), error)) return false;
     QString links;
     auto link = [&links](ProjectRole role, const QString& text, const QString& file) {
-        // the # and the % of a file name are no part of an address
-        QString target = QString(file).replace('%', "%25").replace('#', "%23");
-        links += "* " + markdownLinkLine(text, target, projectRoleName(role)) + "\n";
+        links += "* " + projectLink(role, text, file) + "\n";
     };
     if (m_new.ontology) {
         if (!makeFolder(folder.filePath(ONTOLOGY_FOLDER), error)) return false;

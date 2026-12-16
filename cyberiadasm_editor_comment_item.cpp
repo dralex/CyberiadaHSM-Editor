@@ -237,7 +237,7 @@ void CyberiadaSMEditorCommentItem::applyBodyRole()
         body->setCodeRole(codeRoleFormalComment);
     }
     // a Markdown body is drawn rendered when the preference asks (EDIT-TEXT-14)
-    QString path = model ? model->documentPath() : QString();
+    QString path = model ? model->baseFile() : QString();
     body->setMarkdownRendering(SettingsManager::instance().getRenderMarkdownComments(),
                                path.isEmpty() ? QString() : QFileInfo(path).absolutePath());
 }

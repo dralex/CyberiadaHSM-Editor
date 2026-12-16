@@ -51,6 +51,9 @@ struct ProjectEntry {
     bool operator==(const ProjectEntry& e) const;
 };
 
+// [text](file "role"), the file relative to the folder of CYBERIADA.md
+QString projectLink(ProjectRole role, const QString& text, const QString& file);
+
 // what is wrong with a link: the rules PROJ-1..4 of docs/PROJECT.md
 struct ProjectFinding {
     QString     rule;
@@ -85,6 +88,11 @@ public:
     QList<ProjectEntry>          entries(ProjectRole role) const;
     // the messages about an entry, about the links of no role with -1
     QStringList                  messages(int entry) const;
+
+    // a list item of the link for the text the model was read from: before the item of the entry,
+    // after the one of the last entry for -1, a list at the end for no entry; what to insert, and
+    // where
+    QString                      linkItem(const QString& text, const QString& link, int entry, int* position) const;
 
     bool operator==(const ProjectModel& p) const;
     bool operator!=(const ProjectModel& p) const { return !(*this == p); }

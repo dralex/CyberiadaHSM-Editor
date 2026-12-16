@@ -21,39 +21,22 @@
  *
  * ----------------------------------------------------------------------------- */
 
-#include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
 
 #include "disk_bar.h"
 
 DiskBar::DiskBar(QWidget* parent):
-    QWidget(parent)
+    NoticeBar(parent)
 {
-    // the colors of a tooltip: a notice in the light and the dark schemes alike
-    setAutoFillBackground(true);
-    QPalette p = palette();
-    p.setColor(QPalette::Window, p.color(QPalette::ToolTipBase));
-    p.setColor(QPalette::WindowText, p.color(QPalette::ToolTipText));
-    setPalette(p);
-
-    QHBoxLayout* layout = new QHBoxLayout(this);
-    m_label = new QLabel(this);
-    m_label->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    layout->addWidget(m_label, 1);
-    m_reload = new QPushButton(tr("Reload"), this);
-    m_keep = new QPushButton(this);
-    m_compare = new QPushButton(tr("Compare"), this);
-    m_close = new QPushButton(tr("Close"), this);
-    for (QPushButton* button : {m_reload, m_keep, m_compare, m_close}) {
-        button->setAutoDefault(false);
-        layout->addWidget(button);
-    }
+    m_reload = addButton(tr("Reload"));
+    m_keep = addButton();
+    m_compare = addButton(tr("Compare"));
+    m_close = addButton(tr("Close"));
     connect(m_reload, &QPushButton::clicked, this, &DiskBar::reloadRequested);
     connect(m_keep, &QPushButton::clicked, this, &DiskBar::keepRequested);
     connect(m_compare, &QPushButton::clicked, this, &DiskBar::compareRequested);
     connect(m_close, &QPushButton::clicked, this, &DiskBar::closeRequested);
-    hide();
 }
 
 void DiskBar::setStatus(EditorDocument::DiskStatus status, const QString& name, bool edited)
@@ -78,11 +61,6 @@ void DiskBar::setStatus(EditorDocument::DiskStatus status, const QString& name, 
     m_compare->setVisible(status == EditorDocument::diskChanged);
     m_close->setVisible(absent);
     show();
-}
-
-QString DiskBar::text() const
-{
-    return isHidden() ? QString() : m_label->text();
 }
 
 QString DiskBar::statusText(EditorDocument::DiskStatus status)

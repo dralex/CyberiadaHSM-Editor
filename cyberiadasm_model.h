@@ -50,6 +50,10 @@ public:
 	const QString&                      loadError() const { return lastLoadError; }
 	// the file identity (empty for a new document)
 	const QString&                      documentPath() const { return filePath; }
+	// the file the project, the platform's HAL and the links are of: the document's, else the
+	// one it was made from (EDIT-ARCH-16)
+	const QString&                      baseFile() const { return filePath.isEmpty() ? m_baseFile : filePath; }
+	void                                setBaseFile(const QString& file) { m_baseFile = file; }
 	void                                saveDocument(bool round = false);
 	void                                saveAsDocument(const QString& path, Cyberiada::DocumentFormat f,
 	                                                   bool round, bool skip_geometry,
@@ -414,6 +418,7 @@ private:
 	bool                                locked = false;
 	bool                                m_inspected = false;
 	bool                                m_readOnlyFlag = false;
+	QString                             m_baseFile;
 	bool                                m_newDocumentFA = false;
 	// the file identity, restored after a snapshot decode
 	QString                             filePath;

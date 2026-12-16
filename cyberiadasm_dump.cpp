@@ -376,7 +376,8 @@ void dumpTabs(CyberiadaSMEditorWindow* win, std::ostream& os)
 		EditorDocument* doc = win->tabAt(i);
 		os << i << " " << doc->title().toStdString() << (doc->isClean() ? "" : "*");
 		// the mode and the flag (EDIT-MODE-16)
-		os << " " << doc->mode().toStdString() << (doc->readOnlyFlag() ? " ro" : "");
+		os << " " << doc->mode().toStdString() 
+		   << (doc->isImplicit() ? " implicit" : doc->readOnlyFlag() ? " ro" : "");
 		// the bar of a file changed on disk (EDIT-DOC-18)
 		if (doc->diskBarShown()) {
 			os << " disk " << (doc->diskStatus() == EditorDocument::diskAbsent ? "absent" :
@@ -676,7 +677,7 @@ void dumpProject(const ProjectModel& project, std::ostream& os)
 void dumpElements(EditorDocument* doc, std::ostream& os)
 {
 	ElementLibrary& library = ElementLibrary::instance();
-	library.setProjectFolder(projectRoot(doc ? doc->filePath() : QString()));
+	library.setProjectFolder(projectRoot(doc ? doc->baseFile() : QString()));
 	const QDir current = QDir::current();
 	for (const ElementFolder& folder: library.searchPath()) {
 		os << "folder " << folder.origin.toStdString() << " "
@@ -790,7 +791,7 @@ void dumpPlatforms(EditorDocument* doc, std::ostream& os)
 		os << QString("folder " + folder.origin + " " + current.relativeFilePath(folder.path)).toStdString() << std::endl;
 	}
 	for (const QString& id: catalog.ids()) {
-		const PlatformDescription p = catalog.forFile(id, doc ? doc->filePath() : QString());
+		const PlatformDescription p = catalog.forFile(id, doc ? doc->baseFile() : QString());
 		QString row = "platform " + id + " " + (p.readable ? p.language : QString("unreadable")) + " " +
 			p.folder.origin + " " + current.relativeFilePath(p.file);
 		os << row.toStdString() << std::endl;
@@ -831,7 +832,7 @@ void dumpContext(EditorDocument* doc, std::ostream& os)
 	CyberiadaSMEditorDocument* diagram = qobject_cast<CyberiadaSMEditorDocument*>(doc);
 	const Cyberiada::LocalDocument* document = diagram ? diagram->model()->rootDocument() : nullptr;
 	const PlatformDescription platform = document ?
-		ExecutionContext::platformOf(document, diagram->filePath()) : PlatformDescription();
+		ExecutionContext::platformOf(document, diagram->baseFile()) : PlatformDescription();
 	if (!platform.readable) {
 		os << "(none)" << std::endl;
 		return;

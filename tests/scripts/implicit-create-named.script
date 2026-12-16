@@ -1,0 +1,3 @@
+# in another folder: run/ leads back to the program
+project create-architecture inner/siren-arch.graphml link=no
+check

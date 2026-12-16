@@ -1,7 +1,7 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.7 (2026-12-16), the checks, the implicit view of any program and Create
-Architecture in detail (stage 6); 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
+**Document version:** 0.8 (2026-12-16), the checks, the implicit view and Create Architecture
+implemented (stage 6); 0.7 (2026-12-16), they are specified in detail; 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
 implemented; 0.5 (2026-12-15), the reading of `CYBERIADA.md` with its findings
 (`PROJ-1..4`), New Project and Open Project in detail (stage 5); 0.4 (2026-12-15), the levels against the composition decided: a document per
 system, linked by `architecture/`; 0.3 (2026-12-14), the examples written by hand in their repositories;
@@ -313,7 +313,7 @@ For a program without an architecture, in a project or not, Project > Architectu
 their pins (`CGML_COMPONENT ok`, `type/ button`, `pin/ 7` -> a button `ok` on D7); **Create
 Architecture...** in the bar above it or in the menu turns it into a document beside the program,
 linked in `CYBERIADA.md`. The power, the ground and the parts the program does not know are drawn
-by the author.
+by the author; what the view cannot show is named in the bar.
 
 ```
 + hsm-box.graphml [arch, implicit] ---------------------------------------------------------+

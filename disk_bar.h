@@ -24,23 +24,18 @@
 #ifndef CYBERIADA_DISK_BAR
 #define CYBERIADA_DISK_BAR
 
-#include <QWidget>
-
 #include "editor_document.h"
-
-class QLabel;
-class QPushButton;
+#include "notice_bar.h"
 
 // The bar above the page of the active tab (EDIT-DOC-15/16, docs/GIT.md): what
 // happened to its file and the answers; the window acts on them
-class DiskBar: public QWidget {
+class DiskBar: public NoticeBar {
 Q_OBJECT
 public:
     explicit DiskBar(QWidget* parent = nullptr);
 
     // the status of the file of the tab named, Keep my edits when edited; diskOk hides the bar
     void         setStatus(EditorDocument::DiskStatus status, const QString& name, bool edited);
-    QString      text() const;
     // the status without the name, for the tooltip of the tab (EDIT-DOC-20)
     static QString statusText(EditorDocument::DiskStatus status);
 
@@ -56,7 +51,6 @@ signals:
     void         closeRequested();
 
 private:
-    QLabel*      m_label;
     QPushButton* m_reload;
     QPushButton* m_keep;
     QPushButton* m_compare;

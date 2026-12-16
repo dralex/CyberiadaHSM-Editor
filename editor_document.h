@@ -51,6 +51,8 @@ public:
     // the flag of Document > Read-only, off in a new tab
     bool                     readOnlyFlag() const { return m_readOnly; }
     void                     setReadOnlyFlag(bool on);
+    // made from another document and read-only for good (EDIT-ARCH-16)
+    virtual bool             isImplicit() const { return false; }
     // the flag, or a mode that is always read-only
     bool                     isReadOnly() const { return m_readOnly || traits().readOnly; }
     // nothing keeps the edits off: neither the flag, nor the mode, nor a plugin lock
@@ -64,6 +66,9 @@ public:
     QString                  modeMarker(bool window = false) const;
     virtual QString          filePath() const = 0;
     bool                     hasFile() const { return !filePath().isEmpty(); }
+    // the file whose project, HAL and repository are the tab's: its own, of an implicit view its
+    // program's
+    virtual QString          baseFile() const { return filePath(); }
     virtual bool             isClean() const = 0;
     // write the document back to its file (false without one, or with the error)
     virtual bool             save(QString* error) { Q_UNUSED(error); return false; }

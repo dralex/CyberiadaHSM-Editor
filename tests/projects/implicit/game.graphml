@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="graph" attr.name="name" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dStateMachine" for="graph" attr.name="stateMachine" attr.type="string"/>
+  <key id="dGeometry" for="graph" attr.name="geometry"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <key id="dGeometry" for="edge" attr.name="geometry"/>
+  <key id="dSourcePoint" for="edge" attr.name="sourcePoint"/>
+  <key id="dTargetPoint" for="edge" attr.name="targetPoint"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <graph id="G0" edgedefault="directed">
+    <data key="dStateMachine"/>
+    <data key="dName">Siren</data>
+    <data key="dGeometry">
+      <rect x="0" y="0" width="660" height="300"/>
+    </data>
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">standardVersion/ 1.0
+
+platform/ ArduinoUno
+
+platformLanguage/ C
+</data>
+    </node>
+    <node id="c1">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT ok</data>
+      <data key="dData">type/ button
+
+name/ The OK button
+
+pin/ 7
+
+activeHigh/ 1</data>
+    </node>
+    <node id="c2">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT board</data>
+      <data key="dData">type/ led
+
+pin/ 0x2</data>
+    </node>
+    <node id="c3">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT display</data>
+      <data key="dData">type/ lcd1602-i2c
+
+address/ 0x27</data>
+    </node>
+    <node id="c4">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT second</data>
+      <data key="dData">type/ lcd1602-i2c
+
+address/ 0x99</data>
+    </node>
+    <node id="c5">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT probe</data>
+      <data key="dData">type/ pin
+
+pin/ 44</data>
+    </node>
+    <node id="c6">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT level</data>
+      <data key="dData">type/ pin
+
+pin/ 15</data>
+    </node>
+    <node id="c7">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT loud</data>
+      <data key="dData">type/ siren
+
+pin/ 3</data>
+    </node>
+    <node id="c8">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT fan</data>
+      <data key="dData">type/ fan
+
+pin/ 4</data>
+    </node>
+    <node id="c9">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT led13</data>
+      <data key="dData">type/ led
+
+activeLow/ 1</data>
+    </node>
+    <node id="c10">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT timer</data>
+      <data key="dData">type/ timer
+
+tickMs/ 50</data>
+    </node>
+    <node id="c11">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT melody</data>
+      <data key="dData">type/ melody
+
+speed/ 2</data>
+    </node>
+    <node id="c12">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT constants</data>
+      <data key="dData">type/ constants
+
+WAIT_MS/ 2000</data>
+    </node>
+    <node id="init">
+      <data key="dVertex">initial</data>
+      <data key="dGeometry">
+        <point x="60" y="40"/>
+      </data>
+    </node>
+    <node id="quiet">
+      <data key="dName">Quiet</data>
+      <data key="dGeometry">
+        <rect x="30" y="90" width="200" height="140"/>
+      </data>
+    </node>
+    <node id="sounding">
+      <data key="dName">Sounding</data>
+      <data key="dData">entry/
+loud.on();</data>
+      <data key="dGeometry">
+        <rect x="330" y="90" width="200" height="140"/>
+      </data>
+    </node>
+    <edge id="t0" source="init" target="quiet"/>
+    <edge id="t1" source="quiet" target="sounding">
+      <data key="dData">ok.LONG/</data>
+    </edge>
+    <edge id="t2" source="sounding" target="quiet">
+      <data key="dData">ok.CLICK/</data>
+    </edge>
+  </graph>
+</graphml>

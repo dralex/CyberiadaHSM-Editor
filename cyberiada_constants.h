@@ -192,6 +192,8 @@
 
 // the id of the board of File > New > Architecture...: board, board2, ... (EDIT-ARCH-1)
 #define ARCH_BOARD_ID            "board"
+// the file of the architecture of a project or a program
+#define ARCHITECTURE_SUFFIX      "-arch.graphml"
 #define ARCH_BOARD_FIRST_NUMBER  2
 // a platform name shown as an example, not translated
 #define ARCH_PLATFORM_EXAMPLE    "ArduinoUno"

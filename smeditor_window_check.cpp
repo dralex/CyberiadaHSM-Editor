@@ -86,7 +86,9 @@ QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkDiagram()
     QList<PluginDiagnostic> diagnostics;
     if (!canCheck()) return diagnostics;
     const Cyberiada::LocalDocument* document = current->model()->rootDocument();
-    const QString file = absoluteFile(current);
+    // an implicit view is checked as if it were beside its program
+    const QString base = current->baseFile();
+    const QString file = base.isEmpty() ? base : QDir::cleanPath(QFileInfo(base).absoluteFilePath());
     ProjectChecks checks = newChecks();
     const QList<CheckFinding> findings = document->is_architecture() ? checks.checkArchitecture(document, file)
                                                                      : checks.checkProgram(document, file);

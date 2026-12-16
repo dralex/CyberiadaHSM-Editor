@@ -35,6 +35,7 @@
 #include "cyberiadasm_editor_view.h"
 #include "plugin_conditions.h"
 #include "editor_document.h"
+#include "implicit_architecture.h"
 
 class PluginRunner;
 class DiagramFind;
@@ -72,6 +73,17 @@ public:
     // inspect the snapshot of an unsaved document, titled as its source (EDIT-MODE-6)
     void                     inspectSnapshot(const std::string& snapshot, const QString& sourceTitle,
                                              const QString& viewState);
+    // the architecture a program tells of itself (EDIT-ARCH-16); made again in the same tab;
+    // program: its tab, null without one; file: empty for a program not saved
+    void                     showImplicit(const std::string& snapshot, CyberiadaSMEditorDocument* program,
+                                          const QString& file, const QString& title,
+                                          const QList<ImplicitArchitecture::Missing>& missing);
+    bool                     isImplicit() const override { return m_implicit; }
+    CyberiadaSMEditorDocument* program() const { return m_program; }
+    // the file of the program now
+    QString                  programFile() const { return m_program ? m_program->filePath() : m_programFile; }
+    QString                  baseFile() const override { return m_implicit ? programFile() : filePath(); }
+    const QList<ImplicitArchitecture::Missing>& missing() const { return m_missing; }
     // HSM on an inspection tab: the editing layout and the recovery (EDIT-INSPECT-4)
     void                     leaveInspection();
     bool                     save(QString* error) override;
@@ -127,6 +139,10 @@ private:
     QString                  lastPlatform;
     QString                  lastMode;
     QString                  m_sourceTitle;
+    bool                     m_implicit = false;
+    QPointer<CyberiadaSMEditorDocument> m_program;
+    QString                  m_programFile;
+    QList<ImplicitArchitecture::Missing> m_missing;
     CyberiadaSMModel*        m_model;
     CyberiadaSMEditorScene*  m_scene;
     CyberiadaSMGraphicsView* m_view;

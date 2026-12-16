@@ -54,6 +54,7 @@ void EditorDocument::setReadOnlyFlag(bool on)
 {
     // a read-only mode keeps its flag off: leaving the mode leaves no flag behind
     if (on && traits().readOnly) return;
+    if (!on && isImplicit()) return;
     if (m_readOnly == on) return;
     m_readOnly = on;
     applyReadOnlyFlag(on);
@@ -88,5 +89,5 @@ bool EditorDocument::hasEdits() const
 
 QString EditorDocument::modeMarker(bool window) const
 {
-    return ::modeMarker(mode(), m_readOnly, window);
+    return ::modeMarker(mode(), m_readOnly, window, isImplicit());
 }

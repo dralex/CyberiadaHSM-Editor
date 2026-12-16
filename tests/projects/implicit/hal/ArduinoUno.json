@@ -1,0 +1,13 @@
+{
+  "platform": "ArduinoUno",
+  "components": {
+    "melody": {"description": "the tunes of the siren", "parameters": {"speed": {"type": "int", "default": 1}}}
+  },
+  "drivers": {
+    "siren": {
+      "description": "a part the element library does not have",
+      "parameters": {"pin": {"type": "int", "port": "IN"}},
+      "methods": {"on": {"call": "siren_on(${pin})"}}
+    }
+  }
+}

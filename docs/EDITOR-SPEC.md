@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.112 (2026-12-16), the checks of the architectures, the programs and the
+**Document version:** 0.113 (2026-12-16), the implicit view and Create Architecture implemented
+(stage 6e, `EDIT-PROJ-3`, `9`, `EDIT-ARCH-16`, `EDIT-MODE-16`); 0.112 (2026-12-16), the checks of the architectures, the programs and the
 project implemented (stage 6d, `EDIT-PROJ-6`, `13`, `EDIT-ARCH-15`, `EDIT-MODE-9`, `EDIT-PLUG-15`); 0.111 (2026-12-16), the platforms and the execution context implemented (stage
 6c, `EDIT-PROJ-4`, `10`, the display of `13`, `EDIT-ARCH-2`, `3`, `12`, `EDIT-PLUG-67`); 0.110 (2026-12-16), the platforms, the execution context, the checks of a
 project and the implicit architecture specified in detail (stage 6, `EDIT-PROJ-3`, `4`, `6`, `9`,
@@ -1387,7 +1388,7 @@ has a read-only flag; the architecture is `docs/MODES.md`. Specified in 0.47, th
   opens the inspection tab), `read-only on|off`, `compare <index|title|file>`, `geometry
   on|off` and `refresh` act as the menus do, `compare` on a text tab opening a text diff tab
   (`EDIT-MODE-25`); `--dump-tabs` prints `i <title>[*] <mode>[ ro]
-  [active]`; `--dump` of a text tab prints `== text` (the mode and the lines; a JSON tab also
+  [active]`, `implicit` in the place of `ro` for an implicit view (`EDIT-ARCH-16`); `--dump` of a text tab prints `== text` (the mode and the lines; a JSON tab also
   `error: none|<line>:<column> <message>`, `EDIT-MODE-26`), of a diff tab
   `== diff` (the base label and the pairs with what differs, by id); `--export <file>.pdf` of a
   Markdown tab writes its rendered PDF (`EDIT-MODE-18`), any other export of a text tab is a
@@ -2566,8 +2567,7 @@ element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 0.99; 0.105 detai
 implements stage 5:
 `EDIT-PROJ-1..5`, `EDIT-PROJ-12`, and of `EDIT-PROJ-9` `project open`, `project new` and
 `--dump-project`. The entries of the later stages are not in the menu before they work:
-Records, Record Measurements... (stage 8), Create Architecture..., Check Project (stage 6),
-Sync Configuration... (stage 7).
+Records, Record Measurements... (stage 8), Sync Configuration... (stage 7).
 
 - `EDIT-PROJ-1` MUST [A]: the project of a file is the nearest `CYBERIADA.md` up from its
   folder, not above the root of its work tree (without git: in its folder only). Its entries
@@ -2674,7 +2674,7 @@ the tools, the drags, the dialogs and the Properties editing (stage 4c): the sta
 are implemented but those of the checks, the implicit view and the execution context. 0.103
 specifies the sub-architectures (stage 4d): `EDIT-ARCH-18..21`; 0.104 implements them. 0.110
 details the checks, the implicit view and the execution context (stage 6); 0.111 implements the
-last one (stage 6c), 0.112 the checks (stage 6d).
+last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage 6e).
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
@@ -2747,10 +2747,11 @@ pushed again; a level holds its
   not, is a read-only tab `[arch, implicit]`: the platform's board, an element per part instance
   wired to the board pin of its driver's pin parameter and to the only pin with the capability a
   port requires, the parameters the element's definition has, the built-in settings on the board;
-  nothing the program does not say is added. Asked again it is made again in its tab. Its bar
+  nothing the program does not say is added. Asked again it is made again in its tab. It is never
+  saved nor made editable. Its bar names the parts that cannot be shown, with the reasons, and
   offers Create Architecture..., which writes the view beside the program with `run/` of it,
   refusing a file that exists, links it in `CYBERIADA.md` (an option, on; greyed outside a
-  project) and opens it. *PROJECT.md; design*
+  project) and opens it in the place of the view. *PROJECT.md; design*
 - `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture [<platform> [<board type>]]`,
   `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `new-wire`,
   `rewire`, `new-junction`, `move-port` and `new-level`, with `move`, `delete` and the comment verbs of

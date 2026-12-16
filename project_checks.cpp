@@ -132,6 +132,18 @@ void ProjectChecks::report(const QString& rule, const char* severity, const QStr
     findings << f;
 }
 
+QSharedPointer<Cyberiada::LocalDocument> ProjectChecks::readDocument(const QString& path)
+{
+    QSharedPointer<Cyberiada::LocalDocument> read(new Cyberiada::LocalDocument());
+    try {
+        read->open(path.toStdString(), Cyberiada::formatDetect, Cyberiada::geometryFormatQt,
+                   false, false, false, false, false, false, true);
+    } catch (const Cyberiada::Exception&) {
+        read.reset();
+    }
+    return read;
+}
+
 const Cyberiada::Document* ProjectChecks::document(const QString& path, QString* error)
 {
     const Cyberiada::Document* edited = tabs ? tabs(path) : nullptr;
@@ -141,17 +153,8 @@ const Cyberiada::Document* ProjectChecks::document(const QString& path, QString*
         return nullptr;
     }
     QSharedPointer<Cyberiada::LocalDocument>& read = files[path];
-    if (!read) {
-        read.reset(new Cyberiada::LocalDocument());
-        try {
-            read->open(path.toStdString(), Cyberiada::formatDetect, Cyberiada::geometryFormatQt,
-                       false, false, false, false, false, false, true);
-        } catch (const Cyberiada::Exception&) {
-            files.remove(path);
-            *error = failed[path] = tr("the file cannot be read as a diagram");
-            return nullptr;
-        }
-    }
+    if (!read) read = readDocument(path);
+    if (!read) *error = failed[path] = tr("the file cannot be read as a diagram");
     return read.data();
 }
 

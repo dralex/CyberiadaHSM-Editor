@@ -729,6 +729,54 @@ add_check_test(unsaved diagrams/hierarchy.graphml)
 add_check_test(undescribed-reject diagrams/hierarchy.graphml)
 add_check_test(outside-reject diagrams/hierarchy.graphml)
 
+# the implicit view of a program, the architecture that runs it, the refusals (EDIT-ARCH-16,
+# EDIT-PROJ-3); an input of a seed runs in a fresh folder, where the files are made
+function(add_implicit_test name input)
+  cmake_parse_arguments(IMPLICIT "" "SEED;FOLDER" "" ${ARGN})
+  set(_where -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR})
+  if(IMPLICIT_SEED)
+    set(_work ${CMAKE_CURRENT_BINARY_DIR}/implicit-${name})
+    set(_where -DWORKDIR=${_work} -DCLEAN_DIR=${_work}
+      "-DSEED=${CMAKE_CURRENT_SOURCE_DIR}/${IMPLICIT_SEED}>${_work}/${input}")
+    if(IMPLICIT_FOLDER)
+      list(APPEND _where -DMARKERS=${_work}/${IMPLICIT_FOLDER})
+    endif()
+  endif()
+  if(name MATCHES "reject$")
+    set(_result -DEXPECTED=4)
+  else()
+    set(_result -DEXPECTED=0
+                -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/implicit-${name}.out
+                -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/implicit-${name}-output.txt)
+  endif()
+  add_test(NAME implicit-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${input}
+      -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scripts/implicit-${name}.script
+      -DELEMENT_PATH=${CMAKE_CURRENT_SOURCE_DIR}/../elements
+      -DPLATFORM_PATH=${CMAKE_CURRENT_SOURCE_DIR}/platforms/good
+      -DDUMP_TABS=1
+      ${_where}
+      ${_result}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(implicit-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_implicit_test(view projects/implicit/game.graphml)
+add_implicit_test(runs projects/box/box.graphml)
+add_implicit_test(create siren.graphml SEED projects/implicit/game.graphml)
+add_implicit_test(create-named siren.graphml SEED projects/implicit/game.graphml FOLDER inner)
+add_implicit_test(create-reject notes.graphml SEED projects/implicit/game.graphml)
+add_implicit_test(create-key-reject projects/implicit/game.graphml)
+add_implicit_test(none-reject diagrams/hierarchy.graphml)
+add_implicit_test(create-none-reject diagrams/hierarchy.graphml)
+add_implicit_test(edit-reject projects/implicit/game.graphml)
+add_implicit_test(writable-reject projects/implicit/game.graphml)
+add_implicit_test(save-reject projects/implicit/game.graphml)
+
 # a project made in a fresh folder and one made inside it, or refused (EDIT-PROJ-4/5)
 function(add_new_project_test name expected_code)
   set(_work ${CMAKE_CURRENT_BINARY_DIR}/project-${name})
@@ -1446,6 +1494,7 @@ add_l4_test(markdown-formula)
 add_l4_test(elements)
 add_l4_test(platforms)
 add_l4_test(checks)
+add_l4_test(implicit)
 add_l4_test(arch)
 add_l4_test(project)
 

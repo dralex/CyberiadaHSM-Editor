@@ -1,7 +1,8 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.16 (2026-12-16), stage 6d, the checks, done; 0.15 (2026-12-16), stages 6b and 6c, the platforms and the execution context,
-done; 0.14 (2026-12-16), stage 6 specified: `PlatformCatalog` with the project HAL,
+**Document version:** 0.17 (2026-12-16), stage 6e, the implicit view and Create Architecture, done;
+0.16 (2026-12-16), stage 6d, the checks, done; 0.15 (2026-12-16), stages 6b and 6c, the platforms
+and the execution context, done; 0.14 (2026-12-16), stage 6 specified: `PlatformCatalog` with the project HAL,
 `ExecutionContext`, the checks with their rules, the implicit view of any program; 0.13
 (2026-12-15), the comment links edited (`EDIT-ARCH-25`); 0.12
 (2026-12-15), the snap of the gestures and the ends of a wire moved
@@ -505,10 +506,17 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
 | `constants`, the modules of the project HAL | nothing |
 
   The power, the ground and the resistors are the author's to add.
+* What cannot be drawn is named, never dropped in silence: a component of a type the platform or
+  the element library lacks, a number no pin of the board has, a value the element refuses. The
+  part is listed in the bar (`Not shown: probe.1, fan`), its reason in the tooltip.
+* The parts stand in rows and columns at the side of the board their first pin is on, in the order
+  of the pins and centred about them, on the grid; the parts of no wire come last.
 * Project > Architecture opens it when no architecture of the project runs the active program. The
   tab is the program as it was then; the menu entry makes it again, in the same tab.
-* It is an `arch` document with the read-only flag and the title of the program; the bar above
-  the canvas (`ImplicitBar`, as `DiskBar`) tells what it is and holds Create Architecture...
+* It is an `arch` document with the title of the program, read-only for good: Document > Read-only,
+  Save and Save As are off. Its project, its links and its git file are those of the program. The
+  bar above the canvas (`ImplicitBar`, with `DiskBar` a `NoticeBar`) tells what it is and holds
+  Create Architecture...
 
 ```
 + Create Architecture ---------------------------------------+
@@ -521,10 +529,12 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
 ```
 
 Create Architecture... writes the view as a document beside the program with `run/` to it, links
-it in `CYBERIADA.md` (the box is greyed outside a project) and opens it in `arch`. A file that
-exists is refused. The link is a list item before the entry of the program, with the name of the
-architecture as its text; a `CYBERIADA.md` open in a tab takes it there as one undo step, saved when
-the tab had no other edits.
+it in `CYBERIADA.md` (the box is greyed outside a project and for a file outside its folder) and
+opens it in `arch`; the implicit view closes. A file that exists, another extension, a folder that
+is not there and a program not saved are refused. The link is a list item before the entry of the
+program, else after the last entry, with the name of the architecture as its text; a
+`CYBERIADA.md` open in a tab takes it there as one undo step, saved when the tab had no other
+edits. A link that cannot be added (a read-only tab) is told, the architecture stays.
 
 ## The project services
 
@@ -707,7 +717,7 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 | `check` | F7 in an architecture, an automaton or a program tab: the same lines, the file only of a finding of another one |
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts `architecture`, `program`, `data`, `ontology`, `git`, `gitignore`; the values are quoted as those of a plugin |
 | `project architecture` | Project > Architecture: the architecture that runs the active program, its implicit view, or the first entry |
-| `project create-architecture [<file>] [link=no]` | from the active program |
+| `project create-architecture [<file>] [link=no]` | Create Architecture... of the active program or view; the file by default `<program>-arch.graphml` beside it |
 | `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `rewire`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
 | `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
@@ -756,7 +766,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2; done |
 | 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties; 4d the link icons and the sub-architectures | 3; done |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1; done |
-| 6 | 6b the platforms of hsm-to-c, done; 6c PlatformCatalog, ExecutionContext, done; 6d Checks with Check Project, done; 6e the implicit view, Create Architecture | 4, document 6 |
+| 6 | 6b the platforms of hsm-to-c, done; 6c PlatformCatalog, ExecutionContext, done; 6d Checks with Check Project, done; 6e the implicit view, Create Architecture, done | 4, document 6 |
 | 7 | the design of the data screen; DataModel with DATA-1..13; SyncEngine and Sync Configuration..., the programs out of sync | 6, the hsm-to-c instances |
 | 8 | the Recorder, CsvStore, the record tab, Records | 5, the hsm-to-c monitor session |
 | 9 | the visualisation of the records | a later design |

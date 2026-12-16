@@ -274,7 +274,7 @@ void CyberiadaSMEditorWindow::showArchElementTools(bool arch)
     QSet<QString> used;
     if (arch) {
         const Cyberiada::LocalDocument* document = model()->rootDocument();
-        platform = ExecutionContext::platformOf(document, model()->documentPath());
+        platform = ExecutionContext::platformOf(document, model()->baseFile());
         for (const Cyberiada::Element* e : document->find_elements_by_type(Cyberiada::elementArchElement)) {
             used.insert(QString::fromStdString(static_cast<const Cyberiada::ArchElement*>(e)->get_element_type()));
         }

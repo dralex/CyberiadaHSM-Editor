@@ -925,7 +925,7 @@ void CyberiadaSMEditorScene::addArchItems(QGraphicsItem* parent, Cyberiada::Elem
 
 void CyberiadaSMEditorScene::requestOpenFile(const QString& file)
 {
-    QString base = QFileInfo(model->documentPath()).absolutePath();
+    QString base = QFileInfo(model->baseFile()).absolutePath();
     emit openFileRequested(QDir(base).absoluteFilePath(file));
 }
 
@@ -1079,7 +1079,7 @@ void CyberiadaSMEditorScene::loadScene(bool fit)
     highlightedArchNet = -1;
     if (model->isArchitecture()) {
         // the definitions of the file's project first (EDIT-PROJ-8)
-        ElementLibrary::instance().setProjectFolder(projectRoot(model->documentPath()));
+        ElementLibrary::instance().setProjectFolder(projectRoot(model->baseFile()));
         layoutOfArch.reset(new ArchLayout(model->rootDocument(), ArchElementItem::metrics()));
         netsOfArch.reset(new ArchNets(model->rootDocument(), *layoutOfArch));
         addArchItems(NULL, model->rootDocument()->get_architecture());

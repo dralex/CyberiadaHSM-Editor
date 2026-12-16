@@ -101,6 +101,23 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 		printFindings(win->checkProject(), win->project().folder());
 		return true;
 	}
-	*error = "project needs open, new or check";
+	if (verb == "architecture") {
+		if (items.size() != 2) { *error = "project architecture takes no argument"; return false; }
+		return win->openArchitecture(error);
+	}
+	if (verb == "create-architecture") {
+		QString file;
+		bool link = true;
+		for (const QString& item : items.mid(2)) {
+			if (item == "link=no") link = false;
+			else if (file.isEmpty() && !item.contains('=')) file = QDir::cleanPath(QFileInfo(item).absoluteFilePath());
+			else { *error = "project create-architecture takes a file and link=no, not " + item; return false; }
+		}
+		QString notice;
+		if (!win->createArchitecture(file, link, error, &notice)) return false;
+		if (!notice.isEmpty()) fprintf(stderr, "%s\n", qPrintable(notice));
+		return true;
+	}
+	*error = "project needs open, new, check, architecture or create-architecture";
 	return false;
 }

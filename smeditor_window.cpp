@@ -93,6 +93,7 @@
 #include "plugin_session_view.h"
 #include "find_bar.h"
 #include "disk_bar.h"
+#include "implicit_bar.h"
 #include "disk_state.h"
 #include "git_process.h"
 #include "repository_service.h"
@@ -149,6 +150,9 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
     // the bar of a file changed on disk, between the tab line and the page (EDIT-DOC-15/16)
     m_diskBar = new DiskBar(centralwidget);
     centralLayout->insertWidget(1, m_diskBar);
+    m_implicitBar = new ImplicitBar(centralwidget);
+    centralLayout->insertWidget(centralLayout->indexOf(m_diskBar) + 1, m_implicitBar);
+    connect(m_implicitBar, &ImplicitBar::createRequested, this, &CyberiadaSMEditorWindow::slotCreateArchitecture);
     connect(m_diskBar, &DiskBar::reloadRequested, this, [this]() { answerDiskBar("reload", nullptr); });
     connect(m_diskBar, &DiskBar::keepRequested, this, [this]() { answerDiskBar("keep", nullptr); });
     connect(m_diskBar, &DiskBar::compareRequested, this, [this]() { answerDiskBar("compare", nullptr); });
@@ -705,6 +709,7 @@ void CyberiadaSMEditorWindow::setCurrentDocument(EditorDocument* tab)
         if (current) GestureLog::instance().startSession(current->model());
     }
     updateDiskBar();
+    updateImplicitBar();
     updateRepositoryDock();
     updateProject();
     QTimer::singleShot(0, this, &CyberiadaSMEditorWindow::restoreSavedView);
@@ -904,7 +909,7 @@ QString CyberiadaSMEditorWindow::gitFilePath(EditorDocument* doc) const
         EditorDocument* target = diff->target().tab.data();
         return target && target != doc ? target->filePath() : QString();
     }
-    return doc ? doc->filePath() : QString();
+    return doc ? doc->baseFile() : QString();
 }
 
 RepositoryService* CyberiadaSMEditorWindow::repositoryOf(EditorDocument* doc, bool again) const
@@ -2917,7 +2922,7 @@ void CyberiadaSMEditorWindow::updateModeActions()
     if (QMenu* code = menuMode->findChild<QMenu*>("menuModeCode")) code->setEnabled(text);
     // a read-only mode shows the flag checked and fixed (EDIT-MODE-4)
     actionReadOnly->setChecked(active->isReadOnly());
-    actionReadOnly->setEnabled(!active->traits().readOnly);
+    actionReadOnly->setEnabled(!active->traits().readOnly && !active->isImplicit());
     // the choices write the document: an editable diagram only (EDIT-TEXT-9/12)
     languageChoice->setEnabled(current && !current->isReadOnly());
     markupChoice->setEnabled(current && !current->isReadOnly());
@@ -3911,6 +3916,7 @@ void CyberiadaSMEditorWindow::updateEditActions()
     actionUpdateGeometry->setEnabled(docOpen && !readOnly);
     actionDocumentProperties->setEnabled(docOpen);
     actionCheck->setEnabled(canCheck());
+    updateArchitectureActions();
     // a diagram is compared; Geometry and Refresh belong to a diff tab (EDIT-MODE-15)
     actionCompare->setEnabled(true);
     actionGeometry->setEnabled(false);
@@ -3921,7 +3927,7 @@ void CyberiadaSMEditorWindow::updateEditActions()
     actionIgnoreWhitespace->setEnabled(false);
     actionIgnoreWhitespace->setChecked(false);
     actionSave->setEnabled(docOpen && (modified || scene()->textEdited()) && !readOnly);
-    actionSaveAs->setEnabled(docOpen);
+    actionSaveAs->setEnabled(docOpen && !current->isImplicit());
     actionExport->setEnabled(docOpen);
     enableCanvasSwitches(true);
     updateModeActions();

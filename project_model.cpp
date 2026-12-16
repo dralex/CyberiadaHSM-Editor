@@ -68,6 +68,12 @@ const QList<ProjectRole>& projectRoles()
     return roles;
 }
 
+QString projectLink(ProjectRole role, const QString& text, const QString& file)
+{
+    // the # and the % of a file name are no part of an address
+    return markdownLinkLine(text, QString(file).replace('%', "%25").replace('#', "%23"), projectRoleName(role));
+}
+
 bool ProjectEntry::operator==(const ProjectEntry& e) const
 {
     return role == e.role && title == e.title && description == e.description && target == e.target &&
@@ -287,6 +293,38 @@ ProjectModel ProjectModel::parse(const QString& text, const QString& folder)
         p.m_entries << e;
     }
     return p;
+}
+
+QString ProjectModel::linkItem(const QString& text, const QString& link, int entry, int* position) const
+{
+    // the marker of a list item with its spaces
+    static const QRegularExpression item("^\\s*(?:[*+-]|\\d+[.)])\\s+");
+    const QStringList lines = text.split('\n');
+    const bool before = entry >= 0;
+    if (!before) entry = m_entries.size() - 1;
+    int line = entry < 0 ? -1 : m_entries.at(entry).line - 1;
+    // the link may stand in a later line of its item
+    while (line >= 0 && !item.match(lines.at(line)).hasMatch()) {
+        if (lines.at(line).trimmed().isEmpty()) line = -1;
+        else line--;
+    }
+    if (line < 0) {
+        *position = text.size();
+        const QString apart = text.isEmpty() || text.endsWith("\n\n") ? "" : text.endsWith('\n') ? "\n" : "\n\n";
+        return apart + "* " + link + "\n";
+    }
+    const QString marker = item.match(lines.at(line)).captured();
+    if (!before) {
+        do line++; while (line < lines.size() && !lines.at(line).trimmed().isEmpty() && !item.match(lines.at(line)).hasMatch());
+    }
+    *position = 0;
+    for (int i = 0; i < line; i++) *position += lines.at(i).size() + 1;
+    // the last line of the text may have no end
+    if (*position > text.size()) {
+        *position = text.size();
+        return "\n" + marker + link;
+    }
+    return marker + link + "\n";
 }
 
 void ProjectModel::check(ProjectEntry* entry, const QString& top)

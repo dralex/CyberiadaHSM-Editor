@@ -1225,6 +1225,7 @@ static bool runDocumentVerb(CyberiadaSMEditorWindow* win, const QStringList& tok
 			*error = "the mode " + doc->mode() + " is read-only";
 			return false;
 		}
+		if (tokens[1] == "off" && doc->isImplicit()) { *error = "the implicit view is read-only"; return false; }
 		win->setDocumentReadOnly(doc, tokens[1] == "on");
 		return true;
 	}

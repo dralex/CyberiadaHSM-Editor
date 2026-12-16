@@ -71,6 +71,7 @@ void CyberiadaSMEditorWindow::updateProject()
     m_projectService->setWatching(!qApp->property("batchMode").toBool());
     m_projectService->setFile(gitFilePath(active));
     updateProjectMarks();
+    updateArchitectureActions();
 }
 
 void CyberiadaSMEditorWindow::projectChanged()
@@ -120,14 +121,15 @@ void CyberiadaSMEditorWindow::initProjectMenu()
     actionOverview = add("actionProjectOverview", tr("Overview"));
     connect(actionOverview, &QAction::triggered, this, &CyberiadaSMEditorWindow::openOverview);
     actionProjectArchitecture = add("actionProjectArchitecture", tr("Architecture"));
-    connect(actionProjectArchitecture, &QAction::triggered, this,
-            [this]() { openFirstEntry(ProjectRole::architecture); });
+    connect(actionProjectArchitecture, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotProjectArchitecture);
     actionProjectData = add("actionProjectData", tr("Data Description"));
     connect(actionProjectData, &QAction::triggered, this, [this]() { openFirstEntry(ProjectRole::data); });
     m_programsMenu = m_projectMenu->addMenu(tr("Programs"));
     m_programsMenu->setObjectName("menuPrograms");
     m_programsMenu->setToolTipsVisible(true);
     m_projectMenu->addSeparator();
+    actionCreateArchitecture = add("actionCreateArchitecture", tr("Create Architecture..."));
+    connect(actionCreateArchitecture, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotCreateArchitecture);
     actionCheckProject = add("actionCheckProject", tr("Check Project"));
     connect(actionCheckProject, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotCheckProject);
     updateProjectActions();
@@ -139,7 +141,7 @@ void CyberiadaSMEditorWindow::updateProjectActions()
     const ProjectModel& p = project();
     actionOverview->setEnabled(p.isValid());
     actionCheckProject->setEnabled(p.isValid());
-    actionProjectArchitecture->setEnabled(!p.entries(ProjectRole::architecture).isEmpty());
+    updateArchitectureActions();
     actionProjectData->setEnabled(!p.entries(ProjectRole::data).isEmpty());
     m_programsMenu->clear();
     for (int i = 0; i < p.entries().size(); i++) {

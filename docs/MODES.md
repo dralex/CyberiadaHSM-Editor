@@ -1,9 +1,9 @@
 # The Document Modes — Architecture
 
-**Document version:** 0.24 (2026-12-16) — stages 1 to 9 implemented (see Stages); 0.16: the
+**Document version:** 0.25 (2026-12-16) — stages 1 to 9 implemented (see Stages); 0.16: the
 text toolbar and the Markdown tools of a text tab (`EDIT-MD-1..12`, `docs/MARKDOWN.md`, Tools);
 0.17: the outline dock of a Markdown tab (`EDIT-MD-13..17`); 0.18: the fill of a Markdown and a
-Plain text tab (`EDIT-MD-18..23`); 0.19: the mode line of a source editor (`EDIT-MODE-31`); 0.20: Insert Formula (`EDIT-MD-24..27`); 0.21: the indentation (`EDIT-INDENT-1..9`); 0.22: the code blocks of Markdown indented by their language (`EDIT-INDENT-10`); 0.23: Return starts the next item of a Markdown list (`EDIT-INDENT-11`); 0.24: Check of an architecture and of a program (`EDIT-ARCH-15`, `EDIT-PROJ-13`).
+Plain text tab (`EDIT-MD-18..23`); 0.19: the mode line of a source editor (`EDIT-MODE-31`); 0.20: Insert Formula (`EDIT-MD-24..27`); 0.21: the indentation (`EDIT-INDENT-1..9`); 0.22: the code blocks of Markdown indented by their language (`EDIT-INDENT-10`); 0.23: Return starts the next item of a Markdown list (`EDIT-INDENT-11`); 0.24: Check of an architecture and of a program (`EDIT-ARCH-15`, `EDIT-PROJ-13`); 0.25: the implicit view of a program (`EDIT-ARCH-16`).
 The requirements are `EDIT-MODE-1..28` in `EDITOR-SPEC.md` §4.14, the plugin parts
 `EDIT-PLUG-56..60`.
 
@@ -50,9 +50,9 @@ CyberiadaSMEditorWindow                                                         
 | Markdown | `markdown` | CodeEditor; rendered when read-only | the toolbar hidden | outline | `[Markdown]` |
 | a language | `c`, `cpp`, `csharp`, `json`, `python`, a plugin's (`lua`) | CodeEditor | the toolbar hidden | none | `[C++]` ... |
 
-* Specified, not implemented (`EDITOR-SPEC.md` 0.97, `docs/ARCH.md`): Architecture `arch`
-  (canvas; the architecture tools; tree, properties; `[arch]`) and Record `record` (the record
-  view, read-only; `[record]`).
+* The mode Architecture `arch` (canvas; the architecture tools; tree, properties; `[arch]`, the
+  implicit view of a program `[arch, implicit]`) is described in `docs/ARCH.md`. Specified there,
+  not implemented: Record `record` (the record view, read-only; `[record]`).
 * A language mode is a language file: a built-in one of `syntax/`, or one a plugin brings in
   its `languages` (`EDIT-PLUG-60`, `PLUGINS.md` Discovery) — a new language needs no rebuild.
   Its stem is the id, its `name` the marker; the file gains `extensions`, the ones Open
@@ -382,7 +382,7 @@ Edit > Insert Image..., Insert Diagram..., Insert Link..., Insert Formula...
 | `compare <index\|title\|file>` | a diff tab: the base given, the active tab the target |
 | `geometry on\|off`, `refresh` | Document > Geometry, Refresh of the active diff tab |
 | `--inspect` | the command-line files open in inspection tabs |
-| `--dump-tabs` | `i <title>[*] <mode>[ ro] [active]` |
+| `--dump-tabs` | `i <title>[*] <mode>[ ro] [active]`, `implicit` in the place of `ro` for the implicit view of a program |
 | `--dump` | a text tab: `== text`, a JSON one with `error:`; a diff tab: `== diff` (the pairs and their flags) |
 | `--export <file>.pdf` | a Markdown tab: the rendered PDF; another export of a text tab is a usage error |
 | `insert-image`, `insert-diagram`, `insert-link`, `update-diagram-images`, `check`, `preview` | the Markdown tools (`EDIT-MD-12`) |
