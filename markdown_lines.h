@@ -34,6 +34,10 @@ int  markdownFenceOf(const QString& line, QChar* mark);
 // a fence as the highlighter reads it (EDIT-TEXT-11, EDIT-INDENT-10): up to 3 spaces, ``` or
 // ~~~ and a tag of one word or none; its marker and its tag
 bool markdownFence(const QString& line, QString* marker, QString* tag);
+// line by line from the first one: the line is a fence or stands between two; open keeps the
+// fence of the block between the calls, empty at the start. Any words may follow an opening
+// fence (no backtick after backticks, that is a code span), nothing a closing one
+bool markdownFenced(const QString& line, QString* open);
 // the fence of marker and tag closes the block the marker open opened: the same character, as
 // long at least, no tag
 bool markdownFenceCloses(const QString& open, const QString& marker, const QString& tag);

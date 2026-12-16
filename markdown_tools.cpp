@@ -32,6 +32,7 @@
 #include "cyberiadasm_model.h"
 #include "cyberiadasm_render.h"
 #include "fontmanager.h"
+#include "markdown_lines.h"
 #include "markdown_objects.h"
 #include "markdown_view.h"
 
@@ -302,7 +303,6 @@ static QString withoutCodeSpans(const QString& line)
 
 QList<MarkdownImage> markdownImages(const QString& text)
 {
-    static const QRegularExpression fence(R"(^ {0,3}(`{3,}|~{3,}))");
     static const QRegularExpression linked(QString(R"(\[\s*)") + IMAGE + DESTINATION + R"(\s*\])" + DESTINATION);
     static const QRegularExpression image(QString(IMAGE) + DESTINATION);
     QList<MarkdownImage> images;
@@ -310,13 +310,7 @@ QList<MarkdownImage> markdownImages(const QString& text)
     QString openFence;
     for (int n = 0; n < lines.size(); n++) {
         const QString& line = lines.at(n);
-        QRegularExpressionMatch f = fence.match(line);
-        if (f.hasMatch()) {
-            if (openFence.isEmpty()) openFence = f.captured(1);
-            else if (f.captured(1).startsWith(openFence.at(0)) && f.captured(1).size() >= openFence.size()) openFence.clear();
-            continue;
-        }
-        if (!openFence.isEmpty()) continue;
+        if (markdownFenced(line, &openFence)) continue;
         QString masked = withoutCodeSpans(line);
         QList<QPair<int, int>> taken;
         QRegularExpressionMatchIterator it = linked.globalMatch(masked);
@@ -477,24 +471,15 @@ QList<DiagramUpdate> updateDiagramImages(const QList<DiagramImage>& images, bool
 
 // ---------------------------------------------------------------------------- links and headings
 
-static const char* const FENCE = R"(^ {0,3}(`{3,}|~{3,}))";
-
 // the lines outside the code fences, by their numbers from 0; the code spans as spaces when
 // masked, so no link is found in them
 static QList<QPair<int, QString>> proseLines(const QString& text, bool masked)
 {
-    static const QRegularExpression fence(FENCE);
     QList<QPair<int, QString>> lines;
     QStringList all = text.split('\n');
     QString openFence;
     for (int n = 0; n < all.size(); n++) {
-        QRegularExpressionMatch f = fence.match(all.at(n));
-        if (f.hasMatch()) {
-            if (openFence.isEmpty()) openFence = f.captured(1);
-            else if (f.captured(1).startsWith(openFence.at(0)) && f.captured(1).size() >= openFence.size()) openFence.clear();
-            continue;
-        }
-        if (openFence.isEmpty()) lines << qMakePair(n, masked ? withoutCodeSpans(all.at(n)) : all.at(n));
+        if (!markdownFenced(all.at(n), &openFence)) lines << qMakePair(n, masked ? withoutCodeSpans(all.at(n)) : all.at(n));
     }
     return lines;
 }

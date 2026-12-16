@@ -797,6 +797,10 @@ void TestMarkdownTools::test_markdown_links()
 		"[c][ref] is a reference, not a target\n";
 	QCOMPARE(linkTexts(text), QStringList()
 	         << "1:5 x.md" << "1:19 d/x.graphml" << "1:20 !d/x.svg" << "2:17 my file.md" << "6:1 defs/r.md");
+	// a line of text after the backticks closes no block and a code span opens none
+	QCOMPARE(linkTexts("```text a\n```cpp .. ``` a line\n[in](no.md)\n```  \n[out](x.md)\n"), QStringList() << "5:1 x.md");
+	QCOMPARE(linkTexts("```span``` words\n[out](x.md)\n"), QStringList() << "2:1 x.md");
+	QCOMPARE(linkTexts("~~~~\n```\n~~~\n[in](no.md)\n~~~~~\n[out](x.md)\n"), QStringList() << "6:1 x.md");
 }
 
 static QStringList headingTexts(const QString& text)

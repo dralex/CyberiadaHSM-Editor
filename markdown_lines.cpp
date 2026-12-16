@@ -53,6 +53,19 @@ bool markdownFence(const QString& line, QString* marker, QString* tag)
     return true;
 }
 
+bool markdownFenced(const QString& line, QString* open)
+{
+    QChar mark;
+    const int length = markdownFenceOf(line, &mark);
+    if (!open->isEmpty()) {
+        if (length >= open->length() && mark == open->at(0) && line.trimmed().length() == length) open->clear();
+        return true;
+    }
+    if (length == 0 || (mark == '`' && line.indexOf(mark, line.indexOf(mark) + length) >= 0)) return false;
+    *open = QString(length, mark);
+    return true;
+}
+
 bool markdownFenceCloses(const QString& open, const QString& marker, const QString& tag)
 {
     return !open.isEmpty() && marker.at(0) == open.at(0) && marker.length() >= open.length() &&
