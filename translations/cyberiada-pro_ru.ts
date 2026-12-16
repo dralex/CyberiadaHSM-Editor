@@ -251,6 +251,49 @@ Ctrl+клик мыши — открыть</translation>
     </message>
 </context>
 <context>
+    <name>CreateArchitectureDialog</name>
+    <message>
+        <location filename="../dialogs/create_architecture_dialog.cpp" line="+50"/>
+        <source>Create Architecture</source>
+        <translation type="unfinished">Создать архитектуру</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Program:</source>
+        <translation type="unfinished">Программа:</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>File:</source>
+        <translation type="unfinished">Файл:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Link it in %1 as &quot;%2&quot;</source>
+        <translation type="unfinished">Добавить ссылку в %1 с ролью «%2»</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Create</source>
+        <translation type="unfinished">Создать</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>The program is in no project</source>
+        <translation type="unfinished">Программа не входит в проект</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The file is not in the folder of the project</source>
+        <translation type="unfinished">Файл находится вне папки проекта</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>CyberiadaML graph (*.graphml)</source>
+        <translation type="unfinished">Граф CyberiadaML (*.graphml)</translation>
+    </message>
+</context>
+<context>
     <name>CyberiadaFileDialog</name>
     <message>
         <location filename="../dialogs/file_dialog.cpp" line="+56"/>
@@ -266,7 +309,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>В %1 есть несохранённые правки: сохраните его перед переименованием</translation>
     </message>
     <message>
-        <location line="+105"/>
+        <location line="+92"/>
+        <source>the implicit view is written by Create Architecture</source>
+        <translation type="unfinished">неявная архитектура записывается командой «Создать архитектуру»</translation>
+    </message>
+    <message>
+        <location line="+35"/>
         <source>untitled</source>
         <translation>без имени</translation>
     </message>
@@ -395,7 +443,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorWindow</name>
     <message>
-        <location filename="../smeditor_window.cpp" line="+243"/>
+        <location filename="../smeditor_window.cpp" line="+247"/>
         <source>Output panel</source>
         <translation>Панель вывода</translation>
     </message>
@@ -414,7 +462,8 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+199"/>
-        <location filename="../smeditor_window_project.cpp" line="+122"/>
+        <location filename="../smeditor_window_implicit.cpp" line="+165"/>
+        <location filename="../smeditor_window_project.cpp" line="+123"/>
         <source>Architecture</source>
         <translation>Архитектура</translation>
     </message>
@@ -442,7 +491,7 @@ Ctrl+клик мыши — открыть</translation>
 </translation>
     </message>
     <message>
-        <location line="+471"/>
+        <location line="+472"/>
         <source>no upstream</source>
         <translation>нет вышестоящей ветки</translation>
     </message>
@@ -507,7 +556,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Markdown</translation>
     </message>
     <message>
-        <location line="+1194"/>
+        <location line="+1195"/>
         <source>Undo</source>
         <translation>Отменить</translation>
     </message>
@@ -630,8 +679,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>нет документа</translation>
     </message>
     <message>
-        <location line="-1976"/>
-        <location line="+1986"/>
+        <location line="-1977"/>
+        <location line="+1987"/>
         <source>a plugin is running on the document</source>
         <translation>для документа выполняется плагин</translation>
     </message>
@@ -640,8 +689,9 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="vanished">в режиме инспектора документ доступен только для чтения</translation>
     </message>
     <message>
-        <location line="-1952"/>
-        <location line="+1989"/>
+        <location line="-1953"/>
+        <location line="+1990"/>
+        <location filename="../smeditor_window_implicit.cpp" line="-32"/>
         <source>the document cannot be encoded</source>
         <translation>не удалось сериализовать документ</translation>
     </message>
@@ -673,7 +723,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Плагин: %1</translation>
     </message>
     <message>
-        <location line="-2417"/>
+        <location line="-2418"/>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
@@ -683,18 +733,19 @@ Ctrl+клик мыши — открыть</translation>
         <translation>режим %1 недоступен</translation>
     </message>
     <message>
-        <location line="+2002"/>
+        <location line="+2003"/>
         <source>the inspection tab is read-only</source>
         <translation>вкладка инспекции доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-1981"/>
-        <location line="+1982"/>
+        <location line="-1982"/>
+        <location line="+1983"/>
+        <location filename="../smeditor_window_implicit.cpp" line="+119"/>
         <source>the tab is read-only</source>
         <translation>вкладка доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-3121"/>
+        <location line="-3122"/>
         <source>History</source>
         <translation>История</translation>
     </message>
@@ -1335,13 +1386,13 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <location line="+5"/>
-        <location line="+2184"/>
+        <location line="+2185"/>
         <location filename="../smeditor_window_arch.cpp" line="-26"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location line="-2170"/>
+        <location line="-2171"/>
         <source>Compare with a Revision</source>
         <translation>Сравнение с ревизией</translation>
     </message>
@@ -1388,7 +1439,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>тип документа не изменён</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_check.cpp" line="+198"/>
+        <location filename="../smeditor_window_check.cpp" line="+200"/>
         <location line="+7"/>
         <source>Check</source>
         <translation>Проверка</translation>
@@ -1410,7 +1461,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1: не элемент конечного автомата</translation>
     </message>
     <message>
-        <location line="+494"/>
+        <location line="+495"/>
         <location line="+27"/>
         <location line="+7"/>
         <source>Save Text</source>
@@ -1427,21 +1478,21 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 (*%2)</translation>
     </message>
     <message>
-        <location line="-660"/>
+        <location line="-661"/>
         <location line="+55"/>
-        <location line="+605"/>
+        <location line="+606"/>
         <location filename="../smeditor_window_arch.cpp" line="+56"/>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
     <message>
-        <location line="-2779"/>
+        <location line="-2780"/>
         <location line="+1211"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location line="+1222"/>
+        <location line="+1223"/>
         <source>Element</source>
         <translation>Элемент</translation>
     </message>
@@ -1451,7 +1502,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Изменение</translation>
     </message>
     <message>
-        <location line="-1125"/>
+        <location line="-1126"/>
         <source>a diff tab is opened by Document &gt; Compare with...</source>
         <translation>вкладку сравнения открывает «Документ &gt; Сравнить с...»</translation>
     </message>
@@ -1529,7 +1580,7 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../smeditor_window_project.cpp" line="+9"/>
+        <location filename="../smeditor_window_project.cpp" line="+10"/>
         <source>Check Project</source>
         <translation type="unfinished">Проверить проект</translation>
     </message>
@@ -1743,7 +1794,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1: не элемент архитектуры</translation>
     </message>
     <message>
-        <location line="+185"/>
+        <location line="+186"/>
         <source>Changes</source>
         <translation>Изменения</translation>
     </message>
@@ -1876,10 +1927,10 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить журнал...</translation>
     </message>
     <message>
-        <location line="-3818"/>
+        <location line="-3819"/>
         <location line="+239"/>
         <location line="+905"/>
-        <location line="+2951"/>
+        <location line="+2952"/>
         <location filename="../smeditor_window_check.cpp" line="+8"/>
         <source>Open</source>
         <translation>Открыть</translation>
@@ -1890,8 +1941,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-4754"/>
-        <location line="+4755"/>
+        <location line="-4755"/>
+        <location line="+4756"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -1997,13 +2048,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Плата:</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_project.cpp" line="-78"/>
-        <location line="+126"/>
+        <location filename="../smeditor_window_project.cpp" line="-80"/>
+        <location line="+128"/>
         <source>Project</source>
         <translation>Проект</translation>
     </message>
     <message>
-        <location line="-72"/>
+        <location line="-73"/>
         <source>&amp;Project</source>
         <translation>П&amp;роект</translation>
     </message>
@@ -2023,7 +2074,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Обзор</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>Data Description</source>
         <translation>Описание данных</translation>
     </message>
@@ -2033,7 +2084,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Программы</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+4"/>
+        <source>Create Architecture...</source>
+        <translation type="unfinished">Создать архитектуру...</translation>
+    </message>
+    <message>
+        <location line="+61"/>
         <source>%1 is not a folder or a %2</source>
         <translation>%1 — не папка и не %2</translation>
     </message>
@@ -2058,6 +2114,45 @@ Ctrl+клик мыши — открыть</translation>
         <location line="-2"/>
         <source>Projects (%1)</source>
         <translation>Проекты (%1)</translation>
+    </message>
+    <message>
+        <location filename="../smeditor_window_implicit.cpp" line="-132"/>
+        <location line="+73"/>
+        <source>the program has no platform with a board</source>
+        <translation type="unfinished">у программы нет платформы с платой</translation>
+    </message>
+    <message>
+        <location line="-19"/>
+        <location line="+9"/>
+        <location line="+2"/>
+        <source>Create Architecture</source>
+        <translation type="unfinished">Создать архитектуру</translation>
+    </message>
+    <message>
+        <location line="-10"/>
+        <location line="+22"/>
+        <source>Save the program first: its architecture names the file.</source>
+        <translation type="unfinished">Сначала сохраните программу: архитектура ссылается на ее файл.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>cannot write %1: %2</source>
+        <translation type="unfinished">не удалось записать %1: %2</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The link is not added to %1: %2</source>
+        <translation type="unfinished">Ссылка не добавлена в %1: %2</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>the file is not in the folder of the project</source>
+        <translation type="unfinished">файл находится вне папки проекта</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>architecture link</source>
+        <translation type="unfinished">ссылка на архитектуру</translation>
     </message>
 </context>
 <context>
@@ -3126,7 +3221,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>DiskBar</name>
     <message>
-        <location filename="../disk_bar.cpp" line="+44"/>
+        <location filename="../disk_bar.cpp" line="+32"/>
         <source>Reload</source>
         <translation>Перечитать</translation>
     </message>
@@ -3141,7 +3236,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Закрыть</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+11"/>
         <source>%1 changed on disk</source>
         <translation>Файл %1 изменён на диске</translation>
     </message>
@@ -3166,7 +3261,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Оставить мои правки</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+9"/>
         <source>changed on disk</source>
         <translation>изменён на диске</translation>
     </message>
@@ -3250,6 +3345,11 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+79"/>
+        <source>implicit</source>
+        <translation type="unfinished">неявная</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>read-only</source>
         <translation>только чтение</translation>
     </message>
@@ -3771,6 +3871,52 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+1"/>
         <source>Copy Hash</source>
         <translation>Копировать хеш</translation>
+    </message>
+</context>
+<context>
+    <name>ImplicitArchitecture</name>
+    <message>
+        <location filename="../implicit_architecture.cpp" line="+118"/>
+        <source>%1 exists</source>
+        <translation type="unfinished">%1 уже существует</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>no folder %1</source>
+        <translation type="unfinished">нет папки %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 is no name of a diagram (.graphml)</source>
+        <translation type="unfinished">%1 — не имя файла диаграммы (.graphml)</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>the program has no platform with a board</source>
+        <translation type="unfinished">у программы нет платформы с платой</translation>
+    </message>
+    <message>
+        <location line="+84"/>
+        <source>the board has no pin %1</source>
+        <translation type="unfinished">у платы нет вывода %1</translation>
+    </message>
+</context>
+<context>
+    <name>ImplicitBar</name>
+    <message>
+        <location filename="../implicit_bar.cpp" line="+35"/>
+        <source>Create Architecture...</source>
+        <translation type="unfinished">Создать архитектуру...</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The architecture as %1 tells it, read-only</source>
+        <translation type="unfinished">Архитектура по программе %1, только чтение</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Not shown: %1</source>
+        <translation type="unfinished">Не показано: %1</translation>
     </message>
 </context>
 <context>
@@ -5903,12 +6049,12 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>ProjectChecks</name>
     <message>
-        <location filename="../project_checks.cpp" line="+149"/>
+        <location filename="../project_checks.cpp" line="+157"/>
         <source>the file cannot be read as a diagram</source>
         <translation type="unfinished">файл не читается как диаграмма</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+83"/>
         <source>the document names no platform</source>
         <translation type="unfinished">платформа в документе не указана</translation>
     </message>
@@ -5933,12 +6079,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1: части и события не проверяются</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location filename="../implicit_architecture.cpp" line="-22"/>
+        <location filename="../project_checks.cpp" line="+43"/>
         <source>the element library has no type &apos;%1&apos;</source>
         <translation type="unfinished">в библиотеке элементов нет типа «%1»</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location filename="../project_checks.cpp" line="+16"/>
         <source>the definition of the type &apos;%1&apos; is broken</source>
         <translation type="unfinished">определение типа «%1» содержит ошибки</translation>
     </message>
@@ -6115,12 +6262,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">у компонента «%1» нет записи type/</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location filename="../implicit_architecture.cpp" line="-11"/>
+        <location filename="../project_checks.cpp" line="+1"/>
         <source>the platform %1 has no component type &apos;%2&apos;</source>
         <translation type="unfinished">у платформы %1 нет типа компонента «%2»</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location filename="../project_checks.cpp" line="+20"/>
         <source>%1: the program has no part &apos;%2&apos;</source>
         <translation type="unfinished">%1: в программе нет части «%2»</translation>
     </message>
@@ -6138,7 +6286,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>ProjectMaker</name>
     <message>
-        <location filename="../project_maker.cpp" line="+98"/>
+        <location filename="../project_maker.cpp" line="+96"/>
         <source>the name is empty</source>
         <translation>имя не указано</translation>
     </message>
@@ -6175,7 +6323,7 @@ Ctrl+клик мыши — открыть</translation>
 %1</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+17"/>
         <source>Ontology</source>
         <translation>Онтология</translation>
     </message>
@@ -6211,12 +6359,12 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>ProjectModel</name>
     <message>
-        <location filename="../project_model.cpp" line="+275"/>
+        <location filename="../project_model.cpp" line="+281"/>
         <source>unknown role &quot;%1&quot;: the roles are ontology, architecture, program and data</source>
         <translation>неизвестная роль «%1»: доступны роли ontology, architecture, program и data</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+57"/>
         <source>not a file of the work tree: %1</source>
         <translation>файл вне рабочей копии: %1</translation>
     </message>
