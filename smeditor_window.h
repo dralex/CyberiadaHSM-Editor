@@ -198,6 +198,10 @@ public:
     bool                    openProject(const QString& path, QString* error);
     // the files of a new project made, its architecture and its overview opened (EDIT-PROJ-4)
     bool                    newProject(const NewProject& what, QString* error, QString* notice = nullptr);
+    // the boards of the library added to a list by their titles, the type as the data
+    static void             addBoardItems(QComboBox* combo);
+    // the described platforms added to an editable list; one chosen or typed chooses its board
+    static void             addPlatformItems(QComboBox* platforms, QComboBox* boards);
     // an entry of the project by its index, opened in its mode
     void                    openProjectEntry(int entry);
 
@@ -760,8 +764,9 @@ private:
     QString archElementTypeOf(QAction* action) const { return archElementActions.value(action); }
     void slotArchRename(const QString& id);
     void slotNewArchitecture();
-    // the boards of the library added to a list by their titles, the type as the data
-    static void addBoardItems(QComboBox* combo);
+    // the element tools of the active architecture: the board and the driven types of its
+    // platform, the types it has, all of them without a described platform (EDIT-ARCH-3)
+    void showArchElementTools(bool arch);
     // the System tool: the file of the system, then its block at the point (EDIT-ARCH-19)
     void slotArchSystem(const QString& type, const QPointF& point, double grid);
     void slotArchEditRefused(const QString& reason);

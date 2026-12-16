@@ -51,6 +51,8 @@
 #include "editable_text_item.h"
 #include "settings_manager.h"
 #include "element_library.h"
+#include "execution_context.h"
+#include "platform_catalog.h"
 #include "project_model.h"
 #include "project_root.h"
 
@@ -732,5 +734,125 @@ void dumpElements(EditorDocument* doc, std::ostream& os)
 			os << "  shadowed " << file.folder.origin.toStdString() << " "
 			   << current.relativeFilePath(file.file).toStdString() << std::endl;
 		}
+	}
+}
+
+static void dumpComponent(const PlatformComponent& c, const QString& indent, const QString& owner, std::ostream& os)
+{
+	for (const PlatformEvent& e: c.events) {
+		os << QString(indent + "event " + owner + e.name).toStdString() << std::endl;
+	}
+	for (const PlatformMethod& m: c.methods) {
+		QString row = indent + "method " + owner + m.signature();
+		if (!m.returns.isEmpty()) row += " -> " + m.returns;
+		os << row.toStdString() << std::endl;
+	}
+}
+
+static void dumpParameters(const PlatformComponent& c, std::ostream& os)
+{
+	for (const PlatformParameter& p: c.parameters) {
+		QString row = "    parameter " + p.name;
+		if (!p.type.isEmpty()) row += " " + quotedText(p.type);
+		if (!p.choices.isEmpty()) row += " choices " + p.choices.join("|");
+		if (p.hasDefault) row += " default " + quotedText(p.defaultValue);
+		if (p.optional) row += " optional";
+		if (!p.port.isEmpty()) row += " port " + p.port;
+		if (p.shared) row += " shared";
+		os << row.toStdString() << std::endl;
+	}
+}
+
+static void dumpComponents(const QString& kind, const QList<PlatformComponent>& list, std::ostream& os)
+{
+	for (const PlatformComponent& c: list) {
+		QString row = "  " + kind + " " + c.name;
+		if (c.project) row += " project";
+		if (c.inputEvents) row += " any-event";
+		os << row.toStdString() << std::endl;
+		dumpParameters(c, os);
+		dumpComponent(c, "    ", QString(), os);
+	}
+}
+
+static QString valuesText(const QList<QPair<QString, QString>>& values)
+{
+	QString text;
+	for (const auto& value: values) text += " " + value.first + "=" + quotedText(value.second);
+	return text;
+}
+
+void dumpPlatforms(EditorDocument* doc, std::ostream& os)
+{
+	PlatformCatalog& catalog = PlatformCatalog::instance();
+	const QDir current = QDir::current();
+	for (const PlatformFolder& folder: catalog.searchPath()) {
+		os << QString("folder " + folder.origin + " " + current.relativeFilePath(folder.path)).toStdString() << std::endl;
+	}
+	for (const QString& id: catalog.ids()) {
+		const PlatformDescription p = catalog.forFile(id, doc ? doc->filePath() : QString());
+		QString row = "platform " + id + " " + (p.readable ? p.language : QString("unreadable")) + " " +
+			p.folder.origin + " " + current.relativeFilePath(p.file);
+		os << row.toStdString() << std::endl;
+		if (!p.hal.isEmpty()) os << "  hal " << current.relativeFilePath(p.hal).toStdString() << std::endl;
+		if (!p.board.isEmpty()) {
+			row = "  board " + p.board;
+			for (const auto& builtin: p.builtins) row += " " + builtin.first + "=" + builtin.second;
+			for (auto i = p.pins.begin(); i != p.pins.end(); ++i) row += " " + i.key() + "=" + QString::number(i.value());
+			os << row.toStdString() << std::endl;
+		}
+		if (p.inputEvents) os << "  any-event" << std::endl;
+		dumpComponents("module", p.modules, os);
+		dumpComponents("driver", p.drivers, os);
+		for (const PlatformInstance& i: p.instances) {
+			os << QString("  instance " + i.id + " " + i.type + valuesText(i.values)).toStdString() << std::endl;
+		}
+		if (!p.ignore.isEmpty()) os << "  ignore " << p.ignore.join(" ").toStdString() << std::endl;
+		for (const PlatformFinding& f: p.findings) {
+			row = QString("  finding platform-json %1:%2 ").arg(f.line).arg(f.column) +
+				current.relativeFilePath(f.file) + ": " + escapeText(f.message);
+			os << row.toStdString() << std::endl;
+		}
+	}
+}
+
+static void dumpInstances(const ExecutionContext& context, std::ostream& os)
+{
+	for (const ContextInstance& i: context.instances()) {
+		QString row = QString(i.builtin ? "builtin " : "instance ") + i.id + " " + i.type;
+		if (!i.title.isEmpty()) row += " " + quotedText(i.title);
+		os << QString(row + valuesText(i.values)).toStdString() << std::endl;
+		dumpComponent(i.driver, "  ", i.id + ".", os);
+	}
+}
+
+void dumpContext(EditorDocument* doc, std::ostream& os)
+{
+	CyberiadaSMEditorDocument* diagram = qobject_cast<CyberiadaSMEditorDocument*>(doc);
+	const Cyberiada::LocalDocument* document = diagram ? diagram->model()->rootDocument() : nullptr;
+	const PlatformDescription platform = document ?
+		ExecutionContext::platformOf(document, diagram->filePath()) : PlatformDescription();
+	if (!platform.readable) {
+		os << "(none)" << std::endl;
+		return;
+	}
+	os << QString("platform " + platform.id + " " + platform.language).toStdString() << std::endl;
+	for (const PlatformComponent& module: platform.modules) {
+		os << QString("module " + module.name + (module.inputEvents ? " any-event" : "")).toStdString() << std::endl;
+		dumpComponent(module, "  ", QString(), os);
+	}
+	if (document->is_architecture()) {
+		const ArchLayout* layout = diagram->scene()->archLayout();
+		const ArchNets* nets = diagram->scene()->archNets();
+		if (layout && nets) dumpInstances(ExecutionContext::ofArchitecture(platform, *layout, *nets), os);
+		return;
+	}
+	const Cyberiada::ConstStateMachineList machines = document->get_state_machines();
+	for (const Cyberiada::StateMachine* machine: machines) {
+		if (machines.size() > 1) {
+			os << "machine " << machine->get_id() << " "
+			   << quotedText(QString::fromStdString(machine->get_name())).toStdString() << std::endl;
+		}
+		dumpInstances(ExecutionContext::ofProgram(platform, machine), os);
 	}
 }

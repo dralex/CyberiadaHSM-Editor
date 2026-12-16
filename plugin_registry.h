@@ -111,7 +111,14 @@ private:
     void checkRequirements();
     // the languages of the plugins switched on, then the modes the actions name
     void loadLanguages();
+    // the folders of their platform descriptions (EDIT-PLUG-67)
+    void loadPlatforms();
     void checkModes();
+    // what a plugin brings as data counts while it is switched on, its actions usable or not;
+    // the batch mode ignores the switch
+    static bool bringsData(const PluginEntry& entry);
+    // the path of a file or a folder the descriptor names, empty when it is outside the plugin
+    static QString pathInside(const PluginEntry& entry, const QString& name);
     PluginRegistry(const PluginRegistry&) = delete;
     PluginRegistry& operator=(const PluginRegistry&) = delete;
 

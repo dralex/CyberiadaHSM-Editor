@@ -85,8 +85,10 @@ NewProjectDialog::NewProjectDialog(const QString& folder, QWidget* parent): QDia
     m_title = line("projectTitle");
     m_title->setToolTip(tr("The heading of %1; the name when empty").arg(PROJECT_FILE));
     form->addRow(tr("Title:"), m_title);
-    m_platform = line("projectPlatform");
-    m_platform->setPlaceholderText(ARCH_PLATFORM_EXAMPLE);
+    m_platform = new QComboBox(this);
+    m_platform->setObjectName("projectPlatform");
+    m_platform->setEditable(true);
+    m_platform->lineEdit()->setPlaceholderText(ARCH_PLATFORM_EXAMPLE);
     form->addRow(tr("Platform:"), m_platform);
     m_board = new QComboBox(this);
     m_board->setObjectName("projectBoard");
@@ -124,7 +126,7 @@ NewProject NewProjectDialog::project() const
     p.folder = QDir::fromNativeSeparators(m_folder->text().trimmed());
     p.name = m_name->text();
     p.title = m_title->text();
-    p.platform = m_platform->text();
+    p.platform = m_platform->currentText();
     p.architecture = m_architecture->isChecked();
     p.board = p.architecture ? m_board->currentData().toString() : QString();
     p.program = m_program->isChecked();

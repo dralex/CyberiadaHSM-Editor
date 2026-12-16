@@ -1,0 +1,53 @@
+== platforms
+folder platform-path 1 platforms/broken
+folder platform-path 2 platforms/good
+platform ArduinoUno Shadowed platform-path 1 platforms/broken/ArduinoUno/platform.json
+  ignore build/
+platform Array unreadable platform-path 1 platforms/broken/Array/platform.json
+  finding platform-json 0:0 platforms/broken/Array/platform.json: not a JSON object
+platform Console C platform-path 2 platforms/good/Console/platform.json
+  any-event
+  module timer
+    parameter tickMs "unsigned long" default "100"
+    event TIME_TICK
+    event TIMER_ELAPSED
+    method hal_timer_start(unsigned long ms)
+  driver button
+    parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port 1
+    parameter longMs "unsigned long" default "1500"
+    parameter activeHigh choices 0|1 default "0"
+    event DOWN
+    event UP
+    event CLICK
+    event LONG
+    method pressed() -> int
+  ignore build/
+platform Folder unreadable platform-path 1 platforms/broken/Folder/platform.json
+  ignore build/
+  finding platform-json 0:0 platforms/broken/Folder/platform.json: the platform 'Other' in the folder 'Folder'
+platform MicrobitV1 C platform-path 2 platforms/good/MicrobitV1/platform.json
+  board bbc-microbit-v1 buttonA=buttonA P0=100
+  module serial any-event
+    parameter baud "unsigned long" default "115200"
+    method hal_print(const char * s)
+  driver button
+    parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port 1
+    parameter longMs "unsigned long" default "1500"
+    parameter activeHigh choices 0|1 default "0"
+    event DOWN
+    event UP
+    event CLICK
+    event LONG
+    method pressed() -> int
+  driver led
+    parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port anode
+    parameter activeLow choices 0|1 default "0"
+    method on()
+    method off()
+    method set(int value)
+  instance buttonA button pin="5"
+  ignore build/
+platform NoId unreadable platform-path 1 platforms/broken/NoId/platform.json
+  finding platform-json 0:0 platforms/broken/NoId/platform.json: no id
+platform Syntax unreadable platform-path 1 platforms/broken/Syntax/platform.json
+  finding platform-json 3:18 platforms/broken/Syntax/platform.json: trailing comma

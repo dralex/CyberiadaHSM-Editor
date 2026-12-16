@@ -621,6 +621,49 @@ add_elements_test(elements-shipped diagrams/hierarchy.graphml ../elements)
 add_elements_test(elements-broken diagrams/hierarchy.graphml elements/broken)
 add_elements_test(elements-project elements/project/CYBERIADA.md ../elements)
 
+# the platform descriptions of --platform-path or of the plugins with the project HAL of the tab's
+# file, the broken ones with their findings (EDIT-PROJ-10, EDIT-PLUG-67); what the active program or
+# architecture sees (EDIT-PROJ-13)
+function(add_platforms_test name input)
+  cmake_parse_arguments(P "CONTEXT" "" "PATHS;PLUGINS" ${ARGN})
+  set(_vars)
+  if(P_PATHS)
+    string(REPLACE ";" "|" _paths "${P_PATHS}")
+    list(APPEND _vars "-DPLATFORM_PATH=${_paths}")
+  endif()
+  if(P_PLUGINS)
+    list(APPEND _vars -DPLUGIN_PATH=${P_PLUGINS} -DLIST_PLUGINS=1)
+  endif()
+  if(P_CONTEXT)
+    list(APPEND _vars -DDUMP_CONTEXT=1)
+  else()
+    list(APPEND _vars -DDUMP_PLATFORMS=1)
+  endif()
+  add_test(NAME ${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${input}
+      -DELEMENT_PATH=../elements
+      ${_vars}
+      -DEXPECTED=0
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/${name}.out
+      -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/${name}-output.txt
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_platforms_test(platforms-project projects/box/box.graphml PATHS platforms/good)
+add_platforms_test(platforms-broken diagrams/hierarchy.graphml PATHS platforms/broken platforms/good)
+add_platforms_test(platforms-plugin diagrams/hierarchy.graphml PLUGINS plugins/platforms)
+add_platforms_test(context-program projects/box/box.graphml CONTEXT PATHS platforms/good)
+add_platforms_test(context-arch diagrams/arch-voltmeter.graphml CONTEXT PATHS platforms/good)
+# no platform, and a platform nobody describes
+add_platforms_test(context-none diagrams/hierarchy.graphml CONTEXT PATHS platforms/good)
+add_platforms_test(context-unknown projects/box/box.graphml CONTEXT PATHS platforms/broken)
+
 # the project of the active tab's file (EDIT-PROJ-1, EDIT-PROJ-9, EDIT-PROJ-12): the entries of
 # CYBERIADA.md with the findings PROJ-1..4, the check of its tab; none outside a project
 function(add_project_test name input)
@@ -1365,6 +1408,7 @@ add_l4_test(text-fill)
 add_l4_test(indent)
 add_l4_test(markdown-formula)
 add_l4_test(elements)
+add_l4_test(platforms)
 add_l4_test(arch)
 add_l4_test(project)
 

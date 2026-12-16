@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.110 (2026-12-16), the platforms, the execution context, the checks of a
+**Document version:** 0.111 (2026-12-16), the platforms and the execution context implemented (stage
+6c, `EDIT-PROJ-4`, `10`, the display of `13`, `EDIT-ARCH-2`, `3`, `12`, `EDIT-PLUG-67`); 0.110 (2026-12-16), the platforms, the execution context, the checks of a
 project and the implicit architecture specified in detail (stage 6, `EDIT-PROJ-3`, `4`, `6`, `9`,
 `10`, `13`, `EDIT-ARCH-2`, `12`, `15`, `16`, `EDIT-MODE-9`, `EDIT-PLUG-15`, `67`); 0.109 (2026-12-15), the comment links of an architecture (`EDIT-ARCH-25`,
 `EDIT-STRUCT-12`); 0.108 (2026-12-15), the snap of an architecture and the ends of its wires
@@ -2670,7 +2671,8 @@ edits through the batch verbs (stage 4b) and the `new-architecture` verb of `EDI
 the tools, the drags, the dialogs and the Properties editing (stage 4c): the stage 4 edits
 are implemented but those of the checks, the implicit view and the execution context. 0.103
 specifies the sub-architectures (stage 4d): `EDIT-ARCH-18..21`; 0.104 implements them. 0.110
-details the checks, the implicit view and the execution context (stage 6).
+details the checks, the implicit view and the execution context (stage 6); 0.111 implements the
+last one (stage 6c).
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
@@ -2684,9 +2686,8 @@ details the checks, the implicit view and the execution context (stage 6).
 - `EDIT-ARCH-3` MUST [A]: the element tools are Select, Pan, Zoom, Wire, Junction, Power, Ground,
   Level, Comment, the board of the platform, the types the platform drives and those of the document,
   and More... (the library with a search); a click of an element tool places the element there
-  with an id proposed from its type (`button1`) and selected for editing. Until the platform
-  catalog (stage 6) the element tools are the boards, the virtual elements and the devices and
-  the passive elements of the library. *design*
+  with an id proposed from its type (`button1`) and selected for editing. Without a described
+  platform the element tools are the whole library. *design*
 - `EDIT-ARCH-4` MUST [A]: an element is a block with its id and title on top, its symbol and
   its `show` parameters inside and its ports on the border by `side` and order; a board shows
   its headers, its internal hardware as small blocks and the `▣ run` chip; an element of an

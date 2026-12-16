@@ -1,0 +1,10 @@
+== plugins
+boards 0.1.0 enabled plugin-path 1
+  warning: the platform folder 'none' is not found
+  warning: the platform folder '../../../platforms/good' is outside the plugin directory
+== platforms
+folder plugin boards plugins/platforms/boards/platforms
+platform BareBoard C plugin boards plugins/platforms/boards/platforms/BareBoard/platform.json
+  module timer
+    event TIME_TICK
+  ignore build/

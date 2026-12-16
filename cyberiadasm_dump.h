@@ -66,6 +66,12 @@ class ProjectModel;
 // every definition by the id with its ports, parameters, headers, internal hardware, findings
 // and the files it shadows; the paths relative to the current folder
 void dumpElements(EditorDocument* doc, std::ostream& os);
+// --dump-platforms: the folders, then every platform by the id with the project HAL of the tab's
+// file (EDIT-PROJ-10)
+void dumpPlatforms(EditorDocument* doc, std::ostream& os);
+// --dump-context: the platform, then its modules and the instances of every machine or of the
+// architecture; (none) for another tab or a platform without a description (EDIT-PROJ-13)
+void dumpContext(EditorDocument* doc, std::ostream& os);
 // --dump-project: the entries and the findings of the project, none for an invalid one (EDIT-PROJ-9)
 void dumpProject(const ProjectModel& project, std::ostream& os);
 

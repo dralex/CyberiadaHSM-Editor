@@ -1,0 +1,7 @@
+{
+  "api": 1,
+  "id": "boards",
+  "name": "Boards",
+  "version": "0.1.0",
+  "platforms": ["platforms", "none", "../../../platforms/good"]
+}

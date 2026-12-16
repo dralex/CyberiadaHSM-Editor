@@ -36,6 +36,8 @@
 class CyberiadaSMEditorScene;
 class MultilineEditorFactory;
 struct CodeLanguage;
+struct ContextInstance;
+struct PlatformComponent;
 
 class CyberiadaSMPropertiesWidget: public QtTreePropertyBrowser {
 Q_OBJECT
@@ -231,6 +233,11 @@ private:
 	void                        newElement(Cyberiada::Element* new_element);
 	// the rows of an element, a port, a junction, a level or a connection
 	void                        addArchProperties(QtProperty* element_group);
+	// what the programs see (EDIT-PROJ-13): read-only, the events and the methods closed
+	void                        addContextProperties();
+	QtProperty*                 addInstanceRow(QtProperty* group, const ContextInstance& instance);
+	// the events and the methods of a module or an instance, named with their owner
+	void                        addContextRows(QtProperty* row, const PlatformComponent& component, const QString& owner);
     void                        updateElement();
 	// the string value of a row, read from its own manager (string or multiline)
 	QString                     propertyString(QtProperty* property) const;

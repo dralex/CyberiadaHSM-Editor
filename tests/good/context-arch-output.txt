@@ -1,0 +1,32 @@
+== context
+platform ArduinoUno C
+module timer
+  event TIME_TICK
+  event TIMER_ELAPSED
+  method hal_timer_start(unsigned long ms)
+module serial
+  method hal_print(const char * s)
+builtin led13 led pin="13"
+  method led13.on()
+  method led13.off()
+  method led13.set(int value)
+instance in5 pin "Вход 5 В" pin="14"
+  method in5.read() -> int
+  method in5.analog_read() -> int
+instance in15 pin "Вход 15 В" pin="15"
+  method in15.read() -> int
+  method in15.analog_read() -> int
+instance buttonA button "Кнопка A" pin="2"
+  event buttonA.DOWN
+  event buttonA.UP
+  event buttonA.CLICK
+  event buttonA.LONG
+  method buttonA.pressed() -> int
+instance buttonB button "Кнопка B" pin="3"
+  event buttonB.DOWN
+  event buttonB.UP
+  event buttonB.CLICK
+  event buttonB.LONG
+  method buttonB.pressed() -> int
+instance display lcd1602-i2c "Дисплей LCD 1602" address="0x27"
+  method display.print(int row, const char * text)

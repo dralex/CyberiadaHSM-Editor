@@ -44,6 +44,8 @@ public:
     NewProject   project() const;
     // the boards to choose from, (none) first: the window adds those of the library
     QComboBox*   boards() const { return m_board; }
+    // the described ones are added by the window, another one may be typed
+    QComboBox*   platforms() const { return m_platform; }
 
 private slots:
     void         check();
@@ -53,7 +55,7 @@ private:
     QLineEdit*   m_folder;
     QLineEdit*   m_name;
     QLineEdit*   m_title;
-    QLineEdit*   m_platform;
+    QComboBox*   m_platform;
     QComboBox*   m_board;
     QCheckBox*   m_architecture;
     QCheckBox*   m_program;

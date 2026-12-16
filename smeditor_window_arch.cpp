@@ -49,6 +49,7 @@
 #include "cyberiadasm_model.h"
 #include "document_mode.h"
 #include "element_library.h"
+#include "execution_context.h"
 #include "gesture_log.h"
 
 static const int ICON_SIZE = 24;
@@ -56,9 +57,7 @@ static const double ICON_PEN = 2;
 static const double ICON_DOT = 3.5;
 // the symbol drawn inside the icon
 static const double ICON_INSET = 2;
-static const char* const KIND_BOARD = "board";
 static const char* const KIND_VIRTUAL = "virtual";
-static const char* const KIND_SYSTEM = "system";
 
 enum class ArchIcon { Wire, Junction, Level, Board, Block };
 
@@ -111,7 +110,7 @@ static QIcon elementIcon(const ElementDefinition& definition)
 {
     QSvgRenderer* symbol = ElementLibrary::instance().symbol(definition);
     if (!symbol || !symbol->isValid()) {
-        return archIcon(definition.kind == KIND_BOARD ? ArchIcon::Board : ArchIcon::Block);
+        return archIcon(definition.kind == ELEMENT_KIND_BOARD ? ArchIcon::Board : ArchIcon::Block);
     }
     QPixmap pixmap(ICON_SIZE, ICON_SIZE);
     pixmap.fill(Qt::transparent);
@@ -226,7 +225,7 @@ void CyberiadaSMEditorWindow::rebuildArchElementTools()
     for (const QString& id : ids) {
         const ElementDefinition* d = ElementLibrary::instance().definition(id);
         if (!d || !d->readable) continue;
-        int group = d->kind == KIND_BOARD || d->kind == KIND_SYSTEM ? 0 : (d->kind == KIND_VIRTUAL ? 1 : 2);
+        int group = d->kind == ELEMENT_KIND_BOARD || d->kind == ELEMENT_KIND_SYSTEM ? 0 : (d->kind == KIND_VIRTUAL ? 1 : 2);
         groups[group].append(d);
     }
     for (const QList<const ElementDefinition*>& group : groups) {
@@ -243,7 +242,11 @@ void CyberiadaSMEditorWindow::rebuildArchElementTools()
             elementToolBar->insertAction(actionArchMore, a);
             archElementActions.insert(a, d->id);
             QAction* entry = archMoreMenu->addAction(icon, title + " (" + d->id + ")");
-            connect(entry, &QAction::triggered, a, &QAction::trigger);
+            connect(entry, &QAction::triggered, this, [this, a]() {
+                a->trigger();
+                // the tool in hand is in the toolbar
+                showArchElementTools(true);
+            });
         }
     }
 }
@@ -259,13 +262,31 @@ void CyberiadaSMEditorWindow::updateArchTools(const QString& mode, bool readOnly
         bool archTool = !modeHasTool(MODE_HSM, i.key());
         i.value()->setVisible(arch ? modeHasTool(MODE_ARCH, i.key()) : !archTool);
     }
-    for (QAction* a : archElementActions.keys()) {
-        a->setVisible(arch);
-        a->setEnabled(arch && !readOnly);
-    }
-    for (QAction* s : archSeparators) s->setVisible(arch);
+    for (QAction* a : archElementActions.keys()) a->setEnabled(arch && !readOnly);
+    showArchElementTools(arch);
     actionArchMore->setVisible(arch);
     actionArchMore->setEnabled(arch && !readOnly);
+}
+
+void CyberiadaSMEditorWindow::showArchElementTools(bool arch)
+{
+    PlatformDescription platform;
+    QSet<QString> used;
+    if (arch) {
+        const Cyberiada::LocalDocument* document = model()->rootDocument();
+        platform = ExecutionContext::platformOf(document, model()->documentPath());
+        for (const Cyberiada::Element* e : document->find_elements_by_type(Cyberiada::elementArchElement)) {
+            used.insert(QString::fromStdString(static_cast<const Cyberiada::ArchElement*>(e)->get_element_type()));
+        }
+    }
+    for (auto i = archElementActions.constBegin(); i != archElementActions.constEnd(); i++) {
+        const ElementDefinition* d = ElementLibrary::instance().definition(i.value());
+        bool shown = !platform.readable || used.contains(i.value()) || i.key()->isChecked() || !d ||
+            d->kind == KIND_VIRTUAL || d->kind == ELEMENT_KIND_SYSTEM || d->id == platform.board ||
+            platform.driver(d->id);
+        i.key()->setVisible(arch && shown);
+    }
+    for (QAction* s : archSeparators) s->setVisible(arch);
 }
 
 bool CyberiadaSMEditorWindow::archDeleteSelected(QString* error)
@@ -379,8 +400,27 @@ void CyberiadaSMEditorWindow::addBoardItems(QComboBox* combo)
 {
     for (const QString& id : ElementLibrary::instance().ids()) {
         const ElementDefinition* d = ElementLibrary::instance().definition(id);
-        if (d && d->readable && d->kind == KIND_BOARD) combo->addItem(elementIcon(*d), elementTitle(*d), id);
+        if (d && d->readable && d->kind == ELEMENT_KIND_BOARD) combo->addItem(elementIcon(*d), elementTitle(*d), id);
     }
+}
+
+void CyberiadaSMEditorWindow::addPlatformItems(QComboBox* platforms, QComboBox* boards)
+{
+    PlatformCatalog& catalog = PlatformCatalog::instance();
+    for (const QString& id : catalog.ids()) {
+        const PlatformDescription* p = catalog.platform(id);
+        if (!p) continue;
+        platforms->addItem(id);
+        platforms->setItemData(platforms->count() - 1, p->description, Qt::ToolTipRole);
+    }
+    // another platform may be typed, or none
+    platforms->setCurrentIndex(-1);
+    platforms->clearEditText();
+    connect(platforms, &QComboBox::currentTextChanged, boards, [boards](const QString& id) {
+        const PlatformDescription* p = PlatformCatalog::instance().platform(id.trimmed());
+        int board = p ? boards->findData(p->board) : -1;
+        if (board >= 0) boards->setCurrentIndex(board);
+    });
 }
 
 void CyberiadaSMEditorWindow::slotNewArchitecture()
@@ -388,13 +428,17 @@ void CyberiadaSMEditorWindow::slotNewArchitecture()
     QDialog dialog(this);
     dialog.setWindowTitle(tr("New Architecture"));
     QFormLayout* form = new QFormLayout(&dialog);
-    QLineEdit* platform = new QLineEdit(&dialog);
-    platform->setPlaceholderText(ARCH_PLATFORM_EXAMPLE);
+    QComboBox* platform = new QComboBox(&dialog);
+    platform->setObjectName("archPlatform");
+    platform->setEditable(true);
+    platform->lineEdit()->setPlaceholderText(ARCH_PLATFORM_EXAMPLE);
     platform->setToolTip(tr("Empty for an architecture of other systems, which runs no program itself"));
     form->addRow(tr("Platform:"), platform);
     QComboBox* board = new QComboBox(&dialog);
+    board->setObjectName("archBoard");
     board->addItem(tr("(none)"), QString());
     addBoardItems(board);
+    addPlatformItems(platform, board);
     form->addRow(tr("Board:"), board);
     QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
     form->addRow(buttons);
@@ -402,7 +446,7 @@ void CyberiadaSMEditorWindow::slotNewArchitecture()
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     if (dialog.exec() != QDialog::Accepted) return;
     QString error;
-    if (!newArchitectureDocument(platform->text(), board->currentData().toString(), &error)) {
+    if (!newArchitectureDocument(platform->currentText(), board->currentData().toString(), &error)) {
         QMessageBox::warning(this, tr("New Architecture"), error);
     }
 }

@@ -183,6 +183,8 @@ add_library(CyberiadaEditorCore STATIC
   code_editor.h code_editor.cpp
   json_text.h json_text.cpp
   element_library.h element_library.cpp
+  platform_catalog.h platform_catalog.cpp
+  execution_context.h execution_context.cpp
   project_root.h project_root.cpp
   project_model.h project_model.cpp
   project_service.h project_service.cpp

@@ -78,6 +78,16 @@
 #define ELEMENT_SYSTEM_FOLDER   "share/cyberiada-pro/elements"
 #define ELEMENT_PATH_VARIABLE   "CYBERIADA_ELEMENT_PATH"
 #define ELEMENT_I18N_FOLDER     "i18n"
+#define ELEMENT_KIND_BOARD      "board"
+#define ELEMENT_KIND_DEVICE     "device"
+#define ELEMENT_KIND_SYSTEM     "system"
+
+// The platform descriptions (docs/ARCH.md, PlatformCatalog): <folder>/<id>/platform.json, the
+// HAL of a project in hal/<id>.json, the .gitignore line of a platform that names none
+#define PLATFORM_FILE           "platform.json"
+#define PLATFORM_PATH_VARIABLE  "CYBERIADA_PLATFORM_PATH"
+#define PLATFORM_HAL_FOLDER     "hal"
+#define PLATFORM_IGNORE_DEFAULT "build/"
 
 // Plugin constants (docs/PLUGINS.md, docs/PLUGIN-API.md)
 #define PLUGIN_API_MAJOR        1

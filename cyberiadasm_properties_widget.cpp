@@ -44,6 +44,7 @@
 #include "dialogs/fragmentdialog.h"
 #include "arch_edit.h"
 #include "arch_layout.h"
+#include "execution_context.h"
 #include "cyberiadasm_editor_arch_items.h"
 
 CyberiadaSMPropertiesWidget::CyberiadaSMPropertiesWidget(QWidget *parent):
@@ -1052,6 +1053,7 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 		QtProperty* geometry_prop = constructProperty(propMetaGeometry);
 		enumManager->setValue(geometry_prop, int(doc->meta().get_geometry()));
 		meta_group_prop->addSubProperty(geometry_prop);
+		addContextProperties();
 		
 	} else {
 		QtProperty* element_id_prop = constructProperty(propID);
@@ -1318,6 +1320,67 @@ QtProperty* CyberiadaSMPropertiesWidget::archRow(QtProperty* group, const QStrin
 	return p;
 }
 
+void CyberiadaSMPropertiesWidget::addContextRows(QtProperty* row, const PlatformComponent& component, const QString& owner)
+{
+	for (const PlatformEvent& event : component.events) {
+		archRow(row, owner + event.name, tr("event"))->setToolTip(event.description);
+	}
+	for (const PlatformMethod& method : component.methods) {
+		archRow(row, owner + method.signature(), method.returns.isEmpty() ? tr("method") :
+		        tr("method, returns %1").arg(method.returns))->setToolTip(method.description);
+	}
+}
+
+QtProperty* CyberiadaSMPropertiesWidget::addInstanceRow(QtProperty* group, const ContextInstance& instance)
+{
+	// "button, pin 7": the type and the values, as the sync writes them
+	QString value = instance.type;
+	for (const QPair<QString, QString>& v : instance.values) value += ", " + v.first + " " + v.second;
+	QtProperty* row = archRow(group, instance.id, value);
+	row->setToolTip(instance.title.isEmpty() ? instance.driver.description : instance.title);
+	addContextRows(row, instance.driver, instance.id + ".");
+	return row;
+}
+
+void CyberiadaSMPropertiesWidget::addContextProperties()
+{
+	const PlatformDescription platform = ExecutionContext::platformOf(model->rootDocument(), model->documentPath());
+	if (!platform.readable) return;
+	QtProperty* group = constructProperty(propArchGroup, tr("Execution Context", "Property name"));
+	QList<QtProperty*> closed;
+	for (const PlatformComponent& module : platform.modules) {
+		QtProperty* row = archRow(group, module.name, module.inputEvents ? tr("module, any event") : tr("module"));
+		row->setToolTip(module.description);
+		addContextRows(row, module, QString());
+		closed << row;
+	}
+	if (model->isArchitecture()) {
+		const ArchLayout* layout = scene ? scene->archLayout() : nullptr;
+		const ArchNets* nets = scene ? scene->archNets() : nullptr;
+		if (layout && nets) {
+			for (const ContextInstance& i : ExecutionContext::ofArchitecture(platform, *layout, *nets).instances()) {
+				closed << addInstanceRow(group, i);
+			}
+		}
+	} else {
+		const Cyberiada::LocalDocument* document = model->rootDocument();
+		const Cyberiada::ConstStateMachineList machines = document->get_state_machines();
+		for (const Cyberiada::StateMachine* machine : machines) {
+			// the parts are of a machine: a row a machine when there are several
+			QtProperty* owner = machines.size() < 2 ? group :
+				archRow(group, QString::fromStdString(machine->get_name()), tr("state machine"));
+			for (const ContextInstance& i : ExecutionContext::ofProgram(platform, machine).instances()) {
+				closed << addInstanceRow(owner, i);
+			}
+		}
+	}
+	addProperty(group);
+	// the events and the methods are opened when needed
+	for (QtProperty* row : closed) {
+		for (QtBrowserItem* item : items(row)) setExpanded(item, false);
+	}
+}
+
 void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 {
 	const ArchLayout* layout = scene ? scene->archLayout() : nullptr;
@@ -1434,6 +1497,15 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 				row(ports, port.name, value);
 			}
 			addProperty(ports);
+		}
+		// the instance the programs use (EDIT-ARCH-12)
+		const PlatformDescription platform = ExecutionContext::platformOf(model->rootDocument(), model->documentPath());
+		const PlatformComponent* driver = platform.readable ? platform.driver(type) : nullptr;
+		if (place && nets && driver) {
+			QtProperty* programs = constructProperty(propArchGroup, tr("In the Programs", "Property name"));
+			addInstanceRow(programs, ExecutionContext::instanceOf(*driver, *place, *nets,
+			                                                      BoardPins(*layout, *nets, platform)));
+			addProperty(programs);
 		}
 		QString reason = place ? place->reference.reason() : QString();
 		if (place && place->system() && place->reference.state == ArchReference::None) {

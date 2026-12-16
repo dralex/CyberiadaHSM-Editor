@@ -1,0 +1,159 @@
+{
+  "id": "MicrobitV1",
+  "language": "C",
+  "description": "BBC micro:bit of the tests",
+  "components": {
+    "serial": {
+      "optional": true,
+      "parameters": {
+        "baud": {
+          "macro": "CYB_SERIAL_BAUD",
+          "type": "unsigned long",
+          "default": 115200
+        }
+      },
+      "methods": {
+        "hal_print": {
+          "parameters": [
+            {
+              "name": "s",
+              "type": "const char *"
+            }
+          ]
+        }
+      },
+      "inputEvents": true
+    }
+  },
+  "drivers": {
+    "button": {
+      "description": "a push button",
+      "parameters": {
+        "pin": {
+          "type": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "port": "1",
+          "description": "the pin of the button"
+        },
+        "longMs": {
+          "type": "unsigned long",
+          "default": 1500,
+          "description": "a press held this long raises LONG, ms"
+        },
+        "activeHigh": {
+          "type": [
+            0,
+            1
+          ],
+          "default": 0
+        }
+      },
+      "events": {
+        "DOWN": {
+          "description": "pressed"
+        },
+        "UP": {},
+        "CLICK": {
+          "description": "released, not long"
+        },
+        "LONG": {}
+      },
+      "methods": {
+        "pressed": {
+          "returns": "int",
+          "call": "cyb_button_pressed(${index})",
+          "description": "1 while held"
+        }
+      }
+    },
+    "led": {
+      "parameters": {
+        "pin": {
+          "type": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "port": "anode"
+        },
+        "activeLow": {
+          "type": [
+            0,
+            1
+          ],
+          "default": 0
+        }
+      },
+      "methods": {
+        "on": {
+          "call": "cyb_led_set(${index}, 1)",
+          "description": "light"
+        },
+        "off": {
+          "call": "cyb_led_set(${index}, 0)"
+        },
+        "set": {
+          "parameters": [
+            {
+              "name": "value",
+              "type": "int"
+            }
+          ],
+          "call": "cyb_led_set(${index}, value)"
+        }
+      }
+    }
+  },
+  "instances": {
+    "buttonA": {
+      "type": "button",
+      "pin": 5
+    }
+  },
+  "board": {
+    "element": "bbc-microbit-v1",
+    "builtins": {
+      "buttonA": "buttonA"
+    },
+    "pins": {
+      "P0": 100
+    }
+  }
+}

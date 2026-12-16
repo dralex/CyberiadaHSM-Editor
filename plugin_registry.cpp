@@ -33,6 +33,7 @@
 #include "code_highlighter.h"
 #include "document_mode.h"
 #include "interface_language.h"
+#include "platform_catalog.h"
 #include "settings_manager.h"
 
 QString PluginEntry::name() const
@@ -216,25 +217,54 @@ void PluginRegistry::scan()
     }
     checkRequirements();
     loadLanguages();
+    loadPlatforms();
     checkModes();
     emit scanned();
 }
 
+bool PluginRegistry::bringsData(const PluginEntry& entry)
+{
+    bool batch = qApp && qApp->property("batchMode").toBool();
+    return entry.usable() && (batch || SettingsManager::instance().getPluginEnabled(entry.descriptor.id));
+}
+
+QString PluginRegistry::pathInside(const PluginEntry& entry, const QString& name)
+{
+    QString path = QDir::cleanPath(QDir(entry.folder).absoluteFilePath(name));
+    bool inside = !QDir::isAbsolutePath(name) && path.startsWith(QDir::cleanPath(entry.folder) + "/");
+    return inside ? path : QString();
+}
+
+void PluginRegistry::loadPlatforms()
+{
+    QList<PlatformFolder> folders;
+    for (PluginEntry& e: list) {
+        if (!bringsData(e)) continue;
+        for (const QString& name: e.descriptor.platforms) {
+            QString path = pathInside(e, name);
+            if (path.isEmpty()) {
+                e.descriptor.warnings.append(QString("the platform folder '%1' is outside the plugin directory")
+                                             .arg(name));
+            } else if (!QFileInfo(path).isDir()) {
+                e.descriptor.warnings.append(QString("the platform folder '%1' is not found").arg(name));
+            } else {
+                folders.append(PlatformFolder{"plugin " + e.descriptor.id, path});
+            }
+        }
+    }
+    PlatformCatalog::instance().setPluginPath(folders);
+}
+
 void PluginRegistry::loadLanguages()
 {
-    // a language is data: it counts while the plugin is switched on, its actions
-    // usable or not; the batch mode ignores the switch (EDIT-PLUG-60)
-    bool batch = qApp && qApp->property("batchMode").toBool();
     QList<CodeLanguageFile> files;
     QList<int> owners;
     for (int i = 0; i < list.size(); i++) {
         PluginEntry& e = list[i];
-        if (!e.usable() || e.descriptor.languages.isEmpty()) continue;
-        if (!batch && !SettingsManager::instance().getPluginEnabled(e.descriptor.id)) continue;
-        QString root = QDir::cleanPath(e.folder) + "/";
+        if (!bringsData(e)) continue;
         for (const QString& name: e.descriptor.languages) {
-            QString path = QDir::cleanPath(QDir(e.folder).absoluteFilePath(name));
-            if (QDir::isAbsolutePath(name) || !path.startsWith(root)) {
+            QString path = pathInside(e, name);
+            if (path.isEmpty()) {
                 e.descriptor.warnings.append(QString("the language file '%1' is outside the plugin directory")
                                              .arg(name));
                 continue;

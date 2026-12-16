@@ -161,6 +161,8 @@ struct PluginDescriptor {
     QList<PluginParameter> parameters;
     // the language files, relative to the plugin directory (EDIT-PLUG-60)
     QStringList languages;
+    // the folders of platform descriptions, relative to it (EDIT-PLUG-67)
+    QStringList platforms;
     // the one-shot actions, then the session actions
     QList<PluginAction> actions;
     // the session.version of the session actions kept, 0 without them

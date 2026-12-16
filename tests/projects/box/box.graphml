@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="graph" attr.name="name" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dStateMachine" for="graph" attr.name="stateMachine" attr.type="string"/>
+  <key id="dGeometry" for="graph" attr.name="geometry"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <key id="dGeometry" for="edge" attr.name="geometry"/>
+  <key id="dSourcePoint" for="edge" attr.name="sourcePoint"/>
+  <key id="dTargetPoint" for="edge" attr.name="targetPoint"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <graph id="G0" edgedefault="directed">
+    <data key="dStateMachine"/>
+    <data key="dName">Box</data>
+    <data key="dGeometry">
+      <rect x="0" y="0" width="660" height="300"/>
+    </data>
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">standardVersion/ 1.0
+
+name/ The box
+
+platform/ ArduinoUno
+
+platformLanguage/ C
+</data>
+    </node>
+    <node id="c1">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT ok</data>
+      <data key="dData">type/ button
+
+name/ The OK button
+
+pin/ 7</data>
+    </node>
+    <node id="c2">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT lamp</data>
+      <data key="dData">type/ led
+
+pin/ 2</data>
+    </node>
+    <node id="c3">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT beeper</data>
+      <data key="dData">type/ speaker
+
+pin/ 3</data>
+    </node>
+    <node id="c4">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT display</data>
+      <data key="dData">type/ lcd1602-i2c</data>
+    </node>
+    <node id="c5">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT led13</data>
+      <data key="dData">type/ led
+
+activeLow/ 1</data>
+    </node>
+    <node id="c6">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT timer</data>
+      <data key="dData">type/ timer
+
+tickMs/ 50</data>
+    </node>
+    <node id="c7">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT constants</data>
+      <data key="dData">type/ constants
+
+WAIT_MS/ 2000</data>
+    </node>
+    <node id="init">
+      <data key="dVertex">initial</data>
+      <data key="dGeometry">
+        <point x="60" y="40"/>
+      </data>
+    </node>
+    <node id="idle">
+      <data key="dName">Idle</data>
+      <data key="dData">entry/
+lamp.off();
+display.print(0, "ready");</data>
+      <data key="dGeometry">
+        <rect x="30" y="90" width="200" height="140"/>
+      </data>
+    </node>
+    <node id="busy">
+      <data key="dName">Busy</data>
+      <data key="dData">entry/
+lamp.on();
+hal_timer_start(WAIT_MS);
+
+TIME_TICK/
+beeper.tone(500);</data>
+      <data key="dGeometry">
+        <rect x="330" y="90" width="200" height="140"/>
+      </data>
+    </node>
+    <edge id="t0" source="init" target="idle"/>
+    <edge id="t1" source="idle" target="busy">
+      <data key="dData">ok.CLICK/</data>
+    </edge>
+    <edge id="t2" source="busy" target="idle">
+      <data key="dData">TIMER_ELAPSED/</data>
+    </edge>
+  </graph>
+</graphml>

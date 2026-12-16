@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.14 (2026-12-16), stage 6 specified: `PlatformCatalog` with the project HAL,
+**Document version:** 0.15 (2026-12-16), stages 6b and 6c, the platforms and the execution context,
+done; 0.14 (2026-12-16), stage 6 specified: `PlatformCatalog` with the project HAL,
 `ExecutionContext`, the checks with their rules, the implicit view of any program; 0.13
 (2026-12-15), the comment links edited (`EDIT-ARCH-25`); 0.12
 (2026-12-15), the snap of the gestures and the ends of a wire moved
@@ -455,21 +456,22 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
  │ ▭ Level   │  drag the band
  │ ▤ Comment │  click
  ├───────────┤
- │ ▦ boards  │  the boards of the library
+ │ ▦ [A]     │  the board of the platform; system: asks for its document
  │ ⏚ ┬ ▷ ⊐   │  ground, power, pin, boundary
- │ [A]       │  system: asks for its document
- │ ─o o─ ▶|  │  the devices and the passive elements of the library, by kind (their symbols)
- │ ▾ More... │  the rest, with a search
+ │ ─o o─ ▶|  │  the types the platform drives and those of the document (their symbols)
+ │ ▾ More... │  the whole library, with a search
  └───────────┘
 ```
 
+* Without a described platform the toolbar has every element of the library. A type taken from More...
+  is in the toolbar while it is in hand, then with its first element.
 * A click of an element tool places the element with the id `<type><n>` (the first free:
   `button1`), selected; the tool stays until Esc or Select.
 * The System tool asks for the architecture file at the click and places the block with its
   ports as one step; Cancel places nothing. The document is saved first: the reference is relative
   to its file. A batch places the block, its file given by `set-architecture`.
-* File > New > Architecture... asks for the platform (a text, may be empty) and the board (the
-  boards of the library, or none).
+* File > New > Architecture... asks for the platform (a list, another one may be typed; may be
+  empty) and the board (the boards of the library, or none), chosen with the platform.
 * The Properties edit the id (Rename), the title, the parameters by their definition (a choice
   list; a number with its unit; a text), Run of a board, Architecture, a level's name, kind and
   time; each field one `ArchEditor` edit.
@@ -631,6 +633,8 @@ instances of the platform, then the instances with their type, title, values, ev
 
 * Of a program (`ofProgram`): the instances are the `CGML_COMPONENT` comments of the machine whose
   `type/` is a driver.
+* A built-in instance the program declares again keeps the values of the platform and gets those of
+  the program; `type/ constants` is the open component of hsm-to-c, no instance.
 * Of an architecture (`ofArchitecture`): its driven elements — those whose type has a driver — with
   the pin numbers of their nets.
 * It is computed when asked, never stored. The Properties show it, the checks test the events of the
@@ -662,7 +666,7 @@ findings `{rule, severity, file, element, line, column, message}`.
 | `arch-run` | error | `run/` naming a missing file, no state machine, or a program of another platform |
 | `arch-junction` | warning | a junction with fewer than two wires |
 | PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the drivers and the events are not checked |
-| PROG-2 | error | a `CGML_COMPONENT` whose `type/` is neither a module nor a driver of the platform |
+| PROG-2 | error | a `CGML_COMPONENT` whose `type/` is neither a module nor a driver of the platform nor `constants` |
 | PROG-3 | warning | an event nothing raises: `<id>.<EVENT>` of an unknown instance or not of its driver; a plain event that is no signal of a module, when no module delivers any event (`inputEvents`, the serial port of the Uno) |
 
 * Without a description of the platform ARCH-11..14, `arch-board`, PROG-2 and PROG-3 are left out.
@@ -704,7 +708,7 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 | `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
 | `--dump-platforms` | the platforms of the active tab's file: the folders, the descriptions with the project HAL, the findings |
-| `--dump-context` | the execution context of the active program or architecture |
+| `--dump-context` | the execution context of the active program (of every machine) or architecture |
 | `--dump-elements` | the element library of the active tab's file: the folders, the definitions, the shadowed files, the findings |
 
 `--dump-project` writes the project of the active tab's file, the paths relative to its folder,
@@ -748,7 +752,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2; done |
 | 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties; 4d the link icons and the sub-architectures | 3; done |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1; done |
-| 6 | 6b the platforms of hsm-to-c; 6c PlatformCatalog, ExecutionContext; 6d Checks with Check Project; 6e the implicit view, Create Architecture | 4, document 6 |
+| 6 | 6b the platforms of hsm-to-c, done; 6c PlatformCatalog, ExecutionContext, done; 6d Checks with Check Project; 6e the implicit view, Create Architecture | 4, document 6 |
 | 7 | the design of the data screen; DataModel with DATA-1..13; SyncEngine and Sync Configuration..., the programs out of sync | 6, the hsm-to-c instances |
 | 8 | the Recorder, CsvStore, the record tab, Records | 5, the hsm-to-c monitor session |
 | 9 | the visualisation of the records | a later design |

@@ -1,0 +1,26 @@
+== context
+platform ArduinoUno C
+module timer
+  event TIME_TICK
+  event TIMER_ELAPSED
+  method hal_timer_start(unsigned long ms)
+module serial
+  method hal_print(const char * s)
+builtin led13 led pin="13" activeLow="1"
+  method led13.on()
+  method led13.off()
+  method led13.set(int value)
+instance ok button "The OK button" pin="7"
+  event ok.DOWN
+  event ok.UP
+  event ok.CLICK
+  event ok.LONG
+  method ok.pressed() -> int
+instance lamp led pin="2"
+  method lamp.on()
+  method lamp.off()
+  method lamp.set(int value)
+instance beeper speaker pin="3"
+  method beeper.tone(unsigned hz)
+instance display lcd1602-i2c
+  method display.print(int row, const char * text)

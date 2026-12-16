@@ -30,6 +30,7 @@
 #include "fontmanager.h"
 #include "batch_driver.h"
 #include "element_library.h"
+#include "platform_catalog.h"
 #include "plugin_registry.h"
 #include "cyberiadasm_render.h"
 #include "version.h"
@@ -97,6 +98,10 @@ int main(int argc, char *argv[])
 	parser.addOption(dumpOutlineOption);
 	QCommandLineOption dumpElementsOption("dump-elements", "Dump the element library of the active tab's file: the folders, the definitions and their findings.");
 	parser.addOption(dumpElementsOption);
+	QCommandLineOption dumpPlatformsOption("dump-platforms", "Dump the platform descriptions with the project HAL of the active tab's file and their findings.");
+	parser.addOption(dumpPlatformsOption);
+	QCommandLineOption dumpContextOption("dump-context", "Dump what the active program or the programs of the active architecture see: the modules and the instances of their platform.");
+	parser.addOption(dumpContextOption);
 	QCommandLineOption dumpProjectOption("dump-project", "Dump the project of the active tab's file: the entries of its CYBERIADA.md by role and their findings.");
 	parser.addOption(dumpProjectOption);
 	QCommandLineOption dumpRepositoryOption("dump-repository", "Dump the git repository of the active tab: the branch and the files with their status.");
@@ -144,6 +149,8 @@ int main(int argc, char *argv[])
 	parser.addOption(pluginPathOption);
 	QCommandLineOption elementPathOption("element-path", "Look for the elements in the folder, after the project's only.", "dir");
 	parser.addOption(elementPathOption);
+	QCommandLineOption platformPathOption("platform-path", "Look for the platform descriptions in the folder only.", "dir");
+	parser.addOption(platformPathOption);
 	QCommandLineOption listPluginsOption("list-plugins", "Print the plugins found (the == plugins section).");
 	parser.addOption(listPluginsOption);
 	QCommandLineOption dumpPluginOption("dump-plugin", "Print the == plugin and == diagnostics sections only.");
@@ -216,6 +223,8 @@ int main(int argc, char *argv[])
 		PluginRegistry::instance().setSearchPath(parser.values(pluginPathOption));
 		// --element-path replaces all but the project's folder (EDIT-PROJ-8)
 		ElementLibrary::instance().setCustomPath(parser.values(elementPathOption));
+		// --platform-path replaces the others and the plugins' (EDIT-PROJ-10)
+		PlatformCatalog::instance().setCustomPath(parser.values(platformPathOption));
 		if (batch) {
 			QStringList args = parser.positionalArguments();
 			// a document file is required unless a script bootstraps the
@@ -259,6 +268,8 @@ int main(int argc, char *argv[])
 			options.dumpTabsLine = parser.isSet(dumpTabsOption);
 			options.dumpOutline = parser.isSet(dumpOutlineOption);
 			options.dumpElements = parser.isSet(dumpElementsOption);
+			options.dumpPlatforms = parser.isSet(dumpPlatformsOption);
+			options.dumpContext = parser.isSet(dumpContextOption);
 			options.dumpProject = parser.isSet(dumpProjectOption);
 			options.dumpRepository = parser.isSet(dumpRepositoryOption);
 			options.dumpHistory = parser.isSet(dumpHistoryOption);

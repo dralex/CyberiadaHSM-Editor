@@ -869,10 +869,10 @@ void TestWindow::test_arch_tools()
 	QTimer::singleShot(0, window, []() {
 		QWidget* dialog = QApplication::activeModalWidget();
 		QVERIFY(dialog);
-		QLineEdit* platform = dialog->findChild<QLineEdit*>();
-		QComboBox* boards = dialog->findChild<QComboBox*>();
+		QComboBox* platform = dialog->findChild<QComboBox*>("archPlatform");
+		QComboBox* boards = dialog->findChild<QComboBox*>("archBoard");
 		QVERIFY(platform && boards);
-		platform->setText("ArduinoUno");
+		platform->setEditText("ArduinoUno");
 		boards->setCurrentIndex(boards->findData("arduino-uno-r3"));
 		QMetaObject::invokeMethod(dialog, "accept");
 	});

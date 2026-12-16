@@ -1,0 +1,5 @@
+{
+  "id": "BareBoard",
+  "language": "C",
+  "components": {"timer": {"signals": {"TIME_TICK": {}}}}
+}

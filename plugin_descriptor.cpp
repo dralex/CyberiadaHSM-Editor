@@ -38,7 +38,7 @@ namespace {
 
 const QStringList descriptorFields = {
     "api", "id", "name", "version", "description", "icon", "interpreter", "env",
-    "requires", "parameters", "actions", "session", "languages"
+    "requires", "parameters", "actions", "session", "languages", "platforms"
 };
 const QStringList parameterFields = {
     "id", "type", "label", "description", "default", "scope", "required", "language",
@@ -735,12 +735,13 @@ bool PluginDescriptor::parse(const QByteArray& json, const QString& dir,
     }
 
     if (!readStrings(root, "languages", QString(), &d.languages, error)) return false;
-    // a plugin of languages only may have no action (EDIT-PLUG-60)
+    if (!readStrings(root, "platforms", QString(), &d.platforms, error)) return false;
+    // a plugin of languages or of platforms only may have no action (EDIT-PLUG-60/67)
     if (root.contains("actions") && !root.value("actions").isArray()) {
         return fail(error, "the field 'actions' is not a list");
     }
     QJsonArray actions = root.value("actions").toArray();
-    if (actions.isEmpty() && d.languages.isEmpty()) return fail(error, "the plugin has no actions");
+    if (actions.isEmpty() && d.languages.isEmpty() && d.platforms.isEmpty()) return fail(error, "the plugin has no actions");
     QSet<QString> actionIds;
     for (int i = 0; i < actions.size(); i++) {
         PluginAction a;

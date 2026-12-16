@@ -34,6 +34,7 @@
 #include "element_library.h"
 #include "git_process.h"
 #include "markdown_tools.h"
+#include "platform_catalog.h"
 #include "project_maker.h"
 #include "project_model.h"
 #include "project_root.h"
@@ -47,8 +48,6 @@ static const char* const ONTOLOGY_FOLDER = "docs";
 static const char* const ONTOLOGY_FILE = "ontology.md";
 static const char* const DATA_FILE = "data.json";
 static const char* const GITIGNORE_FILE = ".gitignore";
-// the build outputs, the same on every platform until the platform catalog gives them
-static const char* const GITIGNORE = "build/\n";
 static const char* const DATA_TEXT =
     "{\n"
     "  \"format\": \"Cyberiada-Data-0.1\",\n"
@@ -179,7 +178,13 @@ bool ProjectMaker::makeFiles(QString* error)
         if (!writeText(folder.filePath(DATA_FILE), DATA_TEXT, error)) return false;
         link(ProjectRole::data, tr("Data"), DATA_FILE);
     }
-    if (m_new.gitignore && !writeText(folder.filePath(GITIGNORE_FILE), GITIGNORE, error)) return false;
+    if (m_new.gitignore) {
+        // the build outputs of the platform
+        const PlatformDescription* platform = PlatformCatalog::instance().platform(m_new.platform.trimmed());
+        const QStringList ignore = platform ? platform->ignore : QStringList(PLATFORM_IGNORE_DEFAULT);
+        QString text = ignore.isEmpty() ? QString() : ignore.join('\n') + "\n";
+        if (!writeText(folder.filePath(GITIGNORE_FILE), text, error)) return false;
+    }
     return writeText(overview(), "# " + title + "\n" + (links.isEmpty() ? QString() : "\n" + links), error);
 }
 
@@ -226,7 +231,12 @@ bool ProjectMaker::writeProgram(const QString& file, QString* error)
         Cyberiada::StateMachine* machine = document.new_state_machine(
             m_new.name.toStdString(), Cyberiada::Rect(0, 0, MACHINE_WIDTH, MACHINE_HEIGHT));
         if (!m_new.platform.trimmed().isEmpty()) {
-            document.meta().set_string(METAINFORMATION_KEY_PLATFORM, m_new.platform.trimmed().toStdString());
+            const QString id = m_new.platform.trimmed();
+            document.meta().set_string(METAINFORMATION_KEY_PLATFORM, id.toStdString());
+            const PlatformDescription* platform = PlatformCatalog::instance().platform(id);
+            if (platform && !platform->language.isEmpty()) {
+                document.meta().set_string(METAINFORMATION_KEY_PLATFORM_LANGUAGE, platform->language.toStdString());
+            }
         }
         document.meta().set_geometry(Cyberiada::geometryDeclarationFull);
         document.update_metainfo_element();
