@@ -4,7 +4,10 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.113 (2026-12-16), the implicit view and Create Architecture implemented
+**Document version:** 0.114 (2026-12-16), the parts in series between a device and its pin
+(`EDIT-ARCH-15`), the renamed boundary ports followed (`EDIT-ARCH-26`), the wires of two nets never
+drawn as joined (`EDIT-ARCH-27`), the round trip of a submachine state renumbered `EDIT-IO-9`
+(`EDIT-IO-7` was given twice); 0.113 (2026-12-16), the implicit view and Create Architecture implemented
 (stage 6e, `EDIT-PROJ-3`, `9`, `EDIT-ARCH-16`, `EDIT-MODE-16`); 0.112 (2026-12-16), the checks of the architectures, the programs and the
 project implemented (stage 6d, `EDIT-PROJ-6`, `13`, `EDIT-ARCH-15`, `EDIT-MODE-9`, `EDIT-PLUG-15`); 0.111 (2026-12-16), the platforms and the execution context implemented (stage
 6c, `EDIT-PROJ-4`, `10`, the display of `13`, `EDIT-ARCH-2`, `3`, `12`, `EDIT-PLUG-67`); 0.110 (2026-12-16), the platforms, the execution context, the checks of a
@@ -688,7 +691,7 @@ the third is a derived display value the format does not store):
   `set-color` verb — for every node and edge (state, composite, submachine state, state machine,
   choice, initial, final, terminate, shallow history, deep history, entry point, exit point,
   comment, transition); the change is one undo step. *design*
-- `EDIT-IO-7` MUST [I]: a submachine state's reference and its nested entry/exit points, and a
+- `EDIT-IO-9` MUST [I]: a submachine state's reference and its nested entry/exit points, and a
   standalone entry/exit point, round-trip through save and reopen. *PNST 1044 8.1/8.3*
 - `EDIT-IO-6` MUST [A]: an exported image is the diagram's own size — the visible items'
   bounding rect padded by 1px, with no scene margin — and the `export frame` is reported on stderr
@@ -2738,7 +2741,8 @@ pushed again; a level holds its
 - `EDIT-ARCH-14` MUST [I]: every edit is one undo step; save and reopen keep the document but
   the dropped ports (`EDIT-ARCH-6`). *design*
 - `EDIT-ARCH-15` MUST [A]: Document > Check (F7) of an architecture tab runs ARCH-1..16 with the
-  element library and the platform, checks its board and its `run/` against the platform, and
+  element library and the platform (the pin of a device is found through the parts in series too:
+  an LED has its resistor on either side), checks its board and its `run/` against the platform, and
   warns of a junction with fewer than two wires; the findings go to the Diagnostics linked to
   their elements; until the next edit an element with an error or a warning, of its own, of its
   ports or of its wires, has a red outline, never exported. Without a description of the platform
@@ -2805,6 +2809,17 @@ pushed again; a level holds its
   subjects retarget it. A dragged handle of a link moves nothing under it. A link ends on the drawn
   border of a block, the dot of a port or a junction and the route of a wire; a press on that dot
   is the port's or the junction's, as under a wire. Delete removes a selected link alone. *design*
+- `EDIT-ARCH-26` MUST [A]: a save of an architecture whose `boundary` elements got other ids names
+  the diagrams that store the old ones as ports of this document, the open tabs and the
+  architectures of its project, and offers to rename them there too, the wires kept. A tab takes it
+  as one undo step and is saved when it had no other edits; a closed file is saved. A read-only tab
+  or file is left with the reason. A rename undone before the save asks nothing, a boundary port
+  deleted or made is no rename. The batch mode renames without asking and names the files on
+  stderr. *ARCH-extension 10; design*
+- `EDIT-ARCH-27` MUST [A]: the routed wires of two nets do not look joined: they cross straight or
+  stay apart, never meeting at a bend nor running along each other nearer than half a track, as far
+  as the blocks and the ports leave room. The title and the parameters of a block are not crossed
+  by the line to a port on its top. *design*
 
 ### 4.24 Data and records — DATA
 

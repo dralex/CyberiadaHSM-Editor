@@ -1,6 +1,8 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.17 (2026-12-16), stage 6e, the implicit view and Create Architecture, done;
+**Document version:** 0.18 (2026-12-16), the board pin behind the parts in series, the renamed
+boundary ports followed by the outer diagrams (`EDIT-ARCH-26`), the wires of two nets never drawn
+as joined (`EDIT-ARCH-27`); 0.17 (2026-12-16), stage 6e, the implicit view and Create Architecture, done;
 0.16 (2026-12-16), stage 6d, the checks, done; 0.15 (2026-12-16), stages 6b and 6c, the platforms
 and the execution context, done; 0.14 (2026-12-16), stage 6 specified: `PlatformCatalog` with the project HAL,
 `ExecutionContext`, the checks with their rules, the implicit view of any program; 0.13
@@ -134,7 +136,8 @@ only, the document unchanged:
  │     ┌─────────────┐     │  the `show` parameters: the stored value, else the default (grey);
  ●1────┤  ─┤▭▭▭├─  ├────2● │    under the block when they do not fit in it with the symbol
  │     └─────────────┘     │  the symbol: the largest square under the band, centred
- └─────────────────────────┘  one port on a side: a line from the symbol's side to the port
+ └─────────────────────────┘  one port on a side: a line from the symbol's side to the port,
+                                broken off under the title
                               a port: a dot on the border, its name inside: below its lead, else
                                 above it under the band, else none; beside the dot on a side of
                                 several ports
@@ -172,7 +175,8 @@ file keeps its rect until an edit stores the drawn one:
 * The items after a grown one (by the file's top, then left) are pushed down or right to keep
   the file's room to it, up to two clearances; a level then grows round its centre to hold its
   content under its title.
-* The parameter lines go under the block, or above it when its bottom has ports.
+* The parameter lines go under the block, or above it when its bottom has ports, then to the right
+  of a port on its top. They are inside only when they end left of the line to that port.
 * A grown block or its text pushes the next item right or down, keeping the room the file had
   between them (their texts included, up to two clearances); a text running into the next item
   keeps one clearance from it. An item stored at its drawn place is not pushed again.
@@ -188,11 +192,14 @@ the order of the file:
   │ A ●──┐
   └───┘  │  Dijkstra over the lines of the block margins, the stubs and the tracks beside the
          │  wires of the other nets (8): a run costs its length, + 40 a bend, + 20 a unit along
-         └────────────┐  another net, + 4 a unit in a margin; no run crosses a block, a text
-                ┌───┐ │  outside a block or a level title
-                │ B ●─┘  into the target across its side; a dot where the routes of a net branch
-                └───┘
+         └────────────┐  another net or nearer than 4 to it, + 200 a touch of another net at a bend
+                ┌───┐ │  or an end, + 4 a unit in a margin; no run crosses a block, a text outside a
+                │ B ●─┘  block or a level title
+                └───┘    into the target across its side; a dot where the routes of a net branch
 ```
+
+* Two nets may only cross, each going straight on: wires meeting at a bend look joined. The points
+  where the wires not routed yet leave their blocks count as their bends.
 
 * A stored polyline is kept; an end moved with its grown block brings it back into a row or a
   column.
@@ -265,6 +272,18 @@ the blocks are opened by their icons.
   read with the element library of the open one (its project's `elements/` first).
 * A boundary port in its own document takes the kind of its net too: wired to a USB connector, it
   refuses a pin (ARCH-10).
+* **A renamed boundary port** (`EDIT-ARCH-26`). The outer diagrams store the port by its name, so a
+  save of the inner document offers to rename it there too:
+
+  ```
+   ArchEditor::renameElement ─► the model notes usb -> link     (an undo keeps the note)
+   save ─► the file before it and the document compared ─► the names gone and found again by the notes
+        ─► the open tabs and the architectures of the project that store them ─► asked ─► renamed:
+             a tab         one undo step; saved too when it had no other edits
+             a closed file edited and saved; the batch mode renames without asking and says so
+  ```
+
+  Two ports that exchanged their names are not told from no change: ARCH-16 cannot see it either.
 
 **The link icons.**
 
@@ -647,6 +666,8 @@ instances of the platform, then the instances with their type, title, values, ev
   the program; `type/ constants` is the open component of hsm-to-c, no instance.
 * Of an architecture (`ofArchitecture`): its driven elements — those whose type has a driver — with
   the pin numbers of their nets.
+* The pin of a port is the one of its net, else the one behind the parts in series
+  (`BoardPins::of`, ELEMENTS.md): the checks, the Properties and later the sync use the same one.
 * It is computed when asked, never stored. The Properties show it, the checks test the events of the
   programs against it, the sync (stage 7) compares the two and the completion of the text editors
   reads it later.
@@ -668,8 +689,8 @@ findings `{rule, severity, file, element, line, column, message}`.
 | `element-*`, `platform-json` | of the rule | the findings of a definition (ELEMENTS.md, Reading a definition), of a platform description or a project HAL used, with its file, once a file |
 | ARCH-10 | error | a connection or a net of kinds that may not be wired |
 | ARCH-11 | error | a `device` without a driver on the platform; a setting `<component>.<parameter>/` of an element that is no board, or naming no parameter of a module or of a built-in instance, or out of its values |
-| ARCH-12 | error | a port a driver parameter names, or with `requires`, whose net has not exactly one numbered board pin (none is allowed for a parameter that may be left out), or a pin without the capability |
-| ARCH-13 | error | a board pin of two driven elements whose ports are not all `shared` |
+| ARCH-12 | error | a port a driver parameter names, or with `requires`, that has not exactly one numbered board pin, in its net or behind the parts in series (none is allowed for a parameter that may be left out), or a pin without the capability |
+| ARCH-13 | error | a board pin of two driven elements whose ports are not all `shared`, through the parts in series too |
 | ARCH-14 | error | a driven element named as a module or a built-in instance |
 | ARCH-15 | error | a connection of two levels that are not neighbours; a `system` in a level of another kind than the `level/` of its diagram |
 | ARCH-16 | error | `architecture/` missing, unreadable, of another kind or in a cycle; a `system` without it; a stored port the architecture has not |

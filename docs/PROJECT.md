@@ -138,7 +138,8 @@ The main features of the architecture:
   document of one level names it in its metainformation instead.
 * **Systems of systems** are separate documents, not nested levels: a `system` block refers to
   the architecture of its inside, whose `boundary` elements are the ports of the block, so the
-  links survive between the two diagrams and one document serves several equal systems:
+  links survive between the two diagrams (a renamed `boundary` is renamed around too) and one
+  document serves several equal systems:
 
   ```
    lab-arch.graphml      [left ⧉]──usb── pc1      [right ⧉]──usb── pc2

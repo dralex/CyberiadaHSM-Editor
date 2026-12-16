@@ -1,6 +1,7 @@
 # The Element Library — Format
 
-**Document version:** 0.5 (2026-12-15), the kind `system`, the `boundary` element and the port
+**Document version:** 0.6 (2026-12-16), the field `series`: a resistor between a device and its pin;
+0.5 (2026-12-15), the kind `system`, the `boundary` element and the port
 kind `any`: an element described by another architecture; 0.4 (2026-12-14), the search path settled, the reading of a definition
 and its findings, the symbols drawn, read by the editor (`ElementLibrary`, ARCH.md); 0.3
 (2026-12-14), the first set written (`elements/`), the LCD address required; 0.2, the speaker
@@ -60,6 +61,7 @@ elements/                       system:  share/cyberiada-pro/elements (beside th
 {"format": "Cyberiada-Element-0.1", "element": "resistor", "kind": "passive",
  "title": "Resistor", "description": "A fixed resistor", "symbol": "symbols/resistor.svg",
  "ports": {"1": {"kind": "pin", "side": "left"}, "2": {"kind": "pin", "side": "right"}},
+ "series": ["1", "2"],
  "parameters": {"R": {"unit": "Ohm", "required": true, "show": true, "title": "Resistance"},
                 "tolerance": {"unit": "%", "default": 5, "title": "Tolerance"}}}
 ```
@@ -72,6 +74,7 @@ elements/                       system:  share/cyberiada-pro/elements (beside th
 | `title`, `description` | the texts shown in the tools and the Properties |
 | `symbol` | an SVG relative to the file, drawn inside the block and used as the tool icon |
 | `ports` | the ports by name (required, may be empty; a `system` has none) |
+| `series` | a `passive` part: the two `pin` ports the signal passes between (a resistor) |
 | `parameters` | the physical parameters by name |
 | `headers`, `internal` | a board's pin layout and internal hardware |
 
@@ -115,6 +118,19 @@ The capabilities of a board pin: `digital`, `analog`, `pwm`, `interrupt`, `i2c-s
 `spi-mosi`, `spi-miso`, `spi-sck`, `uart-rx`, `uart-tx`. A device port's `requires` names one
 of them; the check (ARCH-12) finds a servo on a pin without `pwm` or an LCD off the I2C pins. A
 board pin is used by one device port at most (ARCH-13), except the `shared` ports of a bus.
+
+**Parts in series.** The pin of a device port is the board pin of its net. When the net has none,
+it is looked for behind the parts with `series`, so an LED may have its resistor on either side:
+
+```
+ D2 ───────────► anode  LED  cathode ──[ R1 ]── GND      the pin in the net of the port
+ D2 ──[ R1 ]───► anode  LED  cathode ────────── GND      the pin behind R1
+ D8 ──[ R8 ]── 5V ──[ R7 ]── anode                       no pin: a supply net is never passed
+```
+
+* A net with board pins ends the search; several pins found are an error (ARCH-12).
+* The named `pin` labels its own net, so nothing is passed for it. A potentiometer, a socket and
+  a battery have no `series`: they make a voltage, they do not pass one.
 
 ## Parameters
 
@@ -219,7 +235,7 @@ breaking change of the library.
 | `led` | device | anode, cathode | `color` |
 | `lcd1602-i2c` | device | VCC, GND, SDA (`i2c-sda`, shared), SCL (`i2c-scl`, shared) | `address` (0x27, 0x3F), required: it depends on the adapter chip |
 | `speaker` | device | IN (`digital`: a square wave), VCC (`power`: a board pin may switch it), GND | |
-| `resistor` | passive | 1, 2 | `R`, `tolerance` |
+| `resistor` | passive | 1, 2 (`series`) | `R`, `tolerance` |
 | `potentiometer` | passive | 1, W, 2 | `R` |
 | `socket` | passive | + | `U_max` |
 | `battery` | passive | +, - | `U` |
@@ -247,7 +263,8 @@ repaired; the findings show in the Properties of its elements and in the checks.
 | `element-kind` | error | `kind` is not one of the five | not read |
 | `element-ports` | error | `ports` is missing (but of a `system`, which has none) or not an object | not read |
 | `element-value` | error | a field of the wrong JSON type | the field left out |
-| `element-field` | warning | an unknown field, or `headers`/`internal` outside a board | the field left out |
+| `element-field` | warning | an unknown field, `headers`/`internal` outside a board or `series` outside a passive part | the field left out |
+| `element-series` | error | `series` is not two different ports of the kind `pin` | the field left out |
 | `element-port-kind` | error | a port kind not of the table | the port left out |
 | `element-side` | warning | a side not of the four | the side of the order |
 | `element-capability` | error | a capability or a `requires` not of the list | the name left out |
