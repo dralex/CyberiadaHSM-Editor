@@ -1,0 +1,49 @@
+== context
+platform ArduinoUno C
+module timer
+  event TIME_TICK
+  event TIMER_ELAPSED
+  method hal_timer_start(unsigned long ms)
+module serial
+  method hal_print(const char * s)
+builtin led13 led pin="13"
+  method led13.on()
+  method led13.off()
+  method led13.set(int value)
+instance before led pin="2"
+  method before.on()
+  method before.off()
+  method before.set(int value)
+instance after led pin="3"
+  method after.on()
+  method after.off()
+  method after.set(int value)
+instance both led pin="4"
+  method both.on()
+  method both.off()
+  method both.set(int value)
+instance key button pin="7"
+  event key.DOWN
+  event key.UP
+  event key.CLICK
+  event key.LONG
+  method key.pressed() -> int
+instance direct led pin="2"
+  method direct.on()
+  method direct.off()
+  method direct.set(int value)
+instance lit led
+  method lit.on()
+  method lit.off()
+  method lit.set(int value)
+instance split led
+  method split.on()
+  method split.off()
+  method split.set(int value)
+instance in1 pin
+  method in1.read() -> int
+  method in1.analog_read() -> int
+instance off led
+  method off.on()
+  method off.off()
+  method off.set(int value)

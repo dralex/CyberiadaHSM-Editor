@@ -82,10 +82,21 @@ void collect(const Cyberiada::ElementCollection* parent, QList<ProgramComponent>
 
 } // namespace
 
-BoardPins::BoardPins(const ArchLayout& layout, const ArchNets& nets, const PlatformDescription& platform)
+BoardPins::BoardPins(const ArchLayout& layout, const ArchNets& nets, const PlatformDescription& platform):
+    nets(nets)
 {
     for (const ArchElementPlace& place : layout.elements()) {
-        if (!place.known || place.definition.kind != ELEMENT_KIND_BOARD) continue;
+        if (!place.known) continue;
+        const QStringList& series = place.definition.series;
+        if (!series.isEmpty()) {
+            const QString part = str(place.element->get_id());
+            const int a = nets.portNet(part, series.first()), b = nets.portNet(part, series.last());
+            if (a >= 0 && b >= 0 && a != b) {
+                behind[a] << b;
+                behind[b] << a;
+            }
+        }
+        if (place.definition.kind != ELEMENT_KIND_BOARD) continue;
         const bool own = place.definition.id == platform.board;
         const QString id = str(place.element->get_id());
         for (const ArchPortPlace& port : place.ports) {
@@ -98,6 +109,28 @@ BoardPins::BoardPins(const ArchLayout& layout, const ArchNets& nets, const Platf
             pins[nets.portNet(id, port.name)] << pin;
         }
     }
+}
+
+QList<BoardPin> BoardPins::of(const ArchElementPlace& place, const QString& port) const
+{
+    QList<BoardPin> found;
+    const int start = nets.portNet(str(place.element->get_id()), port);
+    if (start < 0) return found;
+    const bool device = place.definition.kind == ELEMENT_KIND_DEVICE;
+    QList<int> reached;
+    reached << start;
+    for (int i = 0; i < reached.size(); i++) {
+        const int net = reached.at(i);
+        // a pin ends the way: what is behind it is of its own
+        found << pins.value(net);
+        if (!device || pins.contains(net)) continue;
+        const QString kind = nets.kind(net);
+        if (kind == PORT_KIND_POWER || kind == PORT_KIND_GROUND) continue;
+        for (int next : behind.value(net)) {
+            if (!reached.contains(next)) reached << next;
+        }
+    }
+    return found;
 }
 
 // the document is of the language the platform is described for, or of none
@@ -185,7 +218,7 @@ ExecutionContext ExecutionContext::ofProgram(const PlatformDescription& platform
 }
 
 ContextInstance ExecutionContext::instanceOf(const PlatformComponent& driver, const ArchElementPlace& place,
-                                             const ArchNets& nets, const BoardPins& pins)
+                                             const BoardPins& pins)
 {
     const Cyberiada::ArchElement* element = static_cast<const Cyberiada::ArchElement*>(place.element);
     ContextInstance instance;
@@ -199,7 +232,7 @@ ContextInstance ExecutionContext::instanceOf(const PlatformComponent& driver, co
             if (element->has_record(name)) instance.values << qMakePair(parameter.name, str(element->get_record(name)));
             continue;
         }
-        const QList<BoardPin> found = pins.of(nets.portNet(instance.id, parameter.port));
+        const QList<BoardPin> found = pins.of(place, parameter.port);
         if (found.size() == 1) instance.values << qMakePair(parameter.name, QString::number(found.first().number));
     }
     return instance;
@@ -214,7 +247,7 @@ ExecutionContext ExecutionContext::ofArchitecture(const PlatformDescription& pla
         if (place.element->get_type() != Cyberiada::elementArchElement) continue;
         const Cyberiada::ArchElement* element = static_cast<const Cyberiada::ArchElement*>(place.element);
         const PlatformComponent* driver = platform.driver(str(element->get_element_type()));
-        if (driver) context.add(instanceOf(*driver, place, nets, pins));
+        if (driver) context.add(instanceOf(*driver, place, pins));
     }
     return context;
 }

@@ -129,6 +129,7 @@ element resistor passive "Resistor" element-path 1 ../elements/resistor.json
   symbol symbols/resistor.svg
   port 1 pin left
   port 2 pin right
+  series 1 2
   parameter R unit Ohm required show "Resistance"
   parameter tolerance unit % default 5 "Tolerance"
 element socket passive "Socket" element-path 1 ../elements/socket.json

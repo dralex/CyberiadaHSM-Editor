@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-Architecture-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <graph id="G" edgedefault="directed">
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">name/ Parts behind resistors
+
+platform/ ArduinoUno</data>
+    </node>
+    <node id="uno">
+      <data key="dName">uno</data>
+      <data key="dData">type/ arduino-uno-r3</data>
+      <data key="dGeometry"><rect x="300" y="300" width="420" height="200"/></data>
+      <graph id="uno:">
+        <node id="uno:D2"><data key="dVertex">port</data><data key="dName">D2</data></node>
+        <node id="uno:GND"><data key="dVertex">port</data><data key="dName">GND</data></node>
+        <node id="uno:D3"><data key="dVertex">port</data><data key="dName">D3</data></node>
+        <node id="uno:D4"><data key="dVertex">port</data><data key="dName">D4</data></node>
+        <node id="uno:D7"><data key="dVertex">port</data><data key="dName">D7</data></node>
+        <node id="uno:5V"><data key="dVertex">port</data><data key="dName">5V</data></node>
+        <node id="uno:D8"><data key="dVertex">port</data><data key="dName">D8</data></node>
+        <node id="uno:D9"><data key="dVertex">port</data><data key="dName">D9</data></node>
+        <node id="uno:D10"><data key="dVertex">port</data><data key="dName">D10</data></node>
+        <node id="uno:A1"><data key="dVertex">port</data><data key="dName">A1</data></node>
+      </graph>
+    </node>
+    <node id="before">
+      <data key="dName">before</data>
+      <data key="dData">type/ led</data>
+      <data key="dGeometry"><rect x="0" y="0" width="90" height="60"/></data>
+      <graph id="before:">
+        <node id="before:anode"><data key="dVertex">port</data><data key="dName">anode</data></node>
+        <node id="before:cathode"><data key="dVertex">port</data><data key="dName">cathode</data></node>
+      </graph>
+    </node>
+    <node id="R1">
+      <data key="dName">R1</data>
+      <data key="dData">type/ resistor
+
+R/ 220 Ohm</data>
+      <data key="dGeometry"><rect x="150" y="0" width="90" height="60"/></data>
+      <graph id="R1:">
+        <node id="R1:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R1:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="after">
+      <data key="dName">after</data>
+      <data key="dData">type/ led</data>
+      <data key="dGeometry"><rect x="300" y="0" width="90" height="60"/></data>
+      <graph id="after:">
+        <node id="after:anode"><data key="dVertex">port</data><data key="dName">anode</data></node>
+        <node id="after:cathode"><data key="dVertex">port</data><data key="dName">cathode</data></node>
+      </graph>
+    </node>
+    <node id="R2">
+      <data key="dName">R2</data>
+      <data key="dData">type/ resistor
+
+R/ 220 Ohm</data>
+      <data key="dGeometry"><rect x="450" y="0" width="90" height="60"/></data>
+      <graph id="R2:">
+        <node id="R2:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R2:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="both">
+      <data key="dName">both</data>
+      <data key="dData">type/ led</data>
+      <data key="dGeometry"><rect x="600" y="0" width="90" height="60"/></data>
+      <graph id="both:">
+        <node id="both:anode"><data key="dVertex">port</data><data key="dName">anode</data></node>
+        <node id="both:cathode"><data key="dVertex">port</data><data key="dName">cathode</data></node>
+      </graph>
+    </node>
+    <node id="R3">
+      <data key="dName">R3</data>
+      <data key="dData">type/ resistor
+
+R/ 220 Ohm</data>
+      <data key="dGeometry"><rect x="750" y="0" width="90" height="60"/></data>
+      <graph id="R3:">
+        <node id="R3:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R3:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="R4">
+      <data key="dName">R4</data>
+      <data key="dData">type/ resistor
+
+R/ 220 Ohm</data>
+      <data key="dGeometry"><rect x="900" y="0" width="90" height="60"/></data>
+      <graph id="R4:">
+        <node id="R4:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R4:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="key">
+      <data key="dName">key</data>
+      <data key="dData">type/ button</data>
+      <data key="dGeometry"><rect x="0" y="120" width="90" height="60"/></data>
+      <graph id="key:">
+        <node id="key:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="key:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="R5">
+      <data key="dName">R5</data>
+      <data key="dData">type/ resistor
+
+R/ 1 kOhm</data>
+      <data key="dGeometry"><rect x="150" y="120" width="90" height="60"/></data>
+      <graph id="R5:">
+        <node id="R5:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R5:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="R6">
+      <data key="dName">R6</data>
+      <data key="dData">type/ resistor
+
+R/ 10 kOhm</data>
+      <data key="dGeometry"><rect x="0" y="240" width="90" height="60"/></data>
+      <graph id="R6:">
+        <node id="R6:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R6:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="direct">
+      <data key="dName">direct</data>
+      <data key="dData">type/ led</data>
+      <data key="dGeometry"><rect x="1050" y="0" width="90" height="60"/></data>
+      <graph id="direct:">
+        <node id="direct:anode"><data key="dVertex">port</data><data key="dName">anode</data></node>
+      </graph>
+    </node>
+    <node id="lit">
+      <data key="dName">lit</data>
+      <data key="dData">type/ led</data>
+      <data key="dGeometry"><rect x="900" y="200" width="90" height="60"/></data>
+      <graph id="lit:">
+        <node id="lit:anode"><data key="dVertex">port</data><data key="dName">anode</data></node>
+      </graph>
+    </node>
+    <node id="R7">
+      <data key="dName">R7</data>
+      <data key="dData">type/ resistor
+
+R/ 220 Ohm</data>
+      <data key="dGeometry"><rect x="900" y="300" width="90" height="60"/></data>
+      <graph id="R7:">
+        <node id="R7:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R7:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="R8">
+      <data key="dName">R8</data>
+      <data key="dData">type/ resistor
+
+R/ 10 kOhm</data>
+      <data key="dGeometry"><rect x="900" y="400" width="90" height="60"/></data>
+      <graph id="R8:">
+        <node id="R8:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R8:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="split">
+      <data key="dName">split</data>
+      <data key="dData">type/ led</data>
+      <data key="dGeometry"><rect x="900" y="550" width="90" height="60"/></data>
+      <graph id="split:">
+        <node id="split:anode"><data key="dVertex">port</data><data key="dName">anode</data></node>
+      </graph>
+    </node>
+    <node id="R9">
+      <data key="dName">R9</data>
+      <data key="dData">type/ resistor
+
+R/ 220 Ohm</data>
+      <data key="dGeometry"><rect x="1050" y="500" width="90" height="60"/></data>
+      <graph id="R9:">
+        <node id="R9:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R9:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="R10">
+      <data key="dName">R10</data>
+      <data key="dData">type/ resistor
+
+R/ 220 Ohm</data>
+      <data key="dGeometry"><rect x="1050" y="600" width="90" height="60"/></data>
+      <graph id="R10:">
+        <node id="R10:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R10:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="in1">
+      <data key="dName">in1</data>
+      <data key="dData">type/ pin</data>
+      <data key="dGeometry"><rect x="0" y="400" width="90" height="60"/></data>
+      <graph id="in1:">
+        <node id="in1:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <node id="R11">
+      <data key="dName">R11</data>
+      <data key="dData">type/ resistor
+
+R/ 1 kOhm</data>
+      <data key="dGeometry"><rect x="0" y="500" width="90" height="60"/></data>
+      <graph id="R11:">
+        <node id="R11:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R11:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="R12">
+      <data key="dName">R12</data>
+      <data key="dData">type/ resistor
+
+R/ 220 Ohm</data>
+      <data key="dGeometry"><rect x="0" y="600" width="90" height="60"/></data>
+      <graph id="R12:">
+        <node id="R12:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <node id="off">
+      <data key="dName">off</data>
+      <data key="dData">type/ led</data>
+      <data key="dGeometry"><rect x="150" y="600" width="90" height="60"/></data>
+      <graph id="off:">
+        <node id="off:anode"><data key="dVertex">port</data><data key="dName">anode</data></node>
+      </graph>
+    </node>
+    <edge id="w1" source="uno:D2" target="R1:1"/>
+    <edge id="w2" source="R1:2" target="before:anode"/>
+    <edge id="w3" source="before:cathode" target="uno:GND"/>
+    <edge id="w4" source="uno:D3" target="after:anode"/>
+    <edge id="w5" source="after:cathode" target="R2:1"/>
+    <edge id="w6" source="R2:2" target="uno:GND"/>
+    <edge id="w7" source="uno:D4" target="R3:1"/>
+    <edge id="w8" source="R3:2" target="R4:1"/>
+    <edge id="w9" source="R4:2" target="both:anode"/>
+    <edge id="w10" source="both:cathode" target="uno:GND"/>
+    <edge id="w11" source="key:1" target="R5:1"/>
+    <edge id="w12" source="R5:2" target="uno:D7"/>
+    <edge id="w13" source="key:1" target="R6:1"/>
+    <edge id="w14" source="R6:2" target="uno:GND"/>
+    <edge id="w15" source="key:2" target="uno:5V"/>
+    <edge id="w16" source="uno:D2" target="direct:anode"/>
+    <edge id="w17" source="lit:anode" target="R7:1"/>
+    <edge id="w18" source="R7:2" target="uno:5V"/>
+    <edge id="w19" source="uno:5V" target="R8:1"/>
+    <edge id="w20" source="R8:2" target="uno:D8"/>
+    <edge id="w21" source="split:anode" target="R9:1"/>
+    <edge id="w22" source="R9:2" target="uno:D9"/>
+    <edge id="w23" source="split:anode" target="R10:1"/>
+    <edge id="w24" source="R10:2" target="uno:D10"/>
+    <edge id="w25" source="in1:1" target="R11:1"/>
+    <edge id="w26" source="R11:2" target="uno:A1"/>
+    <edge id="w27" source="R12:1" target="off:anode"/>
+  </graph>
+</graphml>

@@ -47,7 +47,9 @@ const char* const SEVERITY_ERROR = "error";
 const char* const SEVERITY_WARNING = "warning";
 const char* const BOARD_KIND = "board";
 // its ports are those of its architecture
+const char* const PASSIVE_KIND = "passive";
 const char* const SYSTEM_KIND = "system";
+const char* const PIN_KIND = "pin";
 
 const char* const KINDS[] = {"board", "device", "passive", "virtual", "system"};
 const char* const PORT_KINDS[] = {"pin", "power", "ground", "usb", "serial", "any"};
@@ -56,7 +58,7 @@ const char* const SIDES[] = {"left", "right", "top", "bottom"};
 const char* const CAPABILITIES[] = {"digital", "analog", "pwm", "interrupt", "i2c-sda", "i2c-scl",
                                     "spi-mosi", "spi-miso", "spi-sck", "uart-rx", "uart-tx"};
 const char* const ELEMENT_FIELDS[] = {"format", "element", "kind", "title", "description", "symbol",
-                                      "ports", "parameters", "headers", "internal"};
+                                      "ports", "parameters", "headers", "internal", "series"};
 const char* const PORT_FIELDS[] = {"kind", "side", "title", "voltage", "number", "capabilities",
                                    "requires", "shared"};
 const char* const PARAMETER_FIELDS[] = {"unit", "default", "required", "choices", "min", "max",
@@ -537,6 +539,20 @@ ElementDefinition ElementLibrary::read(const ElementFolder& folder, const QStrin
             }
         }
         def.parameters.append(parameter);
+    }
+
+    // the signal passes a part in series: a resistor
+    if (root.contains("series")) {
+        const QStringList series = r.strings(root, "series", QString());
+        const ElementPort* first = def.port(series.value(0));
+        const ElementPort* last = def.port(series.value(1));
+        if (def.kind != PASSIVE_KIND) {
+            r.add("element-field", SEVERITY_WARNING, "series", QCoreApplication::translate("ElementLibrary", "outside a passive part"));
+        } else if (series.size() != 2 || first == last || !first || !last || first->kind != PIN_KIND || last->kind != PIN_KIND) {
+            r.add("element-series", SEVERITY_ERROR, "series", QCoreApplication::translate("ElementLibrary", "not two ports of the kind pin"));
+        } else {
+            def.series = series;
+        }
     }
 
     // the layout and the hardware of a board

@@ -1503,7 +1503,7 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 		const PlatformComponent* driver = platform.readable ? platform.driver(type) : nullptr;
 		if (place && nets && driver) {
 			QtProperty* programs = constructProperty(propArchGroup, tr("In the Programs", "Property name"));
-			addInstanceRow(programs, ExecutionContext::instanceOf(*driver, *place, *nets,
+			addInstanceRow(programs, ExecutionContext::instanceOf(*driver, *place,
 			                                                      BoardPins(*layout, *nets, platform)));
 			addProperty(programs);
 		}

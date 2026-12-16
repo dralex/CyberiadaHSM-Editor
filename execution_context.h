@@ -57,10 +57,15 @@ class BoardPins {
 public:
     BoardPins(const ArchLayout& layout, const ArchNets& nets, const PlatformDescription& platform);
 
-    QList<BoardPin> of(int net) const { return net < 0 ? QList<BoardPin>() : pins.value(net); }
+    // the pins a port is on: those of its net, else of a device those behind the parts in series
+    // with it (D2 - R1 - LED), never through a supply or the ground (ARCH-extension 4.5)
+    QList<BoardPin> of(const ArchElementPlace& place, const QString& port) const;
 
 private:
+    const ArchNets& nets;
     QHash<int, QList<BoardPin>> pins;
+    // a net to the nets behind its series parts
+    QHash<int, QList<int>> behind;
 };
 
 // a part the program uses by its name: keyOk, led13
@@ -105,7 +110,7 @@ public:
                                            const ArchNets& nets);
     // what the programs see of a driven element; its type has a driver
     static ContextInstance instanceOf(const PlatformComponent& driver, const ArchElementPlace& place,
-                                      const ArchNets& nets, const BoardPins& pins);
+                                      const BoardPins& pins);
 
     // the built-ins of the platform, then the instances in the order of the document
     // a copy (shared data): the context is often a temporary

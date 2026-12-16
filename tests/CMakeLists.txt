@@ -661,6 +661,7 @@ add_platforms_test(platforms-plugin diagrams/hierarchy.graphml PLUGINS plugins/p
 add_platforms_test(context-program projects/box/box.graphml CONTEXT PATHS platforms/good)
 add_platforms_test(context-arch diagrams/arch-voltmeter.graphml CONTEXT PATHS platforms/good)
 # no platform, and a platform nobody describes
+add_platforms_test(context-series projects/series/circuit-arch.graphml CONTEXT PATHS platforms/good)
 add_platforms_test(context-none diagrams/hierarchy.graphml CONTEXT PATHS platforms/good)
 add_platforms_test(context-unknown projects/box/box.graphml CONTEXT PATHS platforms/broken)
 
@@ -722,6 +723,7 @@ endfunction()
 add_check_test(faults projects/faults/CYBERIADA.md)
 add_check_test(clean projects/box/CYBERIADA.md)
 add_check_test(arch projects/faults/parts-arch.graphml)
+add_check_test(series projects/series/circuit-arch.graphml)
 add_check_test(program projects/faults/events.graphml)
 add_check_test(automaton projects/faults/automaton.graphml)
 add_check_test(edited projects/box/box-arch.graphml)

@@ -18,6 +18,7 @@ element fields device "" element-path 1 elements/broken/fields.json
   finding error element-value 0 title: not a string
   finding warning element-symbol 0 symbol: 'symbols/missing.svg' is missing or not an SVG
   finding warning element-field 0 ports.1.pinout: unknown field
+  finding warning element-field 0 series: outside a passive part
   finding warning element-field 0 headers: outside a board
 element format unreadable element-path 1 elements/broken/format.json
   finding error element-format 0 the format 'Cyberiada-Element-0.2' is not Cyberiada-Element-0.1
@@ -60,6 +61,10 @@ element port device "Ports" element-path 1 elements/broken/port.json
   finding error element-value 0 ports.f: not an object
 element ports unreadable element-path 1 elements/broken/ports.json
   finding error element-ports 0 the ports are not an object
+element series passive "Series" element-path 1 elements/broken/series.json
+  port 1 pin left
+  port 2 ground right
+  finding error element-series 0 series: not two ports of the kind pin
 element sides device "Sides" element-path 1 elements/broken/sides.json
   port n1 pin left
   port n2 pin right

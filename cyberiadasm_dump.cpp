@@ -376,7 +376,7 @@ void dumpTabs(CyberiadaSMEditorWindow* win, std::ostream& os)
 		EditorDocument* doc = win->tabAt(i);
 		os << i << " " << doc->title().toStdString() << (doc->isClean() ? "" : "*");
 		// the mode and the flag (EDIT-MODE-16)
-		os << " " << doc->mode().toStdString() 
+		os << " " << doc->mode().toStdString()
 		   << (doc->isImplicit() ? " implicit" : doc->readOnlyFlag() ? " ro" : "");
 		// the bar of a file changed on disk (EDIT-DOC-18)
 		if (doc->diskBarShown()) {
@@ -703,6 +703,7 @@ void dumpElements(EditorDocument* doc, std::ostream& os)
 			if (!port.title.isEmpty()) row += " " + quotedText(port.title);
 			os << row.toStdString() << std::endl;
 		}
+		if (!def->series.isEmpty()) os << "  series " << def->series.join(" ").toStdString() << std::endl;
 		for (const ElementParameter& parameter: def->parameters) {
 			row = "  parameter " + parameter.name;
 			if (!parameter.unit.isEmpty()) row += " unit " + parameter.unit;

@@ -12,6 +12,7 @@
             "pinout": "A"
         }
     },
+    "series": ["1", "1"],
     "headers": [
         {
             "name": "h",

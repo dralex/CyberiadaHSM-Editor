@@ -596,8 +596,7 @@ void ProjectChecks::drivenElements(const PlatformDescription& platform, const Ar
             if (port.shared) shared.insert(port.name);
         }
         for (const QString& name : ports) {
-            const int net = nets.portNet(id, name);
-            const QList<BoardPin> found = pins.of(net);
+            const QList<BoardPin> found = pins.of(place, name);
             if (found.isEmpty()) {
                 if (!optional.contains(name)) {
                     report("ARCH-12", SEVERITY_ERROR, id, tr("%1.%2 is wired to no pin of the board").arg(id, name));
@@ -617,6 +616,8 @@ void ProjectChecks::drivenElements(const PlatformDescription& platform, const Ar
             use.element = id;
             use.port = name;
             use.shared = shared.contains(name);
+            // the net of the pin: a part may be behind a resistor
+            const int net = nets.portNet(found.first().element, found.first().port);
             for (const Use& other : uses.value(net)) {
                 if (other.element == id || (other.shared && use.shared)) continue;
                 report("ARCH-13", SEVERITY_ERROR, id,

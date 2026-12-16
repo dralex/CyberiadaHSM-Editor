@@ -112,6 +112,8 @@ struct ElementDefinition {
     QList<ElementParameter> parameters;
     QList<ElementHeader> headers;
     QList<ElementInternal> internal;
+    // the two ports of a passive part the signal passes between (a resistor), else empty
+    QStringList series;
     QList<ElementFinding> findings;
 
     const ElementPort* port(const QString& name) const;

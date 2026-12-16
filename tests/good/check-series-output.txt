@@ -1,0 +1,6 @@
+== check
+[direct] error ARCH-13 uno.D2 is used by before.anode and direct.anode
+[lit] error ARCH-12 lit.anode is wired to no pin of the board
+[split] error ARCH-12 split.anode is wired to several pins: uno.D9, uno.D10
+[in1] error ARCH-12 in1.1 is wired to no pin of the board
+[off] error ARCH-12 off.anode is wired to no pin of the board

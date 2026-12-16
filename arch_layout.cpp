@@ -28,6 +28,7 @@
 
 #include "arch_layout.h"
 #include "arch_router.h"
+#include "cyberiada_constants.h"
 #include "timing_log.h"
 
 #include <algorithm>
@@ -54,11 +55,9 @@ static const double PLACE_EPSILON = 0.01;
 
 
 static const char* const CAPTION_SEPARATOR = " · ";
-static const char* const KIND_POWER = "power";
-static const char* const KIND_GROUND = "ground";
 static const char* const KIND_ANY = "any";
 // what a net is, the first one found
-static const char* const NET_KINDS[] = { "usb", "serial", KIND_GROUND, KIND_POWER, "pin" };
+static const char* const NET_KINDS[] = { "usb", "serial", PORT_KIND_GROUND, PORT_KIND_POWER, "pin" };
 // of a power symbol
 static const char* const VOLTAGE_PARAMETER = "voltage";
 
@@ -816,12 +815,12 @@ ArchNets::ArchNets(const Cyberiada::Document* document, const ArchLayout& layout
             names[n] = name + "." + port.name;
             if (!port.known) continue;
             kinds[n] = port.definition.kind;
-            if (port.definition.kind == KIND_POWER) voltages[n] = powerVoltage(place, port);
+            if (port.definition.kind == PORT_KIND_POWER) voltages[n] = powerVoltage(place, port);
             if (!(symbol || board)) continue;
-            if (port.definition.kind == KIND_GROUND) {
+            if (port.definition.kind == PORT_KIND_GROUND) {
                 if (ground < 0) ground = n;
                 else join(ground, n);
-            } else if (port.definition.kind == KIND_POWER) {
+            } else if (port.definition.kind == PORT_KIND_POWER) {
                 QString key = voltageKey(voltages[n]);
                 if (key.isEmpty()) continue;
                 if (power.contains(key)) join(power.value(key), n);
@@ -927,7 +926,7 @@ QString ArchNets::kind(int net, QString* voltage) const
     }
     for (const char* kind : NET_KINDS) {
         if (!found.contains(kind)) continue;
-        if (voltage && QLatin1String(kind) == KIND_POWER) *voltage = volts;
+        if (voltage && QLatin1String(kind) == PORT_KIND_POWER) *voltage = volts;
         return kind;
     }
     return KIND_ANY;

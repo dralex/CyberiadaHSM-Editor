@@ -54,8 +54,6 @@ static const char* const FORMAL_NAME = "\\A[A-Za-z_][A-Za-z0-9_]*\\z";
 static const char* const NUMBER = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
 static const char* const KIND_JUNCTION = "junction";
 static const char* const KIND_PIN = "pin";
-static const char* const KIND_POWER = "power";
-static const char* const KIND_GROUND = "ground";
 // a boundary port off any net: it takes the kind of what it is wired to
 static const char* const KIND_ANY = "any";
 static const char* const KIND_BOARD = "board";
@@ -311,11 +309,11 @@ bool ArchEditor::wirable(const QString& a, const QString& b, const QString& volt
     if (a.isEmpty() || b.isEmpty()) return true;
     if (a == KIND_ANY || b == KIND_ANY) return true;
     auto electrical = [](const QString& kind) {
-        return kind == KIND_PIN || kind == KIND_POWER || kind == KIND_GROUND || kind == KIND_JUNCTION;
+        return kind == KIND_PIN || kind == PORT_KIND_POWER || kind == PORT_KIND_GROUND || kind == KIND_JUNCTION;
     };
     if (a == KIND_JUNCTION || b == KIND_JUNCTION) return electrical(a) && electrical(b);
     if (a == KIND_PIN || b == KIND_PIN) return electrical(a) && electrical(b);
-    if (a == KIND_POWER && b == KIND_POWER) {
+    if (a == PORT_KIND_POWER && b == PORT_KIND_POWER) {
         double va = 0, vb = 0;
         QString text;
         if (!quantity(voltageA, UNIT_VOLT, &va, &text) || !quantity(voltageB, UNIT_VOLT, &vb, &text)) return true;
@@ -1046,7 +1044,7 @@ bool ArchEditor::resolve(const ArchLayout& layout, const ArchWireEnd& end, End* 
         ArchNets nets(document(), layout, without);
         resolved->kind = nets.kind(nets.portNet(end.element, end.port), &resolved->voltage);
     }
-    if (resolved->kind == KIND_POWER && element->has_record(VOLTAGE_PARAMETER)) {
+    if (resolved->kind == PORT_KIND_POWER && element->has_record(VOLTAGE_PARAMETER)) {
         resolved->voltage = str(element->get_record(VOLTAGE_PARAMETER));
     }
     resolved->point = place->scene + port->pos;
