@@ -262,6 +262,11 @@ bool CyberiadaSMModel::loadDocument(const QString& path, bool reconstruct, bool 
 		recoverTransitionEndpoints();
 	}
 	endResetModel();
+	// contain children the title band pushed past the border (EDIT-NODE-1); runs
+	// with valid indices after the reset, its undo steps dropped by the clear below
+	if (!m_inspected) {
+		recoverContainment();
+	}
 	undo->clear();
 	if (readOnlyDocument() != readOnlyBefore) emit readOnlyChanged(readOnlyDocument());
 	return true;
@@ -300,6 +305,7 @@ void CyberiadaSMModel::leaveInspection()
 	beginResetModel();
 	recoverTransitionEndpoints();
 	endResetModel();
+	recoverContainment();
 	emit inspectedChanged(false);
 	if (readOnlyDocument() != before) emit readOnlyChanged(readOnlyDocument());
 }
@@ -873,6 +879,8 @@ bool CyberiadaSMModel::updateTitle(const QModelIndex& index, const QString& new_
 		if (new_value.trimmed().isEmpty()) return false;
 		if (!submachinePointNameAllowed(root, element, new_name)) return false;
 	}
+	// a transition carries no name; its text is the action label, not a title (PNST 1044)
+	if (element->get_type() == Cyberiada::elementTransition) return false;
 	element->set_name(new_name);
 	GestureLog::instance().logAction("rename " + qid(element) + " " + logEsc(new_value));
 	emit dataChanged(index, index);
@@ -3305,6 +3313,38 @@ static bool recoverEndpoint(Cyberiada::Document* root, const Cyberiada::ID& node
     if (logPt(q) == logPt(p)) return false;    // already on the border: no change
     p = q;
     return true;
+}
+
+// gather the composites (and the SM) below e, deepest first
+static void collectCompositesPostOrder(Cyberiada::Element* e,
+                                       std::vector<Cyberiada::ElementCollection*>& out)
+{
+    Cyberiada::ElementCollection* c = dynamic_cast<Cyberiada::ElementCollection*>(e);
+    if (!c) return;
+    const Cyberiada::ElementList& kids = c->get_children();
+    for (Cyberiada::ElementList::const_iterator k = kids.begin(); k != kids.end(); ++k) {
+        collectCompositesPostOrder(*k, out);
+    }
+    out.push_back(c);
+}
+
+void CyberiadaSMModel::recoverContainment()
+{
+    if (!root || machineReadOnly()) return;
+    // the title band pushes a composite's region down (EDIT-NODE-15), so a child at
+    // the stored bottom may fall a few px past the border; growToFitChildren accounts
+    // for the band and grows the composite about its centre, children keeping places
+    std::vector<Cyberiada::ElementCollection*> order;
+    Cyberiada::StateMachineList sms = root->get_state_machines();
+    for (Cyberiada::StateMachineList::iterator s = sms.begin(); s != sms.end(); ++s) {
+        collectCompositesPostOrder(*s, order);
+    }
+    for (size_t i = 0; i < order.size(); i++) {
+        Cyberiada::ElementCollection* pc = order[i];
+        if (!pc->has_geometry()) continue;
+        const Cyberiada::ElementList& kids = pc->get_children();
+        if (!kids.empty()) growToFitChildren(kids.front(), false);
+    }
 }
 
 void CyberiadaSMModel::recoverTransitionEndpoints()

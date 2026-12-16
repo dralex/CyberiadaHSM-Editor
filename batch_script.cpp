@@ -426,6 +426,10 @@ static bool runCommand(CyberiadaSMModel* model, const QStringList& tokens, QStri
 	if (cmd == "rename") {
 		QString title = restOfLine(tokens, 2);
 		if (title.isEmpty()) { *error = "rename requires a title"; return false; }
+		if (element->get_type() == Cyberiada::elementTransition) {
+			*error = "a transition carries no name; edit its label instead";
+			return false;
+		}
 		return model->updateTitle(index, title);
 	} else if (cmd == "set-color") {
 		QString color = restOfLine(tokens, 2);

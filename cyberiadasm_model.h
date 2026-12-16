@@ -228,6 +228,10 @@ public:
     // back onto it — the EDIT-EDGE-1 recovery applied to a freshly opened document
     // (a loaded diagram may carry a loose endpoint; inspect mode is exempt)
     void                                recoverTransitionEndpoints();
+    // grow each composite to contain its children on load (EDIT-NODE-1): sizes are
+    // advisory (PNST 1044 7.2.2) and a child nests in its region (7.2.1), so authored
+    // geometry may leave a child a few px past the title band; inspect mode is exempt
+    void                                recoverContainment();
     // a centre in pc's child frame where a (w x h) box clears every existing child
     // (skipping `skip` and transitions); keeps `preferred` when it is already free,
     // else the nearest free slot (paste/reparent place the incoming child clear of

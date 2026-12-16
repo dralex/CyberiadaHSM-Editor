@@ -240,7 +240,9 @@ the third is a derived display value the format does not store):
   the state grows to contain it. A drag that
   moves a child within its own parent grows the parent to keep it inside the same way
   (snap-to-grid included); a dragged element is never relocated away from where it is
-  dropped. *design*
+  dropped. A loaded document is recovered the same way: a composite whose child the title
+  band pushed past the stored border is grown to contain it (sizes are advisory, PNST 1044
+  7.2.2; an inspection tab shows the stored geometry as-is and is exempt). *design*
 - `EDIT-NODE-3` MUST [A]: an element's point is its centre; a top-level element
   is in absolute coordinates, a nested one relative to its parent's centre, and one nested
   in a composite state relative to the centre of its region (`EDIT-NODE-15`).
