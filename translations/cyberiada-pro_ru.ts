@@ -41,7 +41,7 @@
 <context>
     <name>ArchEditor</name>
     <message>
-        <location filename="../arch_edit.cpp" line="+215"/>
+        <location filename="../arch_edit.cpp" line="+213"/>
         <source>&apos;%1&apos; is not a board of the element library</source>
         <translation>«%1» не является платой из библиотеки элементов</translation>
     </message>
@@ -54,7 +54,7 @@
 <context>
     <name>ArchElementItem</name>
     <message>
-        <location filename="../cyberiadasm_editor_arch_items.cpp" line="+815"/>
+        <location filename="../cyberiadasm_editor_arch_items.cpp" line="+842"/>
         <source>Open the program %1</source>
         <translation>Открыть программу %1</translation>
     </message>
@@ -72,7 +72,7 @@
 <context>
     <name>ArchItem</name>
     <message>
-        <location line="-669"/>
+        <location line="-696"/>
         <source>net: %1</source>
         <translation>связь: %1</translation>
     </message>
@@ -304,17 +304,17 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorDocument</name>
     <message>
-        <location filename="../cyberiadasm_editor_document.cpp" line="+148"/>
+        <location filename="../cyberiadasm_editor_document.cpp" line="+150"/>
         <source>%1 has unsaved edits: save it before renaming it</source>
         <translation>В %1 есть несохранённые правки: сохраните его перед переименованием</translation>
     </message>
     <message>
-        <location line="+92"/>
+        <location line="+102"/>
         <source>the implicit view is written by Create Architecture</source>
         <translation type="unfinished">неявная архитектура записывается командой «Создать архитектуру»</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+39"/>
         <source>untitled</source>
         <translation>без имени</translation>
     </message>
@@ -461,7 +461,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">«%1» не является платой библиотеки элементов</translation>
     </message>
     <message>
-        <location line="+199"/>
+        <location line="+200"/>
         <location filename="../smeditor_window_implicit.cpp" line="+165"/>
         <location filename="../smeditor_window_project.cpp" line="+123"/>
         <source>Architecture</source>
@@ -740,6 +740,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="-1982"/>
         <location line="+1983"/>
+        <location filename="../smeditor_window_arch.cpp" line="+441"/>
         <location filename="../smeditor_window_implicit.cpp" line="+119"/>
         <source>the tab is read-only</source>
         <translation>вкладка доступна только для чтения</translation>
@@ -1364,7 +1365,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+7"/>
         <location line="+7"/>
-        <location filename="../smeditor_window_arch.cpp" line="+351"/>
+        <location filename="../smeditor_window_arch.cpp" line="-85"/>
         <source>Rename</source>
         <translation>Переименование</translation>
     </message>
@@ -2022,7 +2023,23 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сначала сохраните архитектуру: ссылка на другую содержит локальный путь относительно файла.</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+112"/>
+        <location line="+16"/>
+        <source>Renamed Ports</source>
+        <translation type="unfinished">Переименованные порты</translation>
+    </message>
+    <message>
+        <location line="-15"/>
+        <source>The ports of %1 have other names now: %2. Rename them in %3 too?</source>
+        <translation type="unfinished">Порты %1 переименованы: %2. Переименовать их и в %3?</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>The ports are not renamed:</source>
+        <translation type="unfinished">Порты не переименованы:</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <location line="+21"/>
         <source>New Architecture</source>
         <translation>Новая архитектура</translation>
@@ -2158,7 +2175,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMModel</name>
     <message>
-        <location filename="../cyberiadasm_model.cpp" line="+232"/>
+        <location filename="../cyberiadasm_model.cpp" line="+234"/>
         <source>XML graphml error:
 </source>
         <translation>Ошибка XML в файле graphml:
@@ -3380,7 +3397,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>ElementLibrary</name>
     <message>
-        <location filename="../element_library.cpp" line="+116"/>
+        <location filename="../element_library.cpp" line="+118"/>
         <source>not a string</source>
         <translation>не строка</translation>
     </message>
@@ -3402,12 +3419,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+12"/>
         <location line="+352"/>
-        <location line="+33"/>
+        <location line="+47"/>
         <source>not a list</source>
         <translation>не список</translation>
     </message>
     <message>
-        <location line="-377"/>
+        <location line="-391"/>
         <source>%1 is not a string</source>
         <translation>%1 — не строка</translation>
     </message>
@@ -3479,7 +3496,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+14"/>
         <location line="+57"/>
         <location line="+9"/>
-        <location line="+56"/>
+        <location line="+70"/>
         <location line="+29"/>
         <location line="+6"/>
         <location line="+17"/>
@@ -3487,18 +3504,18 @@ Ctrl+клик мыши — открыть</translation>
         <translation>не объект</translation>
     </message>
     <message>
-        <location line="-165"/>
+        <location line="-179"/>
         <source>%1 is not a port kind</source>
         <translation>%1 — не вид порта</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+116"/>
+        <location line="+130"/>
         <source>%1 is not a side</source>
         <translation>%1 — не сторона</translation>
     </message>
     <message>
-        <location line="-103"/>
+        <location line="-117"/>
         <source>%1 is not a non-negative integer</source>
         <translation>%1 — не целое неотрицательное число</translation>
     </message>
@@ -3530,7 +3547,17 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 вне диапазона</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+14"/>
+        <source>outside a passive part</source>
+        <translation type="unfinished">не у пассивного элемента</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>not two ports of the kind pin</source>
+        <translation type="unfinished">не два порта вида pin</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>outside a board</source>
         <translation>вне платы</translation>
     </message>
@@ -4442,7 +4469,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>MarkdownTools</name>
     <message>
-        <location filename="../markdown_tools.cpp" line="+139"/>
+        <location filename="../markdown_tools.cpp" line="+140"/>
         <source>Images (%1)</source>
         <translation>Изображения (%1)</translation>
     </message>
@@ -4469,22 +4496,22 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+25"/>
-        <location line="+205"/>
+        <location line="+198"/>
         <source>Cannot make the folder %1</source>
         <translation>Не удаётся создать папку %1</translation>
     </message>
     <message>
-        <location line="-200"/>
+        <location line="-193"/>
         <source>Cannot write %1: %2</source>
         <translation>Не удаётся записать %1: %2</translation>
     </message>
     <message>
-        <location line="+218"/>
+        <location line="+211"/>
         <source>No diagram file %1</source>
         <translation>Нет файла диаграммы %1</translation>
     </message>
     <message>
-        <location line="+146"/>
+        <location line="+137"/>
         <source>no heading for #%1</source>
         <translation>нет заголовка для #%1</translation>
     </message>
@@ -6232,7 +6259,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">имя «%1» занято компонентом платформы %2</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+19"/>
         <source>%1.%2 is wired to no pin of the board</source>
         <translation type="unfinished">%1.%2 не соединен с выводом платы</translation>
     </message>
@@ -6247,7 +6274,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1.%2 требует вывод с возможностью %3, у %4 ее нет</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>%1 is used by %2.%3 and %4.%5</source>
         <translation type="unfinished">%1 используют %2.%3 и %4.%5</translation>
     </message>
