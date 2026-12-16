@@ -38,12 +38,16 @@
 static const double ROUTE_MARGIN = 12;
 // the distance between the parallel wires of two nets
 static const double ROUTE_TRACK = 8;
+// nearer than this to a wire of another net a run looks joined with it
+static const double ROUTE_NEAR = ROUTE_TRACK / 2;
 // a bend costs as a run of this length
 static const double BEND_COST = 40;
-// a run along a wire of another net costs this per unit
+// a run along a wire of another net, on it or near it, costs this per unit
 static const double SHARED_COST = 20;
 // a run through the clearance of a block costs this per unit
 static const double MARGIN_COST = 4;
+// two nets touching at a bend or an end look joined: a crossing is of two straight runs
+static const double TOUCH_COST = 200;
 static const double EPSILON = 0.01;
 // a range of the lines is taken wider than the tolerance, the exact test made on each
 static const double SPAN_SLACK = 2 * EPSILON;
@@ -85,19 +89,19 @@ static double within(const QRectF& r, const QPointF& a, const QPointF& b)
     return qMin(qMax(a.y(), b.y()), r.bottom()) - qMax(qMin(a.y(), b.y()), r.top());
 }
 
-// the length the segment runs along the track
+// the length the segment runs along the track, on it or near it
 static double shared(const QLineF& track, const QPointF& a, const QPointF& b)
 {
     bool horizontal = qAbs(a.y() - b.y()) < EPSILON;
     bool trackHorizontal = qAbs(track.y1() - track.y2()) < EPSILON;
     if (horizontal != trackHorizontal) return 0;
     if (horizontal) {
-        if (qAbs(a.y() - track.y1()) > EPSILON) return 0;
+        if (qAbs(a.y() - track.y1()) > ROUTE_NEAR - EPSILON) return 0;
         double lo = qMax(qMin(a.x(), b.x()), qMin(track.x1(), track.x2()));
         double hi = qMin(qMax(a.x(), b.x()), qMax(track.x1(), track.x2()));
         return qMax(0.0, hi - lo);
     }
-    if (qAbs(a.x() - track.x1()) > EPSILON) return 0;
+    if (qAbs(a.x() - track.x1()) > ROUTE_NEAR - EPSILON) return 0;
     double lo = qMax(qMin(a.y(), b.y()), qMin(track.y1(), track.y2()));
     double hi = qMin(qMax(a.y(), b.y()), qMax(track.y1(), track.y2()));
     return qMax(0.0, hi - lo);
@@ -164,6 +168,10 @@ QList<QPolygonF> ArchRouter::routes(const QList<QRectF>& blocks, const QList<Arc
     Kept made;
     made.input = input;
     ArchRouter router(blocks);
+    // the wires not routed yet leave their ports by these points
+    for (const ArchRouteWire& wire : wires) {
+        router.corners << Corner{ router.stub(wire.from), wire.net } << Corner{ router.stub(wire.to), wire.net };
+    }
     for (const ArchRouteWire& wire : wires) made.routes.append(router.route(wire.from, wire.to, wire.net));
     kept.prepend(made);
     if (kept.size() > ROUTES_KEPT) kept.removeLast();
@@ -281,7 +289,8 @@ ArchRouter::Runs ArchRouter::runs(const QVector<double>& xs, const QVector<doubl
     // the order of the sums decides between the equal routes: the tracks, then the margins
     for (const Track& track : tracks) {
         if (track.net == net) continue;
-        over(QRectF(track.segment.p1(), track.segment.p2()).normalized(),
+        over(QRectF(track.segment.p1(), track.segment.p2()).normalized().adjusted(-ROUTE_NEAR, -ROUTE_NEAR,
+                                                                                  ROUTE_NEAR, ROUTE_NEAR),
              [&](size_t run, const QPointF& a, const QPointF& b) {
                  result.cost[run] += SHARED_COST * shared(track.segment, a, b);
              });
@@ -341,6 +350,23 @@ QPolygonF ArchRouter::route(const ArchRouteEnd& from, const ArchRouteEnd& to, in
         }
     }
     open[size_t(startNode)] = open[size_t(endNode)] = 1;
+    // the nodes at the corners of the other nets, and those on their wires
+    auto near = [&](std::vector<char>* nodes, const QRectF& r) {
+        const QRectF wide = r.adjusted(-ROUTE_NEAR, -ROUTE_NEAR, ROUTE_NEAR, ROUTE_NEAR);
+        const LineSpan x(xs, wide.left(), wide.right()), y(ys, wide.top(), wide.bottom());
+        for (int j = y.begin; j < y.end; j++) {
+            for (int i = x.begin; i < x.end; i++) {
+                if (inside(wide, QPointF(xs[i], ys[j]))) (*nodes)[size_t(index(i, j))] = 1;
+            }
+        }
+    };
+    std::vector<char> corner(size_t(nx * ny), 0), wired(size_t(nx * ny), 0);
+    for (const Corner& c : corners) {
+        if (c.net != net) near(&corner, QRectF(c.point, c.point));
+    }
+    for (const Track& track : tracks) {
+        if (track.net != net) near(&wired, QRectF(track.segment.p1(), track.segment.p2()).normalized());
+    }
     const Runs across = runs(xs, ys, net, true), down = runs(xs, ys, net, false);
     // the states: a node and the direction it was reached in
     const int states = nx * ny * (DIRECTIONS + 1);
@@ -363,7 +389,8 @@ QPolygonF ArchRouter::route(const ArchRouteEnd& from, const ArchRouteEnd& to, in
         if (entry.first > cost[size_t(state)]) continue;
         const int node = state / (DIRECTIONS + 1), came = state % (DIRECTIONS + 1);
         if (node == endNode) {
-            double total = entry.first + (arrival != DIR_NONE && came != arrival ? BEND_COST : 0);
+            const bool bend = arrival != DIR_NONE && came != arrival;
+            double total = entry.first + (bend ? BEND_COST : 0) + (bend && wired[size_t(node)] ? TOUCH_COST : 0);
             if (total < bestCost) {
                 bestCost = total;
                 best = state;
@@ -381,7 +408,10 @@ QPolygonF ArchRouter::route(const ArchRouteEnd& from, const ArchRouteEnd& to, in
             const Runs& lines = steps[d][1] == 0 ? across : down;
             const size_t run = size_t(qMin(node, next));
             if (lines.blocked[run]) continue;
-            double c = entry.first + lines.cost[run] + (came != DIR_NONE && came != d ? BEND_COST : 0);
+            const bool bend = came != DIR_NONE && came != d;
+            double c = entry.first + lines.cost[run] + (bend ? BEND_COST : 0);
+            if (bend && wired[size_t(node)]) c += TOUCH_COST;
+            if (corner[size_t(next)]) c += TOUCH_COST;
             const int nextState = next * (DIRECTIONS + 1) + d;
             if (c < cost[size_t(nextState)]) {
                 cost[size_t(nextState)] = c;
@@ -397,5 +427,6 @@ QPolygonF ArchRouter::route(const ArchRouteEnd& from, const ArchRouteEnd& to, in
     path.append(to.point);
     QPolygonF result = simplified(path);
     for (int k = 1; k < result.size(); k++) tracks.append(Track{ QLineF(result[k - 1], result[k]), net });
+    for (int k = 1; k < result.size() - 1; k++) corners.append(Corner{ result[k], net });
     return result;
 }

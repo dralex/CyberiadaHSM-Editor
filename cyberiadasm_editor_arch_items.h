@@ -150,6 +150,7 @@ private:
     static double boardLabelSpace(const ArchElementPlace& place, const QString& side);
     void paintSymbol(QPainter* painter, const QRectF& area, const QColor& color) const;
     void paintBoard(QPainter* painter, const QColor& color) const;
+    void paintTitle(QPainter* painter, const QRectF& band, const QColor& color) const;
     QString elementId;
 };
 

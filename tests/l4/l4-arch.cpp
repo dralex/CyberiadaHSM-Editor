@@ -51,6 +51,8 @@ private slots:
 	void test_layout_elements();
 	void test_layout_ports();
 	void test_layout_routes();
+	void test_near_wires_data();
+	void test_near_wires();
 	void test_layout_fit();
 	void test_routings();
 	void test_nets();
@@ -262,6 +264,51 @@ void TestArch::test_layout_routes()
 	}
 	QCOMPARE(layout->junction("j1"), QPointF(180, 290));
 	QCOMPARE(layout->junctionIds(), QStringList() << "j1");
+}
+
+// the wires of two nets never run nearer than half a track, nor touch at a bend: they would look
+// joined
+void TestArch::test_near_wires_data()
+{
+	QTest::addColumn<QString>("file");
+	QTest::newRow("circuit") << "projects/series/circuit-arch.graphml";
+	// a part over another, the wires of the two leads between them
+	QTest::newRow("leads") << "diagrams/arch-leads.graphml";
+}
+
+void TestArch::test_near_wires()
+{
+	QFETCH(QString, file);
+	const double near = 4;
+	const double tolerance = 0.01;
+	CyberiadaSMModel circuit(nullptr);
+	CyberiadaSMEditorScene canvas(&circuit, nullptr);
+	QVERIFY(circuit.loadDocument(file));
+	canvas.loadScene();
+	const QList<ArchWirePlace> wires = canvas.archLayout()->wires();
+	QVERIFY(!wires.isEmpty());
+	auto rect = [](const QPolygonF& route, int i) { return QRectF(route[i - 1], route[i]).normalized(); };
+	for (const ArchWirePlace& wire : wires) {
+		const std::string id = wire.connection->get_id();
+		for (const ArchWirePlace& other : wires) {
+			if (canvas.archNets()->connectionNet(QString::fromStdString(id)) ==
+				canvas.archNets()->connectionNet(QString::fromStdString(other.connection->get_id()))) continue;
+			for (int b = 1; b < other.route.size(); b++) {
+				const QRectF run = rect(other.route, b);
+				const QRectF touched = run.adjusted(-tolerance, -tolerance, tolerance, tolerance);
+				for (const QPointF& corner : wire.route) QVERIFY2(!touched.contains(corner), id.c_str());
+				for (int a = 1; a < wire.route.size(); a++) {
+					const QRectF own = rect(wire.route, a);
+					const bool row = own.height() < tolerance;
+					if (row != (run.height() < tolerance)) continue;
+					const double apart = row ? qAbs(own.top() - run.top()) : qAbs(own.left() - run.left());
+					const double along = row ? qMin(own.right(), run.right()) - qMax(own.left(), run.left())
+											 : qMin(own.bottom(), run.bottom()) - qMax(own.top(), run.top());
+					QVERIFY2(apart > near - tolerance || along < tolerance, id.c_str());
+				}
+			}
+		}
+	}
 }
 
 void TestArch::test_layout_fit()

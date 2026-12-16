@@ -417,8 +417,16 @@ QRectF ArchElementItem::contentRect(const ArchElementPlace& place)
 bool ArchElementItem::parametersInside(const ArchElementPlace& place, const QStringList& lines)
 {
     QFontMetricsF fm(textFont());
+    const QRectF content = contentRect(place);
+    double room = content.width() - 2 * TITLE_PADDING;
+    // left of the lead of a port on the top
+    for (const ArchPortPlace& port : place.ports) {
+        if (port.side == "top" && ArchPortItem::style(place, port).lead) {
+            room = qMin(room, port.pos.x() - LABEL_GAP - content.left() - TITLE_PADDING);
+        }
+    }
     for (const QString& line : lines) {
-        if (fm.horizontalAdvance(line) > contentRect(place).width() - 2 * TITLE_PADDING) return false;
+        if (fm.horizontalAdvance(line) > room) return false;
     }
     double band = qMin(place.size.height(), titleBand());
     double symbol = place.symbol || !place.known ? symbolArea() : 0;
@@ -473,11 +481,17 @@ QRectF ArchElementItem::outside(const ArchElementPlace& place)
     double width = 0;
     for (const QString& line : lines) width = qMax(width, fm.horizontalAdvance(line));
     double height = LABEL_GAP + lines.size() * fm.height();
-    // the wires leave a bottom of ports: the lines go above
+    // the wires leave a bottom of ports: the lines go above, past the wires of the top
+    bool above = false;
+    for (const ArchPortPlace& port : place.ports) above = above || port.side == "bottom";
+    if (!above) return QRectF(r.left(), r.bottom(), width + TITLE_PADDING, height);
+    double left = r.left();
     for (const ArchPortPlace& port : place.ports) {
-        if (port.side == "bottom") return QRectF(r.left(), r.top() - height, width + TITLE_PADDING, height);
+        const double x = port.pos.x();
+        if (port.side != "top" || x + PORT_RADIUS < left || x - PORT_RADIUS > left + width + TITLE_PADDING) continue;
+        left = x + PORT_RADIUS;
     }
-    return QRectF(r.left(), r.bottom(), width + TITLE_PADDING, height);
+    return QRectF(left, r.top() - height, width + TITLE_PADDING, height);
 }
 
 bool ArchElementItem::portDrawn(const ArchPortPlace& port) const
@@ -667,6 +681,27 @@ void ArchElementItem::paintSymbol(QPainter* painter, const QRectF& area, const Q
     }
 }
 
+// the title line of a block that is no board; the lead of a port on the top breaks off at it
+void ArchElementItem::paintTitle(QPainter* painter, const QRectF& band, const QColor& color) const
+{
+    const ArchElementPlace* p = place();
+    if (!p || !showText()) return;
+    QFontMetricsF fm(titleFont());
+    const double room = band.width() - 2 * TITLE_PADDING - linksWidth(*p);
+    // the id stays whole, the title goes first
+    QString title = p->caption();
+    if (fm.horizontalAdvance(title) > room) title = fm.elidedText(elementId, Qt::ElideRight, room);
+    const QRectF line(band.left() + TITLE_PADDING, band.top() + TITLE_PADDING, room, band.height() - 2 * TITLE_PADDING);
+    for (const ArchPortPlace& port : p->ports) {
+        if (port.side != "top" || !ArchPortItem::style(*p, port).lead) continue;
+        if (port.pos.x() > line.left() + fm.horizontalAdvance(title)) continue;
+        painter->fillRect(QRectF(line.topLeft(), QSizeF(fm.horizontalAdvance(title), line.height())), Qt::white);
+    }
+    painter->setFont(titleFont());
+    painter->setPen(QPen(color, 1));
+    painter->drawText(line, Qt::AlignLeft | Qt::AlignVCenter, title);
+}
+
 void ArchElementItem::paintBoard(QPainter* painter, const QColor& color) const
 {
     const ArchElementPlace* p = place();
@@ -742,21 +777,12 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
             QRectF band = titleRect();
             painter->setPen(QPen(color, 1));
             painter->drawLine(band.bottomLeft(), band.bottomRight());
-            QString title = p->caption();
-            QFontMetricsF tf(titleFont()), fm(textFont());
-            double room = band.width() - 2 * TITLE_PADDING - linksWidth(*p);
-            if (showText()) {
-                // the id stays whole, the title goes first
-                if (tf.horizontalAdvance(title) > room) title = tf.elidedText(elementId, Qt::ElideRight, room);
-                painter->setFont(titleFont());
-                painter->drawText(QRectF(band.left() + TITLE_PADDING, band.top(), room, band.height()),
-                                  Qt::AlignLeft | Qt::AlignVCenter, title);
-            }
+            QFontMetricsF fm(textFont());
             bool inside = parametersInside(*p, parameters);
             QRectF text = outside(*p);
             double y = inside ? band.bottom() : text.top() < r.top() ? text.top() : text.top() + LABEL_GAP;
             for (int i = 0; i < parameters.size(); i++) {
-                QRectF content = inside ? contentRect(*p) : r;
+                QRectF content = inside ? contentRect(*p) : text;
                 QRectF line(content.left() + TITLE_PADDING, y,
                             inside ? content.width() - 2 * TITLE_PADDING : bounds.width(), fm.height());
                 if (showText()) {
@@ -771,6 +797,7 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
             QRectF content = contentRect(*p);
             QRectF area(content.left(), top, content.width(), r.bottom() - top);
             paintSymbol(painter, area, color);
+            paintTitle(painter, band, color);
         }
         for (const ArchLink& link : links()) paintLinkIcon(painter, link);
     }

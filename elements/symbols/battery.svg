@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
 <g fill="none" stroke="#000000" stroke-width="1">
-<path d="M12 0V10M5 10H19M12 15V24M16 5H20M18 3V7"/>
+<path d="M12 0V10M5 10H19M12 15V24"/>
 <rect x="8.5" y="13" width="7" height="2" fill="#000000" stroke="none"/>
 </g>
 </svg>

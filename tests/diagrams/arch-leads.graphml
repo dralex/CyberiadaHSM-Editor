@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-Architecture-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <graph id="G" edgedefault="directed">
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">name/ Ports on the top of narrow blocks
+
+platform/ ArduinoUno</data>
+    </node>
+    <node id="uno">
+      <data key="dName">uno</data>
+      <data key="dData">type/ arduino-uno-r3</data>
+      <data key="dGeometry"><rect x="0" y="200" width="420" height="200"/></data>
+      <graph id="uno:">
+        <node id="uno:A0"><data key="dVertex">port</data><data key="dName">A0</data></node>
+        <node id="uno:GND"><data key="dVertex">port</data><data key="dName">GND</data></node>
+        <node id="uno:A1"><data key="dVertex">port</data><data key="dName">A1</data></node>
+        <node id="uno:5V"><data key="dVertex">port</data><data key="dName">5V</data></node>
+      </graph>
+    </node>
+    <node id="battery">
+      <data key="dName">battery</data>
+      <data key="dData">type/ battery
+
+U/ 1.5 V</data>
+      <data key="dGeometry"><rect x="480" y="200" width="120" height="80"/></data>
+      <graph id="battery:">
+        <node id="battery:+"><data key="dVertex">port</data><data key="dName">+</data></node>
+        <node id="battery:-"><data key="dVertex">port</data><data key="dName">-</data></node>
+      </graph>
+    </node>
+    <node id="cell">
+      <data key="dName">cell</data>
+      <data key="dData">type/ battery
+
+name/ Battery of the probe
+
+U/ 9 V</data>
+      <data key="dGeometry"><rect x="660" y="200" width="200" height="100"/></data>
+    </node>
+    <node id="pot">
+      <data key="dName">pot</data>
+      <data key="dData">type/ potentiometer
+
+R/ 10 kOhm</data>
+      <data key="dGeometry"><rect x="480" y="360" width="120" height="80"/></data>
+      <graph id="pot:">
+        <node id="pot:W"><data key="dVertex">port</data><data key="dName">W</data></node>
+        <node id="pot:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="pot:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="tune">
+      <data key="dName">tune</data>
+      <data key="dData">type/ potentiometer
+
+R/ 1 kOhm</data>
+      <data key="dGeometry"><rect x="660" y="360" width="240" height="100"/></data>
+    </node>
+    <edge id="w1" source="battery:+" target="uno:A0"/>
+    <edge id="w2" source="battery:-" target="uno:GND"/>
+    <edge id="w3" source="pot:W" target="uno:A1"/>
+    <edge id="w4" source="pot:1" target="uno:GND"/>
+    <edge id="w5" source="pot:2" target="uno:5V"/>
+  </graph>
+</graphml>

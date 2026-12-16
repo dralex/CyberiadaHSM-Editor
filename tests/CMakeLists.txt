@@ -847,21 +847,24 @@ foreach(diagram min levels links voltmeter hsmbox systems instrument unknown run
   add_arch_test(${diagram})
 endforeach()
 
-# the texts: the titles, the parameters, the port names, the labels
-add_test(NAME arch-render-links-text
-  COMMAND ${CMAKE_COMMAND}
-    -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
-    -DINPUT=diagrams/arch-links.graphml
-    -DELEMENT_PATH=../elements
-    -DTEXT=1
-    -DEXPECTED=0
-    -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
-    -DIMAGE_OUT=${CMAKE_CURRENT_BINARY_DIR}/arch-render-links-text.png
-    -DIMAGE_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/arch-links-text-render.png
-    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
-set_tests_properties(arch-render-links-text PROPERTIES
-  TIMEOUT 60
-  ENVIRONMENT "${L0_ENVIRONMENT}")
+# the texts: the titles, the parameters, the port names, the labels; leads: those of narrow
+# blocks beside the leads of their top ports
+foreach(diagram links leads)
+  add_test(NAME arch-render-${diagram}-text
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=diagrams/arch-${diagram}.graphml
+      -DELEMENT_PATH=../elements
+      -DTEXT=1
+      -DEXPECTED=0
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DIMAGE_OUT=${CMAKE_CURRENT_BINARY_DIR}/arch-render-${diagram}-text.png
+      -DIMAGE_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/arch-${diagram}-text-render.png
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(arch-render-${diagram}-text PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endforeach()
 
 # the edits refused with their reasons (docs/ARCH.md, Editing; EDIT-ARCH-17, exit 4): another
 # mode, a state machine tool or verb, a taken id, the metainformation, a wire moved, a forbidden

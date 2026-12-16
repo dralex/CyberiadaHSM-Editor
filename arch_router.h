@@ -74,6 +74,11 @@ private:
         QLineF segment;
         int net;
     };
+    // a bend of a wire or the point its end leaves the block by
+    struct Corner {
+        QPointF point;
+        int net;
+    };
 
     // the runs of the grid between its neighbouring nodes: to the right and down of a node
     struct Runs {
@@ -93,6 +98,7 @@ private:
     QList<QRectF> blocks;
     QList<QRectF> margins;
     QList<Track> tracks;
+    QList<Corner> corners;
 };
 
 #endif
