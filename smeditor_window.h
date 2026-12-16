@@ -58,6 +58,7 @@ class DiskBar;
 class RepositoryView;
 struct NewProject;
 class QComboBox;
+class ProjectChecks;
 class ProjectService;
 class ProjectView;
 class HistoryView;
@@ -143,6 +144,12 @@ public:
     QList<PluginDiagnostic> updateDiagramImages(TextDocument* text, bool all);
     // Check of a Markdown tab: the broken links in Diagnostics, returned for the tests (EDIT-MD-8)
     QList<PluginDiagnostic> checkMarkdown(TextDocument* text);
+    // F7 of a diagram tab: an architecture, an automaton, a program of a described platform
+    // (EDIT-ARCH-15, EDIT-MODE-9, EDIT-PROJ-13); the findings shown
+    bool                    canCheck() const;
+    QList<PluginDiagnostic> checkDiagram();
+    // CYBERIADA.md, its diagrams and the programs they run (EDIT-PROJ-6); the findings shown
+    QList<PluginDiagnostic> checkProject();
     // Insert Formula of a Markdown tab at its cursor, or Edit Formula of the formula the cursor or
     // an end of the selection stands in (EDIT-MD-24/25)
     void                    insertFormula(TextDocument* text);
@@ -517,6 +524,7 @@ public slots:
     // a finding was clicked: select and centre its element (EDIT-PLUG-15)
     void                    slotDiagnosticActivated(EditorDocument* doc, const QString& elementId);
     void                    slotLineActivated(EditorDocument* doc, int line, int column);
+    void                    slotFindingActivated(const QString& file, const QString& elementId, int line, int column);
     // a file of a files result: opened in a tab
     void                    slotFileActivated(const QString& path);
 
@@ -599,6 +607,7 @@ private:
     QAction*                actionOverview = nullptr;
     QAction*                actionProjectArchitecture = nullptr;
     QAction*                actionProjectData = nullptr;
+    QAction*                actionCheckProject = nullptr;
     void                    createProjectDock();
     void                    initProjectMenu();
     void                    projectChanged();
@@ -607,6 +616,12 @@ private:
     void                    updateProjectActions();
     void                    openOverview();
     void                    openFirstEntry(ProjectRole role);
+    void                    slotCheckProject();
+    // an edit: the findings of the last check are of the document before it
+    void                    findingsEdited(EditorDocument* doc);
+    ProjectChecks           newChecks() const;
+    void                    showFindings(const QList<PluginDiagnostic>& findings, EditorDocument* doc,
+                                         const QString& folder);
     void                    slotNewProject();
     void                    slotOpenProject();
     // the Repository dock: the status read at most once a second, only while it is shown

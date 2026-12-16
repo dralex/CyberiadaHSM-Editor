@@ -1,6 +1,6 @@
 # Keyboard Shortcuts — Architecture
 
-**Document version:** 0.10 (2026-12-15), the Project menu; 0.9 (2026-12-13), Ctrl+Up and Ctrl+Down move by paragraphs in a text; 0.8: Close Panel takes Esc from the Select tool; 0.7: the key of Indent Region; 0.6: the keys of the Git menu; 0.5: the key of Insert Formula; 0.4: the keys of the fill; 0.3: of the Markdown tools. The requirements are
+**Document version:** 0.11 (2026-12-16), the key of Check Project; 0.10 (2026-12-15), the Project menu; 0.9 (2026-12-13), Ctrl+Up and Ctrl+Down move by paragraphs in a text; 0.8: Close Panel takes Esc from the Select tool; 0.7: the key of Indent Region; 0.6: the keys of the Git menu; 0.5: the key of Insert Formula; 0.4: the keys of the fill; 0.3: of the Markdown tools. The requirements are
 `EDIT-KEYS-1..14` in `EDITOR-SPEC.md` §4.16.
 
 Every built-in action of the window has a name, a list of default keys and, perhaps, the
@@ -72,6 +72,7 @@ have before 0.62.
 | | Check | `F7` | *new* |
 | | Next Change, Previous Change | `Alt+Down`, `Alt+Up` | *new* (0.2) |
 | Project | the menu | `Alt+P` (the mnemonic) | *new* (0.10, `EDIT-PROJ-3`) |
+| | Check Project | `Shift+F7` | *new* (0.11, `EDIT-PROJ-6`) |
 | Git | the menu | `Alt+T` (the mnemonic: `Alt+G` is Go to Line) | *new* (0.6) |
 | | Stage File | `Ctrl+Alt+A` | *new* (0.6, `EDIT-GIT-16`) |
 | | Compare with HEAD | `Ctrl+D` | *new* (0.6) |

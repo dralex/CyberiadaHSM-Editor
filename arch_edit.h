@@ -112,6 +112,15 @@ public:
                         const QString& voltageB = QString());
     // a number of the unit with an SI prefix (22 kOhm): the value in the unit and the text
     static bool quantity(const QString& text, const QString& unit, double* value, QString* normalized);
+    // a value for a parameter of a definition (ARCH-9)
+    enum ParameterFit { valueFits = 0, valueNotListed, valueNoNumber, valueOutOfRange };
+    // normalized: the number with its prefix; isDefault: the value is the one of the definition
+    static ParameterFit parameterFit(const ElementParameter& parameter, const QString& text,
+                                     QString* normalized = nullptr, bool* isDefault = nullptr);
+    // "1..8", an open end left out
+    static QString rangeText(const ElementParameter& parameter);
+    // a record of the element that is no parameter: type, name, run...
+    static bool reservedRecord(const QString& name);
 
 private:
     struct End {

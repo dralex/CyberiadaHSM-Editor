@@ -296,6 +296,35 @@ void CyberiadaSMEditorScene::archRefused(const QString& reason, const QPointF& a
     emit archEditRefused(reason);
 }
 
+void CyberiadaSMEditorScene::setCheckMarks(const QStringList& ids)
+{
+    QSet<QString> marks;
+    QString element, port;
+    auto mark = [&](const QString& id) {
+        if (layoutOfArch->portOf(id, &element, &port)) marks.insert(element);
+        else if (layoutOfArch->element(id)) marks.insert(id);
+    };
+    for (const QString& id : ids) {
+        if (!layoutOfArch) break;
+        if (const ArchWirePlace* wire = layoutOfArch->wire(id)) {
+            mark(QString::fromStdString(wire->connection->source_element_id()));
+            mark(QString::fromStdString(wire->connection->target_element_id()));
+        } else {
+            mark(id);
+        }
+    }
+    if (marks == checkMarks) return;
+    checkMarks = marks;
+    update();
+}
+
+void CyberiadaSMEditorScene::setCheckMarksShown(bool on)
+{
+    if (on == checkMarksOn) return;
+    checkMarksOn = on;
+    update();
+}
+
 bool CyberiadaSMEditorScene::refreshArchReferences()
 {
     if (!layoutOfArch || !layoutOfArch->referencesChanged()) return false;

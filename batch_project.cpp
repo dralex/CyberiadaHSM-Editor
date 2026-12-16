@@ -29,6 +29,7 @@
 
 #include "batch_plugin.h"
 #include "batch_project.h"
+#include "plugin_runner.h"
 #include "project_maker.h"
 #include "smeditor_window.h"
 
@@ -70,6 +71,20 @@ static bool runNewProject(CyberiadaSMEditorWindow* win, const QStringList& items
 	return true;
 }
 
+void printFindings(const QList<PluginDiagnostic>& findings, const QString& folder)
+{
+	printf("== check\n");
+	if (findings.isEmpty()) printf("none\n");
+	for (const PluginDiagnostic& f : findings) {
+		QString place = f.file.isEmpty() ? QString() : QDir(folder).relativeFilePath(f.file);
+		if (f.line > 0) place += ":" + QString::number(f.line) + (f.column > 0 ? ":" + QString::number(f.column) : QString());
+		if (!place.isEmpty()) place += ": ";
+		printf("%s[%s] %s %s %s\n", qPrintable(place), qPrintable(f.element), qPrintable(f.severity),
+			   qPrintable(f.rule), qPrintable(f.message));
+	}
+	fflush(stdout);
+}
+
 bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* error)
 {
 	QStringList items;
@@ -80,6 +95,12 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 		return win->openProject(items.at(2), error);
 	}
 	if (verb == "new") return runNewProject(win, items.mid(2), error);
-	*error = "project needs open or new";
+	if (verb == "check") {
+		if (items.size() != 2) { *error = "project check takes no argument"; return false; }
+		if (!win->project().isValid()) { *error = "project check needs a file of a project"; return false; }
+		printFindings(win->checkProject(), win->project().folder());
+		return true;
+	}
+	*error = "project needs open, new or check";
 	return false;
 }

@@ -1,0 +1,683 @@
+/* -----------------------------------------------------------------------------
+ * CyberiadaPro, the Cyberiada State Machine Editor
+ * -----------------------------------------------------------------------------
+ *
+ * The checks of the architectures, the programs and the project (docs/ARCH.md, Checks)
+ *
+ * Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see https://www.gnu.org/licenses/
+ *
+ * ----------------------------------------------------------------------------- */
+
+
+#include <algorithm>
+
+#include <QDir>
+#include <QFileInfo>
+#include <QRegularExpression>
+
+#include "project_checks.h"
+#include "arch_edit.h"
+#include "arch_layout.h"
+#include "cyberiada_constants.h"
+#include "execution_context.h"
+#include "project_model.h"
+#include "project_root.h"
+
+namespace {
+
+const char* const SEVERITY_ERROR = "error";
+const char* const SEVERITY_WARNING = "warning";
+const char* const SEVERITY_INFO = "info";
+
+const char* const KIND_JUNCTION = "junction";
+// a junction joins at least
+const int         JUNCTION_WIRES = 2;
+// the triggers of any event and of an event of no handler (PNST 1044)
+const char* const EVENT_ANY = "ANY";
+const char* const EVENT_UNKNOWN = "UNKNOWN";
+const char* const FILE_RULE = "graphml-read";
+const char* const PLATFORM_RULE = "platform-json";
+
+inline QString str(const std::string& s)
+{
+    return QString::fromStdString(s);
+}
+
+QString cleanFile(const QString& file)
+{
+    return file.isEmpty() ? file : QDir::cleanPath(QFileInfo(file).absoluteFilePath());
+}
+
+inline const Cyberiada::ArchElement* archElement(const ArchElementPlace& place)
+{
+    return static_cast<const Cyberiada::ArchElement*>(place.element);
+}
+
+inline bool isElement(const ArchElementPlace& place)
+{
+    return place.element->get_type() == Cyberiada::elementArchElement;
+}
+
+// the level an element or a junction is in, nullptr outside the levels
+const Cyberiada::Element* levelOf(const Cyberiada::Element* element)
+{
+    const Cyberiada::Element* parent = element ? element->get_parent() : nullptr;
+    return parent && parent->get_type() == Cyberiada::elementLevel ? parent : nullptr;
+}
+
+QString pinsText(const QList<BoardPin>& pins)
+{
+    QStringList texts;
+    for (const BoardPin& pin : pins) texts << pin.text();
+    return texts.join(", ");
+}
+
+// the triggers of a machine with their elements, and the texts of its code
+struct Uses {
+    QList<QPair<QString, QString>> triggers;
+    QString                        code;
+
+    void add(const Cyberiada::Action& action, const Cyberiada::Element* element)
+    {
+        code += str(action.get_guard()) + '\n' + str(action.get_behavior()) + '\n';
+        if (action.has_trigger()) triggers << qMakePair(str(action.get_trigger()).trimmed(), str(element->get_id()));
+    }
+    void collect(const Cyberiada::ElementCollection* parent)
+    {
+        for (const Cyberiada::Element* e : parent->get_children()) {
+            if (e->get_type() == Cyberiada::elementTransition) {
+                add(static_cast<const Cyberiada::Transition*>(e)->get_action(), e);
+            } else if (e->get_type() == Cyberiada::elementSimpleState ||
+                       e->get_type() == Cyberiada::elementCompositeState) {
+                const Cyberiada::State* state = static_cast<const Cyberiada::State*>(e);
+                for (const Cyberiada::Action& action : state->get_actions()) add(action, e);
+                collect(state);
+            }
+        }
+    }
+    // the code names it: the program raises the event itself
+    bool named(const QString& event) const
+    {
+        return QRegularExpression("\\b" + QRegularExpression::escape(event) + "(_SIG)?\\b").match(code).hasMatch();
+    }
+};
+
+} // namespace
+
+ProjectChecks::ProjectChecks(const OpenDocuments& tabs): tabs(tabs)
+{
+}
+
+void ProjectChecks::report(const QString& rule, const char* severity, const QString& element, const QString& message)
+{
+    CheckFinding f;
+    f.rule = rule;
+    f.severity = severity;
+    f.file = file;
+    f.element = element;
+    f.message = message;
+    findings << f;
+}
+
+const Cyberiada::Document* ProjectChecks::document(const QString& path, QString* error)
+{
+    const Cyberiada::Document* edited = tabs ? tabs(path) : nullptr;
+    if (edited) return edited;
+    if (failed.contains(path)) {
+        *error = failed.value(path);
+        return nullptr;
+    }
+    QSharedPointer<Cyberiada::LocalDocument>& read = files[path];
+    if (!read) {
+        read.reset(new Cyberiada::LocalDocument());
+        try {
+            read->open(path.toStdString(), Cyberiada::formatDetect, Cyberiada::geometryFormatQt,
+                       false, false, false, false, false, false, true);
+        } catch (const Cyberiada::Exception&) {
+            files.remove(path);
+            *error = failed[path] = tr("the file cannot be read as a diagram");
+            return nullptr;
+        }
+    }
+    return read.data();
+}
+
+QList<CheckFinding> ProjectChecks::checkArchitecture(const Cyberiada::Document* document, const QString& path)
+{
+    findings.clear();
+    file = cleanFile(path);
+    architecture(document);
+    return findings;
+}
+
+QList<CheckFinding> ProjectChecks::checkProgram(const Cyberiada::Document* document, const QString& path)
+{
+    findings.clear();
+    file = cleanFile(path);
+    program(document);
+    return findings;
+}
+
+QList<CheckFinding> ProjectChecks::checkProject(const ProjectModel& project)
+{
+    findings.clear();
+    if (!project.isValid()) return findings;
+    for (const ProjectFinding& f : project.findings()) {
+        CheckFinding c;
+        c.rule = f.rule;
+        c.severity = f.severity;
+        c.file = cleanFile(project.file());
+        c.line = f.line;
+        c.column = f.column;
+        c.message = f.message;
+        findings << c;
+    }
+    // the programs of run/ follow the entries
+    QStringList queue;
+    for (const ProjectEntry& e : project.entries()) {
+        // an entry of no file is a finding of CYBERIADA.md
+        const bool diagram = e.role == ProjectRole::architecture || e.role == ProjectRole::program;
+        if (diagram && !e.missing && QFileInfo(e.file).isFile()) queue << cleanFile(e.file);
+    }
+    QSet<QString> checked;
+    for (int i = 0; i < queue.size(); i++) {
+        if (checked.contains(queue.at(i))) continue;
+        file = queue.at(i);
+        checked.insert(file);
+        QString error;
+        const Cyberiada::Document* doc = document(file, &error);
+        if (!doc) {
+            report(FILE_RULE, SEVERITY_ERROR, QString(), error);
+            continue;
+        }
+        if (!doc->is_architecture()) {
+            program(doc);
+            continue;
+        }
+        programs.clear();
+        architecture(doc);
+        queue << programs;
+    }
+    return findings;
+}
+
+bool ProjectChecks::described(const PlatformDescription& platform, const Cyberiada::Document* document)
+{
+    // the files of the description and of the project HAL, once
+    for (const PlatformFinding& f : platform.findings) {
+        if (told.contains(f.file)) continue;
+        CheckFinding c;
+        c.rule = PLATFORM_RULE;
+        c.severity = SEVERITY_ERROR;
+        c.file = f.file;
+        c.line = f.line;
+        c.column = f.column;
+        c.message = f.message;
+        findings << c;
+    }
+    for (const PlatformFinding& f : platform.findings) told.insert(f.file);
+    if (platform.readable) return true;
+
+    const QString id = str(document->meta().get_string(CYBERIADA_META_PLATFORM));
+    const PlatformDescription* found = id.isEmpty() ? nullptr : PlatformCatalog::instance().description(id);
+    QString reason;
+    if (id.isEmpty()) reason = tr("the document names no platform");
+    else if (!found) reason = tr("the platform %1 has no description").arg(id);
+    else if (!found->readable) reason = tr("the description of the platform %1 is broken").arg(id);
+    else {
+        reason = tr("the platform %1 is described for %2, not for %3")
+            .arg(id, found->language, str(document->meta().get_string(METAINFORMATION_KEY_PLATFORM_LANGUAGE)));
+    }
+    report("PROG-1", SEVERITY_INFO, QString(), tr("%1: the parts and the events are not checked").arg(reason));
+    return false;
+}
+
+void ProjectChecks::architecture(const Cyberiada::Document* document)
+{
+    if (!document || !document->is_architecture()) return;
+    // the definitions of the file's project first (EDIT-PROJ-8)
+    const ProjectLibraryScope library(file.isEmpty() ? ElementLibrary::instance().projectFolder() : projectRoot(file));
+    for (const Cyberiada::ArchFinding& f : document->check_arch()) {
+        report(str(f.rule), SEVERITY_ERROR, str(f.element), str(f.message));
+    }
+    const ArchLayout layout(document);
+    const ArchNets nets(document, layout);
+    const QString platform = str(document->meta().get_string(CYBERIADA_META_PLATFORM));
+    // a diagram of systems has no platform of its own
+    bool hardware = false;
+    for (const ArchElementPlace& place : layout.elements()) {
+        if (!isElement(place)) continue;
+        element(place);
+        reference(place);
+        run(place, platform);
+        hardware = hardware || (place.known && (place.definition.kind == ELEMENT_KIND_BOARD ||
+                                                place.definition.kind == ELEMENT_KIND_DEVICE));
+    }
+    connections(document, layout, nets);
+    junctions(document, layout);
+    if (platform.isEmpty() && !hardware) return;
+    const PlatformDescription description = ExecutionContext::platformOf(document, file);
+    if (!described(description, document)) return;
+    for (const ArchElementPlace& place : layout.elements()) {
+        if (isElement(place)) boardSettings(description, place);
+    }
+    drivenElements(description, layout, nets);
+}
+
+void ProjectChecks::element(const ArchElementPlace& place)
+{
+    const QString id = str(place.element->get_id());
+    const QString type = str(archElement(place)->get_element_type());
+    if (type.isEmpty()) return;      // ARCH-4 of the library
+    const ElementDefinition* definition = ElementLibrary::instance().definition(type);
+    if (!definition) {
+        report("ARCH-9", SEVERITY_ERROR, id, tr("the element library has no type '%1'").arg(type));
+        return;
+    }
+    if (!told.contains(definition->file)) {
+        told.insert(definition->file);
+        for (const ElementFinding& f : definition->findings) {
+            CheckFinding c;
+            c.rule = f.rule;
+            c.severity = f.severity;
+            c.file = definition->file;
+            c.line = f.line;
+            c.message = f.message;
+            findings << c;
+        }
+    }
+    if (!definition->readable) {
+        report("ARCH-9", SEVERITY_ERROR, id, tr("the definition of the type '%1' is broken").arg(type));
+        return;
+    }
+    // the ports of a system are those of its architecture
+    for (const ArchPortPlace& port : place.ports) {
+        if (port.port && !port.known && !place.system()) {
+            report("ARCH-9", SEVERITY_ERROR, str(port.port->get_id()),
+                   tr("the type '%1' has no port '%2'").arg(type, port.name));
+        }
+    }
+    parameters(place);
+}
+
+void ProjectChecks::parameters(const ArchElementPlace& place)
+{
+    const QString id = str(place.element->get_id());
+    const Cyberiada::ArchElement* element = archElement(place);
+    for (const Cyberiada::Record& record : element->get_records()) {
+        const QString name = str(record.name), value = str(record.value).trimmed();
+        // <component>.<parameter>: a setting of the platform (ARCH-11)
+        if (ArchEditor::reservedRecord(name) || name.contains('.')) continue;
+        const ElementParameter* parameter = place.definition.parameter(name);
+        if (!parameter) {
+            report("ARCH-9", SEVERITY_ERROR, id,
+                   tr("the type '%1' has no parameter '%2'").arg(place.definition.id, name));
+            continue;
+        }
+        switch (ArchEditor::parameterFit(*parameter, value)) {
+        case ArchEditor::valueFits:
+            break;
+        case ArchEditor::valueNotListed:
+            report("ARCH-9", SEVERITY_ERROR, id,
+                   tr("%1: '%2' is not one of: %3").arg(name, value, parameter->choices.join(", ")));
+            break;
+        case ArchEditor::valueNoNumber:
+            report("ARCH-9", SEVERITY_ERROR, id,
+                   parameter->unit.isEmpty() ? tr("%1: '%2' is not a number").arg(name, value)
+                                             : tr("%1: '%2' is not a number of %3").arg(name, value, parameter->unit));
+            break;
+        case ArchEditor::valueOutOfRange:
+            report("ARCH-9", SEVERITY_ERROR, id,
+                   tr("%1: '%2' is out of %3").arg(name, value, ArchEditor::rangeText(*parameter)));
+            break;
+        }
+    }
+    for (const ElementParameter& parameter : place.definition.parameters) {
+        if (parameter.required && !element->has_record(parameter.name.toStdString())) {
+            report("ARCH-9", SEVERITY_ERROR, id, tr("the parameter '%1' is not set").arg(parameter.name));
+        }
+    }
+}
+
+void ProjectChecks::reference(const ArchElementPlace& place)
+{
+    const QString id = str(place.element->get_id());
+    const ArchReference& r = place.reference;
+    const std::string record = CYBERIADA_ARCH_RECORD_ARCHITECTURE;
+    const QString target = archElement(place)->has_record(record) ? str(archElement(place)->get_record(record)) : QString();
+    switch (r.state) {
+    case ArchReference::None:
+        if (place.system()) report("ARCH-16", SEVERITY_ERROR, id, tr("a system needs its architecture/"));
+        return;
+    // nothing to be relative to yet
+    case ArchReference::Unsaved:
+        return;
+    case ArchReference::Missing:
+    case ArchReference::Unreadable:
+    case ArchReference::Foreign:
+    case ArchReference::Cycle:
+        report("ARCH-16", SEVERITY_ERROR, id,
+               tr("architecture/ %1: %2").arg(target, r.reason()));
+        return;
+    case ArchReference::Read:
+        break;
+    }
+    if (!place.system()) return;
+    for (const ArchPortPlace& port : place.ports) {
+        if (port.port && !port.known) {
+            report("ARCH-16", SEVERITY_ERROR, str(port.port->get_id()),
+                   tr("%1 has no boundary port '%2'").arg(target, port.name));
+        }
+    }
+    const Cyberiada::Element* level = levelOf(place.element);
+    if (!level || r.level.isEmpty()) return;
+    const QString kind = str(static_cast<const Cyberiada::Level*>(level)->get_level_kind());
+    if (kind != r.level) {
+        report("ARCH-15", SEVERITY_ERROR, id,
+               tr("the system is on the level %1, its diagram is of the level %2").arg(kind, r.level));
+    }
+}
+
+void ProjectChecks::run(const ArchElementPlace& place, const QString& platform)
+{
+    const QString target = str(archElement(place)->get_run());
+    if (target.isEmpty() || file.isEmpty()) return;
+    const QString id = str(place.element->get_id());
+    const QString path = cleanFile(QFileInfo(file).absoluteDir().absoluteFilePath(target));
+    if (!QFileInfo(path).isFile()) {
+        report("arch-run", SEVERITY_ERROR, id, tr("run/ %1: no such file").arg(target));
+        return;
+    }
+    QString error;
+    const Cyberiada::Document* program = document(path, &error);
+    if (!program) {
+        report("arch-run", SEVERITY_ERROR, id, tr("run/ %1: %2").arg(target, error));
+        return;
+    }
+    if (program->is_architecture() || program->get_state_machines().empty()) {
+        report("arch-run", SEVERITY_ERROR, id, tr("run/ %1 has no state machine").arg(target));
+        return;
+    }
+    programs << path;
+    const QString own = str(program->meta().get_string(CYBERIADA_META_PLATFORM));
+    if (own != platform) {
+        report("arch-run", SEVERITY_ERROR, id,
+               own.isEmpty() ? tr("run/ %1 names no platform, the architecture is of %2").arg(target, platform)
+               : platform.isEmpty() ? tr("run/ %1 is of the platform %2, the architecture names none").arg(target, own)
+               : tr("run/ %1 is of the platform %2, the architecture of %3").arg(target, own, platform));
+    }
+}
+
+void ProjectChecks::connections(const Cyberiada::Document* document, const ArchLayout& layout, const ArchNets& nets)
+{
+    QStringList levels;
+    for (const ArchElementPlace& place : layout.elements()) {
+        if (place.element->get_type() == Cyberiada::elementLevel) levels << str(place.element->get_id());
+    }
+    // the nets of a connection already told of
+    QSet<int> bad;
+    struct End {
+        QString                   text, kind, voltage;
+        const Cyberiada::Element* level = nullptr;
+    };
+    for (const Cyberiada::Connection* connection : document->get_architecture()->get_connections()) {
+        const QString id = str(connection->get_id());
+        const std::string ids[] = { connection->source_element_id(), connection->target_element_id() };
+        End ends[sizeof(ids) / sizeof(ids[0])];
+        bool found = true;
+        for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); i++) {
+            End& end = ends[i];
+            QString element, port;
+            if (layout.portOf(str(ids[i]), &element, &port)) {
+                end.text = element + "." + port;
+                end.kind = nets.portKind(element, port, &end.voltage);
+                end.level = levelOf(layout.element(element)->element);
+            } else {
+                const Cyberiada::Element* junction = document->find_element_by_id(ids[i]);
+                found = found && junction && junction->get_type() == Cyberiada::elementJunction;
+                end.text = str(ids[i]);
+                end.kind = KIND_JUNCTION;
+                end.level = levelOf(junction);
+            }
+        }
+        if (!found) continue;        // ARCH-6 of the library
+        const End& a = ends[0];
+        const End& b = ends[1];
+        if (!ArchEditor::wirable(a.kind, b.kind, a.voltage, b.voltage)) {
+            bad.insert(nets.connectionNet(id));
+            report("ARCH-10", SEVERITY_ERROR, id,
+                   a.kind == b.kind ? tr("%1 (%2) cannot be wired to %3 (%4)").arg(a.text, a.voltage, b.text, b.voltage)
+                                    : tr("%1 (%2) cannot be wired to %3 (%4)").arg(a.text, a.kind, b.text, b.kind));
+        }
+        if (a.level && b.level &&
+            qAbs(levels.indexOf(str(a.level->get_id())) - levels.indexOf(str(b.level->get_id()))) > 1) {
+            report("ARCH-15", SEVERITY_ERROR, id, tr("%1 and %2 are on levels that are not neighbours").arg(a.text, b.text));
+        }
+    }
+    netKinds(layout, nets, bad);
+}
+
+// two ports of a net wired through a third one: the supply and the ground over a pin
+void ProjectChecks::netKinds(const ArchLayout& layout, const ArchNets& nets, const QSet<int>& reported)
+{
+    struct Member {
+        QString element, text, kind, voltage;
+    };
+    QMap<int, QList<Member>> members;
+    QSet<int> bad = reported;
+    for (const ArchElementPlace& place : layout.elements()) {
+        const QString id = str(place.element->get_id());
+        for (const ArchPortPlace& port : place.ports) {
+            const int net = nets.portNet(id, port.name);
+            if (net < 0 || bad.contains(net)) continue;
+            Member m;
+            m.element = id;
+            m.text = id + "." + port.name;
+            m.kind = nets.portKind(id, port.name, &m.voltage);
+            QList<Member>& others = members[net];
+            for (const Member& other : others) {
+                if (ArchEditor::wirable(other.kind, m.kind, other.voltage, m.voltage)) continue;
+                bad.insert(net);
+                const bool supplies = other.kind == m.kind;
+                report("ARCH-10", SEVERITY_ERROR, id,
+                       tr("%1 (%2) and %3 (%4) are in one net")
+                           .arg(other.text, supplies ? other.voltage : other.kind, m.text, supplies ? m.voltage : m.kind));
+                break;
+            }
+            others << m;
+        }
+    }
+}
+
+void ProjectChecks::junctions(const Cyberiada::Document* document, const ArchLayout& layout)
+{
+    QHash<QString, int> wires;
+    for (const Cyberiada::Connection* connection : document->get_architecture()->get_connections()) {
+        wires[str(connection->source_element_id())]++;
+        wires[str(connection->target_element_id())]++;
+    }
+    for (const QString& id : layout.junctionIds()) {
+        const int count = wires.value(id);
+        if (count < JUNCTION_WIRES) {
+            report("arch-junction", SEVERITY_WARNING, id,
+                   count ? tr("the junction has one wire") : tr("the junction has no wires"));
+        }
+    }
+}
+
+void ProjectChecks::boardSettings(const PlatformDescription& platform, const ArchElementPlace& place)
+{
+    const QString id = str(place.element->get_id());
+    const bool board = place.known && place.definition.kind == ELEMENT_KIND_BOARD;
+    if (board && !platform.board.isEmpty() && place.definition.id != platform.board) {
+        report("arch-board", SEVERITY_WARNING, id,
+               tr("the board of the platform %1 is %2").arg(platform.id, platform.board));
+    }
+    for (const Cyberiada::Record& record : archElement(place)->get_records()) {
+        const QString name = str(record.name), value = str(record.value).trimmed();
+        const int dot = name.indexOf('.');
+        if (dot < 0 || !place.known) continue;
+        if (!board) {
+            report("ARCH-11", SEVERITY_ERROR, id, tr("%1: only a board has settings of the platform").arg(name));
+            continue;
+        }
+        const QString component = name.left(dot);
+        const PlatformComponent* found = platform.module(component);
+        if (!found) {
+            const PlatformInstance* instance = platform.instance(component);
+            found = instance ? platform.driver(instance->type) : nullptr;
+        }
+        const PlatformParameter* parameter = found ? found->parameter(name.mid(dot + 1)) : nullptr;
+        if (!found) {
+            report("ARCH-11", SEVERITY_ERROR, id,
+                   tr("%1: the platform %2 has no component '%3'").arg(name, platform.id, component));
+        } else if (!parameter) {
+            report("ARCH-11", SEVERITY_ERROR, id,
+                   tr("%1: the component '%2' has no parameter '%3'").arg(name, component, name.mid(dot + 1)));
+        } else if (!parameter->choices.isEmpty() && !parameter->choices.contains(value)) {
+            report("ARCH-11", SEVERITY_ERROR, id,
+                   tr("%1: '%2' is not one of: %3").arg(name, value, parameter->choices.join(", ")));
+        }
+    }
+}
+
+void ProjectChecks::drivenElements(const PlatformDescription& platform, const ArchLayout& layout, const ArchNets& nets)
+{
+    const BoardPins pins(layout, nets, platform);
+    struct Use {
+        QString element, port;
+        bool    shared;
+    };
+    // by the net: the parts on one board pin
+    QMap<int, QList<Use>> uses;
+    for (const ArchElementPlace& place : layout.elements()) {
+        if (!isElement(place) || !place.known) continue;
+        const QString id = str(place.element->get_id());
+        const QString type = place.definition.id;
+        const PlatformComponent* driver = platform.driver(type);
+        if (!driver) {
+            if (place.definition.kind == ELEMENT_KIND_DEVICE) {
+                report("ARCH-11", SEVERITY_ERROR, id,
+                       tr("the platform %1 has no driver of the type '%2'").arg(platform.id, type));
+            }
+            continue;
+        }
+        if (platform.module(id) || platform.instance(id)) {
+            report("ARCH-14", SEVERITY_ERROR, id,
+                   tr("the name '%1' is of a component of the platform %2").arg(id, platform.id));
+        }
+        // the ports the driver takes a pin from, then those that need a capability
+        QStringList ports;
+        QSet<QString> optional, shared;
+        for (const PlatformParameter& parameter : driver->parameters) {
+            if (parameter.port.isEmpty() || ports.contains(parameter.port)) continue;
+            ports << parameter.port;
+            if (!parameter.required()) optional.insert(parameter.port);
+            if (parameter.shared) shared.insert(parameter.port);
+        }
+        for (const ElementPort& port : place.definition.ports) {
+            if (!port.requires.isEmpty() && !ports.contains(port.name)) ports << port.name;
+            if (port.shared) shared.insert(port.name);
+        }
+        for (const QString& name : ports) {
+            const int net = nets.portNet(id, name);
+            const QList<BoardPin> found = pins.of(net);
+            if (found.isEmpty()) {
+                if (!optional.contains(name)) {
+                    report("ARCH-12", SEVERITY_ERROR, id, tr("%1.%2 is wired to no pin of the board").arg(id, name));
+                }
+                continue;
+            }
+            if (found.size() > 1) {
+                report("ARCH-12", SEVERITY_ERROR, id, tr("%1.%2 is wired to several pins: %3").arg(id, name, pinsText(found)));
+                continue;
+            }
+            const ElementPort* port = place.definition.port(name);
+            if (port && !port->requires.isEmpty() && !found.first().capabilities.contains(port->requires)) {
+                report("ARCH-12", SEVERITY_ERROR, id,
+                       tr("%1.%2 needs a pin with %3, %4 has none").arg(id, name, port->requires, found.first().text()));
+            }
+            Use use;
+            use.element = id;
+            use.port = name;
+            use.shared = shared.contains(name);
+            for (const Use& other : uses.value(net)) {
+                if (other.element == id || (other.shared && use.shared)) continue;
+                report("ARCH-13", SEVERITY_ERROR, id,
+                       tr("%1 is used by %2.%3 and %4.%5").arg(found.first().text(), other.element, other.port, id, name));
+                break;
+            }
+            uses[net] << use;
+        }
+    }
+}
+
+void ProjectChecks::program(const Cyberiada::Document* document)
+{
+    if (!document || document->is_architecture()) return;
+    if (document->is_fa()) {
+        try {
+            for (const Cyberiada::FAFinding& f : document->check_fa()) {
+                report(str(f.requirement), SEVERITY_ERROR, str(f.element), str(f.message));
+            }
+        } catch (const Cyberiada::Exception& e) {
+            report(FILE_RULE, SEVERITY_ERROR, QString(), tr("the automaton is not checked: %1").arg(str(e.str())));
+        }
+        return;
+    }
+    const PlatformDescription platform = ExecutionContext::platformOf(document, file);
+    if (!described(platform, document)) return;
+    for (const Cyberiada::StateMachine* machine : document->get_state_machines()) {
+        for (const ProgramComponent& c : ExecutionContext::components(machine)) {
+            if (platform.module(c.type) || platform.driver(c.type) || ExecutionContext::isConstants(c.type)) continue;
+            report("PROG-2", SEVERITY_ERROR, c.element,
+                   c.type.isEmpty() ? tr("the component '%1' has no type/").arg(c.id)
+                                    : tr("the platform %1 has no component type '%2'").arg(platform.id, c.type));
+        }
+        events(platform, machine);
+    }
+}
+
+void ProjectChecks::events(const PlatformDescription& platform, const Cyberiada::StateMachine* machine)
+{
+    const ExecutionContext context = ExecutionContext::ofProgram(platform, machine);
+    Uses uses;
+    uses.collect(machine);
+    for (const auto& trigger : uses.triggers) {
+        // the parameters of the event are its own matter
+        const QString event = trigger.first.section('(', 0, 0).trimmed();
+        if (event.isEmpty() || event == EVENT_ANY || event == EVENT_UNKNOWN) continue;
+        const int dot = event.indexOf('.');
+        if (dot >= 0) {
+            const QString id = event.left(dot), name = event.mid(dot + 1);
+            const ContextInstance* instance = context.instance(id);
+            if (!instance) {
+                report("PROG-3", SEVERITY_WARNING, trigger.second, tr("%1: the program has no part '%2'").arg(event, id));
+            } else if (!instance->driver.raises(name)) {
+                report("PROG-3", SEVERITY_WARNING, trigger.second,
+                       tr("%1: the part '%2' (%3) has no event '%4'").arg(event, id, instance->type, name));
+            }
+            continue;
+        }
+        const bool raised = platform.deliversAny() || uses.named(event) ||
+            std::any_of(platform.modules.begin(), platform.modules.end(),
+                        [&event](const PlatformComponent& m) { return m.raises(event); });
+        if (!raised) {
+            report("PROG-3", SEVERITY_WARNING, trigger.second,
+                   tr("%1: nothing of the platform %2 raises the event").arg(event, platform.id));
+        }
+    }
+}

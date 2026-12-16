@@ -1,0 +1,11 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "fan",
+    "kind": "device",
+    "title": "Fan",
+    "blades": 5,
+    "ports": {
+        "IN": {"kind": "pin", "side": "left", "requires": "pwm"},
+        "VCC": {"kind": "power", "side": "left"}
+    }
+}

@@ -1,0 +1,2 @@
+== check
+[ok] error ARCH-12 ok.1 is wired to no pin of the board

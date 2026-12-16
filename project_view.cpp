@@ -128,6 +128,14 @@ void ProjectView::setProject(const ProjectModel& project)
 {
     if (project.folder() != m_project.folder()) m_closed.clear();
     m_project = project;
+    m_findings.clear();
+    fill();
+}
+
+void ProjectView::setFindings(const QHash<QString, QStringList>& findings)
+{
+    if (findings == m_findings) return;
+    m_findings = findings;
     fill();
 }
 
@@ -166,7 +174,7 @@ void ProjectView::fill()
             QStringList tip;
             tip << title << target;
             if (!e.description.isEmpty()) tip << e.description;
-            QStringList problems = m_project.messages(i);
+            QStringList problems = m_project.messages(i) + m_findings.value(e.file);
             if (!problems.isEmpty()) {
                 item->setText(columnMarker, e.missing ? tr("missing") : tr("findings"));
                 item->setIcon(columnMarker, style()->standardIcon(QStyle::SP_MessageBoxWarning));

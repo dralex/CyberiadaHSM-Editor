@@ -46,6 +46,9 @@ public:
     explicit ProjectView(QWidget* parent = nullptr);
 
     void                setProject(const ProjectModel& project);
+    // the errors and the warnings of the last check by the file; they go with the next project
+    // (EDIT-PROJ-6)
+    void                setFindings(const QHash<QString, QStringList>& findings);
     // the open files with their unsaved edits, bold, and the one of the active tab, current
     void                setOpenFiles(const QHash<QString, bool>& files, const QString& current);
 
@@ -66,6 +69,7 @@ private:
     void                markOpenFiles();
 
     ProjectModel        m_project;
+    QHash<QString, QStringList> m_findings;
     QHash<QString, bool> m_open;
     QString             m_current;
     // the roles the user closed

@@ -127,6 +127,9 @@ void CyberiadaSMEditorWindow::initProjectMenu()
     m_programsMenu = m_projectMenu->addMenu(tr("Programs"));
     m_programsMenu->setObjectName("menuPrograms");
     m_programsMenu->setToolTipsVisible(true);
+    m_projectMenu->addSeparator();
+    actionCheckProject = add("actionCheckProject", tr("Check Project"));
+    connect(actionCheckProject, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotCheckProject);
     updateProjectActions();
 }
 
@@ -135,6 +138,7 @@ void CyberiadaSMEditorWindow::updateProjectActions()
     if (!m_projectMenu) return;
     const ProjectModel& p = project();
     actionOverview->setEnabled(p.isValid());
+    actionCheckProject->setEnabled(p.isValid());
     actionProjectArchitecture->setEnabled(!p.entries(ProjectRole::architecture).isEmpty());
     actionProjectData->setEnabled(!p.entries(ProjectRole::data).isEmpty());
     m_programsMenu->clear();

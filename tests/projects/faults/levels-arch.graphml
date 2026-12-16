@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-Architecture-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <graph id="G" edgedefault="directed">
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">name/ Faults of the levels
+
+geometry/ short</data>
+    </node>
+    <node id="plan">
+      <data key="dName">Planning</data>
+      <data key="dData">level/ planning
+
+time/ fast</data>
+      <data key="dGeometry"><rect x="0" y="0" width="400" height="120"/></data>
+      <graph id="plan:">
+        <node id="pc">
+          <data key="dName">pc</data>
+          <data key="dData">type/ pc</data>
+          <data key="dGeometry"><rect x="20" y="30" width="120" height="60"/></data>
+          <graph id="pc:">
+            <node id="pc:USB"><data key="dVertex">port</data><data key="dName">USB</data></node>
+          </graph>
+        </node>
+      </graph>
+    </node>
+    <node id="scene">
+      <data key="dName">Scenario</data>
+      <data key="dData">level/ scenario
+
+time/ 1 s</data>
+      <data key="dGeometry"><rect x="0" y="140" width="400" height="120"/></data>
+      <graph id="scene:">
+        <node id="robot">
+          <data key="dName">robot</data>
+          <data key="dData">type/ system
+
+architecture/ robot-arch.graphml</data>
+          <data key="dGeometry"><rect x="20" y="30" width="160" height="70"/></data>
+          <graph id="robot:">
+            <node id="robot:usb"><data key="dVertex">port</data><data key="dName">usb</data></node>
+          </graph>
+        </node>
+      </graph>
+    </node>
+    <node id="react">
+      <data key="dName">Reaction</data>
+      <data key="dData">level/ reaction
+
+time/ 1 ms</data>
+      <data key="dGeometry"><rect x="0" y="280" width="400" height="120"/></data>
+      <graph id="react:">
+        <node id="pc2">
+          <data key="dName">pc2</data>
+          <data key="dData">type/ pc</data>
+          <data key="dGeometry"><rect x="20" y="30" width="120" height="60"/></data>
+          <graph id="pc2:">
+            <node id="pc2:USB"><data key="dVertex">port</data><data key="dName">USB</data></node>
+          </graph>
+        </node>
+      </graph>
+    </node>
+    <edge id="w1" source="pc:USB" target="pc2:USB"/>
+    <edge id="w2" source="pc:USB" target="robot:usb"/>
+  </graph>
+</graphml>

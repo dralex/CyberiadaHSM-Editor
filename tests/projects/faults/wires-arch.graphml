@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-Architecture-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <graph id="G" edgedefault="directed">
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">name/ Faults of the wires
+
+geometry/ short</data>
+    </node>
+    <node id="pc">
+      <data key="dName">pc</data>
+      <data key="dData">type/ pc</data>
+      <data key="dGeometry"><rect x="0" y="0" width="120" height="60"/></data>
+      <graph id="pc:">
+        <node id="pc:USB"><data key="dVertex">port</data><data key="dName">USB</data></node>
+      </graph>
+    </node>
+    <node id="battery">
+      <data key="dName">battery</data>
+      <data key="dData">type/ battery
+
+U/ 9 V</data>
+      <data key="dGeometry"><rect x="0" y="100" width="120" height="70"/></data>
+      <graph id="battery:">
+        <node id="battery:+"><data key="dVertex">port</data><data key="dName">+</data></node>
+        <node id="battery:-"><data key="dVertex">port</data><data key="dName">-</data></node>
+      </graph>
+    </node>
+    <node id="r1">
+      <data key="dName">r1</data>
+      <data key="dData">type/ resistor
+
+R/ 1 kOhm</data>
+      <data key="dGeometry"><rect x="220" y="0" width="100" height="60"/></data>
+      <graph id="r1:">
+        <node id="r1:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="r1:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="v5">
+      <data key="dName">v5</data>
+      <data key="dData">type/ power
+
+voltage/ 5 V</data>
+      <data key="dGeometry"><rect x="220" y="100" width="24" height="24"/></data>
+      <graph id="v5:">
+        <node id="v5:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <node id="v3">
+      <data key="dName">v3</data>
+      <data key="dData">type/ power
+
+voltage/ 3.3 V</data>
+      <data key="dGeometry"><rect x="220" y="160" width="24" height="24"/></data>
+      <graph id="v3:">
+        <node id="v3:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <node id="v9">
+      <data key="dName">v9</data>
+      <data key="dData">type/ power
+
+voltage/ 9 V</data>
+      <data key="dGeometry"><rect x="420" y="100" width="24" height="24"/></data>
+      <graph id="v9:">
+        <node id="v9:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <node id="gnd">
+      <data key="dName">gnd</data>
+      <data key="dData">type/ ground</data>
+      <data key="dGeometry"><rect x="420" y="160" width="24" height="24"/></data>
+      <graph id="gnd:">
+        <node id="gnd:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <node id="j1">
+      <data key="dVertex">junction</data>
+      <data key="dGeometry"><point x="520" y="30"/></data>
+    </node>
+    <node id="j2">
+      <data key="dVertex">junction</data>
+      <data key="dGeometry"><point x="560" y="30"/></data>
+    </node>
+    <node id="j3">
+      <data key="dVertex">junction</data>
+      <data key="dGeometry"><point x="600" y="30"/></data>
+    </node>
+    <edge id="w1" source="pc:USB" target="r1:1"/>
+    <edge id="w2" source="v5:1" target="v3:1"/>
+    <edge id="w3" source="v9:1" target="battery:+"/>
+    <edge id="w4" source="battery:+" target="gnd:1"/>
+    <edge id="w5" source="r1:2" target="j1"/>
+    <edge id="w6" source="battery:-" target="j2"/>
+    <edge id="w7" source="j2" target="gnd:1"/>
+  </graph>
+</graphml>

@@ -227,6 +227,8 @@ public:
     QStringList members(int net) const;
     // a connection ends on the port
     bool wired(const QString& element, const QString& port) const;
+    // the kind of a port and the voltage of a power one; empty for an unknown port
+    QString portKind(const QString& element, const QString& port, QString* voltage = nullptr) const;
     // what the net is for a port that takes the kind of its net: usb or serial, else ground,
     // power and its voltage, pin, else any
     QString kind(int net, QString* voltage = nullptr) const;

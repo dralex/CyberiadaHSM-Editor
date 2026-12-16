@@ -92,6 +92,8 @@ public:
     // the platform the document names, with the project HAL of the file; not readable when the
     // platform has no description or is of another language than the document's
     static PlatformDescription platformOf(const Cyberiada::Document* document, const QString& file);
+    // platformOf() is readable but for the project HAL, which is not read
+    static bool described(const Cyberiada::Document* document);
     // the component comments of a machine, those of its states included
     static QList<ProgramComponent> components(const Cyberiada::ElementCollection* machine);
     // the component type open to any constant of the program

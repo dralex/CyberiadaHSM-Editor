@@ -1,0 +1,24 @@
+== check
+[uno] error arch-run run/ other.graphml is of the platform Nowhere, the architecture of ArduinoUno
+[bit] error arch-run run/ gone.graphml: no such file
+[ghost] error ARCH-9 the element library has no type 'teapot'
+elements/odd.json:5: [] error element-json missing comma (column 5)
+[odd] error ARCH-9 the definition of the type 'odd' is broken
+elements/fan.json: [] warning element-field blades: unknown field
+[r1:3] error ARCH-9 the type 'resistor' has no port '3'
+[r1] error ARCH-9 the parameter 'R' is not set
+[r2] error ARCH-9 R: '10 kV' is not a number of Ohm
+[r2] error ARCH-9 the type 'resistor' has no parameter 'colour'
+[lcd] error ARCH-9 address: '0x2F' is not one of: 0x27, 0x3F
+[uno] error ARCH-11 serial.speed: the component 'serial' has no parameter 'speed'
+[uno] error ARCH-11 spi.mode: the platform ArduinoUno has no component 'spi'
+[uno] error ARCH-11 led13.activeLow: '2' is not one of: 0, 1
+[bit] warning arch-board the board of the platform ArduinoUno is arduino-uno-r3
+[r3] error ARCH-11 timer.tickMs: only a board has settings of the platform
+[fan] error ARCH-11 the platform ArduinoUno has no driver of the type 'fan'
+[lcd] error ARCH-12 lcd.SDA needs a pin with i2c-sda, uno.D10 has none
+[timer] error ARCH-14 the name 'timer' is of a component of the platform ArduinoUno
+[led13] error ARCH-14 the name 'led13' is of a component of the platform ArduinoUno
+[right] error ARCH-13 uno.D7 is used by left.1 and right.1
+[both] error ARCH-12 both.1 is wired to several pins: uno.D8, uno.D9
+[none] error ARCH-12 none.1 is wired to no pin of the board

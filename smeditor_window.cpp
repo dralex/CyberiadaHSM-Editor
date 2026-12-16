@@ -252,6 +252,7 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
             this, &CyberiadaSMEditorWindow::slotDiagnosticActivated);
     connect(pluginDockWidget, &PluginDock::lineActivated, this, &CyberiadaSMEditorWindow::slotLineActivated);
     connect(pluginDockWidget, &PluginDock::fileActivated, this, &CyberiadaSMEditorWindow::slotFileActivated);
+    connect(pluginDockWidget, &PluginDock::findingActivated, this, &CyberiadaSMEditorWindow::slotFindingActivated);
     connect(&SettingsManager::instance(), &SettingsManager::pluginsChanged,
             this, &CyberiadaSMEditorWindow::slotPluginSettingsChanged);
     connect(&SettingsManager::instance(), &SettingsManager::pluginSwitchesChanged,
@@ -369,6 +370,7 @@ void CyberiadaSMEditorWindow::addTab(EditorDocument* doc)
                     updateProject();
                 }
             });
+    connect(doc->undoStack(), &QUndoStack::indexChanged, this, [this, doc]() { findingsEdited(doc); });
     connect(doc, &EditorDocument::findResultChanged, this,
             [this, doc](int current, int total, bool more) {
                 if (doc == active) m_findBar->setResult(current, total, more);
@@ -3027,94 +3029,6 @@ void CyberiadaSMEditorWindow::slotFileNewFA()
     setCurrentDocument(doc);
 }
 
-static bool isProjectFile(const TextDocument* text)
-{
-    return text->hasFile() && QFileInfo(text->filePath()).fileName() == PROJECT_FILE;
-}
-
-QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkMarkdown(TextDocument* text)
-{
-    QList<PluginDiagnostic> diagnostics;
-    if (!text || text->mode() != MODE_MARKDOWN) return diagnostics;
-    // a Markdown file open in a tab is checked by its text there, unsaved headings too
-    auto openText = [this](const QString& path) {
-        TextDocument* tab = findTextTab(path);
-        return tab ? tab->text() : QString();
-    };
-    // the entries of a CYBERIADA.md by the rules of the project (EDIT-PROJ-12)
-    QSet<QPair<int, int>> entries;
-    if (isProjectFile(text)) {
-        const ProjectModel project = ProjectModel::parse(text->text(), text->baseDir());
-        for (const ProjectFinding& f : project.findings()) {
-            PluginDiagnostic d;
-            d.severity = f.severity;
-            d.rule = f.rule;
-            d.line = f.line;
-            d.column = f.column;
-            d.message = f.message;
-            diagnostics << d;
-            entries.insert(qMakePair(f.line, f.column));
-        }
-    }
-    for (const MarkdownFinding& f : markdownCheck(text->text(), text->baseDir(), openText)) {
-        // told by its entry already
-        if (entries.contains(qMakePair(f.line, f.column))) continue;
-        PluginDiagnostic d;
-        d.severity = "warning";
-        d.line = f.line;
-        d.column = f.column;
-        d.message = f.message;
-        diagnostics << d;
-    }
-    std::stable_sort(diagnostics.begin(), diagnostics.end(), [](const PluginDiagnostic& a, const PluginDiagnostic& b) {
-        return a.line < b.line || (a.line == b.line && a.column < b.column);
-    });
-    // the findings link to the lines of the source (EDIT-PLUG-57)
-    pluginDockWidget->showDiagnostics(diagnostics, text);
-    pluginDockWidget->show();
-    pluginDockWidget->raise();
-    return diagnostics;
-}
-
-void CyberiadaSMEditorWindow::slotCheck()
-{
-    commitPendingEdit();
-    // a Markdown text: its broken links (EDIT-MD-8)
-    if (TextDocument* text = currentText()) {
-        if (checkMarkdown(text).isEmpty() && text->mode() == MODE_MARKDOWN &&
-            !qApp->property("batchMode").toBool()) {
-            QMessageBox::information(this, tr("Check"), isProjectFile(text) ? tr("The links and the roles of the project have no findings.")
-                                                                              : tr("The text has no broken link."));
-        }
-        return;
-    }
-    if (!current || current->mode() != MODE_FA || !model()->rootDocument()) return;
-    Cyberiada::FAFindingList findings;
-    try {
-        findings = model()->rootDocument()->check_fa();
-    } catch (const Cyberiada::Exception& e) {
-        QMessageBox::warning(this, tr("Check"), tr("The automaton is not checked:\n%1").arg(e.str().c_str()));
-        return;
-    }
-    // the violations are findings of the document, as a plugin's (EDIT-PLUG-15)
-    QList<PluginDiagnostic> diagnostics;
-    for (const Cyberiada::FAFinding& f : findings) {
-        PluginDiagnostic d;
-        d.severity = "error";
-        d.rule = QString::fromStdString(f.requirement);
-        d.element = QString::fromStdString(f.element);
-        d.message = QString::fromStdString(f.message);
-        d.linked = !d.element.isEmpty() && model()->idToElement(d.element);
-        diagnostics.append(d);
-    }
-    pluginDockWidget->showDiagnostics(diagnostics, current);
-    pluginDockWidget->show();
-    pluginDockWidget->raise();
-    if (diagnostics.isEmpty() && !qApp->property("batchMode").toBool()) {
-        QMessageBox::information(this, tr("Check"), tr("The automaton breaks no EXT-FA rule."));
-    }
-}
-
 void CyberiadaSMEditorWindow::slotDocumentProperties()
 {
     if (!current || !model()->rootDocument()) return;
@@ -3996,7 +3910,7 @@ void CyberiadaSMEditorWindow::updateEditActions()
     actionReconstructGeometry->setEnabled(docOpen && !readOnly);
     actionUpdateGeometry->setEnabled(docOpen && !readOnly);
     actionDocumentProperties->setEnabled(docOpen);
-    actionCheck->setEnabled(docOpen && current->mode() == MODE_FA);
+    actionCheck->setEnabled(canCheck());
     // a diagram is compared; Geometry and Refresh belong to a diff tab (EDIT-MODE-15)
     actionCompare->setEnabled(true);
     actionGeometry->setEnabled(false);

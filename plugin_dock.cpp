@@ -59,6 +59,8 @@ enum DiagnosticColumn {
     columnElement,
     columnLine,
     columnMessage,
+    // shown after the rule, when a finding names its file
+    columnFile,
     columnsCount
 };
 
@@ -85,7 +87,9 @@ PluginDock::PluginDock(QWidget* parent):
     diagnosticsList = new QTreeWidget(tabWidget);
     diagnosticsList->setColumnCount(columnsCount);
     diagnosticsList->setHeaderLabels(QStringList() << tr("Severity") << tr("Rule") << tr("Element")
-                                                   << tr("Line") << tr("Message"));
+                                                   << tr("Line") << tr("Message") << tr("File"));
+    diagnosticsList->header()->moveSection(columnFile, columnElement);
+    diagnosticsList->setColumnHidden(columnFile, true);
     diagnosticsList->setRootIsDecorated(false);
     diagnosticsList->header()->setStretchLastSection(true);
     tabWidget->addTab(diagnosticsList, tr("Diagnostics"));
@@ -414,15 +418,23 @@ void PluginDock::runFinished(PluginRunner* run, EditorDocument* doc)
     showDiagnostics(r.diagnostics, doc);
 }
 
-void PluginDock::showDiagnostics(const QList<PluginDiagnostic>& diagnostics, EditorDocument* doc)
+void PluginDock::showDiagnostics(const QList<PluginDiagnostic>& diagnostics, EditorDocument* doc,
+                                 const QString& folder)
 {
     // the findings of this run replace the previous ones
     diagnosticsList->clear();
     disconnect(documentChanged);
     diagnosticsDocument = doc;
     stale = false;
+    bool files = false;
     for (const PluginDiagnostic& d: diagnostics) {
         QTreeWidgetItem* item = new QTreeWidgetItem(diagnosticsList);
+        if (!d.file.isEmpty()) {
+            files = true;
+            item->setText(columnFile, QDir::toNativeSeparators(folder.isEmpty() ? d.file
+                                                                                : QDir(folder).relativeFilePath(d.file)));
+            item->setData(columnFile, Qt::UserRole, d.file);
+        }
         item->setText(columnSeverity, severityText(d.severity));
         item->setText(columnRule, d.rule);
         item->setText(columnElement, d.element.isEmpty() ? QString() :
@@ -436,6 +448,8 @@ void PluginDock::showDiagnostics(const QList<PluginDiagnostic>& diagnostics, Edi
         item->setText(columnMessage, d.message);
         if (d.linked) item->setData(columnElement, Qt::UserRole, d.element);
     }
+    diagnosticsList->setColumnHidden(columnFile, !files);
+    if (files) diagnosticsList->resizeColumnToContents(columnFile);
     tabWidget->setTabText(tabWidget->indexOf(diagnosticsList),
                           tr("Diagnostics %1").arg(diagnostics.size()));
     if (!diagnostics.isEmpty()) tabWidget->setCurrentWidget(diagnosticsList);
@@ -458,13 +472,36 @@ void PluginDock::markStale()
     disconnect(documentChanged);
     for (int i = 0; i < diagnosticsList->topLevelItemCount(); i++) {
         QTreeWidgetItem* item = diagnosticsList->topLevelItem(i);
-        for (int c = 0; c < columnsCount; c++) item->setForeground(c, QBrush(Qt::gray));
+        // a finding of another file waits for an edit of that file
+        if (item->data(columnFile, Qt::UserRole).toString().isEmpty()) markStale(item);
+    }
+}
+
+void PluginDock::markStale(QTreeWidgetItem* item)
+{
+    for (int c = 0; c < columnsCount; c++) item->setForeground(c, QBrush(Qt::gray));
+}
+
+void PluginDock::fileEdited(const QString& file)
+{
+    if (file.isEmpty()) return;
+    for (int i = 0; i < diagnosticsList->topLevelItemCount(); i++) {
+        QTreeWidgetItem* item = diagnosticsList->topLevelItem(i);
+        if (item->data(columnFile, Qt::UserRole).toString() == file) markStale(item);
     }
 }
 
 void PluginDock::slotItemActivated(QTreeWidgetItem* item, int)
 {
-    if (!item || !diagnosticsDocument) return;
+    if (!item) return;
+    QString file = item->data(columnFile, Qt::UserRole).toString();
+    if (!file.isEmpty()) {
+        emit findingActivated(file, item->data(columnElement, Qt::UserRole).toString(),
+                              item->data(columnLine, Qt::UserRole).toInt(),
+                              item->data(columnLine, Qt::UserRole + 1).toInt());
+        return;
+    }
+    if (!diagnosticsDocument) return;
     QString id = item->data(columnElement, Qt::UserRole).toString();
     if (!id.isEmpty()) {
         emit diagnosticActivated(diagnosticsDocument.data(), id);

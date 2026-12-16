@@ -1,0 +1,2 @@
+== check
+[locked-unlocked] error CGML-FA-3.4-1 transition locked-unlocked carries no symbol

@@ -73,11 +73,17 @@ public:
     // the session parts of a running session, else nullptr
     PluginSessionControls* sessionControls(PluginRunner* run) const;
     PluginSessionTab* sessionTab(PluginRunner* run) const;
-    // the findings of a running session replace the shown ones (EDIT-PLUG-49)
-    void          showDiagnostics(const QList<PluginDiagnostic>& diagnostics, EditorDocument* doc);
+    // the findings of a running session replace the shown ones (EDIT-PLUG-49); folder: the paths
+    // of the File column are relative to it
+    void          showDiagnostics(const QList<PluginDiagnostic>& diagnostics, EditorDocument* doc,
+                                  const QString& folder = QString());
+    // the findings of the file describe it as it was
+    void          fileEdited(const QString& file);
 
 signals:
     void          diagnosticActivated(EditorDocument* doc, const QString& elementId);
+    // a finding that names its file: the element, or the line
+    void          findingActivated(const QString& file, const QString& elementId, int line, int column);
     // a finding of a text tab by its line (EDIT-PLUG-57)
     void          lineActivated(EditorDocument* doc, int line, int column);
     // a file a files result lists, by its absolute path
@@ -119,6 +125,7 @@ private:
     void          askClear(const QString& pluginId);
     void          askSave(const QString& pluginId);
     void          markStale();
+    static void   markStale(QTreeWidgetItem* item);
 
     QVBoxLayout*  runsLayout;
     QTabWidget*   tabWidget;

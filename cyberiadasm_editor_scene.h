@@ -84,6 +84,13 @@ public:
     const ArchNets* archNets() const { return netsOfArch.data(); }
     // the net of the selected port, wire or junction, -1 for none
     int archHighlightNet() const { return highlightedArchNet; }
+    // what has an error or a warning of the check, by the ids of the findings: the blocks of the
+    // elements, the ports and the wire ends are outlined till the next edit (EDIT-ARCH-15)
+    void setCheckMarks(const QStringList& ids);
+    bool checkMarked(const QString& element) const { return checkMarksOn && checkMarks.contains(element); }
+    // an export turns them off
+    bool checkMarksShown() const { return checkMarksOn; }
+    void setCheckMarksShown(bool on);
     // a file named relative to the document, opened by the window (EDIT-ARCH-13)
     void requestOpenFile(const QString& file);
     // F2 or a double click on a title band: the window asks for the new id (EDIT-ARCH-13)
@@ -350,6 +357,8 @@ private:
     bool                           archRelayoutPosted = false;
     QScopedPointer<ArchNets>       netsOfArch;
     int                            highlightedArchNet = -1;
+    QSet<QString>                  checkMarks;
+    bool                           checkMarksOn = true;
 	
     // int                            gridSize;
     // bool                           gridEnabled;

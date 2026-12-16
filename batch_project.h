@@ -24,13 +24,18 @@
 #ifndef CYBERIADA_BATCH_PROJECT
 #define CYBERIADA_BATCH_PROJECT
 
+#include <QList>
 #include <QString>
 
+struct PluginDiagnostic;
 class CyberiadaSMEditorWindow;
 
 // the verbs project ... (EDIT-PROJ-9): they act as the Project menu and ask nothing
 bool isProjectVerb(const QString& cmd);
 // the line of the script as written: the values may be quoted
 bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* error);
+// == check: a line "[<file>[:<line>[:<column>]]: ][<element>] <severity> <rule> <message>" per
+// finding, or none; the files are relative to the folder
+void printFindings(const QList<PluginDiagnostic>& findings, const QString& folder);
 
 #endif

@@ -693,6 +693,42 @@ add_project_test(check projects/findings/CYBERIADA.md)
 add_project_test(program projects/findings/box.graphml)
 add_project_test(none diagrams/hierarchy.graphml)
 
+# F7 and Check Project (EDIT-PROJ-6, EDIT-PROJ-13, EDIT-ARCH-15, EDIT-MODE-9): a case per rule in
+# projects/faults/, nothing in projects/box/; an edited tab; refused without a platform or a project
+function(add_check_test name input)
+  if(name MATCHES "reject$")
+    set(_result -DEXPECTED=4)
+  else()
+    set(_result -DEXPECTED=0
+                -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/check-${name}-output.txt)
+  endif()
+  add_test(NAME check-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${input}
+      -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-${name}.script
+      -DELEMENT_PATH=../elements
+      -DPLATFORM_PATH=platforms/good
+      -DNO_DUMP=1
+      ${_result}
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/check-${name}.out
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(check-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_check_test(faults projects/faults/CYBERIADA.md)
+add_check_test(clean projects/box/CYBERIADA.md)
+add_check_test(arch projects/faults/parts-arch.graphml)
+add_check_test(program projects/faults/events.graphml)
+add_check_test(automaton projects/faults/automaton.graphml)
+add_check_test(edited projects/box/box-arch.graphml)
+add_check_test(unsaved diagrams/hierarchy.graphml)
+add_check_test(undescribed-reject diagrams/hierarchy.graphml)
+add_check_test(outside-reject diagrams/hierarchy.graphml)
+
 # a project made in a fresh folder and one made inside it, or refused (EDIT-PROJ-4/5)
 function(add_new_project_test name expected_code)
   set(_work ${CMAKE_CURRENT_BINARY_DIR}/project-${name})
@@ -1409,6 +1445,7 @@ add_l4_test(indent)
 add_l4_test(markdown-formula)
 add_l4_test(elements)
 add_l4_test(platforms)
+add_l4_test(checks)
 add_l4_test(arch)
 add_l4_test(project)
 

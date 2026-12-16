@@ -249,6 +249,43 @@ QString ArchEditor::proposedId(const QString& type) const
     }
 }
 
+bool ArchEditor::reservedRecord(const QString& name)
+{
+    for (const char* reserved : RESERVED) {
+        if (name == reserved) return true;
+    }
+    return false;
+}
+
+QString ArchEditor::rangeText(const ElementParameter& parameter)
+{
+    return (parameter.hasMin ? QString::number(parameter.min) : QString()) + ".." +
+        (parameter.hasMax ? QString::number(parameter.max) : QString());
+}
+
+ArchEditor::ParameterFit ArchEditor::parameterFit(const ElementParameter& parameter, const QString& text,
+                                                  QString* normalized, bool* isDefault)
+{
+    if (normalized) *normalized = text;
+    if (isDefault) *isDefault = parameter.defaultValue.isString() && parameter.defaultValue.toString() == text;
+    if (!parameter.choices.isEmpty()) return parameter.choices.contains(text) ? valueFits : valueNotListed;
+    if (parameter.unit.isEmpty() && !parameter.hasMin && !parameter.hasMax && !parameter.defaultValue.isDouble()) {
+        return valueFits;
+    }
+    double number = 0;
+    QString written;
+    if (!quantity(text, parameter.unit, &number, &written)) return valueNoNumber;
+    if ((parameter.hasMin && number < parameter.min) || (parameter.hasMax && number > parameter.max)) {
+        return valueOutOfRange;
+    }
+    if (normalized) *normalized = written;
+    if (isDefault) {
+        *isDefault = parameter.defaultValue.isDouble() &&
+            qAbs(parameter.defaultValue.toDouble() - number) < EDIT_EPSILON * qMax(1.0, qAbs(number));
+    }
+    return valueFits;
+}
+
 bool ArchEditor::quantity(const QString& text, const QString& unit, double* value, QString* normalized)
 {
     QString prefixes;
@@ -653,11 +690,9 @@ bool ArchEditor::setParameter(const QString& id, const QString& name, const QStr
     }
     Cyberiada::ArchElement* element = archElement(id, error);
     if (!element) return false;
-    for (const char* reserved : RESERVED) {
-        if (name == reserved) {
-            *error = "'" + name + "' is not a parameter";
-            return false;
-        }
+    if (reservedRecord(name)) {
+        *error = "'" + name + "' is not a parameter";
+        return false;
     }
     QString type = str(element->get_element_type());
     const ElementDefinition* definition = ElementLibrary::instance().definition(type);
@@ -684,33 +719,23 @@ bool ArchEditor::setParameter(const QString& id, const QString& name, const QStr
             *error = "the type '" + type + "' has no parameter '" + name + "'";
             return false;
         }
-        bool numeric = !parameter->unit.isEmpty() || parameter->hasMin || parameter->hasMax ||
-            parameter->defaultValue.isDouble();
-        if (!removes && !parameter->choices.isEmpty()) {
-            if (!parameter->choices.contains(text)) {
+        if (!removes) {
+            QString normalized;
+            switch (parameterFit(*parameter, text, &normalized, &removes)) {
+            case valueNotListed:
                 *error = "'" + text + "' is not one of: " + parameter->choices.join(", ");
                 return false;
-            }
-            removes = parameter->defaultValue.isString() && parameter->defaultValue.toString() == text;
-        } else if (!removes && numeric) {
-            double number = 0;
-            QString normalized;
-            if (!quantity(text, parameter->unit, &number, &normalized)) {
+            case valueNoNumber:
                 *error = "'" + text + "' is not a number" +
                     (parameter->unit.isEmpty() ? QString() : " of " + parameter->unit);
                 return false;
-            }
-            if ((parameter->hasMin && number < parameter->min) || (parameter->hasMax && number > parameter->max)) {
-                *error = "'" + text + "' is out of " +
-                    (parameter->hasMin ? QString::number(parameter->min) : QString()) + ".." +
-                    (parameter->hasMax ? QString::number(parameter->max) : QString());
+            case valueOutOfRange:
+                *error = "'" + text + "' is out of " + rangeText(*parameter);
                 return false;
+            case valueFits:
+                text = normalized;
+                break;
             }
-            text = normalized;
-            removes = parameter->defaultValue.isDouble() && qAbs(parameter->defaultValue.toDouble() - number) <
-                EDIT_EPSILON * qMax(1.0, qAbs(number));
-        } else if (!removes && parameter->defaultValue.isString()) {
-            removes = parameter->defaultValue.toString() == text;
         }
     }
     std::string record = toStd(name);

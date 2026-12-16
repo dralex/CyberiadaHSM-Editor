@@ -1,0 +1,7 @@
+== check
+[c2] error PROG-2 the platform ArduinoUno has no component type 'motor'
+[c3] error PROG-2 the component 'bare' has no type/
+[idle] warning PROG-3 ko.CLICK: the program has no part 'ko'
+[t2] warning PROG-3 ok.PUSH: the part 'ok' (button) has no event 'PUSH'
+[t5] warning PROG-3 ALARM: nothing of the platform ArduinoUno raises the event
+[t6] warning PROG-3 led13.ON: the part 'led13' (led) has no event 'ON'

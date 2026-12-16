@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.15 (2026-12-16), stages 6b and 6c, the platforms and the execution context,
+**Document version:** 0.16 (2026-12-16), stage 6d, the checks, done; 0.15 (2026-12-16), stages 6b and 6c, the platforms and the execution context,
 done; 0.14 (2026-12-16), stage 6 specified: `PlatformCatalog` with the project HAL,
 `ExecutionContext`, the checks with their rules, the implicit view of any program; 0.13
 (2026-12-15), the comment links edited (`EDIT-ARCH-25`); 0.12
@@ -654,31 +654,35 @@ findings `{rule, severity, file, element, line, column, message}`.
 | Rule | Severity | Finding |
 |---|---|---|
 | ARCH-1..8 | error | the library's (`check_arch()`) |
-| ARCH-9 | error | an unknown or unreadable type; a port or a parameter not of the definition; a value of another unit, out of the choices or the range; a required parameter not set; with the findings of the definition itself (ELEMENTS.md, Reading a definition), once a definition |
+| ARCH-9 | error | an unknown or unreadable type; a port or a parameter not of the definition; a value of another unit, out of the choices or the range; a required parameter not set |
+| `element-*`, `platform-json` | of the rule | the findings of a definition (ELEMENTS.md, Reading a definition), of a platform description or a project HAL used, with its file, once a file |
 | ARCH-10 | error | a connection or a net of kinds that may not be wired |
-| ARCH-11 | error | a `device` without a driver on the platform; a setting `<component>.<parameter>/` of an element that is no board, or naming no parameter of a module or of a built-in instance |
-| ARCH-12 | error | a port a driver parameter names, or with `requires`, whose net has not exactly one numbered board pin, or a pin without the capability |
+| ARCH-11 | error | a `device` without a driver on the platform; a setting `<component>.<parameter>/` of an element that is no board, or naming no parameter of a module or of a built-in instance, or out of its values |
+| ARCH-12 | error | a port a driver parameter names, or with `requires`, whose net has not exactly one numbered board pin (none is allowed for a parameter that may be left out), or a pin without the capability |
 | ARCH-13 | error | a board pin of two driven elements whose ports are not all `shared` |
 | ARCH-14 | error | a driven element named as a module or a built-in instance |
-| ARCH-15 | error | a connection of two levels that are not neighbours; a `system` on another level than its diagram's |
+| ARCH-15 | error | a connection of two levels that are not neighbours; a `system` in a level of another kind than the `level/` of its diagram |
 | ARCH-16 | error | `architecture/` missing, unreadable, of another kind or in a cycle; a `system` without it; a stored port the architecture has not |
 | `arch-board` | warning | a board that is not the one of the platform |
 | `arch-run` | error | `run/` naming a missing file, no state machine, or a program of another platform |
 | `arch-junction` | warning | a junction with fewer than two wires |
-| PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the drivers and the events are not checked |
+| `graphml-read` | error | a linked diagram that cannot be read |
+| CGML-FA-* | error | the rules of an automaton (`check_fa()`), the only ones of its program |
+| PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the parts and the events are not checked; an architecture of systems, with no board and no device, needs none |
 | PROG-2 | error | a `CGML_COMPONENT` whose `type/` is neither a module nor a driver of the platform nor `constants` |
-| PROG-3 | warning | an event nothing raises: `<id>.<EVENT>` of an unknown instance or not of its driver; a plain event that is no signal of a module, when no module delivers any event (`inputEvents`, the serial port of the Uno) |
+| PROG-3 | warning | an event nothing raises: `<id>.<EVENT>` of an unknown instance or not of its driver; a plain event that is no signal of a module and is not named in the code (the program raises it), when no module delivers any event (`inputEvents`, the serial port of the Uno) |
 
 * Without a description of the platform ARCH-11..14, `arch-board`, PROG-2 and PROG-3 are left out.
 * Document > Check (F7) works in an architecture tab and in a state machine tab whose `platform/` is
   described. Project > Check Project (Shift+F7) checks `CYBERIADA.md`, every architecture and program
   entry and the programs of `run/`, each file once; `data.json` from stage 7.
 * A file open in a tab is checked as edited there, the others as saved.
-* The Diagnostics have a File column when the findings name more than one file; a row opens its file
-  and selects the element, or goes to the line.
+* A finding of another file than the tab's, and every one of Check Project, names its file in a File
+  column, shown only then; a row opens its file and selects the element, or goes to the line; an edit
+  greys the rows of its file.
 * `ArchElementItem` draws a red outline when its element, one of its ports or its wires' end there has
-  an error or a warning. The outlines of a tab go with its next edit, as the Diagnostics turn grey,
-  and are never exported.
+  an error or a warning, after Check Project in the open tabs too. The outlines of a tab go with its
+  next edit, as the Diagnostics turn grey, and are never exported.
 * After Check Project the entries of the dock with errors or warnings are marked until the next
   check or a change of the project.
 
@@ -699,8 +703,8 @@ recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `cre
 | Verb or option | Effect |
 |---|---|
 | `--dump-project` | the project, its entries in the order of the text, the findings (stage 5); the sync state later |
-| `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs; `project check` prints `== check` and a `<file>: [<element>] <severity> <rule> <message>` per finding, or `none` |
-| `check` | F7 in an architecture or a program tab: the same lines without the file |
+| `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs; `project check` prints `== check` and a `<file>[:<line>[:<column>]]: [<element>] <severity> <rule> <message>` per finding, or `none` |
+| `check` | F7 in an architecture, an automaton or a program tab: the same lines, the file only of a finding of another one |
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts `architecture`, `program`, `data`, `ontology`, `git`, `gitignore`; the values are quoted as those of a plugin |
 | `project architecture` | Project > Architecture: the architecture that runs the active program, its implicit view, or the first entry |
 | `project create-architecture [<file>] [link=no]` | from the active program |
@@ -752,7 +756,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 3 | the `arch` mode, read-only: open, draw, the properties, the dump | 1, 2; done |
 | 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties; 4d the link icons and the sub-architectures | 3; done |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1; done |
-| 6 | 6b the platforms of hsm-to-c, done; 6c PlatformCatalog, ExecutionContext, done; 6d Checks with Check Project; 6e the implicit view, Create Architecture | 4, document 6 |
+| 6 | 6b the platforms of hsm-to-c, done; 6c PlatformCatalog, ExecutionContext, done; 6d Checks with Check Project, done; 6e the implicit view, Create Architecture | 4, document 6 |
 | 7 | the design of the data screen; DataModel with DATA-1..13; SyncEngine and Sync Configuration..., the programs out of sync | 6, the hsm-to-c instances |
 | 8 | the Recorder, CsvStore, the record tab, Records | 5, the hsm-to-c monitor session |
 | 9 | the visualisation of the records | a later design |

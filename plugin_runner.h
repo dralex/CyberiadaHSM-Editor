@@ -68,6 +68,8 @@ struct PluginDiagnostic {
     int column = 0;
     // false when the document has no such element (set by the window)
     bool linked = true;
+    // absolute, of a finding of another file than the document's (EDIT-PROJ-6); a plugin gives none
+    QString file;
 };
 
 // what became of a metainformation key the action declares (EDIT-PLUG-34)

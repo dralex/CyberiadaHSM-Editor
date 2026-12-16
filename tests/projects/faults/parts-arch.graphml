@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-Architecture-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <graph id="G" edgedefault="directed">
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">name/ Faults of the parts
+
+platform/ ArduinoUno
+
+geometry/ short</data>
+    </node>
+    <node id="uno">
+      <data key="dName">uno</data>
+      <data key="dData">type/ arduino-uno-r3
+
+run/ other.graphml
+
+timer.tickMs/ 50
+
+serial.speed/ 9600
+
+spi.mode/ 0
+
+led13.activeLow/ 2</data>
+      <data key="dGeometry"><rect x="0" y="0" width="300" height="240"/></data>
+      <graph id="uno:">
+        <node id="uno:D2"><data key="dVertex">port</data><data key="dName">D2</data></node>
+        <node id="uno:D3"><data key="dVertex">port</data><data key="dName">D3</data></node>
+        <node id="uno:D7"><data key="dVertex">port</data><data key="dName">D7</data></node>
+        <node id="uno:D8"><data key="dVertex">port</data><data key="dName">D8</data></node>
+        <node id="uno:D9"><data key="dVertex">port</data><data key="dName">D9</data></node>
+        <node id="uno:D10"><data key="dVertex">port</data><data key="dName">D10</data></node>
+        <node id="uno:A5"><data key="dVertex">port</data><data key="dName">A5</data></node>
+        <node id="uno:A0"><data key="dVertex">port</data><data key="dName">A0</data></node>
+        <node id="uno:D11"><data key="dVertex">port</data><data key="dName">D11</data></node>
+      </graph>
+    </node>
+    <node id="bit">
+      <data key="dName">bit</data>
+      <data key="dData">type/ bbc-microbit-v1
+
+run/ gone.graphml</data>
+      <data key="dGeometry"><rect x="0" y="300" width="300" height="240"/></data>
+    </node>
+    <node id="ghost">
+      <data key="dName">ghost</data>
+      <data key="dData">type/ teapot</data>
+      <data key="dGeometry"><rect x="420" y="0" width="100" height="60"/></data>
+    </node>
+    <node id="odd">
+      <data key="dName">odd</data>
+      <data key="dData">type/ odd</data>
+      <data key="dGeometry"><rect x="420" y="80" width="100" height="60"/></data>
+    </node>
+    <node id="fan">
+      <data key="dName">fan</data>
+      <data key="dData">type/ fan</data>
+      <data key="dGeometry"><rect x="420" y="160" width="100" height="60"/></data>
+    </node>
+    <node id="r1">
+      <data key="dName">r1</data>
+      <data key="dData">type/ resistor</data>
+      <data key="dGeometry"><rect x="420" y="240" width="100" height="60"/></data>
+      <graph id="r1:">
+        <node id="r1:3"><data key="dVertex">port</data><data key="dName">3</data></node>
+      </graph>
+    </node>
+    <node id="r2">
+      <data key="dName">r2</data>
+      <data key="dData">type/ resistor
+
+R/ 10 kV
+
+colour/ red</data>
+      <data key="dGeometry"><rect x="420" y="320" width="100" height="60"/></data>
+    </node>
+    <node id="r3">
+      <data key="dName">r3</data>
+      <data key="dData">type/ resistor
+
+R/ 10 kOhm
+
+timer.tickMs/ 10</data>
+      <data key="dGeometry"><rect x="420" y="400" width="100" height="60"/></data>
+    </node>
+    <node id="lcd">
+      <data key="dName">lcd</data>
+      <data key="dData">type/ lcd1602-i2c
+
+address/ 0x2F</data>
+      <data key="dGeometry"><rect x="420" y="480" width="120" height="110"/></data>
+      <graph id="lcd:">
+        <node id="lcd:SDA"><data key="dVertex">port</data><data key="dName">SDA</data></node>
+        <node id="lcd:SCL"><data key="dVertex">port</data><data key="dName">SCL</data></node>
+      </graph>
+    </node>
+    <node id="timer">
+      <data key="dName">timer</data>
+      <data key="dData">type/ led
+
+color/ red</data>
+      <data key="dGeometry"><rect x="640" y="0" width="100" height="60"/></data>
+      <graph id="timer:">
+        <node id="timer:anode"><data key="dVertex">port</data><data key="dName">anode</data></node>
+      </graph>
+    </node>
+    <node id="led13">
+      <data key="dName">led13</data>
+      <data key="dData">type/ led</data>
+      <data key="dGeometry"><rect x="640" y="80" width="100" height="60"/></data>
+      <graph id="led13:">
+        <node id="led13:anode"><data key="dVertex">port</data><data key="dName">anode</data></node>
+      </graph>
+    </node>
+    <node id="left">
+      <data key="dName">left</data>
+      <data key="dData">type/ button</data>
+      <data key="dGeometry"><rect x="640" y="160" width="100" height="60"/></data>
+      <graph id="left:">
+        <node id="left:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <node id="right">
+      <data key="dName">right</data>
+      <data key="dData">type/ button</data>
+      <data key="dGeometry"><rect x="640" y="240" width="100" height="60"/></data>
+      <graph id="right:">
+        <node id="right:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <node id="both">
+      <data key="dName">both</data>
+      <data key="dData">type/ button</data>
+      <data key="dGeometry"><rect x="640" y="320" width="100" height="60"/></data>
+      <graph id="both:">
+        <node id="both:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <node id="none">
+      <data key="dName">none</data>
+      <data key="dData">type/ button</data>
+      <data key="dGeometry"><rect x="640" y="400" width="100" height="60"/></data>
+    </node>
+    <node id="in1">
+      <data key="dName">in1</data>
+      <data key="dData">type/ pin</data>
+      <data key="dGeometry"><rect x="640" y="480" width="60" height="24"/></data>
+      <graph id="in1:">
+        <node id="in1:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <edge id="w1" source="uno:D2" target="timer:anode"/>
+    <edge id="w2" source="uno:D3" target="led13:anode"/>
+    <edge id="w3" source="uno:D7" target="left:1"/>
+    <edge id="w4" source="uno:D7" target="right:1"/>
+    <edge id="w5" source="uno:D8" target="both:1"/>
+    <edge id="w6" source="uno:D9" target="both:1"/>
+    <edge id="w7" source="uno:D10" target="lcd:SDA"/>
+    <edge id="w8" source="uno:A5" target="lcd:SCL"/>
+    <edge id="w9" source="uno:A0" target="in1:1"/>
+    <edge id="w10" source="uno:D11" target="r1:3"/>
+  </graph>
+</graphml>

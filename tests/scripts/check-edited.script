@@ -1,0 +1,7 @@
+# the architecture is checked as edited in its tab, the others as saved
+delete w1
+rename-element lamp timer
+project check
+undo
+undo
+project check

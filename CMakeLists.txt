@@ -164,6 +164,7 @@ add_library(CyberiadaEditorCore STATIC
   smeditor_window.cpp
   smeditor_window_arch.cpp
   smeditor_window_project.cpp
+  smeditor_window_check.cpp
   document_mode.h document_mode.cpp
   editor_document.h editor_document.cpp
   text_document.h text_document.cpp
@@ -191,6 +192,7 @@ add_library(CyberiadaEditorCore STATIC
   project_maker.h project_maker.cpp
   project_view.h project_view.cpp
   arch_reference.h arch_reference.cpp
+  project_checks.h project_checks.cpp
   arch_layout.h arch_layout.cpp
   arch_router.h arch_router.cpp
   timing_log.h timing_log.cpp

@@ -886,6 +886,14 @@ int ArchNets::portNet(const QString& element, const QString& port) const
     return i == nodes.constEnd() ? -1 : find(i.value());
 }
 
+QString ArchNets::portKind(const QString& element, const QString& port, QString* voltage) const
+{
+    auto i = nodes.constFind(portKey(element, port));
+    if (i == nodes.constEnd()) return QString();
+    if (voltage) *voltage = voltages.at(i.value());
+    return kinds.at(i.value());
+}
+
 int ArchNets::junctionNet(const QString& id) const
 {
     auto i = nodes.constFind(junctionKey(id));

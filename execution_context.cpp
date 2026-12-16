@@ -100,12 +100,25 @@ BoardPins::BoardPins(const ArchLayout& layout, const ArchNets& nets, const Platf
     }
 }
 
+// the document is of the language the platform is described for, or of none
+static bool sameLanguage(const Cyberiada::Document* document, const PlatformDescription& platform)
+{
+    const QString language = str(document->meta().get_string(METAINFORMATION_KEY_PLATFORM_LANGUAGE));
+    return language.isEmpty() || language == platform.language;
+}
+
+bool ExecutionContext::described(const Cyberiada::Document* document)
+{
+    const PlatformDescription* platform =
+        PlatformCatalog::instance().platform(str(document->meta().get_string(CYBERIADA_META_PLATFORM)));
+    return platform && sameLanguage(document, *platform);
+}
+
 PlatformDescription ExecutionContext::platformOf(const Cyberiada::Document* document, const QString& file)
 {
     const QString id = str(document->meta().get_string(CYBERIADA_META_PLATFORM));
     PlatformDescription platform = PlatformCatalog::instance().forFile(id, file);
-    const QString language = str(document->meta().get_string(METAINFORMATION_KEY_PLATFORM_LANGUAGE));
-    if (!language.isEmpty() && language != platform.language) platform.readable = false;
+    if (!sameLanguage(document, platform)) platform.readable = false;
     return platform;
 }
 

@@ -1,0 +1,5 @@
+# an architecture of no file: run/ has nothing to be relative to
+new-architecture ArduinoUno arduino-uno-r3
+new-element button ok 420 0
+set-run board box.graphml
+check

@@ -1,0 +1,49 @@
+== check
+CYBERIADA.md:11:3: [] error PROJ-2 file not found: gone.graphml
+parts-arch.graphml: [uno] error arch-run run/ other.graphml is of the platform Nowhere, the architecture of ArduinoUno
+parts-arch.graphml: [bit] error arch-run run/ gone.graphml: no such file
+parts-arch.graphml: [ghost] error ARCH-9 the element library has no type 'teapot'
+elements/odd.json:5: [] error element-json missing comma (column 5)
+parts-arch.graphml: [odd] error ARCH-9 the definition of the type 'odd' is broken
+elements/fan.json: [] warning element-field blades: unknown field
+parts-arch.graphml: [r1:3] error ARCH-9 the type 'resistor' has no port '3'
+parts-arch.graphml: [r1] error ARCH-9 the parameter 'R' is not set
+parts-arch.graphml: [r2] error ARCH-9 R: '10 kV' is not a number of Ohm
+parts-arch.graphml: [r2] error ARCH-9 the type 'resistor' has no parameter 'colour'
+parts-arch.graphml: [lcd] error ARCH-9 address: '0x2F' is not one of: 0x27, 0x3F
+parts-arch.graphml: [uno] error ARCH-11 serial.speed: the component 'serial' has no parameter 'speed'
+parts-arch.graphml: [uno] error ARCH-11 spi.mode: the platform ArduinoUno has no component 'spi'
+parts-arch.graphml: [uno] error ARCH-11 led13.activeLow: '2' is not one of: 0, 1
+parts-arch.graphml: [bit] warning arch-board the board of the platform ArduinoUno is arduino-uno-r3
+parts-arch.graphml: [r3] error ARCH-11 timer.tickMs: only a board has settings of the platform
+parts-arch.graphml: [fan] error ARCH-11 the platform ArduinoUno has no driver of the type 'fan'
+parts-arch.graphml: [lcd] error ARCH-12 lcd.SDA needs a pin with i2c-sda, uno.D10 has none
+parts-arch.graphml: [timer] error ARCH-14 the name 'timer' is of a component of the platform ArduinoUno
+parts-arch.graphml: [led13] error ARCH-14 the name 'led13' is of a component of the platform ArduinoUno
+parts-arch.graphml: [right] error ARCH-13 uno.D7 is used by left.1 and right.1
+parts-arch.graphml: [both] error ARCH-12 both.1 is wired to several pins: uno.D8, uno.D9
+parts-arch.graphml: [none] error ARCH-12 none.1 is wired to no pin of the board
+wires-arch.graphml: [w1] error ARCH-10 pc.USB (usb) cannot be wired to r1.1 (pin)
+wires-arch.graphml: [w2] error ARCH-10 v5.1 (5 V) cannot be wired to v3.1 (3.3 V)
+wires-arch.graphml: [gnd] error ARCH-10 v9.1 (power) and gnd.1 (ground) are in one net
+wires-arch.graphml: [j1] warning arch-junction the junction has one wire
+wires-arch.graphml: [j3] warning arch-junction the junction has no wires
+levels-arch.graphml: [plan] error ARCH-7 level plan: time/ fast is not a time
+levels-arch.graphml: [robot] error ARCH-15 the system is on the level scenario, its diagram is of the level reaction
+levels-arch.graphml: [w1] error ARCH-15 pc.USB and pc2.USB are on levels that are not neighbours
+systems-arch.graphml: [bare] error ARCH-16 a system needs its architecture/
+systems-arch.graphml: [gone] error ARCH-16 architecture/ gone-arch.graphml: there is no such file
+systems-arch.graphml: [self] error ARCH-16 architecture/ systems-arch.graphml: the references of the architectures make a cycle
+systems-arch.graphml: [foreign] error ARCH-16 architecture/ events.graphml: the file is not an architecture
+systems-arch.graphml: [broken] error ARCH-16 architecture/ broken.graphml: the file cannot be read as a diagram
+systems-arch.graphml: [robot:wifi] error ARCH-16 robot-arch.graphml has no boundary port 'wifi'
+events.graphml: [c2] error PROG-2 the platform ArduinoUno has no component type 'motor'
+events.graphml: [c3] error PROG-2 the component 'bare' has no type/
+events.graphml: [idle] warning PROG-3 ko.CLICK: the program has no part 'ko'
+events.graphml: [t2] warning PROG-3 ok.PUSH: the part 'ok' (button) has no event 'PUSH'
+events.graphml: [t5] warning PROG-3 ALARM: nothing of the platform ArduinoUno raises the event
+events.graphml: [t6] warning PROG-3 led13.ON: the part 'led13' (led) has no event 'ON'
+lapki.graphml: [] info PROG-1 the platform ArduinoUno is described for C, not for C++: the parts and the events are not checked
+broken.graphml: [] error graphml-read the file cannot be read as a diagram
+automaton.graphml: [locked-unlocked] error CGML-FA-3.4-1 transition locked-unlocked carries no symbol
+other.graphml: [] info PROG-1 the platform Nowhere has no description: the parts and the events are not checked

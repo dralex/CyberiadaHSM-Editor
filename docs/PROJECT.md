@@ -369,7 +369,7 @@ red outline on an element with findings):
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts are `architecture`, `program`, `data`, `ontology`, `git`, `gitignore` |
 | `project architecture` | Architecture: the one that runs the active program, else its implicit view |
 | `project create-architecture [<file>] [link=no]` | from the active program |
-| `check` | F7 of an architecture or a program tab |
+| `check` | F7 of an architecture, an automaton or a program tab |
 | `--dump-platforms`, `--dump-context` | the platforms found; what the active program sees |
 | `project record --simulator <scenario>`, `project import-record`, `--dump-record` | the records (DATA.md) |
 | `new-element <type> <id> [x y]`, `rename-element <id> <new id>`, `set-param <element> <name> <value>` | the architecture |

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-Architecture-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <graph id="G" edgedefault="directed">
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">name/ Faults of the systems
+
+geometry/ short</data>
+    </node>
+    <node id="bare">
+      <data key="dName">bare</data>
+      <data key="dData">type/ system</data>
+      <data key="dGeometry"><rect x="0" y="0" width="160" height="60"/></data>
+    </node>
+    <node id="gone">
+      <data key="dName">gone</data>
+      <data key="dData">type/ system
+
+architecture/ gone-arch.graphml</data>
+      <data key="dGeometry"><rect x="0" y="80" width="160" height="60"/></data>
+    </node>
+    <node id="self">
+      <data key="dName">self</data>
+      <data key="dData">type/ system
+
+architecture/ systems-arch.graphml</data>
+      <data key="dGeometry"><rect x="0" y="160" width="160" height="60"/></data>
+    </node>
+    <node id="foreign">
+      <data key="dName">foreign</data>
+      <data key="dData">type/ system
+
+architecture/ events.graphml</data>
+      <data key="dGeometry"><rect x="0" y="240" width="160" height="60"/></data>
+    </node>
+    <node id="broken">
+      <data key="dName">broken</data>
+      <data key="dData">type/ system
+
+architecture/ broken.graphml</data>
+      <data key="dGeometry"><rect x="0" y="320" width="160" height="60"/></data>
+    </node>
+    <node id="robot">
+      <data key="dName">robot</data>
+      <data key="dData">type/ system
+
+architecture/ robot-arch.graphml</data>
+      <data key="dGeometry"><rect x="300" y="0" width="160" height="60"/></data>
+      <graph id="robot:">
+        <node id="robot:usb"><data key="dVertex">port</data><data key="dName">usb</data></node>
+        <node id="robot:wifi"><data key="dVertex">port</data><data key="dName">wifi</data></node>
+      </graph>
+    </node>
+    <node id="pc">
+      <data key="dName">pc</data>
+      <data key="dData">type/ pc</data>
+      <data key="dGeometry"><rect x="600" y="0" width="120" height="60"/></data>
+      <graph id="pc:">
+        <node id="pc:USB"><data key="dVertex">port</data><data key="dName">USB</data></node>
+      </graph>
+    </node>
+    <edge id="w1" source="robot:usb" target="pc:USB"/>
+    <edge id="w2" source="robot:wifi" target="pc:USB"/>
+  </graph>
+</graphml>

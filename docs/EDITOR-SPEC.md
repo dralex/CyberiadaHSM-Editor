@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.111 (2026-12-16), the platforms and the execution context implemented (stage
+**Document version:** 0.112 (2026-12-16), the checks of the architectures, the programs and the
+project implemented (stage 6d, `EDIT-PROJ-6`, `13`, `EDIT-ARCH-15`, `EDIT-MODE-9`, `EDIT-PLUG-15`); 0.111 (2026-12-16), the platforms and the execution context implemented (stage
 6c, `EDIT-PROJ-4`, `10`, the display of `13`, `EDIT-ARCH-2`, `3`, `12`, `EDIT-PLUG-67`); 0.110 (2026-12-16), the platforms, the execution context, the checks of a
 project and the implicit architecture specified in detail (stage 6, `EDIT-PROJ-3`, `4`, `6`, `9`,
 `10`, `13`, `EDIT-ARCH-2`, `12`, `15`, `16`, `EDIT-MODE-9`, `EDIT-PLUG-15`, `67`); 0.109 (2026-12-15), the comment links of an architecture (`EDIT-ARCH-25`,
@@ -935,8 +936,9 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   *design*
 - `EDIT-PLUG-15` MUST [A]: the findings of a run are shown in Diagnostics; a click selects and
   centres the element, a finding whose element is absent has no link, and the findings turn
-  grey once the document changes. Findings of more than one file (`EDIT-PROJ-6`) have a File
-  column and a row opens its file. *design*
+  grey once the document changes. A finding of another file than the tab's and those of Check
+  Project (`EDIT-PROJ-6`) name the file in a File column, shown only then; a row opens its file,
+  an edit of the file greys its rows. *design*
 - `EDIT-PLUG-16` MUST [A]: a `files` result lists the new and changed files under the action's
   outdir in the path order; a listed file whose extension a text mode knows (`EDIT-MODE-13`)
   is a link that opens it in a text tab, a `.graphml` one in a diagram tab. *design*
@@ -2672,7 +2674,7 @@ the tools, the drags, the dialogs and the Properties editing (stage 4c): the sta
 are implemented but those of the checks, the implicit view and the execution context. 0.103
 specifies the sub-architectures (stage 4d): `EDIT-ARCH-18..21`; 0.104 implements them. 0.110
 details the checks, the implicit view and the execution context (stage 6); 0.111 implements the
-last one (stage 6c).
+last one (stage 6c), 0.112 the checks (stage 6d).
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the

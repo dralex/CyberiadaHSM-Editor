@@ -113,6 +113,17 @@ struct FindMarksGuard {
 	~FindMarksGuard() { scene->setFindMarksShown(shown); }
 };
 
+// nor the outlines of a check (EDIT-ARCH-15)
+struct CheckMarksGuard {
+	CyberiadaSMEditorScene* scene;
+	bool shown;
+	explicit CheckMarksGuard(CyberiadaSMEditorScene* s): scene(s), shown(s->checkMarksShown())
+	{
+		scene->setCheckMarksShown(false);
+	}
+	~CheckMarksGuard() { scene->setCheckMarksShown(shown); }
+};
+
 bool renderScene(CyberiadaSMEditorScene* scene, const QString& path, QString* error, int dpi,
 				 const QString& fontFamily, const QString& sourceFile, const QString& title)
 {
@@ -124,6 +135,7 @@ bool renderScene(CyberiadaSMEditorScene* scene, const QString& path, QString* er
 	scene->clearSelection();
 	RunMarksGuard marks(scene);
 	FindMarksGuard finds(scene);
+	CheckMarksGuard checks(scene);
 	ExportGuard guard(fontFamily);
 	// the image is the diagram's own size: the union of the visible items (the SM
 	// border, or the document bounding geometry across several machines) with no

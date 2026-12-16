@@ -1,0 +1,5 @@
+== check
+box-arch.graphml: [ok] error ARCH-12 ok.1 is wired to no pin of the board
+box-arch.graphml: [timer] error ARCH-14 the name 'timer' is of a component of the platform ArduinoUno
+== check
+none

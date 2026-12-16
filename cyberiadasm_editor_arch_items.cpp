@@ -47,6 +47,9 @@ static const double WIRE_HIT_WIDTH = 6;
 // the half side of the handle at the end of a selected wire, as of a transition's points
 static const double HANDLE_HALF = 4;
 static const QColor HANDLE_COLOR(Qt::green);
+// an element with a finding of the check (EDIT-ARCH-15)
+static const QColor CHECK_COLOR(Qt::red);
+static const double CHECK_WIDTH = 2;
 static const double ARROW_SIZE = 8;
 static const double ARROW_HALF_ANGLE = M_PI / 6;
 // the ? of an unknown type in the symbol square
@@ -781,6 +784,14 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
         QColor c = inHighlightedNet(net) ? settings.getSelectionColor() : QColor(Qt::black);
         ArchPortItem::paintPort(painter, port.pos, port.side, port.name, c, dimmed && !inHighlightedNet(net),
                                 ArchPortItem::style(*p, port));
+    }
+    const CyberiadaSMEditorScene* s = archScene();
+    if (s && s->checkMarked(elementId)) {
+        // within the block: the selection keeps its border
+        const double inset = CHECK_WIDTH / 2 + (isSelected() ? settings.getSelectionBorderWidth() : 0);
+        painter->setPen(QPen(CHECK_COLOR, CHECK_WIDTH));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawRect(r.adjusted(inset, inset, -inset, -inset));
     }
 }
 

@@ -82,6 +82,7 @@ const DefaultKeys DEFAULT_KEYS[] = {
     { "actionClosePanel",       "Esc",                  QKeySequence::UnknownKey },
     { "actionDocumentProperties", "Alt+Return",         QKeySequence::UnknownKey },
     { "actionCheck",            "F7",                   QKeySequence::UnknownKey },
+    { "actionCheckProject",     "Shift+F7",             QKeySequence::UnknownKey },
     { "actionNextChange",       "Alt+Down",             QKeySequence::UnknownKey },
     { "actionPreviousChange",   "Alt+Up",               QKeySequence::UnknownKey },
     { "actionSessionStep",      "F10",                  QKeySequence::UnknownKey },
