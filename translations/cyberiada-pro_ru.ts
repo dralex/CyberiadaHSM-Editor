@@ -41,7 +41,7 @@
 <context>
     <name>ArchEditor</name>
     <message>
-        <location filename="../arch_edit.cpp" line="+211"/>
+        <location filename="../arch_edit.cpp" line="+215"/>
         <source>&apos;%1&apos; is not a board of the element library</source>
         <translation>«%1» не является платой из библиотеки элементов</translation>
     </message>
@@ -54,7 +54,7 @@
 <context>
     <name>ArchElementItem</name>
     <message>
-        <location filename="../cyberiadasm_editor_arch_items.cpp" line="+800"/>
+        <location filename="../cyberiadasm_editor_arch_items.cpp" line="+804"/>
         <source>Open the program %1</source>
         <translation>Открыть программу %1</translation>
     </message>
@@ -72,7 +72,7 @@
 <context>
     <name>ArchItem</name>
     <message>
-        <location line="-660"/>
+        <location line="-661"/>
         <source>net: %1</source>
         <translation>связь: %1</translation>
     </message>
@@ -274,7 +274,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorScene</name>
     <message>
-        <location filename="../cyberiadasm_editor_scene.cpp" line="+1396"/>
+        <location filename="../cyberiadasm_editor_scene.cpp" line="+1409"/>
         <location line="+35"/>
         <location line="+152"/>
         <location line="+35"/>
@@ -306,7 +306,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="-126"/>
         <location line="+134"/>
         <location line="+216"/>
-        <location filename="../cyberiadasm_editor_scene_arch.cpp" line="+434"/>
+        <location filename="../cyberiadasm_editor_scene_arch.cpp" line="+615"/>
         <source>New comment</source>
         <translation>Новый комментарий</translation>
     </message>
@@ -369,7 +369,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorSubjectItem</name>
     <message>
-        <location filename="../cyberiadasm_editor_subject_item.cpp" line="+489"/>
+        <location filename="../cyberiadasm_editor_subject_item.cpp" line="+532"/>
         <source>Delete Link</source>
         <translation>Удалить связь с предметом комментирования</translation>
     </message>
@@ -387,7 +387,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorTransitionItem</name>
     <message>
-        <location filename="../cyberiadasm_editor_transition_item.cpp" line="+1365"/>
+        <location filename="../cyberiadasm_editor_transition_item.cpp" line="+1368"/>
         <source>Delete point</source>
         <translation>Удалить точку</translation>
     </message>
@@ -413,7 +413,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">«%1» не является платой библиотеки элементов</translation>
     </message>
     <message>
-        <location line="+195"/>
+        <location line="+197"/>
         <location filename="../smeditor_window_project.cpp" line="+122"/>
         <source>Architecture</source>
         <translation>Архитектура</translation>
@@ -1313,7 +1313,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+7"/>
         <location line="+7"/>
-        <location filename="../smeditor_window_arch.cpp" line="+316"/>
+        <location filename="../smeditor_window_arch.cpp" line="+351"/>
         <source>Rename</source>
         <translation>Переименование</translation>
     </message>
@@ -1336,7 +1336,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+1"/>
         <location line="+5"/>
         <location line="+2272"/>
-        <location filename="../smeditor_window_arch.cpp" line="-23"/>
+        <location filename="../smeditor_window_arch.cpp" line="-26"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
@@ -1432,7 +1432,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="-660"/>
         <location line="+55"/>
         <location line="+605"/>
-        <location filename="../smeditor_window_arch.cpp" line="+53"/>
+        <location filename="../smeditor_window_arch.cpp" line="+56"/>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
@@ -1876,7 +1876,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_arch.cpp" line="-206"/>
+        <location filename="../smeditor_window_arch.cpp" line="-239"/>
         <source>Wire</source>
         <translation>Провод</translation>
     </message>
@@ -1926,7 +1926,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Архитектура...</translation>
     </message>
     <message>
-        <location line="+126"/>
+        <location line="+159"/>
         <source>Rename Level</source>
         <translation>Переименовать слой</translation>
     </message>
@@ -1951,13 +1951,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сначала сохраните архитектуру: ссылка на другую содержит локальный путь относительно файла.</translation>
     </message>
     <message>
-        <location line="+34"/>
-        <location line="+17"/>
+        <location line="+53"/>
+        <location line="+21"/>
         <source>New Architecture</source>
         <translation>Новая архитектура</translation>
     </message>
     <message>
-        <location line="-13"/>
+        <location line="-15"/>
         <source>Empty for an architecture of other systems, which runs no program itself</source>
         <translation>Пусто для архитектуры из других систем, которая не исполняет программ</translation>
     </message>
@@ -1967,12 +1967,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Платформа:</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>(none)</source>
         <translation>(нет)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Board:</source>
         <translation>Плата:</translation>
     </message>
@@ -2023,7 +2023,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 — не проект: в нем нет %2</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+32"/>
         <location line="+4"/>
         <source>New Project</source>
         <translation>Новый проект</translation>
@@ -2064,7 +2064,7 @@ Ctrl+клик мыши — открыть</translation>
 </translation>
     </message>
     <message>
-        <location line="+144"/>
+        <location line="+150"/>
         <source>edit</source>
         <translation>правка</translation>
     </message>
@@ -2089,7 +2089,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>переименование</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+29"/>
         <source>submachine reference</source>
         <translation>ссылка на вложенную машину состояний</translation>
     </message>
@@ -2106,9 +2106,9 @@ Ctrl+клик мыши — открыть</translation>
         <translation>действие</translation>
     </message>
     <message>
-        <location line="-528"/>
+        <location line="-530"/>
         <location line="+22"/>
-        <location line="+537"/>
+        <location line="+539"/>
         <location line="+19"/>
         <location line="+114"/>
         <location line="+14"/>
@@ -2117,7 +2117,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>геометрия</translation>
     </message>
     <message>
-        <location line="-975"/>
+        <location line="-977"/>
         <source>document type</source>
         <translation>тип документа</translation>
     </message>
@@ -2132,7 +2132,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Архитектура</translation>
     </message>
     <message>
-        <location line="+514"/>
+        <location line="+516"/>
         <location line="+18"/>
         <source>label</source>
         <translation>подпись</translation>
@@ -2149,12 +2149,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+43"/>
-        <location line="+1751"/>
+        <location line="+1803"/>
         <source>reparent</source>
         <translation>смена родителя</translation>
     </message>
     <message>
-        <location line="-1676"/>
+        <location line="-1728"/>
         <source>comment</source>
         <translation>комментарий</translation>
     </message>
@@ -2226,7 +2226,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>новый комментарий</translation>
     </message>
     <message>
-        <location line="+50"/>
+        <location line="+70"/>
         <location line="+40"/>
         <location line="+26"/>
         <location line="+15"/>
@@ -2239,7 +2239,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>удаление</translation>
     </message>
     <message>
-        <location line="+783"/>
+        <location line="+815"/>
         <source>paste</source>
         <translation>вставка</translation>
     </message>
@@ -2247,7 +2247,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMPropertiesWidget</name>
     <message>
-        <location filename="../cyberiadasm_properties_widget.cpp" line="+53"/>
+        <location filename="../cyberiadasm_properties_widget.cpp" line="+54"/>
         <source>Action Type</source>
         <comment>Property name</comment>
         <translation>Тип действия</translation>
@@ -2308,13 +2308,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1362"/>
+        <location line="+1467"/>
         <source>Element</source>
         <comment>Property name</comment>
         <translation>Элемент</translation>
     </message>
     <message>
-        <location line="-1361"/>
+        <location line="-1466"/>
         <location line="+21"/>
         <source>Geometry</source>
         <comment>Property name</comment>
@@ -2437,13 +2437,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1362"/>
+        <location line="+1467"/>
         <source>Source</source>
         <comment>Property name</comment>
         <translation>Исходная вершина</translation>
     </message>
     <message>
-        <location line="-1361"/>
+        <location line="-1466"/>
         <source>Subject Target</source>
         <comment>Property name</comment>
         <translation>Цель предмета комментирования</translation>
@@ -2456,13 +2456,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1360"/>
+        <location line="+1466"/>
         <source>Target</source>
         <comment>Property name</comment>
         <translation>Целевая вершина</translation>
     </message>
     <message>
-        <location line="-1359"/>
+        <location line="-1465"/>
         <source>Trigger</source>
         <comment>Property name</comment>
         <translation>Событие</translation>
@@ -2726,7 +2726,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Соединение</translation>
     </message>
     <message>
-        <location line="+117"/>
+        <location line="+145"/>
         <source>Author</source>
         <translation>Автор</translation>
     </message>
@@ -2792,7 +2792,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Редакториовать текст</translation>
     </message>
     <message>
-        <location line="+463"/>
+        <location line="+469"/>
         <source>Diagram Level</source>
         <comment>Property name</comment>
         <translation>Слой диаграммы</translation>
@@ -2804,7 +2804,43 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Время диаграммы</translation>
     </message>
     <message>
-        <location line="+318"/>
+        <location line="+282"/>
+        <source>event</source>
+        <translation type="unfinished">событие</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>method</source>
+        <translation type="unfinished">метод</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>method, returns %1</source>
+        <translation type="unfinished">метод, возвращает %1</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Execution Context</source>
+        <comment>Property name</comment>
+        <translation type="unfinished">Контекст исполнения</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>module, any event</source>
+        <translation type="unfinished">модуль, любое событие</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>module</source>
+        <translation type="unfinished">модуль</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>state machine</source>
+        <translation type="unfinished">машина состояний</translation>
+    </message>
+    <message>
+        <location line="+53"/>
         <source>Element Type</source>
         <comment>Property name</comment>
         <translation>Тип элемента</translation>
@@ -2882,6 +2918,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>связь: %1</translation>
     </message>
     <message>
+        <location line="+9"/>
+        <source>In the Programs</source>
+        <comment>Property name</comment>
+        <translation type="unfinished">В программах</translation>
+    </message>
+    <message>
         <location line="+7"/>
         <source>the system has no architecture</source>
         <translation>у системы нет архитектуры</translation>
@@ -2900,13 +2942,13 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+16"/>
         <location line="+16"/>
-        <location line="+12"/>
+        <location line="+14"/>
         <source>Kind</source>
         <comment>Property name</comment>
         <translation>Вид</translation>
     </message>
     <message>
-        <location line="-26"/>
+        <location line="-28"/>
         <source>Number</source>
         <comment>Property name</comment>
         <translation>Номер</translation>
@@ -2920,19 +2962,19 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+3"/>
         <location line="+4"/>
-        <location line="+17"/>
+        <location line="+19"/>
         <source>Net</source>
         <comment>Property name</comment>
         <translation>Связь</translation>
     </message>
     <message>
-        <location line="-11"/>
+        <location line="-13"/>
         <source>Time</source>
         <comment>Property name</comment>
         <translation>Время</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>Label</source>
         <comment>Property name</comment>
         <translation>Метка</translation>
@@ -4409,12 +4451,12 @@ Ctrl+клик мыши — открыть</translation>
     <name>NewProjectDialog</name>
     <message>
         <location filename="../dialogs/new_project_dialog.cpp" line="+56"/>
-        <location line="+101"/>
+        <location line="+103"/>
         <source>New Project</source>
         <translation>Новый проект</translation>
     </message>
     <message>
-        <location line="-76"/>
+        <location line="-78"/>
         <source>Folder:</source>
         <translation>Папка:</translation>
     </message>
@@ -4439,7 +4481,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Заголовок:</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Platform:</source>
         <translation>Платформа:</translation>
     </message>
@@ -4591,6 +4633,34 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+3"/>
         <source>Strict standard validation</source>
         <translation>Строгая проверка по стандарту</translation>
+    </message>
+</context>
+<context>
+    <name>PlatformCatalog</name>
+    <message>
+        <location filename="../platform_catalog.cpp" line="+74"/>
+        <source>cannot read the file: %1</source>
+        <translation type="unfinished">не удалось прочитать файл: %1</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>not a JSON object</source>
+        <translation type="unfinished">не объект JSON</translation>
+    </message>
+    <message>
+        <location line="+199"/>
+        <source>the platform &apos;%1&apos; in the folder &apos;%2&apos;</source>
+        <translation type="unfinished">платформа «%1» в папке «%2»</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>the HAL of the platform &apos;%1&apos;, not &apos;%2&apos;</source>
+        <translation type="unfinished">HAL платформы «%1», а не «%2»</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>no id</source>
+        <translation type="unfinished">нет поля id</translation>
     </message>
 </context>
 <context>
@@ -4967,7 +5037,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>PluginRegistry</name>
     <message>
-        <location filename="../plugin_registry.cpp" line="+56"/>
+        <location filename="../plugin_registry.cpp" line="+57"/>
         <source>enabled</source>
         <comment>plugin status</comment>
         <translation>включен</translation>
@@ -5006,7 +5076,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>интерпретатор «%1» не найден</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+95"/>
         <source>the action needs a newer editor</source>
         <translation>действие требует более новой версии редактора</translation>
     </message>
@@ -5808,7 +5878,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>ProjectMaker</name>
     <message>
-        <location filename="../project_maker.cpp" line="+99"/>
+        <location filename="../project_maker.cpp" line="+98"/>
         <source>the name is empty</source>
         <translation>имя не указано</translation>
     </message>
@@ -5865,14 +5935,14 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Данные</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+22"/>
         <source>cannot make the folder %1</source>
         <translation>не удалось создать папку %1</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+6"/>
-        <location line="+27"/>
+        <location line="+32"/>
         <location line="+20"/>
         <source>cannot write %1: %2</source>
         <translation>не удалось записать %1: %2</translation>
