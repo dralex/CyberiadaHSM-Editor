@@ -36,8 +36,12 @@
 #include <cyberiada/cyberiadamlpp.h>
 
 #include "smeditor_window.h"
+#include "arch_edit.h"
 #include "code_editor.h"
 #include "cyberiada_constants.h"
+#include "cyberiadasm_editor_arch_items.h"
+#include "cyberiadasm_editor_document.h"
+#include "cyberiadasm_model.h"
 #include "dialogs/new_project_dialog.h"
 #include "element_library.h"
 #include "git_process.h"
@@ -71,8 +75,11 @@ private slots:
 	void test_maker_failure();
 	void test_new_project();
 	void test_new_dialog();
+	void test_renamed_ports();
 
 private:
+	// what the next message box asks; answered with the button
+	static void answer(QString* told, QMessageBox::StandardButton button);
 	void write(const QString& path, const QByteArray& bytes);
 	QByteArray read(const QString& path);
 	// a project of an architecture, a program, a missing page and an ordinary link
@@ -609,6 +616,78 @@ void TestProject::test_new_dialog()
 	title->setText("The box");
 	dialog.resize(dialog.sizeHint());
 	QVERIFY(dialog.grab().save(QT_TESTCASE_BUILDDIR "/tests/new-project-dialog.png"));
+}
+
+void TestProject::answer(QString* told, QMessageBox::StandardButton button)
+{
+	QTimer::singleShot(100, [told, button]() {
+		QMessageBox* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+		if (!box) return;
+		*told = box->text();
+		box->button(button)->click();
+	});
+}
+
+// EDIT-ARCH-26: a system saved with a renamed port, the diagrams around follow when the user agrees
+void TestProject::test_renamed_ports()
+{
+	const QDir folder(QDir(QFileInfo(home.path()).canonicalFilePath()).filePath("bench"));
+	for (const char* file : {"arch-systems.graphml", "arch-instrument.graphml"}) {
+		write(folder.filePath(file), read(QString("diagrams/") + file));
+	}
+	write(folder.filePath(PROJECT_FILE), "# The bench\n\n* [Two](arch-systems.graphml \"architecture\")\n"
+	                                     "* [The instrument](arch-instrument.graphml \"architecture\")\n");
+	const QString outer = folder.filePath("arch-systems.graphml");
+	auto stored = [&](const char* name) { return read(outer).contains(QByteArray("source=\"left:") + name + "\""); };
+	QVERIFY(stored("usb"));
+	CyberiadaSMEditorWindow window;
+	QString error, told;
+	QVERIFY2(window.openFile(folder.filePath("arch-instrument.graphml"), &error), qPrintable(error));
+	CyberiadaSMEditorDocument* inner = window.documentAt(window.documentCount() - 1);
+	ArchEditor editor(inner->model(), ArchElementItem::metrics());
+	auto rename = [&](const char* from, const char* to) {
+		return editor.renameElement(from, to, &error) && inner->save(&error);
+	};
+	// refused: the outer diagram is left as it is
+	answer(&told, QMessageBox::No);
+	QVERIFY2(rename("usb", "link"), qPrintable(error));
+	QCOMPARE(told, QString("The ports of arch-instrument.graphml have other names now: usb -> link. "
+	                       "Rename them in arch-systems.graphml too?"));
+	QVERIFY(stored("usb"));
+	// back: nothing refers to the other name, nothing is asked
+	told.clear();
+	inner->model()->undoStack()->undo();
+	QVERIFY(inner->save(&error));
+	QVERIFY(told.isEmpty());
+	// a diagram of no tab is edited on the disk
+	answer(&told, QMessageBox::Yes);
+	QVERIFY2(rename("usb", "link"), qPrintable(error));
+	QVERIFY(!told.isEmpty());
+	QVERIFY(stored("link"));
+	// a tab of no other edits: one undo step, saved
+	QVERIFY2(window.openFile(outer, &error), qPrintable(error));
+	CyberiadaSMEditorDocument* tab = window.documentAt(window.documentCount() - 1);
+	QCOMPARE(tab->filePath(), outer);
+	answer(&told, QMessageBox::Yes);
+	QVERIFY2(rename("link", "serial"), qPrintable(error));
+	QVERIFY(stored("serial"));
+	QVERIFY(tab->isClean());
+	QCOMPARE(tab->undoStack()->count(), 1);
+	// a tab with an edit of its own waits for the save of the user
+	ArchEditor outerEditor(tab->model(), ArchElementItem::metrics());
+	QVERIFY2(outerEditor.setTitle("left", "The first", &error), qPrintable(error));
+	answer(&told, QMessageBox::Yes);
+	QVERIFY2(rename("serial", "usb"), qPrintable(error));
+	QVERIFY(stored("serial"));
+	QVERIFY(!tab->isClean());
+	QCOMPARE(tab->undoStack()->count(), 3);
+	QVERIFY(tab->save(&error));
+	QVERIFY(stored("usb"));
+	// a port of a new name is no rename
+	told.clear();
+	QVERIFY2(editor.remove("probe", &error), qPrintable(error));
+	QVERIFY(inner->save(&error));
+	QVERIFY(told.isEmpty());
 }
 
 QTEST_MAIN(TestProject)

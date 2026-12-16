@@ -25,10 +25,12 @@
 #include <QScrollBar>
 
 #include "cyberiadasm_editor_document.h"
+#include "arch_reference.h"
 #include "cyberiada_constants.h"
 #include "diagram_find.h"
 #include "editable_text_item.h"
 #include "plugin_runner.h"
+#include "project_checks.h"
 
 CyberiadaSMEditorDocument::CyberiadaSMEditorDocument(QObject* parent):
     EditorDocument(parent)
@@ -213,9 +215,18 @@ void CyberiadaSMEditorDocument::leaveInspection()
     announceTitle();
 }
 
+QHash<QString, QString> CyberiadaSMEditorDocument::renamedBoundaryPorts() const
+{
+    if (m_model->boundaryRenames().isEmpty() || !hasFile()) return QHash<QString, QString>();
+    const QSharedPointer<Cyberiada::LocalDocument> saved = ProjectChecks::readDocument(filePath());
+    if (!saved) return QHash<QString, QString>();
+    return renamedBoundaries(saved.data(), m_model->rootDocument(), m_model->boundaryRenames());
+}
+
 bool CyberiadaSMEditorDocument::save(QString* error)
 {
     if (!hasFile()) return false;
+    const QHash<QString, QString> renamed = renamedBoundaryPorts();
     // the save refreshes the actions, which look for the .git directory anew
     dropGitFact();
     try {
@@ -227,6 +238,7 @@ bool CyberiadaSMEditorDocument::save(QString* error)
         return false;
     }
     rememberDisk();
+    if (!renamed.isEmpty()) emit boundariesRenamed(renamed);
     return true;
 }
 
@@ -240,6 +252,9 @@ bool CyberiadaSMEditorDocument::saveAs(const QString& path, Cyberiada::DocumentF
         if (error) *error = tr("the implicit view is written by Create Architecture");
         return false;
     }
+    // the diagrams around refer to this file, not to another one
+    QHash<QString, QString> renamed;
+    if (hasFile() && QFileInfo(path) == QFileInfo(filePath())) renamed = renamedBoundaryPorts();
     try {
         m_scene->migrateLabelsToRect();
         m_model->setEditorView(m_view->viewState());
@@ -251,6 +266,7 @@ bool CyberiadaSMEditorDocument::saveAs(const QString& path, Cyberiada::DocumentF
     }
     rememberDisk();
     announceTitle();
+    if (!renamed.isEmpty()) emit boundariesRenamed(renamed);
     return true;
 }
 

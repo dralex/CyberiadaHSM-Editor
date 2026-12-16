@@ -614,7 +614,8 @@ bool ArchEditor::renameElement(const QString& id, const QString& newId, QString*
         *error = "the id '" + newId + "' is taken";
         return false;
     }
-    return change("rename", [&]() {
+    const bool boundary = str(element->get_element_type()) == ELEMENT_BOUNDARY;
+    const bool done = change("rename", [&]() {
         QHash<QString, QString> ends;
         for (Cyberiada::Port* port : element->get_ports()) {
             QString renamed = portId(newId, str(port->get_name()));
@@ -623,13 +624,44 @@ bool ArchEditor::renameElement(const QString& id, const QString& newId, QString*
         }
         element->set_id(toStd(newId));
         element->set_name(toStd(newId));
-        for (Cyberiada::Connection* c : architecture()->get_connections()) {
-            QString source = str(c->source_element_id()), target = str(c->target_element_id());
-            if (ends.contains(source) || ends.contains(target)) {
-                c->update(toStd(ends.value(source, source)), toStd(ends.value(target, target)));
+        renameEnds(ends);
+        return true;
+    }, error);
+    if (done && boundary) model->noteBoundaryRename(id, newId);
+    return done;
+}
+
+void ArchEditor::renameEnds(const QHash<QString, QString>& ends)
+{
+    for (Cyberiada::Connection* c : architecture()->get_connections()) {
+        QString source = str(c->source_element_id()), target = str(c->target_element_id());
+        if (ends.contains(source) || ends.contains(target)) {
+            c->update(toStd(ends.value(source, source)), toStd(ends.value(target, target)));
+        }
+    }
+}
+
+bool ArchEditor::renamePorts(const QStringList& elements, const QHash<QString, QString>& names, QString* error)
+{
+    if (!editable(error)) return false;
+    return change("rename ports", [&]() {
+        QHash<QString, QString> ends;
+        for (const QString& id : elements) {
+            Cyberiada::ArchElement* element = archElement(id, error);
+            if (!element) return false;
+            QStringList stored;
+            for (const Cyberiada::Port* port : element->get_ports()) stored << str(port->get_name());
+            for (Cyberiada::Port* port : element->get_ports()) {
+                const QString name = names.value(str(port->get_name()));
+                // the port of the new name is there already: the author has wired it
+                if (name.isEmpty() || (stored.contains(name) && !names.contains(name))) continue;
+                ends.insert(str(port->get_id()), portId(id, name));
+                port->set_name(toStd(name));
+                port->set_id(toStd(portId(id, name)));
             }
         }
-        return true;
+        renameEnds(ends);
+        return !ends.isEmpty();
     }, error);
 }
 

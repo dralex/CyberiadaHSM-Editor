@@ -207,6 +207,7 @@ CyberiadaSMModel::~CyberiadaSMModel()
 void CyberiadaSMModel::reset()
 {
 	bool readOnlyBefore = readOnlyDocument();
+	m_boundaryRenames.clear();
 	beginResetModel();
 	if (root) {
 		root->reset();
@@ -223,6 +224,7 @@ bool CyberiadaSMModel::loadDocument(const QString& path, bool reconstruct, bool 
 	Cyberiada::LocalDocument* new_doc = NULL;
 
 	lastLoadError.clear();
+	m_boundaryRenames.clear();
 	try {
 		new_doc = new Cyberiada::LocalDocument();
 		// an architecture opens too, in its own mode (EDIT-ARCH-1)

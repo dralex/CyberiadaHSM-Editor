@@ -25,6 +25,7 @@
 #define ARCH_EDIT_H
 
 #include <functional>
+#include <QHash>
 #include <QList>
 #include <QPointF>
 #include <QPolygonF>
@@ -59,6 +60,9 @@ public:
                     QString* created = nullptr, const QString& architecture = QString(),
                     double grid = 0);
     bool renameElement(const QString& id, const QString& newId, QString* error);
+    // the stored ports of the elements by their new names, one undo step: the document they are
+    // of has renamed them
+    bool renamePorts(const QStringList& elements, const QHash<QString, QString>& names, QString* error);
     bool setTitle(const QString& id, const QString& title, QString* error);
     // an empty value or the default removes the record; a level takes its kind (level) and time
     bool setParameter(const QString& id, const QString& name, const QString& value, QString* error);
@@ -147,6 +151,8 @@ private:
     // the file of an architecture/ as it is stored: relative to the document
     bool referencePath(const QString& file, QString* path, QString* error) const;
     bool change(const QString& text, const std::function<bool()>& edit, QString* error);
+    // the ends of the wires by the new port ids
+    void renameEnds(const QHash<QString, QString>& ends);
     // the level whose drawn band holds the point, else the root, and its centre
     Cyberiada::ElementCollection* parentAt(const ArchLayout& layout, const QPointF& point, QPointF* origin) const;
     // the drawn rect of the element and the points of its stored ports written; pinning a

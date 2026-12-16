@@ -68,6 +68,10 @@ public:
 	bool                                changeDocument(const QString& text, const std::function<bool()>& change);
 	// the empty document becomes an architecture of the platform, no undo step (EDIT-ARCH-1)
 	bool                                newArchitecture(const QString& name, const QString& platform);
+	// the renames of the boundary elements (old, new) since the document was read: the diagrams
+	// that refer to it follow them at a save (EDIT-ARCH-26)
+	void                                noteBoundaryRename(const QString& id, const QString& newId) { m_boundaryRenames << qMakePair(id, newId); }
+	const QList<QPair<QString, QString>>& boundaryRenames() const { return m_boundaryRenames; }
 	// the document of an inspection tab, read and drawn as stored (EDIT-INSPECT-2):
 	// set before a load or a snapshot restore, which then skip the recovery
 	bool                                inspected() const { return m_inspected; }
@@ -418,6 +422,7 @@ private:
 	bool                                locked = false;
 	bool                                m_inspected = false;
 	bool                                m_readOnlyFlag = false;
+	QList<QPair<QString, QString>>      m_boundaryRenames;
 	QString                             m_baseFile;
 	bool                                m_newDocumentFA = false;
 	// the file identity, restored after a snapshot decode

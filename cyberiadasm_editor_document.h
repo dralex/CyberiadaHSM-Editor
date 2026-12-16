@@ -27,6 +27,7 @@
 #include <QObject>
 #include <QString>
 
+#include <QHash>
 #include <QMap>
 #include <QPointer>
 
@@ -122,6 +123,10 @@ public:
     QString                  findSeed() const override;
     DiagramFind*             diagramFind() const { return m_find; }
 
+signals:
+    // saved with other names of its boundary ports, old to new (EDIT-ARCH-26)
+    void                     boundariesRenamed(const QHash<QString, QString>& names);
+
 protected:
     void                     applyReadOnlyFlag(bool on) override;
 
@@ -134,6 +139,8 @@ private slots:
 
 private:
     void                     announceTitle();
+    // against the file as it is before the save
+    QHash<QString, QString>  renamedBoundaryPorts() const;
 
     QString                  lastTitle;
     QString                  lastPlatform;

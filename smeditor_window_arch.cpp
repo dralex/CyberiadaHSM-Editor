@@ -34,6 +34,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPainter>
+#include <QSharedPointer>
 #include <QSvgRenderer>
 #include <QToolButton>
 #include <QUndoStack>
@@ -43,6 +44,7 @@
 
 #include "smeditor_window.h"
 #include "arch_edit.h"
+#include "arch_reference.h"
 #include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_editor_subject_item.h"
@@ -51,6 +53,9 @@
 #include "element_library.h"
 #include "execution_context.h"
 #include "gesture_log.h"
+#include "project_checks.h"
+#include "project_model.h"
+#include "project_root.h"
 
 static const int ICON_SIZE = 24;
 static const double ICON_PEN = 2;
@@ -421,6 +426,87 @@ void CyberiadaSMEditorWindow::addPlatformItems(QComboBox* platforms, QComboBox* 
         int board = p ? boards->findData(p->board) : -1;
         if (board >= 0) boards->setCurrentIndex(board);
     });
+}
+
+// the ports of the file in the diagram by their new names; a tab with other edits stays unsaved
+static bool renamePortsIn(CyberiadaSMEditorDocument* tab, const QString& outer, const QString& file,
+                          const QHash<QString, QString>& names, QString* error)
+{
+    auto rename = [&](CyberiadaSMModel* model) {
+        ArchEditor editor(model, ArchElementItem::metrics());
+        return editor.renamePorts(renamedPortHolders(model->rootDocument(), outer, file, names), names, error);
+    };
+    if (tab) {
+        if (!tab->isEditable()) {
+            *error = CyberiadaSMEditorWindow::tr("the tab is read-only");
+            return false;
+        }
+        const bool clean = tab->isClean() && tab->diskStatus() == EditorDocument::diskOk;
+        return rename(tab->model()) && (!clean || tab->save(error));
+    }
+    CyberiadaSMModel model(nullptr);
+    if (!model.loadDocument(outer)) {
+        *error = model.loadError();
+        return false;
+    }
+    if (!rename(&model)) return false;
+    try {
+        model.saveDocument();
+    } catch (const Cyberiada::Exception& e) {
+        *error = QString(e.str().c_str());
+        return false;
+    }
+    return true;
+}
+
+void CyberiadaSMEditorWindow::renameOuterPorts(const QString& file, const QHash<QString, QString>& names)
+{
+    struct Outer {
+        QString file;
+        CyberiadaSMEditorDocument* tab;
+    };
+    QList<Outer> outers;
+    QStringList seen;
+    for (EditorDocument* tab : documents) {
+        CyberiadaSMEditorDocument* doc = qobject_cast<CyberiadaSMEditorDocument*>(tab);
+        if (!doc || !doc->hasFile() || doc->mode() != MODE_ARCH) continue;
+        seen << QFileInfo(doc->filePath()).canonicalFilePath();
+        if (renamedPortHolders(doc->model()->rootDocument(), doc->filePath(), file, names).isEmpty()) continue;
+        outers << Outer{ doc->filePath(), doc };
+    }
+    const QString root = projectRoot(file);
+    const ProjectModel project = root.isEmpty() ? ProjectModel() : ProjectModel::read(root);
+    for (const ProjectEntry& entry : project.entries(ProjectRole::architecture)) {
+        const QString path = QFileInfo(entry.file).canonicalFilePath();
+        if (path.isEmpty() || seen.contains(path)) continue;
+        seen << path;
+        const QSharedPointer<Cyberiada::LocalDocument> saved = ProjectChecks::readDocument(path);
+        if (!saved || renamedPortHolders(saved.data(), path, file, names).isEmpty()) continue;
+        outers << Outer{ path, nullptr };
+    }
+    if (outers.isEmpty()) return;
+    QStringList renames, files;
+    for (auto i = names.constBegin(); i != names.constEnd(); ++i) renames << i.key() + " -> " + i.value();
+    renames.sort();
+    for (const Outer& outer : outers) files << QFileInfo(outer.file).fileName();
+    const bool batch = qApp->property("batchMode").toBool();
+    if (!batch && QMessageBox::question(this, tr("Renamed Ports"),
+                                        tr("The ports of %1 have other names now: %2. Rename them in %3 too?")
+                                            .arg(QFileInfo(file).fileName(), renames.join(", "), files.join(", ")),
+                                        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes) != QMessageBox::Yes) {
+        return;
+    }
+    QStringList failed;
+    for (const Outer& outer : outers) {
+        QString error;
+        const QString name = QFileInfo(outer.file).fileName();
+        if (!renamePortsIn(outer.tab, outer.file, file, names, &error)) failed << name + ": " + error;
+        else if (batch) fprintf(stderr, "ports renamed in %s: %s\n", qPrintable(name), qPrintable(renames.join(", ")));
+    }
+    if (failed.isEmpty()) return;
+    const QString text = tr("The ports are not renamed:") + "\n" + failed.join("\n");
+    if (batch) fprintf(stderr, "%s\n", qPrintable(text));
+    else QMessageBox::warning(this, tr("Renamed Ports"), text);
 }
 
 void CyberiadaSMEditorWindow::slotNewArchitecture()

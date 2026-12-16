@@ -84,6 +84,8 @@
 #define PORT_KIND_POWER         "power"
 #define PORT_KIND_GROUND        "ground"
 #define ELEMENT_KIND_SYSTEM     "system"
+// the element type whose id is an outer port of its document
+#define ELEMENT_BOUNDARY        "boundary"
 
 // The platform descriptions (docs/ARCH.md, PlatformCatalog): <folder>/<id>/platform.json, the
 // HAL of a project in hal/<id>.json, the .gitignore line of a platform that names none

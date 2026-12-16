@@ -26,6 +26,7 @@
 
 #include <QHash>
 #include <QList>
+#include <QPair>
 #include <QString>
 #include <QStringList>
 
@@ -68,6 +69,16 @@ struct ArchReference {
     // "scenario · 10 ms", empty for none
     QString levelText() const;
 };
+
+// the boundary elements of the saved document that now have another id (old to new), by the
+// renames made since it was opened; one deleted or ambiguous is left out
+QHash<QString, QString> renamedBoundaries(const Cyberiada::Document* saved, const Cyberiada::Document* now,
+                                          const QList<QPair<QString, QString>>& renames);
+
+// the elements of the document of the file base that stand for the file (architecture/) and store
+// a port under an old name of the renames, the new one not stored
+QStringList renamedPortHolders(const Cyberiada::Document* document, const QString& base, const QString& file,
+                               const QHash<QString, QString>& names);
 
 // the documents as saved, read once and again when one of their files changes
 class ArchReferences {

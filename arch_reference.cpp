@@ -30,9 +30,9 @@
 #include <cyberiada/cyberiadamlpp.h>
 
 #include "arch_layout.h"
+#include "cyberiada_constants.h"
 #include "arch_reference.h"
 
-static const char* const ELEMENT_BOUNDARY = "boundary";
 static const char* const LEVEL_SEPARATOR = " · ";
 
 static QString str(const std::string& s)
@@ -96,6 +96,59 @@ QString ArchReference::levelText() const
     if (!level.isEmpty()) parts << level;
     if (!time.isEmpty()) parts << time;
     return parts.join(QString::fromUtf8(LEVEL_SEPARATOR));
+}
+
+static QStringList boundaries(const Cyberiada::Document* document)
+{
+    QStringList ids;
+    for (const Cyberiada::Element* e : document->find_elements_by_type(Cyberiada::elementArchElement)) {
+        const Cyberiada::ArchElement* element = static_cast<const Cyberiada::ArchElement*>(e);
+        if (element->get_element_type() == ELEMENT_BOUNDARY) ids << str(element->get_id());
+    }
+    return ids;
+}
+
+QHash<QString, QString> renamedBoundaries(const Cyberiada::Document* saved, const Cyberiada::Document* now,
+                                          const QList<QPair<QString, QString>>& renames)
+{
+    const QStringList before = boundaries(saved), after = boundaries(now);
+    QHash<QString, QString> names;
+    for (const QString& id : before) {
+        if (after.contains(id)) continue;
+        // an undone rename leads back: the pairs are followed both ways
+        QStringList reached(id), found;
+        for (int i = 0; i < reached.size(); i++) {
+            if (after.contains(reached.at(i)) && !before.contains(reached.at(i))) found << reached.at(i);
+            for (const QPair<QString, QString>& r : renames) {
+                const QString next = r.first == reached.at(i) ? r.second : r.second == reached.at(i) ? r.first : QString();
+                if (!next.isEmpty() && !reached.contains(next)) reached << next;
+            }
+        }
+        if (found.size() == 1 && names.key(found.first()).isEmpty()) names.insert(id, found.first());
+    }
+    return names;
+}
+
+QStringList renamedPortHolders(const Cyberiada::Document* document, const QString& base, const QString& file,
+                               const QHash<QString, QString>& names)
+{
+    QStringList holders;
+    const QString target = QFileInfo(file).canonicalFilePath();
+    const QDir folder = QFileInfo(base).absoluteDir();
+    for (const Cyberiada::Element* e : document->find_elements_by_type(Cyberiada::elementArchElement)) {
+        const Cyberiada::ArchElement* element = static_cast<const Cyberiada::ArchElement*>(e);
+        if (!element->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) continue;
+        const QString reference = str(element->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE));
+        if (QFileInfo(folder.absoluteFilePath(reference)).canonicalFilePath() != target) continue;
+        QStringList stored;
+        for (const Cyberiada::Port* port : element->get_ports()) stored << str(port->get_name());
+        for (const QString& name : stored) {
+            if (!names.contains(name) || stored.contains(names.value(name))) continue;
+            holders << str(element->get_id());
+            break;
+        }
+    }
+    return holders;
 }
 
 ArchReferences& ArchReferences::instance()
