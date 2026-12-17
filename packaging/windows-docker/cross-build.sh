@@ -200,9 +200,11 @@ pack_editor() {
     # the vendored libraries and fonts, which travel with their binary copies
     ed="$SRC/CyberiadaHSM-Editor"
     cp "$ed/debian-copyright" "$stage/COPYRIGHT"
-    mkdir -p "$stage/licenses/md4c" "$stage/licenses/jkqtmathtext" "$stage/licenses/xits"
+    mkdir -p "$stage/licenses/md4c" "$stage/licenses/jkqtmathtext" \
+             "$stage/licenses/jkqtplotter" "$stage/licenses/xits"
     cp "$ed/3rdparty/md4c/LICENSE.md" "$stage/licenses/md4c/"
     cp "$ed/3rdparty/jkqtmathtext/LICENSE" "$stage/licenses/jkqtmathtext/"
+    cp "$ed/3rdparty/jkqtplotter/LICENSE" "$stage/licenses/jkqtplotter/"
     cp "$ed/3rdparty/jkqtmathtext/jkqtmathtext/resources/xits/OFL.txt" "$stage/licenses/xits/"
 
     # bundle the python tool plugins so the editor lists them under its system

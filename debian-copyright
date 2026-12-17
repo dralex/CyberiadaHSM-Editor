@@ -65,6 +65,13 @@ Comment: JKQTMathText and the parts of JKQTCommon it needs, of JKQtPlotter
  5.0.0-beta2 (https://github.com/jkriege2/JKQtPlotter), the TeX formula
  renderer, compiled into the program.
 
+Files: 3rdparty/jkqtplotter/*
+Copyright: 2008-2024 Jan W. Krieger <jan@jkrieger.de>
+License: LGPL-2.1+
+Comment: The plots of JKQtPlotter 5.0.0-beta2
+ (https://github.com/jkriege2/JKQtPlotter) and the parts of JKQTMath and
+ JKQTCommon they need, compiled into the program.
+
 Files: 3rdparty/jkqtmathtext/jkqtmathtext/resources/xits/*
 Copyright: 2001-2010 STI Pub Companies
            1998-2003 MicroPress, Inc.

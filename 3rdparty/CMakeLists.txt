@@ -41,4 +41,46 @@ if(CYBERIADA_WITH_MATH)
   target_include_directories(CyberiadaMathText PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/jkqtmathtext)
   target_compile_definitions(CyberiadaMathText PRIVATE JKQTMATHTEXT_COMPILED_WITH_XITS)
   target_link_libraries(CyberiadaMathText PUBLIC Qt5::Widgets)
+
+  # JKQTPlotter with the graphs of the Records tab (docs/DATA.md), on the library above. Its Qt XML
+  # and printing parts are left out; no OpenGL either, its headers are not on every build host
+  add_library(CyberiadaPlot STATIC
+    jkqtplotter/jkqtcommon/jkqtpbasicimagetools.cpp
+    jkqtplotter/jkqtcommon/jkqtpdebuggingtools.cpp
+    jkqtplotter/jkqtcommon/jkqtpgeometrytools.cpp
+    jkqtplotter/jkqtcommon/jkqtpmathtools.cpp
+    jkqtplotter/jkqtcommon/jkqttools.cpp
+    jkqtplotter/jkqtmath/jkqtpalgorithms.cpp
+    jkqtplotter/jkqtplotter/graphs/jkqtpimage.cpp
+    jkqtplotter/jkqtplotter/graphs/jkqtpimagergb.cpp
+    jkqtplotter/jkqtplotter/graphs/jkqtplines.cpp
+    jkqtplotter/jkqtplotter/graphs/jkqtprange.cpp
+    jkqtplotter/jkqtplotter/graphs/jkqtpscatter.cpp
+    jkqtplotter/jkqtplotter/graphs/jkqtpspecialline.cpp
+    jkqtplotter/jkqtplotter/gui/jkqtpenhancedspinboxes.cpp
+    jkqtplotter/jkqtplotter/gui/jkqtpenhancedtableview.cpp
+    jkqtplotter/jkqtplotter/gui/jkqtpgraphsmodel.cpp
+    jkqtplotter/jkqtplotter/gui/jkvanishqtoolbar.cpp
+    jkqtplotter/jkqtplotter/jkqtpbaseelements.cpp
+    jkqtplotter/jkqtplotter/jkqtpbaseplotter.cpp
+    jkqtplotter/jkqtplotter/jkqtpbaseplotterstyle.cpp
+    jkqtplotter/jkqtplotter/jkqtpcoordinateaxes.cpp
+    jkqtplotter/jkqtplotter/jkqtpcoordinateaxesstyle.cpp
+    jkqtplotter/jkqtplotter/jkqtpdatastorage.cpp
+    jkqtplotter/jkqtplotter/jkqtpgraphsbase.cpp
+    jkqtplotter/jkqtplotter/jkqtpgraphsbaseerrors.cpp
+    jkqtplotter/jkqtplotter/jkqtpgraphsbasestyle.cpp
+    jkqtplotter/jkqtplotter/jkqtpgraphsbasestylingmixins.cpp
+    jkqtplotter/jkqtplotter/jkqtpimagetools.cpp
+    jkqtplotter/jkqtplotter/jkqtpkey.cpp
+    jkqtplotter/jkqtplotter/jkqtpkeystyle.cpp
+    jkqtplotter/jkqtplotter/jkqtplotter.cpp
+    jkqtplotter/jkqtplotter/jkqtplotterstyle.cpp
+    jkqtplotter/jkqtplotter/jkqtptools.cpp
+    # the cursors and the icons, Q_INIT_RESOURCE(jkqtpbaseplotter)
+    jkqtplotter/jkqtplotter/resources/jkqtpbaseplotter.qrc
+  )
+  target_include_directories(CyberiadaPlot PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/jkqtplotter)
+  target_compile_definitions(CyberiadaPlot PUBLIC JKQTPLOTTER_HAS_NO_PRINTSUPPORT PRIVATE QT_NO_OPENGL)
+  target_link_libraries(CyberiadaPlot PUBLIC CyberiadaMathText Qt5::Widgets Qt5::Svg)
 endif()
