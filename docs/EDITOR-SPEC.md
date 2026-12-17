@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.115 (2026-12-17), stage 7 specified: the two tabs of a data description with
+**Document version:** 0.116 (2026-12-17), Settings... saves with a required plugin value left
+empty (`EDIT-PLUG-7`); 0.115 (2026-12-17), stage 7 specified: the two tabs of a data description with
 its table (`EDIT-DATA-9..13`), the records and their plots (`EDIT-DATA-3..8`, `14`), the sync
 with the active level found in the wiring (`EDIT-PROJ-7`, `EDIT-PROJ-14`), the sources of the
 recordings (`EDIT-PLUG-68`), the modes `data`, `record` and `records`; 0.114 (2026-12-16), the parts in series between a device and its pin
@@ -917,7 +918,9 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
 - `EDIT-PLUG-7` MUST [A]: an action opens the generated parameter dialog when it has `run`
   parameters, a `document` parameter not set for the document, or a required `persistent`
   parameter without a value, and runs at once otherwise (a machine parameter:
-  `EDIT-PLUG-66`); Cancel in the dialog starts nothing.
+  `EDIT-PLUG-66`); Cancel in the dialog starts nothing. Settings... saves with a required value
+  left empty, the action asks for it when run; its Save waits only for well-formed values
+  (0.116).
   *design*
 - `EDIT-PLUG-8` MUST [A]: the command is the interpreter plus the argv, with no shell; every
   variable expands as the contract says, a conditional element is added only when its
