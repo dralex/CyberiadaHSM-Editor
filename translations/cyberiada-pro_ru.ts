@@ -385,7 +385,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="-126"/>
         <location line="+134"/>
         <location line="+216"/>
-        <location filename="../cyberiadasm_editor_scene_arch.cpp" line="+644"/>
+        <location filename="../cyberiadasm_editor_scene_arch.cpp" line="+650"/>
         <source>New comment</source>
         <translation>Новый комментарий</translation>
     </message>
@@ -492,7 +492,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">«%1» не является платой библиотеки элементов</translation>
     </message>
     <message>
-        <location line="+204"/>
+        <location line="+205"/>
         <location filename="../smeditor_window_implicit.cpp" line="+165"/>
         <location filename="../smeditor_window_project.cpp" line="+126"/>
         <source>Architecture</source>
@@ -802,7 +802,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="-2013"/>
         <location line="+2014"/>
-        <location filename="../smeditor_window_arch.cpp" line="+441"/>
+        <location filename="../smeditor_window_arch.cpp" line="+469"/>
         <location filename="../smeditor_window_implicit.cpp" line="+119"/>
         <source>the tab is read-only</source>
         <translation>вкладка доступна только для чтения</translation>
@@ -1427,7 +1427,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+7"/>
         <location line="+7"/>
-        <location filename="../smeditor_window_arch.cpp" line="-85"/>
+        <location filename="../smeditor_window_arch.cpp" line="-112"/>
         <source>Rename</source>
         <translation>Переименование</translation>
     </message>
@@ -2003,7 +2003,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="-3866"/>
         <location line="+239"/>
         <location line="+905"/>
-        <location line="+3001"/>
+        <location line="+3002"/>
         <location filename="../smeditor_window_check.cpp" line="+12"/>
         <location filename="../smeditor_window_data.cpp" line="+212"/>
         <source>Open</source>
@@ -2015,13 +2015,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-4802"/>
-        <location line="+4803"/>
+        <location line="-4803"/>
+        <location line="+4804"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_arch.cpp" line="-239"/>
+        <location filename="../smeditor_window_arch.cpp" line="-240"/>
         <source>Wire</source>
         <translation>Провод</translation>
     </message>
@@ -2071,7 +2071,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Архитектура...</translation>
     </message>
     <message>
-        <location line="+159"/>
+        <location line="+160"/>
         <source>Rename Level</source>
         <translation>Переименовать слой</translation>
     </message>
@@ -2096,7 +2096,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сначала сохраните архитектуру: ссылка на другую содержит локальный путь относительно файла.</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+139"/>
         <location line="+16"/>
         <source>Renamed Ports</source>
         <translation type="unfinished">Переименованные порты</translation>
@@ -6052,7 +6052,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>PluginParameterDialog</name>
     <message>
-        <location filename="../dialogs/plugin_parameter_dialog.cpp" line="+208"/>
+        <location filename="../dialogs/plugin_parameter_dialog.cpp" line="+209"/>
         <source>env:NAME or file:PATH</source>
         <translation>env:ИМЯ или file:ПУТЬ</translation>
     </message>
@@ -6905,7 +6905,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">файл не читается как диаграмма</translation>
     </message>
     <message>
-        <location filename="../project_checks.cpp" line="+244"/>
+        <location filename="../project_checks.cpp" line="+245"/>
         <source>the document names no platform</source>
         <translation type="unfinished">платформа в документе не указана</translation>
     </message>
@@ -6931,17 +6931,17 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location filename="../implicit_architecture.cpp" line="-33"/>
-        <location filename="../project_checks.cpp" line="+43"/>
+        <location filename="../project_checks.cpp" line="+44"/>
         <source>the element library has no type &apos;%1&apos;</source>
         <translation type="unfinished">в библиотеке элементов нет типа «%1»</translation>
     </message>
     <message>
-        <location filename="../project_checks.cpp" line="-153"/>
+        <location filename="../project_checks.cpp" line="-154"/>
         <source>no architecture that runs the program has the part %1 (%2)</source>
         <translation type="unfinished">ни в одной архитектуре, исполняющей программу, нет части %1 (%2)</translation>
     </message>
     <message>
-        <location line="+169"/>
+        <location line="+170"/>
         <source>the definition of the type &apos;%1&apos; is broken</source>
         <translation type="unfinished">определение типа «%1» содержит ошибки</translation>
     </message>
@@ -6957,12 +6957,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+217"/>
+        <location line="+235"/>
         <source>%1: &apos;%2&apos; is not one of: %3</source>
         <translation type="unfinished">%1: «%2» не входит в список: %3</translation>
     </message>
     <message>
-        <location line="-213"/>
+        <location line="-231"/>
         <source>%1: &apos;%2&apos; is not a number</source>
         <translation type="unfinished">%1: «%2» не является числом</translation>
     </message>
@@ -7056,6 +7056,11 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+0"/>
         <source>the junction has no wires</source>
         <translation type="unfinished">у соединительной точки нет соединений</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>the wire is drawn through %1</source>
+        <translation type="unfinished">провод проходит через %1</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -8375,7 +8380,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Разметка</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>View</source>
         <translation>Вид</translation>
     </message>
@@ -8682,12 +8687,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="-129"/>
-        <location line="+445"/>
+        <location line="+456"/>
         <source>HSM diagram</source>
         <translation>Диаграмма ПРИМС</translation>
     </message>
     <message>
-        <location line="-433"/>
+        <location line="-444"/>
         <source>HSM inspection</source>
         <translation>Инспекция ПРИМС</translation>
     </message>
@@ -8862,6 +8867,16 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Разместить элементы без геометрии вокруг нарисованных, не сдвигая их</translation>
     </message>
     <message>
+        <location line="+8"/>
+        <source>Route Again</source>
+        <translation type="unfinished">Проложить заново</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Drop the bends of the selected wires and route them round the blocks</source>
+        <translation type="unfinished">Убрать изгибы выбранных проводов и провести их в обход блоков</translation>
+    </message>
+    <message>
         <location line="+9"/>
         <source>Center Horizontally</source>
         <translation>Центрировать по горизонтали</translation>
@@ -9018,7 +9033,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Новый текст Markdown</translation>
     </message>
     <message>
-        <location line="-1031"/>
+        <location line="-1043"/>
         <source>New</source>
         <translation>Создать</translation>
     </message>
@@ -9027,7 +9042,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="vanished">Новый файл</translation>
     </message>
     <message>
-        <location line="+1043"/>
+        <location line="+1055"/>
         <source>Service objects</source>
         <translation>Служебные объекты</translation>
     </message>
