@@ -288,6 +288,7 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
     connect(SMView, &CyberiadaSMView::currentIndexActivated, this, &CyberiadaSMEditorWindow::updateEditActions);
     connect(actionReconstructGeometry, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotReconstructGeometry);
     connect(actionUpdateGeometry, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotUpdateGeometry);
+    connect(actionRouteAgain, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotRouteAgain);
     connect(actionCenterHorizontally, &QAction::triggered, this, [this]() { slotCenterElement(Qt::Horizontal); });
     connect(actionCenterVertically, &QAction::triggered, this, [this]() { slotCenterElement(Qt::Vertical); });
     // the undo group speaks for the active document's stack

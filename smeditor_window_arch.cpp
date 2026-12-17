@@ -258,9 +258,10 @@ void CyberiadaSMEditorWindow::rebuildArchElementTools()
 
 void CyberiadaSMEditorWindow::updateArchTools(const QString& mode, bool readOnly)
 {
+    bool arch = mode == MODE_ARCH;
+    actionRouteAgain->setEnabled(arch && !readOnly && !bentWires().isEmpty());
     // the first document comes before the tools
     if (!actionArchMore) return;
-    bool arch = mode == MODE_ARCH;
     if (arch) rebuildArchElementTools();
     // the HSM tools give way to the architecture ones, and back (docs/ARCH.md, Editing)
     for (auto i = toolActMap.constBegin(); i != toolActMap.constEnd(); i++) {
@@ -393,6 +394,33 @@ void CyberiadaSMEditorWindow::slotArchSystem(const QString& type, const QPointF&
     } else {
         QMessageBox::warning(this, title, error);
     }
+}
+
+QStringList CyberiadaSMEditorWindow::bentWires() const
+{
+    QStringList wires;
+    for (QGraphicsItem* item : scene()->selectedItems()) {
+        ArchWireItem* wire = dynamic_cast<ArchWireItem*>(item);
+        if (wire && static_cast<const Cyberiada::Connection*>(wire->getElement())->has_polyline()) {
+            wires << QString::fromStdString(wire->getElement()->get_id());
+        }
+    }
+    return wires;
+}
+
+void CyberiadaSMEditorWindow::slotRouteAgain()
+{
+    commitPendingEdit();
+    if (!current || !model()->isArchitecture() || model()->readOnly()) return;
+    const QStringList wires = bentWires();
+    if (wires.isEmpty()) return;
+    QString error;
+    if (!ArchEditor(model(), ArchElementItem::metrics()).routeAgain(wires, &error)) {
+        slotArchEditRefused(error);
+        return;
+    }
+    for (const QString& wire : wires) GestureLog::instance().logAction("route " + wire);
+    scene()->archSelect(wires);
 }
 
 void CyberiadaSMEditorWindow::slotArchEditRefused(const QString& reason)

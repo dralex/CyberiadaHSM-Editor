@@ -31,6 +31,7 @@
 #include "project_checks.h"
 #include "arch_edit.h"
 #include "arch_layout.h"
+#include "arch_router.h"
 #include "cyberiada_constants.h"
 #include "execution_context.h"
 #include "project_model.h"
@@ -275,6 +276,7 @@ void ProjectChecks::architecture(const Cyberiada::Document* document)
     }
     connections(document, layout, nets);
     junctions(document, layout);
+    wires(layout);
     if (platform.isEmpty() && !hardware) return;
     const PlatformDescription description = ExecutionContext::platformOf(document, file);
     if (!described(description, document)) return;
@@ -521,6 +523,24 @@ void ProjectChecks::junctions(const Cyberiada::Document* document, const ArchLay
         if (count < JUNCTION_WIRES) {
             report("arch-junction", SEVERITY_WARNING, id,
                    count ? tr("the junction has one wire") : tr("the junction has no wires"));
+        }
+    }
+}
+
+void ProjectChecks::wires(const ArchLayout& layout)
+{
+    for (const ArchWirePlace& wire : layout.wires()) {
+        if (!wire.stored) continue;
+        QStringList through;
+        for (const ArchElementPlace& place : layout.elements()) {
+            if (isElement(place) && ArchRouter::through(wire.route, QRectF(
+                    place.scene - QPointF(place.size.width(), place.size.height()) / 2, place.size))) {
+                through << str(place.element->get_id());
+            }
+        }
+        if (!through.isEmpty()) {
+            report("arch-wire", SEVERITY_WARNING, str(wire.connection->get_id()),
+                   tr("the wire is drawn through %1").arg(through.join(", ")));
         }
     }
 }

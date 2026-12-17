@@ -751,6 +751,8 @@ add_check_test(faults projects/faults/CYBERIADA.md)
 add_check_test(clean projects/box/CYBERIADA.md)
 add_check_test(arch projects/faults/parts-arch.graphml)
 add_check_test(series projects/series/circuit-arch.graphml)
+# the stored bends of a wire go through two blocks
+add_check_test(wire diagrams/arch-semaphore.graphml)
 add_check_test(program projects/faults/events.graphml)
 add_check_test(automaton projects/faults/automaton.graphml)
 add_check_test(edited projects/box/box-arch.graphml)
@@ -983,7 +985,7 @@ endforeach()
 
 # the edits refused with their reasons (docs/ARCH.md, Editing; EDIT-ARCH-17, exit 4): another
 # mode, a state machine tool or verb, a taken id, the metainformation, a wire moved, a forbidden
-# wire, an end moved to one or onto its wire, a bad value, an unknown type, a read-only tab, an element tool of no type, the clipboard,
+# wire, an end moved to one or onto its wire, a wire of no bends routed again, a bad value, an unknown type, a read-only tab, an element tool of no type, the clipboard,
 # a selected port deleted, an architecture inside itself or of a symbol, the level of the whole
 # diagram beside the bands, a boundary port of another kind, a comment link to the metainformation
 function(add_arch_reject_test case)
@@ -1006,7 +1008,7 @@ function(add_arch_reject_test case)
 endfunction()
 
 foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard
-        rewire rewire-itself delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire
+        rewire rewire-itself route delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire
         subject)
   add_arch_reject_test(${case})
 endforeach()
@@ -1056,6 +1058,9 @@ add_arch_edit_test(gesture-snap-levels arch-levels arch-gesture-snap-levels-outp
 # the ends of a wire moved by the verb and by its handles (EDIT-ARCH-24)
 add_arch_edit_test(edit-rewire arch-links arch-edit-rewire-output.txt)
 add_arch_edit_test(gesture-rewire arch-min arch-gesture-rewire-output.txt)
+# the end segments dragged, the stored bends dropped (EDIT-ARCH-9, EDIT-ARCH-29)
+add_arch_edit_test(gesture-segment arch-semaphore arch-gesture-segment-output.txt)
+add_arch_edit_test(edit-route arch-semaphore arch-edit-route-output.txt)
 # the links of the comments by the verbs and by the handles (EDIT-ARCH-25)
 add_arch_edit_test(edit-links arch-links arch-edit-links-output.txt)
 add_arch_edit_test(gesture-links arch-links arch-gesture-links-output.txt)

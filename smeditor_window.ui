@@ -232,6 +232,7 @@
     <addaction name="actionUpdateDiagramImages"/>
     <addaction name="actionReconstructGeometry"/>
     <addaction name="actionUpdateGeometry"/>
+    <addaction name="actionRouteAgain"/>
     <addaction name="separator"/>
     <addaction name="actionCompare"/>
     <addaction name="actionGeometry"/>
@@ -901,6 +902,17 @@
    </property>
    <property name="toolTip">
     <string>Lay out the elements without geometry around the drawn ones, which stay</string>
+   </property>
+  </action>
+  <action name="actionRouteAgain">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Route Again</string>
+   </property>
+   <property name="toolTip">
+    <string>Drop the bends of the selected wires and route them round the blocks</string>
    </property>
   </action>
   <action name="actionCenterHorizontally">

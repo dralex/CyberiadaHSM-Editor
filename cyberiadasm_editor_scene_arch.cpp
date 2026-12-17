@@ -41,6 +41,8 @@ static const double LEVEL_BAND_MIN = 40;
 // the side of a junction or a port in the preview
 static const double PREVIEW_DOT = 6;
 static const double PREVIEW_Z = 1e6;
+// off the grid a dragged segment joins a line this near
+static const double SEGMENT_JOIN = 3;
 // the kinds the Level tool offers in turn (Gat's three, docs/ARCH.md) and their time scales
 static const struct {
     const char* kind;
@@ -170,7 +172,8 @@ QPointF CyberiadaSMEditorScene::archBend(const QPointF& point, Qt::KeyboardModif
 QPointF CyberiadaSMEditorScene::archOnGrid(const QPointF& delta, Qt::KeyboardModifiers mods) const
 {
     const ArchLayout* layout = layoutOfArch.data();
-    if (!snapActive(mods)) return delta;
+    // a segment joins its neighbours without the grid too
+    if (!snapActive(mods) && (archDrag.kind != ArchDrag::Segment || (mods & Qt::AltModifier))) return delta;
     switch (archDrag.kind) {
     case ArchDrag::Element:
     case ArchDrag::Level: {
@@ -200,11 +203,21 @@ QPointF CyberiadaSMEditorScene::archOnGrid(const QPointF& delta, Qt::KeyboardMod
     case ArchDrag::Segment: {
         const ArchWirePlace* place = layout->wire(archDrag.id);
         if (!place) return delta;
-        const QPointF& a = place->route[archDrag.segment];
-        if (isHorizontal(a, place->route[archDrag.segment + 1])) {
-            return QPointF(delta.x(), snapCoord(a.y() + delta.y()) - a.y());
+        const QPolygonF& route = place->route;
+        const int i = archDrag.segment;
+        const bool horizontal = isHorizontal(route[i], route[i + 1]);
+        const double own = horizontal ? route[i].y() : route[i].x();
+        const double free = own + (horizontal ? delta.y() : delta.x());
+        const bool snapped = snapActive(mods);
+        double to = snapped ? snapCoord(free) : free;
+        double nearest = snapped ? qAbs(to - free) : SEGMENT_JOIN;
+        // the ports may be off the grid
+        for (double l : layout->joinLines(archDrag.id, i)) {
+            if (qAbs(l - free) >= nearest) continue;
+            nearest = qAbs(l - free);
+            to = l;
         }
-        return QPointF(snapCoord(a.x() + delta.x()) - a.x(), delta.y());
+        return horizontal ? QPointF(delta.x(), to - own) : QPointF(to - own, delta.y());
     }
     default:
         return delta;
@@ -380,14 +393,7 @@ void CyberiadaSMEditorScene::archDragPreview(const QPointF& delta)
         break;
     }
     case ArchDrag::Segment: {
-        const ArchWirePlace* place = layout->wire(archDrag.id);
-        if (!place) break;
-        QPolygonF route = place->route;
-        int i = archDrag.segment;
-        QPointF across = isHorizontal(route[i], route[i + 1]) ? QPointF(0, delta.y()) : QPointF(delta.x(), 0);
-        route[i] += across;
-        route[i + 1] += across;
-        path.addPolygon(route);
+        path.addPolygon(layout->movedSegment(archDrag.id, archDrag.segment, delta));
         break;
     }
     default:
@@ -704,6 +710,9 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
             }
             break;
         }
+        // on the block it starts from: the route would go through it (EDIT-ARCH-8)
+        const ArchElementPlace* from = layoutOfArch->element(archWire.start.element);
+        if (from && centredRect(from->scene, from->size).contains(p)) break;
         QPointF bend = archBend(p, mods);
         if (QLineF(bend, archWire.points.last()).length() > 0) archWire.points.append(bend);
         break;

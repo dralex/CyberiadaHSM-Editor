@@ -1003,18 +1003,13 @@ bool ArchEditor::moveSegment(const QString& wire, int segment, const QPointF& of
         *error = "the wire '" + wire + "' is not drawn";
         return false;
     }
-    QPolygonF route = place->route;
-    // the end segments follow the ports
-    if (segment < 1 || segment + 2 >= route.size()) {
-        *error = "an end segment of a wire follows its end";
+    if (segment < 0 || segment + 1 >= place->route.size()) {
+        *error = "the wire '" + wire + "' has no such segment";
         return false;
     }
-    bool horizontal = qAbs(route[segment].y() - route[segment + 1].y()) <= EDIT_EPSILON;
-    QPointF across = horizontal ? QPointF(0, offset.y()) : QPointF(offset.x(), 0);
-    if (qAbs(across.x()) + qAbs(across.y()) <= EDIT_EPSILON) return true;
-    route[segment] += across;
-    route[segment + 1] += across;
-    QPolygonF via = route.mid(1, route.size() - 2);
+    const QPolygonF route = layout.movedSegment(wire, segment, offset);
+    if (route == ArchRouter::simplified(place->route)) return true;
+    const QPolygonF via = route.mid(1, route.size() - 2);
     Cyberiada::Connection* connection = static_cast<Cyberiada::Connection*>(element);
     return change("move segment", [&]() {
         pinPort(layout, str(connection->source_element_id()));
@@ -1141,6 +1136,28 @@ bool ArchEditor::rewire(const QString& wire, bool source, const ArchWireEnd& end
         connection->clean_geometry();
         dropLoosePorts(QStringList() << left, subjects);
         rebindSubjects(subjects);
+        return true;
+    }, error);
+}
+
+bool ArchEditor::routeAgain(const QStringList& wires, QString* error)
+{
+    if (!editable(error)) return false;
+    QList<Cyberiada::Connection*> connections;
+    for (const QString& wire : wires) {
+        Cyberiada::Element* element = find(wire);
+        if (!element || element->get_type() != Cyberiada::elementConnection) {
+            *error = "no wire '" + wire + "'";
+            return false;
+        }
+        connections << static_cast<Cyberiada::Connection*>(element);
+        if (!connections.last()->has_polyline()) {
+            *error = "the wire '" + wire + "' has no stored bends";
+            return false;
+        }
+    }
+    return change("route again", [&]() {
+        for (Cyberiada::Connection* connection : connections) connection->clean_geometry();
         return true;
     }, error);
 }

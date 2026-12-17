@@ -2783,7 +2783,7 @@ pushed again; a level holds its
 - `EDIT-ARCH-15` MUST [A]: Document > Check (F7) of an architecture tab runs ARCH-1..16 with the
   element library and the platform (the pin of a device is found through the parts in series too:
   an LED has its resistor on either side), checks its board and its `run/` against the platform, and
-  warns of a junction with fewer than two wires and of a wire drawn through a block; the findings go to the Diagnostics linked to
+  warns of a junction with fewer than two wires and of a wire its bends take through a block; the findings go to the Diagnostics linked to
   their elements; until the next edit an element with an error or a warning, of its own, of its
   ports or of its wires, has a red outline, never exported. Without a description of the platform
   the rules that need it are left out with one finding (PROG-1). *ARCH-extension 12; design*

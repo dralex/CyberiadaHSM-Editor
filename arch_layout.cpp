@@ -562,6 +562,58 @@ static bool orthogonalRoute(const QPolygonF& route)
     return true;
 }
 
+QPointF ArchLayout::outward(const QString& end) const
+{
+    const ArchPortPlace* port = storedPort(end);
+    return port ? ArchRouter::outward(port->side) : QPointF();
+}
+
+QRectF ArchLayout::blockOf(const QString& end) const
+{
+    auto i = storedPorts.constFind(end);
+    if (i == storedPorts.constEnd()) return QRectF();
+    const ArchElementPlace& place = places[i.value().first];
+    return centredRect(place.scene, place.size);
+}
+
+QPolygonF ArchLayout::uncovered(const QPolygonF& route, const QString& source, const QString& target) const
+{
+    return ArchRouter::uncovered(route, blockOf(source), outward(source), blockOf(target), outward(target));
+}
+
+QPolygonF ArchLayout::movedSegment(const QString& wire, int segment, const QPointF& offset) const
+{
+    const ArchWirePlace* place = this->wire(wire);
+    if (!place || segment < 0 || segment + 1 >= place->route.size()) return QPolygonF();
+    const QPointF along = place->route[segment + 1] - place->route[segment];
+    const QPointF across = qAbs(along.y()) < qAbs(along.x()) ? QPointF(0, offset.y()) : QPointF(offset.x(), 0);
+    const QString source = QString::fromStdString(place->connection->source_element_id());
+    const QString target = QString::fromStdString(place->connection->target_element_id());
+    return uncovered(ArchRouter::moved(place->route, segment, across, outward(source), outward(target)), source, target);
+}
+
+QList<double> ArchLayout::joinLines(const QString& wire, int segment) const
+{
+    QList<double> lines;
+    const ArchWirePlace* place = this->wire(wire);
+    if (!place || segment < 0 || segment + 1 >= place->route.size()) return lines;
+    const QPolygonF& route = place->route;
+    const QPointF along = route[segment + 1] - route[segment];
+    const bool horizontal = qAbs(along.y()) < qAbs(along.x());
+    auto line = [&](int point) { return horizontal ? route[point].y() : route[point].x(); };
+    auto join = [&](int point) {
+        const bool first = point == 0, last = point + 1 == route.size();
+        const QPointF out = first ? outward(QString::fromStdString(place->connection->source_element_id()))
+                                  : last ? outward(QString::fromStdString(place->connection->target_element_id()))
+                                         : QPointF();
+        if (out.isNull() || (qAbs(out.x()) > qAbs(out.y())) == horizontal) lines.append(line(point));
+    };
+    if (segment > 0) join(segment - 1);
+    if (segment + 2 < route.size()) join(segment + 2);
+    if (segment == 0 || segment + 2 == route.size()) lines.append(line(segment));
+    return lines;
+}
+
 void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
 {
     QList<QRectF> blocks;
@@ -592,10 +644,6 @@ void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
             else firstAt.insert(end, i);
         }
     }
-    auto out = [this](const QString& end) {
-        const ArchPortPlace* port = storedPort(end);
-        return port ? ArchRouter::outward(port->side) : QPointF();
-    };
     // the wires of no stored polyline and their places in the routes
     QList<ArchRouteWire> drawn;
     QList<int> drawnAt;
@@ -615,10 +663,14 @@ void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
                 }
                 wire.route.append(to);
                 // an end moved with its grown block comes back into a row or a column
-                if (!orthogonalRoute(wire.route)) wire.route = ArchRouter::orthogonal(wire.route, out(target));
+                if (!orthogonalRoute(wire.route)) wire.route = ArchRouter::orthogonal(wire.route, outward(target));
+                wire.route = uncovered(wire.route, source, target);
+                // each segment is one to drag, none of no length
+                const QPolygonF plain = ArchRouter::simplified(wire.route);
+                if (plain.size() >= 2) wire.route = plain;
                 wire.stored = true;
             } else {
-                drawn.append(ArchRouteWire{ { from, out(source) }, { to, out(target) }, root(i) });
+                drawn.append(ArchRouteWire{ { from, outward(source) }, { to, outward(target) }, root(i) });
                 drawnAt.append(routes.size());
             }
         }

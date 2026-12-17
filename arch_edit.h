@@ -80,14 +80,16 @@ public:
     // element, a junction or a comment dropped into a level band becomes its child, out of the
     // bands the root's; grid as of move
     bool drop(const QString& id, const QPointF& point, QString* error, double grid = 0);
-    // an inner segment of the drawn route moved across itself by the offset (its perpendicular
-    // part), the neighbours stretching; the route stored with its ends placed
+    // a segment of the drawn route moved across itself by the offset (ArchLayout::movedSegment), the
+    // route stored with its ends placed
     bool moveSegment(const QString& wire, int segment, const QPointF& offset, QString* error);
     // via: the absolute bends; none: routed
     bool newWire(const ArchWireEnd& from, const ArchWireEnd& to, const QPolygonF& via, QString* error);
     // the source or the target of the wire moved to the end by the rules of a new wire; the wire is
     // routed again (EDIT-ARCH-24)
     bool rewire(const QString& wire, bool source, const ArchWireEnd& end, QString* error);
+    // the stored bends and the label places of the wires dropped: they are routed (EDIT-ARCH-29)
+    bool routeAgain(const QStringList& wires, QString* error);
     bool newJunction(const QPointF& at, QString* error, QString* created = nullptr);
     // the centre of the block nearest to the given one with its top left corner on the grid of the
     // step; of a power or ground symbol, with its port there (EDIT-ARCH-23)

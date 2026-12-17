@@ -928,6 +928,9 @@ private:
     void showArchElementTools(bool arch);
     // the System tool: the file of the system, then its block at the point (EDIT-ARCH-19)
     void slotArchSystem(const QString& type, const QPointF& point, double grid);
+    // the selected wires of stored bends (EDIT-ARCH-29)
+    QStringList bentWires() const;
+    void slotRouteAgain();
     void slotArchEditRefused(const QString& reason);
     // the diagrams around a saved system: its ports by their new names there too, asked first;
     // the batch mode does it and says so (EDIT-ARCH-26)

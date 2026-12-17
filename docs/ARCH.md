@@ -392,7 +392,7 @@ Dragged back into line with its neighbour the segment joins it and the bends bet
 | a junction dragged | its point |
 | the Junction tool, a wire ended on a wire | the place along the segment of the wire |
 | the bends of the Wire tool | the coordinate that is free |
-| a segment dragged | the coordinate that is free: the nearest of the grid lines and the lines of the segments it would join |
+| a segment dragged | the coordinate that is free: the nearest of the grid lines and the lines of the segments it would join; with Snap off these lines alone, within 3 px |
 | a border or a corner dragged | the right and the bottom side; at the least size the next line past it |
 | the Level tool | the top and the bottom of the band |
 
@@ -743,7 +743,7 @@ findings `{rule, severity, file, element, line, column, message}`.
 | `arch-board` | warning | a board that is not the one of the platform |
 | `arch-run` | error | `run/` naming a missing file, no state machine, or a program of another platform |
 | `arch-junction` | warning | a junction with fewer than two wires |
-| `arch-wire` | warning | a wire drawn through a block (its border apart), the blocks named: Route Again takes it round them |
+| `arch-wire` | warning | stored bends that take a wire through a block (its border apart), the blocks named: Route Again takes it round them |
 | `graphml-read` | error | a linked diagram that cannot be read |
 | CGML-FA-* | error | the rules of an automaton (`check_fa()`), the only ones of its program |
 | PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the parts and the events are not checked; an architecture of systems, with no board and no device, needs none |

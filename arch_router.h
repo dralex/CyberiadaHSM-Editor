@@ -68,6 +68,16 @@ public:
     static QPolygonF orthogonal(const QPolygonF& route, const QPointF& out);
     // the polyline without its repeated and collinear points
     static QPolygonF simplified(const QPolygonF& route);
+    // a segment of the route runs through the inside of the block
+    static bool through(const QPolygonF& route, const QRectF& block);
+    // the segment moved across itself, its neighbours stretching; an end keeps its place: a port
+    // leaves a stub out of its block, a junction (a null out) turns at its point (EDIT-ARCH-9)
+    static QPolygonF moved(const QPolygonF& route, int segment, const QPointF& across,
+                           const QPointF& fromOut, const QPointF& toOut);
+    // a first or last bend the block of its own end covers goes a clearance out of it, its
+    // segment with it (EDIT-ARCH-28); another route is returned as it is
+    static QPolygonF uncovered(const QPolygonF& route, const QRectF& from, const QPointF& fromOut,
+                               const QRectF& to, const QPointF& toOut);
 
 private:
     struct Track {

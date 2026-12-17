@@ -161,6 +161,12 @@ public:
     // the absolute point of a stored port or a junction
     bool endPoint(const QString& id, QPointF* point) const;
     QPointF junction(const QString& id) const { return junctions.value(id); }
+    // the route of the wire with the segment moved across itself by the offset (its perpendicular
+    // part), the ends keeping their places (EDIT-ARCH-9)
+    QPolygonF movedSegment(const QString& wire, int segment, const QPointF& offset) const;
+    // the coordinates across a segment at which it joins the next ones; of an end segment its
+    // own one too. The line along the side of a port is none
+    QList<double> joinLines(const QString& wire, int segment) const;
     // the junction ids in the document order
     const QStringList& junctionIds() const { return junctionOrder; }
     const QList<ArchWirePlace>& wires() const { return routes; }
@@ -190,6 +196,12 @@ private:
     void separate(const QList<int>& elements, const QList<int>& comments);
     // the block with the text drawn outside it
     QRectF drawnRect(const ArchElementPlace& place, const QPointF& center) const;
+    // the outward normal of the side a stored port is on; null for a junction
+    QPointF outward(const QString& end) const;
+    // the scene rect of the element of a stored port; null for a junction
+    QRectF blockOf(const QString& end) const;
+    // the route with the bends its own blocks cover taken out of them
+    QPolygonF uncovered(const QPolygonF& route, const QString& source, const QString& target) const;
     // the dots where the routes of a net branch
     void placeBranches(const QList<int>& nets);
 

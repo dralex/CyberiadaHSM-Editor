@@ -1,0 +1,5 @@
+== check
+[] error ARCH-3 CGML_META has no platform/
+[board] error arch-run run/ semaphore.graphml: no such file
+[R3:2-board:D4] warning arch-wire the wire is drawn through R2, R3
+[] info PROG-1 the document names no platform: the parts and the events are not checked

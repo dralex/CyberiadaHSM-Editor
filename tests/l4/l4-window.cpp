@@ -412,7 +412,8 @@ void TestWindow::test_menu_refactor()
 			dm.contains(window->menuMarkup->menuAction()) &&
 			dm.contains(window->actionDocumentProperties) &&
 			dm.contains(window->actionReconstructGeometry) &&
-			dm.contains(window->actionUpdateGeometry));
+			dm.contains(window->actionUpdateGeometry) &&
+			dm.contains(window->actionRouteAgain));
 	// the diagram modes (Architecture: EDIT-ARCH-1), then the text ones: Plain text, Markdown,
 	// Code > the languages
 	QList<QAction*> modes = window->menuMode->actions();
@@ -861,8 +862,22 @@ void TestWindow::test_arch_tools()
 	QVERIFY(!window->getModel()->idToElement("R1") && !window->getModel()->idToElement("w1"));
 	QVERIFY(window->getModel()->idToElement("led1"));
 	QCOMPARE(window->getModel()->undoStack()->count(), steps + 1);
+	// Route Again: on for a selected wire of stored bends (EDIT-ARCH-29)
+	QVERIFY(!window->actionRouteAgain->isEnabled());
+	QVERIFY(window->openFile("diagrams/arch-semaphore.graphml"));
+	EditorDocument* lights = window->currentTab();
+	window->getScene()->archSelect(QStringList() << "R1");
+	QVERIFY(!window->actionRouteAgain->isEnabled());
+	window->getScene()->archSelect(QStringList() << "R3:2-board:D4");
+	QVERIFY(window->actionRouteAgain->isEnabled());
+	window->actionRouteAgain->trigger();
+	QVERIFY(!static_cast<const Cyberiada::Connection*>(window->getModel()->idToElement("R3:2-board:D4"))->has_polyline());
+	QCOMPARE(window->getScene()->selectedIds(), QStringList() << "R3:2-board:D4");
+	QVERIFY(!window->actionRouteAgain->isEnabled());
+	QVERIFY(window->closeDocument(lights, true));
 	// a diagram tab: the HSM tools back
 	window->setCurrentDocument(first);
+	QVERIFY(!window->actionRouteAgain->isEnabled());
 	QVERIFY(window->actionNewState->isVisible() && !wire->isVisible() && !led->isVisible() && !more->isVisible());
 	QVERIFY(window->closeDocument(arch, true));
 	// File > New > Architecture...: the platform and the board asked, the board placed

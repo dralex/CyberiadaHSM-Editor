@@ -54,6 +54,7 @@ private slots:
 	void test_near_wires_data();
 	void test_near_wires();
 	void test_layout_fit();
+	void test_moved_segments();
 	void test_routings();
 	void test_nets();
 	void test_power_nets();
@@ -679,18 +680,84 @@ void TestArch::test_editor_drags()
 	QVERIFY(editor.newComment(QPointF(560, 0), "note", &error, &made));
 	QCOMPARE(QString::fromStdString(edited.idToElement(made)->get_parent()->get_id()), QString("lScenario"));
 
-	// an inner segment moves across itself, its neighbours stretching; an end one stays
+	// a segment moves across itself, its neighbours stretching
 	CyberiadaSMModel wired(nullptr);
 	QVERIFY(wired.loadDocument("diagrams/arch-min.graphml"));
 	ArchEditor wiring(&wired, ArchElementItem::metrics());
-	QVERIFY(!wiring.moveSegment("w3", 0, QPointF(10, 0), &error));
-	QCOMPARE(error, QString("an end segment of a wire follows its end"));
+	QVERIFY(!wiring.moveSegment("w3", 7, QPointF(10, 0), &error));
+	QCOMPARE(error, QString("the wire 'w3' has no such segment"));
+	// along itself: nothing to do
+	QVERIFY(wiring.moveSegment("w3", 0, QPointF(10, 0), &error));
+	QCOMPARE(wired.undoStack()->count(), 0);
 	QVERIFY(wiring.moveSegment("w3", 1, QPointF(10, 7), &error));
 	ArchLayout after(wired.rootDocument(), ArchElementItem::metrics());
 	QVERIFY(after.wire("w3")->stored);
 	QCOMPARE(after.wire("w3")->route, QPolygonF() << QPointF(245, 80) << QPointF(225, 80)
 	                                              << QPointF(225, 172.5) << QPointF(227, 172.5));
 	QCOMPARE(wired.undoStack()->count(), 1);
+
+	// an end segment: the ports stay, pinned; the bends dropped again in one step (EDIT-ARCH-29)
+	CyberiadaSMModel lights(nullptr);
+	QVERIFY(lights.loadDocument("diagrams/arch-semaphore.graphml"));
+	ArchEditor lighting(&lights, ArchElementItem::metrics());
+	const QString through = "R3:2-board:D4";
+	QVERIFY(lighting.moveSegment(through, 0, QPointF(0, 37.5), &error));
+	ArchLayout jog(lights.rootDocument(), ArchElementItem::metrics());
+	const QPolygonF route = jog.wire(through)->route;
+	QCOMPARE(route.size(), 5);
+	QCOMPARE(route[0], QPointF(270, -147.5));
+	QCOMPARE(route[1], QPointF(282, -147.5));
+	QCOMPARE(route[2], QPointF(282, -110));
+	QVERIFY(lighting.moveSegment(through, 2, QPointF(0, -37.5), &error));
+	ArchLayout back(lights.rootDocument(), ArchElementItem::metrics());
+	QCOMPARE(back.wire(through)->route.size(), 3);
+	QVERIFY(!lighting.routeAgain(QStringList() << through << "board:D2-R1:2", &error));
+	QCOMPARE(error, QString("the wire 'board:D2-R1:2' has no stored bends"));
+	QVERIFY(lighting.routeAgain(QStringList() << through << "R2:2-board:D3", &error));
+	ArchLayout routed(lights.rootDocument(), ArchElementItem::metrics());
+	QVERIFY(!routed.wire(through)->stored && !routed.wire("R2:2-board:D3")->stored);
+	QCOMPARE(lights.undoStack()->count(), 3);
+}
+
+// EDIT-ARCH-9, EDIT-ARCH-28: the geometry of the dragged segments and of the covered bends
+void TestArch::test_moved_segments()
+{
+	const QPointF right(1, 0), left(-1, 0), top(0, -1), none;
+	auto line = [](const QList<QPointF>& points) { return QPolygonF(points.toVector()); };
+	// out of a right port back through its block, then down into a top one
+	const QPolygonF back = line({ { 270, -147.5 }, { -82, -147.5 }, { -82, -50 } });
+	const QPolygonF jog = line({ { 270, -147.5 }, { 282, -147.5 }, { 282, -110 }, { -82, -110 }, { -82, -50 } });
+	QCOMPARE(ArchRouter::moved(back, 0, QPointF(0, 37.5), right, top), jog);
+	// into line again: the bends are dropped
+	QCOMPARE(ArchRouter::moved(jog, 2, QPointF(0, -37.5), right, top), back);
+	// a straight wire: a stub at both ends, shorter between near ports
+	QCOMPARE(ArchRouter::moved(line({ { 0, 0 }, { 90, 0 } }), 0, QPointF(0, 20), right, left),
+	         line({ { 0, 0 }, { 12, 0 }, { 12, 20 }, { 78, 20 }, { 78, 0 }, { 90, 0 } }));
+	QCOMPARE(ArchRouter::moved(line({ { 0, 0 }, { 18, 0 } }), 0, QPointF(0, 20), right, left),
+	         line({ { 0, 0 }, { 6, 0 }, { 6, 20 }, { 12, 20 }, { 12, 0 }, { 18, 0 } }));
+	// a junction, and a port the segment runs along the side of, turn at their points
+	QCOMPARE(ArchRouter::moved(line({ { 0, 0 }, { 50, 0 }, { 50, 40 } }), 0, QPointF(0, 10), none, top),
+	         line({ { 0, 0 }, { 0, 10 }, { 50, 10 }, { 50, 40 } }));
+	QCOMPARE(ArchRouter::moved(line({ { 0, 0 }, { 0, -60 }, { 30, -60 } }), 0, QPointF(-15, 0), left, left),
+	         line({ { 0, 0 }, { -15, 0 }, { -15, -60 }, { 30, -60 } }));
+
+	// a bend in the block of its end goes out with its segment; clear of it, or past it, it stays
+	const QRectF block(0, 0, 100, 60), other(200, 60, 100, 60);
+	QCOMPARE(ArchRouter::uncovered(line({ { 100, 30 }, { 80, 30 }, { 80, 90 }, { 200, 90 } }), block, right, other, left),
+	         line({ { 100, 30 }, { 112, 30 }, { 112, 90 }, { 200, 90 } }));
+	QCOMPARE(ArchRouter::uncovered(line({ { 200, 90 }, { 100, 90 }, { 100, 30 } }), other, left, block, none),
+	         line({ { 200, 90 }, { 100, 90 }, { 100, 30 } }));
+	for (double x : { 103.0, -20.0 }) {
+		const QPolygonF kept = line({ { 100, 30 }, { x, 30 }, { x, 90 }, { 200, 90 } });
+		QCOMPARE(ArchRouter::uncovered(kept, block, right, other, left), kept);
+	}
+	// at the last end, the segment ending on the other port: a stub out of that one
+	QCOMPARE(ArchRouter::uncovered(line({ { 150, -40 }, { 80, -40 }, { 80, 30 }, { 100, 30 } }), QRectF(150, -60, 40, 40),
+	                               left, block, right),
+	         line({ { 150, -40 }, { 112, -40 }, { 112, 30 }, { 100, 30 } }));
+
+	QVERIFY(ArchRouter::through(back, QRectF(0, -170, 100, 60)));
+	QVERIFY(!ArchRouter::through(back, QRectF(0, -147.5, 100, 60)));
 }
 
 // EDIT-ARCH-24: the end of a wire moved, one undo step; a port a comment links to is kept

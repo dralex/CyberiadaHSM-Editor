@@ -262,6 +262,76 @@ QPolygonF ArchRouter::orthogonal(const QPolygonF& route, const QPointF& out)
     return simplified(points);
 }
 
+bool ArchRouter::through(const QPolygonF& route, const QRectF& block)
+{
+    for (int i = 1; i < route.size(); i++) {
+        if (crosses(block, route[i - 1], route[i])) return true;
+    }
+    return false;
+}
+
+// the length of v along the unit vector
+static double along(const QPointF& v, const QPointF& unit)
+{
+    return v.x() * unit.x() + v.y() * unit.y();
+}
+
+// the point an end segment moved across itself turns at: a junction, or a port it runs along the
+// side of, is that point itself; parts: of the segment, one for each stub and one to move
+static QPointF turn(const QPointF& end, const QPointF& next, const QPointF& out, int parts)
+{
+    const double length = along(next - end, out);
+    if (out.isNull() || qAbs(length) < EPSILON) return end;
+    // a segment going back through the block has the whole clearance in front of it
+    return end + out * (length < 0 ? ROUTE_MARGIN : qMin(ROUTE_MARGIN, length / parts));
+}
+
+QPolygonF ArchRouter::moved(const QPolygonF& route, int segment, const QPointF& across,
+                            const QPointF& fromOut, const QPointF& toOut)
+{
+    const bool first = segment == 0, last = segment + 2 == route.size();
+    const int parts = 1 + (first && !fromOut.isNull() ? 1 : 0) + (last && !toOut.isNull() ? 1 : 0);
+    QPointF a = route[segment], b = route[segment + 1];
+    if (first) a = turn(a, b, fromOut, parts);
+    if (last) b = turn(b, route[segment], toOut, parts);
+    QPolygonF points = route.mid(0, first ? 1 : segment);
+    if (first) points << a;
+    points << a + across << b + across;
+    if (last) points << b;
+    points += route.mid(last ? segment + 1 : segment + 2);
+    return simplified(points);
+}
+
+// at the first end of the route
+static QPolygonF uncoveredFirst(const QPolygonF& route, const QRectF& block, const QPointF& out, const QPointF& farOut)
+{
+    const QPolygonF points = ArchRouter::simplified(route);
+    if (out.isNull() || points.size() < 3) return route;
+    const QPointF first = points[1] - points[0];
+    const double length = along(first, out);
+    const double depth = qAbs(out.x()) * block.width() + qAbs(out.y()) * block.height();
+    // along the side of the block, clear of it or through the whole of it: as it was drawn
+    if (qAbs(along(first, QPointF(out.y(), out.x()))) > EPSILON || length > EPSILON ||
+        length < -depth - EPSILON) {
+        return route;
+    }
+    return ArchRouter::moved(points, 1, out * (ROUTE_MARGIN - length), QPointF(), farOut);
+}
+
+static QPolygonF reversed(const QPolygonF& route)
+{
+    QPolygonF points;
+    for (const QPointF& p : route) points.prepend(p);
+    return points;
+}
+
+QPolygonF ArchRouter::uncovered(const QPolygonF& route, const QRectF& from, const QPointF& fromOut,
+                                const QRectF& to, const QPointF& toOut)
+{
+    const QPolygonF half = reversed(uncoveredFirst(route, from, fromOut, toOut));
+    return reversed(uncoveredFirst(half, to, toOut, fromOut));
+}
+
 ArchRouter::Runs ArchRouter::runs(const QVector<double>& xs, const QVector<double>& ys, int net,
                                   bool horizontal) const
 {

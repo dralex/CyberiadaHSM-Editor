@@ -1,0 +1,21 @@
+# the end segments of the wires (EDIT-ARCH-9): out of R3 the segment leaves a stub, the one into D4
+# too; between two junctions it turns at both; along the side of R2 at the port, clear of the block;
+# then the segment of R1 dragged and put back into line with its port
+press 100 -147.5
+drag 100 -120
+release 100 -110
+press -82 -80
+drag -70 -80
+release -62 -80
+press 200 -225
+drag 200 -240
+release 200 -245
+press -100 -200
+drag -110 -200
+release -115 -200
+press -160 -147.5
+drag -160 -130
+release -160 -127.5
+press -155 -127.5
+drag -155 -140
+release -155 -146
