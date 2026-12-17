@@ -43,6 +43,8 @@ class Drill:
         self.fuzzer = F.Fuzzer(catalog, coverage, seed)
         self.rng = self.fuzzer.rng
         self.budget = budget
+        # the gestures land on the grid (--snap), not where they are released
+        self.snap = False
         self.step = 0
         self.counter = 0
         # the shadow model; a drill that maintains it in lock-step sets

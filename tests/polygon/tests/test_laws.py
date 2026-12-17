@@ -413,6 +413,11 @@ class ArchLawTest(unittest.TestCase):
         conn.routes[0][0] = (900.0, 900.0)       # the source end leaves the port
         self.assertIn("ARCH-2", reqs(d))
 
+    def test_oblique_wire(self):
+        d = self._arch()
+        self._scene(d, "B1:+-R1:1").routes[0][1] = (230.0, 130.0)
+        self.assertIn("ARCH-3", reqs(d))
+
     def test_wire_names_a_missing_anchor(self):
         d = self._arch()
         d.document.find("B1:+-R1:1").target = "ghost"

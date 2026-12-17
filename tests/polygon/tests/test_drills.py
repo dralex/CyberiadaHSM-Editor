@@ -30,6 +30,7 @@ from polygon import coverage as COV
 from polygon import dump as D
 from polygon import oracles
 from polygon.drills import nesting, features, compound, text, arch
+from tests.test_laws import MINI_ARCH
 from tests.helpers import GOOD
 
 ALL_DRILLS = [nesting.NestingDrill, nesting.PseudostateDrill,
@@ -93,6 +94,26 @@ class DrillTest(unittest.TestCase):
         self.assertTrue(any(v.startswith("rewire ") for v in verbs))
         # every step carries an invariant fact and the kind 'arch'
         self.assertTrue(all(step[2] == "arch" and step[3] for step in steps))
+
+    def test_arch_drags_are_computed_from_the_dump(self):
+        d = D.parse_dump(MINI_ARCH)
+        # the wire leaves B1 up from (200; 160) to (200; 148): its first segment goes right
+        lines, facts = arch.drag_end_segment("B1:+", "R1:1")(d)
+        self.assertEqual(lines, ["press 200 154", "drag 215 154", "release 230 154"])
+        self.assertIn("wire-through B1:+ R1:1 230 154", facts)
+        # the right border of R1 (300..420 x 160..240), off its ports; then the corner inwards
+        lines, facts = arch.drag_border("R1", False, 40, 0)(d)
+        self.assertEqual(lines, ["press 420 170", "drag 440 170", "release 460 170"])
+        self.assertIn("rect R1 295.5 155.5 169 89", facts)
+        lines, facts = arch.drag_border("R1", True, -500, -500)(d)
+        self.assertEqual(lines[0], "press 420 240")
+        self.assertEqual(facts, "exists R1")
+        # on the grid the release point is not the stated one
+        self.assertEqual(arch.drag_end_segment("B1:+", "R1:1")(d, True)[1], "wire B1:+ R1:1")
+        self.assertEqual(arch.drag_border("R1", False, 40, 0)(d, True)[1], "exists R1")
+        # nothing to drag: the step is skipped
+        self.assertIsNone(arch.drag_end_segment("R1:2", "B1:-")(d))
+        self.assertIsNone(arch.drag_border("D9", False, 40, 0)(d))
 
     def test_nesting_builds_a_chain(self):
         cov = COV.Coverage(Path(tempfile.mkdtemp()) / "c.json")

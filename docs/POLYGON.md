@@ -340,11 +340,15 @@ The **architecture drill** (`arch`) reaches the architecture canvas (`EDITOR-SPE
 oracle reruns resolve the block types through `--element-path` (the shipped `elements/` library,
 threaded by `polygon/runner.py` and picked up for every rerun in `oracles.Round` when the start
 document is the arch dialect). It escalates the arch edits — `new-element` from the library,
-`new-wire`, `move`, `move-port`, `rewire`, `set-param`, `delete`, `undo`/`redo` — and each step
-rides the save-reopen and undo-all oracles plus two standing arch laws: **ARCH-1** (a port's drawn
+`new-wire`, `move`, `move-port`, `rewire`, `route`, `set-param`, `delete`, `undo`/`redo`, and the
+drags at points computed from the dump: the segment at the end of a wire dragged across itself
+(`EDIT-ARCH-9`, the wire then passes the release point) and the right border and the corner of a
+block, larger and down to its least size (`EDIT-ARCH-28`) — and each step
+rides the save-reopen and undo-all oracles plus three standing arch laws: **ARCH-1** (a port's drawn
 dot stays within its block, never flung into empty canvas — the arch analogue of the off-border
-`EDIT-EDGE-1`) and **ARCH-2** (a connection's routed polyline begins and ends on the two anchors it
-names, a port or a junction, and names no missing anchor). Both laws run only on an arch document
+`EDIT-EDGE-1`), **ARCH-2** (a connection's routed polyline begins and ends on the two anchors it
+names, a port or a junction, and names no missing anchor) and **ARCH-3** (a wire is drawn in rows
+and columns, with no oblique segment). The laws run only on an arch document
 (`dump.document.is_arch`, the `format_str` dialect) and are silent on a state machine. The `wire
 <src> <tgt>` fact names an architecture connection, as `transition` does for a diagram edge.
 
@@ -598,6 +602,8 @@ anything.
 | `kind <id> <kind>` | the element has that kind (`simple`, `composite`, `initial`, `final`, `choice`, `terminate`, `comment`, `formal-comment`) |
 | `count <kind> <n>` | the document holds `<n>` elements of the kind (`state` counts both state kinds) |
 | `transition <src> <tgt>` | a transition `src-tgt` exists |
+| `wire <src> <tgt>` | an architecture connection of these ends exists |
+| `wire-through <src> <tgt> <x> <y>` | the drawn route of that wire passes the point |
 | `action <id> <i> <text>` | action `<i>` of the element has that text |
 | `rect-inside <id> <id>` | the scene rect of the first lies within the second |
 | `no-overlap <id> <id>` | the scene rects do not intersect |

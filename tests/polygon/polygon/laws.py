@@ -623,6 +623,22 @@ def arch_wire_ends_on_anchors(dump):                     # EDIT-ARCH-2 (wire mee
                                 % (e.id, role, aid, ax, ay))
 
 
+def arch_wire_orthogonal(dump):                          # EDIT-ARCH-7, EDIT-ARCH-9
+    # a wire is drawn in rows and columns, routed or of stored bends, after any
+    # drag of its segments or of a block it ends on
+    if not _is_arch(dump):
+        return
+    items = dump.scene_items()
+    for e in dump.document.walk():
+        if e.kind != ARCH_CONNECTION or e.id not in items:
+            continue
+        for route in items[e.id].routes:
+            for (ax, ay), (bx, by) in zip(route, route[1:]):
+                if abs(ax - bx) > TOL and abs(ay - by) > TOL:
+                    yield Violation("ARCH-3", "wire %s has an oblique segment (%g; %g) - (%g; %g)"
+                                    % (e.id, ax, ay, bx, by))
+
+
 def scene_no_orphans(dump):                              # EDIT-UI-8
     # the editor's scene-graph self-audit (the == audit section): a graphics item
     # no live owner tracks - a handle a rebuild left in the scene, which an async
@@ -640,7 +656,7 @@ HARD = [unique_ids, no_cycle, endpoints_same_machine, composite_by_children,
         meta_hidden, containment, no_overlap, points_named, submachine_reference,
         single_behaviour_blocks, event_names, event_handling, machine_names,
         endpoint_on_border, loop_outside,
-        arch_port_attached, arch_wire_ends_on_anchors, scene_no_orphans]
+        arch_port_attached, arch_wire_ends_on_anchors, arch_wire_orthogonal, scene_no_orphans]
 GATED = []
 
 

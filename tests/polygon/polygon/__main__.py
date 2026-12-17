@@ -202,6 +202,7 @@ def cmd_drill(args):
         producer = DRILL_CLASSES[name](catalog, coverage, args.seed, budget=args.rounds)
         if getattr(args, "boundary", False) and hasattr(producer, "boundary"):
             producer.boundary = True
+        producer.snap = bool(getattr(args, "snap", False))
         # a drill may name its own start document (the arch drill opens an
         # architecture seed, so the oracle reruns resolve the element library)
         seed_doc = getattr(producer, "start_document", None)

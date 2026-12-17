@@ -176,6 +176,24 @@ def check(fact, dump):
         if any(c.source == t[1] and c.target == t[2] for c in doc.elements("Connection")):
             return None
         return "no wire %s -> %s" % (t[1], t[2])
+    if verb == "wire-through":
+        # wire-through <src> <tgt> <x> <y>: the drawn wire passes the point
+        if len(t) != 5:
+            return "usage: wire-through <src> <tgt> <x> <y>"
+        try:
+            x, y = float(t[3]), float(t[4])
+        except ValueError:
+            return "wire-through wants two numbers"
+        for c in doc.elements("Connection"):
+            if c.source != t[1] or c.target != t[2] or c.id not in items:
+                continue
+            for route in items[c.id].routes:
+                for (ax, ay), (bx, by) in zip(route, route[1:]):
+                    if min(ax, bx) - RECT_TOLERANCE <= x <= max(ax, bx) + RECT_TOLERANCE and \
+                       min(ay, by) - RECT_TOLERANCE <= y <= max(ay, by) + RECT_TOLERANCE:
+                        return None
+            return "the wire %s -> %s does not pass (%g; %g)" % (t[1], t[2], x, y)
+        return "no wire %s -> %s" % (t[1], t[2])
     if verb == "action":
         if len(t) < 4:
             return "usage: action <id> <i> <text>"
