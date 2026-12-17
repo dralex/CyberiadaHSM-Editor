@@ -82,6 +82,7 @@ private slots:
     void test_inspection();
     void test_diagnostics_click();
     void test_document_values();
+    void test_settings_required();
     void test_machine_dialog();
     void test_manager_switch();
     void test_preferences_interpreter();
@@ -240,6 +241,16 @@ void TestPlugins::test_dialog_widgets()
     QVERIFY(dlg.acceptButton()->isEnabled());
     QCOMPARE(dlg.values().value("prompt"), QString("a traffic light"));
     QCOMPARE(dlg.values().value("count"), QString("3"));
+    // Settings... saves with the required prompt empty, not with a half-typed key
+    PluginParameterDialog settings("Variables - Settings", params, values, "Save", nullptr,
+                                   QStringList(), false);
+    QVERIFY(settings.acceptButton()->isEnabled());
+    QLineEdit* half = qobject_cast<QLineEdit*>(settings.editor("key"));
+    QVERIFY(half);
+    half->setText("env:");
+    QVERIFY(!settings.acceptButton()->isEnabled());
+    half->setText("env:KEY");
+    QVERIFY(settings.acceptButton()->isEnabled());
 }
 
 // the dialogs are as wide as their content, within the screen
@@ -482,6 +493,39 @@ void TestPlugins::test_document_values()
     QVERIFY(!asked);
     QCOMPARE(values.value("dir"), out);
     QVERIFY(QSettings().childGroups().contains("plugins"));
+}
+
+// Settings... saves with a required document value left empty; the action asks for it
+// when run (EDIT-PLUG-7)
+void TestPlugins::test_settings_required()
+{
+    QTemporaryDir dir;
+    QString path = dir.filePath("light.graphml");
+    QVERIFY(QFile::copy("diagrams/hierarchy.graphml", path));
+    CyberiadaSMEditorWindow win;
+    QVERIFY(win.openDocument(path));
+    bool enabled = false;
+    onModal([&enabled](QWidget* w) {
+        PluginParameterDialog* d = qobject_cast<PluginParameterDialog*>(w);
+        if (!d) return;
+        qobject_cast<QLineEdit*>(d->editor("dir"))->clear();
+        enabled = d->acceptButton()->isEnabled();
+        d->accept();
+    });
+    win.slotPluginSettings("files");
+    QVERIFY(enabled);
+    const PluginEntry* files = PluginRegistry::instance().find("files");
+    QVERIFY(files);
+    bool found = false;
+    QCOMPARE(SettingsManager::instance().getPluginDocumentValue("files", pluginDocumentKey(path),
+                                                                "dir", &found), QString());
+    QVERIFY(found);
+    bool asked = false;
+    PluginValues values = win.pluginValues(*files,
+        files->descriptor.actionParameters(*files->descriptor.action("make")),
+        win.currentDocument(), &asked);
+    QVERIFY(asked);
+    QVERIFY(values.value("dir").isEmpty());
 }
 
 // a machine parameter: the list preset to the current machine, a stale stored name
