@@ -50,15 +50,12 @@ const char* const EVENT_ANY = "ANY";
 const char* const EVENT_UNKNOWN = "UNKNOWN";
 const char* const FILE_RULE = "graphml-read";
 const char* const PLATFORM_RULE = "platform-json";
+// a program and its architecture
+const char* const RULE_SYNC = "PROG-4";
 
 inline QString str(const std::string& s)
 {
     return QString::fromStdString(s);
-}
-
-QString cleanFile(const QString& file)
-{
-    return file.isEmpty() ? file : QDir::cleanPath(QFileInfo(file).absoluteFilePath());
 }
 
 inline const Cyberiada::ArchElement* archElement(const ArchElementPlace& place)
@@ -117,8 +114,32 @@ struct Uses {
 
 } // namespace
 
-ProjectChecks::ProjectChecks(const OpenDocuments& tabs, const OpenTexts& texts): tabs(tabs), texts(texts)
+ProjectChecks::ProjectChecks(const ProjectFiles& files): files(files)
 {
+}
+
+void ProjectChecks::readProject(const ProjectModel& project)
+{
+    textFiles.clear();
+    files.read(project);
+    const SyncEngine sync(files);
+    syncRows = sync.rows();
+    syncExtras = sync.extras();
+}
+
+void ProjectChecks::synced(const QString& program, bool architectures)
+{
+    for (const SyncRow& row : syncRows) {
+        if (row.program != program || (!architectures && row.rule == RULE_SYNC)) continue;
+        // a part the program does not use is no mistake
+        report(row.rule, row.used ? SEVERITY_WARNING : SEVERITY_INFO, row.place, row.message());
+    }
+    if (!architectures) return;
+    for (const SyncExtra& extra : syncExtras) {
+        if (extra.program != program) continue;
+        report(RULE_SYNC, SEVERITY_WARNING, extra.element,
+               tr("no architecture that runs the program has the part %1 (%2)").arg(extra.component, extra.type));
+    }
 }
 
 void ProjectChecks::report(const QString& rule, const char* severity, const QString& element, const QString& message)
@@ -132,36 +153,10 @@ void ProjectChecks::report(const QString& rule, const char* severity, const QStr
     findings << f;
 }
 
-QSharedPointer<Cyberiada::LocalDocument> ProjectChecks::readDocument(const QString& path)
-{
-    QSharedPointer<Cyberiada::LocalDocument> read(new Cyberiada::LocalDocument());
-    try {
-        read->open(path.toStdString(), Cyberiada::formatDetect, Cyberiada::geometryFormatQt,
-                   false, false, false, false, false, false, true);
-    } catch (const Cyberiada::Exception&) {
-        read.reset();
-    }
-    return read;
-}
-
-const Cyberiada::Document* ProjectChecks::document(const QString& path, QString* error)
-{
-    const Cyberiada::Document* edited = tabs ? tabs(path) : nullptr;
-    if (edited) return edited;
-    if (failed.contains(path)) {
-        *error = failed.value(path);
-        return nullptr;
-    }
-    QSharedPointer<Cyberiada::LocalDocument>& read = files[path];
-    if (!read) read = readDocument(path);
-    if (!read) *error = failed[path] = tr("the file cannot be read as a diagram");
-    return read.data();
-}
-
 QList<CheckFinding> ProjectChecks::checkArchitecture(const Cyberiada::Document* document, const QString& path)
 {
     findings.clear();
-    file = cleanFile(path);
+    file = ProjectFiles::clean(path);
     architecture(document);
     return findings;
 }
@@ -171,8 +166,9 @@ QList<CheckFinding> ProjectChecks::checkProgram(const Cyberiada::Document* docum
 {
     findings.clear();
     readProject(project);
-    file = cleanFile(path);
+    file = ProjectFiles::clean(path);
     program(document);
+    synced(file);
     programData(file);
     return findings;
 }
@@ -186,7 +182,7 @@ QList<CheckFinding> ProjectChecks::checkProject(const ProjectModel& project)
         CheckFinding c;
         c.rule = f.rule;
         c.severity = f.severity;
-        c.file = cleanFile(project.file());
+        c.file = ProjectFiles::clean(project.file());
         c.line = f.line;
         c.column = f.column;
         c.message = f.message;
@@ -197,7 +193,7 @@ QList<CheckFinding> ProjectChecks::checkProject(const ProjectModel& project)
     for (const ProjectEntry& e : project.entries()) {
         // an entry of no file is a finding of CYBERIADA.md
         const bool diagram = e.role == ProjectRole::architecture || e.role == ProjectRole::program;
-        if (diagram && !e.missing && QFileInfo(e.file).isFile()) queue << cleanFile(e.file);
+        if (diagram && !e.missing && QFileInfo(e.file).isFile()) queue << ProjectFiles::clean(e.file);
     }
     QSet<QString> checked;
     for (int i = 0; i < queue.size(); i++) {
@@ -205,13 +201,14 @@ QList<CheckFinding> ProjectChecks::checkProject(const ProjectModel& project)
         file = queue.at(i);
         checked.insert(file);
         QString error;
-        const Cyberiada::Document* doc = document(file, &error);
+        const Cyberiada::Document* doc = files.document(file, &error);
         if (!doc) {
             report(FILE_RULE, SEVERITY_ERROR, QString(), error);
             continue;
         }
         if (!doc->is_architecture()) {
             program(doc);
+            synced(file);
             programData(file);
             continue;
         }
@@ -219,7 +216,8 @@ QList<CheckFinding> ProjectChecks::checkProject(const ProjectModel& project)
         architecture(doc);
         queue << programs;
     }
-    for (int i = 0; i < dataFiles.size(); i++) data(dataFiles.at(i), dataFiles.mid(0, i));
+    const QList<ProjectDataFile>& descriptions = files.dataFiles();
+    for (int i = 0; i < descriptions.size(); i++) data(descriptions.at(i), descriptions.mid(0, i));
     return findings;
 }
 
@@ -405,13 +403,13 @@ void ProjectChecks::run(const ArchElementPlace& place, const QString& platform)
     const QString target = str(archElement(place)->get_run());
     if (target.isEmpty() || file.isEmpty()) return;
     const QString id = str(place.element->get_id());
-    const QString path = cleanFile(QFileInfo(file).absoluteDir().absoluteFilePath(target));
+    const QString path = ProjectFiles::clean(QFileInfo(file).absoluteDir().absoluteFilePath(target));
     if (!QFileInfo(path).isFile()) {
         report("arch-run", SEVERITY_ERROR, id, tr("run/ %1: no such file").arg(target));
         return;
     }
     QString error;
-    const Cyberiada::Document* program = document(path, &error);
+    const Cyberiada::Document* program = files.document(path, &error);
     if (!program) {
         report("arch-run", SEVERITY_ERROR, id, tr("run/ %1: %2").arg(target, error));
         return;
@@ -590,15 +588,31 @@ void ProjectChecks::drivenElements(const PlatformDescription& platform, const Ar
         }
         // the ports the driver takes a pin from, then those that need a capability
         QStringList ports;
-        QSet<QString> optional, shared;
+        QSet<QString> named, optional, shared;
         for (const PlatformParameter& parameter : driver->parameters) {
-            if (parameter.port.isEmpty() || ports.contains(parameter.port)) continue;
-            ports << parameter.port;
-            if (!parameter.required()) optional.insert(parameter.port);
-            if (parameter.shared) shared.insert(parameter.port);
+            if (parameter.ports.isEmpty()) continue;
+            for (const QString& port : parameter.ports) named.insert(port);
+            // of several ports one is enough; the first is told of when none is wired
+            BoardPin pin;
+            QString port = pins.port(place, parameter.ports, &pin);
+            for (int i = 0; port.isEmpty() && i < parameter.ports.size(); i++) {
+                if (pins.of(place, parameter.ports.at(i)).size() > 1) port = parameter.ports.at(i);
+            }
+            if (port.isEmpty() && parameter.ports.size() > 1) {
+                if (parameter.required()) {
+                    report("ARCH-12", SEVERITY_ERROR, id,
+                           tr("%1: none of the ports %2 is wired to a pin of the board").arg(id, parameter.ports.join(", ")));
+                }
+                continue;
+            }
+            if (port.isEmpty()) port = parameter.ports.first();
+            if (ports.contains(port)) continue;
+            ports << port;
+            if (!parameter.required()) optional.insert(port);
+            if (parameter.shared) shared.insert(port);
         }
         for (const ElementPort& port : place.definition.ports) {
-            if (!port.requires.isEmpty() && !ports.contains(port.name)) ports << port.name;
+            if (!port.requires.isEmpty() && !named.contains(port.name)) ports << port.name;
             if (port.shared) shared.insert(port.name);
         }
         for (const QString& name : ports) {

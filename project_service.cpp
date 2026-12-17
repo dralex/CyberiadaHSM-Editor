@@ -53,6 +53,7 @@ void ProjectService::refresh()
     // a file written by a rename is another one for the watcher
     watch();
     if (differs) emit changed();
+    emit refreshed();
 }
 
 void ProjectService::setWatching(bool on)

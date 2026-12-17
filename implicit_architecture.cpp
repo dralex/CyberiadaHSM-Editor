@@ -212,16 +212,27 @@ void ImplicitArchitecture::readPart(const PlatformDescription& platform, const E
         if (value.first == CYBERIADA_ARCH_RECORD_NAME) part.title = value.second;
         else if (definition->parameter(value.first)) part.parameters << value;
     }
+    // the ports on a pin by the values of the program: activeLow/ 1 puts the cathode of an LED there
+    QSet<QString> wired;
+    for (const PlatformParameter& parameter : driver.parameters) {
+        for (const PlatformWiring& row : parameter.wiring) {
+            if (row.value == values.value(parameter.name, parameter.defaultValue)) wired.insert(row.pin);
+        }
+    }
     QSet<QString> driven;
     for (const PlatformParameter& parameter : driver.parameters) {
-        if (parameter.port.isEmpty()) continue;
-        driven.insert(parameter.port);
+        if (parameter.ports.isEmpty()) continue;
+        QString port = parameter.ports.first();
+        for (int i = parameter.ports.size() - 1; i >= 0; i--) {
+            driven.insert(parameter.ports.at(i));
+            if (wired.contains(parameter.ports.at(i))) port = parameter.ports.at(i);
+        }
         const QString value = values.value(parameter.name, parameter.defaultValue);
         if (value.isEmpty()) continue;
         bool number = false;
         const QString pin = pinOf(platform, board, value.toInt(&number, NUMBER_BASE_ANY));
-        if (number && !pin.isEmpty()) part.wires << qMakePair(parameter.port, pin);
-        else m_missing << Missing{ part.id + "." + parameter.port, tr("the board has no pin %1").arg(value) };
+        if (number && !pin.isEmpty()) part.wires << qMakePair(port, pin);
+        else m_missing << Missing{ part.id + "." + port, tr("the board has no pin %1").arg(value) };
     }
     for (const ElementPort& port : definition->ports) {
         if (port.requires.isEmpty() || driven.contains(port.name)) continue;

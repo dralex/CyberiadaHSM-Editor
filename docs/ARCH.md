@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.19 (2026-12-17), stage 7 specified: the data model and its two tabs, the
+**Document version:** 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
+0.19 (2026-12-17), stage 7 specified: the data model and its two tabs, the
 sync with the active level found in the wiring, the recorder, the Records tab with the plots; the
 stages 8 and 9 joined to it; 0.18 (2026-12-16), the board pin behind the parts in series, the renamed
 boundary ports followed by the outer diagrams (`EDIT-ARCH-26`), the wires of two nets never drawn
@@ -708,7 +709,7 @@ findings `{rule, severity, file, element, line, column, message}`.
 | PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the parts and the events are not checked; an architecture of systems, with no board and no device, needs none |
 | PROG-2 | error | a `CGML_COMPONENT` whose `type/` is neither a module nor a driver of the platform nor `constants` |
 | PROG-3 | warning | an event nothing raises: `<id>.<EVENT>` of an unknown instance or not of its driver; a plain event that is no signal of a module and is not named in the code (the program raises it), when no module delivers any event (`inputEvents`, the serial port of the Uno) |
-| PROG-4 | warning | a program out of sync with the architecture that runs it: an instance missing, of another type or value, a setting of a built-in of another value, an instance the architecture has not; the row of Sync Configuration... tells the two values |
+| PROG-4 | warning | a program out of sync with the architecture that runs it: an instance missing (an information when the program does not use it), of another type or value, a setting of a built-in of another value, an instance the architecture has not; the row of Sync Configuration... tells the two values |
 | DATA-1..15 | of the rule | the rules of a data description and of the records ([DATA.md](DATA.md), Checks); DATA-10 and DATA-11 are reported in the program |
 
 * Without a description of the platform ARCH-11..14, `arch-board`, PROG-2..4 are left out.
@@ -772,10 +773,10 @@ gives the rows `{program, component, parameter, now, new, source}`.
 ┌ Sync Configuration ───────────────────────────────────────────────────────────────────────┐
 │   Program             Component  Parameter     Now     New     Source                     │
 │ ☑ instrument.graphml  buttonA    pin           2       4       uno.D4                     │
-│ ☑                     ledRun     activeLow     –       1       the cathode is on uno.D6   │
+│ ☑                     ledRun     activeLow     –       1       ledRun.cathode is on uno.D6│
 │ ☑                     constants  K_UV_DEFAULT  4880L   4883L   k = 4.883 mV               │
 │ ☐                     pump       (new)         –       led     element pump, not used     │
-│ ⊘ logger.graphml      serial     baud          9600    –       two architectures differ   │
+│ ⚠ logger.graphml      serial     baud          9600    –       a.graphml gives 9600, b... │
 │                                                                         [Cancel]  [Apply] │
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -786,12 +787,30 @@ gives the rows `{program, component, parameter, now, new, source}`.
 * The parameters compared are the ones the engine computes: the pin numbers, the active level, the
   parameters the element has (`address/`), `name/`. The other lines of an instance (`stableMs/ 50`)
   stay. A value equal to the default of the driver is written only over another one.
-* An instance the program lacks is a row *(new)*, ticked when its texts use the name; its comment
-  is put under the last component. An instance the architecture lacks is told by PROG-4, never
-  removed.
+* An instance the program lacks is a row *(new)*, ticked when its texts or its triggers use the name;
+  its comment is put under the last component. An instance the architecture lacks is told by PROG-4,
+  never removed.
 * A renamed element renames its instance: an instance the architecture lacks and an element the
   program lacks, of one type on the same pins, are one row *(renamed)*. The uses in the texts of the
   program are left to the author and found by the checks.
+* The parts of a program are those on the pins of the board that runs it; a part on no numbered pin is
+  of the only board with `run/`. The architecture and the program are of one described platform, else
+  there is nothing to compare (PROG-1, `arch-run`).
+* A row names its program once a program, the source in words (`ledRun.cathode is on uno.D6`,
+  `k = 4.883 mV`), the architecture or the data file in its tooltip.
+* PROG-4 and DATA-10 are the same rows told in the program, so the dialog and F7 never differ. A new
+  instance the program does not use is an information there.
+* The Project dock marks the programs *out of sync* by the same rows without being asked, but not by
+  the unused instances: `SYNC_DELAY_MS` after a change of the project, of an open tab or of the
+  active one, while the dock is shown. The rows are in the tooltip.
+
+```
+ ProjectFiles: the documents and the texts (the open tabs as edited, else the disk), the entries read
+   ├─► SyncEngine ─► rows ─┬─► Sync Configuration... ─► apply(model, rows): one undo step
+   │                       ├─► PROG-4, DATA-10
+   │                       └─► the mark of the dock, `project sync`, `--dump-project`
+   └─► ProjectChecks
+```
 
 **The active level** is the part of the wiring a driver asks for. The description of the driver
 (hsm-to-c, The Part Drivers) says which ports may be on the pin and which wiring gives which value:
@@ -806,7 +825,8 @@ gives the rows `{program, component, parameter, now, new, source}`.
 ```
 
 * `BoardPins` finds all of it: the pin of a port as before, and the supply a port is on — its net,
-  else the nets behind the parts in series that are no pin net.
+  else the nets behind the parts in series that are no pin net. A port between a supply and the
+  ground is on neither.
 * The first row whose every condition holds gives the value. When none does, nothing is computed
   and the line of the author stays.
 * The number of the pin is of the first port of the list that has exactly one.
@@ -840,14 +860,14 @@ titles of the axes, so the dump and the tests need no picture. The points come a
 
 | Verb or option | Effect |
 |---|---|
-| `--dump-project` | the project, its entries in the order of the text, the findings; from stage 7c `sync:` with the number of the rows of every program |
+| `--dump-project` | the project, its entries in the order of the text, the findings; a `sync <file> <rows>` line per program out of sync |
 | `project open <dir>`, `project check` | the menu verbs; `project check` prints `== check` and a `<file>[:<line>[:<column>]]: [<element>] <severity> <rule> <message>` per finding, or `none` |
 | `check` | F7 in an architecture, an automaton or a program tab: the same lines, the file only of a finding of another one |
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts `architecture`, `program`, `data`, `ontology`, `git`, `gitignore`; the values are quoted as those of a plugin |
 | `project architecture` | Project > Architecture: the architecture that runs the active program, its implicit view, or the first entry |
 | `project create-architecture [<file>] [link=no]` | Create Architecture... of the active program or view; the file by default `<program>-arch.graphml` beside it |
 | `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `rewire`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
-| `project sync [dry-run]` | prints the rows (`== sync`, or `none`) and, without `dry-run`, applies the ticked ones |
+| `project sync [dry-run]` | prints the rows (`== sync`, or `none`), one a line: `[x] <program> <component> <parameter>: <now> -> <new> (<source>)`, `[ ]` not ticked, `[-]` one that cannot be applied with its reason; without `dry-run` applies the ticked ones |
 | `open-table`, `new-quantity`, `set-quantity`, ... | the edits of a data description (DATA.md, The batch verbs of the data) |
 | `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>`, `project records`, `plot` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
@@ -899,7 +919,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 6 | 6b the platforms of hsm-to-c, done; 6c PlatformCatalog, ExecutionContext, done; 6d Checks with Check Project, done; 6e the implicit view, Create Architecture, done | 4, document 6 |
 | 7a | the design of the data screen; the specs | 6; done |
 | 7b | DataModel, ProgramCode, DATA-1..13 in F7 and Check Project; done | 7a |
-| 7c | the active level in the drivers of hsm-to-c; SyncEngine, Sync Configuration..., PROG-4, the marks *out of sync* | 7b |
+| 7c | the active level in the drivers of hsm-to-c; ProjectFiles, SyncEngine, Sync Configuration..., PROG-4, the marks *out of sync*; done | 7b |
 | 7d | JsonEdit, the table tab, the Properties of a data description | 7b, 7c (the literals, the states of the programs) |
 | 7e | the scenario of the hsm-to-c session; the protocol 2, the Recorder, CsvStore, the record tab, DATA-14, DATA-15 | 7b |
 | 7f | the Records tab; JKQtPlotter, the plots | 7e |

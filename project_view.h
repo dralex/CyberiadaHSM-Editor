@@ -49,6 +49,8 @@ public:
     // the errors and the warnings of the last check by the file; they go with the next project
     // (EDIT-PROJ-6)
     void                setFindings(const QHash<QString, QStringList>& findings);
+    // the programs the architecture or the data would change, with the changes (EDIT-PROJ-7)
+    void                setOutOfSync(const QHash<QString, QStringList>& programs);
     // the open files with their unsaved edits, bold, and the one of the active tab, current
     void                setOpenFiles(const QHash<QString, bool>& files, const QString& current);
 
@@ -70,6 +72,7 @@ private:
 
     ProjectModel        m_project;
     QHash<QString, QStringList> m_findings;
+    QHash<QString, QStringList> m_outOfSync;
     QHash<QString, bool> m_open;
     QString             m_current;
     // the roles the user closed

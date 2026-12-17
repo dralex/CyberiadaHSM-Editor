@@ -3,7 +3,7 @@
 **Document version:** 0.3 (2026-12-17), the two tabs of a data description with the table, the
 Records tab with the plots, the columns of a record written with their table; 0.2 (2026-12-15),
 `from` in a project of several architectures; 0.1 (2026-12-13), the records and the stores. The
-checks DATA-1..13 are implemented, the rest is specified (the stages 7c-7f of [ARCH.md](ARCH.md)).
+checks DATA-1..13 are implemented, the constants are synced, the rest is specified (the stages 7d-7f of [ARCH.md](ARCH.md)).
 
 The data description (`data.json`, the `data` role of `CYBERIADA.md`) is the registry of the
 **quantities** of a project and of their **representations in code**. It holds facts: the

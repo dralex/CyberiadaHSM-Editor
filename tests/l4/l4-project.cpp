@@ -378,12 +378,12 @@ void TestProject::test_menu()
 	};
 	QCOMPARE(state(), QStringList() << "New Project..." << "Open Project..." << "(Overview)" << "(Architecture)"
 	                                << "(Data Description)" << "(Programs)" << "(Create Architecture...)"
-	                                << "(Check Project)");
+	                                << "(Sync Configuration...)" << "(Check Project)");
 	QString error;
 	QVERIFY(window.openFile(QDir(folder).filePath("notes.md"), &error));
 	QCOMPARE(state(), QStringList() << "New Project..." << "Open Project..." << "Overview" << "Architecture"
 	                                << "(Data Description)" << "Programs" << "(Create Architecture...)"
-	                                << "Check Project");
+	                                << "Sync Configuration..." << "Check Project");
 	QMenu* programs = window.findChild<QMenu*>("menuPrograms");
 	QVERIFY(programs);
 	QCOMPARE(programs->actions().size(), 1);

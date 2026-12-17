@@ -39,12 +39,17 @@ inline QString str(const std::string& s)
     return QString::fromStdString(s);
 }
 
-// the "name/ value" parameters of a component body, parted by blank lines (PNST 1044 6.9)
-NamedValues bodyValues(const QString& body)
+// what parts the "name/ value" parameters of a component body (PNST 1044 6.9)
+const QRegularExpression& blankLine()
 {
     static const QRegularExpression blank("\\r?\\n[ \\t]*\\r?\\n");
+    return blank;
+}
+
+NamedValues bodyValues(const QString& body)
+{
     NamedValues values;
-    for (const QString& block : body.split(blank)) {
+    for (const QString& block : body.split(blankLine())) {
         const int slash = block.indexOf('/');
         if (slash < 0) continue;
         values << qMakePair(block.left(slash).trimmed(), block.mid(slash + 1).trimmed());
@@ -111,26 +116,85 @@ BoardPins::BoardPins(const ArchLayout& layout, const ArchNets& nets, const Platf
     }
 }
 
-QList<BoardPin> BoardPins::of(const ArchElementPlace& place, const QString& port) const
+static bool isSupply(const QString& kind)
 {
-    QList<BoardPin> found;
+    return kind == PORT_KIND_POWER || kind == PORT_KIND_GROUND;
+}
+
+QList<int> BoardPins::reached(const ArchElementPlace& place, const QString& port) const
+{
+    QList<int> found;
     const int start = nets.portNet(str(place.element->get_id()), port);
     if (start < 0) return found;
     const bool device = place.definition.kind == ELEMENT_KIND_DEVICE;
-    QList<int> reached;
-    reached << start;
-    for (int i = 0; i < reached.size(); i++) {
-        const int net = reached.at(i);
+    found << start;
+    for (int i = 0; device && i < found.size(); i++) {
+        const int net = found.at(i);
         // a pin ends the way: what is behind it is of its own
-        found << pins.value(net);
-        if (!device || pins.contains(net)) continue;
-        const QString kind = nets.kind(net);
-        if (kind == PORT_KIND_POWER || kind == PORT_KIND_GROUND) continue;
+        if (pins.contains(net) || isSupply(nets.kind(net))) continue;
         for (int next : behind.value(net)) {
-            if (!reached.contains(next)) reached << next;
+            if (!found.contains(next)) found << next;
         }
     }
     return found;
+}
+
+QList<BoardPin> BoardPins::of(const ArchElementPlace& place, const QString& port) const
+{
+    QList<BoardPin> found;
+    for (int net : reached(place, port)) found << pins.value(net);
+    return found;
+}
+
+QString BoardPins::port(const ArchElementPlace& place, const QStringList& ports, BoardPin* pin) const
+{
+    for (const QString& name : ports) {
+        const QList<BoardPin> found = of(place, name);
+        if (found.size() != 1) continue;
+        *pin = found.first();
+        return name;
+    }
+    return QString();
+}
+
+QString BoardPins::supply(const ArchElementPlace& place, const QString& port) const
+{
+    const QList<int> found = reached(place, port);
+    QString kind;
+    for (int i = 0; i < found.size(); i++) {
+        const QString other = pins.contains(found.at(i)) ? QString() : nets.kind(found.at(i));
+        if (!isSupply(other)) continue;
+        // its own net is what it is wired to
+        if (i == 0) return other;
+        if (!kind.isEmpty() && kind != other) return QString();
+        kind = other;
+    }
+    return kind;
+}
+
+const PlatformWiring* BoardPins::wiring(const ArchElementPlace& place, const PlatformParameter& parameter,
+                                        QString* reason) const
+{
+    const QString id = str(place.element->get_id());
+    for (const PlatformWiring& row : parameter.wiring) {
+        QStringList reasons;
+        BoardPin pin;
+        if (!row.pin.isEmpty()) {
+            if (port(place, QStringList(row.pin), &pin).isEmpty()) continue;
+            reasons << tr("%1 is on %2").arg(id + "." + row.pin, pin.text());
+        }
+        if (!row.power.isEmpty()) {
+            if (supply(place, row.power) != PORT_KIND_POWER) continue;
+            reasons << tr("%1 is on the supply").arg(id + "." + row.power);
+        }
+        if (!row.ground.isEmpty()) {
+            if (supply(place, row.ground) != PORT_KIND_GROUND) continue;
+            reasons << tr("%1 is on the ground").arg(id + "." + row.ground);
+        }
+        *reason = reasons.join(", ");
+        return &row;
+    }
+    return nullptr;
 }
 
 // the document is of the language the platform is described for, or of none
@@ -165,6 +229,36 @@ QList<ProgramComponent> ExecutionContext::components(const Cyberiada::ElementCol
 bool ExecutionContext::isConstants(const QString& type)
 {
     return type == CONSTANTS_TYPE;
+}
+
+QString ExecutionContext::withValue(const QString& body, const QString& name, const QString& value)
+{
+    const QString line = name + "/ " + value;
+    // where a new line goes: the title after the type, another one to the end
+    int after = -1;
+    for (int begin = 0; begin <= body.size();) {
+        const QRegularExpressionMatch blank = blankLine().match(body, begin);
+        const int end = blank.hasMatch() ? blank.capturedStart() : body.size();
+        const QString block = body.mid(begin, end - begin);
+        const int slash = block.indexOf('/');
+        const QString found = slash < 0 ? QString() : block.left(slash).trimmed();
+        if (found == name) {
+            // the line breaks around the block stay
+            int first = begin, last = end;
+            while (first < last && body.at(first).isSpace()) first++;
+            while (last > first && body.at(last - 1).isSpace()) last--;
+            return body.left(first) + line + body.mid(last);
+        }
+        if (found == TYPE_PARAMETER && name == TITLE_PARAMETER) after = end;
+        if (!blank.hasMatch()) break;
+        begin = blank.capturedEnd();
+    }
+    if (body.trimmed().isEmpty()) return line;
+    if (after < 0) {
+        after = body.size();
+        while (after > 0 && body.at(after - 1).isSpace()) after--;
+    }
+    return body.left(after) + "\n\n" + line + body.mid(after);
 }
 
 ExecutionContext::ExecutionContext(const PlatformDescription& platform): description(platform)
@@ -226,14 +320,21 @@ ContextInstance ExecutionContext::instanceOf(const PlatformComponent& driver, co
     instance.type = driver.name;
     instance.title = str(element->get_title());
     instance.driver = driver;
+    auto add = [&instance](const PlatformParameter& parameter, const QString& value, const QString& source) {
+        instance.values << qMakePair(parameter.name, value);
+        instance.sources.insert(parameter.name, source);
+    };
     for (const PlatformParameter& parameter : driver.parameters) {
-        if (parameter.port.isEmpty()) {
-            const std::string name = parameter.name.toStdString();
-            if (element->has_record(name)) instance.values << qMakePair(parameter.name, str(element->get_record(name)));
-            continue;
+        const std::string name = parameter.name.toStdString();
+        BoardPin pin;
+        QString reason;
+        if (!parameter.ports.isEmpty()) {
+            if (!pins.port(place, parameter.ports, &pin).isEmpty()) add(parameter, QString::number(pin.number), pin.text());
+        } else if (const PlatformWiring* wiring = pins.wiring(place, parameter, &reason)) {
+            add(parameter, wiring->value, reason);
+        } else if (element->has_record(name)) {
+            add(parameter, str(element->get_record(name)), instance.id + "." + parameter.name);
         }
-        const QList<BoardPin> found = pins.of(place, parameter.port);
-        if (found.size() == 1) instance.values << qMakePair(parameter.name, QString::number(found.first().number));
     }
     return instance;
 }

@@ -1,0 +1,32 @@
+== sync
+[-] box.graphml serial baud: - -> 9600 (the program is read-only)
+[-] box.graphml red activeHigh: 0 -> 1 (the program is read-only)
+[-] box.graphml ok name: OK -> The OK button (the program is read-only)
+[-] box.graphml ok pin: 8 -> 7 (the program is read-only)
+[-] box.graphml go (renamed): go -> left (the program is read-only)
+[-] box.graphml lamp activeLow: - -> 1 (the program is read-only)
+[-] box.graphml horn type: button -> led (the program is read-only)
+[-] box.graphml constants WAIT_MS: 1500L -> 2500L (the program is read-only)
+[-] box.graphml constants LIMIT: - -> 8 (the program is read-only)
+[-] box.graphml spare (new): - -> led (the program is read-only)
+[-] box.graphml green (new): - -> led (the program is read-only)
+[-] box.graphml pump (new): - -> button (the program is read-only)
+[-] logger.graphml serial baud: 9600 -> - (bench-arch.graphml gives 9600, field-arch.graphml gives 19200)
+[x] logger.graphml constants WAIT_MS: - -> 2500L (t_wait = 2.5 s)
+[x] logger.graphml constants LIMIT: - -> 8 (n_max = 8)
+[x] logger.graphml tick (new): - -> led (the element tick)
+== project
+project sync "The synced box"
+architecture box-arch.graphml 3:3 "The box"
+  description "it runs box.graphml"
+architecture bench-arch.graphml 4:3 "The bench"
+  description "it runs logger.graphml"
+architecture field-arch.graphml 5:3 "The field"
+  description "the same program, another speed"
+program box.graphml 6:3 "The game"
+  description "every kind of change"
+program logger.graphml 7:3 "The logger"
+  description "two machines, two architectures"
+data data.json 8:3 "The values"
+sync box.graphml 11
+sync logger.graphml 1

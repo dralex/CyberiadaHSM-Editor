@@ -49,6 +49,8 @@ public:
 signals:
     // what was read differs from before
     void                changed();
+    // read again: a file of the project may differ
+    void                refreshed();
 
 private:
     void                watch();

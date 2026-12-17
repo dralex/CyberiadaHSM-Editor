@@ -1,0 +1,74 @@
+== sync
+[x] box.graphml serial baud: - -> 9600 (uno.serial.baud)
+[x] box.graphml red activeHigh: 0 -> 1 (red.2 is on the supply)
+[x] box.graphml ok name: OK -> The OK button (ok.name)
+[x] box.graphml ok pin: 8 -> 7 (uno.D7)
+[x] box.graphml go (renamed): go -> left (the element left on the same pins)
+[x] box.graphml lamp activeLow: - -> 1 (lamp.cathode is on uno.D6)
+[x] box.graphml horn type: button -> led (the element horn)
+[x] box.graphml constants WAIT_MS: 1500L -> 2500L (t_wait = 2.5 s)
+[x] box.graphml constants LIMIT: - -> 8 (n_max = 8)
+[ ] box.graphml spare (new): - -> led (the element spare, not used by the program)
+[x] box.graphml green (new): - -> led (the element green)
+[x] box.graphml pump (new): - -> button (the element pump)
+[-] logger.graphml serial baud: 9600 -> - (bench-arch.graphml gives 9600, field-arch.graphml gives 19200)
+[x] logger.graphml constants WAIT_MS: - -> 2500L (t_wait = 2.5 s)
+[x] logger.graphml constants LIMIT: - -> 8 (n_max = 8)
+[x] logger.graphml tick (new): - -> led (the element tick)
+== sync
+[ ] box.graphml spare (new): - -> led (the element spare, not used by the program)
+[-] logger.graphml serial baud: 9600 -> - (bench-arch.graphml gives 9600, field-arch.graphml gives 19200)
+== check
+box.graphml: [m0t4] warning PROG-3 go.CLICK: the program has no part 'go'
+box.graphml: [] info PROG-4 the program does not use the part spare (led) of box-arch.graphml
+box.graphml: [m0c7] warning PROG-4 no architecture that runs the program has the part old (led)
+logger.graphml: [m0c1] warning PROG-4 serial, baud/: bench-arch.graphml gives 9600, field-arch.graphml gives 19200
+== tabs
+count: 2
+0 logger.graphml* hsm active
+1 box.graphml* hsm
+== project
+project sync "The synced box"
+architecture box-arch.graphml 3:3 "The box"
+  description "it runs box.graphml"
+architecture bench-arch.graphml 4:3 "The bench"
+  description "it runs logger.graphml"
+architecture field-arch.graphml 5:3 "The field"
+  description "the same program, another speed"
+program box.graphml 6:3 "The game"
+  description "every kind of change"
+program logger.graphml 7:3 "The logger"
+  description "two machines, two architectures"
+data data.json 8:3 "The values"
+sync logger.graphml 1
+== document
+LocalDocument: {Document: {id: '', name: 'The logger', geometry format: qt, meta: {standard version: '1.0', name: 'The logger', platform: 'ArduinoUno', platformLanguage: 'C', regionGeometry: 'stored'}, elements: {State Machine: {id: 'G0', name: 'Logger', geometry: (330; 150; 660; 300), elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'standardVersion/ 1.0
+
+name/ The logger
+
+platform/ ArduinoUno
+
+platformLanguage/ C
+
+regionGeometry/ stored'}, Formal Comment: {id: 'm0c1', name: 'CGML_COMPONENT serial', body: 'type/ serial
+
+baud/ 9600', geometry: (-220; -100; 180; 60)}, Formal Comment: {id: 'm0c2', name: 'CGML_COMPONENT timer', body: 'type/ timer
+
+tickMs/ 100', geometry: (-220; -20; 180; 60)}, Initial: {id: 'm0init', geometry: (-270; -110)}, Simple State: {id: 'm0s0', name: 'Run', actions: {a {trigger: 'TIME_TICK', guard: 'n < LIMIT', behavior: 'hal_print("N");'}}, geometry: (-200; 10; 200; 140)}, Formal Comment: {id: 'n1', name: 'CGML_COMPONENT constants', body: 'type/ constants
+
+LIMIT/ 8', geometry: (-220; 65; 180; 60)}, Transition: {id: 'm0t0', type: loc, source: 'm0init', target: 'm0s0'}}}, State Machine: {id: 'G1', name: 'Blink', geometry: (1030; 150; 660; 300), elements: {Initial: {id: 'm1init', geometry: (-270; -110)}, Simple State: {id: 'm1s0', name: 'Blink', actions: {a {trigger: 'TIME_TICK', behavior: 'tick.on();
+hal_timer_start(WAIT_MS);'}}, geometry: (-200; 10; 200; 140)}, Formal Comment: {id: 'n0', name: 'CGML_COMPONENT constants', body: 'type/ constants
+
+WAIT_MS/ 2500L'}, Formal Comment: {id: 'n2', name: 'CGML_COMPONENT tick', body: 'type/ led
+
+pin/ 4'}, Transition: {id: 'm1t0', type: loc, source: 'm1init', target: 'm1s0'}}}}, bounding rect: (680; 150; 1360; 300)}, file: 'projects/sync/logger.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-1.0'}
+== scene
+  State Machine: {id: 'G0', pos: (330.00; 150.00), rect: (-330.00; -150.00; 660.00; 300.00)}
+    Initial: {id: 'm0init', pos: (-270.00; -110.00), rect: (-10.00; -10.00; 20.00; 20.00)}
+    Simple State: {id: 'm0s0', pos: (-200.00; 10.00), rect: (-100.00; -70.00; 200.00; 140.00)}
+    Formal Comment: {id: 'n1', pos: (-220.00; 65.00), rect: (-90.00; -30.00; 180.00; 60.00)}
+    Transition: {id: 'm0t0', pos: (0.00; 0.00), rect: (55.04; 38.64; 44.13; 61.36)}
+  State Machine: {id: 'G1', pos: (1030.00; 150.00), rect: (-330.00; -150.00; 660.00; 300.00)}
+    Initial: {id: 'm1init', pos: (-270.00; -110.00), rect: (-10.00; -10.00; 20.00; 20.00)}
+    Simple State: {id: 'm1s0', pos: (-200.00; 10.00), rect: (-100.00; -70.00; 200.00; 140.00)}
+    Transition: {id: 'm1t0', pos: (0.00; 0.00), rect: (755.04; 38.64; 44.13; 61.36)}

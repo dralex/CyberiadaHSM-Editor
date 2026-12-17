@@ -51,10 +51,10 @@ bool CyberiadaSMEditorWindow::canCheck() const
     return current->mode() == MODE_HSM && ExecutionContext::described(document);
 }
 
-ProjectChecks CyberiadaSMEditorWindow::newChecks() const
+ProjectFiles CyberiadaSMEditorWindow::projectFiles() const
 {
-    // a file open in a tab is checked as edited there
-    return ProjectChecks([this](const QString& file) {
+    // a file open in a tab is read as edited there
+    return ProjectFiles([this](const QString& file) {
         const CyberiadaSMEditorDocument* doc = findDocument(file, false);
         return doc ? doc->model()->rootDocument() : nullptr;
     }, [this](const QString& file) {
@@ -92,7 +92,7 @@ QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkDiagram()
     // an implicit view is checked as if it were beside its program
     const QString base = current->baseFile();
     const QString file = base.isEmpty() ? base : QDir::cleanPath(QFileInfo(base).absoluteFilePath());
-    ProjectChecks checks = newChecks();
+    ProjectChecks checks(projectFiles());
     const QList<CheckFinding> findings = document->is_architecture() ? checks.checkArchitecture(document, file)
                                                                      : checks.checkProgram(document, file, project());
     QStringList marked;
@@ -119,7 +119,7 @@ QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkProject()
     const QString overview = project().file();
     const TextDocument* text = findTextTab(overview);
     const ProjectModel model = text ? ProjectModel::parse(text->text(), project().folder()) : project();
-    ProjectChecks checks = newChecks();
+    ProjectChecks checks(projectFiles());
     QHash<QString, QStringList> serious, marked;
     for (const CheckFinding& f : checks.checkProject(model)) {
         diagnostics << diagnostic(f);
@@ -144,6 +144,7 @@ void CyberiadaSMEditorWindow::findingsEdited(EditorDocument* doc)
         diagram->scene()->setCheckMarks(QStringList());
     }
     pluginDockWidget->fileEdited(absoluteFile(doc));
+    scheduleSyncMarks();
 }
 
 static bool isProjectFile(const TextDocument* text)
@@ -203,7 +204,7 @@ QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkData(TextDocument* text)
     QList<PluginDiagnostic> diagnostics;
     if (!canCheckData(text)) return diagnostics;
     const QString file = absoluteFile(text);
-    ProjectChecks checks = newChecks();
+    ProjectChecks checks(projectFiles());
     for (const CheckFinding& f : checks.checkData(text->text(), file, project())) {
         PluginDiagnostic d = diagnostic(f);
         // a program out of sync keeps its file

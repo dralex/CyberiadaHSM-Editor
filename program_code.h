@@ -51,6 +51,10 @@ public:
     // the id of the first element whose code has the name; null for none
     QString                element(const QString& name) const { return names.value(name); }
     bool                   uses(const QString& name) const { return names.contains(name); }
+    // the code or a trigger names the part: ok.pressed(), ok.CLICK
+    bool                   usesPart(const QString& id) const { return uses(id) || parts.contains(id); }
+    // where it does first, empty for nowhere
+    QString                partElement(const QString& id) const { return uses(id) ? element(id) : parts.value(id); }
     // nullptr for a name the code declares not; read in a program of C
     const Declaration*     declaration(const QString& name) const;
     // the component of the constants, nullptr without one
@@ -63,6 +67,8 @@ private:
 
     const CodeLanguage*         language;
     QHash<QString, QString>     names;
+    // of the triggers, with the first element
+    QHash<QString, QString>     parts;
     QHash<QString, Declaration> declared;
     // the names declared in a function, hidden by one of the program
     QHash<QString, Declaration> local;

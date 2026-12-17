@@ -1,0 +1,46 @@
+== sync
+[x] box.graphml serial baud: - -> 9600 (uno.serial.baud)
+[x] box.graphml red activeHigh: 0 -> 1 (red.2 is on the supply)
+[x] box.graphml ok name: OK -> The OK button (ok.name)
+[x] box.graphml ok pin: 8 -> 7 (uno.D7)
+[x] box.graphml go (renamed): go -> left (the element left on the same pins)
+[x] box.graphml lamp activeLow: - -> 1 (lamp.cathode is on uno.D6)
+[x] box.graphml horn type: button -> led (the element horn)
+[x] box.graphml constants WAIT_MS: 1500L -> 2500L (t_wait = 2.5 s)
+[x] box.graphml constants LIMIT: - -> 8 (n_max = 8)
+[ ] box.graphml spare (new): - -> led (the element spare, not used by the program)
+[x] box.graphml green (new): - -> led (the element green)
+[x] box.graphml pump (new): - -> button (the element pump)
+[-] logger.graphml serial baud: 9600 -> - (bench-arch.graphml gives 9600, field-arch.graphml gives 19200)
+[x] logger.graphml constants WAIT_MS: - -> 2500L (t_wait = 2.5 s)
+[x] logger.graphml constants LIMIT: - -> 8 (n_max = 8)
+[x] logger.graphml tick (new): - -> led (the element tick)
+== sync
+[x] box.graphml serial baud: - -> 9600 (uno.serial.baud)
+[x] box.graphml red activeHigh: 0 -> 1 (red.2 is on the supply)
+[x] box.graphml ok name: OK -> The OK button (ok.name)
+[x] box.graphml ok pin: 8 -> 7 (uno.D7)
+[x] box.graphml go (renamed): go -> left (the element left on the same pins)
+[x] box.graphml lamp activeLow: - -> 1 (lamp.cathode is on uno.D6)
+[x] box.graphml horn type: button -> led (the element horn)
+[x] box.graphml constants WAIT_MS: 1500L -> 2500L (t_wait = 2.5 s)
+[x] box.graphml constants LIMIT: - -> 8 (n_max = 8)
+[ ] box.graphml spare (new): - -> led (the element spare, not used by the program)
+[x] box.graphml green (new): - -> led (the element green)
+[x] box.graphml pump (new): - -> button (the element pump)
+[-] logger.graphml serial baud: 9600 -> - (bench-arch.graphml gives 9600, field-arch.graphml gives 19200)
+== project
+project sync "The synced box"
+architecture box-arch.graphml 3:3 "The box"
+  description "it runs box.graphml"
+architecture bench-arch.graphml 4:3 "The bench"
+  description "it runs logger.graphml"
+architecture field-arch.graphml 5:3 "The field"
+  description "the same program, another speed"
+program box.graphml 6:3 "The game"
+  description "every kind of change"
+program logger.graphml 7:3 "The logger"
+  description "two machines, two architectures"
+data data.json 8:3 "The values"
+sync box.graphml 11
+sync logger.graphml 1

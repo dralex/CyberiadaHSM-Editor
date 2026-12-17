@@ -53,7 +53,7 @@
 #include "element_library.h"
 #include "execution_context.h"
 #include "gesture_log.h"
-#include "project_checks.h"
+#include "project_files.h"
 #include "project_model.h"
 #include "project_root.h"
 
@@ -480,7 +480,7 @@ void CyberiadaSMEditorWindow::renameOuterPorts(const QString& file, const QHash<
         const QString path = QFileInfo(entry.file).canonicalFilePath();
         if (path.isEmpty() || seen.contains(path)) continue;
         seen << path;
-        const QSharedPointer<Cyberiada::LocalDocument> saved = ProjectChecks::readDocument(path);
+        const QSharedPointer<Cyberiada::LocalDocument> saved = ProjectFiles::readDocument(path);
         if (!saved || renamedPortHolders(saved.data(), path, file, names).isEmpty()) continue;
         outers << Outer{ path, nullptr };
     }

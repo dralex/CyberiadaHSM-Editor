@@ -1,0 +1,9 @@
+# the architecture and the data as edited in their tabs: another pin, another supply, a renamed
+# element, a part the program gains
+delete w1
+new-wire uno.D12 red.1
+delete w2
+new-wire red.2 gnd.1
+rename-element spare old
+rename-element horn siren
+project sync dry-run

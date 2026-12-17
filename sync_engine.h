@@ -1,0 +1,151 @@
+/* -----------------------------------------------------------------------------
+ * CyberiadaPro, the Cyberiada State Machine Editor
+ * -----------------------------------------------------------------------------
+ *
+ * What the architecture and the data change in the programs (docs/ARCH.md, SyncEngine)
+ *
+ * Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see https://www.gnu.org/licenses/
+ *
+ * ----------------------------------------------------------------------------- */
+
+#ifndef SYNC_ENGINE_H
+#define SYNC_ENGINE_H
+
+#include <QCoreApplication>
+#include <QHash>
+#include <QList>
+#include <QString>
+
+#include "execution_context.h"
+#include "project_files.h"
+
+class CyberiadaSMModel;
+
+// a change of a program: the row of Sync Configuration... and the finding PROG-4 or DATA-10
+struct SyncRow {
+    Q_DECLARE_TR_FUNCTIONS(SyncRow)
+public:
+    enum Kind {
+        valueChange,    // a line of a component
+        newInstance,
+        renamedInstance
+    };
+
+    Kind        kind = valueChange;
+    // the rule of the finding
+    QString     rule;
+    // absolute, and relative to the folder of the project
+    QString     program;
+    QString     label;
+    // the machine a new comment goes to
+    QString     machine;
+    // the comment of the component, empty when the program has none
+    QString     element;
+    // where the finding is told: the comment, else the code that uses the name
+    QString     place;
+    // the name in the program, of a new instance the one it gets
+    QString     component;
+    QString     type;
+    QString     parameter;
+    // empty for none
+    QString     now;
+    QString     next;
+    // in words, and the architecture or the data file it is in
+    QString     source;
+    QString     origin;
+    // the lines of a new instance but its type
+    NamedValues values;
+    // the program names the new instance
+    bool        used = true;
+    // why the row cannot be applied, empty when it can
+    QString     problem;
+
+    bool        ticked() const { return used && problem.isEmpty(); }
+    // the column Parameter: the name, (new) or (renamed)
+    QString     parameterText() const;
+    // the text of the finding
+    QString     message() const;
+};
+
+// an instance of the program the architecture has no element of; never removed
+struct SyncExtra {
+    QString program;
+    QString element;
+    QString component;
+    QString type;
+};
+
+// No GUI; computed at the construction over files already read
+class SyncEngine {
+    Q_DECLARE_TR_FUNCTIONS(SyncEngine)
+public:
+    explicit SyncEngine(ProjectFiles& files);
+
+    // in the order of the programs of the project
+    const QList<SyncRow>&   rows() const { return m_rows; }
+    const QList<SyncExtra>& extras() const { return m_extras; }
+
+    // the rows of one program as one undo step of its model
+    static bool             apply(CyberiadaSMModel* model, const QList<SyncRow>& rows);
+
+private:
+    // a value the project gives
+    struct Wanted {
+        QString name;
+        QString value;
+        QString source;
+        QString origin;
+        // two architectures differ
+        QString problem;
+    };
+    // a component as the architectures want it
+    struct WantedComponent {
+        QString                 id;
+        QString                 type;
+        QString                 origin;
+        QString                 problem;
+        // a part, else the settings of a built-in
+        bool                    instance = true;
+        QList<Wanted>           values;
+        // a value equal to the default is written only over another one
+        QHash<QString, QString> defaults;
+        // the parameters that are pins
+        QStringList             pins;
+    };
+    struct WantedProgram {
+        PlatformDescription     platform;
+        QList<WantedComponent>  components;
+    };
+    // a component comment of a program
+    struct Component: public ProgramComponent {
+        QString                 machine;
+    };
+
+    void                    architecture(const QString& file);
+    void                    want(WantedProgram* program, const WantedComponent& component);
+    void                    program(const ProjectProgram& program);
+    void                    instances(const ProjectProgram& program, const WantedProgram& wanted,
+                                      const QList<Component>& found, SyncRow row);
+    void                    values(const WantedComponent& wanted, const Component* found, SyncRow row);
+    void                    constants(const ProjectProgram& program, const QStringList& machines, SyncRow row);
+
+    ProjectFiles&           files;
+    QHash<QString, WantedProgram> wantedPrograms;
+    QList<SyncRow>          m_rows;
+    QList<SyncExtra>        m_extras;
+};
+
+#endif

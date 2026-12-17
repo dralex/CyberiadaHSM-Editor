@@ -10,25 +10,25 @@ builtin led13 led pin="13"
   method led13.on()
   method led13.off()
   method led13.set(int value)
-instance before led pin="2"
+instance before led pin="2" activeLow="0"
   method before.on()
   method before.off()
   method before.set(int value)
-instance after led pin="3"
+instance after led pin="3" activeLow="0"
   method after.on()
   method after.off()
   method after.set(int value)
-instance both led pin="4"
+instance both led pin="4" activeLow="0"
   method both.on()
   method both.off()
   method both.set(int value)
-instance key button pin="7"
+instance key button pin="7" activeHigh="1"
   event key.DOWN
   event key.UP
   event key.CLICK
   event key.LONG
   method key.pressed() -> int
-instance direct led pin="2"
+instance direct led pin="2" activeLow="0"
   method direct.on()
   method direct.off()
   method direct.set(int value)

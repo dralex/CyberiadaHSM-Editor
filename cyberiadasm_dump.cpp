@@ -55,6 +55,7 @@
 #include "platform_catalog.h"
 #include "project_model.h"
 #include "project_root.h"
+#include "sync_engine.h"
 
 // an untitled document before its first edit has no root yet
 void dumpDocument(CyberiadaSMModel* model, std::ostream& os)
@@ -650,7 +651,7 @@ static QString quotedText(const QString& text)
 	return "\"" + escapeText(text) + "\"";
 }
 
-void dumpProject(const ProjectModel& project, std::ostream& os)
+void dumpProject(const ProjectModel& project, const QList<SyncRow>& sync, std::ostream& os)
 {
 	if (!project.isValid()) {
 		os << "none" << std::endl;
@@ -671,6 +672,17 @@ void dumpProject(const ProjectModel& project, std::ostream& os)
 		QString row = QString("finding %1 %2 %3:%4 ").arg(f.rule, f.severity).arg(f.line).arg(f.column) +
 			escapeText(f.message);
 		os << row.toStdString() << std::endl;
+	}
+	// the rows of a program follow each other; a new part it does not use is no difference
+	QStringList programs;
+	QHash<QString, int> counts;
+	for (const SyncRow& r: sync) {
+		if (!r.used) continue;
+		if (!counts.contains(r.label)) programs << r.label;
+		counts[r.label]++;
+	}
+	for (const QString& program: programs) {
+		os << "sync " << program.toStdString() << " " << counts.value(program) << std::endl;
 	}
 }
 
@@ -759,7 +771,14 @@ static void dumpParameters(const PlatformComponent& c, std::ostream& os)
 		if (!p.choices.isEmpty()) row += " choices " + p.choices.join("|");
 		if (p.hasDefault) row += " default " + quotedText(p.defaultValue);
 		if (p.optional) row += " optional";
-		if (!p.port.isEmpty()) row += " port " + p.port;
+		if (!p.ports.isEmpty()) row += " port " + p.ports.join("|");
+		for (const PlatformWiring& w: p.wiring) {
+			row += " wiring";
+			if (!w.pin.isEmpty()) row += " pin:" + w.pin;
+			if (!w.power.isEmpty()) row += " power:" + w.power;
+			if (!w.ground.isEmpty()) row += " ground:" + w.ground;
+			row += "=" + w.value;
+		}
 		if (p.shared) row += " shared";
 		os << row.toStdString() << std::endl;
 	}

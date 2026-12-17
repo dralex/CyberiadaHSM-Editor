@@ -34,15 +34,15 @@ platform MicrobitV1 C platform-path 2 platforms/good/MicrobitV1/platform.json
   driver button
     parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port 1
     parameter longMs "unsigned long" default "1500"
-    parameter activeHigh choices 0|1 default "0"
+    parameter activeHigh choices 0|1 default "0" wiring ground:2=0 wiring power:2=1
     event DOWN
     event UP
     event CLICK
     event LONG
     method pressed() -> int
   driver led
-    parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port anode
-    parameter activeLow choices 0|1 default "0"
+    parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port anode|cathode
+    parameter activeLow choices 0|1 default "0" wiring pin:anode=0 wiring pin:cathode=1
     method on()
     method off()
     method set(int value)

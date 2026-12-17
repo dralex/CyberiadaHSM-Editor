@@ -32,6 +32,7 @@
 #include "batch_git.h"
 #include "main.h"
 #include "smeditor_window.h"
+#include "sync_engine.h"
 #include "cyberiadasm_dump.h"
 #include "batch_script.h"
 #include "cyberiadasm_render.h"
@@ -165,7 +166,7 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 	if (options.dumpProject) {
 		std::cout << "== project" << std::endl;
 		win.updateProject();
-		dumpProject(win.project(), std::cout);
+		dumpProject(win.project(), win.syncRows(), std::cout);
 	}
 	if (options.dumpRepository) {
 		std::cout << "== repository" << std::endl;

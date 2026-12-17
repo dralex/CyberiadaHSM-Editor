@@ -43,6 +43,8 @@ void CyberiadaSMEditorWindow::createProjectDock()
 {
     m_projectService = new ProjectService(this);
     connect(m_projectService, &ProjectService::changed, this, &CyberiadaSMEditorWindow::projectChanged);
+    // a program changed on the disk may be out of sync too
+    connect(m_projectService, &ProjectService::refreshed, this, &CyberiadaSMEditorWindow::scheduleSyncMarks);
     m_projectView = new ProjectView();
     m_projectView->setObjectName("projectView");
     // after the event: a tab opened may change the project under the tree (EDIT-PROJ-2)
@@ -130,6 +132,8 @@ void CyberiadaSMEditorWindow::initProjectMenu()
     m_projectMenu->addSeparator();
     actionCreateArchitecture = add("actionCreateArchitecture", tr("Create Architecture..."));
     connect(actionCreateArchitecture, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotCreateArchitecture);
+    actionSyncConfiguration = add("actionSyncConfiguration", tr("Sync Configuration..."));
+    connect(actionSyncConfiguration, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotSyncConfiguration);
     actionCheckProject = add("actionCheckProject", tr("Check Project"));
     connect(actionCheckProject, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotCheckProject);
     updateProjectActions();
@@ -141,6 +145,7 @@ void CyberiadaSMEditorWindow::updateProjectActions()
     const ProjectModel& p = project();
     actionOverview->setEnabled(p.isValid());
     actionCheckProject->setEnabled(p.isValid());
+    actionSyncConfiguration->setEnabled(p.isValid() && !p.entries(ProjectRole::program).isEmpty());
     updateArchitectureActions();
     actionProjectData->setEnabled(!p.entries(ProjectRole::data).isEmpty());
     m_programsMenu->clear();

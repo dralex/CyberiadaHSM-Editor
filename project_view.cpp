@@ -126,7 +126,10 @@ int ProjectView::fullHeight() const
 
 void ProjectView::setProject(const ProjectModel& project)
 {
-    if (project.folder() != m_project.folder()) m_closed.clear();
+    if (project.folder() != m_project.folder()) {
+        m_closed.clear();
+        m_outOfSync.clear();
+    }
     m_project = project;
     m_findings.clear();
     fill();
@@ -136,6 +139,13 @@ void ProjectView::setFindings(const QHash<QString, QStringList>& findings)
 {
     if (findings == m_findings) return;
     m_findings = findings;
+    fill();
+}
+
+void ProjectView::setOutOfSync(const QHash<QString, QStringList>& programs)
+{
+    if (programs == m_outOfSync) return;
+    m_outOfSync = programs;
     fill();
 }
 
@@ -175,8 +185,14 @@ void ProjectView::fill()
             tip << title << target;
             if (!e.description.isEmpty()) tip << e.description;
             QStringList problems = m_project.messages(i) + m_findings.value(e.file);
+            const bool findings = !problems.isEmpty();
+            const QStringList changes = e.role == ProjectRole::program ? m_outOfSync.value(e.file) : QStringList();
+            // the last check has told some of them
+            for (const QString& change : changes) {
+                if (!problems.contains(change)) problems << change;
+            }
             if (!problems.isEmpty()) {
-                item->setText(columnMarker, e.missing ? tr("missing") : tr("findings"));
+                item->setText(columnMarker, e.missing ? tr("missing") : findings ? tr("findings") : tr("out of sync"));
                 item->setIcon(columnMarker, style()->standardIcon(QStyle::SP_MessageBoxWarning));
                 tip << problems;
             }

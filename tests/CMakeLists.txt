@@ -662,6 +662,7 @@ add_platforms_test(context-program projects/box/box.graphml CONTEXT PATHS platfo
 add_platforms_test(context-arch diagrams/arch-voltmeter.graphml CONTEXT PATHS platforms/good)
 # no platform, and a platform nobody describes
 add_platforms_test(context-series projects/series/circuit-arch.graphml CONTEXT PATHS platforms/good)
+add_platforms_test(context-wiring projects/sync/box-arch.graphml CONTEXT PATHS platforms/good)
 add_platforms_test(context-none diagrams/hierarchy.graphml CONTEXT PATHS platforms/good)
 add_platforms_test(context-unknown projects/box/box.graphml CONTEXT PATHS platforms/broken)
 
@@ -739,6 +740,45 @@ add_check_test(json-reject texts/settings.json)
 add_check_test(undescribed-reject diagrams/hierarchy.graphml)
 add_check_test(outside-reject diagrams/hierarchy.graphml)
 
+# Sync Configuration... (EDIT-PROJ-7, EDIT-PROJ-14): every kind of row in projects/sync/, the rows
+# applied, undone, of edited tabs, of a read-only program; DUMP adds the changed program
+function(add_sync_test name input)
+  cmake_parse_arguments(SYNC "DUMP" "" "" ${ARGN})
+  set(_dump -DNO_DUMP=1)
+  if(SYNC_DUMP)
+    set(_dump -DDUMP_TABS=1)
+  endif()
+  if(name MATCHES "reject$")
+    set(_result -DEXPECTED=4)
+  else()
+    set(_result -DEXPECTED=0 -DDUMP_PROJECT=1
+                -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/sync-${name}-output.txt)
+  endif()
+  add_test(NAME sync-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${input}
+      -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scripts/sync-${name}.script
+      -DELEMENT_PATH=../elements
+      -DPLATFORM_PATH=platforms/good
+      ${_dump}
+      ${_result}
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/sync-${name}.out
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(sync-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_sync_test(dry projects/sync/CYBERIADA.md)
+add_sync_test(apply projects/sync/logger.graphml DUMP)
+add_sync_test(undo projects/sync/box.graphml)
+add_sync_test(edited projects/sync/box-arch.graphml)
+add_sync_test(read-only projects/sync/CYBERIADA.md)
+add_sync_test(argument-reject projects/sync/CYBERIADA.md)
+add_sync_test(outside-reject diagrams/hierarchy.graphml)
+
 # the implicit view of a program, the architecture that runs it, the refusals (EDIT-ARCH-16,
 # EDIT-PROJ-3); an input of a seed runs in a fresh folder, where the files are made
 function(add_implicit_test name input)
@@ -777,6 +817,8 @@ endfunction()
 
 add_implicit_test(view projects/implicit/game.graphml)
 add_implicit_test(runs projects/box/box.graphml)
+# an LED whose cathode is on the pin, by its activeLow/ 1 (EDIT-PROJ-14)
+add_implicit_test(low projects/implicit/low.graphml)
 add_implicit_test(create siren.graphml SEED projects/implicit/game.graphml)
 add_implicit_test(create-named siren.graphml SEED projects/implicit/game.graphml FOLDER inner)
 add_implicit_test(create-reject notes.graphml SEED projects/implicit/game.graphml)
@@ -1508,6 +1550,7 @@ add_l4_test(markdown-formula)
 add_l4_test(elements)
 add_l4_test(platforms)
 add_l4_test(checks)
+add_l4_test(sync)
 add_l4_test(implicit)
 add_l4_test(arch)
 add_l4_test(project)

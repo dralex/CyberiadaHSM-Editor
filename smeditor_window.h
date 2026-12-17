@@ -59,9 +59,10 @@ class RepositoryView;
 struct NewProject;
 class QComboBox;
 class ImplicitBar;
-class ProjectChecks;
+class ProjectFiles;
 class ProjectService;
 class ProjectView;
+struct SyncRow;
 class HistoryView;
 class MergeDialog;
 class QFileSystemWatcher;
@@ -221,6 +222,10 @@ public:
     bool                    createArchitecture(const QString& file, bool link, QString* error, QString* notice);
     // the bar above an implicit view
     ImplicitBar*            implicitBar() const { return m_implicitBar; }
+    // what Sync Configuration... changes in the programs of the project (EDIT-PROJ-7)
+    QList<SyncRow>          syncRows() const;
+    // the rows written into the tabs of their programs, opened when needed and left unsaved
+    bool                    applySync(const QList<SyncRow>& rows, QString* error);
     // an entry of the project by its index, opened in its mode
     void                    openProjectEntry(int entry);
 
@@ -621,6 +626,7 @@ private:
     QAction*                actionProjectData = nullptr;
     QAction*                actionCheckProject = nullptr;
     QAction*                actionCreateArchitecture = nullptr;
+    QAction*                actionSyncConfiguration = nullptr;
     // the implicit view of a program (smeditor_window_implicit.cpp)
     struct ActiveProgram;
     ImplicitBar*            m_implicitBar = nullptr;
@@ -643,9 +649,14 @@ private:
     void                    openOverview();
     void                    openFirstEntry(ProjectRole role);
     void                    slotCheckProject();
+    // the marks out of sync of the dock (smeditor_window_sync.cpp)
+    QTimer*                 m_syncTimer = nullptr;
+    void                    scheduleSyncMarks();
+    void                    updateSyncMarks();
+    void                    slotSyncConfiguration();
     // an edit: the findings of the last check are of the document before it
     void                    findingsEdited(EditorDocument* doc);
-    ProjectChecks           newChecks() const;
+    ProjectFiles            projectFiles() const;
     void                    showFindings(const QList<PluginDiagnostic>& findings, EditorDocument* doc,
                                          const QString& folder);
     void                    slotNewProject();

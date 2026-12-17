@@ -30,7 +30,7 @@
 #include "diagram_find.h"
 #include "editable_text_item.h"
 #include "plugin_runner.h"
-#include "project_checks.h"
+#include "project_files.h"
 
 CyberiadaSMEditorDocument::CyberiadaSMEditorDocument(QObject* parent):
     EditorDocument(parent)
@@ -218,7 +218,7 @@ void CyberiadaSMEditorDocument::leaveInspection()
 QHash<QString, QString> CyberiadaSMEditorDocument::renamedBoundaryPorts() const
 {
     if (m_model->boundaryRenames().isEmpty() || !hasFile()) return QHash<QString, QString>();
-    const QSharedPointer<Cyberiada::LocalDocument> saved = ProjectChecks::readDocument(filePath());
+    const QSharedPointer<Cyberiada::LocalDocument> saved = ProjectFiles::readDocument(filePath());
     if (!saved) return QHash<QString, QString>();
     return renamedBoundaries(saved.data(), m_model->rootDocument(), m_model->boundaryRenames());
 }

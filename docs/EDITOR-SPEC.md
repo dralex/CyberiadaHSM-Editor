@@ -4,7 +4,9 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.116 (2026-12-17), the checks of the data descriptions implemented (stage 7b,
+**Document version:** 0.117 (2026-12-17), Sync Configuration... with the active level of the wiring implemented
+(stage 7c, `EDIT-PROJ-7`, `EDIT-PROJ-14`, of `EDIT-PROJ-2` the marks *out of sync*, of `EDIT-PROJ-9` `project sync`);
+0.116 (2026-12-17), the checks of the data descriptions implemented (stage 7b,
 `EDIT-DATA-1`, `EDIT-PROJ-13` with DATA-10 and DATA-11); 0.115 (2026-12-17), stage 7 specified:
 the two tabs of a data description with its table (`EDIT-DATA-9..13`), the records and their plots
 (`EDIT-DATA-3..8`, `14`), the sync
@@ -2583,7 +2585,7 @@ element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 0.99; 0.105 detai
 implements stage 5:
 `EDIT-PROJ-1..5`, `EDIT-PROJ-12`, and of `EDIT-PROJ-9` `project open`, `project new` and
 `--dump-project`. The entries of the later stages are not in the menu before they work:
-Sync Configuration... (stage 7c), Record Measurements... (7e), Records (7f).
+Record Measurements... (stage 7e), Records (7f).
 
 - `EDIT-PROJ-1` MUST [A]: the project of a file is the nearest `CYBERIADA.md` up from its
   folder, not above the root of its work tree (without git: in its folder only). Its entries
@@ -2596,7 +2598,7 @@ Sync Configuration... (stage 7c), Record Measurements... (7e), Records (7f).
   button of the Panels toolbar (`EDIT-UI-9`), is shown while the active tab's file is in a
   project: the title with the button `CYBERIADA.md`, which opens the overview and has a warning
   icon when a link has an unknown role, then the entries grouped by role (Ontology,
-  Architecture, Programs, Data) with the markers *missing*, *findings* and, from stage 7c, *out
+  Architecture, Programs, Data) with the markers *missing*, *findings* and *out
   of sync*; the files open in tabs are bold, the tooltip gives the path, the description and
   the findings; a double click or Enter opens an entry in its mode (an architecture in `arch`,
   a program as a diagram, an ontology in Markdown at its heading, a data description as its table),
@@ -2629,7 +2631,7 @@ Sync Configuration... (stage 7c), Record Measurements... (7e), Records (7f).
 - `EDIT-PROJ-6` MUST [A]: Check Project runs the checks of `CYBERIADA.md` (an unknown role, a
   missing target, a target of the wrong kind, a path outside the work tree), of every
   architecture (`EDIT-ARCH-15`) and program (`EDIT-PROJ-13`), linked or run by an architecture, of
-  every data description (`EDIT-DATA-1`), from stage 7c of the programs out of sync with the
+  every data description (`EDIT-DATA-1`), of the programs out of sync with the
   architecture (PROG-4); a file open in a tab is checked as edited; the findings go to the Diagnostics with a File column, a
   row opening the file at its element or line, and mark the entries of the dock until the next
   check or a change of the project. *PROJECT.md, ARCH.md; design*
@@ -2640,6 +2642,7 @@ Sync Configuration... (stage 7c), Record Measurements... (7e), Records (7f).
   unsaved; a renamed element renames its instance only. An instance the program lacks is ticked
   when its texts use the name; one the architecture lacks is never removed; the lines of an instance
   the sync does not compute stay. A row that cannot be applied has no tick and tells the reason.
+  A program of the dock is marked *out of sync* while it has such rows, its tooltip tells them.
   *PROJECT.md, ARCH.md; design*
 - `EDIT-PROJ-8` MUST [A]: the element library is read from the project's `elements/` first,
   then the folders of `--element-path` alone when given (they replace the rest, as
@@ -2652,7 +2655,7 @@ Sync Configuration... (stage 7c), Record Measurements... (7e), Records (7f).
   [dry-run]`, `project architecture`, `project create-architecture [<file>] [link=no]` act as the
   menu, `check` as F7, and the option
   `--dump-project` prints the project of the active tab's file (`== project`): the entries with
-  their places and descriptions, the findings, later the sync state; `none`
+  their places and descriptions, the findings, the programs out of sync; `none`
   outside a project. *ARCH.md; design*
 - `EDIT-PROJ-10` MUST [A]: the platform descriptions, `<folder>/<id>/platform.json`, are read from
   the folders of `--platform-path` alone when given, else of `CYBERIADA_PLATFORM_PATH` and of the
@@ -2676,7 +2679,7 @@ Sync Configuration... (stage 7c), Record Measurements... (7e), Records (7f).
   finds a component of a type the platform has not (PROG-2) and an event nothing raises
   (PROG-3); a platform without a description, or of another language than the program's, is told
   once (PROG-1) and no part and no event is checked. A program of the project is compared with its
-  data descriptions (DATA-10, DATA-11). *ARCH.md; design*
+  architectures (PROG-4) and data descriptions (DATA-10, DATA-11). *ARCH.md; design*
 - `EDIT-PROJ-14` MUST [A]: the value of a driver parameter that follows from the wiring (`wiring`
   of the platform: `activeHigh` of a button, `activeLow` of an LED) is computed from the pins and
   the supplies its ports are on, the parts in series passed, and synced as the pin number; the
@@ -2848,7 +2851,7 @@ pushed again; a level holds its
 
 The data description and the records of the measurements (`docs/DATA.md`); the architecture
 is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemented: `EDIT-DATA-1`
-for the JSON tab (stage 7b); the rest follows with the stages 7c-7f.
+for the JSON tab (stage 7b); the rest follows with the stages 7d-7f.
 
 - `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a tab of a data description, its JSON or its
   table, runs DATA-1..14 on the text as edited; the findings go to the Diagnostics with their

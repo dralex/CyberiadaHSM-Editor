@@ -62,6 +62,7 @@ void dumpOutline(TextDocument* doc, std::ostream& os);
 
 class EditorDocument;
 class ProjectModel;
+struct SyncRow;
 // the element library of the tab's file (EDIT-PROJ-11): the folders of the search path, then
 // every definition by the id with its ports, parameters, headers, internal hardware, findings
 // and the files it shadows; the paths relative to the current folder
@@ -73,7 +74,8 @@ void dumpPlatforms(EditorDocument* doc, std::ostream& os);
 // architecture; (none) for another tab or a platform without a description (EDIT-PROJ-13)
 void dumpContext(EditorDocument* doc, std::ostream& os);
 // --dump-project: the entries and the findings of the project, none for an invalid one (EDIT-PROJ-9)
-void dumpProject(const ProjectModel& project, std::ostream& os);
+// sync: the rows of Sync Configuration...
+void dumpProject(const ProjectModel& project, const QList<SyncRow>& sync, std::ostream& os);
 
 class DiffDocument;
 // the active diff tab: its sides, the geometry option, the counts and the rows

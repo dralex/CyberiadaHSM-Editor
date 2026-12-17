@@ -114,7 +114,20 @@ QList<PlatformParameter> readParameters(const Source& source, const QJsonObject&
         p.hasDefault = o.contains("default");
         p.defaultValue = valueText(o.value("default"));
         p.optional = o.value("optional").toBool();
-        p.port = o.value("port").toString();
+        const QJsonValue port = o.value("port");
+        for (const QJsonValue& one : port.isArray() ? port.toArray() : QJsonArray{ port }) {
+            if (!one.toString().isEmpty()) p.ports << one.toString();
+        }
+        for (const QJsonValue& row : o.value("wiring").toArray()) {
+            const QJsonObject r = row.toObject();
+            PlatformWiring w;
+            w.value = valueText(r.value("value"));
+            w.pin = r.value("pin").toString();
+            w.power = r.value("power").toString();
+            w.ground = r.value("ground").toString();
+            // a row without a condition would always hold
+            if (!w.value.isEmpty() && !(w.pin + w.power + w.ground).isEmpty()) p.wiring << w;
+        }
         p.shared = o.value("shared").toBool();
         p.description = o.value("description").toString();
         list << p;

@@ -25,6 +25,7 @@
 #ifndef EXECUTION_CONTEXT_H
 #define EXECUTION_CONTEXT_H
 
+#include <QCoreApplication>
 #include <QHash>
 #include <QList>
 #include <QPair>
@@ -54,14 +55,27 @@ struct BoardPin {
 
 // the numbered board pins of the nets of an architecture
 class BoardPins {
+    Q_DECLARE_TR_FUNCTIONS(BoardPins)
 public:
     BoardPins(const ArchLayout& layout, const ArchNets& nets, const PlatformDescription& platform);
 
     // the pins a port is on: those of its net, else of a device those behind the parts in series
     // with it (D2 - R1 - LED), never through a supply or the ground (ARCH-extension 4.5)
     QList<BoardPin> of(const ArchElementPlace& place, const QString& port) const;
+    // the first of the ports on exactly one pin, null for none; its pin
+    QString         port(const ArchElementPlace& place, const QStringList& ports, BoardPin* pin) const;
+    // the supply a port is on: PORT_KIND_POWER or PORT_KIND_GROUND of its net, else of a device
+    // the only one behind the parts in series; empty for none and for both
+    QString         supply(const ArchElementPlace& place, const QString& port) const;
+    // the first row that holds, nullptr when the wiring tells no value; why, in words
+    const PlatformWiring* wiring(const ArchElementPlace& place, const PlatformParameter& parameter,
+                                 QString* reason) const;
 
 private:
+    // the nets a port is on in their order: its own, of a device those behind the parts in
+    // series too, up to a pin, a supply or the ground
+    QList<int>      reached(const ArchElementPlace& place, const QString& port) const;
+
     const ArchNets& nets;
     QHash<int, QList<BoardPin>> pins;
     // a net to the nets behind its series parts
@@ -76,8 +90,10 @@ struct ContextInstance {
     // of the platform, declared in the program or not
     bool              builtin = false;
     PlatformComponent driver;
-    // the values set, as written; the pins of an architecture by its nets
+    // the values set, as written; the pins and the active level of an architecture by its nets
     NamedValues       values;
+    // of an architecture: where a value comes from, uno.D4
+    QHash<QString, QString> sources;
     // the comment or the element; empty for a built-in not declared
     QString           element;
 };
@@ -103,6 +119,8 @@ public:
     static QList<ProgramComponent> components(const Cyberiada::ElementCollection* machine);
     // the component type open to any constant of the program
     static bool isConstants(const QString& type);
+    // the body of a component with the value of a parameter; the other text stays as written
+    static QString withValue(const QString& body, const QString& name, const QString& value);
 
     static ExecutionContext ofProgram(const PlatformDescription& platform,
                                       const Cyberiada::ElementCollection* machine);

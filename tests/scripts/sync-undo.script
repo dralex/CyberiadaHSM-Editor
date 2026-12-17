@@ -1,0 +1,4 @@
+# one undo step brings all the rows of a program back
+project sync
+undo
+project sync dry-run

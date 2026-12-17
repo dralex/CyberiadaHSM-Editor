@@ -91,6 +91,9 @@ const ProgramCode::Declaration* ProgramCode::declaration(const QString& name) co
 void ProgramCode::collect(const Cyberiada::ElementCollection* parent)
 {
     auto action = [this](const Cyberiada::Action& a, const Cyberiada::Element* e) {
+        const QString trigger = str(a.get_trigger()).trimmed();
+        const QString part = trigger.section('.', 0, 0);
+        if (trigger.contains('.') && !parts.contains(part)) parts.insert(part, str(e->get_id()));
         add(str(a.get_guard()), e);
         add(str(a.get_behavior()), e);
     };

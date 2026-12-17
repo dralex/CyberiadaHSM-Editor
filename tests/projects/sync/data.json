@@ -1,0 +1,11 @@
+{
+  "format": "Cyberiada-Data-0.1",
+  "quantities": {
+    "t_wait": {"title": "The time of a wait", "tex": "t_w", "unit": "s", "kind": "method", "value": 2.5},
+    "n_max": {"title": "The most ticks", "tex": "n_m", "unit": "1", "kind": "method", "value": 8}
+  },
+  "code": {
+    "WAIT_MS": {"quantity": "t_wait", "role": "constant", "type": "long", "unit": "ms"},
+    "LIMIT": {"quantity": "n_max", "role": "constant", "type": "int"}
+  }
+}

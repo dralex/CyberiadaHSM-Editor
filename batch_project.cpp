@@ -32,6 +32,7 @@
 #include "plugin_runner.h"
 #include "project_maker.h"
 #include "smeditor_window.h"
+#include "sync_engine.h"
 
 bool isProjectVerb(const QString& cmd)
 {
@@ -85,6 +86,36 @@ void printFindings(const QList<PluginDiagnostic>& findings, const QString& folde
 	fflush(stdout);
 }
 
+// "[x] <program> <component> <parameter>: <now> -> <new> (<source>)", [ ] not ticked, [-] a row
+// that cannot be applied, with its reason
+static void printSyncRows(const QList<SyncRow>& rows)
+{
+	printf("== sync\n");
+	if (rows.isEmpty()) printf("none\n");
+	for (const SyncRow& r : rows) {
+		printf("[%s] %s %s %s: %s -> %s (%s)\n", r.ticked() ? "x" : r.problem.isEmpty() ? " " : "-",
+			   qPrintable(r.label), qPrintable(r.component), qPrintable(r.parameterText()),
+			   r.now.isEmpty() ? "-" : qPrintable(r.now), r.next.isEmpty() ? "-" : qPrintable(r.next),
+			   qPrintable(r.problem.isEmpty() ? r.source : r.problem));
+	}
+	fflush(stdout);
+}
+
+static bool runSync(CyberiadaSMEditorWindow* win, const QStringList& items, QString* error)
+{
+	const bool dry = items.value(0) == "dry-run";
+	if (items.size() > (dry ? 1 : 0)) { *error = "project sync takes dry-run only"; return false; }
+	if (!win->project().isValid()) { *error = "project sync needs a file of a project"; return false; }
+	const QList<SyncRow> rows = win->syncRows();
+	printSyncRows(rows);
+	if (dry) return true;
+	QList<SyncRow> chosen;
+	for (const SyncRow& r : rows) {
+		if (r.ticked()) chosen << r;
+	}
+	return win->applySync(chosen, error);
+}
+
 bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* error)
 {
 	QStringList items;
@@ -101,6 +132,7 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 		printFindings(win->checkProject(), win->project().folder());
 		return true;
 	}
+	if (verb == "sync") return runSync(win, items.mid(2), error);
 	if (verb == "architecture") {
 		if (items.size() != 2) { *error = "project architecture takes no argument"; return false; }
 		return win->openArchitecture(error);
@@ -118,6 +150,6 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 		if (!notice.isEmpty()) fprintf(stderr, "%s\n", qPrintable(notice));
 		return true;
 	}
-	*error = "project needs open, new, check, architecture or create-architecture";
+	*error = "project needs open, new, check, sync, architecture or create-architecture";
 	return false;
 }

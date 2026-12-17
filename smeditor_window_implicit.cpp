@@ -34,7 +34,7 @@
 #include "implicit_architecture.h"
 #include "implicit_bar.h"
 #include "markdown_tools.h"
-#include "project_checks.h"
+#include "project_files.h"
 #include "text_document.h"
 
 // the program of the active tab: its diagram, or the one an implicit view is of
@@ -73,7 +73,7 @@ CyberiadaSMEditorWindow::ActiveProgram CyberiadaSMEditorWindow::activeProgram() 
         program.document = program.tab->model()->rootDocument();
         program.title = program.tab->title();
     } else if (!program.file.isEmpty()) {
-        program.read = ProjectChecks::readDocument(program.file);
+        program.read = ProjectFiles::readDocument(program.file);
         program.document = program.read.data();
     }
     return program;
@@ -94,7 +94,7 @@ QString CyberiadaSMEditorWindow::architectureOf(const QString& program) const
         if (entry.missing || entry.file.isEmpty()) continue;
         const CyberiadaSMEditorDocument* tab = findDocument(entry.file, false);
         QSharedPointer<Cyberiada::LocalDocument> read;
-        if (!tab) read = ProjectChecks::readDocument(entry.file);
+        if (!tab) read = ProjectFiles::readDocument(entry.file);
         const Cyberiada::Document* document = tab ? tab->model()->rootDocument() : read.data();
         if (document && ImplicitArchitecture::runs(document, entry.file, program)) return entry.file;
     }

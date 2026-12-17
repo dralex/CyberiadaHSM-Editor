@@ -246,7 +246,7 @@ void TestPlatforms::test_arch_properties()
 	view.slotElementSelected(model.elementToIndex(model.rootDocument()));
 	QVERIFY(rows(view, "Execution Context").contains("in15: pin, pin 15"));
 	view.slotElementSelected(model.elementToIndex(model.idToElement("buttonA")));
-	QCOMPARE(rows(view, "In the Programs").first(), QString("buttonA: button, pin 2"));
+	QCOMPARE(rows(view, "In the Programs").first(), QString("buttonA: button, pin 2, activeHigh 0"));
 	QVERIFY(rows(view, "In the Programs").contains("  buttonA.CLICK: event"));
 	// a passive element is of no driver
 	view.slotElementSelected(model.elementToIndex(model.idToElement("R1")));

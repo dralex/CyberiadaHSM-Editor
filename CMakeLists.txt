@@ -166,6 +166,7 @@ add_library(CyberiadaEditorCore STATIC
   smeditor_window_project.cpp
   smeditor_window_check.cpp
   smeditor_window_implicit.cpp
+  smeditor_window_sync.cpp
   document_mode.h document_mode.cpp
   editor_document.h editor_document.cpp
   text_document.h text_document.cpp
@@ -197,6 +198,8 @@ add_library(CyberiadaEditorCore STATIC
   project_maker.h project_maker.cpp
   project_view.h project_view.cpp
   arch_reference.h arch_reference.cpp
+  project_files.h project_files.cpp
+  sync_engine.h sync_engine.cpp
   project_checks.h project_checks.cpp project_checks_data.cpp
   implicit_architecture.h implicit_architecture.cpp
   implicit_bar.h implicit_bar.cpp
@@ -273,6 +276,7 @@ add_library(CyberiadaEditorCore STATIC
   dialogs/merge_dialog.h dialogs/merge_dialog.cpp
   dialogs/new_project_dialog.h dialogs/new_project_dialog.cpp
   dialogs/create_architecture_dialog.h dialogs/create_architecture_dialog.cpp
+  dialogs/sync_dialog.h dialogs/sync_dialog.cpp
   dialogs/file_dialog.h dialogs/file_dialog.cpp
   dialogs/open_file_dialog.h dialogs/open_file_dialog.cpp dialogs/open_file_dialog.ui
   dialogs/save_file_dialog.h dialogs/save_file_dialog.cpp dialogs/save_file_dialog.ui

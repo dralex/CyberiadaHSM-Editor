@@ -65,7 +65,8 @@
             0,
             1
           ],
-          "default": 0
+          "default": 0,
+          "wiring": [{"ground": "2", "value": 0}, {"power": "2", "value": 1}]
         }
       },
       "events": {
@@ -111,14 +112,15 @@
             18,
             19
           ],
-          "port": "anode"
+          "port": ["anode", "cathode"]
         },
         "activeLow": {
           "type": [
             0,
             1
           ],
-          "default": 0
+          "default": 0,
+          "wiring": [{"pin": "anode", "value": 0}, {"pin": "cathode", "value": 1}]
         }
       },
       "methods": {

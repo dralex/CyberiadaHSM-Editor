@@ -1,0 +1,54 @@
+== context
+platform ArduinoUno C
+module timer
+  event TIME_TICK
+  event TIMER_ELAPSED
+  method hal_timer_start(unsigned long ms)
+module serial
+  method hal_print(const char * s)
+builtin led13 led pin="13"
+  method led13.on()
+  method led13.off()
+  method led13.set(int value)
+instance red button pin="5" activeHigh="1"
+  event red.DOWN
+  event red.UP
+  event red.CLICK
+  event red.LONG
+  method red.pressed() -> int
+instance ok button "The OK button" pin="7" activeHigh="0"
+  event ok.DOWN
+  event ok.UP
+  event ok.CLICK
+  event ok.LONG
+  method ok.pressed() -> int
+instance left button pin="9" activeHigh="0"
+  event left.DOWN
+  event left.UP
+  event left.CLICK
+  event left.LONG
+  method left.pressed() -> int
+instance lamp led pin="6" activeLow="1"
+  method lamp.on()
+  method lamp.off()
+  method lamp.set(int value)
+instance display lcd1602-i2c address="0x27"
+  method display.print(int row, const char * text)
+instance horn led pin="10" activeLow="0"
+  method horn.on()
+  method horn.off()
+  method horn.set(int value)
+instance spare led pin="3" activeLow="0"
+  method spare.on()
+  method spare.off()
+  method spare.set(int value)
+instance green led "The green light" pin="2" activeLow="0"
+  method green.on()
+  method green.off()
+  method green.set(int value)
+instance pump button pin="8"
+  event pump.DOWN
+  event pump.UP
+  event pump.CLICK
+  event pump.LONG
+  method pump.pressed() -> int

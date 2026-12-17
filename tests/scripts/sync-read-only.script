@@ -1,0 +1,4 @@
+# a read-only program takes nothing, the other one is written
+open projects/sync/box.graphml
+read-only on
+project sync

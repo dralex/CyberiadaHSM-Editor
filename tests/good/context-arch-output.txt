@@ -16,13 +16,13 @@ instance in5 pin "Вход 5 В" pin="14"
 instance in15 pin "Вход 15 В" pin="15"
   method in15.read() -> int
   method in15.analog_read() -> int
-instance buttonA button "Кнопка A" pin="2"
+instance buttonA button "Кнопка A" pin="2" activeHigh="0"
   event buttonA.DOWN
   event buttonA.UP
   event buttonA.CLICK
   event buttonA.LONG
   method buttonA.pressed() -> int
-instance buttonB button "Кнопка B" pin="3"
+instance buttonB button "Кнопка B" pin="3" activeHigh="0"
   event buttonB.DOWN
   event buttonB.UP
   event buttonB.CLICK

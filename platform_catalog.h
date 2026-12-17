@@ -48,6 +48,15 @@ struct PlatformFinding {
     QString message;
 };
 
+// a wiring of a part that gives a value: the port of each condition, empty for none of the kind
+struct PlatformWiring {
+    QString value;
+    // the port on a pin of the board, on a supply, on the ground
+    QString pin;
+    QString power;
+    QString ground;
+};
+
 struct PlatformParameter {
     QString     name;
     // the C type; empty when the values are listed
@@ -56,8 +65,10 @@ struct PlatformParameter {
     bool        hasDefault = false;
     QString     defaultValue;
     bool        optional = false;
-    // of a driver: the port of the element whose board pin gives the value
-    QString     port;
+    // of a driver: the ports of the element whose board pin gives the value, the first wired one
+    QStringList ports;
+    // of a driver: the values the wiring gives, the first row that holds
+    QList<PlatformWiring> wiring;
     // of a driver: several instances may have one value
     bool        shared = false;
     QString     description;
