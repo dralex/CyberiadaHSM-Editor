@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.123 (2026-12-17), Settings... saves with a required plugin value left
+**Document version:** 0.124 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route
+Again, the texts of a block fitted (`EDIT-ARCH-4`, `5`, `8`, `9`, `15`, `23`, `28`, `29`); 0.123 (2026-12-17), Settings... saves with a required plugin value left
 empty (`EDIT-PLUG-7`); 0.122 (2026-12-17), the frames of the formalised quantities implemented (stage 8, `EDIT-DATA-2`); 0.121 (2026-12-17), the frames of the formalised quantities in detail (stage 8, `EDIT-DATA-2`, the role `quantity` in `EDIT-COLOR-1`, `2`, `6`, `7`); 0.120 (2026-12-17), the Records tab with the plots implemented (stage 7f, `EDIT-DATA-7`, `14`,
 of `EDIT-DATA-8` the rest, the entry Records in `EDIT-PROJ-3`); 0.119 (2026-12-17), the recordings implemented (stage 7e, `EDIT-DATA-3..6`, `EDIT-PLUG-68`,
 of `EDIT-DATA-8` all but `project records`, DATA-14 and DATA-15); 0.118 (2026-12-17), the table of a data description implemented (stage 7d, `EDIT-DATA-9..13`, `EDIT-DATA-1` in
@@ -2731,14 +2732,16 @@ last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage
   its `show` parameters inside and its ports on the border by `side` and order; a board shows
   its headers, its internal hardware as small blocks and the `▣ run` chip; an element of an
   unknown type is a dashed block marked `?`. A block is drawn no smaller than its id (a system: its title
-  too), its port names and a readable symbol (a board: its pin names, title, internal blocks and chip), grown
-  round its centre, the items after it pushed to keep the file's room (their texts included; a
+  too), its port names, those of lone ports beside the symbol too, the parameter lines it has the height
+  for and a readable symbol (a board: its pin names, title, internal blocks and chip), grown
+  round its centre, the symbol on the line of its lone side ports; the items after the block are pushed
+  to keep the file's room (their texts included; a
 text running into the next item keeps one clearance), an item stored at its drawn place not
 pushed again; a level holds its
   content under its title; a note grows down to the end of its text. *ELEMENTS.md; design*
 - `EDIT-ARCH-5` MUST [U]: a port lies on the border of its element and stays on it when the
-  port is moved (as `EDIT-NODE-14`) or the element is moved or resized. *ARCH-extension 5;
-  design*
+  port is moved (as `EDIT-NODE-14`) or the element is moved or resized: a resize keeps the distance
+  of a stored port from the top left corner, within its side. *ARCH-extension 5; design*
 - `EDIT-ARCH-6` MUST [A]: every port of the definition is drawn; a port is stored only when it
   is wired, moved or linked by a comment, and dropped with its last wire when it is neither of the
   others; a board pin without a wire is dimmed, and View > Compact pins hides it. *ARCH-extension 5; design*
@@ -2748,12 +2751,15 @@ pushed again; a level holds its
   routes of one net branch. *design*
 - `EDIT-ARCH-8` MUST [A]: the Wire tool starts on a port or a junction, adds a bend by a click
   (the segment horizontal or vertical by the longer axis of the move) and ends on a port, a
-  junction or a wire, the last making a junction; Esc cancels; an end on a port of a kind that
+  junction or a wire, the last making a junction; a click on the block it started from adds no bend;
+  Esc cancels; an end on a port of a kind that
   cannot be wired to the start (ARCH-10) is refused with the reason in the tooltip. *ELEMENTS.md;
   design*
 - `EDIT-ARCH-9` MUST [A]: moving an element keeps its wires on its ports and re-routes their end
   segments orthogonally; dragging a wire segment moves it across itself, the neighbours
-  stretching. *design*
+  stretching. A segment ending on a port leaves a stub of a clearance out of it, one ending on a
+  junction turns at it: the end keeps its place. Dragged into line with its neighbour it joins it, the
+  bends between them dropped. *design*
 - `EDIT-ARCH-10` MUST [A]: a junction is a black dot over the wires; the Junction tool placed on
   a wire breaks it at the point into two connections meeting at the junction, a click off a
   wire placing nothing; a wire may start or end on a junction. Deleting a wire keeps its
@@ -2777,7 +2783,7 @@ pushed again; a level holds its
 - `EDIT-ARCH-15` MUST [A]: Document > Check (F7) of an architecture tab runs ARCH-1..16 with the
   element library and the platform (the pin of a device is found through the parts in series too:
   an LED has its resistor on either side), checks its board and its `run/` against the platform, and
-  warns of a junction with fewer than two wires; the findings go to the Diagnostics linked to
+  warns of a junction with fewer than two wires and of a wire drawn through a block; the findings go to the Diagnostics linked to
   their elements; until the next edit an element with an error or a warning, of its own, of its
   ports or of its wires, has a red outline, never exported. Without a description of the platform
   the rules that need it are left out with one finding (PROG-1). *ARCH-extension 12; design*
@@ -2792,7 +2798,7 @@ pushed again; a level holds its
   project) and opens it in the place of the view. *PROJECT.md; design*
 - `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture [<platform> [<board type>]]`,
   `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `new-wire`,
-  `rewire`, `new-junction`, `move-port` and `new-level`, with `move`, `delete` and the comment verbs of
+  `rewire`, `route`, `new-junction`, `move-port` and `new-level`, with `move`, `delete` and the comment verbs of
   HSM (`docs/ARCH.md`, Editing) act as the tools, a refusal exiting 4; the dump lists the
   elements, the ports (stored or virtual), the junctions, the connections and the levels, and
   their scene items. *design*
@@ -2822,8 +2828,9 @@ pushed again; a level holds its
 - `EDIT-ARCH-23` MUST [A]: with snap on (`EDIT-TOOL-8`; `Alt` suspends it, `EDIT-TOOL-9`) the
   gestures of the canvas lie on the grid, in the preview too: an element, a comment and a level by
   the top left corner, a power or ground symbol by its port, a dragged junction by its point, the
-  Level band by its top and bottom, a bend of a drawn wire and a dragged inner segment by the
-  coordinate that is free. A port slides to the nearest grid line within its side, a junction
+  Level band by its top and bottom, a bend of a drawn wire and a dragged segment by the
+  coordinate that is free, the line of a neighbouring segment taken when it is nearer than the grid, a
+  resized item by its right and bottom sides. A port slides to the nearest grid line within its side, a junction
   placed on a wire and an end drawn onto one to the nearest grid line within its segment; where
   there is no line, the point is kept. A neighbour grown to its texts does not push a snapped
   item off the grid. The batch verbs take the coordinates as given. *design*
@@ -2854,6 +2861,16 @@ pushed again; a level holds its
   stay apart, never meeting at a bend nor running along each other nearer than half a track, as far
   as the blocks and the ports leave room. The title and the parameters of a block are not crossed
   by the line to a port on its top. *design*
+- `EDIT-ARCH-28` MUST [A]: an element, a level and a comment resize as a state (`EDIT-NODE-5`): a
+  drag of the right or bottom border, or of the corner between them, moves that side, the top left
+  corner kept; a power or ground symbol has one size. A port or a link icon under the cursor takes the
+  press. An element stops at the size it is drawn at least (`EDIT-ARCH-4`), a level at its content,
+  which keeps its place. The stored bends of its wires keep their places; one the block would cover is
+  moved a clearance out of it with its segment. The Properties edit the rect of an element and a level
+  as that of a comment. *design*
+- `EDIT-ARCH-29` MUST [A]: Route Again, beside Geometry Reconstruction, and the verb `route <wire>`
+  drop the stored bends and the label place of the selected wires, routed then as `EDIT-ARCH-7` says,
+  in one undo step; off when no selected wire has stored bends. *design*
 
 ### 4.24 Data and records — DATA
 

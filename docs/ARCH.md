@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.25 (2026-12-17), stage 8, the frames of the quantities, done; 0.24 (2026-12-17), the stages 9 to 11 proposed; 0.23 (2026-12-17), stage 7f, the Records tab with the plots, done; 0.22 (2026-12-17), stage 7e, the recordings, done; 0.21 (2026-12-17), stage 7d, the table of a data description, done; 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
+**Document version:** 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
+the lone port names and of the parameters (`EDIT-ARCH-28`, `EDIT-ARCH-29`); 0.25 (2026-12-17), stage 8, the frames of the quantities, done; 0.24 (2026-12-17), the stages 9 to 11 proposed; 0.23 (2026-12-17), stage 7f, the Records tab with the plots, done; 0.22 (2026-12-17), stage 7e, the recordings, done; 0.21 (2026-12-17), stage 7d, the table of a data description, done; 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
 0.19 (2026-12-17), stage 7 specified: the data model and its two tabs, the
 sync with the active level found in the wiring, the recorder, the Records tab with the plots; the
 stages 8 and 9 joined to it; 0.18 (2026-12-16), the board pin behind the parts in series, the renamed
@@ -140,7 +141,8 @@ only, the document unchanged:
  │ R 22 kOhm               │    the id alone when both do not fit
  │     ┌─────────────┐     │  the `show` parameters: the stored value, else the default (grey);
  ●1────┤  ─┤▭▭▭├─  ├────2● │    under the block when they do not fit in it with the symbol
- │     └─────────────┘     │  the symbol: the largest square under the band, centred
+ │     └─────────────┘     │  the symbol: the largest square under the band and the lines, centred on
+                                the line of the lone side ports, beside their names
  └─────────────────────────┘  one port on a side: a line from the symbol's side to the port,
                                 broken off under the title
                               a port: a dot on the border, its name inside: below its lead, else
@@ -171,6 +173,12 @@ file keeps its rect until an edit stores the drawn one:
                                               ●     ─o o─     ●     several ports + the symbol (24 px
                                               └───────────────┘     or the title height, + insets)
                                                                     (rows + 1) port rows under the band
+
+ file 120x80  ┌ led ───────┐      drawn 151x80 ┌ led ───────────┐   when the height has room for them:
+              │ color ye…  │                   │ color yellow   │   the longest parameter line (to 180)
+              ●──┐ ▷| ┌────●      ──────►      ●────── ▷| ──────●   twice the wider name of the lone side
+              │ano└───┘thode                   │ anode  cathode │     ports + the symbol
+              └────────────┘                   └────────────────┘
 ```
 
 * It grows round the stored centre; the stored port points are scaled with it and snapped to
@@ -180,7 +188,8 @@ file keeps its rect until an edit stores the drawn one:
 * The items after a grown one (by the file's top, then left) are pushed down or right to keep
   the file's room to it, up to two clearances; a level then grows round its centre to hold its
   content under its title.
-* The parameter lines go under the block, or above it when its bottom has ports, then to the right
+* A block too low for the names of its lone ports leaves them to the tooltip and does not grow for them.
+* The parameter lines a block has no room for go under it, or above it when its bottom has ports, then to the right
   of a port on its top. They are inside only when they end left of the line to that port.
 * A grown block or its text pushes the next item right or down, keeping the room the file had
   between them (their texts included, up to two clearances); a text running into the next item
@@ -207,7 +216,7 @@ the order of the file:
   where the wires not routed yet leave their blocks count as their bends.
 
 * A stored polyline is kept; an end moved with its grown block brings it back into a row or a
-  column.
+  column. A bend its own block covers is drawn a clearance out of it, its segment with it.
 
 **The speed of the routes.** The routing is the costly part of a drawing, and an edit builds the
 layout twice: for `ArchEditor` and for the scene made again (`EDIT-ARCH-22`).
@@ -315,7 +324,7 @@ the blocks are opened by their icons.
 | Gesture | Effect |
 |---|---|
 | an element tool, a click | places the element at the point, the id proposed from the type (`button1`) and selected for editing |
-| the Wire tool: press on a port or a junction, clicks for the bends, a click on a port, a junction or a wire | a connection; each segment is horizontal or vertical (the longer axis of the move); ending on a wire makes a junction there; Esc cancels; a port of a kind that cannot be wired (ARCH-10) refuses the end, the reason in the tooltip |
+| the Wire tool: press on a port or a junction, clicks for the bends, a click on a port, a junction or a wire | a connection; a click on the block it starts from is no bend; each segment is horizontal or vertical (the longer axis of the move); ending on a wire makes a junction there; Esc cancels; a port of a kind that cannot be wired (ARCH-10) refuses the end, the reason in the tooltip |
 | the Junction tool, a click on a wire | places a junction there and breaks the wire into two connections meeting at it |
 | drag a junction | moves it; its wires re-route their end segments |
 | drag an element | moves it with its ports; the wires keep their ends and re-route their end segments to stay orthogonal; dropped into a level band it becomes its child, out of the bands the root's |
@@ -324,7 +333,9 @@ the blocks are opened by their icons.
 | drag a port | slides along the border of its element (as `EDIT-NODE-14`) |
 | a wire alone selected, drag a handle at its end | moves the end onto another port, a junction or another wire (a junction made there); anywhere else nothing changes |
 | a comment link selected, drag a handle at its end | as in HSM (`EDIT-EDGE-20`): slides along the border, onto another element, port, junction, level or wire it links there; nothing under the handle moves |
-| drag an inner wire segment | moves it across itself; the neighbouring segments stretch, the route stored with its ends; an end segment follows its port |
+| drag a wire segment | moves it across itself; the neighbouring segments stretch, the route stored with its ends; an end segment leaves a stub out of its port, or turns at its junction |
+| drag the right or the bottom border of a block, a level or a comment, or the corner between them | resizes it, the top left corner kept; a port or a link icon there takes the press |
+| Route Again, a wire selected | its stored bends dropped, the wire routed |
 | a press and a release in place | selects only (the start-drag distance): the port under the cursor, not the wires ending on it |
 | select a port, a wire or a junction | highlights the whole net |
 | hover a board pin | the number, the capabilities, the net |
@@ -347,6 +358,30 @@ before them, so a port slides when no wire on it is selected:
   └─────┘                └─────┘  the port found  └─────┘
 ```
 
+**The end segments** (`EDIT-ARCH-9`). The end keeps its place: a port gives a stub of a clearance (at
+most half of the segment) on its outer side, a junction none:
+
+```
+ ┌ R3 ───┐                  ┌ R3 ───┐                       ┌───┐        ┌───┐        ┌───┐        ┌───┐
+ ●1     2●                  ●1     2●─┐                     │   ●────────● B │  ──►   │   ●─┐    ┌─●   │
+ ═══╤════╛     dragged      └───────┘ │                     └───┘        └───┘        └───┘ └────┘ └───┘
+    │          down  ──►      ┌───────┘                     a straight wire: a stub at both ends
+    ● D4                      ● D4
+```
+
+Dragged back into line with its neighbour the segment joins it and the bends between them are dropped.
+
+**The resize** (`EDIT-ARCH-28`). The zone is 7 px on both sides of the border, as of a state:
+
+```
+ ┌───────────────┐            ┌──────────────────┐
+ │               ║ ↔          │                  ┊
+ ●       R       ●            ●        R         ┊●──┐  a port moves with its side, its distance from the
+ │               ║            │                  ┊   │  top left corner kept; a bend the block would cover
+ └═══════════════╝ ⤡          └┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┘   │  goes a clearance out, the others stay
+        ↕                      the preview, dashed
+```
+
 **The snap** (`EDIT-ARCH-23`), with Snap on and `Alt` not held:
 
 | Gesture | On the grid |
@@ -356,7 +391,9 @@ before them, so a port slides when no wire on it is selected:
 | a port dragged | its place along its side |
 | a junction dragged | its point |
 | the Junction tool, a wire ended on a wire | the place along the segment of the wire |
-| the bends of the Wire tool, an inner segment dragged | the coordinate that is free |
+| the bends of the Wire tool | the coordinate that is free |
+| a segment dragged | the coordinate that is free: the nearest of the grid lines and the lines of the segments it would join |
+| a border or a corner dragged | the right and the bottom side; at the least size the next line past it |
 | the Level tool | the top and the bottom of the band |
 
 When a neighbour drawn larger than its stored rect would push the snapped item, the drawn rects of the
@@ -449,6 +486,8 @@ Every edit is one undo step (the document snapshot, as in HSM).
   the fit and any push included, so the drawing stays as seen; a new element is stored with it.
 * A stored port without a point that loses its last wire is removed with it; a port is stored
   by the wire that takes it (at no point) or by a move (at its point).
+* A resize (`ArchEditor::resize`) stores the size the layout would draw (`ArchLayout::fit`), a level no
+  smaller than its content; the bends of its wires are stored again as drawn.
 * A wire with bends stores the drawn points of its two ends (the library keeps a polyline only
   between ends of a stored geometry); a mirrored element stores all its ports then, so it stays
   mirrored.
@@ -462,10 +501,11 @@ Every edit is one undo step (the document snapshot, as in HSM).
 | a parameter | `set-param <id> <name> [<value>]` | a parameter of the definition, or a board's `<component>.<parameter>`: a choice of its list; a number with the unit of the definition (an SI prefix allowed: `22 kOhm`) within `min`..`max`; else a text; none, or the default, removes the record; a level: `level` (a formal name) and `time` (seconds, `10 ms`) |
 | run | `set-run <id> [<file>]` | a board: `run/` relative to the architecture; none removes it |
 | the sub-architecture | `set-architecture <id> [<file>]` | `architecture/` relative to the document, not the document itself; none removes it; the wired ports stay stored, unknown when the new document has no such boundary port |
-| move | `move <id> <x> <y> [<w> <h>]` (as HSM) | an element or a comment: its centre relative to its parent, the size kept or given; the stored polylines keep their source end and come back into a row or a column at the other; a junction: its point |
+| move | `move <id> <x> <y> [<w> <h>]` (as HSM) | an element or a comment: its centre relative to its parent, the size kept or given (the stored ports keep their distance from the top left corner); the stored polylines keep their source end and come back into a row or a column at the other; a junction: its point |
 | a port | `move-port <id>.<port> <x> <y>` | relative to the element's centre: the nearest point of its border; the port stored |
 | a wire | `new-wire <end> <end> [via <x>,<y> ...]` | an end: `<id>.<port>`, a junction, or `<x>,<y>` on a drawn wire (a junction made there); two compatible kinds (ARCH-10), two different ends; the via points (absolute, each segment horizontal or vertical) become its polyline, else it is routed |
 | an end of a wire | `rewire <wire> source\|target <end>` | the end as of `new-wire`, by the same rules; the wire keeps its id, label and links and is routed again, its stored bends and label place dropped; the port it left is removed when it has no point, no other wire and no comment link |
+| the route of a wire | `route <wire>` | the stored bends and the label place dropped, the wire routed; a wire of no stored bends is refused |
 | a junction | `new-junction <x>,<y>` | on a drawn wire (within 4 px): the junction there, the wire broken into two at it |
 | a level | `new-level <kind> <time> <y> <height> [<name>]` | a band across the drawn items (the name: the kind), not over another band; the root elements, junctions and comments whose drawn centres it holds become its children, the band grown to hold them and its title |
 | delete | `delete <id>` (as HSM) | an element: with its ports, wires and comment links; a wire: its junctions stay; a junction of two wires: joined into one (the first keeps its id, label and links), of more: removed with them; a level: its content kept, moved to the root; the metainformation and a port: refused |
@@ -703,6 +743,7 @@ findings `{rule, severity, file, element, line, column, message}`.
 | `arch-board` | warning | a board that is not the one of the platform |
 | `arch-run` | error | `run/` naming a missing file, no state machine, or a program of another platform |
 | `arch-junction` | warning | a junction with fewer than two wires |
+| `arch-wire` | warning | a wire drawn through a block (its border apart), the blocks named: Route Again takes it round them |
 | `graphml-read` | error | a linked diagram that cannot be read |
 | CGML-FA-* | error | the rules of an automaton (`check_fa()`), the only ones of its program |
 | PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the parts and the events are not checked; an architecture of systems, with no board and no device, needs none |
@@ -902,7 +943,7 @@ gives the rows `{program, component, parameter, now, new, source}`.
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts `architecture`, `program`, `data`, `ontology`, `git`, `gitignore`; the values are quoted as those of a plugin |
 | `project architecture` | Project > Architecture: the architecture that runs the active program, its implicit view, or the first entry |
 | `project create-architecture [<file>] [link=no]` | Create Architecture... of the active program or view; the file by default `<program>-arch.graphml` beside it |
-| `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `rewire`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
+| `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `rewire`, `route`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
 | `project sync [dry-run]` | prints the rows (`== sync`, or `none`), one a line: `[x] <program> <component> <parameter>: <now> -> <new> (<source>)`, `[ ]` not ticked, `[-]` one that cannot be applied with its reason; without `dry-run` applies the ticked ones |
 | `open-table`, `new-quantity`, `set-quantity`, ... | the edits of a data description (DATA.md, The batch verbs of the data) |
 | `project record --simulator <scenario>`, `project import-record <file> [--build <rev>]`, `--dump-record`, `project records`, `plot` | the records (DATA.md) |
