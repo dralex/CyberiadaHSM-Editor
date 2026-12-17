@@ -484,6 +484,7 @@ TextDocument* CyberiadaSMEditorWindow::createTextDocument(const QString& mode)
     // a Ctrl+clicked formula opens its dialog after the click (EDIT-MD-25)
     connect(doc, &TextDocument::editFormulaRequested, this,
             [this, doc](int position) { editFormulaAt(doc, position); }, Qt::QueuedConnection);
+    connect(doc, &TextDocument::quantityRequested, this, &CyberiadaSMEditorWindow::openQuantity, Qt::QueuedConnection);
     // the outline follows the source's cursor, and its rows after each reading (EDIT-MD-15)
     connect(doc->editor(), &QPlainTextEdit::cursorPositionChanged, this,
             [this, doc]() { if (doc == active) followOutlineCursor(); });
@@ -560,6 +561,7 @@ void CyberiadaSMEditorWindow::documentStateChanged(EditorDocument* doc)
     updateTitle();
     updateEditActions();
     applyDocks();
+    updateQuantities();
 }
 
 CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::findDocument(const QString& fileName,

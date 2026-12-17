@@ -100,6 +100,8 @@ public:
 
     // the entries of the project; nothing for an invalid one
     void                       read(const ProjectModel& project);
+    // its data descriptions and architectures alone: enough for value()
+    void                       readData(const ProjectModel& project);
     void                       clear();
     bool                       isValid() const { return valid; }
     const QStringList&         architectures() const { return m_architectures; }

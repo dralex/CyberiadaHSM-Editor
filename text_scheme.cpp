@@ -64,7 +64,8 @@ static const struct {
     { "link",                  QT_TRANSLATE_NOOP("TextScheme", "Link") },
     { "marker",                QT_TRANSLATE_NOOP("TextScheme", "Marker") },
     { "quote",                 QT_TRANSLATE_NOOP("TextScheme", "Quote") },
-    { "math",                  QT_TRANSLATE_NOOP("TextScheme", "Formula") }
+    { "math",                  QT_TRANSLATE_NOOP("TextScheme", "Formula") },
+    { "quantity",              QT_TRANSLATE_NOOP("TextScheme", "Quantity frame") }
 };
 
 // the names of the built-in schemes for the translation
@@ -93,6 +94,7 @@ int textSchemeRoleFollows(int role)
     // the inverted block over a plain text before its colors
     case textSchemeBlockCursor:                        return textSchemeText;
     case textSchemeBlockCursorText:                    return textSchemeBackground;
+    case textSchemeQuantity:                           return textSchemeFirstToken + codeTokenLink;
     default:                                           return -1;
     }
 }

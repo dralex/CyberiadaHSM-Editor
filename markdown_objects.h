@@ -26,8 +26,12 @@
 
 #include <QColor>
 #include <QString>
+#include <QStringList>
 #include <QTextCharFormat>
 #include <QTextFormat>
+#include <QVector>
+
+#include "math_renderer.h"
 
 class QPainter;
 class QTextDocument;
@@ -68,6 +72,12 @@ void installMarkdownObjects(QTextDocument* doc);
 // background; a quote takes a grey between the two
 void setMarkdownColors(QTextDocument* doc, const QColor& text, const QColor& background);
 QColor markdownQuoteColor(const QTextDocument* doc);
+
+// the symbols framed in the formulas and the color of the frames (EDIT-DATA-2); no symbols, no
+// frames. A property of the document as the colours, so an export has none
+void setMarkdownQuantities(QTextDocument* doc, const QStringList& symbols, const QColor& color);
+// the framed symbols of the formula at the position, in the coordinates of the laid out document
+QVector<MathSymbol> markdownQuantities(QTextDocument* doc, int position);
 
 // the indent of a quote level: its bar, then the text (docs/MARKDOWN.md, Layout)
 qreal markdownQuoteIndent(const QTextDocument* doc);

@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.121 (2026-12-17), the frames of the formalised quantities in detail (stage 8, `EDIT-DATA-2`, the role `quantity` in `EDIT-COLOR-1`, `2`, `6`, `7`); 0.120 (2026-12-17), the Records tab with the plots implemented (stage 7f, `EDIT-DATA-7`, `14`,
+**Document version:** 0.122 (2026-12-17), the frames of the formalised quantities implemented (stage 8, `EDIT-DATA-2`); 0.121 (2026-12-17), the frames of the formalised quantities in detail (stage 8, `EDIT-DATA-2`, the role `quantity` in `EDIT-COLOR-1`, `2`, `6`, `7`); 0.120 (2026-12-17), the Records tab with the plots implemented (stage 7f, `EDIT-DATA-7`, `14`,
 of `EDIT-DATA-8` the rest, the entry Records in `EDIT-PROJ-3`); 0.119 (2026-12-17), the recordings implemented (stage 7e, `EDIT-DATA-3..6`, `EDIT-PLUG-68`,
 of `EDIT-DATA-8` all but `project records`, DATA-14 and DATA-15); 0.118 (2026-12-17), the table of a data description implemented (stage 7d, `EDIT-DATA-9..13`, `EDIT-DATA-1` in
 the table, its docks in `EDIT-UI-6`, the entries of the dock and of the menu in `EDIT-PROJ-2`, `3`); 0.117 (2026-12-17), Sync Configuration... with the active level of the wiring implemented
@@ -2856,8 +2856,8 @@ pushed again; a level holds its
 
 The data description and the records of the measurements (`docs/DATA.md`); the architecture
 is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemented: `EDIT-DATA-1`
-(stages 7b and 7d), `EDIT-DATA-9..13` (stage 7d), `EDIT-DATA-3..6` (stage 7e), `EDIT-DATA-7`, `8` and `14` (stage 7f);
-`EDIT-DATA-2` follows with the stage 8.
+(stages 7b and 7d), `EDIT-DATA-9..13` (stage 7d), `EDIT-DATA-3..6` (stage 7e), `EDIT-DATA-7`, `8` and `14` (stage 7f),
+`EDIT-DATA-2` (stage 8).
 
 - `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a tab of a data description, its JSON or its
   table, runs DATA-1..14 on the text as edited; the findings go to the Diagnostics with their
@@ -2866,14 +2866,14 @@ is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemen
   (`EDIT-MODE-26`) has this one finding. Outside a project, and for a description the project does not
   link, the rules that need one are left out. *DATA.md; design*
 - `EDIT-DATA-2` SHOULD [A]: in the Markdown files of a project a symbol of a TeX formula is
-  framed when a data description has a quantity of that `tex` (the rule of DATA-12: the `k` of
+  framed when a data description has a quantity of that `tex` (the rule of DATA-9: the `k` of
   `k^2`, no `T` in `T_0`; the longest symbol, none inside another), in the rendered view with the live
   preview and in the source, each switched in Preferences > Text (both on by default), in the color of
   the scheme role `quantity`. A frame moves nothing: the formula and the lines keep their places.
   The hover shows the id and the title, the kind with the value, its uncertainty, its unit and its source,
   and a line per code name; Ctrl+click opens the table of the data description at the quantity,
   the rest of a formula in the source stays `EDIT-MD-25`. The frames follow the edits of a data
-  description open in a tab, kept while its text is no valid JSON; the exports draw the formulas as
+  description open in a tab, its own kept while its text is no valid JSON; the exports draw the formulas as
   written. `--dump-quantities` writes `== quantities`: the quantities of the active Markdown tab
   with their hover texts, then the framed symbols of its source and of its rendered formulas by
   their lines, `(none)` for another tab. *PROJECT.md, MARKDOWN.md; design*

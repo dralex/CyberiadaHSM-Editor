@@ -71,6 +71,8 @@ struct BatchOptions {
 	bool dumpTabsLine = false;
 	// == outline: the outline of the active Markdown tab (EDIT-MD-17)
 	bool dumpOutline = false;
+	// == quantities: the symbols framed in the active Markdown tab (EDIT-DATA-2)
+	bool dumpQuantities = false;
 	// == elements: the element library of the active tab's file (EDIT-PROJ-11)
 	bool dumpElements = false;
 	// == platforms, == context: the platform descriptions, what the programs see (EDIT-PROJ-10/13)

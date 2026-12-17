@@ -3,7 +3,8 @@
 # to OUTPUT), SAVE_OUT/SAVE_GOOD compare the saved document and re-open it;
 # TEXT shows the text elements, DUMP_TEXT dumps their font and layout and
 # DUMP_STACK dumps the undo stack, DUMP_TABS adds the tab line to the dump,
-# DUMP_OUTLINE dumps the outline of the active Markdown tab, DUMP_RECORD the record of the active one;
+# DUMP_OUTLINE dumps the outline of the active Markdown tab, DUMP_QUANTITIES its framed quantities,
+# DUMP_RECORD the record of the active one;
 # the plugin cases: PLUGIN_PATH and PLUGIN_PARAMS ('|'-separated), PLUGIN,
 # LIST_PLUGINS, DUMP_PLUGIN, DUMP_SESSION and SESSION_SCRIPT (a plugin session),
 # NO_DUMP (stdout without --dump), CLEAN_DIR (a fresh
@@ -213,6 +214,9 @@ endif()
 if(DEFINED DUMP_OUTLINE)
   list(APPEND _args --dump-outline)
 endif()
+if(DEFINED DUMP_QUANTITIES)
+  list(APPEND _args --dump-quantities)
+endif()
 if(DEFINED DUMP_REPOSITORY)
   list(APPEND _args --dump-repository)
 endif()
@@ -307,7 +311,7 @@ if(DEFINED DUMP_GOOD)
   # the text, stack, outline, element and plugin cases compare their sections alone
   if(NOT DEFINED DUMP_TEXT AND NOT DEFINED DUMP_STACK AND NOT DEFINED DUMP_PLUGIN AND
      NOT DEFINED DUMP_SESSION AND NOT DEFINED LIST_PLUGINS AND NOT DEFINED NO_DUMP AND
-     NOT DEFINED DUMP_OUTLINE AND NOT DEFINED DUMP_ELEMENTS AND
+     NOT DEFINED DUMP_OUTLINE AND NOT DEFINED DUMP_QUANTITIES AND NOT DEFINED DUMP_ELEMENTS AND
      NOT DEFINED DUMP_PLATFORMS AND NOT DEFINED DUMP_CONTEXT)
     list(APPEND _args --dump)
   endif()

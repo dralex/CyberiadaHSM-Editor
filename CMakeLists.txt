@@ -192,6 +192,7 @@ add_library(CyberiadaEditorCore STATIC
   data_edit.h data_edit.cpp
   data_description.h data_description.cpp
   data_context.h data_context.cpp
+  quantity_symbols.h quantity_symbols.cpp
   data_tree_model.h data_tree_model.cpp
   data_table_model.h data_table_model.cpp
   data_stores_model.h data_stores_model.cpp

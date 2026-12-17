@@ -1,6 +1,6 @@
 # The Markdown Rendering — Architecture
 
-**Document version:** 0.18 (2026-12-17) — the frames of the formalised quantities specified (The frames of the quantities); 0.16 (2026-11-22): the authoring tools specified and implemented
+**Document version:** 0.19 (2026-12-17) — the frames of the formalised quantities implemented (The frames of the quantities); 0.18 specified; 0.16 (2026-11-22): the authoring tools specified and implemented
 (Tools, stages 1 to 6); 0.14: the outline specified (Outline); 0.15: the outline implemented
 (Outline, stage 1); 0.16: the fill of the paragraphs (Fill); 0.17: the formula insert and edit
 (Insert Formula).
@@ -157,10 +157,12 @@ A symbol of a formula that a data description of the project has a quantity for 
   whole runs and tells a letter by its number in the run, so the marked formula is exactly as large as the
   plain one; one that is not, or is not read, has no frames.
 * The rectangle of a glyph comes from its outline: the metrics of the slanted XITS Math are too wide.
+* Qt draws a `QPicture` larger on a screen of a higher resolution than the main one; the frames take
+  the same scale, so they stay round their letters. Their lines lie on whole pixels.
 * The frames are properties of the document of a view. The PDF, the canvas and the dialogs have
   documents of their own, so they have none.
 * In the source a symbol is a match in the TeX between the dollars, over the line ends too; the frame
-  is drawn per line. Without JKQTMathText the source has its frames, the rendered formulas do not.
+  is drawn per line, of a wrapped line per row. Without JKQTMathText the source has its frames, the rendered formulas do not.
 
 ## Images
 

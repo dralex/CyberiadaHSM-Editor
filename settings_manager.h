@@ -113,6 +113,12 @@ public:
     // the long lines of the text editors wrapped at the width, else scrolled (EDIT-MODE-30)
     bool getEditorWrap() const { return editorWrap; }
     void setEditorWrap(bool value);
+
+    // the symbols of the quantities framed in the rendered Markdown and in its source (EDIT-DATA-2)
+    bool getQuantitiesInView() const { return quantitiesInView; }
+    void setQuantitiesInView(bool value);
+    bool getQuantitiesInSource() const { return quantitiesInSource; }
+    void setQuantitiesInSource(bool value);
     // the text width of the fill and fill as you type (EDIT-MD-22); the batch text-width
     // overrides the width for the run
     int  getTextWidth() const { return textWidth; }
@@ -289,6 +295,7 @@ signals:
     void editorFontChanged();
     void editorCursorChanged();
     void editorWrapChanged();
+    void quantityFramesChanged();
     void textFillChanged();
     void indentChanged();
     void modeLineChanged();
@@ -353,6 +360,8 @@ private:
     int editorFontSize = FONT_SIZE;
     bool editorBlockCursor = false;
     bool editorWrap = false;
+    bool quantitiesInView = true;
+    bool quantitiesInSource = true;
     int textWidth = TEXT_WIDTH_DEFAULT;
     bool fillAsYouType = false;
     int indentWidth = INDENT_WIDTH_DEFAULT;

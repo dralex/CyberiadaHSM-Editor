@@ -69,6 +69,9 @@ public:
     QSpinBox*          indentWidthBox() const { return m_indentWidth; }
     QComboBox*         indentWithBox() const { return m_indentWith; }
     QCheckBox*         autoIndentBox() const { return m_autoIndent; }
+    // the frames of the formalised quantities (EDIT-DATA-2)
+    QCheckBox*         quantitiesInViewBox() const { return m_quantitiesInView; }
+    QCheckBox*         quantitiesInSourceBox() const { return m_quantitiesInSource; }
 
 private slots:
     // the preview in the font chosen
@@ -99,6 +102,8 @@ private:
     QSpinBox*          m_indentWidth;
     QComboBox*         m_indentWith;
     QCheckBox*         m_autoIndent;
+    QCheckBox*         m_quantitiesInView;
+    QCheckBox*         m_quantitiesInSource;
     QComboBox*         m_list;
     QPushButton*       m_copy;
     QPushButton*       m_rename;

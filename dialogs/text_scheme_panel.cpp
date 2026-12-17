@@ -122,12 +122,23 @@ TextSchemePanel::TextSchemePanel(QWidget* parent):
     indentRow->addStretch(1);
     top->addWidget(indentLabel, 4, 0);
     top->addLayout(indentRow, 4, 1, 1, 2);
+    // the symbols of the data descriptions framed in the formulas (EDIT-DATA-2)
+    m_quantitiesInView = new QCheckBox(tr("Frame in the Markdown view"), this);
+    m_quantitiesInView->setObjectName("textEditorQuantitiesInView");
+    m_quantitiesInSource = new QCheckBox(tr("Frame in the source"), this);
+    m_quantitiesInSource->setObjectName("textEditorQuantitiesInSource");
+    QHBoxLayout* quantityRow = new QHBoxLayout;
+    quantityRow->addWidget(m_quantitiesInView);
+    quantityRow->addWidget(m_quantitiesInSource);
+    quantityRow->addStretch(1);
+    top->addWidget(new QLabel(tr("Formalised quantities"), this), 5, 0);
+    top->addLayout(quantityRow, 5, 1, 1, 2);
     QLabel* label = new QLabel(tr("Scheme"), this);
     m_list = new QComboBox(this);
     m_list->setObjectName("textSchemeList");
     label->setBuddy(m_list);
-    top->addWidget(label, 5, 0);
-    top->addWidget(m_list, 5, 1, 1, 2);
+    top->addWidget(label, 6, 0);
+    top->addWidget(m_list, 6, 1, 1, 2);
     top->setColumnStretch(1, 1);
     layout->addLayout(top);
 
@@ -160,6 +171,8 @@ TextSchemePanel::TextSchemePanel(QWidget* parent):
         swatch->setAutoRaise(true);
         int token = role - textSchemeFirstToken;
         if (token < 0) grid->addWidget(swatch, role, 0, Qt::AlignLeft);
+        // the frame of the quantities under the colors of Markdown
+        else if (role == textSchemeQuantity) grid->addWidget(swatch, SWATCH_ROWS, 2, Qt::AlignLeft);
         else grid->addWidget(swatch, token % SWATCH_ROWS, 1 + token / SWATCH_ROWS, Qt::AlignLeft);
         connect(swatch, &QToolButton::clicked, this, &TextSchemePanel::swatchClicked);
         m_swatches[role] = swatch;
@@ -182,6 +195,11 @@ TextSchemePanel::TextSchemePanel(QWidget* parent):
                                "int main() { return printf(\"%d\", 42); }\n"
                                "```"));
     m_highlighter = new CodeHighlighter(m_preview->document(), codeRoleMarkup, nullptr, codeMarkupMarkdown);
+    // the x of its formula as a quantity
+    connect(m_quantitiesInSource, &QCheckBox::toggled, this, [this](bool on) {
+        m_highlighter->setQuantities(on ? QList<QuantitySymbol>() << QuantitySymbol{ "x", "x", QString(), QString() }
+                                        : QList<QuantitySymbol>());
+    });
     // the selection shown too
     QTextCursor selected = m_preview->document()->find("main");
     if (!selected.isNull()) m_preview->setTextCursor(selected);
@@ -219,6 +237,8 @@ void TextSchemePanel::load()
     m_indentWidth->setValue(sm.getIndentWidth());
     m_indentWith->setCurrentIndex(m_indentWith->findData(sm.getIndentTabs()));
     m_autoIndent->setChecked(sm.getAutoIndent());
+    m_quantitiesInView->setChecked(sm.getQuantitiesInView());
+    m_quantitiesInSource->setChecked(sm.getQuantitiesInSource());
     m_schemes = sm.getTextSchemes();
     fill(sm.currentTextScheme().id);
 }
@@ -237,6 +257,8 @@ void TextSchemePanel::apply()
     sm.setIndentWidth(m_indentWidth->value());
     sm.setIndentTabs(m_indentWith->currentData().toBool());
     sm.setAutoIndent(m_autoIndent->isChecked());
+    sm.setQuantitiesInView(m_quantitiesInView->isChecked());
+    sm.setQuantitiesInSource(m_quantitiesInSource->isChecked());
     sm.setTextSchemes(m_schemes);
     sm.setTextScheme(shownId());
 }

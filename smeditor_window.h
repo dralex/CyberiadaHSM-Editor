@@ -760,6 +760,10 @@ private:
     // an edit: the findings of the last check are of the document before it
     void                    findingsEdited(EditorDocument* doc);
     ProjectFiles            projectFiles() const;
+    // the quantities of the project framed in the active Markdown tab (EDIT-DATA-2)
+    void                    updateQuantities();
+    // the table of the data description at the quantity
+    void                    openQuantity(const QString& file, const QString& id);
     void                    showFindings(const QList<PluginDiagnostic>& findings, EditorDocument* doc,
                                          const QString& folder);
     void                    slotNewProject();

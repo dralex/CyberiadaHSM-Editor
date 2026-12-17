@@ -216,6 +216,12 @@ void CodeEditor::scrollContentsBy(int dx, int dy)
 void CodeEditor::paintEvent(QPaintEvent* event)
 {
     QPlainTextEdit::paintEvent(event);
+    const QVector<QRectF> frames = quantityFrames();
+    if (!frames.isEmpty()) {
+        QPainter painter(viewport());
+        const QColor color = m_quantityColor.isValid() ? m_quantityColor : palette().color(QPalette::Link);
+        for (const QRectF& f : frames) drawQuantityFrame(&painter, f, color);
+    }
     QRect block = blockCursorRect();
     // a part of the old block outside the region keeps its pixels
     if (event->rect().contains(m_blockShown)) m_blockShown = QRect();
@@ -281,6 +287,7 @@ void CodeEditor::setScheme(const TextScheme& scheme)
     // the block is the editor's own, no palette role (EDIT-MODE-29)
     m_blockColor = scheme.color(textSchemeBlockCursor);
     m_blockTextColor = scheme.color(textSchemeBlockCursorText);
+    m_quantityColor = scheme.color(textSchemeQuantity);
     viewport()->update();
 }
 
@@ -688,9 +695,49 @@ int CodeEditor::formulaAt(const QPoint& pos) const
     return -1;
 }
 
+int CodeEditor::quantityAt(const QPoint& pos, QString* text) const
+{
+    QTextBlock block;
+    const int glyph = glyphAt(pos, &block);
+    if (glyph < 0) return -1;
+    for (const QTextLayout::FormatRange& range : block.layout()->formats()) {
+        if (!range.format.hasProperty(CodeQuantityProperty) || glyph < range.start || glyph >= range.start + range.length) {
+            continue;
+        }
+        if (text) *text = range.format.toolTip();
+        return range.format.intProperty(CodeQuantityProperty);
+    }
+    return -1;
+}
+
+QVector<QRectF> CodeEditor::quantityFrames() const
+{
+    QVector<QRectF> frames;
+    const QPointF offset = contentOffset();
+    for (QTextBlock block = firstVisibleBlock(); block.isValid(); block = block.next()) {
+        const QRectF shown = blockBoundingGeometry(block).translated(offset);
+        if (shown.top() > viewport()->height()) break;
+        if (!block.isVisible()) continue;
+        for (const QTextLayout::FormatRange& range : block.layout()->formats()) {
+            if (!range.format.hasProperty(CodeQuantityProperty)) continue;
+            // a wrapped symbol has a frame in each row
+            for (int from = range.start; from < range.start + range.length;) {
+                const QTextLine line = block.layout()->lineForTextPosition(from);
+                if (!line.isValid()) break;
+                const int to = qMin(range.start + range.length, line.textStart() + line.textLength());
+                if (to <= from) break;
+                const qreal left = line.cursorToX(from), right = line.cursorToX(to);
+                frames << QRectF(left, line.y(), right - left, line.height()).translated(shown.topLeft());
+                from = to;
+            }
+        }
+    }
+    return frames;
+}
+
 void CodeEditor::updateLinkPointer(const QPoint& pos, bool ctrl)
 {
-    bool hand = ctrl && (!linkAt(pos).isEmpty() || formulaAt(pos) >= 0);
+    bool hand = ctrl && (!linkAt(pos).isEmpty() || quantityAt(pos) >= 0 || formulaAt(pos) >= 0);
     if (hand == m_linkPointer) return;
     m_linkPointer = hand;
     if (hand) {
@@ -711,6 +758,11 @@ bool CodeEditor::viewportEvent(QEvent* event)
             QToolTip::showText(help->globalPos(), tr("%1\nCtrl+click to open").arg(link), viewport());
             return true;
         }
+        QString quantity;
+        if (quantityAt(help->pos(), &quantity) >= 0) {
+            QToolTip::showText(help->globalPos(), quantity, viewport());
+            return true;
+        }
         if (formulaAt(help->pos()) >= 0) {
             QToolTip::showText(help->globalPos(), tr("Ctrl+click to edit the formula"), viewport());
             return true;
@@ -724,8 +776,9 @@ void CodeEditor::mousePressEvent(QMouseEvent* event)
 {
     if (event->button() == Qt::LeftButton && (event->modifiers() & Qt::ControlModifier)) {
         m_pressedLink = linkAt(event->pos());
-        m_pressedFormula = m_pressedLink.isEmpty() ? formulaAt(event->pos()) : -1;
-        if (!m_pressedLink.isEmpty() || m_pressedFormula >= 0) {
+        m_pressedQuantity = m_pressedLink.isEmpty() ? quantityAt(event->pos()) : -1;
+        m_pressedFormula = m_pressedLink.isEmpty() && m_pressedQuantity < 0 ? formulaAt(event->pos()) : -1;
+        if (!m_pressedLink.isEmpty() || m_pressedQuantity >= 0 || m_pressedFormula >= 0) {
             event->accept();
             return;
         }
@@ -736,13 +789,20 @@ void CodeEditor::mousePressEvent(QMouseEvent* event)
 void CodeEditor::mouseMoveEvent(QMouseEvent* event)
 {
     updateLinkPointer(event->pos(), event->modifiers() & Qt::ControlModifier);
-    // a press on a target or a formula selects nothing
-    if (!m_pressedLink.isEmpty() || m_pressedFormula >= 0) return;
+    // a press on a target, a symbol or a formula selects nothing
+    if (!m_pressedLink.isEmpty() || m_pressedQuantity >= 0 || m_pressedFormula >= 0) return;
     QPlainTextEdit::mouseMoveEvent(event);
 }
 
 void CodeEditor::mouseReleaseEvent(QMouseEvent* event)
 {
+    if (m_pressedQuantity >= 0) {
+        const int quantity = m_pressedQuantity;
+        m_pressedQuantity = -1;
+        event->accept();
+        if (event->button() == Qt::LeftButton && quantityAt(event->pos()) == quantity) emit quantityActivated(quantity);
+        return;
+    }
     if (m_pressedFormula >= 0) {
         int formula = m_pressedFormula;
         m_pressedFormula = -1;

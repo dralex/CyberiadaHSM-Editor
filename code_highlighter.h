@@ -31,6 +31,9 @@
 #include <QTextCharFormat>
 #include <QVector>
 
+#include "quantity_symbols.h"
+#include "tex_symbol.h"
+
 // where the code starts in a text (EDIT-TEXT-7)
 enum CodeRole {
     codeRoleNone = 0,
@@ -83,6 +86,10 @@ struct CodeSpan {
 
 // a character of a Markdown formula the source editor edits on Ctrl+click (EDIT-MD-25)
 const int CodeFormulaProperty = QTextFormat::UserProperty + 50;
+// a character of a framed symbol (EDIT-DATA-2): the number of its quantity, and where the symbol starts
+// in its line, which tells two symbols side by side apart; the hover is the tooltip of the format
+const int CodeQuantityProperty = QTextFormat::UserProperty + 51;
+const int CodeQuantityStartProperty = QTextFormat::UserProperty + 52;
 
 // one rule set of syntax/<language>.json
 struct CodeLanguage {
@@ -205,6 +212,8 @@ public:
     // the Markdown link targets underlined, their format an anchor of the target (EDIT-MODE-28);
     // the formulas underlined in their colours with CodeFormulaProperty (EDIT-MD-25)
     void setOpenLinks(bool on);
+    // the symbols of the quantities flagged in the formulas, an empty list for none
+    void setQuantities(const QList<QuantitySymbol>& list);
 
 protected:
     void highlightBlock(const QString& text) override;
@@ -229,6 +238,10 @@ private:
     QVector<CodeSpan> cachedFormulas;
     bool cacheValid = false;
     bool openLinks = false;
+    QList<QuantitySymbol> quantities;
+    TexSymbols quantitySymbols;
+    // in the whole text: the places of the symbols in the formulas
+    QVector<TexSymbolPlace> cachedQuantities;
     // the earlier lines to re-highlight, [from, end), from -1 when none
     int staleFrom = -1;
     int staleEnd = -1;

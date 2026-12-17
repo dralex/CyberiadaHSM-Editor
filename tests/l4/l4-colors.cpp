@@ -373,6 +373,7 @@ void TestColors::test_fallbacks()
 		s.setValue("text", "#203040");
 		s.setValue("keyword", "#304050");
 		s.setValue("background", "#405060");
+		s.setValue("link", "#506070");
 		s.setValue("preprocessor", "not a color");
 		s.endArray();
 	}
@@ -398,6 +399,9 @@ void TestColors::test_fallbacks()
 	QCOMPARE(old->color(textSchemeBlockCursorText), QColor("#405060"));
 	QCOMPARE(half->color(textSchemeBlockCursorText), QColor("#102030"));
 	QCOMPARE(changed->color(textSchemeBlockCursor), dark(textSchemeBlockCursor));
+	// stored before the quantities were framed: as a link
+	QCOMPARE(old->color(textSchemeQuantity), QColor("#506070"));
+	QCOMPARE(changed->color(textSchemeQuantity), dark(textSchemeQuantity));
 	QCOMPARE(half->tokenColor(codeTokenOperator), half->color(textSchemeText));
 	QCOMPARE(changed->tokenColor(codeTokenOperator), dark(TextSchemeRole(textSchemeFirstToken + codeTokenOperator)));
 	QCOMPARE(changed->tokenColor(codeTokenPreprocessor), QColor("#55ff55"));

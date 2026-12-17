@@ -43,6 +43,7 @@
 
 #include "markdown_objects.h"
 #include "math_renderer.h"
+#include "quantity_symbols.h"
 #include "svg_markers.h"
 
 namespace {
@@ -50,6 +51,10 @@ namespace {
 const char* const HANDLERS_PROPERTY = "cyberiadaMarkdownObjects";
 const char* const COLOR_PROPERTY = "cyberiadaMarkdownTextColor";
 const char* const BACKGROUND_PROPERTY = "cyberiadaMarkdownBackground";
+// between the glyphs of a symbol and its frame
+const qreal FRAME_PADDING = 1;
+const char* const QUANTITIES_PROPERTY = "cyberiadaMarkdownQuantities";
+const char* const QUANTITY_COLOR_PROPERTY = "cyberiadaMarkdownQuantityColor";
 // a quote: the share of the text colour in its grey, its indent and its bar, in lines
 const qreal QUOTE_TEXT_SHARE = 0.55;
 const qreal QUOTE_INDENT_LINES = 1.25;
@@ -75,6 +80,14 @@ const MathBox& mathBox(QTextDocument* doc, const QTextCharFormat& f)
 {
     return MathRenderer::instance().render(f.stringProperty(MarkdownTex), f.boolProperty(MarkdownDisplay),
                                            f.font(), textColor(doc, f));
+}
+
+// the framed symbols of a formula, in the coordinates of its box
+QVector<MathSymbol> mathSymbols(const QTextDocument* doc, const QTextCharFormat& f)
+{
+    const QStringList symbols = doc->property(QUANTITIES_PROPERTY).toStringList();
+    if (symbols.isEmpty()) return QVector<MathSymbol>();
+    return MathRenderer::instance().symbols(f.stringProperty(MarkdownTex), f.boolProperty(MarkdownDisplay), f.font(), symbols);
 }
 
 // Qt reserves (h + x/2) / 2 above the baseline for an AlignMiddle object and
@@ -172,6 +185,18 @@ public:
         painter->save();
         painter->drawPicture(QPointF(rect.left(), baseline), box.picture);
         painter->restore();
+        const QVector<MathSymbol> symbols = mathSymbols(doc, f);
+        if (symbols.isEmpty()) return;
+        // a picture is drawn larger on a screen of a higher resolution than the main one
+        const QPaintDevice* device = painter->device();
+        QTransform shown = QTransform::fromTranslate(rect.left(), baseline);
+        shown.scale(qreal(device->logicalDpiX()) / box.picture.logicalDpiX(),
+                    qreal(device->logicalDpiY()) / box.picture.logicalDpiY());
+        const QColor frame = doc->property(QUANTITY_COLOR_PROPERTY).value<QColor>();
+        for (const MathSymbol& s : symbols) {
+            const QRectF around = shown.mapRect(s.rect);
+            drawQuantityFrame(painter, around.adjusted(-FRAME_PADDING, -FRAME_PADDING, FRAME_PADDING, FRAME_PADDING), frame);
+        }
     }
 };
 
@@ -349,6 +374,35 @@ void setMarkdownColors(QTextDocument* doc, const QColor& text, const QColor& bac
 {
     doc->setProperty(COLOR_PROPERTY, text);
     doc->setProperty(BACKGROUND_PROPERTY, background);
+}
+
+void setMarkdownQuantities(QTextDocument* doc, const QStringList& symbols, const QColor& color)
+{
+    doc->setProperty(QUANTITIES_PROPERTY, symbols);
+    doc->setProperty(QUANTITY_COLOR_PROPERTY, color);
+}
+
+QVector<MathSymbol> markdownQuantities(QTextDocument* doc, int position)
+{
+    QVector<MathSymbol> symbols;
+    const QTextBlock block = doc->findBlock(position);
+    if (!block.isValid() || doc->characterAt(position) != QChar::ObjectReplacementCharacter) return symbols;
+    QTextCursor cursor(doc);
+    // the format of the character before the cursor
+    cursor.setPosition(position + 1);
+    const QTextCharFormat f = cursor.charFormat();
+    if (f.objectType() != MarkdownMathObject) return symbols;
+    symbols = mathSymbols(doc, f);
+    if (symbols.isEmpty()) return symbols;
+    const int inBlock = position - block.position();
+    const QPointF origin = doc->documentLayout()->blockBoundingRect(block).topLeft();
+    const QTextLine line = block.layout()->lineForTextPosition(inBlock);
+    if (!line.isValid()) return QVector<MathSymbol>();
+    // where MathObjectHandler puts the baseline: the one of the line
+    const qreal leading = line.leadingIncluded() ? qMax(line.leading(), qreal(0)) : 0;
+    const QPointF box = origin + QPointF(line.cursorToX(inBlock), line.y() + line.ascent() + leading);
+    for (MathSymbol& s : symbols) s.rect.translate(box);
+    return symbols;
 }
 
 QColor markdownQuoteColor(const QTextDocument* doc)

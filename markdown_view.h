@@ -24,7 +24,11 @@
 #ifndef CYBERIADA_MARKDOWN_VIEW
 #define CYBERIADA_MARKDOWN_VIEW
 
+#include <QCursor>
+#include <QList>
 #include <QTextBrowser>
+
+#include "quantity_symbols.h"
 
 // the Markdown with its formulas and images (EDIT-MODE-14, docs/MARKDOWN.md)
 class MarkdownView: public QTextBrowser {
@@ -43,12 +47,24 @@ public:
     // the block of a source line from 1 brought into view, the last block beginning at or
     // before it; false without one (EDIT-MD-11)
     bool scrollToSourceLine(int line);
+    // the quantities whose symbols are framed in the formulas, the page stays as it is (EDIT-DATA-2)
+    void setQuantities(const QList<QuantitySymbol>& list, const QColor& color);
+    // the number of the one whose frame is under a point of the viewport, -1 when none
+    int  quantityAt(const QPoint& pos) const;
 
 signals:
     // a link that is no #anchor: the tab opens it (EDIT-MODE-14)
     void linkActivated(const QString& target);
+    // a framed symbol is Ctrl+clicked (EDIT-DATA-2)
+    void quantityActivated(int quantity);
 
 protected:
+    bool viewportEvent(QEvent* event) override;
+    void mousePressEvent(QMouseEvent* event) override;
+    void mouseMoveEvent(QMouseEvent* event) override;
+    void mouseReleaseEvent(QMouseEvent* event) override;
+    void keyPressEvent(QKeyEvent* event) override;
+    void keyReleaseEvent(QKeyEvent* event) override;
     // a palette of another theme renders the text again: the quote grey is mixed from it
     void changeEvent(QEvent* event) override;
     // the bars of the quotes over the drawn document
@@ -60,6 +76,13 @@ private slots:
 private:
     QString m_text;
     QString m_baseDir;
+    QList<QuantitySymbol> m_quantities;
+    // the quantity a Ctrl+press started on, -1 without one
+    int     m_pressedQuantity = -1;
+    // a hand over a framed symbol while Ctrl is down, then the pointer it took the place of
+    void    updatePointer(const QPoint& pos, bool ctrl);
+    bool    m_hand = false;
+    QCursor m_pointer;
 };
 
 #endif

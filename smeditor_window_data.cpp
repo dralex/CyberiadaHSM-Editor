@@ -34,6 +34,7 @@
 #include "data_view.h"
 #include "project_files.h"
 #include "project_root.h"
+#include "quantity_symbols.h"
 #include "record_document.h"
 #include "records_document.h"
 #include "record_properties_view.h"
@@ -193,6 +194,31 @@ bool CyberiadaSMEditorWindow::openAsText(QString* error)
     showText(text);
     if (placed) text->goToLine(line, column);
     return true;
+}
+
+void CyberiadaSMEditorWindow::updateQuantities()
+{
+    TextDocument* text = currentText();
+    if (!text || text->mode() != MODE_MARKDOWN || !text->hasFile()) return;
+    TimedStep step("quantities");
+    text->setQuantities(QuantitySymbols::read(projectFiles(), project(), text->quantities()));
+}
+
+void CyberiadaSMEditorWindow::openQuantity(const QString& file, const QString& id)
+{
+    QString error;
+    if (!openTable(file, &error)) {
+        if (!qApp->property("batchMode").toBool()) {
+            QMessageBox::warning(this, tr("Open"), tr("Cannot open %1:\n%2").arg(file, error));
+        }
+        return;
+    }
+    DataDocument* table = currentData();
+    const DataQuantity* quantity = table ? table->data()->model().quantity(id) : nullptr;
+    if (!quantity) return;
+    int line = 0, column = 0;
+    table->data()->model().place(quantity->position, &line, &column);
+    table->showPlace(line, column);
 }
 
 void CyberiadaSMEditorWindow::showDataError(DataDocument* table)

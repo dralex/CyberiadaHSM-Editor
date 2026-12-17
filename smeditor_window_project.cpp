@@ -74,6 +74,7 @@ void CyberiadaSMEditorWindow::updateProject()
     m_projectService->setFile(gitFilePath(active));
     updateProjectMarks();
     updateArchitectureActions();
+    updateQuantities();
 }
 
 void CyberiadaSMEditorWindow::projectChanged()

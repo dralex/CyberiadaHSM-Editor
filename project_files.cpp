@@ -146,29 +146,37 @@ void ProjectFiles::clear()
     m_dataFiles.clear();
 }
 
-void ProjectFiles::read(const ProjectModel& project)
+// the files of the role that are there
+static QStringList entriesOf(const ProjectModel& project, ProjectRole role)
+{
+    QStringList list;
+    for (const ProjectEntry& e : project.entries(role)) {
+        const QString path = ProjectFiles::clean(e.file);
+        if (!e.missing && QFileInfo(path).isFile() && !list.contains(path)) list << path;
+    }
+    return list;
+}
+
+void ProjectFiles::readData(const ProjectModel& project)
 {
     clear();
     if (!project.isValid()) return;
     valid = true;
     folder = project.folder();
-    auto entries = [&project](ProjectRole role) {
-        QStringList list;
-        for (const ProjectEntry& e : project.entries(role)) {
-            const QString path = clean(e.file);
-            if (!e.missing && QFileInfo(path).isFile() && !list.contains(path)) list << path;
-        }
-        return list;
-    };
-    for (const QString& path : entries(ProjectRole::data)) {
+    for (const QString& path : entriesOf(project, ProjectRole::data)) {
         ProjectDataFile d;
         d.file = path;
         d.label = label(path);
         d.model = DataModel::parse(text(path));
         m_dataFiles << d;
     }
-    m_architectures = entries(ProjectRole::architecture);
-    QStringList paths = entries(ProjectRole::program);
+    m_architectures = entriesOf(project, ProjectRole::architecture);
+}
+
+void ProjectFiles::read(const ProjectModel& project)
+{
+    readData(project);
+    QStringList paths = entriesOf(project, ProjectRole::program);
     QString error;
     for (const QString& path : m_architectures) {
         const Cyberiada::Document* doc = document(path, &error);

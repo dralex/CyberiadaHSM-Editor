@@ -96,6 +96,8 @@ int main(int argc, char *argv[])
 	parser.addOption(dumpTabsOption);
 	QCommandLineOption dumpOutlineOption("dump-outline", "Dump the outline of the active Markdown tab: its headings and images.");
 	parser.addOption(dumpOutlineOption);
+	QCommandLineOption dumpQuantitiesOption("dump-quantities", "Dump the quantities of the project and their symbols framed in the active Markdown tab.");
+	parser.addOption(dumpQuantitiesOption);
 	QCommandLineOption dumpElementsOption("dump-elements", "Dump the element library of the active tab's file: the folders, the definitions and their findings.");
 	parser.addOption(dumpElementsOption);
 	QCommandLineOption dumpPlatformsOption("dump-platforms", "Dump the platform descriptions with the project HAL of the active tab's file and their findings.");
@@ -269,6 +271,7 @@ int main(int argc, char *argv[])
 			options.svgMetadata = parser.isSet(svgMetadataOption);
 			options.dumpTabsLine = parser.isSet(dumpTabsOption);
 			options.dumpOutline = parser.isSet(dumpOutlineOption);
+			options.dumpQuantities = parser.isSet(dumpQuantitiesOption);
 			options.dumpElements = parser.isSet(dumpElementsOption);
 			options.dumpPlatforms = parser.isSet(dumpPlatformsOption);
 			options.dumpContext = parser.isSet(dumpContextOption);

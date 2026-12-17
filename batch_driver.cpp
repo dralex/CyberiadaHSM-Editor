@@ -155,6 +155,11 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 		std::cout << "== outline" << std::endl;
 		dumpOutline(win.currentText(), std::cout);
 	}
+	if (options.dumpQuantities) {
+		std::cout << "== quantities" << std::endl;
+		win.updateProject();
+		dumpQuantities(win.currentText(), std::cout);
+	}
 	if (options.dumpElements) {
 		std::cout << "== elements" << std::endl;
 		dumpElements(win.currentTab(), std::cout);

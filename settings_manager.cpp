@@ -137,6 +137,8 @@ void SettingsManager::load() {
     editorFontSize = s.value("display/editorFontSize", FONT_SIZE).toInt();
     editorBlockCursor = s.value("display/editorCursor", EDITOR_CURSOR_LINE).toString() == EDITOR_CURSOR_BLOCK;
     editorWrap = s.value("display/editorWrap", EDITOR_LINES_SCROLL).toString() == EDITOR_LINES_WRAP;
+    quantitiesInView = s.value("display/quantitiesInView", true).toBool();
+    quantitiesInSource = s.value("display/quantitiesInSource", true).toBool();
     textWidth = qBound(TEXT_WIDTH_MIN, s.value("editor/textWidth", TEXT_WIDTH_DEFAULT).toInt(), TEXT_WIDTH_MAX);
     fillAsYouType = s.value("editor/fillAsYouType", false).toBool();
     indentWidth = qBound(INDENT_WIDTH_MIN, s.value("editor/indentWidth", INDENT_WIDTH_DEFAULT).toInt(),
@@ -256,6 +258,8 @@ void SettingsManager::loadDefaults()
     setEditorFontSize(FONT_SIZE);
     setEditorBlockCursor(false);
     setEditorWrap(false);
+    setQuantitiesInView(true);
+    setQuantitiesInSource(true);
     setTextWidth(TEXT_WIDTH_DEFAULT);
     setFillAsYouType(false);
     setIndentWidth(INDENT_WIDTH_DEFAULT);
@@ -324,6 +328,24 @@ void SettingsManager::setEditorBlockCursor(bool value)
         editorBlockCursor = value;
         QSettings().setValue("display/editorCursor", value ? EDITOR_CURSOR_BLOCK : EDITOR_CURSOR_LINE);
         emit editorCursorChanged();
+    }
+}
+
+void SettingsManager::setQuantitiesInView(bool value)
+{
+    if (quantitiesInView != value) {
+        quantitiesInView = value;
+        QSettings().setValue("display/quantitiesInView", value);
+        emit quantityFramesChanged();
+    }
+}
+
+void SettingsManager::setQuantitiesInSource(bool value)
+{
+    if (quantitiesInSource != value) {
+        quantitiesInSource = value;
+        QSettings().setValue("display/quantitiesInSource", value);
+        emit quantityFramesChanged();
     }
 }
 

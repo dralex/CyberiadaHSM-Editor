@@ -23,8 +23,7 @@
 
 #include <algorithm>
 
-#include <QStringList>
-#include <QVector>
+#include <QMap>
 
 #include "tex_symbol.h"
 
@@ -32,24 +31,46 @@ namespace {
 
 const QChar  COMMAND = '\\';
 const char* const SUBSCRIPT = "_";
+const char* const SUPERSCRIPT = "^";
 const char* const GROUP_OPEN = "{";
 const char* const GROUP_CLOSE = "}";
 // the groups of words, not of symbols
 const char* const WORD_COMMANDS[] = { "\\text", "\\textrm", "\\textit", "\\textbf", "\\mathrm", "\\mathsf",
-                                      "\\mathtt", "\\operatorname" };
+                                      "\\mathtt", "\\operatorname", "\\begin", "\\end" };
+// the commands that take the next character: \left(
+const char* const BRACE_COMMANDS[] = { "\\left", "\\right", "\\big", "\\Big", "\\bigg", "\\Bigg", "\\bigl", "\\bigr",
+                                       "\\Bigl", "\\Bigr", "\\biggl", "\\biggr", "\\Biggl", "\\Biggr" };
+// what ends a run of letters in JKQTMathText, its mathEnvironmentSpecialEndChars
+const char* const RUN_ENDS = "(&[|)]\\${}_^+-/*=<>~";
 // a group of one token: { x }
 const int SMALL_GROUP = 3;
 
-bool isWordCommand(const QString& token)
+// a command or a character, the spaces left out
+struct Token {
+    QString text;
+    // its characters
+    int     begin;
+    int     end;
+    // the same with the braces it is alone in
+    int     from;
+    int     to;
+};
+typedef QVector<Token> Tokens;
+
+template <int N>
+bool isOneOf(const QString& token, const char* const (&names)[N])
 {
-    return std::any_of(std::begin(WORD_COMMANDS), std::end(WORD_COMMANDS),
-                       [&token](const char* command) { return token == command; });
+    return std::any_of(std::begin(names), std::end(names), [&token](const char* name) { return token == name; });
 }
 
-// the commands and the single characters without the spaces
-QStringList tokens(const QString& tex)
+bool isWordCommand(const QString& token)
 {
-    QStringList list;
+    return isOneOf(token, WORD_COMMANDS);
+}
+
+Tokens allTokens(const QString& tex)
+{
+    Tokens list;
     for (int i = 0; i < tex.size();) {
         int length = 1;
         if (tex.at(i) == COMMAND && i + 1 < tex.size()) {
@@ -58,13 +79,21 @@ QStringList tokens(const QString& tex)
             if (length == 1) length++;
         }
         const QString token = tex.mid(i, length);
-        if (!token.trimmed().isEmpty()) list << token;
+        if (!token.trimmed().isEmpty()) list << Token{token, i, i + length, i, i + length};
         i += length;
     }
-    // the braces of one token say nothing, those after a command of words do
+    return list;
+}
+
+// the braces of one token say nothing, those after a command of words do
+Tokens tokens(const QString& tex)
+{
+    Tokens list = allTokens(tex);
     for (int i = 0; i + SMALL_GROUP <= list.size(); i++) {
-        if (list.at(i) != GROUP_OPEN || list.at(i + 2) != GROUP_CLOSE) continue;
-        if (i > 0 && isWordCommand(list.at(i - 1))) continue;
+        if (list.at(i).text != GROUP_OPEN || list.at(i + 2).text != GROUP_CLOSE) continue;
+        if (i > 0 && isWordCommand(list.at(i - 1).text)) continue;
+        list[i + 1].from = list.at(i).from;
+        list[i + 1].to = list.at(i + 2).to;
         list.removeAt(i + 2);
         list.removeAt(i);
     }
@@ -72,38 +101,125 @@ QStringList tokens(const QString& tex)
 }
 
 // the end of the group that opens at i, past its }
-int groupEnd(const QStringList& list, int i)
+int groupEnd(const Tokens& list, int i)
 {
     int depth = 0;
     for (; i < list.size(); i++) {
-        if (list.at(i) == GROUP_OPEN) depth++;
-        else if (list.at(i) == GROUP_CLOSE && --depth == 0) return i + 1;
+        if (list.at(i).text == GROUP_OPEN) depth++;
+        else if (list.at(i).text == GROUP_CLOSE && --depth == 0) return i + 1;
     }
     return list.size();
 }
 
+// the tokens stand at i, as a whole symbol
+bool standsAt(const Tokens& text, int i, const QStringList& wanted)
+{
+    const int end = i + wanted.size();
+    if (wanted.isEmpty() || end > text.size()) return false;
+    for (int k = 0; k < wanted.size(); k++) {
+        if (text.at(i + k).text != wanted.at(k)) return false;
+    }
+    return end == text.size() || text.at(end).text != SUBSCRIPT;
+}
+
 } // namespace
+
+TexSymbols texSymbols(const QStringList& symbols)
+{
+    TexSymbols result;
+    for (const QString& symbol : symbols) {
+        QStringList list;
+        for (const Token& t : tokens(symbol)) list << t.text;
+        result << list;
+    }
+    return result;
+}
 
 QString texSymbolKey(const QString& symbol)
 {
     // a command ends at the next token
-    return tokens(symbol).join(' ');
+    return texSymbols(QStringList(symbol)).first().join(' ');
+}
+
+QVector<TexSymbolPlace> texSymbolPlaces(const QString& formula, const TexSymbols& wanted)
+{
+    QVector<TexSymbolPlace> places;
+    if (wanted.isEmpty()) return places;
+    const Tokens text = tokens(formula);
+    for (int i = 0; i < text.size();) {
+        int found = -1;
+        for (int k = 0; k < wanted.size(); k++) {
+            if (standsAt(text, i, wanted.at(k)) && (found < 0 || wanted.at(k).size() > wanted.at(found).size())) found = k;
+        }
+        if (found >= 0) {
+            const int last = i + wanted.at(found).size() - 1;
+            // {k} alone is the k, the subscript goes with its braces
+            places << TexSymbolPlace{found, text.at(i).begin, last == i ? text.at(i).end : text.at(last).to};
+            i = last + 1;
+            continue;
+        }
+        // the subscript and the words belong to another symbol
+        const bool other = text.at(i).text == SUBSCRIPT || isWordCommand(text.at(i).text);
+        i++;
+        if (!other) continue;
+        // _\text{in}
+        while (i < text.size() && isWordCommand(text.at(i).text)) i++;
+        i = i < text.size() && text.at(i).text == GROUP_OPEN ? groupEnd(text, i) : i + 1;
+    }
+    return places;
 }
 
 bool texHasSymbol(const QString& formula, const QString& symbol)
 {
-    const QStringList text = tokens(formula), wanted = tokens(symbol);
-    if (wanted.isEmpty()) return false;
+    return !texSymbolPlaces(formula, texSymbols(QStringList(symbol))).isEmpty();
+}
+
+QString texMarked(const QString& formula, const QVector<TexSymbolPlace>& places, QVector<TexMark>* marks)
+{
+    const Tokens text = allTokens(formula);
+    const QString ends(RUN_ENDS);
+    marks->clear();
+    // what a mark puts before a character and after it
+    QMap<int, QString> before, after;
+    auto mark = [&](int begin, int end, bool letters) {
+        marks->append(TexMark{begin, end, letters});
+        // an inner mark opens after the outer one and closes before it
+        before[begin] += QString("\\textcolor{#%1}{").arg(marks->size(), 6, 16, QChar('0'));
+        after[end].prepend("}");
+    };
+    auto inPlace = [&places](int begin, int end) {
+        return std::any_of(places.begin(), places.end(),
+                           [begin, end](const TexSymbolPlace& p) { return p.begin < end && begin < p.end; });
+    };
     for (int i = 0; i < text.size();) {
-        const int end = i + wanted.size();
-        if (text.mid(i, wanted.size()) == wanted && (end >= text.size() || text.at(end) != SUBSCRIPT)) return true;
-        // the subscript and the words belong to another symbol
-        const bool other = text.at(i) == SUBSCRIPT || isWordCommand(text.at(i));
-        i++;
-        if (!other) continue;
-        // _\text{in}
-        while (i < text.size() && isWordCommand(text.at(i))) i++;
-        i = i < text.size() && text.at(i) == GROUP_OPEN ? groupEnd(text, i) : i + 1;
+        const Token& t = text.at(i);
+        const bool script = i > 0 && (text.at(i - 1).text == SUBSCRIPT || text.at(i - 1).text == SUPERSCRIPT);
+        if (t.text.startsWith(COMMAND)) {
+            // with the groups it takes
+            int end = i + 1;
+            while (end < text.size() && text.at(end).text == GROUP_OPEN) end = groupEnd(text, end);
+            if (inPlace(t.begin, t.end)) mark(t.begin, text.at(end - 1).end, false);
+            if (isWordCommand(t.text)) i = end;
+            else i += isOneOf(t.text, BRACE_COMMANDS) ? 2 : 1;
+            continue;
+        }
+        int end = i;
+        while (end < text.size() && text.at(end).text.size() == 1 && !ends.contains(text.at(end).text)) {
+            end++;
+            // x_12 is x_1 and 2
+            if (script) break;
+        }
+        if (end == i) {
+            i++;
+            continue;
+        }
+        if (inPlace(t.begin, text.at(end - 1).end)) mark(t.begin, text.at(end - 1).end, true);
+        i = end;
     }
-    return false;
+    QString result;
+    for (int i = 0; i <= formula.size(); i++) {
+        result += after.value(i) + before.value(i);
+        if (i < formula.size()) result += formula.at(i);
+    }
+    return result;
 }

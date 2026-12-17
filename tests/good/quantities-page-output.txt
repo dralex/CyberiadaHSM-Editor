@@ -1,0 +1,145 @@
+== quantities
+k
+  k: The scale
+  measured: 4.883 ± 0.005 mV, data/cal.csv
+  K_UV: constant, long, uV
+  K_MV: constant, float, mV
+  k_uv: variable, long, uV
+  Ctrl+click to open values.json
+N
+  N: A subsection has it
+  observed
+  N_MAX: constant, int
+  n: variable, int
+  n_low: variable, uint8_t
+  Ctrl+click to open values.json
+U_{in}
+  U_in
+  derived, V
+  u_mv: variable, int, mV
+  u_sum: variable, unsigned long, mV
+  u_lost: variable, long, V
+  U_mV: column, mV
+  Ctrl+click to open values.json
+R_2
+  R2
+  given: 10 kOhm ← R2.R
+  R2_OHM: constant, long, Ohm
+  Ctrl+click to open values.json
+R_1
+  R1: The file named
+  given: 22 kOhm ← circuit-arch.graphml#R1.R
+  Ctrl+click to open values.json
+d
+  d: The default of the type
+  given: 0.05 ← R2.tolerance
+  Ctrl+click to open values.json
+T
+  T: In T_0 and Tq only
+  method: 10 ms, data/gone.csv
+  T_MS: constant, unsigned, ms
+  Ctrl+click to open values.json
+S
+  S
+  method: 100 s, record:meter-2026-12-10
+  S_MS: constant, int, ms
+  Ctrl+click to open values.json
+L
+  L
+  measured: 0.4 ± 0.01 m, experiment 1.4
+  L_M: constant, int8_t, m
+  L_MM: constant, int8_t, mm
+  Ctrl+click to open values.json
+W
+  W: Not measured yet
+  measured, W
+  W_W: constant, int, W
+  Ctrl+click to open values.json
+R_a
+  R_two
+  given, kOhm ← R1.R
+  Ctrl+click to open values.json
+R_b
+  R_no
+  given, kOhm ← R9.R
+  Ctrl+click to open values.json
+R_c
+  R_arc
+  given, kOhm ← meter.graphml#R1.R
+  Ctrl+click to open values.json
+R_d
+  R_in
+  given, kOhm ← load-arch.graphml#R2.R
+  Ctrl+click to open values.json
+R_e
+  R_par
+  given, kOhm ← R2.colour
+  Ctrl+click to open values.json
+R_f
+  R_set
+  given, kOhm ← R3.R
+  Ctrl+click to open values.json
+A
+  A
+  given, ← display.address
+  Ctrl+click to open values.json
+V_2
+  V2
+  given, mV ← R2.R
+  Ctrl+click to open values.json
+R_g
+  R_out
+  given: 10000 Ohm ← R2.R
+  Ctrl+click to open values.json
+k_s
+  k
+  method: 1 mV
+  K_UV: column, mV
+  Ctrl+click to open schema.json
+N
+  a
+  method: 1
+  c-1: column
+  c2: V, ×0
+  c3: variable
+  Ctrl+click to open schema.json
+x
+  2x
+  method: 2
+  Ctrl+click to open schema.json
+c
+  c
+  1 mX
+  Ctrl+click to open schema.json
+d_1
+  d1
+  observed: 1
+  Ctrl+click to open schema.json
+d_{1}
+  d2
+  given: 1
+  Ctrl+click to open schema.json
+d_3
+  d3
+  measured
+  Ctrl+click to open schema.json
+d_4
+  d4
+  given
+  Ctrl+click to open schema.json
+source:
+  5:28 U_{in} U_in
+  5:37 k k
+  5:45 N N
+  9:4 N N
+  13:7 R_{1} R1
+  13:19 R_2 R2
+  13:49 R_1 R1
+  13:55 R_2 R2
+  13:60 R_2 R2
+page:
+  5: U_in k N
+  9: N
+  13: R1
+  13: R2
+  13: R1 R2 R2

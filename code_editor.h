@@ -72,6 +72,11 @@ public:
     // the text position of the formula character under a point of the viewport, flagged by
     // the highlighter; -1 when none or the text is read-only (EDIT-MD-25)
     int     formulaAt(const QPoint& pos) const;
+    // the number of the quantity whose framed symbol is under a point of the viewport, -1 when
+    // none; text: its hover (EDIT-DATA-2)
+    int     quantityAt(const QPoint& pos, QString* text = nullptr) const;
+    // the framed symbols of the visible lines, in viewport coordinates
+    QVector<QRectF> quantityFrames() const;
     // the cursor a block over the character, one space of the font wide, else a line; the
     // editors follow the setting, the scheme preview the choice shown (EDIT-MODE-29)
     void setBlockCursor(bool on);
@@ -120,6 +125,8 @@ signals:
     void linkActivated(const QString& target);
     // a formula is Ctrl+clicked at the text position (EDIT-MD-25)
     void formulaActivated(int position);
+    // a framed symbol is Ctrl+clicked (EDIT-DATA-2)
+    void quantityActivated(int quantity);
     // an image file or a clipboard image dropped or pasted at the cursor, after the event
     void imageOffered(const QString& path, const QImage& image);
     // the name of the undo step of the edit that follows, empty after it (EDIT-MD-21)
@@ -196,6 +203,9 @@ private:
     QString m_pressedLink;
     // the formula position a Ctrl+press started on, -1 without one
     int m_pressedFormula = -1;
+    // the quantity a Ctrl+press started on, -1 without one
+    int m_pressedQuantity = -1;
+    QColor m_quantityColor;
     bool m_linkPointer = false;
     QCursor m_textPointer;
     bool m_imageDrops = false;

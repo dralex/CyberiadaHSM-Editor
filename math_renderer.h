@@ -28,7 +28,10 @@
 #include <QFont>
 #include <QHash>
 #include <QPicture>
+#include <QRectF>
 #include <QString>
+#include <QStringList>
+#include <QVector>
 
 class JKQTMathText;
 
@@ -42,6 +45,13 @@ struct MathBox {
     QString  errors;
 };
 
+// where a formula draws a symbol, in the coordinates of its box
+struct MathSymbol {
+    // in the list of the symbols
+    int    symbol = 0;
+    QRectF rect;
+};
+
 // the formulas at the size and in the colour of the text around them
 // (docs/MARKDOWN.md, Formulas); a box is drawn once per (tex, display, font, colour)
 class MathRenderer {
@@ -50,6 +60,8 @@ public:
     ~MathRenderer();
 
     const MathBox& render(const QString& tex, bool display, const QFont& font, const QColor& color);
+    // the symbols the formula has and where it draws them; nothing for a formula it cannot read
+    const QVector<MathSymbol>& symbols(const QString& tex, bool display, const QFont& font, const QStringList& symbols);
 
     MathRenderer(const MathRenderer&) = delete;
     MathRenderer& operator=(const MathRenderer&) = delete;
@@ -59,9 +71,12 @@ private:
 
     // the source in red monospace: a formula the engine cannot read or a build without it
     static void drawSource(const QString& tex, const QFont& font, MathBox* box);
+    // the formula parsed at the size of the font
+    bool parse(const QString& tex, bool display, const QFont& font, const QColor& color, QString* errors);
 
     JKQTMathText*           engine = nullptr;
     QHash<QString, MathBox> cache;
+    QHash<QString, QVector<MathSymbol>> symbolCache;
 };
 
 #endif

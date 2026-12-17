@@ -43,6 +43,7 @@ class MarkdownView;
 class MarkdownOutlineModel;
 class CodeHighlighter;
 class DataDescription;
+struct QuantitySymbol;
 
 // A text tab (docs/MODES.md, Text tabs): the text in UTF-8, highlighted by its
 // mode; a read-only Markdown tab shows the rendered document (EDIT-MODE-13/14), a
@@ -162,6 +163,10 @@ public:
     // line, a file the editor opens by openFileRequested with its #fragment (EDIT-MD-10), another
     // file or a site by the system
     void             openLink(const QString& target);
+    // the quantities of the project: their symbols framed in the formulas of a Markdown tab, in the
+    // source and on the rendered pages as the Preferences say (EDIT-DATA-2)
+    void             setQuantities(const QList<QuantitySymbol>& list);
+    const QList<QuantitySymbol>& quantities() const { return m_quantities; }
 
     // the outline of a Markdown tab, null in another mode (EDIT-MD-13)
     MarkdownOutlineModel* outline() const { return m_outline; }
@@ -194,6 +199,8 @@ signals:
     void             imageOffered(const QString& path, const QImage& image);
     // a formula of the source Ctrl+clicked at the text position (EDIT-MD-25)
     void             editFormulaRequested(int position);
+    // a framed symbol Ctrl+clicked: the quantity in its data description (EDIT-DATA-2)
+    void             quantityRequested(const QString& file, const QString& id);
     // the outline read from the text (EDIT-MD-14)
     void             outlineRead();
     // the text became a data description or is none any more
@@ -207,6 +214,8 @@ private:
     // the source editor in the current color scheme (EDIT-COLOR-1/5)
     void             applyScheme();
     void             showPage();
+    void             applyQuantities();
+    void             requestQuantity(int quantity);
     // the preview rendered again, its scroll kept; it follows the block of the cursor
     void             renderPreview();
     void             followCursor();
@@ -268,6 +277,7 @@ private:
     JsonCheck        m_jsonCheck;
     bool             m_dataDescription = false;
     DataDescription* m_data = nullptr;
+    QList<QuantitySymbol> m_quantities;
     MarkdownOutlineModel* m_outline = nullptr;
     QTimer*          m_outlineTimer;
     bool             m_outlineDirty = false;

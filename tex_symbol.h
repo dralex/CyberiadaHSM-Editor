@@ -25,11 +25,38 @@
 #define TEX_SYMBOL_H
 
 #include <QString>
+#include <QStringList>
+#include <QVector>
+
+// a symbol in a formula: its number in the list of the symbols and its characters, with the braces
+// of its subscript
+struct TexSymbolPlace {
+    int symbol;
+    int begin;
+    int end;
+};
+
+// characters of a formula a marked one draws apart
+struct TexMark {
+    int  begin;
+    int  end;
+    // each character is a glyph, else the mark is one drawing: a command, a group of words
+    bool letters;
+};
+
+// the symbols as they are compared, each read once for many formulas
+typedef QVector<QStringList> TexSymbols;
+TexSymbols texSymbols(const QStringList& symbols);
 
 // the symbol as it is compared: no spaces, no braces around one token (R_{1} is R_1)
 QString texSymbolKey(const QString& symbol);
 // the formula has the symbol, not as a part of another one: T is neither in T_0 nor in x_T nor
 // in \mathrm{TTL}
 bool    texHasSymbol(const QString& formula, const QString& symbol);
+// the symbols in the formula from the left, the longest one at a place, none inside another
+QVector<TexSymbolPlace> texSymbolPlaces(const QString& formula, const TexSymbols& symbols);
+// the formula with the color #000001, #000002... round the characters of the places: the same
+// drawing, where each mark tells its place by its color (docs/MARKDOWN.md, The frames)
+QString texMarked(const QString& formula, const QVector<TexSymbolPlace>& places, QVector<TexMark>* marks);
 
 #endif

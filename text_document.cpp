@@ -102,6 +102,9 @@ TextDocument::TextDocument(const QString& mode, QObject* parent):
     connect(m_editor, &CodeEditor::errorClicked, this, &TextDocument::showError);
     connect(m_editor, &CodeEditor::linkActivated, this, &TextDocument::openLink);
     connect(m_rendered, &MarkdownView::linkActivated, this, &TextDocument::openLink);
+    connect(m_editor, &CodeEditor::quantityActivated, this, &TextDocument::requestQuantity);
+    connect(m_rendered, &MarkdownView::quantityActivated, this, &TextDocument::requestQuantity);
+    connect(&SettingsManager::instance(), &SettingsManager::quantityFramesChanged, this, &TextDocument::applyQuantities);
     connect(m_editor, &CodeEditor::imageOffered, this, &TextDocument::imageOffered);
     connect(m_editor, &CodeEditor::formulaActivated, this, &TextDocument::editFormulaRequested);
     // a break of the fill as you type is a step of its own (EDIT-MD-21)
@@ -302,6 +305,34 @@ void TextDocument::applyScheme()
     const TextScheme& scheme = SettingsManager::instance().currentTextScheme();
     m_editor->setScheme(scheme);
     if (m_highlighter) m_highlighter->setScheme(scheme);
+    applyQuantities();
+}
+
+void TextDocument::setQuantities(const QList<QuantitySymbol>& list)
+{
+    if (list == m_quantities) return;
+    m_quantities = list;
+    applyQuantities();
+}
+
+void TextDocument::applyQuantities()
+{
+    const SettingsManager& sm = SettingsManager::instance();
+    const QList<QuantitySymbol> none;
+    // the rendered page is black on white in every scheme, its frames are of White (EDIT-COLOR-7)
+    const TextScheme* white = findTextScheme(sm.getTextSchemes(), TEXT_SCHEME_DEFAULT);
+    const QColor color = (white ? *white : builtinTextScheme(TEXT_SCHEME_DEFAULT)).color(textSchemeQuantity);
+    for (MarkdownView* view : { m_rendered, m_preview }) {
+        if (view) view->setQuantities(sm.getQuantitiesInView() ? m_quantities : none, color);
+    }
+    if (m_highlighter) m_highlighter->setQuantities(sm.getQuantitiesInSource() ? m_quantities : none);
+}
+
+void TextDocument::requestQuantity(int quantity)
+{
+    if (quantity >= 0 && quantity < m_quantities.size()) {
+        emit quantityRequested(m_quantities.at(quantity).file, m_quantities.at(quantity).id);
+    }
 }
 
 void TextDocument::showPage()
@@ -313,6 +344,8 @@ void TextDocument::showPage()
         m_previewPage->addWidget(m_preview);
         m_page->addWidget(m_previewPage);
         connect(m_preview, &MarkdownView::linkActivated, this, &TextDocument::openLink);
+        connect(m_preview, &MarkdownView::quantityActivated, this, &TextDocument::requestQuantity);
+        applyQuantities();
     }
     // the editor moves beside the preview and back, so the stack holds it alone otherwise
     if (preview && m_editor->parentWidget() != m_previewPage) {

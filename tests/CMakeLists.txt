@@ -598,6 +598,32 @@ add_outline_test(md-outline texts/outline.md)
 add_outline_test(md-outline-edited texts/outline.md md-outline-edited)
 add_outline_test(md-outline-none diagrams/hierarchy.graphml)
 
+# the quantities of the project framed in the active Markdown tab, the == quantities section alone
+# (EDIT-DATA-2)
+function(add_quantities_test name input)
+  add_test(NAME quantities-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${input}
+      -DDUMP_QUANTITIES=1
+      -DELEMENT_PATH=../elements
+      -DEXPECTED=0
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/quantities-${name}.out
+      -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/quantities-${name}-output.txt
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(quantities-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+# the rendered formulas have their frames with JKQTMathText only
+if(CYBERIADA_WITH_MATH)
+  add_quantities_test(page projects/data/docs/ontology.md)
+endif()
+add_quantities_test(outside texts/notes.md)
+add_quantities_test(none diagrams/hierarchy.graphml)
+
 # the element library of the active tab's file (EDIT-PROJ-8, EDIT-PROJ-11): the search path
 # by --element-path, the definitions with their findings, a project overriding the shipped one
 function(add_elements_test name input paths)
@@ -1583,6 +1609,7 @@ add_l4_test(json)
 add_l4_test(data)
 add_l4_test(data-edit)
 add_l4_test(data-table)
+add_l4_test(quantities)
 add_l4_test(markdown-tools)
 add_l4_test(markdown-outline)
 add_l4_test(text-fill)

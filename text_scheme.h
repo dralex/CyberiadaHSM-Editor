@@ -43,7 +43,9 @@ enum TextSchemeRole {
     textSchemeLineNumbersBackground,
     textSchemeLineNumbers,
     textSchemeFirstToken,
-    textSchemeRolesCount = textSchemeFirstToken + codeTokenKindsCount
+    // the frame of a formalised quantity (EDIT-DATA-2)
+    textSchemeQuantity = textSchemeFirstToken + codeTokenKindsCount,
+    textSchemeRolesCount
 };
 
 struct TextScheme {

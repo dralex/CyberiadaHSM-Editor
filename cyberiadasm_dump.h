@@ -64,6 +64,8 @@ void dumpDataDocument(DataDocument* doc, DataStoresModel* stores, std::ostream& 
 // the outline of a Markdown tab read now, a row per line indented by its level; (none) for
 // another tab or none (EDIT-MD-17)
 void dumpOutline(TextDocument* doc, std::ostream& os);
+// the quantities of a Markdown tab and the symbols framed in its source and in its formulas
+void dumpQuantities(TextDocument* doc, std::ostream& os);
 
 class EditorDocument;
 class ProjectModel;

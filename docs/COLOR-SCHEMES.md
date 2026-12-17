@@ -1,6 +1,6 @@
 # Color Schemes — Architecture
 
-**Document version:** 0.10 (2026-12-17), the frames of the quantities; 0.9 (2026-11-26), the colors of the block cursor; 0.8: the steady block cursor; 0.7: the operators and the preprocessor lines, the Dark code colors; 0.6: the mode line; 0.5: the text width of the fill; 0.4: the cursor and the long lines of the text editors. The requirements are `EDIT-COLOR-1..8` in
+**Document version:** 0.11 (2026-12-17), the frames of the quantities implemented; 0.10 (2026-12-17), the frames of the quantities specified; 0.9 (2026-11-26), the colors of the block cursor; 0.8: the steady block cursor; 0.7: the operators and the preprocessor lines, the Dark code colors; 0.6: the mode line; 0.5: the text width of the fill; 0.4: the cursor and the long lines of the text editors. The requirements are `EDIT-COLOR-1..8` in
 `EDITOR-SPEC.md` §4.18; the editor font beside them is `EDIT-MODE-27`.
 
 The source editor of a text tab draws in the colors of a scheme: its background, text,

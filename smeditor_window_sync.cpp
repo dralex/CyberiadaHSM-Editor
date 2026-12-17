@@ -119,6 +119,7 @@ void CyberiadaSMEditorWindow::updateSyncMarks()
     for (EditorDocument* doc : documents) {
         if (DataDocument* table = qobject_cast<DataDocument*>(doc)) table->projectChanged();
     }
+    updateQuantities();
     if (!projectDock->isVisible()) return;
     TimedStep step("sync marks");
     QHash<QString, QStringList> programs;

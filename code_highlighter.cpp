@@ -715,6 +715,14 @@ void CodeHighlighter::setOpenLinks(bool on)
     rehighlight();
 }
 
+void CodeHighlighter::setQuantities(const QList<QuantitySymbol>& list)
+{
+    if (quantities == list) return;
+    quantities = list;
+    quantitySymbols = texSymbols(QuantitySymbols::tex(list));
+    restyle();
+}
+
 void CodeHighlighter::restyle()
 {
     cacheValid = false;
@@ -736,6 +744,20 @@ static int firstDifference(const QVector<CodeSpan>& a, const QVector<CodeSpan>& 
         if (ka.at(i) != kb.at(i)) return i;
     }
     return -1;
+}
+
+// the first position before end whose frame comes, goes or is of another symbol, -1 when none
+static int firstDifference(const QVector<TexSymbolPlace>& a, const QVector<TexSymbolPlace>& b, int end)
+{
+    int i = 0;
+    while (i < a.size() && i < b.size() && a.at(i).symbol == b.at(i).symbol && a.at(i).begin == b.at(i).begin &&
+           a.at(i).end == b.at(i).end) {
+        i++;
+    }
+    int at = end;
+    if (i < a.size()) at = qMin(at, a.at(i).begin);
+    if (i < b.size()) at = qMin(at, b.at(i).begin);
+    return at < end ? at : -1;
 }
 
 void CodeHighlighter::reformatEarlier()
@@ -760,21 +782,34 @@ void CodeHighlighter::highlightBlock(const QString& text)
         bool edited = cacheValid;
         QVector<CodeSpan> before;
         before.swap(cachedSpans);
+        QVector<TexSymbolPlace> framedBefore;
+        framedBefore.swap(cachedQuantities);
         cachedTargets.clear();
         cachedFormulas.clear();
         if (role == codeRoleMarkup) {
             if (markup == codeMarkupMarkdown && style.isActive()) {
                 cachedSpans = style.markdownSpans(whole, language, &cachedTargets, &cachedFormulas);
+                for (int i = 0; !quantities.isEmpty() && i < cachedFormulas.size(); i++) {
+                    const CodeSpan& formula = cachedFormulas.at(i);
+                    for (TexSymbolPlace p : texSymbolPlaces(whole.mid(formula.start, formula.length), quantitySymbols)) {
+                        p.begin += formula.start;
+                        p.end += formula.start;
+                        cachedQuantities << p;
+                    }
+                }
             }
         } else if (const CodeLanguage* lang = style.effective(language)) {
             cachedSpans = CodeStyle::spans(whole, role, *lang);
         }
         cachedText = whole;
         cacheValid = true;
-        int changed = edited ? firstDifference(before, cachedSpans, blockStart) : -1;
-        if (changed >= 0) {
-            staleFrom = staleFrom < 0 ? changed : qMin(staleFrom, changed);
-            staleEnd = qMax(staleEnd, blockStart);
+        if (edited) {
+            for (int changed : { firstDifference(before, cachedSpans, blockStart),
+                                 firstDifference(framedBefore, cachedQuantities, blockStart) }) {
+                if (changed < 0) continue;
+                staleFrom = staleFrom < 0 ? changed : qMin(staleFrom, changed);
+                staleEnd = qMax(staleEnd, blockStart);
+            }
         }
     }
     const QVector<CodeSpan>& all = cachedSpans;
@@ -822,6 +857,18 @@ void CodeHighlighter::highlightBlock(const QString& text)
             fmt.setProperty(CodeFormulaProperty, true);
             setFormat(at, 1, fmt);
         }
+    }
+    for (const TexSymbolPlace& p : cachedQuantities) {
+        int from = qMax(p.begin, blockStart);
+        int to = qMin(p.end, blockEnd);
+        for (int at = from - blockStart; at < to - blockStart; at++) {
+            QTextCharFormat fmt = QSyntaxHighlighter::format(at);
+            fmt.setProperty(CodeQuantityProperty, p.symbol);
+            fmt.setProperty(CodeQuantityStartProperty, p.begin - blockStart);
+            fmt.setToolTip(quantities.at(p.symbol).text);
+            setFormat(at, 1, fmt);
+        }
+        if (from < to && p.end > blockEnd) tail = tail * 31 + uint(p.begin - blockEnd) * 7 + uint(p.symbol);
     }
     setCurrentBlockState(int(tail & 0x7fffffff));
 }

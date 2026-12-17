@@ -24,9 +24,13 @@
 #include <QAbstractTextDocumentLayout>
 #include <QEvent>
 #include <QHash>
+#include <QHelpEvent>
+#include <QKeyEvent>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QScrollBar>
 #include <QTextBlock>
+#include <QToolTip>
 
 #include "markdown_view.h"
 #include "markdown_importer.h"
@@ -104,6 +108,93 @@ bool MarkdownView::scrollToSourceLine(int line)
         verticalScrollBar()->setValue(int(rect.top() - fontMetrics().height()));
     }
     return true;
+}
+
+void MarkdownView::setQuantities(const QList<QuantitySymbol>& list, const QColor& color)
+{
+    m_quantities = list;
+    setMarkdownQuantities(document(), QuantitySymbols::tex(list), color);
+    viewport()->update();
+}
+
+int MarkdownView::quantityAt(const QPoint& pos) const
+{
+    if (m_quantities.isEmpty()) return -1;
+    const QPointF at = pos + QPoint(horizontalScrollBar()->value(), verticalScrollBar()->value());
+    const int hit = document()->documentLayout()->hitTest(at, Qt::FuzzyHit);
+    // the formula is after or before the nearest gap
+    for (int position = qMax(0, hit - 1); position <= hit; position++) {
+        for (const MathSymbol& s : markdownQuantities(document(), position)) {
+            if (s.rect.contains(at)) return s.symbol;
+        }
+    }
+    return -1;
+}
+
+bool MarkdownView::viewportEvent(QEvent* event)
+{
+    if (event->type() == QEvent::ToolTip) {
+        QHelpEvent* help = static_cast<QHelpEvent*>(event);
+        const int quantity = quantityAt(help->pos());
+        if (quantity >= 0) {
+            QToolTip::showText(help->globalPos(), m_quantities.at(quantity).text, viewport());
+            return true;
+        }
+    }
+    return QTextBrowser::viewportEvent(event);
+}
+
+void MarkdownView::mousePressEvent(QMouseEvent* event)
+{
+    if (event->button() == Qt::LeftButton && (event->modifiers() & Qt::ControlModifier)) {
+        m_pressedQuantity = quantityAt(event->pos());
+        if (m_pressedQuantity >= 0) {
+            event->accept();
+            return;
+        }
+    }
+    QTextBrowser::mousePressEvent(event);
+}
+
+void MarkdownView::mouseMoveEvent(QMouseEvent* event)
+{
+    if (m_pressedQuantity >= 0) return;
+    // the pointer of a symbol goes first: the browser may set the one of a link after it
+    updatePointer(event->pos(), event->modifiers() & Qt::ControlModifier);
+    QTextBrowser::mouseMoveEvent(event);
+}
+
+void MarkdownView::updatePointer(const QPoint& pos, bool ctrl)
+{
+    const bool hand = ctrl && quantityAt(pos) >= 0;
+    if (hand == m_hand) return;
+    m_hand = hand;
+    if (hand) m_pointer = viewport()->cursor();
+    viewport()->setCursor(hand ? QCursor(Qt::PointingHandCursor) : m_pointer);
+}
+
+void MarkdownView::keyPressEvent(QKeyEvent* event)
+{
+    if (event->key() == Qt::Key_Control) updatePointer(viewport()->mapFromGlobal(QCursor::pos()), true);
+    QTextBrowser::keyPressEvent(event);
+}
+
+void MarkdownView::keyReleaseEvent(QKeyEvent* event)
+{
+    if (event->key() == Qt::Key_Control) updatePointer(viewport()->mapFromGlobal(QCursor::pos()), false);
+    QTextBrowser::keyReleaseEvent(event);
+}
+
+void MarkdownView::mouseReleaseEvent(QMouseEvent* event)
+{
+    if (m_pressedQuantity < 0) {
+        QTextBrowser::mouseReleaseEvent(event);
+        return;
+    }
+    const int quantity = m_pressedQuantity;
+    m_pressedQuantity = -1;
+    event->accept();
+    if (event->button() == Qt::LeftButton && quantityAt(event->pos()) == quantity) emit quantityActivated(quantity);
 }
 
 void MarkdownView::changeEvent(QEvent* event)

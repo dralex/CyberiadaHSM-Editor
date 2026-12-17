@@ -42,6 +42,10 @@
 #include "data_document.h"
 #include "data_stores_model.h"
 #include "data_table_model.h"
+#include "code_editor.h"
+#include "code_highlighter.h"
+#include "markdown_importer.h"
+#include "markdown_objects.h"
 #include "markdown_outline_model.h"
 #include "json_text.h"
 #include "diff_document.h"
@@ -593,6 +597,42 @@ void dumpOutline(TextDocument* doc, std::ostream& os)
 	}
 	doc->readOutline();
 	dumpOutlineRow(outline, outline->documentIndex(), 0, doc->baseDir(), os);
+}
+
+void dumpQuantities(TextDocument* doc, std::ostream& os)
+{
+	if (!doc || doc->mode() != MODE_MARKDOWN) {
+		os << "(none)" << std::endl;
+		return;
+	}
+	const QList<QuantitySymbol>& list = doc->quantities();
+	for (const QuantitySymbol& s : list) {
+		os << s.tex.toStdString() << std::endl;
+		for (const QString& line : s.text.split('\n')) os << "  " << line.toStdString() << std::endl;
+	}
+	// as the highlighter flags them
+	os << "source:" << std::endl;
+	for (QTextBlock block = doc->editor()->document()->begin(); block.isValid(); block = block.next()) {
+		for (const QTextLayout::FormatRange& range : block.layout()->formats()) {
+			if (!range.format.hasProperty(CodeQuantityProperty)) continue;
+			const QuantitySymbol& s = list.at(range.format.intProperty(CodeQuantityProperty));
+			os << "  " << block.blockNumber() + 1 << ":" << range.start + 1 << " "
+			   << block.text().mid(range.start, range.length).toStdString() << " " << s.id.toStdString() << std::endl;
+		}
+	}
+	// as the page draws them, shown or not
+	os << "page:" << std::endl;
+	if (!SettingsManager::instance().getQuantitiesInView()) return;
+	QTextDocument page;
+	setMarkdownQuantities(&page, QuantitySymbols::tex(list), Qt::black);
+	importMarkdown(&page, doc->text(), doc->baseDir());
+	for (int i = 0; i < page.characterCount(); i++) {
+		const QVector<MathSymbol> symbols = markdownQuantities(&page, i);
+		if (symbols.isEmpty()) continue;
+		os << "  " << page.findBlock(i).blockFormat().intProperty(MarkdownSourceLine) << ":";
+		for (const MathSymbol& s : symbols) os << " " << list.at(s.symbol).id.toStdString();
+		os << std::endl;
+	}
 }
 
 // the equal rows printed next to a hunk
