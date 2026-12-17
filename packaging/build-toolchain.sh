@@ -134,6 +134,9 @@ if [ "$PYTHON" -eq 1 ]; then
     command -v python3 >/dev/null 2>&1 || die "python3 not found (use --no-python to skip the binding)"
     echo "note: the python binding needs python3 dev headers and pybind11"
 fi
+# the binding and the python tests use the python3 of this script (the floors, the wheels),
+# not the first python3.X that FindPython3 meets on PATH (e.g. a user-local one)
+PYTHON3=$(command -v python3 2>/dev/null || echo python3)
 
 # the local no-root Qt env, when present, sets Qt paths and offscreen mode
 if [ -f "$PREFIX/qt5-env.sh" ]; then
@@ -271,6 +274,7 @@ build_python() {
     PY_BINDING_BDIR="$bdir"
     LD_LIBRARY_PATH="$py_ld" cmake -S "$dir" -B "$bdir" \
         -DCMAKE_BUILD_TYPE=Release \
+        -DPython3_EXECUTABLE="$PYTHON3" \
         ${DISTRO_TAG:+-DDISTRO_TAG=$DISTRO_TAG} \
         -DCMAKE_INSTALL_PREFIX="$PREFIX" \
         -DCMAKE_PREFIX_PATH="$prefix_path" \
@@ -351,6 +355,7 @@ build_pydeb() {
     [ "$CLEAN" -eq 1 ] && rm -rf "$bdir"
     cmake -S "$dir" -B "$bdir" \
         -DCMAKE_BUILD_TYPE=Release \
+        -DPython3_EXECUTABLE="$PYTHON3" \
         ${DISTRO_TAG:+-DDISTRO_TAG=$DISTRO_TAG} \
         -DCMAKE_INSTALL_PREFIX="$PREFIX" \
         -DCMAKE_PREFIX_PATH="$prefix_path" \
