@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.120 (2026-12-17), the Records tab with the plots implemented (stage 7f, `EDIT-DATA-7`, `14`,
+**Document version:** 0.121 (2026-12-17), the frames of the formalised quantities in detail (stage 8, `EDIT-DATA-2`, the role `quantity` in `EDIT-COLOR-1`, `2`, `6`, `7`); 0.120 (2026-12-17), the Records tab with the plots implemented (stage 7f, `EDIT-DATA-7`, `14`,
 of `EDIT-DATA-8` the rest, the entry Records in `EDIT-PROJ-3`); 0.119 (2026-12-17), the recordings implemented (stage 7e, `EDIT-DATA-3..6`, `EDIT-PLUG-68`,
 of `EDIT-DATA-8` all but `project records`, DATA-14 and DATA-15); 0.118 (2026-12-17), the table of a data description implemented (stage 7d, `EDIT-DATA-9..13`, `EDIT-DATA-1` in
 the table, its docks in `EDIT-UI-6`, the entries of the dock and of the menu in `EDIT-PROJ-2`, `3`); 0.117 (2026-12-17), Sync Configuration... with the active level of the wiring implemented
@@ -1698,7 +1698,7 @@ Specified in 0.63.
 
 - `EDIT-COLOR-1` MUST [A]: the source editor of a text tab (`EDIT-MODE-13`) draws its
   background, its text, the selection, the block cursor (`EDIT-MODE-29`, 0.88), the line
-  numbers, the highlighting (`EDIT-TEXT-7/11`)
+  numbers, the highlighting (`EDIT-TEXT-7/11`), the frames of the quantities (`EDIT-DATA-2`, 0.121)
   and its mode line (`EDIT-MODE-31`, 0.78) in the colors of the current scheme; the canvas, the
   text dialogs, the
   exported images and the rendered Markdown (`EDIT-COLOR-7`) keep the colors of the White
@@ -1707,7 +1707,8 @@ Specified in 0.63.
   with the highlighting colors of the canvas — and *Dark* — yellow text (`#ffff00`) on blue
   (`#000099`), the keywords, the types and the operators white, the strings light cyan, the
   numbers and the preprocessor lines green (0.84); the block cursor of both is in the text
-  color, the character under it in the background color (0.88); a scheme has all the colors of
+  color, the character under it in the background color (0.88); the frames of the quantities of
+  both in the color of a link (0.121); a scheme has all the colors of
   `docs/COLOR-SCHEMES.md`, The colors. *design*
 - `EDIT-COLOR-3` MUST [A]: Preferences > Text has the group *Text editors* beside the diagram
   font: the editor font (`EDIT-MODE-27`), the list of the schemes, a swatch per color that opens
@@ -1728,9 +1729,10 @@ Specified in 0.63.
   built-in one's, White's for a user scheme, but the operator and the preprocessor colors of a
   user scheme are its text and keyword ones, the colors they had before 0.84, and its block
   cursor colors its text and background ones, as the inverted block drew a plain text before
-  0.88. *design*
+  0.88; the quantity color of one stored before 0.121 is its link color. *design*
 - `EDIT-COLOR-7` MUST [A]: the rendered page of a read-only Markdown tab (`EDIT-MODE-14`) draws
-  black text on white whatever the scheme and the theme, as its PDF does (`EDIT-MODE-18`).
+  black text on white whatever the scheme and the theme, as its PDF does (`EDIT-MODE-18`); the
+  frames of the quantities (`EDIT-DATA-2`) in the quantity color of White, as changed by the user.
   *design*
 - `EDIT-COLOR-8` SHOULD [A]: Reset of the Preferences restores the built-in schemes, drops the
   user ones and makes White current. *design*
@@ -2864,10 +2866,17 @@ is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemen
   (`EDIT-MODE-26`) has this one finding. Outside a project, and for a description the project does not
   link, the rules that need one are left out. *DATA.md; design*
 - `EDIT-DATA-2` SHOULD [A]: in the Markdown files of a project a symbol of a TeX formula is
-  framed when a data description has a quantity of that `tex`, in the rendered view and in the
-  source, each switched in Preferences > Text (both on by default), in the color of the scheme
-  role `quantity`; the hover shows the quantity, Ctrl+click opens its data description at it;
-  the exports draw the formulas as written. *PROJECT.md; design*
+  framed when a data description has a quantity of that `tex` (the rule of DATA-12: the `k` of
+  `k^2`, no `T` in `T_0`; the longest symbol, none inside another), in the rendered view with the live
+  preview and in the source, each switched in Preferences > Text (both on by default), in the color of
+  the scheme role `quantity`. A frame moves nothing: the formula and the lines keep their places.
+  The hover shows the id and the title, the kind with the value, its uncertainty, its unit and its source,
+  and a line per code name; Ctrl+click opens the table of the data description at the quantity,
+  the rest of a formula in the source stays `EDIT-MD-25`. The frames follow the edits of a data
+  description open in a tab, kept while its text is no valid JSON; the exports draw the formulas as
+  written. `--dump-quantities` writes `== quantities`: the quantities of the active Markdown tab
+  with their hover texts, then the framed symbols of its source and of its rendered formulas by
+  their lines, `(none)` for another tab. *PROJECT.md, MARKDOWN.md; design*
 - `EDIT-DATA-3` MUST [A]: Record Measurements... asks for the program, the source (the device
   on a port, the connected board when empty; the simulator with a scenario; a file to import with
   its build, the one it tells or a commit), the store and a note; a source no plugin of the platform gives (`EDIT-PLUG-68`) is

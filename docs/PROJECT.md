@@ -1,6 +1,6 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.13 (2026-12-17), Records with the plots implemented (stage 7f); 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
+**Document version:** 0.14 (2026-12-17), the frames of the formalised quantities in detail (stage 8); 0.13 (2026-12-17), Records with the plots implemented (stage 7f); 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
 table of `data.json`, the records with their plots, the active level of a part taken from its
 wiring; 0.8 (2026-12-16), the checks, the implicit view and Create Architecture
 implemented (stage 6); 0.7 (2026-12-16), they are specified in detail; 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
@@ -338,22 +338,32 @@ by the author; what the view cannot show is named in the bar.
 view and in the source alike. A symbol of a TeX formula (a letter or a command with its
 subscript: `k`, `R_1`, `\alpha`) is framed when the data description has a quantity of that
 symbol (`"tex": "k"`): `$U = k N + b$` frames all four when all four are registered, `k^2`
-frames the `k`. The files stay as written: the frames are computed from the data description
-as saved.
+frames the `k`, `T_0` is no `T` (as DATA-12 reads the symbols). The files stay as written: the frames are computed from the
+data descriptions of the project, one open in a tab as edited there; while its text is not valid
+JSON the frames stay as they were.
 
 ```
  rendered:    [U] = [k][N] + [b], где [k] – цена отсчета          ([ ] - a blue frame)
  source:      $[U] = [k] [N] + [b]$, где $[k]$ – цена отсчета
- hover k:     k – measured, 4.883 mV (data/cal-2026-12-10.csv);
-              code K_UV_DEFAULT (long, µV), variable k_uv
- Ctrl+click:  data.json opens at the quantity
+ hover k:     k: The step of the converter
+              measured: 4.883 ± 0.005 mV, data/cal-2026-12-10.csv
+              K_UV_DEFAULT: constant, long, uV
+              k_uv: variable, long, uV
+              Ctrl+click to open data.json
+ Ctrl+click:  the table of data.json opens at the quantity
 ```
 
-* The rendered view rewrites a formula before drawing it (JKQTMathText `\fcolorbox`); the
-  source view draws the frames around the symbol's characters inside `$..$`.
+* The rendered view (the read-only tab and the live preview) draws the formula as without the
+  frames, then the frames over it (`docs/MARKDOWN.md`, The frames of the quantities); the source view draws them
+  around the symbol's characters inside `$..$`.
+* In the source, Ctrl+click on a framed symbol opens its quantity, on the rest of the formula
+  *Edit Formula* (`EDIT-MD-25`).
+* The place of a framed symbol is the first quantity of that `tex`; the longest symbol is
+  framed, none inside another (`\bar{x}`, not its `x`, when both are described).
 * Preferences > Text, *Text editors*: `Formalised quantities: [x] Frame in the Markdown view
   [x] Frame in the source` (both on by default); the frame color is a role of the color
-  scheme (`quantity`: blue in White), set by its swatch.
+  scheme (`quantity`: blue in White), set by its swatch. The rendered view, black on white in
+  every scheme, takes the one of White.
 * The exports (PDF, HTML) draw the formulas as written.
 * One symbol names one quantity in a project; a symbol without a quantity is not framed (not
   every letter is a quantity: π, indices, function names).
@@ -379,6 +389,7 @@ red outline on an element with findings):
 | `project create-architecture [<file>] [link=no]` | from the active program |
 | `check` | F7 of an architecture, an automaton, a program or a data description tab |
 | `--dump-platforms`, `--dump-context` | the platforms found; what the active program sees |
+| `--dump-quantities` | the quantities framed in the active Markdown tab and where |
 | `project record --simulator <scenario>`, `project import-record <file>`, `project records`, `plot`, `--dump-record` | the records (DATA.md) |
 | `new-element <type> <id> [x y]`, `rename-element <id> <new id>`, `set-param <element> <name> <value>` | the architecture |
 | `new-wire <element>.<port> <element>.<port>` | |

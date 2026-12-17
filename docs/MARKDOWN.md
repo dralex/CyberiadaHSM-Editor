@@ -1,11 +1,11 @@
 # The Markdown Rendering — Architecture
 
-**Document version:** 0.16 (2026-11-22) — the authoring tools specified and implemented
+**Document version:** 0.18 (2026-12-17) — the frames of the formalised quantities specified (The frames of the quantities); 0.16 (2026-11-22): the authoring tools specified and implemented
 (Tools, stages 1 to 6); 0.14: the outline specified (Outline); 0.15: the outline implemented
 (Outline, stage 1); 0.16: the fill of the paragraphs (Fill); 0.17: the formula insert and edit
 (Insert Formula).
 The requirements are `EDIT-MODE-14`, `EDIT-MODE-17`, `EDIT-MODE-18`, `EDIT-TEXT-14`,
-`EDIT-MD-1..27` and `EDIT-IO-8` in `EDITOR-SPEC.md`.
+`EDIT-MD-1..27`, `EDIT-DATA-2` and `EDIT-IO-8` in `EDITOR-SPEC.md`.
 
 The editor renders Markdown itself: a read-only Markdown tab (`docs/MODES.md`, Text tabs) and,
 when the preference is on, a Markdown comment body on the canvas. md4c reads the text, a TeX
@@ -121,6 +121,46 @@ rendered comment body (its colours: the text colour on white, the canvas keeps i
   tells once which this Qt does.
 * A formula JKQTMathText reports errors for is drawn as its source in red monospace, the errors
   in its tooltip. Built with `CYBERIADA_WITH_MATH=OFF`, every formula is drawn so.
+
+## The frames of the quantities
+
+A symbol of a formula that a data description of the project has a quantity for is framed
+(`EDIT-DATA-2`, `docs/PROJECT.md`, Formalised quantities).
+
+```
+ CyberiadaSMEditorWindow::updateQuantities()   the active Markdown tab: opened, data.json edited
+   QuantitySymbols::read(ProjectFiles, ProjectModel)                     quantity_symbols.*
+     a QuantitySymbol {tex, id, file, text} per quantity, text the hover
+                    |
+                    v
+ TextDocument::setQuantities(list)   <- Preferences: in the Markdown view, in the source
+        |                                           |
+        v the rendered page and the preview         v the source
+ MarkdownView::setQuantities                  CodeHighlighter::setQuantities
+   properties of its document                   texSymbolPlaces(formula, symbols)     tex_symbol.*
+        |                                       CodeQuantityProperty + the hover in the format
+        v                                           |
+ MathObjectHandler draws the picture,               v
+   then the frames: MathRenderer::symbols      CodeEditor::paintEvent: the frames over the text
+        |                                           |
+        +------ drawQuantityFrame(painter, rect, color), quantityActivated ------+
+                                    |
+                                    v
+          CyberiadaSMEditorWindow::openQuantity: the table of data.json at the quantity
+```
+
+* JKQTMathText tells no places, and a `\fcolorbox` round a symbol would spread the formula. So
+  `MathRenderer::symbols` draws the formula a second time, into a paint engine that keeps only
+  rectangles, with the characters of the symbols in the colors `#000001`, `#000002`, ...: the
+  color of a drawn glyph tells its symbol. The picture on the screen stays the plain one.
+* A run of letters is one text of JKQTMathText (`kN`), set closer than two. `texMarked` colors
+  whole runs and tells a letter by its number in the run, so the marked formula is exactly as large as the
+  plain one; one that is not, or is not read, has no frames.
+* The rectangle of a glyph comes from its outline: the metrics of the slanted XITS Math are too wide.
+* The frames are properties of the document of a view. The PDF, the canvas and the dialogs have
+  documents of their own, so they have none.
+* In the source a symbol is a match in the TeX between the dollars, over the line ends too; the frame
+  is drawn per line. Without JKQTMathText the source has its frames, the rendered formulas do not.
 
 ## Images
 

@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.23 (2026-12-17), stage 7f, the Records tab with the plots, done; 0.22 (2026-12-17), stage 7e, the recordings, done; 0.21 (2026-12-17), stage 7d, the table of a data description, done; 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
+**Document version:** 0.24 (2026-12-17), the stages 9 to 11 proposed; 0.23 (2026-12-17), stage 7f, the Records tab with the plots, done; 0.22 (2026-12-17), stage 7e, the recordings, done; 0.21 (2026-12-17), stage 7d, the table of a data description, done; 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
 0.19 (2026-12-17), stage 7 specified: the data model and its two tabs, the
 sync with the active level found in the wiring, the recorder, the Records tab with the plots; the
 stages 8 and 9 joined to it; 0.18 (2026-12-16), the board pin behind the parts in series, the renamed
@@ -959,7 +959,18 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 7d | JsonEdit, DataEdit, the table tab, the Properties of a data description, the verbs; done | 7b, 7c (the literals, the states of the programs) |
 | 7e | the scenario of the hsm-to-c session; the protocol 2, the Recorder, CsvStore, the record tab, DATA-14, DATA-15; done | 7b |
 | 7f | the Records tab; JKQtPlotter, the plots; done | 7e |
-| 8 | the frames of the formalised quantities (`EDIT-DATA-2`) | 7b |
+| 8 | the frames of the formalised quantities (`EDIT-DATA-2`, `docs/MARKDOWN.md`) | 7b |
+
+Proposed, each to be designed before it is planned:
+
+| # | Stage | Main question |
+|---|---|---|
+| 9 | the calibration from the recordings: the mean of a series or the fit of `U = k N + b` computed from a record, `k` and `b` with their uncertainties accepted into `data.json`, written to the programs by the sync | in the Records tab or in the table |
+| 10 | the simulation from the wiring: 1.5 V set on a socket, followed through the wires and the divider to the input of the converter, the scenario of the simulator written from it | which parts the editor can calculate |
+| 11 | the values of an instrument: two equal instruments with their own calibrations; the values that outlive a restart (a storage module of hsm-to-c) | where the values of an instrument are stored |
+
+Later, when they are needed: the sqlite and cybersphere stores, the records of states and events, ROS
+on the architecture screen (after the decision whether ROS stays behind the HAL).
 
 ## Open questions
 

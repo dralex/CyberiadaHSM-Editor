@@ -1,6 +1,6 @@
 # Color Schemes — Architecture
 
-**Document version:** 0.9 (2026-11-26), the colors of the block cursor; 0.8: the steady block cursor; 0.7: the operators and the preprocessor lines, the Dark code colors; 0.6: the mode line; 0.5: the text width of the fill; 0.4: the cursor and the long lines of the text editors. The requirements are `EDIT-COLOR-1..8` in
+**Document version:** 0.10 (2026-12-17), the frames of the quantities; 0.9 (2026-11-26), the colors of the block cursor; 0.8: the steady block cursor; 0.7: the operators and the preprocessor lines, the Dark code colors; 0.6: the mode line; 0.5: the text width of the fill; 0.4: the cursor and the long lines of the text editors. The requirements are `EDIT-COLOR-1..8` in
 `EDITOR-SPEC.md` §4.18; the editor font beside them is `EDIT-MODE-27`.
 
 The source editor of a text tab draws in the colors of a scheme: its background, text,
@@ -26,7 +26,8 @@ colors as built in.
                                       palette: Base, Text,     its own colors, restyle()
                                       Highlight, the gutter
 
- MarkdownView, exportMarkdownPdf  ---  black on white, no scheme
+ MarkdownView, exportMarkdownPdf  ---  black on white, no scheme; the frames of the
+                                       quantities in the view by the `quantity` of White
 
  Preferences > Text: TextSchemePanel  --- a copy of the schemes --- apply() ---> SettingsManager
                      list, buttons, swatches, preview CodeEditor
@@ -58,6 +59,7 @@ colors as built in.
 | `marker` | `#`, `>`, a bullet, a fence, a rule, `$` | `#8c8c8c` | `#b0b0b0` |
 | `quote` | the text of a quote | `#5d6d7e` | `#c0c0c0` |
 | `math` | a TeX formula | `#a31b5a` | `#ff99ff` |
+| `quantity` | the frame of a formalised quantity (`EDIT-DATA-2`) | `#1750eb` | `#00ffff` |
 
 The White highlighting colors are the ones the canvas always had, a preprocessor line now in
 the keyword blue to its end; outside a text editor an operator has no color of its own and keeps
@@ -90,7 +92,8 @@ the list is removed when nothing differs from the built-ins. A missing or malfor
 the built-in one's, White's for a user scheme, but a user scheme stored before 0.7, without
 `operator` and `preprocessor`, takes its own `text` and `keyword` for them, as it drew them, and
 one stored before 0.9, without `blockCursor` and `blockCursorText`, its own `text` and
-`background`, as the inverted block drew a plain text.
+`background`, as the inverted block drew a plain text; one stored before 0.10, without `quantity`,
+its own `link`.
 
 ## The page
 
@@ -103,6 +106,8 @@ diagrams; the dialog is wide enough for both.
    Cursor  [Line  v]                       Line | Block
    Long lines [Scroll v]                   Scroll | Wrap
    Text width [ 90 ] characters [ ] Fill as you type     20..200 (EDIT-MD-22)
+   Indent     [ 4 ] columns with [Spaces v] [x] Indent automatically     (EDIT-INDENT-7)
+   Formalised quantities  [x] Frame in the Markdown view  [x] Frame in the source  (EDIT-DATA-2)
    Scheme  [White               v]
    [Copy...] [Rename...] [Delete] [Restore]
    swatches: the editor | the code | the Markdown colors, a column each
@@ -132,6 +137,7 @@ diagrams; the dialog is wide enough for both.
 | the long lines | Scroll or Wrap (`EDIT-MODE-30`), the preview with it |
 | the mode line (`EDIT-MODE-31`) | drawn in AlternateBase (the line-number background) with a rule and the dim parts in PlaceholderText (the line numbers), the text in Text: a scheme colors it as it colors the margin; the preview has none |
 | the text width, Fill as you type | the width of the fill and its switch (`EDIT-MD-20..22`), on Apply; the preview stays |
+| Formalised quantities | the frames in the rendered Markdown and in the source (`EDIT-DATA-2`), on Apply; the preview has one round its `x` |
 | a scheme chosen | its swatches and the preview |
 | a swatch | a color dialog; the color changed in the copy, the preview follows |
 | Copy... | a name asked; a user scheme with the colors shown, chosen |
@@ -152,7 +158,7 @@ diagrams; the dialog is wide enough for both.
 | `code_highlighter.*` | `CodeStyle::format()` by White; `CodeHighlighter::setScheme()` |
 | `code_editor.*` | `CodeEditor::setScheme()`: the palette and the margin |
 | `text_document.*` | `applyScheme()` on a mode and on a change |
-| `markdown_view.*` | the rendered page black on white |
+| `markdown_view.*` | the rendered page black on white, its frames in the `quantity` of White |
 | `fontmanager.*` | `FontManager::editorFont()`: the stored family or the bundled one, the point size |
 | `dialogs/text_scheme_panel.*` | `TextSchemePanel`: the font, the list, the buttons, the swatches, the preview |
 | `dialogs/preferences_dialog.*` | the panel on the Text page, its load, apply and reset |
