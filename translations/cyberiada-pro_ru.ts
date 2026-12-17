@@ -41,7 +41,7 @@
 <context>
     <name>ArchEditor</name>
     <message>
-        <location filename="../arch_edit.cpp" line="+213"/>
+        <location filename="../arch_edit.cpp" line="+207"/>
         <source>&apos;%1&apos; is not a board of the element library</source>
         <translation>«%1» не является платой из библиотеки элементов</translation>
     </message>
@@ -1440,7 +1440,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>тип документа не изменён</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_check.cpp" line="+200"/>
+        <location filename="../smeditor_window_check.cpp" line="+225"/>
+        <location line="+5"/>
         <location line="+7"/>
         <source>Check</source>
         <translation>Проверка</translation>
@@ -1560,7 +1561,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>архитектура и диаграмма машины состояний — файлы разных видов</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_check.cpp" line="-8"/>
+        <location filename="../smeditor_window_check.cpp" line="-13"/>
+        <source>The data description has no findings.</source>
+        <translation type="unfinished">В описании данных замечаний нет.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>The links and the roles of the project have no findings.</source>
         <translation>В ссылках и ролях проекта замечаний нет.</translation>
     </message>
@@ -3123,6 +3129,157 @@ Ctrl+клик мыши — открыть</translation>
     </message>
 </context>
 <context>
+    <name>DataModel</name>
+    <message>
+        <location filename="../data_model.cpp" line="+214"/>
+        <source>not a JSON object</source>
+        <translation type="unfinished">не объект JSON</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <location line="+86"/>
+        <source>%1: not an object</source>
+        <translation type="unfinished">%1: не объект</translation>
+    </message>
+    <message>
+        <location line="-81"/>
+        <source>%1: the field &apos;%2&apos; twice</source>
+        <translation type="unfinished">%1: поле &apos;%2&apos; задано дважды</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1: unknown field &apos;%2&apos;</source>
+        <translation type="unfinished">%1: неизвестное поле &apos;%2&apos;</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>%1: no field &apos;%2&apos;</source>
+        <translation type="unfinished">%1: нет поля &apos;%2&apos;</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: &apos;%2&apos; is empty</source>
+        <translation type="unfinished">%1: поле &apos;%2&apos; пустое</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1: &apos;%2&apos; is not a string</source>
+        <translation type="unfinished">%1: &apos;%2&apos; не строка</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>%1: &apos;%2&apos; is not a number</source>
+        <translation type="unfinished">%1: «%2» не является числом</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>%1: the %2 &apos;%3&apos; is not one of: %4</source>
+        <translation type="unfinished">%1: %2 &apos;%3&apos; не из списка: %4</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+2"/>
+        <source>the description</source>
+        <translation type="unfinished">описание</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>the format &apos;%1&apos; is not known: %2 is</source>
+        <translation type="unfinished">формат &apos;%1&apos; неизвестен, известен %2</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>no section &apos;%1&apos;</source>
+        <translation type="unfinished">нет раздела &apos;%1&apos;</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>%1: &apos;%2&apos; is there twice</source>
+        <translation type="unfinished">%1: &apos;%2&apos; встречается дважды</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>the quantity &apos;%1&apos; is not a name of letters, digits and _</source>
+        <translation type="unfinished">величина &apos;%1&apos;: имя должно состоять из букв, цифр и _</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>%1: a negative uncertainty</source>
+        <translation type="unfinished">%1: отрицательная погрешность</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>%1: the range is not [min, max]</source>
+        <translation type="unfinished">%1: диапазон должен иметь вид [min, max]</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>%1: &apos;%2&apos; is not &lt;element&gt;.&lt;parameter&gt;</source>
+        <translation type="unfinished">%1: &apos;%2&apos; не имеет вида &lt;элемент&gt;.&lt;параметр&gt;</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1: only a given quantity has &apos;from&apos;</source>
+        <translation type="unfinished">%1: поле &apos;from&apos; бывает только у величины given</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1: both &apos;value&apos; and &apos;from&apos;</source>
+        <translation type="unfinished">%1: заданы и &apos;value&apos;, и &apos;from&apos;</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1: a quantity of the kind %2 has no value</source>
+        <translation type="unfinished">%1: у величины вида %2 не бывает значения</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: the symbol %2 is of %3 too</source>
+        <translation type="unfinished">%1: символ %2 уже у величины %3</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>the code name &apos;%1&apos; is not a name of letters, digits and _</source>
+        <translation type="unfinished">имя в коде &apos;%1&apos; должно состоять из букв, цифр и _</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1: no quantity &apos;%2&apos;</source>
+        <translation type="unfinished">%1: нет величины &apos;%2&apos;</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1: unknown type &apos;%2&apos;</source>
+        <translation type="unfinished">%1: неизвестный тип &apos;%2&apos;</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1: the scale is 0</source>
+        <translation type="unfinished">%1: масштаб равен 0</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>the store %1: the driver &apos;%2&apos; is not one of: %3</source>
+        <translation type="unfinished">хранилище %1: драйвер &apos;%2&apos; не из списка: %3</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>the store %1 has no path</source>
+        <translation type="unfinished">у хранилища %1 нет пути</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+9"/>
+        <source>%1: unknown unit &apos;%2&apos;</source>
+        <translation type="unfinished">%1: неизвестная единица &apos;%2&apos;</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1: %2 is not a unit of %3 (%4)</source>
+        <translation type="unfinished">%1: единица %2 не подходит величине %3 (%4)</translation>
+    </message>
+</context>
+<context>
     <name>DiffDocument</name>
     <message>
         <location filename="../diff_document.cpp" line="+96"/>
@@ -3397,7 +3554,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>ElementLibrary</name>
     <message>
-        <location filename="../element_library.cpp" line="+118"/>
+        <location filename="../element_library.cpp" line="+115"/>
         <source>not a string</source>
         <translation>не строка</translation>
     </message>
@@ -3495,8 +3652,8 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+14"/>
         <location line="+57"/>
-        <location line="+9"/>
-        <location line="+70"/>
+        <location line="+8"/>
+        <location line="+71"/>
         <location line="+29"/>
         <location line="+6"/>
         <location line="+17"/>
@@ -4302,7 +4459,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>JsonText</name>
     <message>
-        <location filename="../json_text.cpp" line="+186"/>
+        <location filename="../json_text.cpp" line="+187"/>
         <source>invalid escape sequence</source>
         <translation>недопустимая escape-последовательность</translation>
     </message>
@@ -6081,7 +6238,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">файл не читается как диаграмма</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+89"/>
         <source>the document names no platform</source>
         <translation type="unfinished">платформа в документе не указана</translation>
     </message>
@@ -6309,6 +6466,141 @@ Ctrl+клик мыши — открыть</translation>
         <source>%1: nothing of the platform %2 raises the event</source>
         <translation type="unfinished">%1: ничто в платформе %2 не порождает это событие</translation>
     </message>
+    <message>
+        <location filename="../project_checks_data.cpp" line="+192"/>
+        <source>%1: %2 is not an architecture of the project</source>
+        <translation type="unfinished">%1: %2 не архитектура проекта</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>%1: &apos;%2&apos; is in %3 and in %4, name the file</source>
+        <translation type="unfinished">%1: &apos;%2&apos; есть и в %3, и в %4, укажите файл</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1: no architecture of the project has the element &apos;%2&apos;</source>
+        <translation type="unfinished">%1: ни в одной архитектуре проекта нет элемента &apos;%2&apos;</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1: %2 has no element &apos;%3&apos;</source>
+        <translation type="unfinished">%1: в %2 нет элемента &apos;%3&apos;</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: the element &apos;%2&apos; (%3) has no parameter &apos;%4&apos;</source>
+        <translation type="unfinished">%1: у элемента &apos;%2&apos; (%3) нет параметра &apos;%4&apos;</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: %2 is not set</source>
+        <translation type="unfinished">%1: параметр %2 не задан</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1: %2 is &apos;%3&apos;, not a number</source>
+        <translation type="unfinished">%1: %2 равен &apos;%3&apos;, это не число</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: %2 is &apos;%3&apos;, the quantity is in %4</source>
+        <translation type="unfinished">%1: %2 равен &apos;%3&apos;, а величина измеряется в %4</translation>
+    </message>
+    <message>
+        <location line="+74"/>
+        <source>the quantity &apos;%1&apos; is in %2 too</source>
+        <translation type="unfinished">величина &apos;%1&apos; есть и в %2</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: the symbol %2 is of %3 in %4 too</source>
+        <translation type="unfinished">%1: символ %2 уже у величины %3 в %4</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>the code name &apos;%1&apos; is in %2 too</source>
+        <translation type="unfinished">имя в коде &apos;%1&apos; есть и в %2</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>%1: %2 is out of the range %3 ... %4</source>
+        <translation type="unfinished">%1: %2 вне диапазона %3 ... %4</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: no source file %2</source>
+        <translation type="unfinished">%1: нет файла источника %2</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>%1: no ontology file %2</source>
+        <translation type="unfinished">%1: нет файла онтологии %2</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>%1: no heading for %2</source>
+        <translation type="unfinished">%1: нет заголовка для %2</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>%1: %2 has no symbol %3</source>
+        <translation type="unfinished">%1: в %2 нет символа %3</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>%1: %2 does not fit %3 of %4 bits</source>
+        <translation type="unfinished">%1: %2 не помещается в %3 (%4 бит)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1: %2 does not fit %3 of %4 bits on %5</source>
+        <translation type="unfinished">%1: %2 не помещается в %3 (%4 бит на %5)</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>%1: a constant of the %2 quantity %3</source>
+        <translation type="unfinished">%1: константа величины %3 вида %2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1: the quantity %2 has no value</source>
+        <translation type="unfinished">%1: у величины %2 нет значения</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>%1: %2 is %3 %4, more than %5 from %6</source>
+        <translation type="unfinished">%1: %2 - это %3 %4, отличие от %6 больше %5</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: no program uses the constant</source>
+        <translation type="unfinished">%1: константу не использует ни одна программа</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>%1: no program has the variable</source>
+        <translation type="unfinished">%1: переменной нет ни в одной программе</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>%1 is not declared, %2 has it as %3</source>
+        <translation type="unfinished">%1 не объявлена, в %2 ее тип %3</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 is declared as %2, %3 has it as %4</source>
+        <translation type="unfinished">%1 объявлена как %2, в %3 ее тип %4</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>%1 is not among the constants, %2 gives %3</source>
+        <translation type="unfinished">%1 нет среди констант, %2 дает %3</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1/ %2 is out of sync, %3 gives %4</source>
+        <translation type="unfinished">%1/ %2 не синхронизировано, %3 дает %4</translation>
+    </message>
 </context>
 <context>
     <name>ProjectMaker</name>
@@ -6386,7 +6678,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>ProjectModel</name>
     <message>
-        <location filename="../project_model.cpp" line="+281"/>
+        <location filename="../project_model.cpp" line="+277"/>
         <source>unknown role &quot;%1&quot;: the roles are ontology, architecture, program and data</source>
         <translation>неизвестная роль «%1»: доступны роли ontology, architecture, program и data</translation>
     </message>
