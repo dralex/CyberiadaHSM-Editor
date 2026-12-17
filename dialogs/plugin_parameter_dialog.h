@@ -40,7 +40,8 @@ class QPushButton;
 int pluginDialogWidth(const QWidget* dialog, int wanted);
 
 // one widget per parameter type; a text parameter is a large box on top, the
-// accept button waits for every required value (EDIT-PLUG-7)
+// accept button waits for well-formed values and, unless requireValues is false
+// (Settings...), for every required one (EDIT-PLUG-7)
 class PluginParameterDialog : public QDialog {
     Q_OBJECT
 
@@ -48,7 +49,8 @@ public:
     // machines: the list of a machine parameter (EDIT-PLUG-66)
     PluginParameterDialog(const QString& title, const QList<const PluginParameter*>& parameters,
                           const PluginValues& values, const QString& acceptText,
-                          QWidget* parent = nullptr, const QStringList& machines = QStringList());
+                          QWidget* parent = nullptr, const QStringList& machines = QStringList(),
+                          bool requireValues = true);
 
     PluginValues values() const;
     // the editor widget of a parameter (the tests address it)
@@ -64,6 +66,7 @@ private:
 
     QList<const PluginParameter*> parameters;
     QStringList                   machines;
+    bool                          requireValues = true;
     QMap<QString, QWidget*>       editors;
     QPushButton*                  runButton = nullptr;
 };

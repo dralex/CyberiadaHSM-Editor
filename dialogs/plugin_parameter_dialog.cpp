@@ -62,8 +62,9 @@ int pluginDialogWidth(const QWidget* dialog, int wanted)
 PluginParameterDialog::PluginParameterDialog(const QString& title,
                                              const QList<const PluginParameter*>& parameters,
                                              const PluginValues& values, const QString& acceptText,
-                                             QWidget* parent, const QStringList& machines):
-    QDialog(parent), parameters(parameters), machines(machines)
+                                             QWidget* parent, const QStringList& machines,
+                                             bool requireValues):
+    QDialog(parent), parameters(parameters), machines(machines), requireValues(requireValues)
 {
     setWindowTitle(title);
     QVBoxLayout* layout = new QVBoxLayout(this);
@@ -255,7 +256,7 @@ void PluginParameterDialog::updateAccept()
     bool ok = true;
     for (const PluginParameter* p: parameters) {
         QString v = value(p);
-        if ((p->required && v.isEmpty()) || !pluginCheckValue(*p, v, nullptr)) {
+        if ((requireValues && p->required && v.isEmpty()) || !pluginCheckValue(*p, v, nullptr)) {
             ok = false;
             break;
         }

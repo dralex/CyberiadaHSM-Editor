@@ -68,6 +68,10 @@ function(normalize_subject_coords in_file out_file)
   string(REGEX REPLACE "detached [0-9a-f]+" "detached #" _text "${_text}")
   string(REGEX REPLACE "(build: [^ \n]+|project:|built at|was at) [0-9a-f]+" "\\1 #" _text "${_text}")
   string(REGEX REPLACE "\n[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] " "\n# " _text "${_text}")
+  # a document is dumped by its absolute path: relative to the work dir it holds on any checkout
+  if(DEFINED WORKDIR)
+    string(REPLACE "'${WORKDIR}/" "'" _text "${_text}")
+  endif()
   file(WRITE "${out_file}" "${_text}")
 endfunction()
 

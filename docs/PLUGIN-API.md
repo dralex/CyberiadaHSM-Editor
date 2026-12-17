@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+**Document version:** 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
 session protocol 2 (`line`); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
@@ -362,6 +362,7 @@ Common fields: `id`, `type`, `label`, `default`, `scope` (default `run`), `requi
 | `document` | on the first run for a document file; changed in Settings... | per user and document file |
 
 * The values are kept in the editor settings, never in the diagram.
+* Settings... saves with a required value left empty: the action asks for it when run.
 * A `default` may use `${document_dir}` and `${document_name}`, so a directory starts
   next to the diagram; for an untitled document they are empty, and so is such a default.
   It may also use `${language}`, so a language option follows the interface.

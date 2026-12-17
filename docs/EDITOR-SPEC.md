@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.122 (2026-12-17), the frames of the formalised quantities implemented (stage 8, `EDIT-DATA-2`); 0.121 (2026-12-17), the frames of the formalised quantities in detail (stage 8, `EDIT-DATA-2`, the role `quantity` in `EDIT-COLOR-1`, `2`, `6`, `7`); 0.120 (2026-12-17), the Records tab with the plots implemented (stage 7f, `EDIT-DATA-7`, `14`,
+**Document version:** 0.123 (2026-12-17), Settings... saves with a required plugin value left
+empty (`EDIT-PLUG-7`); 0.122 (2026-12-17), the frames of the formalised quantities implemented (stage 8, `EDIT-DATA-2`); 0.121 (2026-12-17), the frames of the formalised quantities in detail (stage 8, `EDIT-DATA-2`, the role `quantity` in `EDIT-COLOR-1`, `2`, `6`, `7`); 0.120 (2026-12-17), the Records tab with the plots implemented (stage 7f, `EDIT-DATA-7`, `14`,
 of `EDIT-DATA-8` the rest, the entry Records in `EDIT-PROJ-3`); 0.119 (2026-12-17), the recordings implemented (stage 7e, `EDIT-DATA-3..6`, `EDIT-PLUG-68`,
 of `EDIT-DATA-8` all but `project records`, DATA-14 and DATA-15); 0.118 (2026-12-17), the table of a data description implemented (stage 7d, `EDIT-DATA-9..13`, `EDIT-DATA-1` in
 the table, its docks in `EDIT-UI-6`, the entries of the dock and of the menu in `EDIT-PROJ-2`, `3`); 0.117 (2026-12-17), Sync Configuration... with the active level of the wiring implemented
@@ -924,7 +925,9 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
 - `EDIT-PLUG-7` MUST [A]: an action opens the generated parameter dialog when it has `run`
   parameters, a `document` parameter not set for the document, or a required `persistent`
   parameter without a value, and runs at once otherwise (a machine parameter:
-  `EDIT-PLUG-66`); Cancel in the dialog starts nothing.
+  `EDIT-PLUG-66`); Cancel in the dialog starts nothing. Settings... saves with a required value
+  left empty, the action asks for it when run; its Save waits only for well-formed values
+  (0.116).
   *design*
 - `EDIT-PLUG-8` MUST [A]: the command is the interpreter plus the argv, with no shell; every
   variable expands as the contract says, a conditional element is added only when its

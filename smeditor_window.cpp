@@ -5720,9 +5720,10 @@ void CyberiadaSMEditorWindow::slotPluginSettings(const QString& pluginId)
         if (p.isStored()) parameters.append(&p);
     }
     PluginValues values = pluginValues(*entry, parameters, active);
+    // a required value left empty is asked by its action when run (EDIT-PLUG-7)
     PluginParameterDialog dlg(tr("%1 - Settings").arg(entry->descriptor.name), parameters, values,
                               tr("Save"), this,
-                              active ? active->pluginFacts().machineNames : QStringList());
+                              active ? active->pluginFacts().machineNames : QStringList(), false);
     if (dlg.exec() == QDialog::Accepted) storePluginValues(*entry, parameters, active, dlg.values());
 }
 
