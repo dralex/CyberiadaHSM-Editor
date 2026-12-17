@@ -1,0 +1,10 @@
+# the same document in its text: only the characters of the values changed
+open-table
+set-quantity t_wait title
+set-quantity t_wait value 1.5
+set-quantity n_max kind observed
+rename-quantity t_wait t_pause
+new-quantity U
+new-code u U variable int
+delete-code LIMIT
+open-text

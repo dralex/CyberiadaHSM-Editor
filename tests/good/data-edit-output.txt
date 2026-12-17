@@ -1,0 +1,35 @@
+== tabs
+count: 2
+0 data.json* json
+1 data.json* data active
+== data
+file: data.json
+modified: yes
+error: none
+t_wait | t_w | The pause of a step | 1.5 ± 0.1 | s | method
+  range |  | 1 ... 3
+  source |  | (–)
+  ontology |  | (–)
+  PAUSE_MS | constant | long | 1500L | ms
+  (+ new code name)
+n_lim | n_m | The most ticks |  | 1 | observed
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+U | U_{in} |  | 1.65 | mV | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  U_UV | constant | long | 1650L | uV
+  u_x10 | variable | int |  | (mV) | ×10
+  (+ new code name)
+(+ new quantity)
+== properties
+Format | Cyberiada-Data-0.1
+Stores
+  local | (default)
+    Driver | csv
+    Path | data
+    Records | 0
+  (+ new store)

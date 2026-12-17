@@ -37,6 +37,11 @@
 
 #include "cyberiadasm_dump.h"
 #include "text_document.h"
+#include "data_context.h"
+#include "data_description.h"
+#include "data_document.h"
+#include "data_stores_model.h"
+#include "data_table_model.h"
 #include "markdown_outline_model.h"
 #include "json_text.h"
 #include "diff_document.h"
@@ -408,6 +413,46 @@ void dumpTextDocument(const TextDocument* doc, std::ostream& os)
 	const QStringList lines = doc->text().split('\n');
 	os << "lines: " << lines.size() << std::endl;
 	for (const QString& line : lines) os << "| " << line.toStdString() << std::endl;
+}
+
+// a level of the rows of data is indented by two spaces
+static const int DATA_DUMP_INDENT = 2;
+
+static void dumpDataRows(const DataTreeModel* model, const QModelIndex& parent, int depth, std::ostream& os)
+{
+	const QString indent(depth * DATA_DUMP_INDENT, ' ');
+	for (int i = 0; i < model->rowCount(parent); i++) {
+		const QModelIndex row = model->index(i, 0, parent);
+		QStringList cells;
+		for (const DataCell& cell : model->row(row)->cells) {
+			// some greyed texts have brackets of their own
+			const bool bare = cell.grey && !cell.text.isEmpty() && !cell.text.startsWith('(');
+			cells << (bare ? "(" + cell.text + ")" : cell.text);
+		}
+		while (!cells.isEmpty() && cells.last().isEmpty()) cells.removeLast();
+		os << (indent + cells.join(" | ")).toStdString() << std::endl;
+		if (model->row(row)->kind == DataTableModel::rowCode && qobject_cast<const DataTableModel*>(model)) {
+			const QModelIndex programs = row.sibling(i, DataTableModel::columnPrograms);
+			for (const DataProgram& p : programs.data(DataTreeModel::ProgramsRole).value<DataPrograms>()) {
+				os << (indent + QString(DATA_DUMP_INDENT, ' ') + "[" + p.text() + "]").toStdString() << std::endl;
+			}
+		}
+		dumpDataRows(model, row, depth + 1, os);
+	}
+}
+
+void dumpDataDocument(DataDocument* doc, DataStoresModel* stores, std::ostream& os)
+{
+	doc->refresh();
+	stores->readRecords();
+	const JsonCheck& check = doc->data()->error();
+	os << "file: " << (doc->hasFile() ? QFileInfo(doc->filePath()).fileName().toStdString() : "-") << std::endl;
+	os << "modified: " << (doc->isClean() ? "no" : "yes") << std::endl;
+	os << "error: " << (doc->data()->isValid() ? QString("none") : QString("%1:%2 %3").arg(check.line)
+	                    .arg(check.column).arg(check.message)).toStdString() << std::endl;
+	dumpDataRows(doc->table(), QModelIndex(), 0, os);
+	os << "== properties" << std::endl;
+	dumpDataRows(stores, QModelIndex(), 0, os);
 }
 
 // a level of the outline is indented by two spaces

@@ -57,6 +57,9 @@ public:
     QString                partElement(const QString& id) const { return uses(id) ? element(id) : parts.value(id); }
     // nullptr for a name the code declares not; read in a program of C
     const Declaration*     declaration(const QString& name) const;
+    // the id of the first element that prints the name in the header of a table: "# t_ms;N"; null
+    // for none
+    QString                columnElement(const QString& name) const { return columns.value(name); }
     // the component of the constants, nullptr without one
     const ProgramComponent* constants() const { return hasConstants ? &constantLines : nullptr; }
 
@@ -64,9 +67,11 @@ private:
     void                   collect(const Cyberiada::ElementCollection* parent);
     void                   add(const QString& text, const Cyberiada::Element* element);
     void                   declarations(const QString& code, const QString& element);
+    void                   tableHeader(const QString& string, const QString& element);
 
     const CodeLanguage*         language;
     QHash<QString, QString>     names;
+    QHash<QString, QString>     columns;
     // of the triggers, with the first element
     QHash<QString, QString>     parts;
     QHash<QString, Declaration> declared;

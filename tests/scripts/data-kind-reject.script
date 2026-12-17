@@ -1,0 +1,3 @@
+# a measured variable has no value of its own
+set-quantity t_wait kind observed
+set-quantity t_wait value 3

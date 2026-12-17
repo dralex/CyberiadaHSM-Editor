@@ -1,0 +1,145 @@
+== tabs
+count: 2
+0 values.json json
+1 values.json data active
+== data
+file: values.json
+modified: no
+error: none
+k | k | The scale | 4.883 ± 0.005 | mV | measured
+  range |  | 4 ... 5
+  source |  | data/cal.csv
+  ontology |  | docs/ontology.md#the-scale
+  K_UV | constant | long | 4883L | uV
+    [bench.graphml: K_UV –, out of sync: 4883L here]
+    [meter.graphml: K_UV 4883L]
+  K_MV | constant | float | 4.883f | (mV)
+  k_uv | variable | long |  | uV
+    [bench.graphml: k_uv long]
+    [meter.graphml: k_uv long]
+  (+ new code name)
+N | N | A subsection has it |  | 1 | observed
+  range |  | 0 ... 1023
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-scale
+  N_MAX | constant | int |  | (1)
+    [meter.graphml: N_MAX]
+  n | variable | int |  | (1)
+    [bench.graphml: n uint16_t]
+    [meter.graphml: n int]
+  n_low | variable | uint8_t |  | (1)
+    [bench.graphml: n_low uint16_t []]
+    [meter.graphml: n_low]
+  (+ new code name)
+U_in | U_{in} |  |  | V | derived
+  range |  | 0 ... 40
+  source |  | (–)
+  ontology |  | (–)
+  u_mv | variable | int |  | mV
+    [meter.graphml: u_mv int]
+  u_sum | variable | unsigned long |  | mV
+    [bench.graphml: u_sum]
+    [meter.graphml: u_sum unsigned long]
+  u_lost | variable | long |  | (V)
+  U_mV | column |  |  | mV
+  (+ new code name)
+R2 | R_2 |  | 10 ← R2.R | kOhm | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-divider
+  R2_OHM | constant | long | 10000L | Ohm
+    [meter.graphml: R2_OHM 22000L, out of sync: 10000L here]
+  (+ new code name)
+R1 | R_1 | The file named | 22 ← circuit-arch.graphml#R1.R | kOhm | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md
+  (+ new code name)
+d | d | The default of the type | 0.05 ← R2.tolerance | 1 | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+T | T | In T_0 and Tq only | 10 | ms | method
+  range |  | (–)
+  source |  | data/gone.csv
+  ontology |  | docs/ontology.md#the-scale
+  T_MS | constant | unsigned | 10U | (ms)
+  (+ new code name)
+S | S |  | 100 | s | method
+  range |  | (–)
+  source |  | record:meter-2026-12-10
+  ontology |  | docs/ontology.md#the-loss
+  S_MS | constant | int | 100000 | ms
+    [meter.graphml: S_MS 100000]
+  (+ new code name)
+L | L |  | 0.4 ± 0.01 | m | measured
+  range |  | (–)
+  source |  | experiment 1.4
+  ontology |  | docs/gone.md
+  L_M | constant | int8_t | 0 | (m)
+    [meter.graphml: L_M –, out of sync: 0 here]
+  L_MM | constant | int8_t | 400 | mm
+    [meter.graphml: L_MM]
+  (+ new code name)
+W | W | Not measured yet |  | W | measured
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  W_W | constant | int |  | (W)
+    [meter.graphml: W_W]
+  (+ new code name)
+R_two | R_a |  | ? ← R1.R | kOhm | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+R_no | R_b |  | ? ← R9.R | kOhm | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+R_arc | R_c |  | ? ← meter.graphml#R1.R | kOhm | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+R_in | R_d |  | ? ← load-arch.graphml#R2.R | kOhm | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+R_par | R_e |  | ? ← R2.colour | kOhm | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+R_set | R_f |  | ? ← R3.R | kOhm | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+A | A |  | ? ← display.address | 1 | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+V2 | V_2 |  | ? ← R2.R | mV | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+R_out | R_g |  | 10000 ← R2.R | Ohm | given
+  range |  | 0 ... 4700
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+(+ new quantity)
+== properties
+Format | Cyberiada-Data-0.1
+Stores
+  local | (default)
+    Driver | csv
+    Path | data
+    Records | 0
+  (+ new store)

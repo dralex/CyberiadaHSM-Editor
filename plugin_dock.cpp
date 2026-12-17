@@ -510,5 +510,5 @@ void PluginDock::slotItemActivated(QTreeWidgetItem* item, int)
     // a line of a diagram is one of its file, not of the canvas
     int line = item->data(columnLine, Qt::UserRole).toInt();
     int column = item->data(columnLine, Qt::UserRole + 1).toInt();
-    if (line > 0 && diagnosticsDocument->traits().text) emit lineActivated(diagnosticsDocument.data(), line, column);
+    if (line > 0 && diagnosticsDocument->source()->traits().text) emit lineActivated(diagnosticsDocument.data(), line, column);
 }

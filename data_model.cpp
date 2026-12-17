@@ -56,7 +56,11 @@ const char* const ROLE_CONSTANT = "constant";
 const char* const ROLE_VARIABLE = "variable";
 const char* const ROLES[] = { ROLE_CONSTANT, ROLE_VARIABLE, "column" };
 const char* const STORAGES[] = { "build", "persistent" };
-const char* const STORE_DRIVERS[] = { "csv" };
+const char* const STORE_DRIVER_CSV = "csv";
+const char* const STORE_DRIVERS[] = { STORE_DRIVER_CSV };
+// the store of a description that names none
+const char* const STORE_DEFAULT = "local";
+const char* const STORE_DEFAULT_PATH = "data";
 
 const char* const ROOT_FIELDS[] = { "format", "quantities", "code", "stores" };
 const char* const QUANTITY_FIELDS[] = { "tex", "title", "unit", "kind", "value", "uncertainty", "range",
@@ -100,16 +104,22 @@ bool listed(const char* const (&list)[N], const QString& value)
 }
 
 template <size_t N>
-QString choices(const char* const (&list)[N])
+QStringList strings(const char* const (&list)[N])
 {
     QStringList items;
     for (const char* item : list) items << item;
-    return items.join(", ");
+    return items;
+}
+
+template <size_t N>
+QString choices(const char* const (&list)[N])
+{
+    return strings(list).join(", ");
 }
 
 } // namespace
 
-bool DataQuantity::computed() const
+bool DataQuantity::isComputed(const QString& kind)
 {
     return kind == KIND_OBSERVED || kind == KIND_DERIVED;
 }
@@ -139,6 +149,13 @@ DataType DataType::read(const QString& name)
         type.sizeOf = row.sizeOf;
     }
     return type;
+}
+
+QStringList DataType::names()
+{
+    QStringList names;
+    for (const TypeRow& row : TYPES) names << row.name;
+    return names;
 }
 
 int DataType::size(const QMap<QString, int>& sizes) const
@@ -228,6 +245,50 @@ const DataQuantity* DataModel::quantity(const QString& id) const
     return nullptr;
 }
 
+const DataCode* DataModel::codeName(const QString& name) const
+{
+    for (const DataCode& c : m_code) {
+        if (c.name == name) return &c;
+    }
+    return nullptr;
+}
+
+QList<DataStore> DataModel::storesInUse() const
+{
+    if (!m_stores.isEmpty()) return m_stores;
+    DataStore store;
+    store.name = STORE_DEFAULT;
+    store.driver = STORE_DRIVER_CSV;
+    store.path = STORE_DEFAULT_PATH;
+    return QList<DataStore>() << store;
+}
+
+QStringList DataModel::kinds()
+{
+    return strings(KINDS);
+}
+
+QStringList DataModel::roles()
+{
+    return strings(ROLES);
+}
+
+QStringList DataModel::storages()
+{
+    return strings(STORAGES);
+}
+
+QStringList DataModel::drivers()
+{
+    return strings(STORE_DRIVERS);
+}
+
+bool DataModel::isParameter(const QString& from)
+{
+    static const QRegularExpression pattern(FROM_PATTERN);
+    return pattern.match(from).hasMatch();
+}
+
 void DataModel::place(int position, int* line, int* column) const
 {
     *line = m_text.leftRef(position).count('\n') + 1;
@@ -248,6 +309,7 @@ template <size_t N>
 bool DataModel::fields(const JsonNode& node, const QString& where, const char* const (&known)[N], DataFields* entry)
 {
     entry->position = node.keyEnd > 0 ? node.keyBegin : node.begin;
+    entry->end = node.end;
     if (node.kind != JsonNode::object) {
         report(RULE_SCHEMA, SEVERITY_ERROR, entry->position, tr("%1: not an object").arg(where));
         return false;
@@ -259,6 +321,8 @@ bool DataModel::fields(const JsonNode& node, const QString& where, const char* c
             report(RULE_SCHEMA, SEVERITY_WARNING, field.keyBegin, tr("%1: unknown field '%2'").arg(where, field.key));
         }
         entry->places.insert(field.key, field.begin);
+        const bool scalar = field.kind != JsonNode::array && field.kind != JsonNode::object;
+        entry->texts.insert(field.key, scalar ? field.text : m_text.mid(field.begin, field.end - field.begin));
     }
     return true;
 }
@@ -313,10 +377,9 @@ void DataModel::read(const JsonNode& root)
 {
     DataFields top;
     fields(root, tr("the description"), ROOT_FIELDS, &top);
-    QString format;
-    if (string(root, "format", tr("the description"), true, &format) && format != DATA_FORMAT) {
+    if (string(root, "format", tr("the description"), true, &m_format) && m_format != DATA_FORMAT) {
         report(RULE_SCHEMA, SEVERITY_ERROR, top.place("format"),
-               tr("the format '%1' is not known: %2 is").arg(format, DATA_FORMAT));
+               tr("the format '%1' is not known: %2 is").arg(m_format, DATA_FORMAT));
     }
     typedef void (DataModel::*Reader)(const JsonNode&);
     struct Section {
@@ -382,11 +445,9 @@ void DataModel::quantity(const JsonNode& node)
     }
     string(node, "source", q.id, false, &q.source);
     string(node, "ontology", q.id, false, &q.ontology);
-    QString storage;
-    choice(node, "storage", q.id, false, STORAGES, &storage);
+    choice(node, "storage", q.id, false, STORAGES, &q.storage);
     if (string(node, "from", q.id, false, &q.from)) {
-        static const QRegularExpression from(FROM_PATTERN);
-        if (!from.match(q.from).hasMatch()) {
+        if (!isParameter(q.from)) {
             report(RULE_SCHEMA, SEVERITY_ERROR, q.place("from"),
                    tr("%1: '%2' is not <element>.<parameter>").arg(q.id, q.from));
             q.from.clear();

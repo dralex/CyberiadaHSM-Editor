@@ -1,0 +1,9 @@
+# the first store written is the one of a description without stores
+open-table
+new-store bench csv bench
+set-quantity t_wait source record:bench/run-1
+rename-store bench lab
+set-store lab path records/lab
+default-store lab
+new-store spare csv old
+delete-store spare

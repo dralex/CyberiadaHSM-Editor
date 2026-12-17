@@ -25,6 +25,7 @@
 #define SI_UNITS_H
 
 #include <QString>
+#include <QStringList>
 
 // the unit of a dimensionless quantity
 extern const char* const UNIT_ONE;
@@ -41,6 +42,8 @@ struct SiUnit {
     bool isValid() const { return !dimension.isEmpty(); }
     // case matters: mW is no MW
     static SiUnit read(const QString& unit);
+    // every unit it reads: the base ones, those with a prefix after their own
+    static QStringList names();
     // the value in another unit of the dimension
     double convert(double value, const SiUnit& to) const;
 };

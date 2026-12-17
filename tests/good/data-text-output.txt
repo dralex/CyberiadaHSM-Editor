@@ -1,0 +1,24 @@
+== tabs
+count: 2
+0 data.json* json active
+1 data.json* data
+== text
+mode: json
+file: data.json
+modified: yes
+rendered: no
+error: none
+lines: 13
+| {
+|   "format": "Cyberiada-Data-0.1",
+|   "quantities": {
+|     "t_pause": {"tex": "t_w", "unit": "s", "kind": "method", "value": 1.5},
+|     "n_max": {"title": "The most ticks", "tex": "n_m", "unit": "1", "kind": "observed"},
+|     "U": {"tex": "U", "unit": "1", "kind": "given"}
+|   },
+|   "code": {
+|     "WAIT_MS": {"quantity": "t_pause", "role": "constant", "type": "long", "unit": "ms"},
+|     "u": {"quantity": "U", "role": "variable", "type": "int"}
+|   }
+| }
+| 

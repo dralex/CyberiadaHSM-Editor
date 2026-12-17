@@ -92,6 +92,9 @@
 #include "plugin_session.h"
 #include "plugin_session_view.h"
 #include "find_bar.h"
+#include "data_description.h"
+#include "data_properties_view.h"
+#include "data_view.h"
 #include "disk_bar.h"
 #include "implicit_bar.h"
 #include "disk_state.h"
@@ -135,6 +138,7 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
     setCorner(Qt::BottomRightCorner, Qt::BottomDockWidgetArea);
     resizeDocks(QList<QDockWidget*>() << treeDock << propertiesDock,
                 QList<int>() << PANE_DOCK_WIDTH << PANE_DOCK_WIDTH, Qt::Horizontal);
+    initDataTabs();
     initPaneDocks();
 
     undoGroup = new QUndoGroup(this);
@@ -303,6 +307,8 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
 void CyberiadaSMEditorWindow::commitPendingEdit()
 {
     if (current) scene()->commitTextEdit();
+    if (DataDocument* table = currentData()) table->view()->commitEdit();
+    if (m_dataProperties && m_dataProperties->view()) m_dataProperties->view()->commitEdit();
 }
 
 // the titles of the menus over an action, "Edit > Tools"
@@ -361,7 +367,9 @@ void CyberiadaSMEditorWindow::addTab(EditorDocument* doc)
         documentTabs->addTab(doc->title());
     }
     updateTabTitle(doc);
-    connect(doc->undoStack(), &QUndoStack::cleanChanged, this,
+    QObject* links = new QObject(this);
+    m_tabLinks.insert(doc, links);
+    connect(doc->undoStack(), &QUndoStack::cleanChanged, links,
             [this, doc](bool clean) {
                 updateTabTitle(doc);
                 // Keep or Keep my edits (EDIT-DOC-15)
@@ -374,12 +382,12 @@ void CyberiadaSMEditorWindow::addTab(EditorDocument* doc)
                     updateProject();
                 }
             });
-    connect(doc->undoStack(), &QUndoStack::indexChanged, this, [this, doc]() { findingsEdited(doc); });
-    connect(doc, &EditorDocument::findResultChanged, this,
+    connect(doc->undoStack(), &QUndoStack::indexChanged, links, [this, doc]() { findingsEdited(doc); });
+    connect(doc, &EditorDocument::findResultChanged, links,
             [this, doc](int current, int total, bool more) {
                 if (doc == active) m_findBar->setResult(current, total, more);
             });
-    connect(doc, &EditorDocument::titleChanged, this,
+    connect(doc, &EditorDocument::titleChanged, links,
             [this, doc]() {
                 updateTabTitle(doc);
                 // a Save As of an unmodified document changes the file, not the clean state
@@ -391,9 +399,9 @@ void CyberiadaSMEditorWindow::addTab(EditorDocument* doc)
                     updateProject();
                 }
             });
-    connect(doc, &EditorDocument::modeChanged, this, [this, doc]() { documentStateChanged(doc); });
-    connect(doc, &EditorDocument::readOnlyChanged, this, [this, doc]() { documentStateChanged(doc); });
-    connect(doc, &EditorDocument::diskStatusChanged, this,
+    connect(doc, &EditorDocument::modeChanged, links, [this, doc]() { documentStateChanged(doc); });
+    connect(doc, &EditorDocument::readOnlyChanged, links, [this, doc]() { documentStateChanged(doc); });
+    connect(doc, &EditorDocument::diskStatusChanged, links,
             [this, doc]() {
                 documentStateChanged(doc);
                 if (doc == active) updateDiskBar();
@@ -452,8 +460,14 @@ bool CyberiadaSMEditorWindow::newArchitectureDocument(const QString& platform, c
 
 TextDocument* CyberiadaSMEditorWindow::newTextDocument(const QString& mode)
 {
-    TextDocument* doc = new TextDocument(isTextMode(mode) ? mode : QString(MODE_TEXT), this);
+    TextDocument* doc = createTextDocument(mode);
     addTab(doc);
+    return doc;
+}
+
+TextDocument* CyberiadaSMEditorWindow::createTextDocument(const QString& mode)
+{
+    TextDocument* doc = new TextDocument(isTextMode(mode) ? mode : QString(MODE_TEXT), this);
     // the selection drives Cut and Copy
     connect(doc->editor(), &QPlainTextEdit::copyAvailable, this,
             [this, doc](bool) { if (doc == active) updateEditActions(); });
@@ -469,6 +483,8 @@ TextDocument* CyberiadaSMEditorWindow::newTextDocument(const QString& mode)
     connect(doc->editor(), &QPlainTextEdit::cursorPositionChanged, this,
             [this, doc]() { if (doc == active) followOutlineCursor(); });
     connect(doc, &TextDocument::outlineRead, this, [this, doc]() { if (doc == active) followOutlineCursor(); });
+    // its table can be opened, the Properties show it (EDIT-DATA-9)
+    connect(doc, &TextDocument::dataDescriptionChanged, this, [this, doc]() { documentStateChanged(doc); });
     return doc;
 }
 
@@ -476,6 +492,7 @@ QString CyberiadaSMEditorWindow::openFileMode() const
 {
     if (!active) return MODE_HSM;
     if (TextDiffDocument* diff = currentTextDiff()) return diff->language().isEmpty() ? QString(MODE_TEXT) : diff->language();
+    if (currentData()) return LANGUAGE_JSON;
     return active->mode();
 }
 
@@ -483,10 +500,18 @@ TextDocument* CyberiadaSMEditorWindow::findTextTab(const QString& path) const
 {
     QString absolute = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
     for (EditorDocument* doc : documents) {
-        TextDocument* text = qobject_cast<TextDocument*>(doc);
+        // of a table its text, which may have no tab
+        TextDocument* text = qobject_cast<TextDocument*>(doc->source());
         if (text && text->hasFile() && QDir::cleanPath(text->filePath()) == absolute) return text;
     }
     return nullptr;
+}
+
+EditorDocument* CyberiadaSMEditorWindow::untitledTab() const
+{
+    if (active && active->pluginRun()) return nullptr;
+    if (current && current->isUntitled()) return current;
+    return currentText() && currentText()->isUntitled() ? currentText() : nullptr;
 }
 
 bool CyberiadaSMEditorWindow::openTextFile(const QString& fileName, QString* error)
@@ -494,13 +519,10 @@ bool CyberiadaSMEditorWindow::openTextFile(const QString& fileName, QString* err
     QString absolute = QFileInfo(fileName).absoluteFilePath();
     // an open file is activated, not loaded twice (EDIT-DOC-2)
     if (TextDocument* open = findTextTab(absolute)) {
-        setCurrentDocument(open);
+        showText(open);
         return true;
     }
-    // a clean untitled tab with no plugin run gives way to the file, as Open does
-    EditorDocument* untitled = nullptr;
-    if (current && current->isUntitled() && !current->pluginRun()) untitled = current;
-    if (currentText() && currentText()->isUntitled() && !currentText()->pluginRun()) untitled = currentText();
+    EditorDocument* untitled = untitledTab();
     TextDocument* doc = newTextDocument(modeForFile(fileName));
     if (!doc->load(fileName, error)) {
         closeDocument(doc, true);
@@ -579,13 +601,15 @@ bool CyberiadaSMEditorWindow::closeDocument(EditorDocument* doc, bool discard)
     commitPendingEdit();
     if (!doc) return false;
     // a running plugin is cancelled with its document (EDIT-PLUG-23)
-    if (doc->pluginRun() && !discard && !qApp->property("batchMode").toBool() &&
+    // but a text and its table are one: the last of the two asks (EDIT-DATA-9)
+    EditorDocument* other = otherTab(doc);
+    if (doc->pluginRun() && !other && !discard && !qApp->property("batchMode").toBool() &&
         QMessageBox::question(this, tr("Close"),
                               tr("A plugin is running on %1. Cancel it and close?").arg(doc->title()),
                               QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) {
         return false;
     }
-    if (!discard && !confirmDiscard(doc)) return false;
+    if (!discard && !other && !confirmDiscard(doc)) return false;
     // the window always holds a document: the last one gives way to a fresh untitled
     if (documents.size() == 1) setCurrentDocument(newDocument());
     int i = documents.indexOf(doc);
@@ -601,13 +625,13 @@ bool CyberiadaSMEditorWindow::closeDocument(EditorDocument* doc, bool discard)
         documentTabs->removeTab(i);
     }
     documentStack->removeWidget(doc->page());
-    undoGroup->removeStack(doc->undoStack());
     // the result of a closed document is never applied (EDIT-PLUG-23)
-    if (doc->pluginRun()) doc->pluginRun()->abort();
+    if (doc->pluginRun() && !other) doc->pluginRun()->abort();
     // a stack with steps signals its clean state as it goes
-    doc->undoStack()->disconnect(this);
-    doc->disconnect(this);
-    delete doc;
+    delete m_tabLinks.take(doc);
+    if (other) pluginDockWidget->moveDiagnostics(doc, other);
+    else undoGroup->removeStack(doc->undoStack());
+    deleteDocument(doc);
     updateDiskWatch();
     updateProjectMarks();
     return true;
@@ -738,7 +762,7 @@ void CyberiadaSMEditorWindow::checkDisk(EditorDocument* doc, bool follow)
         checkDiskTab(doc, follow);
         return;
     }
-    const QList<EditorDocument*> tabs = documents;
+    const QList<EditorDocument*> tabs = sourceTabs();
     for (EditorDocument* tab : tabs) {
         if (documents.contains(tab)) checkDiskTab(tab, follow);
     }
@@ -842,7 +866,7 @@ bool CyberiadaSMEditorWindow::answerDiskBar(const QString& answer, QString* erro
         base.path = doc->filePath();
         base.label = tr("on disk");
         bool ok = false;
-        if (TextDocument* text = qobject_cast<TextDocument*>(doc)) {
+        if (TextDocument* text = qobject_cast<TextDocument*>(doc->source())) {
             ok = compareText(text, base, &reason) != nullptr;
         } else {
             ok = compareDocument(qobject_cast<CyberiadaSMEditorDocument*>(doc), base, &reason) != nullptr;
@@ -1184,7 +1208,7 @@ QStringList CyberiadaSMEditorWindow::unsavedTabs(RepositoryService* service) con
 {
     QStringList tabs;
     QDir root(service->root());
-    for (EditorDocument* doc : documents) {
+    for (EditorDocument* doc : sourceTabs()) {
         if (!doc->hasFile() || !doc->hasEdits() || qobject_cast<ComparisonDocument*>(doc)) continue;
         if (!root.relativeFilePath(QFileInfo(doc->filePath()).absoluteFilePath()).startsWith("..")) tabs << doc->title();
     }
@@ -1194,7 +1218,7 @@ QStringList CyberiadaSMEditorWindow::unsavedTabs(RepositoryService* service) con
 bool CyberiadaSMEditorWindow::saveRepositoryTabs(RepositoryService* service, QString* error)
 {
     QDir root(service->root());
-    const QList<EditorDocument*> tabs = documents;
+    const QList<EditorDocument*> tabs = sourceTabs();
     for (EditorDocument* doc : tabs) {
         if (!doc->hasFile() || !doc->hasEdits() || qobject_cast<ComparisonDocument*>(doc)) continue;
         if (root.relativeFilePath(QFileInfo(doc->filePath()).absoluteFilePath()).startsWith("..")) continue;
@@ -2009,7 +2033,7 @@ bool CyberiadaSMEditorWindow::gitDiscard(const QStringList& paths, QString* erro
         if (QFile::remove(root.filePath(path))) gitOutput(tr("removed %1").arg(path), false);
     }
     // the open tabs follow their files, their edits dropped: the question named them (EDIT-GIT-10)
-    const QList<EditorDocument*> tabs = documents;
+    const QList<EditorDocument*> tabs = sourceTabs();
     for (EditorDocument* doc : tabs) {
         if (!doc->hasFile() || qobject_cast<ComparisonDocument*>(doc)) continue;
         QString relative = root.relativeFilePath(QFileInfo(doc->filePath()).absoluteFilePath());
@@ -2537,7 +2561,7 @@ void CyberiadaSMEditorWindow::discardFiles(const QStringList& paths)
     // the files and the tabs whose edits go too, No the default (EDIT-GIT-10)
     QStringList tabs;
     QDir root(service->root());
-    for (EditorDocument* doc : documents) {
+    for (EditorDocument* doc : sourceTabs()) {
         if (!doc->hasFile() || !doc->hasEdits()) continue;
         if (paths.contains(root.relativeFilePath(QFileInfo(doc->filePath()).absoluteFilePath()))) tabs << doc->title();
     }
@@ -2571,7 +2595,7 @@ void CyberiadaSMEditorWindow::deleteFiles(const QStringList& paths)
     if (!m_repository || paths.isEmpty()) return;
     QStringList tabs;
     QDir root(m_repository->root());
-    for (EditorDocument* doc : documents) {
+    for (EditorDocument* doc : sourceTabs()) {
         if (doc->hasFile() && paths.contains(root.relativeFilePath(QFileInfo(doc->filePath()).absoluteFilePath()))) {
             tabs << doc->title();
         }
@@ -2630,7 +2654,7 @@ void CyberiadaSMEditorWindow::commitIndex()
     service->refresh(true);
     QStringList unsaved;
     QDir root(service->root());
-    for (EditorDocument* doc : documents) {
+    for (EditorDocument* doc : sourceTabs()) {
         if (!doc->hasFile() || !doc->hasEdits() || qobject_cast<ComparisonDocument*>(doc)) continue;
         if (!root.relativeFilePath(QFileInfo(doc->filePath()).absoluteFilePath()).startsWith("..")) unsaved << doc->title();
     }
@@ -2674,7 +2698,7 @@ void CyberiadaSMEditorWindow::slotDiskPending()
     if (m_gitRunning) return;
     QSet<QString> paths;
     paths.swap(m_diskPending);
-    const QList<EditorDocument*> tabs = documents;
+    const QList<EditorDocument*> tabs = sourceTabs();
     for (EditorDocument* doc : tabs) {
         if (documents.contains(doc) && doc->hasFile() &&
             paths.contains(QFileInfo(doc->filePath()).absoluteFilePath())) {
@@ -2813,7 +2837,7 @@ void CyberiadaSMEditorWindow::initDocumentMenu()
         rebuildTextModeMenus();
         if (languageChoice) languageChoice->setEntries(languageEntries());
         for (EditorDocument* doc : documents) {
-            if (TextDocument* text = qobject_cast<TextDocument*>(doc)) text->refreshLanguage();
+            if (TextDocument* text = qobject_cast<TextDocument*>(doc->source())) text->refreshLanguage();
         }
         syncChoiceMenus();
         updateModeActions();
@@ -2912,15 +2936,16 @@ void CyberiadaSMEditorWindow::updateModeActions()
     // a diagram reaches the diagram modes, a text the text ones, a diff none (EDIT-MODE-3),
     // an architecture its own (EDIT-ARCH-1)
     auto kind = [](const QString& id) {
-        return isTextMode(id) ? 1 : id == MODE_DIFF || id == MODE_TEXT_DIFF ? 2 : id == MODE_ARCH ? 3 : 0;
+        return isTextMode(id) ? 1 : id == MODE_DIFF || id == MODE_TEXT_DIFF || id == MODE_DATA ? 2 : id == MODE_ARCH ? 3 : 0;
     };
     for (QAction* action : modeGroup->actions()) {
         QString id = action->data().toString();
         action->setChecked(id == mode);
-        // a diff reaches none: it is opened by Compare with... (EDIT-MODE-3)
+        // a diff, opened by Compare with..., and a table of data reach none (EDIT-MODE-3)
         action->setEnabled(kind(mode) != 2 && kind(id) == kind(mode));
     }
     if (QMenu* code = menuMode->findChild<QMenu*>("menuModeCode")) code->setEnabled(text);
+    updateDataTabActions();
     // a read-only mode shows the flag checked and fixed (EDIT-MODE-4)
     actionReadOnly->setChecked(active->isReadOnly());
     actionReadOnly->setEnabled(!active->traits().readOnly && !active->isImplicit());
@@ -2945,6 +2970,11 @@ bool CyberiadaSMEditorWindow::setDocumentMode(EditorDocument* tab, const QString
     // a diff tab is opened by Compare with... and stays one
     if (qobject_cast<ComparisonDocument*>(tab) || mode == MODE_DIFF || mode == MODE_TEXT_DIFF) {
         if (error) *error = tr("a diff tab is opened by Document > Compare with...");
+        return false;
+    }
+    if (qobject_cast<DataDocument*>(tab) || mode == MODE_DATA) {
+        if (error) *error = mode == MODE_DATA ? tr("a table of data is opened by Document > Open as Table")
+                                              : tr("a table of data has no other mode");
         return false;
     }
     CyberiadaSMEditorDocument* doc = static_cast<CyberiadaSMEditorDocument*>(tab);
@@ -3068,7 +3098,7 @@ void CyberiadaSMEditorWindow::updateTextActions()
     for (QAction* tool : toolActMap) tool->setEnabled(false);
     updateArchTools(QString(), true);
     enableCanvasSwitches(false);
-    actionSave->setEnabled(!text->isClean() && !readOnly);
+    actionSave->setEnabled((!text->isClean() || isCellOpen()) && !readOnly);
     actionSaveAs->setEnabled(true);
     updateModeActions();
     updateUndoActions();
@@ -3604,7 +3634,8 @@ bool CyberiadaSMEditorWindow::originBuffer(const DiffOrigin& origin, const std::
 {
     if (origin.kind == DiffOrigin::originTab) {
         // a text with its unsaved edits, in UTF-8 (EDIT-MODE-19)
-        if (TextDocument* text = qobject_cast<TextDocument*>(origin.tab.data())) {
+        EditorDocument* source = origin.tab ? origin.tab->source() : nullptr;
+        if (TextDocument* text = qobject_cast<TextDocument*>(source)) {
             QByteArray bytes = text->text().toUtf8();
             *buffer = std::string(bytes.constData(), size_t(bytes.size()));
             return true;
@@ -3733,8 +3764,8 @@ void CyberiadaSMEditorWindow::slotCompareText(TextDocument* text)
         labels << tr("The saved file");
         origins << saved;
     }
-    for (EditorDocument* doc : documents) {
-        TextDocument* other = qobject_cast<TextDocument*>(doc);
+    for (EditorDocument* doc : sourceTabs()) {
+        TextDocument* other = qobject_cast<TextDocument*>(doc->source());
         if (!other || other == text) continue;
         DiffOrigin tab;
         tab.kind = DiffOrigin::originTab;
@@ -3771,7 +3802,7 @@ void CyberiadaSMEditorWindow::slotCompareText(TextDocument* text)
 void CyberiadaSMEditorWindow::slotCompare()
 {
     commitPendingEdit();
-    if (TextDocument* text = currentText()) {
+    if (TextDocument* text = currentFileText()) {
         slotCompareText(text);
         return;
     }
@@ -3831,6 +3862,7 @@ void CyberiadaSMEditorWindow::updateEditActions()
     updateMarkdownActions();
     if (!current) {
         if (currentText()) updateTextActions();
+        else if (currentData()) updateDataActions();
         else updateDiffActions();
         return;
     }
@@ -3951,14 +3983,15 @@ CyberiadaSMEditorWindow::~CyberiadaSMEditorWindow()
     current = nullptr;
     active = nullptr;
     sceneView = nullptr;
-    for (EditorDocument* doc : documents) {
+    m_dataProperties->setDescription(nullptr);
+    // a stack with steps signals its clean state as it goes, to a window half gone
+    qDeleteAll(m_tabLinks);
+    m_tabLinks.clear();
+    while (!documents.isEmpty()) {
+        EditorDocument* doc = documents.takeFirst();
         documentStack->removeWidget(doc->page());
-        // a stack with steps signals its clean state as it goes, to a window half gone
-        doc->undoStack()->disconnect(this);
-        doc->disconnect(this);
-        delete doc;
+        deleteDocument(doc);
     }
-    documents.clear();
     delete clipboardElement;
 }
 
@@ -4023,7 +4056,7 @@ void CyberiadaSMEditorWindow::closeEvent(QCloseEvent* event)
         return;
     }
     // every modified document asks in turn; a cancel keeps the editor open
-    for (EditorDocument* doc : documents) {
+    for (EditorDocument* doc : sourceTabs()) {
         if (!confirmDiscard(doc)) {
             event->ignore();
             return;
@@ -4146,6 +4179,8 @@ void CyberiadaSMEditorWindow::applyDocks()
     const SettingsManager& sm = SettingsManager::instance();
     // before the first tab: the docks of a diagram
     int docks = active ? modeTraits(active->mode()).docks : modeDockTree | modeDockProperties;
+    updateDataProperties();
+    if (m_dataProperties && m_dataProperties->description()) docks |= modeDockProperties;
     const struct {
         QDockWidget* dock;
         QAction* entry;
@@ -4381,7 +4416,7 @@ void CyberiadaSMEditorWindow::openRecentFile(const QString& path)
 void CyberiadaSMEditorWindow::slotFileSave()
 {
     commitPendingEdit();
-    if (TextDocument* text = currentText()) {
+    if (TextDocument* text = currentFileText()) {
         if (!text->hasFile()) {
             slotFileSaveAs();
             return;
@@ -4410,7 +4445,7 @@ void CyberiadaSMEditorWindow::slotFileSaveAs()
 {
     commitPendingEdit();
     // a text proposes the extension of its mode (EDIT-MODE-13)
-    if (TextDocument* text = currentText()) {
+    if (TextDocument* text = currentFileText()) {
         QString extension = modeExtension(text->mode());
         QString proposed = text->hasFile() ? text->filePath() :
             QDir(SettingsManager::instance().getLastDirectory()).filePath(tr("untitled") + extension);
@@ -4764,6 +4799,11 @@ void CyberiadaSMEditorWindow::slotNewChoise() {}
 
 void CyberiadaSMEditorWindow::slotDeleteElement()
 {
+    if (DataDocument* table = currentData()) {
+        QString error;
+        if (table->canRemove() && !table->removeSelected(&error)) QMessageBox::warning(this, tr("Delete"), error);
+        return;
+    }
     if (!current) return;   // a text tab has no canvas
     if (model()->isArchitecture()) {
         QString error;
@@ -4854,6 +4894,11 @@ void CyberiadaSMEditorWindow::slotCopy()
     }
     if (TextDiffDocument* diff = currentTextDiff()) {
         diff->focusedPane()->copy();
+        return;
+    }
+    if (DataDocument* table = currentData()) {
+        const DataView* stores = m_dataProperties->view();
+        QApplication::clipboard()->setText((stores && stores->hasFocus() ? stores : table->view())->copyText());
         return;
     }
     if (!current || scene()->selectedItems().isEmpty()) return;
@@ -4980,7 +5025,7 @@ bool CyberiadaSMEditorWindow::pluginContext(EditorDocument* doc, PluginRunContex
     context->documentPath = doc->hasFile() ? QFileInfo(doc->filePath()).absoluteFilePath() : QString();
     context->modified = !doc->isClean();
     // a text: input.<ext> in UTF-8, the format its mode (EDIT-PLUG-57)
-    if (TextDocument* text = qobject_cast<TextDocument*>(doc)) {
+    if (TextDocument* text = qobject_cast<TextDocument*>(doc->source())) {
         context->text = true;
         context->extension = modeExtension(text->mode());
         context->documentFormat = text->mode();
@@ -5089,7 +5134,7 @@ void CyberiadaSMEditorWindow::setPluginLock(EditorDocument* doc, bool on, bool s
         diagram->model()->setLocked(on);
         // a session keeps select and zoom (EDIT-PLUG-41)
         diagram->view()->setInteractive(!on || session);
-    } else if (TextDocument* text = qobject_cast<TextDocument*>(doc)) {
+    } else if (TextDocument* text = qobject_cast<TextDocument*>(doc->source())) {
         text->setLocked(on);
     }
 }
@@ -5240,7 +5285,7 @@ EditorDocument* CyberiadaSMEditorWindow::applyPluginResult(PluginRunner* run, Ed
 
     EditorDocument* target = doc;
     CyberiadaSMEditorDocument* diagram = qobject_cast<CyberiadaSMEditorDocument*>(doc);
-    TextDocument* text = qobject_cast<TextDocument*>(doc);
+    TextDocument* text = qobject_cast<TextDocument*>(doc->source());
     QString step = tr("Plugin: %1").arg(action.label);
     if (action.result == PluginAction::resultReplace && text) {
         // the whole text as one step (EDIT-PLUG-57)
@@ -5671,9 +5716,11 @@ void CyberiadaSMEditorWindow::slotDiagnosticActivated(EditorDocument* doc,
 
 void CyberiadaSMEditorWindow::slotLineActivated(EditorDocument* doc, int line, int column)
 {
-    TextDocument* text = qobject_cast<TextDocument*>(doc);
-    if (!text || !documents.contains(doc)) return;
-    setCurrentDocument(doc);
+    if (!doc || !documents.contains(doc)) return;
+    if (showInTable(qobject_cast<DataDocument*>(doc), line, column)) return;
+    TextDocument* text = qobject_cast<TextDocument*>(doc->source());
+    if (!text) return;
+    showText(text);
     text->goToLine(line, column);
 }
 

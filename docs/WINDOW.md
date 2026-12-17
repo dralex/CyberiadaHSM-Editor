@@ -1,6 +1,7 @@
 # The Editor Window — Documents and Tabs
 
-**Document version:** 0.36 (2026-12-15) — the Project dock and menu (`EDIT-PROJ-2/3`); 0.35
+**Document version:** 0.37 (2026-12-17) — two tabs of one document, a data description and its
+table (`EDIT-DATA-9`); 0.36 (2026-12-15) — the Project dock and menu (`EDIT-PROJ-2/3`); 0.35
 (2026-12-13) — the disk bar of a tab without edits and the tab
 mark (`EDIT-DOC-14/15/20`); 0.34 (2026-11-30) — the Repository dock's folder, branch and actions
 lines over its tabs, the filters inside Files, Fetch, Pull, Push and Merge (`EDIT-GIT-24..31`),
@@ -88,6 +89,8 @@ CyberiadaSMEditorWindow (QMainWindow)                                   GLOBAL
  |
  +-- EditorDocument (QObject): mode, read-only flag, title marker, page    PER DOCUMENT
  |     DiffDocument, TextDocument: docs/MODES.md
+ |     DataDocument (docs/ARCH.md): source() is the TextDocument of its file, which lives while one
+ |     of the two tabs is open; sourceTabs() counts the two once (the disk, the saves, the prompts)
  +-- CyberiadaSMEditorDocument (EditorDocument): HSM, FA, HSM inspection
        model : CyberiadaSMModel         the document tree, the undo stack, the file path
        scene : CyberiadaSMEditorScene   the canvas items (parent: the document)
@@ -136,7 +139,8 @@ setCurrentDocument(doc)
 | New, Open, Open Recent, Exit, Preferences, About | global | New > HSM diagram, FA diagram, Text file = a new tab in that mode; Open = replace a clean untitled tab, else a new tab, the mode by the file (`EDIT-MODE-5/13`), its dialog on the file type and in the folder of the active tab, the inspection box an inspection tab; an open path activates its tab; the interface language of the Preferences applies at the next start (`EDIT-UI-1`) |
 | Grid, Snap, Service objects, Transition text, FA symbols, Log session | global | settings; every scene listens to `SettingsManager` |
 | Document > Mode, Read-only | document | the mode and the flag of the active tab (`EDIT-DOC-6`, `EDIT-MODE-1..7`); HSM inspection and Compare with... open tabs of their own |
-| Document > Check, Geometry, Refresh | document | Check on an FA and a Markdown tab (`EDIT-MD-8`), Geometry and Refresh on a diff tab (`EDIT-MODE-9..12`), Refresh on a text diff tab |
+| Document > Open as Table, Open as Text | document | the other tab of the same data description, at the same place (`EDIT-DATA-9`) |
+| Document > Check, Geometry, Refresh | document | Check on an FA, a Markdown tab (`EDIT-MD-8`) and both tabs of a data description (`EDIT-DATA-1`), Geometry and Refresh on a diff tab (`EDIT-MODE-9..12`), Refresh on a text diff tab |
 | Document > Next Change, Previous Change, Ignore Whitespace | document | the current row of the change list of a diff or text diff tab; Ignore Whitespace on a text diff tab (`EDIT-MODE-22/23`) |
 | Armed tool | global | pushed to the active scene on a switch; a scene's own tool change is honoured only from the active scene |
 | Clipboard | global | paste into the active document (`EDIT-DOC-5`) |

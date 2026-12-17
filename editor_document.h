@@ -48,13 +48,16 @@ public:
     // the mode id (EDIT-MODE-1)
     virtual QString          mode() const = 0;
     const ModeTraits&        traits() const { return modeTraits(mode()); }
+    // the document that has the file, the history, the flag, the disk state and the plugin run of
+    // the tab: itself, of a table of data its text (EDIT-DATA-9)
+    virtual EditorDocument*  source() const { return const_cast<EditorDocument*>(this); }
     // the flag of Document > Read-only, off in a new tab
-    bool                     readOnlyFlag() const { return m_readOnly; }
+    bool                     readOnlyFlag() const { return source()->m_readOnly; }
     void                     setReadOnlyFlag(bool on);
     // made from another document and read-only for good (EDIT-ARCH-16)
     virtual bool             isImplicit() const { return false; }
     // the flag, or a mode that is always read-only
-    bool                     isReadOnly() const { return m_readOnly || traits().readOnly; }
+    bool                     isReadOnly() const { return readOnlyFlag() || traits().readOnly; }
     // nothing keeps the edits off: neither the flag, nor the mode, nor a plugin lock
     virtual bool             isEditable() const { return !isReadOnly(); }
 
@@ -83,15 +86,15 @@ public:
     // the file against the disk (EDIT-DOC-13..18, docs/GIT.md): the bytes last read or
     // written and what the bar of the tab says about the file now
     enum DiskStatus { diskOk = 0, diskChanged, diskUnreadable, diskAbsent };
-    const DiskState&         diskState() const { return m_disk; }
+    const DiskState&         diskState() const { return source()->m_disk; }
     // after a read or a write: the file as it is now, the status cleared
     void                     rememberDisk();
     // the same bytes at another time (a touch, a save of the editor)
-    void                     setDiskState(const DiskState& state) { m_disk = state; }
-    DiskStatus               diskStatus() const { return m_diskStatus; }
+    void                     setDiskState(const DiskState& state) { source()->m_disk = state; }
+    DiskStatus               diskStatus() const { return source()->m_diskStatus; }
     void                     setDiskStatus(DiskStatus status);
     // the bar shows a status until Keep dismisses it; a gone file stays modified
-    bool                     diskBarShown() const { return m_diskStatus != diskOk && !m_diskBarDismissed; }
+    bool                     diskBarShown() const { return diskStatus() != diskOk && !source()->m_diskBarDismissed; }
     void                     dismissDiskBar();
     // the undo history holds edits, the disk status aside
     bool                     hasEdits() const;
@@ -106,7 +109,7 @@ public:
     // diagram adds its content and selection, a text has none (EDIT-PLUG-57)
     virtual PluginDocumentFacts pluginFacts() const;
     // the git fact is kept for the path until a save or a scan (EDIT-PLUG-55)
-    void                     dropGitFact() { m_gitValid = false; }
+    void                     dropGitFact() { source()->m_gitValid = false; }
 
     // the page of the document stack and the stack of the undo group
     virtual QWidget*         page() const = 0;

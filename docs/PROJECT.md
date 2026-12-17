@@ -1,6 +1,6 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
+**Document version:** 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
 table of `data.json`, the records with their plots, the active level of a part taken from its
 wiring; 0.8 (2026-12-16), the checks, the implicit view and Create Architecture
 implemented (stage 6); 0.7 (2026-12-16), they are specified in detail; 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
@@ -48,7 +48,7 @@ repository may exist without a project.
 | `ontology` | `.md` | Markdown | the concepts, the laws, the formulas; quantities as TeX inlines (`$k$`, `$R_1$`) |
 | `architecture` | `.graphml`, `gFormat` `Cyberiada-GraphML-Architecture-1.0` | Architecture (new) | the construction: named elements, ports, wires, parameters, allocation |
 | `program` | `.graphml` | HSM or FA | the state machines |
-| `data` | `.json` | JSON (a table view later) | the quantities formally, their representations in code, the stores of the records |
+| `data` | `.json` | its table; File > Open the JSON | the quantities formally, their representations in code, the stores of the records |
 
 The data screen has the quantity registry, needed by the architecture and the sync, and the
 **records** of the measurements, each bound to the revision of the project it was taken with

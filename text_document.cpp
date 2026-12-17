@@ -43,6 +43,7 @@
 #include "cyberiada_constants.h"
 #include "code_editor.h"
 #include "code_highlighter.h"
+#include "data_description.h"
 #include "markdown_objects.h"
 #include "markdown_outline_model.h"
 #include "markdown_view.h"
@@ -280,6 +281,10 @@ void TextDocument::checkText()
     }
     m_editor->setError(m_jsonCheck.ok ? 0 : m_jsonCheck.line, message);
     markFind();
+    const bool data = isJson() && DataModel::isDataDescription(text());
+    if (data == m_dataDescription) return;
+    m_dataDescription = data;
+    emit dataDescriptionChanged();
 }
 
 void TextDocument::showError()
@@ -420,6 +425,30 @@ bool TextDocument::replaceRange(int begin, int end, const QString& text, const Q
     m_editor->setTextCursor(cursor);
     m_editor->ensureCursorVisible();
     return true;
+}
+
+bool TextDocument::replaceRanges(const QList<TextReplacement>& ranges, const QString& label)
+{
+    if (!isEditable()) return false;
+    if (ranges.isEmpty()) return true;
+    m_stepName = label;
+    QTextCursor cursor(m_document);
+    cursor.beginEditBlock();
+    for (const TextReplacement& r : ranges) {
+        cursor.setPosition(r.begin);
+        cursor.setPosition(r.end, QTextCursor::KeepAnchor);
+        cursor.insertText(r.text);
+    }
+    cursor.endEditBlock();
+    m_stepName.clear();
+    checkText();
+    return true;
+}
+
+DataDescription* TextDocument::data()
+{
+    if (!m_data) m_data = new DataDescription(this);
+    return m_data;
 }
 
 TextFillKind TextDocument::fillKind() const
@@ -613,6 +642,7 @@ void TextDocument::setLocked(bool on)
     m_locked = on;
     m_editor->setReadOnly(readOnlyFlag() || on);
     updateModeLine();
+    if (m_data) emit m_data->changed();
 }
 
 bool TextDocument::replaceText(const QString& text, const QString& label)

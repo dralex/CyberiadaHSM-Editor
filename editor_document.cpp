@@ -28,16 +28,17 @@
 
 PluginRunner* EditorDocument::pluginRun() const
 {
-    return m_pluginRun.data();
+    return source()->m_pluginRun.data();
 }
 
 void EditorDocument::setPluginRun(PluginRunner* run)
 {
-    m_pluginRun = run;
+    source()->m_pluginRun = run;
 }
 
 PluginDocumentFacts EditorDocument::pluginFacts() const
 {
+    if (source() != this) return source()->pluginFacts();
     PluginDocumentFacts facts;
     if (!m_gitValid || filePath() != m_gitPath) {
         m_gitPath = filePath();
@@ -52,6 +53,10 @@ PluginDocumentFacts EditorDocument::pluginFacts() const
 
 void EditorDocument::setReadOnlyFlag(bool on)
 {
+    if (source() != this) {
+        source()->setReadOnlyFlag(on);
+        return;
+    }
     // a read-only mode keeps its flag off: leaving the mode leaves no flag behind
     if (on && traits().readOnly) return;
     if (!on && isImplicit()) return;
@@ -63,12 +68,20 @@ void EditorDocument::setReadOnlyFlag(bool on)
 
 void EditorDocument::rememberDisk()
 {
+    if (source() != this) {
+        source()->rememberDisk();
+        return;
+    }
     m_disk = hasFile() ? DiskState::read(filePath()) : DiskState();
     setDiskStatus(diskOk);
 }
 
 void EditorDocument::setDiskStatus(DiskStatus status)
 {
+    if (source() != this) {
+        source()->setDiskStatus(status);
+        return;
+    }
     if (m_diskStatus == status && !m_diskBarDismissed) return;
     m_diskStatus = status;
     m_diskBarDismissed = false;
@@ -77,6 +90,10 @@ void EditorDocument::setDiskStatus(DiskStatus status)
 
 void EditorDocument::dismissDiskBar()
 {
+    if (source() != this) {
+        source()->dismissDiskBar();
+        return;
+    }
     if (m_diskStatus == diskOk || m_diskBarDismissed) return;
     m_diskBarDismissed = true;
     emit diskStatusChanged();
@@ -89,5 +106,5 @@ bool EditorDocument::hasEdits() const
 
 QString EditorDocument::modeMarker(bool window) const
 {
-    return ::modeMarker(mode(), m_readOnly, window, isImplicit());
+    return ::modeMarker(mode(), readOnlyFlag(), window, isImplicit());
 }

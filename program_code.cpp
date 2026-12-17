@@ -47,6 +47,10 @@ inline QString str(const std::string& s)
     return QString::fromStdString(s);
 }
 
+// a string that prints the header of a table (docs/DATA.md, Records), its end of line aside
+const char* const TABLE_HEADER = "\\A\"#\\s*([A-Za-z_]\\w*(?:\\s*;\\s*[A-Za-z_]\\w*)*)\\s*(?:\\\\[rn])*\"\\z";
+const char COLUMN_SEPARATOR = ';';
+
 // "static long int" is long, "long unsigned" is unsigned long
 QString typeName(const QString& specifiers)
 {
@@ -128,6 +132,7 @@ void ProgramCode::add(const QString& text, const Cyberiada::Element* element)
     if (language) {
         for (const CodeSpan& span : CodeStyle::spans(text, codeRoleFormalComment, *language)) {
             const bool silent = span.kind == codeTokenComment || span.kind == codeTokenString;
+            if (span.kind == codeTokenString) tableHeader(text.mid(span.start, span.length), id);
             if (silent) blank(&code, span.start, span.length);
             if (silent || span.kind == codeTokenPreprocessor) blank(&statements, span.start, span.length);
         }
@@ -139,6 +144,16 @@ void ProgramCode::add(const QString& text, const Cyberiada::Element* element)
         if (!names.contains(found)) names.insert(found, id);
     }
     if (language && language->id == LANGUAGE_C) declarations(statements, id);
+}
+
+void ProgramCode::tableHeader(const QString& string, const QString& element)
+{
+    static const QRegularExpression header(TABLE_HEADER);
+    const QRegularExpressionMatch m = header.match(string);
+    if (!m.hasMatch()) return;
+    for (const QString& name : m.captured(1).split(COLUMN_SEPARATOR)) {
+        if (!columns.contains(name.trimmed())) columns.insert(name.trimmed(), element);
+    }
 }
 
 // the declarations of scalars by the words of C, the parameters of the functions left out

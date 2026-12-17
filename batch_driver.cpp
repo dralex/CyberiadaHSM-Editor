@@ -34,6 +34,8 @@
 #include "smeditor_window.h"
 #include "sync_engine.h"
 #include "cyberiadasm_dump.h"
+#include "data_properties_view.h"
+#include "data_stores_model.h"
 #include "batch_script.h"
 #include "cyberiadasm_render.h"
 #include "document_mode.h"
@@ -214,9 +216,13 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 		return pluginCode;
 	}
 
-	// a text tab has its text and no diagram to dump, draw or save as one (EDIT-MODE-16)
-	if (TextDocument* text = win.currentText()) {
-		if (options.dump) {
+	// a text tab has its text and no diagram to dump, draw or save as one (EDIT-MODE-16), a table
+	// of data its rows
+	if (TextDocument* text = win.currentFileText()) {
+		if (options.dump && win.currentData()) {
+			std::cout << "== data" << std::endl;
+			dumpDataDocument(win.currentData(), win.dataProperties()->stores(), std::cout);
+		} else if (options.dump) {
 			std::cout << "== text" << std::endl;
 			dumpTextDocument(text, std::cout);
 		}

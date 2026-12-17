@@ -186,6 +186,11 @@ void CyberiadaSMEditorWindow::openProjectEntry(int entry)
         QMessageBox::warning(this, tr("Project"), project().messages(entry).join('\n'));
         return;
     }
+    if (e.role == ProjectRole::data) {
+        QString error;
+        if (!openTable(e.file, &error)) QMessageBox::warning(this, tr("Project"), error);
+        return;
+    }
     openLinkedFile(e.file, e.fragment);
 }
 

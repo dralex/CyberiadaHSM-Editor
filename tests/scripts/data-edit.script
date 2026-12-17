@@ -1,0 +1,19 @@
+# every edit of a quantity and of a code name; the table shows them
+open-table
+set-quantity t_wait title The pause of a step
+set-quantity t_wait value 1.5 ± 0.1
+set-quantity t_wait range 1 ... 3
+rename-quantity n_max n_lim
+set-quantity n_lim kind observed
+new-quantity U
+set-quantity U tex U_{in}
+set-quantity U unit mV
+set-quantity U kind given
+set-quantity U value 1.65
+new-code U_UV U constant long
+set-code U_UV unit uV
+new-code u U variable int
+set-code u scale 10
+rename-code u u_x10
+rename-code WAIT_MS PAUSE_MS
+delete-code LIMIT

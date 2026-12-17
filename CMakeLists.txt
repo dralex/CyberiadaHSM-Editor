@@ -166,7 +166,7 @@ add_library(CyberiadaEditorCore STATIC
   smeditor_window_project.cpp
   smeditor_window_check.cpp
   smeditor_window_implicit.cpp
-  smeditor_window_sync.cpp
+  smeditor_window_sync.cpp smeditor_window_data.cpp
   document_mode.h document_mode.cpp
   editor_document.h editor_document.cpp
   text_document.h text_document.cpp
@@ -188,6 +188,16 @@ add_library(CyberiadaEditorCore STATIC
   si_units.h si_units.cpp
   tex_symbol.h tex_symbol.cpp
   data_model.h data_model.cpp
+  json_edit.h json_edit.cpp
+  data_edit.h data_edit.cpp
+  data_description.h data_description.cpp
+  data_context.h data_context.cpp
+  data_tree_model.h data_tree_model.cpp
+  data_table_model.h data_table_model.cpp
+  data_stores_model.h data_stores_model.cpp
+  data_view.h data_view.cpp
+  data_document.h data_document.cpp
+  data_properties_view.h data_properties_view.cpp
   program_code.h program_code.cpp
   element_library.h element_library.cpp
   platform_catalog.h platform_catalog.cpp
@@ -242,7 +252,7 @@ add_library(CyberiadaEditorCore STATIC
   batch_driver.h batch_driver.cpp
   batch_script.h batch_script.cpp
   batch_git.h batch_git.cpp
-  batch_project.h batch_project.cpp
+  batch_project.h batch_project.cpp batch_data.h batch_data.cpp
   cyberiadasm_dump.h cyberiadasm_dump.cpp
   cyberiadasm_render.h cyberiadasm_render.cpp
   dotsignal.h dotsignal.cpp

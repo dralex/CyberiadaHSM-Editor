@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
+**Document version:** 0.21 (2026-12-17), stage 7d, the table of a data description, done; 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
 0.19 (2026-12-17), stage 7 specified: the data model and its two tabs, the
 sync with the active level found in the wiring, the recorder, the Records tab with the plots; the
 stages 8 and 9 joined to it; 0.18 (2026-12-16), the board pin behind the parts in series, the renamed
@@ -744,19 +744,30 @@ value of its quantity; the rules of the format are its own (DATA-1..3, 13).
 
 ```
  TextDocument: the text, the undo stack, the file, the disk state         the tabs [JSON] and [table]
-   │ a change ─ JSON_CHECK_DELAY_MS ─► DataModel::parse(text) ──┬─► DataTableModel ─► the table
-   │                                                            ├─► DataPropertiesView ─► the Properties
-   │                                                            └─► Checks, SyncEngine
-   ◄─ replaceRanges({begin, end, text}..., label) ◄─ JsonEdit: set, insert, remove, rename a member
-      one undo step                                  (json_text.h: only the characters of the value)
+   │ a change ─ JSON_CHECK_DELAY_MS, an edit of a cell or an undo at once
+   ▼
+ DataDescription (data_description.h): the DataModel of the last valid text, its JSON error
+   │    ├─► DataTableModel ──► DataView: the table       ─┐  DataTreeModel: the rows as cells, those that
+   │    │     ▲                                           │  stay kept with the selection
+   │    │   DataContext: the values of `from`, the        │  DataView: a line, a list or a folder edits
+   │    │   programs of a code name, the completions      │  a cell, a refusal keeps it open
+   │    └─► DataStoresModel ─► DataPropertiesView        ─┘
+   ◄─ replaceRanges(ranges, label) ◄─ JsonEdit ◄─ DataEdit: the edits by name and their refusals,
+      one undo step                                         of the cells and of the batch verbs
 ```
+
+* `DataEdit` (`data_edit.h`) knows the rules of the format (a kind without a value, a renamed id), `JsonEdit`
+  (`json_edit.h`) the characters: set, insert, remove, rename or move a member. Both work on a text,
+  without a GUI.
+* `DataContext` (`data_context.h`) reads the files of the project as the checks do. It belongs to the
+  table, so a tab in the background costs nothing: the table is read again when it is shown.
 
 * A description links the project it is in; a JSON that names the format and is not linked is checked
   alone, as outside a project.
 * `DataDocument` is an `EditorDocument` over the `TextDocument` of its file: the path, the undo
   stack, the clean state, the save, the reload, the disk state and the read-only flag are those of
-  the text. The `TextDocument` lives while one of its tabs is open; the window closes, saves and
-  watches the two as one document (`EDIT-DATA-9`).
+  the text (`EditorDocument::source()`). The `TextDocument` lives while one of its tabs is open, with a
+  tab or without; the window closes, saves and watches the two as one document (`EDIT-DATA-9`).
 * The Properties dock shows `DataPropertiesView` (`data_properties_view.h`) in the modes `data`,
   `json` of a data description, `record` and `records`, the panel of the diagrams elsewhere.
 
@@ -920,7 +931,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 7a | the design of the data screen; the specs | 6; done |
 | 7b | DataModel, ProgramCode, DATA-1..13 in F7 and Check Project; done | 7a |
 | 7c | the active level in the drivers of hsm-to-c; ProjectFiles, SyncEngine, Sync Configuration..., PROG-4, the marks *out of sync*; done | 7b |
-| 7d | JsonEdit, the table tab, the Properties of a data description | 7b, 7c (the literals, the states of the programs) |
+| 7d | JsonEdit, DataEdit, the table tab, the Properties of a data description, the verbs; done | 7b, 7c (the literals, the states of the programs) |
 | 7e | the scenario of the hsm-to-c session; the protocol 2, the Recorder, CsvStore, the record tab, DATA-14, DATA-15 | 7b |
 | 7f | the Records tab; JKQtPlotter, the plots | 7e |
 | 8 | the frames of the formalised quantities (`EDIT-DATA-2`) | 7b |

@@ -34,6 +34,7 @@
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_editor_document.h"
 #include "text_document.h"
+#include "data_document.h"
 #include "diff_document.h"
 #include "project_model.h"
 #include "repository_service.h"
@@ -54,6 +55,7 @@ class QTreeWidgetItem;
 class PluginsMenu;
 class PluginDock;
 class FindBar;
+class DataPropertiesView;
 class DiskBar;
 class RepositoryView;
 struct NewProject;
@@ -138,6 +140,24 @@ public:
     EditorDocument*         currentTab() const { return active; }
     CyberiadaSMEditorDocument* currentDocument() const { return current; }
     TextDocument*           currentText() const { return qobject_cast<TextDocument*>(active); }
+    // the table of a data description (smeditor_window_data.cpp, EDIT-DATA-9)
+    DataDocument*           currentData() const { return qobject_cast<DataDocument*>(active); }
+    // the text of a text tab or of a table
+    TextDocument*           currentFileText() const
+                                { return active ? qobject_cast<TextDocument*>(active->source()) : nullptr; }
+    // the open table of a text, null for none
+    DataDocument*           tableOf(const TextDocument* text) const;
+    // the table of the text, opened when there is none, and its text tab: made active
+    DataDocument*           showTable(TextDocument* text);
+    void                    showText(TextDocument* text);
+    // a data description opens as its table, a file that is none as its text
+    bool                    openTable(const QString& path, QString* error);
+    // Document > Open as Table, Open as Text: of the active tab, at the same place
+    bool                    openAsTable(QString* error);
+    bool                    openAsText(QString* error);
+    DataPropertiesView*     dataProperties() const { return m_dataProperties; }
+    // the other tab of the same document, null for none
+    EditorDocument*         otherTab(const EditorDocument* doc) const;
     // Insert Image of a Markdown tab on a file, or on a pasted image when source is empty:
     // the dialog, the copy and the line (EDIT-MD-2/3)
     void                    insertImage(TextDocument* text, const QString& source, const QImage& pasted);
@@ -408,6 +428,7 @@ private:
     // the actions of a text tab and of a diff tab (EDIT-MODE-15)
     void                    updateTextActions();
     void                    updateDiffActions();
+    void                    updateDataActions();
     // the switches of the canvas view: off in a text tab (EDIT-MODE-15)
     void                    enableCanvasSwitches(bool on);
     // the inserts of a Markdown tab, the fill of a Markdown or a Plain text tab and their
@@ -590,6 +611,27 @@ public slots:
 
 private:
     QList<EditorDocument*>  documents;
+    // the connections of a tab end with it: a text and its table share their signals
+    QHash<EditorDocument*, QObject*> m_tabLinks;
+    // one tab of each document: a text and its table are one
+    QList<EditorDocument*>  sourceTabs() const;
+    // the clean untitled tab the user is in, with no plugin run: it gives way to an opened file
+    EditorDocument*         untitledTab() const;
+    // a text without a tab yet
+    TextDocument*           createTextDocument(const QString& mode);
+    void                    deleteDocument(EditorDocument* doc);
+    // the table of data (smeditor_window_data.cpp)
+    DataPropertiesView*     m_dataProperties = nullptr;
+    QAction*                actionOpenAsTable = nullptr;
+    QAction*                actionOpenAsText = nullptr;
+    void                    initDataTabs();
+    void                    updateDataTabActions();
+    // a value is being typed in the table or in the Properties: saved with the others
+    bool                    isCellOpen() const;
+    void                    updateDataProperties();
+    void                    showDataError(DataDocument* table);
+    // the place of a finding in the table of the file; false when its text is to show it
+    bool                    showInTable(DataDocument* table, int line, int column);
     // the active tab, and its diagram (null for a text tab)
     EditorDocument*         active = nullptr;
     CyberiadaSMEditorDocument* current = nullptr;

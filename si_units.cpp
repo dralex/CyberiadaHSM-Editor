@@ -76,6 +76,17 @@ SiUnit SiUnit::read(const QString& unit)
     return result;
 }
 
+QStringList SiUnit::names()
+{
+    QStringList names;
+    names << UNIT_ONE << UNIT_PERCENT << UNIT_DEGREE;
+    for (const char* base : BASE_UNITS) {
+        names << base;
+        for (const SiPrefix& p : PREFIXES) names << QLatin1Char(p.letter) + QString(base);
+    }
+    return names;
+}
+
 double SiUnit::convert(double value, const SiUnit& to) const
 {
     const int power = exponent - to.exponent;

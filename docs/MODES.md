@@ -3,7 +3,7 @@
 **Document version:** 0.26 (2026-12-17) — stages 1 to 9 implemented (see Stages); 0.16: the
 text toolbar and the Markdown tools of a text tab (`EDIT-MD-1..12`, `docs/MARKDOWN.md`, Tools);
 0.17: the outline dock of a Markdown tab (`EDIT-MD-13..17`); 0.18: the fill of a Markdown and a
-Plain text tab (`EDIT-MD-18..23`); 0.19: the mode line of a source editor (`EDIT-MODE-31`); 0.20: Insert Formula (`EDIT-MD-24..27`); 0.21: the indentation (`EDIT-INDENT-1..9`); 0.22: the code blocks of Markdown indented by their language (`EDIT-INDENT-10`); 0.23: Return starts the next item of a Markdown list (`EDIT-INDENT-11`); 0.24: Check of an architecture and of a program (`EDIT-ARCH-15`, `EDIT-PROJ-13`); 0.25: the implicit view of a program (`EDIT-ARCH-16`); 0.26: the modes of the data description and of the records, specified (`EDIT-DATA-6`, `7`, `9`).
+Plain text tab (`EDIT-MD-18..23`); 0.19: the mode line of a source editor (`EDIT-MODE-31`); 0.20: Insert Formula (`EDIT-MD-24..27`); 0.21: the indentation (`EDIT-INDENT-1..9`); 0.22: the code blocks of Markdown indented by their language (`EDIT-INDENT-10`); 0.23: Return starts the next item of a Markdown list (`EDIT-INDENT-11`); 0.24: Check of an architecture and of a program (`EDIT-ARCH-15`, `EDIT-PROJ-13`); 0.25: the implicit view of a program (`EDIT-ARCH-16`); 0.26: the modes of the data description and of the records, specified (`EDIT-DATA-6`, `7`, `9`); 0.27: the table of a data description (`EDIT-DATA-9`).
 The requirements are `EDIT-MODE-1..28` in `EDITOR-SPEC.md` §4.14, the plugin parts
 `EDIT-PLUG-56..60`.
 
@@ -51,11 +51,12 @@ CyberiadaSMEditorWindow                                                         
 | a language | `c`, `cpp`, `csharp`, `json`, `python`, a plugin's (`lua`) | CodeEditor | the toolbar hidden | none | `[C++]` ... |
 
 * The mode Architecture `arch` (canvas; the architecture tools; tree, properties; `[arch]`, the
-  implicit view of a program `[arch, implicit]`) is described in `docs/ARCH.md`. Specified there and in
-  `docs/DATA.md`, not implemented, each with the properties dock: Data `data` (the table of a data
-  description, a second tab of the document of its JSON; `[table]`), Record `record` (a record,
-  read-only; `[record]`) and Records `records` (the records and their plot, no file; `[records]`).
-  They are no entries of Document > Mode.
+  implicit view of a program `[arch, implicit]`) is described in `docs/ARCH.md`.
+* The mode Data `data` is the table of a data description (`docs/DATA.md`, The two tabs;
+  `[table]`, the properties dock), a second tab of the document of its JSON: Document > Open as
+  Table and Open as Text go from one to the other. Specified there, not implemented, each with the
+  properties dock: Record `record` (a record, read-only; `[record]`) and Records `records` (the
+  records and their plot, no file; `[records]`). They are no entries of Document > Mode.
 * A language mode is a language file: a built-in one of `syntax/`, or one a plugin brings in
   its `languages` (`EDIT-PLUG-60`, `PLUGINS.md` Discovery) — a new language needs no rebuild.
   Its stem is the id, its `name` the marker; the file gains `extensions`, the ones Open
@@ -342,6 +343,7 @@ File                              Document
                      C, C++,                        ( ) Plain text
                      C#, JSON,                      ( ) Markdown
                      Python                         Code > ( ) C ( ) C++ ( ) C# ( ) JSON ( ) Python
+                                     Open as Table   Open as Text     (a data description)
                                      [ ] Read-only
                                      Language >  Markup >
                                      Properties...
@@ -358,7 +360,8 @@ Edit > Insert Image..., Insert Diagram..., Insert Link..., Insert Formula...
   Inspector mode is gone.
 * A Mode entry the tab cannot reach is disabled; Read-only is checked and disabled in an
   inspection or a diff tab; Geometry and Refresh act on a diff tab only; Check on an FA, a
-  Markdown, an architecture tab and a state machine of a described platform (`docs/ARCH.md`) only; the inserts and Update Diagram Images on a Markdown tab only.
+  Markdown, an architecture tab and a state machine of a described platform (`docs/ARCH.md`) only; the inserts and Update Diagram Images on a Markdown tab only; Open as Table on the JSON of a data
+  description, Open as Text on its table (`EDIT-DATA-9`).
 * Properties... selects the Document element in the structure tree and the properties.
 
 ## Plugins
@@ -382,11 +385,12 @@ Edit > Insert Image..., Insert Diagram..., Insert Link..., Insert Formula...
 | `new-document [<mode>]` | a new untitled tab in the mode (`hsm` by default) |
 | `mode <id>` | Document > Mode; `inspection` opens the inspection tab |
 | `read-only on\|off` | Document > Read-only |
+| `open-table`, `open-text` | Document > Open as Table, Open as Text (`docs/DATA.md`) |
 | `compare <index\|title\|file>` | a diff tab: the base given, the active tab the target |
 | `geometry on\|off`, `refresh` | Document > Geometry, Refresh of the active diff tab |
 | `--inspect` | the command-line files open in inspection tabs |
 | `--dump-tabs` | `i <title>[*] <mode>[ ro] [active]`, `implicit` in the place of `ro` for the implicit view of a program |
-| `--dump` | a text tab: `== text`, a JSON one with `error:`; a diff tab: `== diff` (the pairs and their flags) |
+| `--dump` | a text tab: `== text`, a JSON one with `error:`; a diff tab: `== diff` (the pairs and their flags); a table of data: `== data` |
 | `--export <file>.pdf` | a Markdown tab: the rendered PDF; another export of a text tab is a usage error |
 | `insert-image`, `insert-diagram`, `insert-link`, `update-diagram-images`, `check`, `preview` | the Markdown tools (`EDIT-MD-12`) |
 

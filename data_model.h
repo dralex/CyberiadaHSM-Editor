@@ -29,6 +29,7 @@
 #include <QList>
 #include <QMap>
 #include <QString>
+#include <QStringList>
 
 struct JsonNode;
 struct SiUnit;
@@ -45,12 +46,17 @@ struct DataFinding {
 
 // the fields of an entry with the places of their values in the text
 struct DataFields {
-    // of the key of the entry
-    int                 position = 0;
-    QHash<QString, int> places;
+    // of the key of the entry, and the end of its value
+    int                     position = 0;
+    int                     end = 0;
+    QHash<QString, int>     places;
+    // as written, a string without its quotes
+    QHash<QString, QString> texts;
 
     // of the value of a field, of the entry without it
-    int place(const QString& field) const { return places.value(field, position); }
+    int     place(const QString& field) const { return places.value(field, position); }
+    bool    has(const QString& field) const { return places.contains(field); }
+    QString text(const QString& field) const { return texts.value(field); }
 };
 
 struct DataQuantity: public DataFields {
@@ -71,9 +77,12 @@ struct DataQuantity: public DataFields {
     // [<architecture file>#]<element>.<parameter>
     QString from;
     QString ontology;
+    // empty for the default
+    QString storage;
 
     // read or computed at run time: no value to write
-    bool    computed() const;
+    bool    computed() const { return isComputed(kind); }
+    static bool isComputed(const QString& kind);
 };
 
 struct DataCode: public DataFields {
@@ -114,7 +123,8 @@ struct DataType {
     // the integer type of the size holds the value
     bool    holds(double value, int size) const;
 
-    static DataType read(const QString& name);
+    static DataType    read(const QString& name);
+    static QStringList names();
 };
 
 // a value; a text that is not JSON or no data description has no entries
@@ -130,7 +140,20 @@ public:
     const QList<DataStore>&    stores() const { return m_stores; }
     // the rules of the format: DATA-1..3, 13
     const QList<DataFinding>&  findings() const { return m_findings; }
+    // as written
+    const QString&             format() const { return m_format; }
+    // the first one is the default; without any, the one a project has then
+    QList<DataStore>           storesInUse() const;
     const DataQuantity*        quantity(const QString& id) const;
+    const DataCode*            codeName(const QString& name) const;
+
+    // the choices of the format
+    static QStringList         kinds();
+    static QStringList         roles();
+    static QStringList         storages();
+    static QStringList         drivers();
+    // [<architecture file>#]<element>.<parameter>
+    static bool                isParameter(const QString& from);
     // the line and the column of a position, from 1
     void                       place(int position, int* line, int* column) const;
 
@@ -165,6 +188,7 @@ private:
                                       const char* const (&list)[N], QString* value);
 
     QString                    m_text;
+    QString                    m_format;
     QList<DataQuantity>        m_quantities;
     QList<DataCode>            m_code;
     QList<DataStore>           m_stores;

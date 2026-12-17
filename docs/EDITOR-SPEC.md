@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.117 (2026-12-17), Sync Configuration... with the active level of the wiring implemented
+**Document version:** 0.118 (2026-12-17), the table of a data description implemented (stage 7d, `EDIT-DATA-9..13`, `EDIT-DATA-1` in
+the table, its docks in `EDIT-UI-6`, the entries of the dock and of the menu in `EDIT-PROJ-2`, `3`); 0.117 (2026-12-17), Sync Configuration... with the active level of the wiring implemented
 (stage 7c, `EDIT-PROJ-7`, `EDIT-PROJ-14`, of `EDIT-PROJ-2` the marks *out of sync*, of `EDIT-PROJ-9` `project sync`);
 0.116 (2026-12-17), the checks of the data descriptions implemented (stage 7b,
 `EDIT-DATA-1`, `EDIT-PROJ-13` with DATA-10 and DATA-11); 0.115 (2026-12-17), stage 7 specified:
@@ -2851,7 +2852,7 @@ pushed again; a level holds its
 
 The data description and the records of the measurements (`docs/DATA.md`); the architecture
 is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemented: `EDIT-DATA-1`
-for the JSON tab (stage 7b); the rest follows with the stages 7d-7f.
+(stages 7b and 7d), `EDIT-DATA-9..13` (stage 7d); the rest follows with the stages 7e, 7f and 8.
 
 - `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a tab of a data description, its JSON or its
   table, runs DATA-1..14 on the text as edited; the findings go to the Diagnostics with their
@@ -2893,9 +2894,10 @@ for the JSON tab (stage 7b); the rest follows with the stages 7d-7f.
 - `EDIT-DATA-9` MUST [A]: a data description opens in two tabs, its JSON and its table (the mode
   `data`), views of one document: an edit in one shows in the other at once, the unsaved mark,
   Save, Undo, the read-only flag and the bar of the disk (`EDIT-DOC-15`) are common, closing one of
-  them asks nothing. Document > Open as Table and Open as Text go to the other one. The dock and
-  Project > Data Description open the table, File > Open the JSON. While the text is not valid JSON
-  the table keeps its last rows, read-only, with a bar that names the error. *DATA.md; design*
+  them asks nothing; Compare compares the text. Document > Open as Table and Open as Text go to the other one. The dock and
+  Project > Data Description open the table (a file that is no valid JSON its text), File > Open the
+  JSON. While the text is not valid JSON the table keeps its last rows, read-only, with a bar that
+  names the error and goes to it. In batch `open-table` and `open-text`. *DATA.md; design*
 - `EDIT-DATA-10` MUST [A]: the table has a row per quantity in the order of the file (the id, the
   symbol, the title, the value with its uncertainty or its `from`, the unit, the kind, the
   programs), expanded to its other fields and its code names with their role, type, unit,
@@ -2907,7 +2909,8 @@ for the JSON tab (stage 7b); the rest follows with the stages 7d-7f.
   open with the reason. *DATA.md; design*
 - `EDIT-DATA-12` MUST [A]: an edit of the table or of the Properties is one undo step that changes
   only the characters of its value: the order, the spaces and the lines of the other members stay
-  as written. *DATA.md; design*
+  as written. The batch verbs (`docs/DATA.md`, The batch verbs of the data) make the same edits in
+  either tab. *DATA.md; design*
 - `EDIT-DATA-13` MUST [A]: the programs that contain a code name show as their icons, the name, the
   code name and the value in the tooltip, marked when out of sync; a click opens the program
   and selects the element with the name. The Properties of both tabs show the format and the stores of

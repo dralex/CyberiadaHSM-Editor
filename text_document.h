@@ -28,7 +28,7 @@
 #include <QPersistentModelIndex>
 
 #include "editor_document.h"
-#include "json_text.h"
+#include "json_edit.h"
 #include "text_fill.h"
 #include "text_indent.h"
 #include "markdown_outline.h"
@@ -42,6 +42,7 @@ class CodeEditor;
 class MarkdownView;
 class MarkdownOutlineModel;
 class CodeHighlighter;
+class DataDescription;
 
 // A text tab (docs/MODES.md, Text tabs): the text in UTF-8, highlighted by its
 // mode; a read-only Markdown tab shows the rendered document (EDIT-MODE-13/14), a
@@ -90,6 +91,9 @@ public:
     // [begin, end) of the text replaced, one undo step of the label, the cursor after it
     // (EDIT-MD-25); false when the text is not editable or the range is not in it
     bool             replaceRange(int begin, int end, const QString& text, const QString& label);
+    // the ranges one after the other, each in the text the ones before it left, one undo step of
+    // the label, the cursor where it was (EDIT-DATA-12); false when the text is not editable
+    bool             replaceRanges(const QList<TextReplacement>& ranges, const QString& label);
     // a Markdown text fills as Markdown, a Plain text as plain, the other modes never
     // (EDIT-MD-18/23)
     TextFillKind     fillKind() const;
@@ -150,6 +154,10 @@ public:
     const JsonCheck& jsonCheck() const { return m_jsonCheck; }
     // check the text now (EDIT-MODE-26)
     void             checkText();
+    // a JSON that names the format of the data descriptions, as of its last check (EDIT-DATA-9)
+    bool             isDataDescription() const { return m_dataDescription; }
+    // what the text describes, for its table and its Properties; made when first asked
+    DataDescription* data();
     // a link target of the Markdown source opened (EDIT-MODE-28): a #anchor on its heading's
     // line, a file the editor opens by openFileRequested with its #fragment (EDIT-MD-10), another
     // file or a site by the system
@@ -188,6 +196,8 @@ signals:
     void             editFormulaRequested(int position);
     // the outline read from the text (EDIT-MD-14)
     void             outlineRead();
+    // the text became a data description or is none any more
+    void             dataDescriptionChanged();
 
 protected:
     void             applyReadOnlyFlag(bool on) override;
@@ -256,6 +266,8 @@ private:
     // the source block the preview last followed
     int              m_previewBlock = -1;
     JsonCheck        m_jsonCheck;
+    bool             m_dataDescription = false;
+    DataDescription* m_data = nullptr;
     MarkdownOutlineModel* m_outline = nullptr;
     QTimer*          m_outlineTimer;
     bool             m_outlineDirty = false;

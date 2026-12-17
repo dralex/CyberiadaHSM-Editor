@@ -77,6 +77,9 @@ public:
     // of the File column are relative to it
     void          showDiagnostics(const QList<PluginDiagnostic>& diagnostics, EditorDocument* doc,
                                   const QString& folder = QString());
+    // a tab of the findings closes, the other one of its document shows them
+    void          moveDiagnostics(const EditorDocument* from, EditorDocument* to)
+                      { if (diagnosticsDocument == from) diagnosticsDocument = to; }
     // the findings of the file describe it as it was
     void          fileEdited(const QString& file);
 

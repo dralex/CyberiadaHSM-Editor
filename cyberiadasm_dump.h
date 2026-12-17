@@ -54,8 +54,13 @@ void dumpStack(CyberiadaSMModel* model, std::ostream& os);
 void dumpTabs(CyberiadaSMEditorWindow* win, std::ostream& os);
 
 class TextDocument;
+class DataDocument;
+class DataStoresModel;
 // the active text tab: its mode, its file, its state and its lines (EDIT-MODE-16)
 void dumpTextDocument(const TextDocument* doc, std::ostream& os);
+// the table of a data description and its Properties, read now: a row per line with its cells,
+// the greyed ones in brackets, under a code name its programs (docs/DATA.md)
+void dumpDataDocument(DataDocument* doc, DataStoresModel* stores, std::ostream& os);
 // the outline of a Markdown tab read now, a row per line indented by its level; (none) for
 // another tab or none (EDIT-MD-17)
 void dumpOutline(TextDocument* doc, std::ostream& os);

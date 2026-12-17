@@ -1,0 +1,4 @@
+# the flag is of both tabs
+read-only on
+open-table
+set-quantity t_wait value 3

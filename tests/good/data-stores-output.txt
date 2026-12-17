@@ -1,0 +1,37 @@
+== tabs
+count: 2
+0 data.json* json
+1 data.json* data active
+== data
+file: data.json
+modified: yes
+error: none
+t_wait | t_w | The time of a wait | 2.5 | s | method
+  range |  | (–)
+  source |  | record:lab/run-1
+  ontology |  | (–)
+  WAIT_MS | constant | long | 2500L | ms
+    [box.graphml: WAIT_MS 1500L, out of sync: 2500L here]
+    [logger.graphml: WAIT_MS –, out of sync: 2500L here]
+  (+ new code name)
+n_max | n_m | The most ticks | 8 | 1 | method
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  LIMIT | constant | int | 8 | (1)
+    [box.graphml: LIMIT –, out of sync: 8 here]
+    [logger.graphml: LIMIT –, out of sync: 8 here]
+  (+ new code name)
+(+ new quantity)
+== properties
+Format | Cyberiada-Data-0.1
+Stores
+  lab | (default)
+    Driver | csv
+    Path | records/lab
+    Records | 0
+  local
+    Driver | csv
+    Path | data
+    Records | 0
+  (+ new store)

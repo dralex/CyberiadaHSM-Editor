@@ -1,0 +1,5 @@
+# the programs after the sync: their values are those of the description
+open-table
+set-quantity t_wait value 3
+project sync
+switch 1

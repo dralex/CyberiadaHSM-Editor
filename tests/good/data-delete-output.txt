@@ -1,0 +1,25 @@
+== tabs
+count: 2
+0 data.json* json
+1 data.json* data active
+== data
+file: data.json
+modified: yes
+error: none
+t_wait | t_w | The time of a wait | 2.5 | s | method
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  WAIT_MS | constant | long | 2500L | ms
+    [box.graphml: WAIT_MS 1500L, out of sync: 2500L here]
+    [logger.graphml: WAIT_MS –, out of sync: 2500L here]
+  (+ new code name)
+(+ new quantity)
+== properties
+Format | Cyberiada-Data-0.1
+Stores
+  local | (default)
+    Driver | csv
+    Path | data
+    Records | 0
+  (+ new store)

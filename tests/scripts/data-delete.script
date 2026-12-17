@@ -1,0 +1,10 @@
+# a quantity goes with its code names; undo and redo, from either tab
+open-table
+delete-quantity t_wait
+undo
+set-quantity n_max value 9
+open-text
+undo
+redo
+open-table
+delete-quantity n_max

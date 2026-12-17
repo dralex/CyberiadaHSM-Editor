@@ -1,0 +1,52 @@
+== sync
+[x] box.graphml serial baud: - -> 9600 (uno.serial.baud)
+[x] box.graphml red activeHigh: 0 -> 1 (red.2 is on the supply)
+[x] box.graphml ok name: OK -> The OK button (ok.name)
+[x] box.graphml ok pin: 8 -> 7 (uno.D7)
+[x] box.graphml go (renamed): go -> left (the element left on the same pins)
+[x] box.graphml lamp activeLow: - -> 1 (lamp.cathode is on uno.D6)
+[x] box.graphml horn type: button -> led (the element horn)
+[x] box.graphml constants WAIT_MS: 1500L -> 3000L (t_wait = 3 s)
+[x] box.graphml constants LIMIT: - -> 8 (n_max = 8)
+[ ] box.graphml spare (new): - -> led (the element spare, not used by the program)
+[x] box.graphml green (new): - -> led (the element green)
+[x] box.graphml pump (new): - -> button (the element pump)
+[-] logger.graphml serial baud: 9600 -> - (bench-arch.graphml gives 9600, field-arch.graphml gives 19200)
+[x] logger.graphml constants WAIT_MS: - -> 3000L (t_wait = 3 s)
+[x] logger.graphml constants LIMIT: - -> 8 (n_max = 8)
+[x] logger.graphml tick (new): - -> led (the element tick)
+== tabs
+count: 4
+0 data.json* json
+1 data.json* data active
+2 box.graphml* hsm
+3 logger.graphml* hsm
+== data
+file: data.json
+modified: yes
+error: none
+t_wait | t_w | The time of a wait | 3 | s | method
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  WAIT_MS | constant | long | 3000L | ms
+    [box.graphml: WAIT_MS 3000L]
+    [logger.graphml: WAIT_MS 3000L]
+  (+ new code name)
+n_max | n_m | The most ticks | 8 | 1 | method
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  LIMIT | constant | int | 8 | (1)
+    [box.graphml: LIMIT 8]
+    [logger.graphml: LIMIT 8]
+  (+ new code name)
+(+ new quantity)
+== properties
+Format | Cyberiada-Data-0.1
+Stores
+  local | (default)
+    Driver | csv
+    Path | data
+    Records | 0
+  (+ new store)

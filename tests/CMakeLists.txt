@@ -779,6 +779,45 @@ add_sync_test(read-only projects/sync/CYBERIADA.md)
 add_sync_test(argument-reject projects/sync/CYBERIADA.md)
 add_sync_test(outside-reject diagrams/hierarchy.graphml)
 
+# the table of a data description, its verbs and the dump (EDIT-DATA-9..13): the tabs, then the
+# rows of the active one
+function(add_data_test name input)
+  if(name MATCHES "reject$")
+    set(_result -DEXPECTED=4 -DNO_DUMP=1)
+  else()
+    set(_result -DEXPECTED=0 -DDUMP_TABS=1
+                -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/data-${name}-output.txt)
+  endif()
+  add_test(NAME data-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${input}
+      -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scripts/data-${name}.script
+      -DELEMENT_PATH=../elements
+      -DPLATFORM_PATH=platforms/good
+      ${_result}
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/data-${name}.out
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(data-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_data_test(table projects/data/values.json)
+add_data_test(edit projects/sync/data.json)
+add_data_test(text projects/sync/data.json)
+add_data_test(delete projects/sync/data.json)
+add_data_test(stores projects/sync/data.json)
+add_data_test(sync projects/sync/data.json)
+add_data_test(compare projects/sync/data.json)
+add_data_test(read-only-reject projects/sync/data.json)
+add_data_test(kind-reject projects/sync/data.json)
+add_data_test(store-reject projects/sync/data.json)
+add_data_test(mode-reject projects/sync/data.json)
+add_data_test(text-reject texts/settings.json)
+add_data_test(diagram-reject projects/sync/box.graphml)
+
 # the implicit view of a program, the architecture that runs it, the refusals (EDIT-ARCH-16,
 # EDIT-PROJ-3); an input of a seed runs in a fresh folder, where the files are made
 function(add_implicit_test name input)
@@ -1542,6 +1581,8 @@ add_l4_test(textdiff)
 add_l4_test(colors)
 add_l4_test(json)
 add_l4_test(data)
+add_l4_test(data-edit)
+add_l4_test(data-table)
 add_l4_test(markdown-tools)
 add_l4_test(markdown-outline)
 add_l4_test(text-fill)

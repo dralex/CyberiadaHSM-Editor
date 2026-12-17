@@ -202,16 +202,29 @@ bool CyberiadaSMEditorWindow::canCheckData(const TextDocument* text)
 QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkData(TextDocument* text)
 {
     QList<PluginDiagnostic> diagnostics;
+    QList<DataMark> marks;
     if (!canCheckData(text)) return diagnostics;
     const QString file = absoluteFile(text);
     ProjectChecks checks(projectFiles());
     for (const CheckFinding& f : checks.checkData(text->text(), file, project())) {
         PluginDiagnostic d = diagnostic(f);
         // a program out of sync keeps its file
-        if (f.file == file) d.file.clear();
+        if (f.file == file) {
+            d.file.clear();
+            DataMark mark;
+            mark.line = f.line;
+            mark.column = f.column;
+            mark.message = f.message;
+            if (f.serious()) marks << mark;
+        }
         diagnostics << d;
     }
-    showFindings(diagnostics, text, file.isEmpty() ? QString() : QFileInfo(file).absolutePath());
+    // the rows go to the cells of the table when the user is in it, else to the lines
+    DataDocument* table = tableOf(text);
+    if (table) table->setMarks(marks);
+    const bool inTable = table && (table == active || !documents.contains(text));
+    showFindings(diagnostics, inTable ? static_cast<EditorDocument*>(table) : text,
+                 file.isEmpty() ? QString() : QFileInfo(file).absolutePath());
     return diagnostics;
 }
 
@@ -220,7 +233,7 @@ void CyberiadaSMEditorWindow::slotCheck()
     commitPendingEdit();
     const bool batch = qApp->property("batchMode").toBool();
     // a Markdown text: its broken links (EDIT-MD-8); a data description: its rules (EDIT-DATA-1)
-    if (TextDocument* text = currentText()) {
+    if (TextDocument* text = currentFileText()) {
         if (canCheckData(text)) {
             if (checkData(text).isEmpty() && !batch) {
                 QMessageBox::information(this, tr("Check"), tr("The data description has no findings."));
@@ -253,6 +266,10 @@ void CyberiadaSMEditorWindow::slotCheckProject()
 void CyberiadaSMEditorWindow::slotFindingActivated(const QString& file, const QString& elementId, int line, int column)
 {
     QString error;
+    const TextDocument* read = findTextTab(file);
+    DataDocument* table = read ? tableOf(read) : nullptr;
+    // the table the user is in, or the only tab of the file
+    if (table && (table == active || !documents.contains(table->text())) && showInTable(table, line, column)) return;
     if (!openFile(file, &error)) {
         if (!qApp->property("batchMode").toBool()) QMessageBox::warning(this, tr("Open"), error);
         return;

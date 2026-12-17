@@ -1,9 +1,11 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.3 (2026-12-17), the two tabs of a data description with the table, the
+**Document version:** 0.4 (2026-12-17), the table, the Properties and the batch verbs implemented
+(stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
 Records tab with the plots, the columns of a record written with their table; 0.2 (2026-12-15),
 `from` in a project of several architectures; 0.1 (2026-12-13), the records and the stores. The
-checks DATA-1..13 are implemented, the constants are synced, the rest is specified (the stages 7d-7f of [ARCH.md](ARCH.md)).
+checks DATA-1..13, the sync of the constants and the two tabs are implemented, the records are
+specified (the stages 7e and 7f of [ARCH.md](ARCH.md)).
 
 The data description (`data.json`, the `data` role of `CYBERIADA.md`) is the registry of the
 **quantities** of a project and of their **representations in code**. It holds facts: the
@@ -251,7 +253,7 @@ one document.
 * The Project dock and Project > Data Description open the table, File > Open the text.
   Document > Open as Table and Open as Text go to the other tab and open it when it is closed.
 * While the text is not valid JSON, the table keeps its last rows, grey and read-only; its bar
-  names the error, a click goes to it in the text tab.
+  names the error, [Show] goes to it in the text tab.
 
 ### The table
 
@@ -285,18 +287,24 @@ one document.
   `ontology`, the empty ones as `–` (`storage` only when it is set), then its code names.
 * **Editing.** Enter, a double click or typing edits the cell, Tab goes to the next one, Esc
   leaves it as it was. F2 is kept for other commands. A cell the kind does not allow is grey.
+  The rows are selected, one cell is current: the arrows go over the cells, Left and Right fold
+  the row in its first one. Copy takes the text of the current cell, of several rows all their
+  cells apart by tabs. A cell open at Save is taken first.
 * The kind, the role, the type and `storage` are lists. The units, the parameters of the
   architectures, the headings of the ontology and the ids of the records are completed.
 * **Value** takes a number (`4.883`), a number with its uncertainty (`4.883 ± 0.005`, `+-` too) or
   a parameter of the architecture (`R1.R`), which is written as `from`. A kind without a value
-  removes the value in the same step.
+  removes the value in the same step, a kind that is not `given` the `from`. `range` takes
+  `0 ... 1023` or `[0, 1023]`.
+* An emptied cell removes its field; the symbol, the unit and the kind stay.
 * `+ new quantity` asks the id: the symbol is the id, the unit `1`, the kind `given` until they
   are edited. `+ new code name` adds a variable. Del removes the selected rows, a quantity with
   its code names.
 * An id renamed is renamed in the code entries too. A code name renamed is not followed in the
   programs: their texts are the author's, the checks find them (DATA-10..12).
 * A value that cannot be taken (an id in use, a text for a number) keeps the cell open with the
-  reason.
+  reason; a click elsewhere leaves the cell as it was.
+* The cells with findings are marked by Check until the next edit, the message in the tooltip.
 
 **The text stays the author's.** An edit of the table changes only the characters of its value,
 as one undo step. A new member goes after the last one of its object, written as its neighbours
@@ -321,8 +329,9 @@ a variable it declares, a column it prints.
 
 The Properties of both tabs show the whole file, whatever quantity is selected: the format and
 the stores. The first store is the default one, *Make Default* of its menu moves it there. A
-file without `stores` shows the implied `local`, written by its first edit. A store removed
-keeps its records on the disk.
+file without `stores` shows the implied `local`, written by its first edit. `+ new store` asks the
+id: the driver is `csv`, the path a folder of its name. An id renamed is renamed in the sources
+that name it. A store removed keeps its records on the disk.
 
 ### The batch verbs of the data
 
@@ -330,11 +339,12 @@ keeps its records on the disk.
 |---|---|
 | `open-table`, `open-text` | Document > Open as Table, Open as Text |
 | `new-quantity <id>`, `rename-quantity <id> <new id>` | |
-| `set-quantity <id> <field> [<value>]` | a field of the format (`value`, `tex`, `kind` ...); without a value the field is removed |
+| `set-quantity <id> <field> [<value>]` | a field of the format (`tex`, `kind`, `range` ...), `value` as its cell takes it; without a value the field is removed |
 | `new-code <name> <quantity> <role> [<type>]`, `rename-code <name> <new name>`, `set-code <name> <field> [<value>]` | |
-| `new-store <id> <driver> <path>`, `set-store <id> <field> <value>`, `default-store <id>` | |
+| `new-store <id> <driver> <path>`, `rename-store <id> <new id>`, `set-store <id> <field> <value>`, `default-store <id>` | |
 | `delete-quantity <id>`, `delete-code <name>`, `delete-store <id>` | |
-| `--dump` of a table tab | `== data`: the rows as shown, the literals, the programs with their state, the stores |
+| `undo`, `redo` | of the active tab, one step |
+| `--dump` of a table tab | `== data`: the rows as shown, the greyed texts in brackets, the programs of each code name with their state; `== properties`: the format and the stores |
 
 ## Recording
 

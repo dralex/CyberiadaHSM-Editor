@@ -33,6 +33,8 @@ extern const char* const MODE_HSM;
 extern const char* const MODE_INSPECTION;
 extern const char* const MODE_FA;
 extern const char* const MODE_ARCH;
+// the table of a data description (EDIT-DATA-9)
+extern const char* const MODE_DATA;
 extern const char* const MODE_DIFF;
 extern const char* const MODE_TEXT_DIFF;
 extern const char* const MODE_TEXT;

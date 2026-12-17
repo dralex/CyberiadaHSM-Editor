@@ -37,6 +37,7 @@
 
 #include "batch_script.h"
 #include "batch_git.h"
+#include "batch_data.h"
 #include "batch_project.h"
 #include "autoreplace.h"
 #include "batch_plugin.h"
@@ -1102,7 +1103,7 @@ static bool saveDocument(CyberiadaSMEditorWindow* win, const QStringList& tokens
 		return doc->save(error);
 	}
 	QString path = tokens.mid(1).join(' ');
-	if (TextDocument* text = win->currentText()) return text->saveAs(path, error);
+	if (TextDocument* text = win->currentFileText()) return text->saveAs(path, error);
 	CyberiadaSMEditorDocument* diagram = win->currentDocument();
 	return diagram->saveAs(path, Cyberiada::formatCyberiada10, false, false, false, false, false, error);
 }
@@ -1233,7 +1234,7 @@ static bool runDocumentVerb(CyberiadaSMEditorWindow* win, const QStringList& tok
 		// compare <index|title|file|saved>: a diff tab of the active diagram (EDIT-MODE-16),
 		// a text diff tab of the active text (EDIT-MODE-25)
 		if (tokens.size() < 2) { *error = "compare needs a tab, a file or saved"; return false; }
-		if (TextDocument* text = win->currentText()) {
+		if (TextDocument* text = win->currentFileText()) {
 			QString what = tokens.mid(1).join(' ');
 			DiffOrigin base;
 			if (what == "saved") {
@@ -1243,7 +1244,7 @@ static bool runDocumentVerb(CyberiadaSMEditorWindow* win, const QStringList& tok
 				base.path = text->filePath();
 				base.label = "saved";
 			} else if (EditorDocument* tab = documentByToken(win, what)) {
-				TextDocument* other = qobject_cast<TextDocument*>(tab);
+				TextDocument* other = qobject_cast<TextDocument*>(tab->source());
 				if (!other) { *error = "the tab " + what + " holds no text"; return false; }
 				base.kind = DiffOrigin::originTab;
 				base.tab = other;
@@ -1342,7 +1343,8 @@ static bool runDocumentVerb(CyberiadaSMEditorWindow* win, const QStringList& tok
 	if (args > 1) { *error = "close takes a tab and the discard word at most"; return false; }
 	EditorDocument* doc = args == 1 ? documentByToken(win, tokens[1]) : win->currentTab();
 	if (!doc) { *error = "no document " + tokens[1]; return false; }
-	if (!doc->isClean() && !discard) {
+	// a text and its table are one document (EDIT-DATA-9)
+	if (!doc->isClean() && !discard && !win->otherTab(doc)) {
 		*error = QString("document %1 has unsaved changes (close ... discard drops them)").arg(doc->title());
 		return false;
 	}
@@ -1511,7 +1513,7 @@ static bool updateDiagramImagesVerb(CyberiadaSMEditorWindow* win, const QStringL
 // (EDIT-ARCH-15, EDIT-MODE-9, EDIT-PROJ-13) and of a data description (EDIT-DATA-1)
 static bool checkVerb(CyberiadaSMEditorWindow* win, const QStringList& tokens, QString* error)
 {
-	TextDocument* text = win->currentText();
+	TextDocument* text = win->currentFileText();
 	bool markdown = text && text->mode() == MODE_MARKDOWN;
 	bool data = CyberiadaSMEditorWindow::canCheckData(text);
 	if (!markdown && !data && !win->canCheck()) {
@@ -1768,11 +1770,12 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 		// the git verbs act on the work tree of the tab, any tab (EDIT-GIT-21)
 		bool gitVerb = isGitVerb(cmd);
 		bool projectVerb = isProjectVerb(cmd);
-		bool step = !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !projectVerb && !isSettingVerb(cmd) && cmd != "undo" &&
+		bool dataVerb = isDataVerb(win, cmd);
+		bool step = !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !projectVerb && !dataVerb && !isSettingVerb(cmd) && cmd != "undo" &&
 			cmd != "redo" && !isGesture(cmd);
-		// a text tab takes the document, the Markdown, the plugin, the git and the setting verbs
-		// only (EDIT-MODE-16, EDIT-MD-12)
-		if (!model && !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !projectVerb && !isSettingVerb(cmd)) {
+		// a text tab takes the document, the Markdown, the data, the plugin, the git and the setting
+		// verbs only (EDIT-MODE-16, EDIT-MD-12)
+		if (!model && !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !projectVerb && !dataVerb && !isSettingVerb(cmd)) {
 			*error = QString("line %1: the active tab holds no diagram").arg(lineno);
 			return false;
 		}
@@ -1785,8 +1788,9 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 				// the verbs change the active document
 				model = win->getModel();
 				scene = win->getScene();
-			} else if (gitVerb || projectVerb) {
-				ok = gitVerb ? runGitVerb(win, trimmed, &message) : runProjectVerb(win, trimmed, &message);
+			} else if (gitVerb || projectVerb || dataVerb) {
+				ok = gitVerb ? runGitVerb(win, trimmed, &message) : projectVerb ? runProjectVerb(win, trimmed, &message)
+																				: runDataVerb(win, trimmed, &message);
 				// a verb may read the tabs of the work tree again
 				model = win->getModel();
 				scene = win->getScene();

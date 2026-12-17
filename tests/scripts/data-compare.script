@@ -1,0 +1,4 @@
+# the text of the table against the saved one
+open-table
+set-quantity n_max value 9
+compare saved
