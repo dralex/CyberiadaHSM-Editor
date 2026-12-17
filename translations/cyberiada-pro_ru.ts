@@ -312,6 +312,19 @@ Ctrl+клик мыши — открыть</translation>
     </message>
 </context>
 <context>
+    <name>CsvStore</name>
+    <message>
+        <location filename="../record_store.cpp" line="+102"/>
+        <source>cannot make the folder %1</source>
+        <translation type="unfinished">не удалось создать папку %1</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>the file %1 exists</source>
+        <translation type="unfinished">файл %1 уже есть</translation>
+    </message>
+</context>
+<context>
     <name>CyberiadaFileDialog</name>
     <message>
         <location filename="../dialogs/file_dialog.cpp" line="+56"/>
@@ -461,7 +474,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorWindow</name>
     <message>
-        <location filename="../smeditor_window.cpp" line="+251"/>
+        <location filename="../smeditor_window.cpp" line="+255"/>
         <source>Output panel</source>
         <translation>Панель вывода</translation>
     </message>
@@ -490,7 +503,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">не удалось создать архитектуру</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+152"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
@@ -500,7 +513,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Для документа %1 выполняется плагин. Остановить его и закрыть?</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+70"/>
         <source>Cannot open %1:
 %2
 </source>
@@ -509,7 +522,7 @@ Ctrl+клик мыши — открыть</translation>
 </translation>
     </message>
     <message>
-        <location line="+472"/>
+        <location line="+482"/>
         <source>no upstream</source>
         <translation>нет вышестоящей ветки</translation>
     </message>
@@ -574,7 +587,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Markdown</translation>
     </message>
     <message>
-        <location line="+180"/>
+        <location line="+181"/>
         <source>a table of data is opened by Document &gt; Open as Table</source>
         <translation type="unfinished">таблицу данных открывает команда Документ &gt; Открыть как таблицу</translation>
     </message>
@@ -584,7 +597,17 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">у таблицы данных нет других режимов</translation>
     </message>
     <message>
-        <location line="+1023"/>
+        <location line="+4"/>
+        <source>a record is opened by its file</source>
+        <translation type="unfinished">запись открывается своим файлом</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>a record has no other mode</source>
+        <translation type="unfinished">у записи нет других режимов</translation>
+    </message>
+    <message>
+        <location line="+1026"/>
         <source>Undo</source>
         <translation>Отменить</translation>
     </message>
@@ -692,7 +715,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Построить геометрию всей диаграммы заново? Расположение элементов будет изменено; вернуть ее можно отменой действия.</translation>
     </message>
     <message>
-        <location line="+127"/>
+        <location line="+129"/>
         <source>the plugin is %1</source>
         <translation>плагин %1</translation>
     </message>
@@ -702,13 +725,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation>плагин выключен</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+11"/>
         <source>there is no document</source>
         <translation>нет документа</translation>
     </message>
     <message>
-        <location line="-1992"/>
-        <location line="+2002"/>
+        <location line="-2004"/>
+        <location line="+2014"/>
         <source>a plugin is running on the document</source>
         <translation>для документа выполняется плагин</translation>
     </message>
@@ -717,8 +740,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="vanished">в режиме инспектора документ доступен только для чтения</translation>
     </message>
     <message>
-        <location line="-1968"/>
-        <location line="+2005"/>
+        <location line="-1980"/>
+        <location line="+2017"/>
         <location filename="../smeditor_window_implicit.cpp" line="-32"/>
         <source>the document cannot be encoded</source>
         <translation>не удалось сериализовать документ</translation>
@@ -751,30 +774,30 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Плагин: %1</translation>
     </message>
     <message>
-        <location line="-2439"/>
+        <location line="-2456"/>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+147"/>
         <source>the mode %1 is not available</source>
         <translation>режим %1 недоступен</translation>
     </message>
     <message>
-        <location line="+2018"/>
+        <location line="+2030"/>
         <source>the inspection tab is read-only</source>
         <translation>вкладка инспекции доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-1997"/>
-        <location line="+1998"/>
+        <location line="-2009"/>
+        <location line="+2010"/>
         <location filename="../smeditor_window_arch.cpp" line="+441"/>
         <location filename="../smeditor_window_implicit.cpp" line="+119"/>
         <source>the tab is read-only</source>
         <translation>вкладка доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-3143"/>
+        <location line="-3160"/>
         <source>History</source>
         <translation>История</translation>
     </message>
@@ -1415,14 +1438,14 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <location line="+5"/>
-        <location line="+2194"/>
+        <location line="+2202"/>
         <location line="+7"/>
         <location filename="../smeditor_window_arch.cpp" line="-26"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location line="-2187"/>
+        <location line="-2195"/>
         <source>Compare with a Revision</source>
         <translation>Сравнение с ревизией</translation>
     </message>
@@ -1440,6 +1463,7 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+14"/>
+        <location filename="../smeditor_window_record.cpp" line="+264"/>
         <source>Commit</source>
         <translation>Коммит</translation>
     </message>
@@ -1454,12 +1478,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Код</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+54"/>
         <source>a text tab cannot become a %1</source>
         <translation>текстовая вкладка не может перейти в режим «%1»</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+21"/>
         <source>a diagram tab cannot become a %1</source>
         <translation>вкладка диаграммы не может перейти в режим «%1»</translation>
     </message>
@@ -1487,12 +1511,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Автомат не нарушает ни одного правила EXT-FA.</translation>
     </message>
     <message>
-        <location filename="../smeditor_window.cpp" line="+911"/>
+        <location filename="../smeditor_window.cpp" line="+912"/>
         <source>%1: not an element of a finite automaton</source>
         <translation>%1: не элемент конечного автомата</translation>
     </message>
     <message>
-        <location line="+498"/>
+        <location line="+500"/>
         <location line="+27"/>
         <location line="+7"/>
         <source>Save Text</source>
@@ -1509,21 +1533,21 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 (*%2)</translation>
     </message>
     <message>
-        <location line="-665"/>
+        <location line="-668"/>
         <location line="+55"/>
-        <location line="+610"/>
+        <location line="+613"/>
         <location filename="../smeditor_window_arch.cpp" line="+56"/>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
     <message>
-        <location line="-2791"/>
+        <location line="-2799"/>
         <location line="+1211"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location line="+1232"/>
+        <location line="+1240"/>
         <source>Element</source>
         <translation>Элемент</translation>
     </message>
@@ -1533,12 +1557,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Изменение</translation>
     </message>
     <message>
-        <location line="-1134"/>
+        <location line="-1141"/>
         <source>a diff tab is opened by Document &gt; Compare with...</source>
         <translation>вкладку сравнения открывает «Документ &gt; Сравнить с...»</translation>
     </message>
     <message>
-        <location line="-2123"/>
+        <location line="-2124"/>
         <source>Reload</source>
         <translation>Перечитать</translation>
     </message>
@@ -1550,6 +1574,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+9"/>
         <location line="+1740"/>
+        <location filename="../smeditor_window_record.cpp" line="-185"/>
         <source>Compare</source>
         <translation>Сравнить</translation>
     </message>
@@ -1580,7 +1605,7 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+973"/>
+        <location line="+978"/>
         <source>%1 is not in a git repository</source>
         <translation>%1 не в репозитории git</translation>
     </message>
@@ -1616,7 +1641,7 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../smeditor_window_project.cpp" line="+12"/>
+        <location filename="../smeditor_window_project.cpp" line="+14"/>
         <source>Check Project</source>
         <translation type="unfinished">Проверить проект</translation>
     </message>
@@ -1825,12 +1850,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Граф CyberiadaML (*.graphml)</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+84"/>
         <source>%1: not an element of an architecture</source>
         <translation>%1: не элемент архитектуры</translation>
     </message>
     <message>
-        <location line="+187"/>
+        <location line="+189"/>
         <source>Changes</source>
         <translation>Изменения</translation>
     </message>
@@ -1865,7 +1890,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Экспортировать</translation>
     </message>
     <message>
-        <location line="+475"/>
+        <location line="+484"/>
         <source>the action works in: %1</source>
         <translation>действие работает в режимах: %1</translation>
     </message>
@@ -1963,10 +1988,10 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить журнал...</translation>
     </message>
     <message>
-        <location line="-3840"/>
+        <location line="-3857"/>
         <location line="+239"/>
         <location line="+905"/>
-        <location line="+2975"/>
+        <location line="+2992"/>
         <location filename="../smeditor_window_check.cpp" line="+12"/>
         <source>Open</source>
         <translation>Открыть</translation>
@@ -1977,8 +2002,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-4776"/>
-        <location line="+4777"/>
+        <location line="-4793"/>
+        <location line="+4794"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -2100,14 +2125,14 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Плата:</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_project.cpp" line="-82"/>
-        <location line="+131"/>
+        <location filename="../smeditor_window_project.cpp" line="-84"/>
+        <location line="+134"/>
         <location line="+5"/>
         <source>Project</source>
         <translation>Проект</translation>
     </message>
     <message>
-        <location line="-81"/>
+        <location line="-84"/>
         <source>&amp;Project</source>
         <translation>П&amp;роект</translation>
     </message>
@@ -2147,7 +2172,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Синхронизировать конфигурацию...</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+2"/>
+        <source>Record Measurements...</source>
+        <translation type="unfinished">Записать измерения...</translation>
+    </message>
+    <message>
+        <location line="+68"/>
         <source>%1 is not a folder or a %2</source>
         <translation>%1 — не папка и не %2</translation>
     </message>
@@ -2242,7 +2272,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Программы соответствуют архитектуре и данным.</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_data.cpp" line="+57"/>
+        <location filename="../smeditor_window_data.cpp" line="+59"/>
         <source>Open as Table</source>
         <translation type="unfinished">Открыть как таблицу</translation>
     </message>
@@ -2256,6 +2286,98 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+14"/>
         <source>the active tab is no data description</source>
         <translation type="unfinished">активная вкладка — не описание данных</translation>
+    </message>
+    <message>
+        <location filename="../smeditor_window_record.cpp" line="+93"/>
+        <source>the program names no platform</source>
+        <translation type="unfinished">в программе не указана платформа</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>no plugin brings the platform %1</source>
+        <translation type="unfinished">ни один плагин не содержит платформу %1</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>the plugin %1 records no device</source>
+        <translation type="unfinished">плагин %1 не записывает данные устройства</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>the plugin %1 has no simulator</source>
+        <translation type="unfinished">в плагине %1 нет симулятора</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>the project is not in a git repository</source>
+        <translation type="unfinished">проект не находится в репозитории git</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>%1 is not saved</source>
+        <translation type="unfinished">%1 не сохранен</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 was never committed</source>
+        <translation type="unfinished">%1 не закоммичен ни разу</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 changed since the last commit</source>
+        <translation type="unfinished">%1 изменен после последнего коммита</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>another recording goes on</source>
+        <translation type="unfinished">уже идет другая запись</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>a recording needs a project</source>
+        <translation type="unfinished">для записи нужен проект</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>the project has no store this editor can write</source>
+        <translation type="unfinished">в проекте нет хранилища, в которое редактор может писать</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>the project has no store %1 this editor can write</source>
+        <translation type="unfinished">в проекте нет хранилища %1, в которое редактор может писать</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>no such file %1</source>
+        <translation type="unfinished">нет файла %1</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>cannot read %1: %2</source>
+        <translation type="unfinished">не удалось прочитать %1: %2</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is a record already</source>
+        <translation type="unfinished">%1 уже является записью</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>git knows no revision %1</source>
+        <translation type="unfinished">в git нет ревизии %1</translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <location line="+19"/>
+        <location line="+15"/>
+        <source>Record Measurements</source>
+        <translation type="unfinished">Запись измерений</translation>
+    </message>
+    <message>
+        <location line="-15"/>
+        <source>The project has no program.</source>
+        <translation type="unfinished">В проекте нет программы.</translation>
     </message>
 </context>
 <context>
@@ -3237,7 +3359,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>DataEdit</name>
     <message>
-        <location filename="../data_edit.cpp" line="+74"/>
+        <location filename="../data_edit.cpp" line="+72"/>
         <location line="+11"/>
         <source>the text is not valid JSON</source>
         <translation type="unfinished">текст не является правильным JSON</translation>
@@ -3400,7 +3522,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>DataModel</name>
     <message>
-        <location filename="../data_model.cpp" line="+231"/>
+        <location filename="../data_model.cpp" line="+233"/>
         <source>not a JSON object</source>
         <translation type="unfinished">не объект JSON</translation>
     </message>
@@ -3551,7 +3673,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>DataProgram</name>
     <message>
-        <location filename="../data_context.cpp" line="+137"/>
+        <location filename="../data_context.cpp" line="+133"/>
         <source>%1: the column %2</source>
         <translation type="unfinished">%1: колонка %2</translation>
     </message>
@@ -3915,7 +4037,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>DocumentMode</name>
     <message>
-        <location filename="../document_mode.cpp" line="+47"/>
+        <location filename="../document_mode.cpp" line="+48"/>
         <source>inspection</source>
         <translation>инспекция</translation>
     </message>
@@ -3933,6 +4055,11 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+1"/>
         <source>table</source>
         <translation type="unfinished">таблица</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>record</source>
+        <translation type="unfinished">запись</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3976,6 +4103,11 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>Record</source>
+        <translation type="unfinished">Запись</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>HSM diff</source>
         <translation>Сравнение ПРИМС</translation>
     </message>
@@ -3990,7 +4122,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Простой текст</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+80"/>
         <source>implicit</source>
         <translation type="unfinished">неявная</translation>
     </message>
@@ -5903,7 +6035,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>интерпретатор «%1» не найден</translation>
     </message>
     <message>
-        <location line="+95"/>
+        <location line="+104"/>
         <source>the action needs a newer editor</source>
         <translation>действие требует более новой версии редактора</translation>
     </message>
@@ -6153,12 +6285,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>строка %1: %2</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+97"/>
         <source>the session diagnostics are malformed: %1</source>
         <translation>замечания сессии некорректны: %1</translation>
     </message>
     <message>
-        <location line="+186"/>
+        <location line="+189"/>
         <source>no event to post</source>
         <translation>нет события для отправки</translation>
     </message>
@@ -6980,7 +7112,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">%1: %2 равен &apos;%3&apos;, а величина измеряется в %4</translation>
     </message>
     <message>
-        <location filename="../project_checks_data.cpp" line="+138"/>
+        <location filename="../project_checks_data.cpp" line="+140"/>
         <source>the quantity &apos;%1&apos; is in %2 too</source>
         <translation type="unfinished">величина &apos;%1&apos; есть и в %2</translation>
     </message>
@@ -7005,7 +7137,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1: нет файла источника %2</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+23"/>
+        <source>%1: no record %2</source>
+        <translation type="unfinished">%1: нет записи %2</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>%1: no ontology file %2</source>
         <translation type="unfinished">%1: нет файла онтологии %2</translation>
     </message>
@@ -7076,7 +7213,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>ProjectFiles</name>
     <message>
-        <location filename="../project_files.cpp" line="+96"/>
+        <location filename="../project_files.cpp" line="+110"/>
         <source>the file cannot be read as a diagram</source>
         <translation type="unfinished">файл не читается как диаграмма</translation>
     </message>
@@ -7384,6 +7521,315 @@ Ctrl+клик мыши — открыть</translation>
     </message>
 </context>
 <context>
+    <name>Record</name>
+    <message>
+        <location filename="../record.cpp" line="+292"/>
+        <source>the file does not start with %1</source>
+        <translation type="unfinished">файл не начинается с %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>the record is of another version: %1</source>
+        <translation type="unfinished">запись другой версии: %1</translation>
+    </message>
+    <message>
+        <location line="+55"/>
+        <source>the revision of the program is unknown</source>
+        <translation type="unfinished">ревизия программы неизвестна</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>the program was built from files that were not committed</source>
+        <translation type="unfinished">программа собрана из незакоммиченных файлов</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>the program was built at %1, the project was at %2</source>
+        <translation type="unfinished">программа собрана на ревизии %1, проект был на ревизии %2</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>the device ran %1, not %2</source>
+        <translation type="unfinished">на устройстве работала программа %1, а не %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>no entry of the data for the columns: %1</source>
+        <translation type="unfinished">в описании данных нет столбцов: %1</translation>
+    </message>
+</context>
+<context>
+    <name>RecordBar</name>
+    <message>
+        <location filename="../record_document.cpp" line="+53"/>
+        <source>Stop</source>
+        <translation type="unfinished">Стоп</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>started %1</source>
+        <translation type="unfinished">начало %1</translation>
+    </message>
+</context>
+<context>
+    <name>RecordChangesBar</name>
+    <message>
+        <location line="+13"/>
+        <source>Changed since %1:</source>
+        <translation type="unfinished">Изменены после %1:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compare</source>
+        <translation type="unfinished">Сравнить</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Compare %1</source>
+        <translation type="unfinished">Сравнить %1</translation>
+    </message>
+</context>
+<context>
+    <name>RecordDialog</name>
+    <message>
+        <location filename="../dialogs/record_dialog.cpp" line="+51"/>
+        <source>Record Measurements</source>
+        <translation type="unfinished">Запись измерений</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Program</source>
+        <translation type="unfinished">Программа</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Device</source>
+        <translation type="unfinished">Устройство</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Simulator</source>
+        <translation type="unfinished">Симулятор</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+7"/>
+        <source>Import</source>
+        <translation type="unfinished">Импорт</translation>
+    </message>
+    <message>
+        <location line="-1"/>
+        <source>Scenario</source>
+        <translation type="unfinished">Сценарий</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Scenarios (*.in);;All files (*)</source>
+        <translation type="unfinished">Сценарии (*.in);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tables (*.csv *.txt *.log);;All files (*)</source>
+        <translation type="unfinished">Таблицы (*.csv *.txt *.log);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The revision of the program that printed the file</source>
+        <translation type="unfinished">Ревизия программы, которая напечатала файл</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>build</source>
+        <translation type="unfinished">сборка</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Store</source>
+        <translation type="unfinished">Хранилище</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Note</source>
+        <translation type="unfinished">Примечание</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Commit...</source>
+        <translation type="unfinished">Коммит...</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Project</source>
+        <translation type="unfinished">Проект</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Record</source>
+        <translation type="unfinished">Записать</translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>the one in the file</source>
+        <translation type="unfinished">указанная в файле</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>unknown</source>
+        <translation type="unfinished">неизвестна</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>%1 %2 committed</source>
+        <translation type="unfinished">%1 %2 закоммичен</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>Choose the scenario</source>
+        <translation type="unfinished">Выберите сценарий</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Choose the file to import</source>
+        <translation type="unfinished">Выберите файл для импорта</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The project has no store this editor can write</source>
+        <translation type="unfinished">В проекте нет хранилища, в которое редактор может писать</translation>
+    </message>
+</context>
+<context>
+    <name>RecordDocument</name>
+    <message>
+        <location filename="../record_document.cpp" line="+68"/>
+        <source>1 row</source>
+        <translation type="unfinished">1 строка</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n rows</source>
+        <translation type="unfinished">
+            <numerusform>%n строка</numerusform>
+            <numerusform>%n строки</numerusform>
+            <numerusform>%n строк</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>RecordPropertiesView</name>
+    <message>
+        <location filename="../record_properties_view.cpp" line="+37"/>
+        <source>Property</source>
+        <translation type="unfinished">Свойство</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Value</source>
+        <translation type="unfinished">Значение</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Copy</source>
+        <translation type="unfinished">Копировать</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Id</source>
+        <translation type="unfinished">Идентификатор</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Build</source>
+        <translation type="unfinished">Сборка</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Project</source>
+        <translation type="unfinished">Проект</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Program</source>
+        <translation type="unfinished">Программа</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Architecture</source>
+        <translation type="unfinished">Архитектура</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Data</source>
+        <translation type="unfinished">Данные</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Source</source>
+        <translation type="unfinished">Источник</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Started</source>
+        <translation type="unfinished">Начало</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stopped</source>
+        <translation type="unfinished">Конец</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Note</source>
+        <translation type="unfinished">Примечание</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Columns</source>
+        <translation type="unfinished">Столбцы</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Constants</source>
+        <translation type="unfinished">Постоянные</translation>
+    </message>
+</context>
+<context>
+    <name>RecordRowsModel</name>
+    <message>
+        <location filename="../record_rows_model.cpp" line="+113"/>
+        <source>A summary row of the device</source>
+        <translation type="unfinished">Итоговая строка устройства</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The data description has no entry of the column</source>
+        <translation type="unfinished">В описании данных нет этого столбца</translation>
+    </message>
+</context>
+<context>
+    <name>Recorder</name>
+    <message>
+        <location filename="../recorder.cpp" line="+91"/>
+        <source>the simulator takes no scenario</source>
+        <translation type="unfinished">симулятор не принимает сценарий</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>the program printed nothing</source>
+        <translation type="unfinished">программа ничего не напечатала</translation>
+    </message>
+    <message>
+        <location line="+142"/>
+        <source>the file is empty</source>
+        <translation type="unfinished">файл пуст</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>nothing was recorded</source>
+        <translation type="unfinished">ничего не записано</translation>
+    </message>
+</context>
+<context>
     <name>Render</name>
     <message>
         <location filename="../cyberiadasm_render.cpp" line="+131"/>
@@ -7552,9 +7998,14 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+6"/>
-        <location line="+65"/>
+        <location line="+86"/>
         <source>%1 is not a revision of the repository</source>
         <translation>%1 не ревизия репозитория</translation>
+    </message>
+    <message>
+        <location line="-46"/>
+        <source>git knows no revision %1</source>
+        <translation type="unfinished">в git нет ревизии %1</translation>
     </message>
 </context>
 <context>
