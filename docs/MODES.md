@@ -1,6 +1,6 @@
 # The Document Modes — Architecture
 
-**Document version:** 0.28 (2026-12-17) — stages 1 to 9 implemented (see Stages); 0.16: the
+**Document version:** 0.29 (2026-12-17), the mode `records` — stages 1 to 9 implemented (see Stages); 0.16: the
 text toolbar and the Markdown tools of a text tab (`EDIT-MD-1..12`, `docs/MARKDOWN.md`, Tools);
 0.17: the outline dock of a Markdown tab (`EDIT-MD-13..17`); 0.18: the fill of a Markdown and a
 Plain text tab (`EDIT-MD-18..23`); 0.19: the mode line of a source editor (`EDIT-MODE-31`); 0.20: Insert Formula (`EDIT-MD-24..27`); 0.21: the indentation (`EDIT-INDENT-1..9`); 0.22: the code blocks of Markdown indented by their language (`EDIT-INDENT-10`); 0.23: Return starts the next item of a Markdown list (`EDIT-INDENT-11`); 0.24: Check of an architecture and of a program (`EDIT-ARCH-15`, `EDIT-PROJ-13`); 0.25: the implicit view of a program (`EDIT-ARCH-16`); 0.26: the modes of the data description and of the records, specified (`EDIT-DATA-6`, `7`, `9`); 0.27: the table of a data description (`EDIT-DATA-9`); 0.28: the tab of a record (`EDIT-DATA-6`).
@@ -56,9 +56,9 @@ CyberiadaSMEditorWindow                                                         
   `[table]`, the properties dock), a second tab of the document of its JSON: Document > Open as
   Table and Open as Text go from one to the other. The mode Record `record` is a record of a
   measurement, read-only, with the properties dock: a `.csv` file with the header of a record opens in
-  it (`[record]`, `[record ● 412 rows]` while it is recorded), another `.csv` as a text. Specified
-  there, not implemented: Records `records` (the records and their plot, no file; `[records]`, the
-  properties dock). They are no entries of Document > Mode.
+  it (`[record]`, `[record ● 412 rows]` while it is recorded), another `.csv` as a text. The mode
+  Records `records` is the records of the project and their plot, without a file, read-only
+  (`[records]`, the properties dock). They are no entries of Document > Mode.
 * A language mode is a language file: a built-in one of `syntax/`, or one a plugin brings in
   its `languages` (`EDIT-PLUG-60`, `PLUGINS.md` Discovery) — a new language needs no rebuild.
   Its stem is the id, its `name` the marker; the file gains `extensions`, the ones Open

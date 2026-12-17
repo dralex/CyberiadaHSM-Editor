@@ -31,6 +31,8 @@
 #include "batch_driver.h"
 #include "batch_git.h"
 #include "main.h"
+#include "record_plot.h"
+#include "records_document.h"
 #include "smeditor_window.h"
 #include "sync_engine.h"
 #include "cyberiadasm_dump.h"
@@ -205,6 +207,25 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 		if (!options.exportImage.isEmpty() || !options.save.isEmpty()) {
 			fprintf(stderr, "the active tab is a record\n");
 			return batchUsageError;
+		}
+		return pluginCode;
+	}
+	// the list of the records and their plot, which is exported as a picture
+	if (RecordsDocument* records = win.currentRecords()) {
+		if (options.dump || options.dumpRecord) {
+			std::cout << "== records" << std::endl;
+			dumpRecords(records, std::cout);
+		}
+		dumpPluginSections();
+		if (!options.save.isEmpty()) {
+			fprintf(stderr, "the active tab is a list of records\n");
+			return batchUsageError;
+		}
+		QString plot_error;
+		if (!options.exportImage.isEmpty() &&
+			!records->plotView()->save(options.exportImage, options.exportDpi, &plot_error)) {
+			fprintf(stderr, "cannot export %s\n%s\n", qPrintable(options.exportImage), qPrintable(plot_error));
+			return batchInternalError;
 		}
 		return pluginCode;
 	}

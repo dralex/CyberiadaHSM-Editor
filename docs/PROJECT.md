@@ -1,6 +1,6 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
+**Document version:** 0.13 (2026-12-17), Records with the plots implemented (stage 7f); 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
 table of `data.json`, the records with their plots, the active level of a part taken from its
 wiring; 0.8 (2026-12-16), the checks, the implicit view and Create Architecture
 implemented (stage 6); 0.7 (2026-12-16), they are specified in detail; 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
@@ -30,7 +30,7 @@ repository may exist without a project.
  concepts,      gFormat ...Architecture-1.0 state machines          quantity registry
  laws, TeX      platform/ -> board, drivers the author's variables  code representations
  quantities     named parts, ports, wires   and formulas            variable bindings
-                  ok: button -- D7          CGML_COMPONENT ok       records; plots (planned)
+                  ok: button -- D7          CGML_COMPONENT ok       records; plots
                 board pins, built-ins         type/ button  pin/ 7
                 run/ -> programs            CGML_COMPONENT constants
                 levels (optional)
@@ -52,8 +52,9 @@ repository may exist without a project.
 
 The data screen has the quantity registry, needed by the architecture and the sync, and the
 **records** of the measurements, each bound to the revision of the project it was taken with
-([DATA.md](DATA.md)). The visualisation tools that show the collected data (plots of the
-records, live and in the journal, compared across revisions) are planned.
+([DATA.md](DATA.md)). Project > Records
+shows the collected data: plots of the records, live, compared across revisions, exported for the
+journal.
 
 ## CYBERIADA.md
 
@@ -378,7 +379,7 @@ red outline on an element with findings):
 | `project create-architecture [<file>] [link=no]` | from the active program |
 | `check` | F7 of an architecture, an automaton, a program or a data description tab |
 | `--dump-platforms`, `--dump-context` | the platforms found; what the active program sees |
-| `project record --simulator <scenario>`, `project import-record <file>`, `--dump-record` | the records (DATA.md) |
+| `project record --simulator <scenario>`, `project import-record <file>`, `project records`, `plot`, `--dump-record` | the records (DATA.md) |
 | `new-element <type> <id> [x y]`, `rename-element <id> <new id>`, `set-param <element> <name> <value>` | the architecture |
 | `new-wire <element>.<port> <element>.<port>` | |
 | `--element-path`, `--platform-path` | the search paths |

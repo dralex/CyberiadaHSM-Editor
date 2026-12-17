@@ -24,6 +24,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QMessageBox>
 #include <QTableView>
 
@@ -33,6 +34,7 @@
 #include "data_document.h"
 #include "data_properties_view.h"
 #include "data_stores_model.h"
+#include "dialogs/file_dialog.h"
 #include "dialogs/record_dialog.h"
 #include "implicit_architecture.h"
 #include "plugin_registry.h"
@@ -40,10 +42,12 @@
 #include "project_files.h"
 #include "project_root.h"
 #include "record_document.h"
+#include "record_plot.h"
 #include "record_properties_view.h"
 #include "record_request.h"
 #include "record_store.h"
 #include "recorder.h"
+#include "records_document.h"
 #include "repository_service.h"
 #include "settings_manager.h"
 
@@ -113,28 +117,32 @@ static QStringList recordedFiles(const Record& record)
     return files;
 }
 
-void CyberiadaSMEditorWindow::updateRecordChanges(RecordDocument* doc)
+QStringList CyberiadaSMEditorWindow::recordChanges(const Record& record, const QString& root) const
 {
     QStringList changed;
-    const QString root = projectRoot(doc->filePath());
-    const QString commit = doc->record().value(RECORD_PROJECT);
+    const QString commit = record.value(RECORD_PROJECT);
     RepositoryService* service = root.isEmpty() ? nullptr : RepositoryService::forRoot(RepositoryService::rootOf(root));
     if (service && !commit.isEmpty()) {
         const QDir top(service->root());
         QHash<QString, QString> names;
-        for (const QString& file : recordedFiles(doc->record())) {
+        for (const QString& file : recordedFiles(record)) {
             names.insert(top.relativeFilePath(QDir(root).absoluteFilePath(file)), file);
         }
         QStringList paths;
         QString error;
         // a commit of another clone tells nothing
         if (service->changedSince(commit, names.keys(), &paths, &error)) {
-            for (const QString& file : recordedFiles(doc->record())) {
+            for (const QString& file : recordedFiles(record)) {
                 if (paths.contains(names.key(file)) && QFileInfo(QDir(root).filePath(file)).isFile()) changed << file;
             }
         }
     }
-    doc->setChanges(changed);
+    return changed;
+}
+
+void CyberiadaSMEditorWindow::updateRecordChanges(RecordDocument* doc)
+{
+    doc->setChanges(recordChanges(doc->record(), projectRoot(doc->filePath())));
 }
 
 bool CyberiadaSMEditorWindow::compareRecordFile(RecordDocument* doc, const QString& file, QString* error)
@@ -159,7 +167,11 @@ void CyberiadaSMEditorWindow::updateRecordActions()
     for (QAction* tool : toolActMap) tool->setEnabled(false);
     updateArchTools(QString(), true);
     enableCanvasSwitches(false);
-    actionCopy->setEnabled(!currentRecord()->copyText().isEmpty());
+    const RecordDocument* record = currentRecord();
+    actionCopy->setEnabled(record && !record->copyText().isEmpty());
+    // the plot is the picture of a Records tab
+    const RecordsDocument* records = currentRecords();
+    actionExport->setEnabled(records && RecordPlot::isAvailable() && !records->plot().isEmpty());
     updateModeActions();
     updateUndoActions();
     updatePluginActions();
@@ -198,24 +210,33 @@ static QString platformOf(const QString& program, const CyberiadaSMEditorDocumen
     return document ? QString::fromStdString(document->meta().get_string(METAINFORMATION_KEY_PLATFORM)) : QString();
 }
 
+DataModel CyberiadaSMEditorWindow::projectData(QString* file, RecordList::Stores* stores) const
+{
+    DataModel data;
+    for (const ProjectEntry& e : project().entries(ProjectRole::data)) {
+        if (e.missing || e.file.isEmpty()) continue;
+        *file = e.file;
+        data = DataModel::parse(projectFiles().text(e.file));
+        break;
+    }
+    const QString folder = file->isEmpty() ? project().folder() : QFileInfo(*file).absolutePath();
+    for (const DataStore& store : data.storesInUse()) {
+        const QSharedPointer<RecordStore> made = RecordStore::make(store, folder);
+        if (made) *stores << made;
+    }
+    return data;
+}
+
 RecordOptions CyberiadaSMEditorWindow::recordOptions(const QString& program)
 {
     RecordOptions options;
     const QDir folder(project().folder());
     options.architecture = architectureOf(program);
-    DataModel data;
-    for (const ProjectEntry& e : project().entries(ProjectRole::data)) {
-        if (e.missing || e.file.isEmpty()) continue;
-        options.data = e.file;
-        data = DataModel::parse(projectFiles().text(e.file));
-        break;
-    }
-    for (const DataStore& store : data.storesInUse()) {
-        const QSharedPointer<RecordStore> made =
-            RecordStore::make(store, options.data.isEmpty() ? folder.path() : QFileInfo(options.data).absolutePath());
-        if (!made) continue;
-        options.stores << made->name();
-        options.storeTitles << made->title();
+    RecordList::Stores stores;
+    projectData(&options.data, &stores);
+    for (const QSharedPointer<RecordStore>& store : stores) {
+        options.stores << store->name();
+        options.storeTitles << store->title();
     }
     CyberiadaSMEditorDocument* tab = findDocument(program, false);
     const QString platform = platformOf(program, tab);
@@ -288,16 +309,14 @@ bool CyberiadaSMEditorWindow::startRecording(const RecordRequest& request, QStri
     RecordingSetup setup;
     setup.program = folder.relativeFilePath(request.program);
     if (!options.architecture.isEmpty()) setup.architecture = folder.relativeFilePath(options.architecture);
-    QString storeFolder = folder.path();
-    if (!options.data.isEmpty()) {
-        setup.data = folder.relativeFilePath(options.data);
-        setup.model = DataModel::parse(projectFiles().text(options.data));
-        storeFolder = QFileInfo(options.data).absolutePath();
-    }
+    QString data;
+    RecordList::Stores stores;
+    setup.model = projectData(&data, &stores);
+    if (!data.isEmpty()) setup.data = folder.relativeFilePath(data);
     setup.project = options.commit;
     setup.note = request.note;
-    for (const DataStore& store : setup.model.storesInUse()) {
-        if (!setup.store && (request.store.isEmpty() || request.store == store.name)) setup.store = RecordStore::make(store, storeFolder);
+    for (const QSharedPointer<RecordStore>& store : stores) {
+        if (!setup.store && (request.store.isEmpty() || request.store == store->name())) setup.store = store;
     }
     if (!setup.store) {
         *error = request.store.isEmpty() ? tr("the project has no store this editor can write")
@@ -388,6 +407,7 @@ void CyberiadaSMEditorWindow::connectRecorder(Recorder* recorder)
     m_recorder = recorder;
     connect(recorder, &Recorder::begun, this, [this, recorder]() {
         EditorDocument* untitled = untitledTab();
+        if (RecordsDocument* records = findRecords(project().file())) followRecorder(records);
         RecordDocument* doc = newRecordDocument();
         doc->begin(recorder->file());
         connect(recorder, &Recorder::entryAdded, doc, &RecordDocument::append);
@@ -402,6 +422,89 @@ void CyberiadaSMEditorWindow::connectRecorder(Recorder* recorder)
     });
     connect(recorder, &Recorder::ended, this, &CyberiadaSMEditorWindow::recorderEnded);
     updateProjectActions();
+}
+
+RecordsDocument* CyberiadaSMEditorWindow::currentRecords() const
+{
+    return qobject_cast<RecordsDocument*>(active);
+}
+
+RecordsDocument* CyberiadaSMEditorWindow::findRecords(const QString& projectFile) const
+{
+    for (EditorDocument* doc : documents) {
+        RecordsDocument* records = qobject_cast<RecordsDocument*>(doc);
+        if (records && records->baseFile() == projectFile) return records;
+    }
+    return nullptr;
+}
+
+bool CyberiadaSMEditorWindow::openRecords(QString* error)
+{
+    if (!project().isValid()) {
+        *error = tr("the records are of a project");
+        return false;
+    }
+    if (RecordsDocument* open = findRecords(project().file())) {
+        setCurrentDocument(open);
+        return true;
+    }
+    EditorDocument* untitled = untitledTab();
+    RecordsDocument* doc = new RecordsDocument(project().file(), this);
+    readRecords(doc);
+    if (m_recorder && m_recorder->hasBegun()) followRecorder(doc);
+    connect(doc, &RecordsDocument::currentChanged, this, [this, doc]() { if (doc == active) updateDataProperties(); });
+    connect(doc, &RecordsDocument::plotChanged, this, [this, doc]() { if (doc == active) updateRecordActions(); });
+    // after the click: the tab of the record takes the place of the list
+    connect(doc, &RecordsDocument::openRequested, this, [this](const QString& file) {
+        QString error;
+        if (!openRecord(file, &error)) QMessageBox::warning(this, tr("Records"), error);
+    }, Qt::QueuedConnection);
+    addTab(doc);
+    setCurrentDocument(doc);
+    if (untitled) closeDocument(untitled, true);
+    return true;
+}
+
+void CyberiadaSMEditorWindow::readRecords(RecordsDocument* doc)
+{
+    QString file;
+    RecordList::Stores stores;
+    const DataModel data = projectData(&file, &stores);
+    // the records of one commit are asked for once
+    QHash<QString, QStringList> known;
+    const QString root = project().folder();
+    doc->read(project().title(), data, stores, [this, &known, root](const Record& record) {
+        const QString key = (QStringList() << record.value(RECORD_PROJECT) << recordedFiles(record)).join('\n');
+        QHash<QString, QStringList>::const_iterator found = known.constFind(key);
+        if (found == known.constEnd()) found = known.insert(key, recordChanges(record, root));
+        return found.value();
+    });
+}
+
+void CyberiadaSMEditorWindow::followRecorder(RecordsDocument* doc)
+{
+    doc->begin(m_recorder->setup().store->name(), m_recorder->id(), m_recorder->file(), m_recorder->record());
+    connect(m_recorder, &Recorder::entryAdded, doc, &RecordsDocument::append);
+    connect(m_recorder, &Recorder::ended, doc, &RecordsDocument::end);
+}
+
+void CyberiadaSMEditorWindow::exportPlot(RecordsDocument* doc)
+{
+    // format names only, never translated, as in the image export
+    CyberiadaFileDialog dlg(this, tr("Export the plot"), QString("SVG (*.svg);;PNG (*.png)"));
+    dlg.setFileMode(QFileDialog::AnyFile);
+    dlg.setAcceptMode(QFileDialog::AcceptSave);
+    dlg.setLabelText(QFileDialog::Accept, tr("Export"));
+    dlg.setDefaultSuffix("svg");
+    connect(&dlg, &QFileDialog::filterSelected, &dlg, [&dlg](const QString& filter) {
+        dlg.setDefaultSuffix(filter.startsWith("PNG") ? "png" : "svg");
+    });
+    if (dlg.exec() != QDialog::Accepted) return;
+    const QString file = dlg.selectedFile();
+    QString error;
+    if (!file.isEmpty() && !doc->plotView()->save(file, SettingsManager::instance().getExportDpi(), &error)) {
+        QMessageBox::critical(this, tr("Error"), error);
+    }
 }
 
 void CyberiadaSMEditorWindow::recorderEnded()

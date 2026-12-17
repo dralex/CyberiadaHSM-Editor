@@ -34,6 +34,7 @@ const char* const MODE_FA = "fa";
 const char* const MODE_ARCH = "arch";
 const char* const MODE_DATA = "data";
 const char* const MODE_RECORD = "record";
+const char* const MODE_RECORDS = "records";
 const char* const MODE_DIFF = "diff";
 const char* const MODE_TEXT_DIFF = "text-diff";
 const char* const MODE_TEXT = "text";
@@ -51,6 +52,7 @@ static const ModeTraits modes[] = {
     { MODE_ARCH,       QT_TRANSLATE_NOOP("DocumentMode", "arch"),   false, true, false, false, DIAGRAM_DOCKS },
     { MODE_DATA,       QT_TRANSLATE_NOOP("DocumentMode", "table"),  false, false, false, false, modeDockProperties },
     { MODE_RECORD,     QT_TRANSLATE_NOOP("DocumentMode", "record"), true, false, false, false, modeDockProperties },
+    { MODE_RECORDS,    QT_TRANSLATE_NOOP("DocumentMode", "records"), true, false, false, false, modeDockProperties },
     { MODE_DIFF,       QT_TRANSLATE_NOOP("DocumentMode", "diff"),   true, true, false, false, modeDockChanges },
     { MODE_TEXT_DIFF,  QT_TRANSLATE_NOOP("DocumentMode", "text diff"), true, false, false, false, modeDockChanges },
     { MODE_TEXT,       QT_TRANSLATE_NOOP("DocumentMode", "text"),   false, false, false, true, 0 },
@@ -94,6 +96,7 @@ QString modeName(const QString& id)
     if (id == MODE_ARCH) return QCoreApplication::translate("DocumentMode", "Architecture");
     if (id == MODE_DATA) return QCoreApplication::translate("DocumentMode", "Data description table");
     if (id == MODE_RECORD) return QCoreApplication::translate("DocumentMode", "Record");
+    if (id == MODE_RECORDS) return QCoreApplication::translate("DocumentMode", "Records");
     if (id == MODE_DIFF) return QCoreApplication::translate("DocumentMode", "HSM diff");
     if (id == MODE_TEXT_DIFF) return QCoreApplication::translate("DocumentMode", "Text diff");
     if (id == MODE_TEXT) return QCoreApplication::translate("DocumentMode", "Plain text");

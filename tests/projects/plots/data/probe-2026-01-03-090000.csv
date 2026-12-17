@@ -1,0 +1,17 @@
+# Cyberiada-Record-0.1
+# id: probe-2026-01-03-090000
+# build: probe.graphml 1111111111111111111111111111111111111111+
+# project: 1111111111111111111111111111111111111111
+# program: probe.graphml
+# data: data.json
+# source: simulator run.in
+# started: 2026-01-03T09:00:00Z
+# column: t_ms = t [ms] The time
+# column: N = N [1] The reading
+# column: U = U [V] The voltage
+# note: volts, a comma
+# t_ms;N;U
+0;305;1,489
+10;306;1,494
+20;305;1,489
+# stopped: 2026-01-03T09:00:01Z

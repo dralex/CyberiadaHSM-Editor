@@ -752,7 +752,8 @@ KaTeX 0.16.11 with `strict: 'error'` (checked once, outside the tests).
 | JKQTMathText of JKQtPlotter 5.0.0-beta2, the parts it needs of JKQTCommon | `3rdparty/jkqtmathtext` | LGPL-2.1+ |
 | XITS fonts | `3rdparty/jkqtmathtext/jkqtmathtext/resources/xits` | OFL-1.1 |
 
-* The option `CYBERIADA_WITH_MATH` (`ON`): `OFF` builds without JKQTMathText.
+* The option `CYBERIADA_WITH_MATH` (`ON`): `OFF` builds without JKQTMathText and without the plots of
+  the records (`docs/DATA.md`).
 * The vendored code is compiled as it is, as C++11 like the editor, into the static libraries
   `md4c` and `CyberiadaMathText`; `3rdparty/README.md` lists the files and the versions.
 

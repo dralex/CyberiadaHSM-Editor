@@ -1,0 +1,5 @@
+# one tab a project: the ticks stay
+project records
+plot probe-2026-01-02-100000
+switch 0
+project records

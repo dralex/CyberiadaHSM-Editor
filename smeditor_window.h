@@ -41,6 +41,7 @@
 #include "text_diff_document.h"
 #include "plugin_runner.h"
 #include "meta_choice_menu.h"
+#include "record_list.h"
 #include "record_request.h"
 
 class QToolBar;
@@ -59,6 +60,7 @@ class FindBar;
 class DataPropertiesView;
 class RecordDocument;
 class RecordPropertiesView;
+class RecordsDocument;
 class Recorder;
 struct RecordingSetup;
 class DiskBar;
@@ -166,6 +168,9 @@ public:
     // a file with the header of a record
     bool                    openRecord(const QString& path, QString* error);
     RecordPropertiesView*   recordProperties() const { return m_recordProperties; }
+    // the tab of the records of the project, opened or activated (EDIT-DATA-7)
+    RecordsDocument*        currentRecords() const;
+    bool                    openRecords(QString* error);
     // the other tab of the same document, null for none
     EditorDocument*         otherTab(const EditorDocument* doc) const;
     // Insert Image of a Markdown tab on a file, or on a pasted image when source is empty:
@@ -659,7 +664,17 @@ private:
     QHash<QString, RecordRequest> m_lastRecording;
     void                    initRecords();
     RecordDocument*         newRecordDocument();
+    // the tab of a record or of the records
     void                    updateRecordActions();
+    RecordsDocument*        findRecords(const QString& projectFile) const;
+    // the stores of the project read again
+    void                    readRecords(RecordsDocument* doc);
+    void                    followRecorder(RecordsDocument* doc);
+    void                    exportPlot(RecordsDocument* doc);
+    // the data description of the project, its file and its stores
+    DataModel               projectData(QString* file, RecordList::Stores* stores) const;
+    // the files of the project that differ from the commit of the record
+    QStringList             recordChanges(const Record& record, const QString& root) const;
     // the bar of the files that changed since the record
     void                    updateRecordChanges(RecordDocument* doc);
     bool                    compareRecordFile(RecordDocument* doc, const QString& file, QString* error);
@@ -713,6 +728,7 @@ private:
     QAction*                actionCheckProject = nullptr;
     QAction*                actionCreateArchitecture = nullptr;
     QAction*                actionSyncConfiguration = nullptr;
+    QAction*                actionRecords = nullptr;
     QAction*                actionRecordMeasurements = nullptr;
     // the implicit view of a program (smeditor_window_implicit.cpp)
     struct ActiveProgram;

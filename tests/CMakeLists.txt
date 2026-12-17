@@ -1789,6 +1789,45 @@ add_record_test(save-reject)
 add_record_test(argument-reject)
 add_record_test(git-reject)
 
+# the Records tab (EDIT-DATA-7/8) of projects/plots/: the list, what the plot draws; a reject exits with 4
+function(add_records_test name)
+  if(name MATCHES "reject$")
+    set(_result -DEXPECTED=4)
+  else()
+    set(_result -DEXPECTED=0 -DDUMP_TABS=1 -DDUMP_RECORD=1
+                -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/records-${name}.out
+                -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/records-${name}-output.txt)
+  endif()
+  add_test(NAME records-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=projects/plots/CYBERIADA.md
+      -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scripts/records-${name}.script
+      -DNO_DUMP=1
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      ${_result}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(records-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT};TZ=UTC0")
+endfunction()
+
+add_records_test(list)
+add_records_test(lines)
+add_records_test(points)
+add_records_test(histogram)
+add_records_test(column)
+add_records_test(store)
+add_records_test(again)
+add_records_test(unknown-reject)
+add_records_test(axis-reject)
+add_records_test(version-reject)
+add_records_test(draw-reject)
+add_records_test(tab-reject)
+add_records_test(save-reject)
+add_records_test(mode-reject)
+add_records_test(argument-reject)
+
 # discovery (EDIT-PLUG-1..4)
 add_plugin_test(list-main LIST)
 add_plugin_test(list-rejected LIST PATHS rejected)
@@ -2028,6 +2067,9 @@ add_dependencies(l4-plugins plugin-helper)
 add_l4_test(record)
 target_compile_definitions(l4-record PRIVATE PLUGIN_TEST_DIR="${PLUGIN_TEST_DIR}")
 add_dependencies(l4-record plugin-helper)
+
+# the Records tab in process: the plot without a picture, the list, the window (EDIT-DATA-7/8)
+add_l4_test(records)
 
 # the plugins in the modes: the text tabs, the diff result, the languages (EDIT-PLUG-56..60)
 add_l4_test(plugin-modes)

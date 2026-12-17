@@ -155,6 +155,8 @@ public:
     const QList<RecordEntry>&   entries() const { return m_entries; }
     // the names printed again begin another table
     const QList<RecordTable>&   tables() const { return m_tables; }
+    // the header and the tables stay, the rows are read again from the store
+    void                        forgetLines() { m_entries.clear(); }
     // the rows of all the tables, without the summaries
     int                         rows() const { return m_rows; }
     // of the current table, 0 before the first one

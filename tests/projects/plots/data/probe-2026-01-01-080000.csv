@@ -1,0 +1,14 @@
+# Cyberiada-Record-0.1
+# id: probe-2026-01-01-080000
+# build: probe.graphml 1111111111111111111111111111111111111111
+# project: 1111111111111111111111111111111111111111
+# program: probe.graphml
+# data: data.json
+# source: import old.csv
+# started: 2026-01-01T08:00:00Z
+# column: raw = ?
+# raw
+7
+9
+8
+7

@@ -1,0 +1,3 @@
+# by the number of the row, in every table
+project records
+plot x=row y=N draw=points probe-2026-01-02-100000

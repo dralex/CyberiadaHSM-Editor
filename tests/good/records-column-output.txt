@@ -1,0 +1,20 @@
+== tabs
+count: 2
+0 CYBERIADA.md markdown
+1 The bench records active
+== records
+project: The bench
+[ ] local/probe-2026-01-03-090000: probe | 01-03 09:00:00 | 3 | 1111111+ | simulator | volts, a comma
+  finding: the program was built from files that were not committed
+[ ] lab/probe-2026-01-02-100000: probe | 01-02 11:00:00 | 0 | 1111111 | uno | nothing came
+[ ] local/probe-2026-01-02-100000: probe | 01-02 10:00:00 | 6 | 1111111 | uno | the battery
+  finding: no entry of the data for the columns: i
+[x] local/probe-2026-01-01-080000: probe | 01-01 08:00:00 | 4 | 1111111 | import |  | color 0
+  finding: no entry of the data for the columns: raw
+[ ] local/later: later |  |  |  |  | 
+  finding: the record is of another version: Cyberiada-Record-9.9
+== plot
+draw: histogram
+y: raw
+intervals: from 6.5 by 2
+local/probe-2026-01-01-080000: n = 4, mean 7.75, sd 0.96: 3 1

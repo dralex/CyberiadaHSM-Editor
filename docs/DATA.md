@@ -1,12 +1,13 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
+**Document version:** 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
+of the records, the intervals, the batch verb `plot`; 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
 DATA-15 implemented (stage 7e): the lines of a device exact, the scale of a column, the import; 0.4
 (2026-12-17), the table, the Properties and the batch verbs implemented (stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
 Records tab with the plots, the columns of a record written with their table; 0.2 (2026-12-15),
 `from` in a project of several architectures; 0.1 (2026-12-13), the records and the stores. The
-checks, the sync of the constants, the two tabs and the recordings are implemented, the Records tab
-with the plots is specified (the stage 7f of [ARCH.md](ARCH.md)).
+checks, the sync of the constants, the two tabs, the recordings and the Records tab are implemented
+(the stages 7b to 7f of [ARCH.md](ARCH.md)).
 
 The data description (`data.json`, the `data` role of `CYBERIADA.md`) is the registry of the
 **quantities** of a project and of their **representations in code**. It holds facts: the
@@ -515,10 +516,10 @@ Project > Records lists the records of the stores of the project and draws the t
 
 ```
 ┌ Вольтметр-регистратор [records] ─────────────────────────────────┬───────────────────────────────────┐
-│     Program      Started      Rows  Build    Source     Note     │ ━ 12-13 14:30 1a9c09e             │
-│ ☑ ━ instrument   12-13 14:30  380   1a9c09e  uno        9 В      │ ━ 12-13 10:12 2edb105             │
-│ ☑ ━ instrument   12-13 10:12  412   2edb105  uno        AA       │ U, mV                             │
-│ ☐   instrument ! 12-12 18:40  400   +        simulator           │  1500 ┤━━..                       │
+│     Program      Started         Rows Build    Source    Note    │ ━ 12-13 14:30:05 1a9c09e          │
+│ ☑ ━ instrument   12-13 14:30:05  380  1a9c09e  uno       9 В     │ ━ 12-13 10:12:03 2edb105          │
+│ ☑ ━ instrument   12-13 10:12:03  412  2edb105  uno       AA      │ U, mV                             │
+│ ☐ ! instrument   12-12 18:40:11  400  2edb105+ simulator         │  1500 ┤━━..                       │
 │                                                                  │       │    ''━━..                 │
 │                                                                  │     0 ┼──────────────────► t, ms  │
 │                                                                  │                                   │
@@ -526,26 +527,40 @@ Project > Records lists the records of the stores of the project and draws the t
 └──────────────────────────────────────────────────────────────────┴───────────────────────────────────┘
 ```
 
-* The newest record is the first. The tick draws it, in the colour of its line. `!` marks a
-  record with findings (DATA-15) or taken with another model, the reason in the tooltip.
+* The newest record is the first. The tick draws it, in the colour of its line; the tab opens with the
+  newest one ticked. `!` marks a record with findings (DATA-15), taken with another model or not
+  readable, the reason in the tooltip.
+* Eight records at most are drawn together, the number of colours told apart by everyone. A record
+  keeps its colour until it is unticked. The colours are of a light or a dark window, fixed, not of the
+  color scheme of the texts.
 * The selected record shows its header in the Properties: the build, the commit, the files, the
-  source, the times, the columns, the constants, the note. A double click opens its tab.
+  source, the times, the columns, the constants, the note. A double click or Enter opens its tab, Space
+  ticks it.
 * X is a quantity of the columns or the number of the row, Y a quantity; a column without an
-  entry goes by its name. A quantity recorded in different units is drawn in the unit of the data
+  entry goes by its name. At first they are the first and the last column of the longest table of the
+  first ticked record. A quantity recorded in different units is drawn in the unit of the data
   description. The symbols of the axes are drawn as formulas.
-* *lines* and *points* draw Y over X; *histogram* counts the values of Y in common intervals, the
-  legend then gives the number, the mean and the standard deviation of each record.
+* The rows of every table with both columns are drawn, each table a line of its own; the summary rows
+  are not.
+* *lines* and *points* draw Y over X, the points of each record of their own shape; *histogram* counts
+  the values of Y in common intervals, the legend then gives the number, the mean and the standard
+  deviation of each record.
+* The intervals are 1, 2 or 5 · 10ⁿ steps of the values wide, about as many as the square root of the
+  number of the values of the longest record, so every interval takes the same number of the steps of
+  an ADC.
 * The legend names a record by its start and its build: the records of several revisions are
-  compared on one plot. The colours are of the color scheme.
-* A drag zooms, *Fit* shows everything. File > Export writes the plot as SVG or PNG (a picture of
-  the journal, put in by Insert Image).
-* A record being recorded is in the list, its rows growing; ticked, it is drawn as it grows.
+  compared on one plot.
+* A drag or the wheel zooms, the other button moves the plot, *Fit* shows everything; the point under
+  the mouse tells its values. File > Export writes the plot as it is seen, on white, as SVG or PNG (a
+  picture of the journal, put in by Insert Image).
+* The stores are read again when the tab is shown. A record being recorded is in the list, its rows
+  growing; ticked, it is drawn as it grows.
 
 | Batch verb or option | Effect |
 |---|---|
 | `project records` | Project > Records |
-| `plot [x=<quantity>] y=<quantity> [draw=lines\|points\|histogram] <record id>...` | the records ticked and drawn |
-| `--dump` of a Records tab | `== records`: the list, then the plot: the axes and, for each record, the number of the points, the range of X and Y |
+| `plot [x=<quantity>\|row] [y=<quantity>] [draw=lines\|points\|histogram] [[<store>/]<record id>...]` | in a Records tab: the records ticked, when given, and drawn; the axes by the id of the quantity or the name of the column, those left out as they were |
+| `--dump` of a Records tab | `== records`: the list, then the plot: the axes and, for each record, the number of the points and the range of X and Y, or the intervals with their counts, the mean and the standard deviation |
 | `--export <file>.svg`, `.png` of a Records tab | the plot |
 
 The plots are drawn by JKQtPlotter 5.0.0-beta2, the library of the formulas (`3rdparty/`,

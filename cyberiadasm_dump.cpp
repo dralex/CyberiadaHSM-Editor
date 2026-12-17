@@ -61,6 +61,7 @@
 #include "project_model.h"
 #include "project_root.h"
 #include "record_document.h"
+#include "records_document.h"
 #include "sync_engine.h"
 
 // an untitled document before its first edit has no root yet
@@ -490,6 +491,48 @@ void dumpRecord(RecordDocument* doc, std::ostream& os)
 	os << "lines: " << words << std::endl;
 	for (const QString& file : doc->changes()) os << "changed: " << file.toStdString() << std::endl;
 	for (const QString& f : record.findings()) os << "finding: " << f.toStdString() << std::endl;
+}
+
+void dumpRecords(RecordsDocument* doc, std::ostream& os)
+{
+	doc->list()->refresh();
+	os << "project: " << doc->title().toStdString() << std::endl;
+	for (int row = 0; row < doc->list()->items().size(); row++) {
+		const RecordItem& item = doc->list()->items().at(row);
+		QStringList cells;
+		for (int c = RecordList::columnProgram; c < RecordList::columnsTotal; c++) {
+			cells << doc->list()->index(row, c).data().toString();
+		}
+		os << (item.isDrawn() ? "[x] " : "[ ] ") << item.name().toStdString() << ": " << cells.join(" | ").toStdString();
+		if (item.isDrawn()) os << " | color " << item.color;
+		if (item.recording) os << " | recording";
+		os << std::endl;
+		for (const QString& f : item.findings()) os << "  finding: " << f.toStdString() << std::endl;
+	}
+	os << "== plot" << std::endl;
+	const Plot& plot = doc->plot();
+	if (plot.series.isEmpty()) {
+		os << "none" << std::endl;
+		return;
+	}
+	const bool histogram = plot.options.draw == PlotOptions::histogram;
+	os << "draw: " << PlotOptions::drawName(plot.options.draw).toStdString() << std::endl;
+	if (!histogram) os << "x: " << plot.x.text().toStdString() << std::endl;
+	os << "y: " << plot.y.text().toStdString() << std::endl;
+	if (histogram) os << "intervals: from " << plot.start << " by " << plot.width << std::endl;
+	for (const PlotSeries& s : plot.series) {
+		os << s.id.toStdString() << ": ";
+		if (!s.count) {
+			os << "no points" << std::endl;
+		} else if (histogram) {
+			os << s.statistics().toStdString() << ":";
+			for (int n : s.counts) os << " " << n;
+			os << std::endl;
+		} else {
+			os << s.count << " points, tables " << s.lines.size() << ", x " << s.min.x() << ".." << s.max.x()
+			   << ", y " << s.min.y() << ".." << s.max.y() << std::endl;
+		}
+	}
 }
 
 void dumpDataDocument(DataDocument* doc, DataStoresModel* stores, std::ostream& os)

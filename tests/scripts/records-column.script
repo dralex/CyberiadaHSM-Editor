@@ -1,0 +1,3 @@
+# a column without an entry; the other axis follows the record
+project records
+plot draw=histogram probe-2026-01-01-080000

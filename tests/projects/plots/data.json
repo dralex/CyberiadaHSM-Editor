@@ -1,0 +1,17 @@
+{
+  "format": "Cyberiada-Data-0.1",
+  "quantities": {
+    "N": {"title": "The reading", "tex": "N", "unit": "1", "kind": "observed", "range": [0, 1023]},
+    "U": {"title": "The voltage", "tex": "U_{in}", "unit": "mV", "kind": "derived"},
+    "t": {"title": "The time", "tex": "t", "unit": "s", "kind": "observed"}
+  },
+  "code": {
+    "t_ms": {"quantity": "t", "role": "column", "unit": "ms"},
+    "N": {"quantity": "N", "role": "column"},
+    "U_mV": {"quantity": "U", "role": "column", "unit": "mV"}
+  },
+  "stores": {
+    "local": {"driver": "csv", "path": "data"},
+    "lab": {"driver": "csv", "path": "lab"}
+  }
+}

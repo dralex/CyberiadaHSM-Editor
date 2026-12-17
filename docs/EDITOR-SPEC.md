@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.119 (2026-12-17), the recordings implemented (stage 7e, `EDIT-DATA-3..6`, `EDIT-PLUG-68`,
+**Document version:** 0.120 (2026-12-17), the Records tab with the plots implemented (stage 7f, `EDIT-DATA-7`, `14`,
+of `EDIT-DATA-8` the rest, the entry Records in `EDIT-PROJ-3`); 0.119 (2026-12-17), the recordings implemented (stage 7e, `EDIT-DATA-3..6`, `EDIT-PLUG-68`,
 of `EDIT-DATA-8` all but `project records`, DATA-14 and DATA-15); 0.118 (2026-12-17), the table of a data description implemented (stage 7d, `EDIT-DATA-9..13`, `EDIT-DATA-1` in
 the table, its docks in `EDIT-UI-6`, the entries of the dock and of the menu in `EDIT-PROJ-2`, `3`); 0.117 (2026-12-17), Sync Configuration... with the active level of the wiring implemented
 (stage 7c, `EDIT-PROJ-7`, `EDIT-PROJ-14`, of `EDIT-PROJ-2` the marks *out of sync*, of `EDIT-PROJ-9` `project sync`);
@@ -1296,7 +1297,7 @@ has a read-only flag; the architecture is `docs/MODES.md`. Specified in 0.47, th
 - `EDIT-MODE-1` MUST [A]: every tab has one mode — `hsm` (HSM diagram), `inspection` (HSM
   inspection), `fa` (FA diagram), `diff` (HSM diff), `text-diff` (Text diff, 0.65), `text` (Plain text), `markdown`
   (Markdown) or a language — a built-in one (`c`, `cpp`, `csharp`, `json`, `python`) or one a plugin
-  brings (`EDIT-PLUG-60`) — or `arch` (`EDIT-ARCH-1`) or, specified in 0.115, `data`
+  brings (`EDIT-PLUG-60`) — or `arch` (`EDIT-ARCH-1`) or `data`
   (`EDIT-DATA-9`), `record` (`EDIT-DATA-6`) or `records` (`EDIT-DATA-7`) — and a read-only flag, off in every new or opened tab; changing
   them in one tab leaves the others as they are (`EDIT-DOC-6`). *design*
 - `EDIT-MODE-2` MUST [A]: the tab text and the window title carry the mode after the title —
@@ -2586,8 +2587,8 @@ interface are `docs/PROJECT.md`, the architecture `docs/ARCH.md`. Specified in 0
 element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 0.99; 0.105 details and 0.106
 implements stage 5:
 `EDIT-PROJ-1..5`, `EDIT-PROJ-12`, and of `EDIT-PROJ-9` `project open`, `project new` and
-`--dump-project`. The entries of the later stages are not in the menu before they work:
-Record Measurements... (stage 7e), Records (7f).
+`--dump-project`. The entries of the later stages came with them: Sync Configuration... (stage 7c),
+Record Measurements... (7e), Records (7f).
 
 - `EDIT-PROJ-1` MUST [A]: the project of a file is the nearest `CYBERIADA.md` up from its
   folder, not above the root of its work tree (without git: in its folder only). Its entries
@@ -2853,7 +2854,8 @@ pushed again; a level holds its
 
 The data description and the records of the measurements (`docs/DATA.md`); the architecture
 is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemented: `EDIT-DATA-1`
-(stages 7b and 7d), `EDIT-DATA-9..13` (stage 7d); the rest follows with the stages 7e, 7f and 8.
+(stages 7b and 7d), `EDIT-DATA-9..13` (stage 7d), `EDIT-DATA-3..6` (stage 7e), `EDIT-DATA-7`, `8` and `14` (stage 7f);
+`EDIT-DATA-2` follows with the stage 8.
 
 - `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a tab of a data description, its JSON or its
   table, runs DATA-1..14 on the text as edited; the findings go to the Diagnostics with their
@@ -2890,7 +2892,10 @@ is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemen
 - `EDIT-DATA-7` MUST [A]: Project > Records opens the one tab of the project in the mode `records`,
   without a file and never modified: the records of the stores, the newest first (the program, the
   start, the rows, the build, the source, the note), the reason of a mark in the tooltip; the
-  selected record shows its header in the Properties, a double click opens it. *DATA.md; design*
+  selected record shows its header in the Properties, a double click or Enter opens it. The tick of a
+  row, by the mouse or Space, draws the record (`EDIT-DATA-14`), eight at most, the newest one at first;
+  a ticked record keeps its color. The stores are read again when the tab is shown, the ticks stay.
+  *DATA.md; design*
 - `EDIT-DATA-8` MUST [A]: the batch verbs `project record --simulator <scenario>`, `project
   import-record <file>`, `project records` and the option `--dump-record` (of the active record)
   act as the menu; the device source is GUI only. *DATA.md; design*
@@ -2921,8 +2926,11 @@ is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemen
 - `EDIT-DATA-14` MUST [A]: the ticked records of the Records tab are drawn on one plot: lines or
   points of a quantity over another one or the number of the row, or a histogram with the number,
   the mean and the standard deviation; the axes named by the symbols and the units, the records
-  by their start and build, in the colors of the list; a record being recorded grows on it. File >
-  Export writes it as SVG or PNG; `plot` and the dump act in batch. *DATA.md; design*
+  by their start and build, in the colors of the list, with the units of the data description; a
+  record being recorded grows on it. The wheel and a drag zoom, Fit shows everything, the zoom stays
+  while the axes do; the point under the mouse tells its values. File > Export writes it on white as
+  SVG or PNG; `plot` and the dump act in batch. A build without the formulas has the list without
+  the plot. *DATA.md; design*
 
 ## 5. Coverage
 

@@ -1,6 +1,6 @@
 # The Editor Window — Documents and Tabs
 
-**Document version:** 0.38 (2026-12-17) — the tab of a record (`EDIT-DATA-6`); 0.37 (2026-12-17) — two tabs of one document, a data description and its
+**Document version:** 0.39 (2026-12-17) — the tab of the records (`EDIT-DATA-7`); 0.38 (2026-12-17) — the tab of a record (`EDIT-DATA-6`); 0.37 (2026-12-17) — two tabs of one document, a data description and its
 table (`EDIT-DATA-9`); 0.36 (2026-12-15) — the Project dock and menu (`EDIT-PROJ-2/3`); 0.35
 (2026-12-13) — the disk bar of a tab without edits and the tab
 mark (`EDIT-DOC-14/15/20`); 0.34 (2026-11-30) — the Repository dock's folder, branch and actions
@@ -93,6 +93,8 @@ CyberiadaSMEditorWindow (QMainWindow)                                   GLOBAL
  |     of the two tabs is open; sourceTabs() counts the two once (the disk, the saves, the prompts)
  |     RecordDocument (docs/ARCH.md): a record of a file; the window owns the Recorder that feeds it, the
  |     disk is not watched meanwhile
+ |     RecordsDocument (docs/ARCH.md): the list and the plot of the project, without a file; one a
+ |     project, the Recorder feeds it as well
  +-- CyberiadaSMEditorDocument (EditorDocument): HSM, FA, HSM inspection
        model : CyberiadaSMModel         the document tree, the undo stack, the file path
        scene : CyberiadaSMEditorScene   the canvas items (parent: the document)

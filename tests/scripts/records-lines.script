@@ -1,0 +1,3 @@
+# millivolts and volts on one axis, a line a table, no summary (EDIT-DATA-7)
+project records
+plot x=t y=U probe-2026-01-02-100000 probe-2026-01-03-090000

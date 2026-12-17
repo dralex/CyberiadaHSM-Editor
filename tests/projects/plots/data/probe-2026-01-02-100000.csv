@@ -1,0 +1,22 @@
+# Cyberiada-Record-0.1
+# id: probe-2026-01-02-100000
+# build: probe.graphml 1111111111111111111111111111111111111111
+# project: 1111111111111111111111111111111111111111
+# program: probe.graphml
+# data: data.json
+# source: device uno /dev/ttyTEST at 115200 baud
+# started: 2026-01-02T10:00:00Z
+# column: t_ms = t [ms] The time
+# column: N = N [1] The reading
+# column: U_mV = U [mV] The voltage
+# note: the battery
+# t_ms;N;U_mV
+0;300;1465
+10;301;1470
+20;;1475
+30;302;1475
+# 15;301;1471
+# i;N
+0;640
+1;641
+# stopped: 2026-01-02T10:00:01Z

@@ -1091,6 +1091,10 @@ static bool saveDocument(CyberiadaSMEditorWindow* win, const QStringList& tokens
 		*error = "a record is written as it is recorded";
 		return false;
 	}
+	if (win->currentRecords()) {
+		*error = "the list of the records has nothing to save";
+		return false;
+	}
 	if (tokens.size() == 1) {
 		if (!doc->hasFile()) {
 			*error = "the document has no file: save <file> names one";

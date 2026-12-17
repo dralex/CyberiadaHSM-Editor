@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.22 (2026-12-17), stage 7e, the recordings, done; 0.21 (2026-12-17), stage 7d, the table of a data description, done; 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
+**Document version:** 0.23 (2026-12-17), stage 7f, the Records tab with the plots, done; 0.22 (2026-12-17), stage 7e, the recordings, done; 0.21 (2026-12-17), stage 7d, the table of a data description, done; 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
 0.19 (2026-12-17), stage 7 specified: the data model and its two tabs, the
 sync with the active level found in the wiring, the recorder, the Records tab with the plots; the
 stages 8 and 9 joined to it; 0.18 (2026-12-16), the board pin behind the parts in series, the renamed
@@ -44,7 +44,6 @@ CyberiadaSMEditorWindow                                                         
  |     Checks                  no GUI: the project, ARCH-1..16, PROG-1..3 -> findings
  |     SyncEngine              architecture + data -> the rows of the program changes
  |     Recorder                a plugin session (`line`) -> RecordStore (csv; sqlite, cybersphere later)
- |     RecordList              the records of the stores: their headers, the ticked ones
  |
  +-- CyberiadaSMEditorDocument  mode arch                                          PER TAB
  |     CyberiadaSMModel over Cyberiada::Document (gFormat ...-Architecture-1.0)
@@ -52,7 +51,7 @@ CyberiadaSMEditorWindow                                                         
  +-- DataDocument               mode data: the table of a data description; a second view of the
  |                              TextDocument of its file (the text, the undo, the save)
  +-- RecordDocument             mode record (read-only): the bar, the rows table
- +-- RecordsDocument            mode records (no file, one a project): the list and the plot
+ +-- RecordsDocument            mode records (no file, one a project): RecordList and the plot
 ```
 
 The architecture reuses the HSM stack: one model, one scene, the snapshot undo, the geometry
@@ -871,10 +870,27 @@ gives the rows `{program, component, parameter, now, new, source}`.
 * A `line` goes to the output tab and to the Recorder. Those before the build are kept until the header
   can be written.
 
-**RecordsDocument** (`records_document.h`). The list (`RecordList`) and the plot side by side. The plot
-(`record_plot.h`) is the only user of JKQtPlotter: it gets the series `{name, color, x, y}` and the
-titles of the axes, so the dump and the tests need no picture. The points come at most once in
-`PLOT_REFRESH_MS` while recording.
+**RecordsDocument** (`records_document.h`). The list and the plot side by side:
+
+```
+ the stores of the project ─► RecordList (record_list.h): the headers, the ticks, their colours
+ Recorder: begun, entries ─►        │ the ticked records with their rows
+                                    ▼
+ the axes, the kind ──────► RecordSeries (record_series.h): Plot {axes, series {name, color, lines}}
+                                    │                            │
+                                    ▼                            ▼
+                            RecordPlot (record_plot.h)      --dump, the tests: no picture needed
+                            the only user of JKQtPlotter
+```
+
+* The tab has no file; its `baseFile()` is the `CYBERIADA.md`, so the docks show its project. One tab a
+  project, not modified ever.
+* `RecordList` keeps the rows of the ticked records only. A record whose file has the size and the time
+  of the last reading is not read again.
+* The window computes the changed files of the records (`git diff` once per commit), as for a record tab.
+* The plot is computed anew at most once in `PLOT_REFRESH_MS` while recording; the zoom of the user
+  stays until the axes change.
+* An export is a second plot of the same view with the colours of white paper.
 
 ## Batch
 
@@ -942,7 +958,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 7c | the active level in the drivers of hsm-to-c; ProjectFiles, SyncEngine, Sync Configuration..., PROG-4, the marks *out of sync*; done | 7b |
 | 7d | JsonEdit, DataEdit, the table tab, the Properties of a data description, the verbs; done | 7b, 7c (the literals, the states of the programs) |
 | 7e | the scenario of the hsm-to-c session; the protocol 2, the Recorder, CsvStore, the record tab, DATA-14, DATA-15; done | 7b |
-| 7f | the Records tab; JKQtPlotter, the plots | 7e |
+| 7f | the Records tab; JKQtPlotter, the plots; done | 7e |
 | 8 | the frames of the formalised quantities (`EDIT-DATA-2`) | 7b |
 
 ## Open questions

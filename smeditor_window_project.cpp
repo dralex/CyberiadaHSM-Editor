@@ -126,6 +126,11 @@ void CyberiadaSMEditorWindow::initProjectMenu()
     connect(actionProjectArchitecture, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotProjectArchitecture);
     actionProjectData = add("actionProjectData", tr("Data Description"));
     connect(actionProjectData, &QAction::triggered, this, [this]() { openFirstEntry(ProjectRole::data); });
+    actionRecords = add("actionRecords", tr("Records"));
+    connect(actionRecords, &QAction::triggered, this, [this]() {
+        QString error;
+        if (!openRecords(&error)) QMessageBox::warning(this, tr("Records"), error);
+    });
     m_programsMenu = m_projectMenu->addMenu(tr("Programs"));
     m_programsMenu->setObjectName("menuPrograms");
     m_programsMenu->setToolTipsVisible(true);
@@ -147,6 +152,7 @@ void CyberiadaSMEditorWindow::updateProjectActions()
     const ProjectModel& p = project();
     actionOverview->setEnabled(p.isValid());
     actionCheckProject->setEnabled(p.isValid());
+    actionRecords->setEnabled(p.isValid());
     actionSyncConfiguration->setEnabled(p.isValid() && !p.entries(ProjectRole::program).isEmpty());
     actionRecordMeasurements->setEnabled(!m_recorder && actionSyncConfiguration->isEnabled());
     updateArchitectureActions();

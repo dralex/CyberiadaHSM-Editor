@@ -35,12 +35,13 @@
 #include "project_maker.h"
 #include "record_request.h"
 #include "recorder.h"
+#include "records_document.h"
 #include "smeditor_window.h"
 #include "sync_engine.h"
 
 bool isProjectVerb(const QString& cmd)
 {
-	return cmd == "project";
+	return cmd == "project" || cmd == "plot";
 }
 
 // project new <dir> [title=...] [platform=<id>] [board=<type>] [without=<part>,...]
@@ -189,10 +190,45 @@ static bool runRecord(CyberiadaSMEditorWindow* win, const QStringList& items, bo
 	return runRecording(win, request, error);
 }
 
+// plot [x=<quantity>|row] [y=<quantity>] [draw=lines|points|histogram] [[<store>/]<record id>...]
+static bool runPlot(CyberiadaSMEditorWindow* win, const QStringList& items, QString* error)
+{
+	RecordsDocument* doc = win->currentRecords();
+	if (!doc) { *error = "plot needs a Records tab: project records opens it"; return false; }
+	PlotOptions options = doc->plot().options;
+	QStringList names;
+	bool x = false, y = false;
+	for (const QString& item : items) {
+		const int eq = item.indexOf('=');
+		const QString key = item.left(eq), value = item.mid(eq + 1);
+		if (eq < 0) names << item;
+		else if (key == "x") { options.x = value == PLOT_ROW ? QString() : value; x = true; }
+		else if (key == "y") { options.y = value; y = true; }
+		else if (key == "draw" && PlotOptions::readDraw(value, &options.draw)) continue;
+		else {
+			*error = "plot takes x=, y=, draw=lines|points|histogram and records, not " + item;
+			return false;
+		}
+	}
+	if (!names.isEmpty()) {
+		doc->list()->clearDrawn();
+		for (const QString& name : names) {
+			const int row = doc->list()->find(name);
+			if (row < 0) { *error = "no record " + name; return false; }
+			if (!doc->list()->setDrawn(row, true, error)) return false;
+		}
+		// those left out follow the records
+		if (!x) options.x = doc->plot().options.x;
+		if (!y) options.y = doc->plot().options.y;
+	}
+	return doc->setOptions(options, error);
+}
+
 bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* error)
 {
 	QStringList items;
 	if (!splitPluginItems(line, &items, error)) return false;
+	if (items.value(0) == "plot") return runPlot(win, items.mid(1), error);
 	QString verb = items.value(1);
 	if (verb == "open") {
 		if (items.size() != 3) { *error = "project open needs a folder or a CYBERIADA.md"; return false; }
@@ -207,6 +243,10 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 	}
 	if (verb == "sync") return runSync(win, items.mid(2), error);
 	if (verb == "record" || verb == "import-record") return runRecord(win, items.mid(2), verb == "import-record", error);
+	if (verb == "records") {
+		if (items.size() != 2) { *error = "project records takes no argument"; return false; }
+		return win->openRecords(error);
+	}
 	if (verb == "architecture") {
 		if (items.size() != 2) { *error = "project architecture takes no argument"; return false; }
 		return win->openArchitecture(error);
@@ -224,6 +264,6 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 		if (!notice.isEmpty()) fprintf(stderr, "%s\n", qPrintable(notice));
 		return true;
 	}
-	*error = "project needs open, new, check, sync, record, import-record, architecture or create-architecture";
+	*error = "project needs open, new, check, sync, record, import-record, records, architecture or create-architecture";
 	return false;
 }

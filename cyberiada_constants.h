@@ -123,6 +123,13 @@
 #define RECORD_BUILDS            50
 // the rows of a recording come to its tab at most this often
 #define RECORD_REFRESH_MS        100
+// the records one plot draws, a colour each
+#define RECORD_COLORS            8
+// the plot of a recording is drawn anew at most this often
+#define PLOT_REFRESH_MS          500
+// the exported picture of a plot, in pixels of 96 dpi
+#define PLOT_PICTURE_WIDTH       900
+#define PLOT_PICTURE_HEIGHT      540
 // the history rows kept per session tab
 #define SESSION_HISTORY_LIMIT    10000
 // seconds a batch session verb waits by default

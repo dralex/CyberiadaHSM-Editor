@@ -37,6 +37,8 @@ extern const char* const MODE_ARCH;
 extern const char* const MODE_DATA;
 // a record of a measurement (EDIT-DATA-6)
 extern const char* const MODE_RECORD;
+// the records of a project and their plot (EDIT-DATA-7)
+extern const char* const MODE_RECORDS;
 extern const char* const MODE_DIFF;
 extern const char* const MODE_TEXT_DIFF;
 extern const char* const MODE_TEXT;

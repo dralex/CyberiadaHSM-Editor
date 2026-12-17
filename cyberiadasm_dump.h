@@ -86,6 +86,10 @@ void dumpProject(const ProjectModel& project, const QList<SyncRow>& sync, std::o
 // columns, the first and the last row, the findings (EDIT-DATA-8)
 class RecordDocument;
 void dumpRecord(RecordDocument* doc, std::ostream& os);
+// the same of a Records tab: the list, [x] for a record drawn, then the plot: the axes and what is
+// drawn of each record
+class RecordsDocument;
+void dumpRecords(RecordsDocument* doc, std::ostream& os);
 
 class DiffDocument;
 // the active diff tab: its sides, the geometry option, the counts and the rows

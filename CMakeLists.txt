@@ -81,8 +81,8 @@ find_package(Qt5Svg REQUIRED)
 
 # the Markdown rendering (docs/MARKDOWN.md): md4c reads it (EDIT-MODE-17), JKQTMathText
 # draws the formulas
-option(CYBERIADA_WITH_MATH "draw the TeX formulas of Markdown with JKQTMathText" ON)
-message(STATUS "TeX formulas of Markdown: ${CYBERIADA_WITH_MATH}")
+option(CYBERIADA_WITH_MATH "draw the TeX formulas with JKQTMathText and the plots with JKQtPlotter" ON)
+message(STATUS "TeX formulas and plots: ${CYBERIADA_WITH_MATH}")
 add_subdirectory(3rdparty)
 
 # the interface translations (docs/TRANSLATION.md): English is the source
@@ -217,6 +217,10 @@ add_library(CyberiadaEditorCore STATIC
   record_document.h record_document.cpp
   record_properties_view.h record_properties_view.cpp
   record_request.h
+  record_series.h record_series.cpp
+  record_list.h record_list.cpp
+  record_plot.h record_plot.cpp
+  records_document.h records_document.cpp
   dialogs/record_dialog.h dialogs/record_dialog.cpp
   project_checks.h project_checks.cpp project_checks_data.cpp
   implicit_architecture.h implicit_architecture.cpp
@@ -348,7 +352,7 @@ target_link_libraries(CyberiadaEditorCore PUBLIC
   md4c
   )
 if(CYBERIADA_WITH_MATH)
-  target_link_libraries(CyberiadaEditorCore PUBLIC CyberiadaMathText)
+  target_link_libraries(CyberiadaEditorCore PUBLIC CyberiadaMathText CyberiadaPlot)
   target_compile_definitions(CyberiadaEditorCore PUBLIC CYBERIADA_WITH_MATH)
 endif()
 

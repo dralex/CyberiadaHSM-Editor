@@ -97,6 +97,7 @@
 #include "record_document.h"
 #include "record_store.h"
 #include "recorder.h"
+#include "records_document.h"
 #include "data_view.h"
 #include "disk_bar.h"
 #include "implicit_bar.h"
@@ -749,6 +750,7 @@ void CyberiadaSMEditorWindow::setCurrentDocument(EditorDocument* tab)
     // its files may have changed since the tab was left
     RecordDocument* record = currentRecord();
     if (record && !record->isRecording()) updateRecordChanges(record);
+    if (RecordsDocument* records = currentRecords()) readRecords(records);
     QTimer::singleShot(0, this, &CyberiadaSMEditorWindow::restoreSavedView);
 }
 
@@ -764,6 +766,7 @@ void CyberiadaSMEditorWindow::changeEvent(QEvent* event)
             // a work tree made or gone meanwhile: the folder is looked up again (EDIT-GIT-2)
             updateRepositoryDock(true);
             updateProject();
+            if (RecordsDocument* records = currentRecords()) readRecords(records);
         }, Qt::QueuedConnection);
     }
 }
@@ -2955,8 +2958,8 @@ void CyberiadaSMEditorWindow::updateModeActions()
     // a diagram reaches the diagram modes, a text the text ones, a diff none (EDIT-MODE-3),
     // an architecture its own (EDIT-ARCH-1)
     auto kind = [](const QString& id) {
-        return isTextMode(id) ? 1 : id == MODE_DIFF || id == MODE_TEXT_DIFF || id == MODE_DATA || id == MODE_RECORD ? 2
-             : id == MODE_ARCH ? 3 : 0;
+        return isTextMode(id) ? 1 : id == MODE_DIFF || id == MODE_TEXT_DIFF || id == MODE_DATA || id == MODE_RECORD ||
+               id == MODE_RECORDS ? 2 : id == MODE_ARCH ? 3 : 0;
     };
     for (QAction* action : modeGroup->actions()) {
         QString id = action->data().toString();
@@ -2999,6 +3002,11 @@ bool CyberiadaSMEditorWindow::setDocumentMode(EditorDocument* tab, const QString
     }
     if (qobject_cast<RecordDocument*>(tab) || mode == MODE_RECORD) {
         if (error) *error = mode == MODE_RECORD ? tr("a record is opened by its file") : tr("a record has no other mode");
+        return false;
+    }
+    if (qobject_cast<RecordsDocument*>(tab) || mode == MODE_RECORDS) {
+        if (error) *error = mode == MODE_RECORDS ? tr("the records are opened by Project > Records")
+                                                 : tr("the records have no other mode");
         return false;
     }
     CyberiadaSMEditorDocument* doc = static_cast<CyberiadaSMEditorDocument*>(tab);
@@ -3887,7 +3895,7 @@ void CyberiadaSMEditorWindow::updateEditActions()
     if (!current) {
         if (currentText()) updateTextActions();
         else if (currentData()) updateDataActions();
-        else if (currentRecord()) updateRecordActions();
+        else if (currentRecord() || currentRecords()) updateRecordActions();
         else updateDiffActions();
         return;
     }
@@ -4522,6 +4530,10 @@ void CyberiadaSMEditorWindow::slotFileExport()
     // a Markdown tab exports its rendered text (EDIT-MODE-18), another text tab nothing
     if (TextDocument* text = currentText()) {
         if (text->mode() == MODE_MARKDOWN) exportMarkdown(text);
+        return;
+    }
+    if (RecordsDocument* records = currentRecords()) {
+        exportPlot(records);
         return;
     }
     if (!current) return;

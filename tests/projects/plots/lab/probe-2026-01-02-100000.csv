@@ -1,0 +1,9 @@
+# Cyberiada-Record-0.1
+# id: probe-2026-01-02-100000
+# build: probe.graphml 1111111111111111111111111111111111111111
+# project: 1111111111111111111111111111111111111111
+# program: probe.graphml
+# data: data.json
+# source: device uno /dev/ttyTEST at 115200 baud
+# started: 2026-01-02T11:00:00Z
+# note: nothing came

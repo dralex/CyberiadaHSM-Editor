@@ -120,8 +120,8 @@ names another one. The interface translations are described in
 [docs/TRANSLATION.md](docs/TRANSLATION.md).
 
 The Markdown rendering ([docs/MARKDOWN.md](docs/MARKDOWN.md)) uses md4c and
-JKQTMathText, kept in `3rdparty`; `-DCYBERIADA_WITH_MATH=OFF` builds the editor without the
-TeX formulas.
+JKQTMathText, the plots of the records ([docs/DATA.md](docs/DATA.md)) JKQtPlotter, all kept in
+`3rdparty`; `-DCYBERIADA_WITH_MATH=OFF` builds the editor without the TeX formulas and the plots.
 
 Build a Debian package with `cpack -G DEB` from the build directory.
 
