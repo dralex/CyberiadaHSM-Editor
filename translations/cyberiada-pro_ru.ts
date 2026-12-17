@@ -129,6 +129,24 @@
     </message>
 </context>
 <context>
+    <name>BoardPins</name>
+    <message>
+        <location filename="../execution_context.cpp" line="+184"/>
+        <source>%1 is on %2</source>
+        <translation type="unfinished">%1 на %2</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 is on the supply</source>
+        <translation type="unfinished">%1 на питании</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 is on the ground</source>
+        <translation type="unfinished">%1 на земле</translation>
+    </message>
+</context>
+<context>
     <name>BranchDialog</name>
     <message>
         <location filename="../dialogs/branch_dialog.cpp" line="+39"/>
@@ -463,7 +481,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+200"/>
         <location filename="../smeditor_window_implicit.cpp" line="+165"/>
-        <location filename="../smeditor_window_project.cpp" line="+123"/>
+        <location filename="../smeditor_window_project.cpp" line="+125"/>
         <source>Architecture</source>
         <translation>Архитектура</translation>
     </message>
@@ -1440,7 +1458,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>тип документа не изменён</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_check.cpp" line="+225"/>
+        <location filename="../smeditor_window_check.cpp" line="+226"/>
         <location line="+5"/>
         <location line="+7"/>
         <source>Check</source>
@@ -1587,7 +1605,7 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../smeditor_window_project.cpp" line="+10"/>
+        <location filename="../smeditor_window_project.cpp" line="+12"/>
         <source>Check Project</source>
         <translation type="unfinished">Проверить проект</translation>
     </message>
@@ -2071,13 +2089,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Плата:</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_project.cpp" line="-80"/>
-        <location line="+128"/>
+        <location filename="../smeditor_window_project.cpp" line="-82"/>
+        <location line="+131"/>
         <source>Project</source>
         <translation>Проект</translation>
     </message>
     <message>
-        <location line="-73"/>
+        <location line="-76"/>
         <source>&amp;Project</source>
         <translation>П&amp;роект</translation>
     </message>
@@ -2112,7 +2130,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Создать архитектуру...</translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="+2"/>
+        <source>Sync Configuration...</source>
+        <translation type="unfinished">Синхронизировать конфигурацию...</translation>
+    </message>
+    <message>
+        <location line="+62"/>
         <source>%1 is not a folder or a %2</source>
         <translation>%1 — не папка и не %2</translation>
     </message>
@@ -2176,6 +2199,35 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+19"/>
         <source>architecture link</source>
         <translation type="unfinished">ссылка на архитектуру</translation>
+    </message>
+    <message>
+        <location filename="../smeditor_window_sync.cpp" line="+47"/>
+        <source>the program is read-only</source>
+        <translation type="unfinished">программа открыта только для чтения</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Cannot open %1:
+%2</source>
+        <translation type="unfinished">Не удалось открыть %1:
+%2
+ {1:?} {2?}</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 was not changed as shown</source>
+        <translation type="unfinished">%1: показанные изменения внесены не полностью</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <location line="+7"/>
+        <source>Sync Configuration</source>
+        <translation type="unfinished">Синхронизировать конфигурацию</translation>
+    </message>
+    <message>
+        <location line="-6"/>
+        <source>The programs agree with the architecture and the data.</source>
+        <translation type="unfinished">Программы соответствуют архитектуре и данным.</translation>
     </message>
 </context>
 <context>
@@ -4080,7 +4132,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">у программы нет платформы с платой</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+95"/>
         <source>the board has no pin %1</source>
         <translation type="unfinished">у платы нет вывода %1</translation>
     </message>
@@ -4998,7 +5050,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">не объект JSON</translation>
     </message>
     <message>
-        <location line="+199"/>
+        <location line="+212"/>
         <source>the platform &apos;%1&apos; in the folder &apos;%2&apos;</source>
         <translation type="unfinished">платформа «%1» в папке «%2»</translation>
     </message>
@@ -6233,12 +6285,11 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>ProjectChecks</name>
     <message>
-        <location filename="../project_checks.cpp" line="+157"/>
         <source>the file cannot be read as a diagram</source>
-        <translation type="unfinished">файл не читается как диаграмма</translation>
+        <translation type="obsolete">файл не читается как диаграмма</translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location filename="../project_checks.cpp" line="+244"/>
         <source>the document names no platform</source>
         <translation type="unfinished">платформа в документе не указана</translation>
     </message>
@@ -6263,13 +6314,18 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1: части и события не проверяются</translation>
     </message>
     <message>
-        <location filename="../implicit_architecture.cpp" line="-22"/>
+        <location filename="../implicit_architecture.cpp" line="-33"/>
         <location filename="../project_checks.cpp" line="+43"/>
         <source>the element library has no type &apos;%1&apos;</source>
         <translation type="unfinished">в библиотеке элементов нет типа «%1»</translation>
     </message>
     <message>
-        <location filename="../project_checks.cpp" line="+16"/>
+        <location filename="../project_checks.cpp" line="-153"/>
+        <source>no architecture that runs the program has the part %1 (%2)</source>
+        <translation type="unfinished">ни в одной архитектуре, исполняющей программу, нет части %1 (%2)</translation>
+    </message>
+    <message>
+        <location line="+169"/>
         <source>the definition of the type &apos;%1&apos; is broken</source>
         <translation type="unfinished">определение типа «%1» содержит ошибки</translation>
     </message>
@@ -6416,7 +6472,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">имя «%1» занято компонентом платформы %2</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+17"/>
+        <source>%1: none of the ports %2 is wired to a pin of the board</source>
+        <translation type="unfinished">%1: ни один из портов %2 не соединен с выводом платы</translation>
+    </message>
+    <message>
+        <location line="+18"/>
         <source>%1.%2 is wired to no pin of the board</source>
         <translation type="unfinished">%1.%2 не соединен с выводом платы</translation>
     </message>
@@ -6467,47 +6528,39 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1: ничто в платформе %2 не порождает это событие</translation>
     </message>
     <message>
-        <location filename="../project_checks_data.cpp" line="+192"/>
         <source>%1: %2 is not an architecture of the project</source>
-        <translation type="unfinished">%1: %2 не архитектура проекта</translation>
+        <translation type="obsolete">%1: %2 не архитектура проекта</translation>
     </message>
     <message>
-        <location line="+11"/>
         <source>%1: &apos;%2&apos; is in %3 and in %4, name the file</source>
-        <translation type="unfinished">%1: &apos;%2&apos; есть и в %3, и в %4, укажите файл</translation>
+        <translation type="obsolete">%1: &apos;%2&apos; есть и в %3, и в %4, укажите файл</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>%1: no architecture of the project has the element &apos;%2&apos;</source>
-        <translation type="unfinished">%1: ни в одной архитектуре проекта нет элемента &apos;%2&apos;</translation>
+        <translation type="obsolete">%1: ни в одной архитектуре проекта нет элемента &apos;%2&apos;</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>%1: %2 has no element &apos;%3&apos;</source>
-        <translation type="unfinished">%1: в %2 нет элемента &apos;%3&apos;</translation>
+        <translation type="obsolete">%1: в %2 нет элемента &apos;%3&apos;</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>%1: the element &apos;%2&apos; (%3) has no parameter &apos;%4&apos;</source>
-        <translation type="unfinished">%1: у элемента &apos;%2&apos; (%3) нет параметра &apos;%4&apos;</translation>
+        <translation type="obsolete">%1: у элемента &apos;%2&apos; (%3) нет параметра &apos;%4&apos;</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>%1: %2 is not set</source>
-        <translation type="unfinished">%1: параметр %2 не задан</translation>
+        <translation type="obsolete">%1: параметр %2 не задан</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>%1: %2 is &apos;%3&apos;, not a number</source>
-        <translation type="unfinished">%1: %2 равен &apos;%3&apos;, это не число</translation>
+        <translation type="obsolete">%1: %2 равен &apos;%3&apos;, это не число</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>%1: %2 is &apos;%3&apos;, the quantity is in %4</source>
-        <translation type="unfinished">%1: %2 равен &apos;%3&apos;, а величина измеряется в %4</translation>
+        <translation type="obsolete">%1: %2 равен &apos;%3&apos;, а величина измеряется в %4</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location filename="../project_checks_data.cpp" line="+138"/>
         <source>the quantity &apos;%1&apos; is in %2 too</source>
         <translation type="unfinished">величина &apos;%1&apos; есть и в %2</translation>
     </message>
@@ -6582,7 +6635,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1: переменной нет ни в одной программе</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+19"/>
         <source>%1 is not declared, %2 has it as %3</source>
         <translation type="unfinished">%1 не объявлена, в %2 ее тип %3</translation>
     </message>
@@ -6592,14 +6645,60 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1 объявлена как %2, в %3 ее тип %4</translation>
     </message>
     <message>
-        <location line="+19"/>
         <source>%1 is not among the constants, %2 gives %3</source>
-        <translation type="unfinished">%1 нет среди констант, %2 дает %3</translation>
+        <translation type="obsolete">%1 нет среди констант, %2 дает %3</translation>
+    </message>
+    <message>
+        <source>%1/ %2 is out of sync, %3 gives %4</source>
+        <translation type="obsolete">%1/ %2 не синхронизировано, %3 дает %4</translation>
+    </message>
+</context>
+<context>
+    <name>ProjectFiles</name>
+    <message>
+        <location filename="../project_files.cpp" line="+96"/>
+        <source>the file cannot be read as a diagram</source>
+        <translation type="unfinished">файл не читается как диаграмма</translation>
+    </message>
+    <message>
+        <location line="+113"/>
+        <source>%1: %2 is not an architecture of the project</source>
+        <translation type="unfinished">%1: %2 не архитектура проекта</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>%1: &apos;%2&apos; is in %3 and in %4, name the file</source>
+        <translation type="unfinished">%1: &apos;%2&apos; есть и в %3, и в %4, укажите файл</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1: no architecture of the project has the element &apos;%2&apos;</source>
+        <translation type="unfinished">%1: ни в одной архитектуре проекта нет элемента &apos;%2&apos;</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>%1/ %2 is out of sync, %3 gives %4</source>
-        <translation type="unfinished">%1/ %2 не синхронизировано, %3 дает %4</translation>
+        <source>%1: %2 has no element &apos;%3&apos;</source>
+        <translation type="unfinished">%1: в %2 нет элемента &apos;%3&apos;</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: the element &apos;%2&apos; (%3) has no parameter &apos;%4&apos;</source>
+        <translation type="unfinished">%1: у элемента &apos;%2&apos; (%3) нет параметра &apos;%4&apos;</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: %2 is not set</source>
+        <translation type="unfinished">%1: параметр %2 не задан</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1: %2 is &apos;%3&apos;, not a number</source>
+        <translation type="unfinished">%1: %2 равен &apos;%3&apos;, это не число</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: %2 is &apos;%3&apos;, the quantity is in %4</source>
+        <translation type="unfinished">%1: %2 равен &apos;%3&apos;, а величина измеряется в %4</translation>
     </message>
 </context>
 <context>
@@ -6746,12 +6845,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Данные</translation>
     </message>
     <message>
-        <location line="+98"/>
+        <location line="+108"/>
         <source>Open the overview of the project</source>
         <translation>Открыть обзор проекта</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+35"/>
         <source>missing</source>
         <translation>нет файла</translation>
     </message>
@@ -6760,11 +6859,16 @@ Ctrl+клик мыши — открыть</translation>
         <source>findings</source>
         <translation>замечания</translation>
     </message>
+    <message>
+        <location line="+0"/>
+        <source>out of sync</source>
+        <translation type="unfinished">не синхронно</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../batch_driver.cpp" line="+58"/>
+        <location filename="../batch_driver.cpp" line="+59"/>
         <source>Open State Machine</source>
         <translation>Открытие машины состояний</translation>
     </message>
@@ -8143,6 +8247,147 @@ Ctrl+клик мыши — открыть</translation>
         <location filename="../cyberiadasm_editor_state_item.cpp" line="-321"/>
         <source>The name &quot;%1&quot; already exists at this hierarchy level.</source>
         <translation>Имя «%1» уже есть на этом уровне иерархии.</translation>
+    </message>
+</context>
+<context>
+    <name>SyncDialog</name>
+    <message>
+        <location filename="../dialogs/sync_dialog.cpp" line="+45"/>
+        <source>Sync Configuration</source>
+        <translation type="unfinished">Синхронизировать конфигурацию</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Program</source>
+        <translation type="unfinished">Программа</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Component</source>
+        <translation type="unfinished">Компонент</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Parameter</source>
+        <translation type="unfinished">Параметр</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Now</source>
+        <translation type="unfinished">Сейчас</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>New</source>
+        <translation type="unfinished">Создать</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Source</source>
+        <translation type="unfinished">Исходная вершина</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>From %1</source>
+        <translation type="unfinished">Из %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Apply</source>
+        <translation type="unfinished">Применить</translation>
+    </message>
+</context>
+<context>
+    <name>SyncEngine</name>
+    <message>
+        <location filename="../sync_engine.cpp" line="+216"/>
+        <source>%1 is %2 in %3 and %4 in %5</source>
+        <translation type="unfinished">%1: в %3 это %2, а в %5 — %4</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+192"/>
+        <source>%1 gives %2, %3 gives %4</source>
+        <translation type="unfinished">%1 дает %2, %3 дает %4</translation>
+    </message>
+    <message>
+        <location line="-93"/>
+        <source>the element %1 on the same pins</source>
+        <translation type="unfinished">элемент %1 на тех же выводах</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <location line="+21"/>
+        <source>the element %1</source>
+        <translation type="unfinished">элемент %1</translation>
+    </message>
+    <message>
+        <location line="-21"/>
+        <source>the element %1, not used by the program</source>
+        <translation type="unfinished">элемент %1, программа его не использует</translation>
+    </message>
+    <message>
+        <location line="+100"/>
+        <source>sync configuration</source>
+        <translation type="unfinished">синхронизация конфигурации</translation>
+    </message>
+</context>
+<context>
+    <name>SyncRow</name>
+    <message>
+        <location line="-340"/>
+        <source>(new)</source>
+        <translation type="unfinished">(новый)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>(renamed)</source>
+        <translation type="unfinished">(переименован)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1: %2</source>
+        <translation type="unfinished">%1: %2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 is not among the constants, %2 gives %3</source>
+        <translation type="unfinished">%1 нет среди констант, %2 дает %3</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1/ %2 is out of sync, %3 gives %4</source>
+        <translation type="unfinished">%1/ %2 не синхронизировано, %3 дает %4</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>the program has no part %1 (%2) of %3</source>
+        <translation type="unfinished">в программе нет части %1 (%2) из %3</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>the program does not use the part %1 (%2) of %3</source>
+        <translation type="unfinished">программа не использует часть %1 (%2) из %3</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>the part %1 is named %2 in %3</source>
+        <translation type="unfinished">часть %1 называется %2 в %3</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1, %2/: %3</source>
+        <translation type="unfinished">%1, %2/: %3</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 has no %2/, %3 gives %4</source>
+        <translation type="unfinished">у %1 нет %2/, %3 дает %4</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1: %2/ %3 is out of sync, %4 gives %5</source>
+        <translation type="unfinished">%1: %2/ %3 не синхронизировано, %4 дает %5</translation>
     </message>
 </context>
 <context>
