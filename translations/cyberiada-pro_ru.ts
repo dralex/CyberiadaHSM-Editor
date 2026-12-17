@@ -182,7 +182,7 @@
 <context>
     <name>CodeEditor</name>
     <message>
-        <location filename="../code_editor.cpp" line="+473"/>
+        <location filename="../code_editor.cpp" line="+480"/>
         <source>Fill %1</source>
         <translation>Перенос %1</translation>
     </message>
@@ -203,19 +203,19 @@
 , чтобы включить</translation>
     </message>
     <message>
-        <location line="+202"/>
+        <location line="+242"/>
         <source>%1
 Ctrl+click to open</source>
         <translation>%1
 Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+9"/>
         <source>Ctrl+click to edit the formula</source>
         <translation>Ctrl+клик мыши — изменить формулу</translation>
     </message>
     <message>
-        <location line="+100"/>
+        <location line="+108"/>
         <source>fill</source>
         <translation>перенос строки</translation>
     </message>
@@ -494,7 +494,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+204"/>
         <location filename="../smeditor_window_implicit.cpp" line="+165"/>
-        <location filename="../smeditor_window_project.cpp" line="+125"/>
+        <location filename="../smeditor_window_project.cpp" line="+126"/>
         <source>Architecture</source>
         <translation>Архитектура</translation>
     </message>
@@ -503,7 +503,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">не удалось создать архитектуру</translation>
     </message>
     <message>
-        <location line="+152"/>
+        <location line="+154"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
@@ -2005,6 +2005,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+905"/>
         <location line="+3001"/>
         <location filename="../smeditor_window_check.cpp" line="+12"/>
+        <location filename="../smeditor_window_data.cpp" line="+212"/>
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
@@ -2137,8 +2138,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Плата:</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_project.cpp" line="-89"/>
-        <location line="+140"/>
+        <location filename="../smeditor_window_project.cpp" line="-90"/>
+        <location line="+141"/>
         <location line="+5"/>
         <source>Project</source>
         <translation>Проект</translation>
@@ -2267,7 +2268,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">программа открыта только для чтения</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location filename="../smeditor_window_data.cpp" line="+0"/>
+        <location filename="../smeditor_window_sync.cpp" line="+22"/>
         <source>Cannot open %1:
 %2</source>
         <translation type="unfinished">Не удалось открыть %1:
@@ -2275,7 +2277,7 @@ Ctrl+клик мыши — открыть</translation>
  {1:?} {2?}</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location filename="../smeditor_window_sync.cpp" line="+2"/>
         <source>%1 was not changed as shown</source>
         <translation type="unfinished">%1: показанные изменения внесены не полностью</translation>
     </message>
@@ -2291,7 +2293,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Программы соответствуют архитектуре и данным.</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_data.cpp" line="+60"/>
+        <location filename="../smeditor_window_data.cpp" line="-151"/>
         <source>Open as Table</source>
         <translation type="unfinished">Открыть как таблицу</translation>
     </message>
@@ -5354,12 +5356,12 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>MathRenderer</name>
     <message>
-        <location filename="../math_renderer.cpp" line="+114"/>
+        <location filename="../math_renderer.cpp" line="+177"/>
         <source>The formula cannot be read</source>
         <translation>Формулу не удаётся прочитать</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>The editor is built without the TeX formulas</source>
         <translation>Редактор собран без формул TeX</translation>
     </message>
@@ -7280,7 +7282,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">файл не читается как диаграмма</translation>
     </message>
     <message>
-        <location line="+113"/>
+        <location line="+121"/>
         <source>%1: %2 is not an architecture of the project</source>
         <translation type="unfinished">%1: %2 не архитектура проекта</translation>
     </message>
@@ -7580,6 +7582,14 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+1"/>
         <source>element</source>
         <translation>элемент</translation>
+    </message>
+</context>
+<context>
+    <name>QuantitySymbols</name>
+    <message>
+        <location filename="../quantity_symbols.cpp" line="+92"/>
+        <source>Ctrl+click to open %1</source>
+        <translation type="unfinished">Ctrl+щелчок открывает %1</translation>
     </message>
 </context>
 <context>
@@ -9503,12 +9513,12 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>TextDocument</name>
     <message>
-        <location filename="../text_document.cpp" line="+221"/>
+        <location filename="../text_document.cpp" line="+224"/>
         <source>Line %1, column %2: %3</source>
         <translation>Строка %1, столбец %2: %3</translation>
     </message>
     <message>
-        <location line="+209"/>
+        <location line="+239"/>
         <source>unfill paragraph</source>
         <translation>сборка абзаца в строку</translation>
     </message>
@@ -9666,6 +9676,11 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Формула</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>Quantity frame</source>
+        <translation type="unfinished">Рамка величины</translation>
+    </message>
+    <message>
         <location line="+5"/>
         <source>White</source>
         <translation>Белая</translation>
@@ -9764,7 +9779,22 @@ Ctrl+клик мыши — открыть</translation>
         <translation>из</translation>
     </message>
     <message>
+        <location line="+7"/>
+        <source>Frame in the Markdown view</source>
+        <translation type="unfinished">Рамки в просмотре Markdown</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Frame in the source</source>
+        <translation type="unfinished">Рамки в исходном тексте</translation>
+    </message>
+    <message>
         <location line="+6"/>
+        <source>Formalised quantities</source>
+        <translation type="unfinished">Формализованные величины</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Scheme</source>
         <translation>Схема</translation>
     </message>
@@ -9794,7 +9824,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Цвета встроенной схемы</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+34"/>
         <source># Heading *emphasis*
 &gt; A quote, a [link](https://example.org), $x^2$
 - `code` &lt;!-- a comment --&gt;
@@ -9833,7 +9863,7 @@ int main() { return printf(&quot;%d&quot;, 42); }
 ```</translation>
     </message>
     <message>
-        <location line="+209"/>
+        <location line="+218"/>
         <source>Name</source>
         <translation>Имя</translation>
     </message>
