@@ -443,6 +443,13 @@ int CyberiadaSMEditorAbstractItem::borderZone(const QPointF& pt) const
     return flags;
 }
 
+int CyberiadaSMEditorAbstractItem::dragZone(const QPointF& pt) const
+{
+    if (!model->isArchitecture()) return isEditable() ? borderZone(pt) : 0;
+    const CyberiadaSMEditorScene* s = dynamic_cast<const CyberiadaSMEditorScene*>(scene());
+    return s ? s->archResizeSides(QString::fromStdString(element->get_id()), mapToScene(pt)) : 0;
+}
+
 void CyberiadaSMEditorAbstractItem::applyZoneCursor(QGraphicsItem* item, int flags)
 {
     switch (flags) {
@@ -470,11 +477,11 @@ void CyberiadaSMEditorAbstractItem::applyZoneCursor(QGraphicsItem* item, int fla
 
 void CyberiadaSMEditorAbstractItem::hoverMoveEvent(QGraphicsSceneHoverEvent *event)
 {
-    if (!isSelected() || !isEditable()) {
+    if (!isSelected() || (!isEditable() && !model->isArchitecture())) {
         event->ignore();
         return;
     }
-    cornerFlags = borderZone(event->pos());
+    cornerFlags = dragZone(event->pos());
     applyZoneCursor(this, cornerFlags);
     QGraphicsItem::hoverMoveEvent(event);
 }

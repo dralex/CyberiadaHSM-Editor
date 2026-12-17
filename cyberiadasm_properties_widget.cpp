@@ -47,6 +47,9 @@
 #include "execution_context.h"
 #include "cyberiadasm_editor_arch_items.h"
 
+// a smaller difference of a size is the rounding of its row
+static const double RECT_STEP = 0.01;
+
 CyberiadaSMPropertiesWidget::CyberiadaSMPropertiesWidget(QWidget *parent):
 	QtTreePropertyBrowser(parent), model(NULL), element(NULL)
 {
@@ -348,8 +351,7 @@ void CyberiadaSMPropertiesWidget::applyArchEdit(ArchEdit::Kind kind, const QStri
     finishArchEdit(ok, kind == ArchEdit::Id ? value.trimmed() : id, error);
 }
 
-// the rect of a note by the rules of the move verb
-void CyberiadaSMPropertiesWidget::moveArchComment(const QRectF& rect)
+void CyberiadaSMPropertiesWidget::setArchRect(const QRectF& rect)
 {
     QString id = QString::fromStdString(element->get_id());
     // posted as in commitArchEdit
@@ -357,7 +359,20 @@ void CyberiadaSMPropertiesWidget::moveArchComment(const QRectF& rect)
         if (!model || !model->isArchitecture()) return;
         QString error;
         QSizeF size = rect.size();
-        bool ok = ArchEditor(model, ArchElementItem::metrics()).move(id, rect.topLeft(), &size, &error);
+        ArchEditor editor(model, ArchElementItem::metrics());
+        const ArchLayout* layout = scene ? scene->archLayout() : nullptr;
+        const ArchElementPlace* place = layout ? layout->element(id) : nullptr;
+        bool ok;
+        if (!place) {
+            ok = editor.move(id, rect.topLeft(), &size, &error);
+        } else if (qAbs(size.width() - place->size.width()) < RECT_STEP &&
+                   qAbs(size.height() - place->size.height()) < RECT_STEP) {
+            ok = editor.move(id, rect.topLeft(), nullptr, &error);
+        } else {
+            // round its centre, as a state
+            size = layout->fit(id, size);
+            ok = editor.resize(id, QRectF(rect.topLeft() - QPointF(size.width(), size.height()) / 2, size), &error);
+        }
         finishArchEdit(ok, id, error);
     }, Qt::QueuedConnection);
 }
@@ -669,6 +684,10 @@ void CyberiadaSMPropertiesWidget::slotPropertyChanged(QtProperty* p)
             if (!e->choices.isEmpty()) commitArchEdit(p, e->choices.value(enumManager->value(p)));
             return;
         }
+        if (element->get_type() == Cyberiada::elementArchElement || element->get_type() == Cyberiada::elementLevel) {
+            if (findProperty(p).name == propGroupRect) setArchRect(rectManager->value(p));
+            return;
+        }
         // the rows of the comments and of the metainformation are those of HSM
         if (element->get_type() != Cyberiada::elementRoot && !Cyberiada::element_is_comment(element)) return;
     }
@@ -914,7 +933,7 @@ void CyberiadaSMPropertiesWidget::slotPropertyChanged(QtProperty* p)
                         QRectF newRect = rectManager->value(p);
                         Cyberiada::Rect req(newRect.x(), newRect.y(), newRect.width(), newRect.height());
                         if (model->isArchitecture()) {
-                            moveArchComment(newRect);
+                            setArchRect(newRect);
                             return;
                         }
                         // route a container edit through its item so it clamps to
@@ -1381,6 +1400,18 @@ void CyberiadaSMPropertiesWidget::addContextProperties()
 	}
 }
 
+void CyberiadaSMPropertiesWidget::addArchRect(const ArchElementPlace& place)
+{
+	QtProperty* group = constructProperty(propGroupGeometry);
+	addProperty(group);
+	QtProperty* rect = constructProperty(propGroupRect);
+	group->addSubProperty(rect);
+	rectManager->setValue(rect, QRectF(place.center, place.size));
+	// X, Y, Width, Height: a power or ground symbol has one size
+	const QList<QtProperty*> rows = rect->subProperties();
+	for (QtProperty* size : rows.mid(2)) size->setEnabled(!place.symbolOnly());
+}
+
 void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 {
 	const ArchLayout* layout = scene ? scene->archLayout() : nullptr;
@@ -1522,6 +1553,7 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 			if (!reason.isEmpty()) row(findings, "ARCH-16", reason);
 			addProperty(findings);
 		}
+		if (place) addArchRect(*place);
 		break;
 	}
 	case Cyberiada::elementPort: {
@@ -1550,6 +1582,7 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 		     ArchEdit::LevelKind, CYBERIADA_ARCH_RECORD_LEVEL);
 		text(element_group, tr("Time", "Property name"), QString::fromStdString(level->get_time()),
 		     ArchEdit::LevelTime, CYBERIADA_ARCH_RECORD_TIME);
+		if (const ArchElementPlace* place = layout ? layout->element(id) : nullptr) addArchRect(*place);
 		break;
 	}
 	case Cyberiada::elementConnection: {

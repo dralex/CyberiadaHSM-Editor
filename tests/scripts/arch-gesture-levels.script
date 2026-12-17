@@ -8,9 +8,9 @@ release 55 600
 press 10 -2
 drag 10 -30
 release 10 -52
-press 450 150
-drag 470 170
-release 480 180
+press 450 140
+drag 470 160
+release 480 170
 tool level
 press -60 560
 drag 0 600

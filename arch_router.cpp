@@ -302,6 +302,22 @@ QPolygonF ArchRouter::moved(const QPolygonF& route, int segment, const QPointF& 
     return simplified(points);
 }
 
+QPolygonF ArchRouter::attached(const QPolygonF& route, const QPointF& from, const QPointF& to)
+{
+    QPolygonF points = simplified(route);
+    if (points.size() < 3) return QPolygonF() << from << to;
+    const int last = points.size() - 1;
+    auto horizontal = [&points](int i) { return qAbs(points[i].y() - points[i + 1].y()) < EPSILON; };
+    const bool first = horizontal(0), end = horizontal(last - 1);
+    points[0] = from;
+    points[last] = to;
+    if (first) points[1].setY(from.y());
+    else points[1].setX(from.x());
+    if (end) points[last - 1].setY(to.y());
+    else points[last - 1].setX(to.x());
+    return points;
+}
+
 // at the first end of the route
 static QPolygonF uncoveredFirst(const QPolygonF& route, const QRectF& block, const QPointF& out, const QPointF& farOut)
 {

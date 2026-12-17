@@ -167,6 +167,18 @@ public:
     // the coordinates across a segment at which it joins the next ones; of an end segment its
     // own one too. The line along the side of a port is none
     QList<double> joinLines(const QString& wire, int segment) const;
+    // the size a block, a level or a comment asked to be of the size is drawn at, its top left
+    // corner kept: no smaller than its texts, a level than its content (EDIT-ARCH-28)
+    QSizeF fit(const QString& id, const QSizeF& size) const;
+    // the rect of a level of the size that holds its content, relative to its centre: grown to the
+    // right and down alone
+    QRectF levelRoom(const QString& id, const QSizeF& size) const;
+    // the points of the stored ports of a block resized to the size, none when the file has no
+    // point of any: at their distances from the top left corner; on a side shared with ports
+    // of no point (the pins of a board) at their shares of it
+    QHash<QString, QPointF> resizedPorts(const QString& id, const QSizeF& size) const;
+    // the scene rect a block, a level or a comment is drawn in; null for another item
+    QRectF sceneRect(const QString& id) const;
     // the junction ids in the document order
     const QStringList& junctionIds() const { return junctionOrder; }
     const QList<ArchWirePlace>& wires() const { return routes; }
@@ -184,8 +196,14 @@ private:
     // the sizes and the positions relative to the parent level (-1: the root); a level grown
     // to hold its content
     void placeCollection(const Cyberiada::ElementCollection* collection, int parent);
-    void growLevel(int level, const QList<int>& children, const QList<int>& comments);
+    void growLevel(int level);
+    // the drawn blocks and comments of a level, relative to its centre
+    QRectF levelContent(int level) const;
+    QRectF levelRoom(int level, const QRectF& rect) const;
     void placePorts(ArchElementPlace* place);
+    // the part of the left and the right side above the ports: the title band when the rest
+    // holds them
+    double portsTop(const ArchElementPlace& place, const QSizeF& size) const;
     void placeWires(const Cyberiada::Architecture* architecture);
     // a two-sided element of no stored port point faces its wires
     void orient(const Cyberiada::Architecture* architecture);

@@ -80,6 +80,10 @@ public:
     // element, a junction or a comment dropped into a level band becomes its child, out of the
     // bands the root's; grid as of move
     bool drop(const QString& id, const QPointF& point, QString* error, double grid = 0);
+    // the drawn rect changed, relative to the parent's centre: no smaller than it is drawn at, the
+    // top left corner kept; the bends of the wires and the content of a level keep their places
+    // (EDIT-ARCH-28)
+    bool resize(const QString& id, const QRectF& rect, QString* error);
     // a segment of the drawn route moved across itself by the offset (ArchLayout::movedSegment), the
     // route stored with its ends placed
     bool moveSegment(const QString& wire, int segment, const QPointF& offset, QString* error);
@@ -165,6 +169,15 @@ private:
     // a port end of a wire with stored bends gets its drawn point: the bends are relative to
     // it, and a file keeps the bends of an edge only between placed ends
     void pinPort(const ArchLayout& layout, const QString& end) const;
+    // the stored ports of a block resized from its drawn size
+    void resizePorts(const ArchLayout& layout, Cyberiada::ArchElement* element, const QSizeF& to) const;
+    // the stored bends of the wires of a resized block where they were drawn
+    void keepBends(const ArchLayout& before, const Cyberiada::ArchElement* element) const;
+    // the content of a level that keeps its place while the centre moves by the offset
+    void holdContent(const ArchLayout& before, Cyberiada::Level* level, const QPointF& offset,
+                     const QString& except = QString()) const;
+    // the band of a resized item grown to hold it, to the right and down alone
+    void growBand(const ArchLayout& before, Cyberiada::Element* child) const;
     // the connection broken at the point: it ends at a new junction, a second one goes on
     Cyberiada::Junction* splitWire(const ArchLayout& layout, const QString& wire, const QPointF& point) const;
     // the stored ports of no point and no comment link left without a wire removed; links: as

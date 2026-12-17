@@ -29,6 +29,7 @@
 #include <QLineF>
 #include <QToolTip>
 #include <cfloat>
+#include <cmath>
 
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_editor_arch_items.h"
@@ -41,6 +42,10 @@ static const double LEVEL_BAND_MIN = 40;
 // the side of a junction or a port in the preview
 static const double PREVIEW_DOT = 6;
 static const double PREVIEW_Z = 1e6;
+// of a line of the grid, in its steps
+static const double LINE_EPSILON = 1e-6;
+// the zone of a dragged border, on both sides of it (as of a state)
+static const double BORDER_HIT = 7;
 // off the grid a dragged segment joins a line this near
 static const double SEGMENT_JOIN = 3;
 // the kinds the Level tool offers in turn (Gat's three, docs/ARCH.md) and their time scales
@@ -83,6 +88,18 @@ static QRectF centredRect(const QPointF& center, const QSizeF& size)
 static double gridStep(Qt::KeyboardModifiers mods)
 {
     return snapActive(mods) ? SettingsManager::instance().getGridSpacing() : 0;
+}
+
+// the first line of the grid from the coordinate on; without a grid the coordinate
+static double lineFrom(double at, double step)
+{
+    return step > 0 ? std::ceil(at / step - LINE_EPSILON) * step : at;
+}
+
+// the title of a level at the top left of its band: it drags the level
+static QRectF titleRect(const ArchElementPlace& level)
+{
+    return QRectF(centredRect(level.scene, level.size).topLeft(), ArchLevelItem::titleSize(level));
 }
 
 static bool isHorizontal(const QPointF& a, const QPointF& b)
@@ -135,6 +152,48 @@ QString CyberiadaSMEditorScene::archLinkAt(const QPointF& point) const
     return QString();
 }
 
+int CyberiadaSMEditorScene::archResizeSides(const QString& id, const QPointF& point) const
+{
+    const ArchLayout* layout = layoutOfArch.data();
+    if (!layout || readOnly() || currentTool != ToolType::Select) return 0;
+    const ArchElementPlace* place = layout->element(id);
+    if (place && place->symbolOnly()) return 0;
+    const QRectF r = layout->sceneRect(id);
+    if (r.isNull() || !r.adjusted(-BORDER_HIT, -BORDER_HIT, BORDER_HIT, BORDER_HIT).contains(point)) return 0;
+    int sides = 0;
+    if (qAbs(point.x() - r.right()) < BORDER_HIT) sides |= CyberiadaSMEditorAbstractItem::Right;
+    if (qAbs(point.y() - r.bottom()) < BORDER_HIT) sides |= CyberiadaSMEditorAbstractItem::Bottom;
+    if (!sides) return 0;
+    QString port;
+    QPointF anchor;
+    if (!archPortAt(point, &port, &anchor).isEmpty()) return 0;
+    if (place && place->element->get_type() == Cyberiada::elementLevel) {
+        // the title of the next band drags that one
+        for (const ArchElementPlace& other : layout->elements()) {
+            if (&other != place && other.element->get_type() == Cyberiada::elementLevel &&
+                titleRect(other).contains(point)) {
+                return 0;
+            }
+        }
+    }
+    return sides;
+}
+
+QString CyberiadaSMEditorScene::archBorderAt(const QPointF& point, int* sides) const
+{
+    const QPointF reach(BORDER_HIT, BORDER_HIT);
+    for (QGraphicsItem* item : items(QRectF(point - reach, point + reach))) {
+        CyberiadaSMEditorAbstractItem* ci = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
+        if (!ci || !ci->getElement() || dynamic_cast<ArchPortItem*>(item)) continue;
+        const QString id = QString::fromStdString(ci->getElement()->get_id());
+        *sides = archResizeSides(id, point);
+        if (*sides) return id;
+        // what is drawn over the border takes the press; a band holds what lies on it
+        if (!dynamic_cast<ArchLevelItem*>(item) && item->contains(item->mapFromScene(point))) return QString();
+    }
+    return QString();
+}
+
 QPointF CyberiadaSMEditorScene::archOnWire(const QPointF& point, Qt::KeyboardModifiers mods) const
 {
     QPointF on;
@@ -172,8 +231,9 @@ QPointF CyberiadaSMEditorScene::archBend(const QPointF& point, Qt::KeyboardModif
 QPointF CyberiadaSMEditorScene::archOnGrid(const QPointF& delta, Qt::KeyboardModifiers mods) const
 {
     const ArchLayout* layout = layoutOfArch.data();
-    // a segment joins its neighbours without the grid too
-    if (!snapActive(mods) && (archDrag.kind != ArchDrag::Segment || (mods & Qt::AltModifier))) return delta;
+    // a segment joins its neighbours without the grid too, a rect stops at its least size
+    const bool joins = archDrag.kind == ArchDrag::Segment && !(mods & Qt::AltModifier);
+    if (!snapActive(mods) && !joins && archDrag.kind != ArchDrag::Resize) return delta;
     switch (archDrag.kind) {
     case ArchDrag::Element:
     case ArchDrag::Level: {
@@ -199,6 +259,18 @@ QPointF CyberiadaSMEditorScene::archOnGrid(const QPointF& delta, Qt::KeyboardMod
         bool found = side == "left" || side == "right" ? snapWithin(&on.ry(), block.top(), block.bottom())
                                                        : snapWithin(&on.rx(), block.left(), block.right());
         return found ? on - archDrag.origin : delta;
+    }
+    case ArchDrag::Resize: {
+        const double step = gridStep(mods);
+        QRectF to = archDrag.rect;
+        const QPointF corner = snapToGrid(to.bottomRight() + delta, mods);
+        if (archDrag.sides & CyberiadaSMEditorAbstractItem::Right) to.setRight(corner.x());
+        if (archDrag.sides & CyberiadaSMEditorAbstractItem::Bottom) to.setBottom(corner.y());
+        const QSizeF least = layout->fit(archDrag.id, to.size());
+        // at the least size the next line past it
+        if (least.width() > to.width()) to.setRight(lineFrom(to.left() + least.width(), step));
+        if (least.height() > to.height()) to.setBottom(lineFrom(to.top() + least.height(), step));
+        return to.bottomRight() - archDrag.rect.bottomRight();
     }
     case ArchDrag::Segment: {
         const ArchWirePlace* place = layout->wire(archDrag.id);
@@ -392,10 +464,12 @@ void CyberiadaSMEditorScene::archDragPreview(const QPointF& delta)
         }
         break;
     }
-    case ArchDrag::Segment: {
+    case ArchDrag::Segment:
         path.addPolygon(layout->movedSegment(archDrag.id, archDrag.segment, delta));
         break;
-    }
+    case ArchDrag::Resize:
+        path.addRect(archDrag.rect.adjusted(0, 0, delta.x(), delta.y()));
+        break;
     default:
         break;
     }
@@ -462,6 +536,15 @@ bool CyberiadaSMEditorScene::archPress(QGraphicsSceneMouseEvent* event)
             archDrag.origin = anchor;
             return true;
         }
+        const QString resized = archDrag.link.isEmpty() ? archBorderAt(p, &archDrag.sides) : QString();
+        if (!resized.isEmpty()) {
+            archDrag.kind = ArchDrag::Resize;
+            archDrag.id = resized;
+            archDrag.rect = layout->sceneRect(resized);
+            // the border is pressed from outside too
+            if (selectedIds() != QStringList(resized)) archSelect(QStringList() << resized);
+            return true;
+        }
         for (QGraphicsItem* item : items(p)) {
             CyberiadaSMEditorAbstractItem* ci = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
             if (!ci || !ci->getElement()) continue;
@@ -502,9 +585,7 @@ bool CyberiadaSMEditorScene::archPress(QGraphicsSceneMouseEvent* event)
                 // a level is dragged by its title
                 const ArchElementPlace* place = layout->element(id);
                 if (!place) continue;
-                QRectF band = centredRect(place->scene, place->size);
-                QSizeF title = ArchLevelItem::titleSize(*place);
-                if (!QRectF(band.topLeft(), title).contains(p)) continue;
+                if (!titleRect(*place).contains(p)) continue;
                 archDrag.kind = ArchDrag::Level;
                 archDrag.id = id;
                 archDrag.origin = place->scene;
@@ -613,6 +694,13 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
         case ArchDrag::Segment:
             ok = editor.moveSegment(drag.id, drag.segment, delta, &error);
             break;
+        case ArchDrag::Resize: {
+            const ArchElementPlace* place = layoutOfArch->element(drag.id);
+            const ArchCommentPlace* note = layoutOfArch->comment(drag.id);
+            const QPointF parent = place ? place->scene - place->center : note ? note->scene - note->center : QPointF();
+            ok = editor.resize(drag.id, drag.rect.adjusted(0, 0, delta.x(), delta.y()).translated(-parent), &error);
+            break;
+        }
         default:
             ok = editor.drop(drag.id, drag.origin + delta, &error, gridStep(mods));
             break;

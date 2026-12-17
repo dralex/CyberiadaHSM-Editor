@@ -1,0 +1,15 @@
+# the bands resized (EDIT-ARCH-28): no smaller than the content, which keeps its place; the corner, a
+# press outside of it; the block in the band drags its own border; a wire along the border of a band
+# takes the press
+press 100 356
+drag 100 330
+release 100 300
+press 604 337
+drag 620 380
+release 625 400
+press 420 50
+drag 430 50
+release 440 50
+press 100 205
+drag 100 150
+release 100 100

@@ -34,6 +34,7 @@
 #include "cyberiadasm_model.h"
 
 class CyberiadaSMEditorScene;
+struct ArchElementPlace;
 class MultilineEditorFactory;
 struct CodeLanguage;
 struct ContextInstance;
@@ -111,7 +112,10 @@ private:
     static bool              isMark(const std::string& parameter);
     void                     applyArchEdit(ArchEdit::Kind kind, const QString& id, const QString& name,
                                            const QString& value);
-    void                     moveArchComment(const QRectF& rect);
+    // the rect row of an element, a level or a comment: the centre and the size
+    void                     setArchRect(const QRectF& rect);
+    // the drawn rect of an element or a level (EDIT-ARCH-28)
+    void                     addArchRect(const ArchElementPlace& place);
     void                     finishArchEdit(bool ok, const QString& id, const QString& error);
 
 

@@ -427,6 +427,78 @@ void ArchEditor::pinPort(const ArchLayout& layout, const QString& end) const
     port->update_geometry(Cyberiada::Point(drawn->pos.x(), drawn->pos.y()));
 }
 
+void ArchEditor::resizePorts(const ArchLayout& layout, Cyberiada::ArchElement* element, const QSizeF& to) const
+{
+    const QHash<QString, QPointF> points = layout.resizedPorts(str(element->get_id()), to);
+    for (Cyberiada::Port* port : element->get_ports()) {
+        auto p = points.constFind(str(port->get_name()));
+        if (p != points.constEnd()) port->update_geometry(Cyberiada::Point(p->x(), p->y()));
+    }
+}
+
+void ArchEditor::keepBends(const ArchLayout& before, const Cyberiada::ArchElement* element) const
+{
+    QList<Cyberiada::Connection*> bent;
+    for (const Cyberiada::Port* port : element->get_ports()) {
+        for (Cyberiada::Connection* connection : connectionsAt(str(port->get_id()))) {
+            if (connection->has_polyline() && !bent.contains(connection)) bent << connection;
+        }
+    }
+    if (bent.isEmpty()) return;
+    auto store = [](Cyberiada::Connection* connection, const QPolygonF& route) {
+        connection->update(relativePolyline(route.mid(1, qMax(0, route.size() - 2)), route.first()));
+    };
+    const ArchLayout resized(document(), metrics);
+    for (Cyberiada::Connection* connection : bent) {
+        const ArchWirePlace* drawn = before.wire(str(connection->get_id()));
+        QPointF from, to;
+        if (!drawn || !resized.endPoint(str(connection->source_element_id()), &from) ||
+            !resized.endPoint(str(connection->target_element_id()), &to)) {
+            continue;
+        }
+        store(connection, ArchRouter::attached(drawn->route, from, to));
+    }
+    // a bend the block covers now is drawn out of it
+    const ArchLayout after(document(), metrics);
+    for (Cyberiada::Connection* connection : bent) {
+        const ArchWirePlace* drawn = after.wire(str(connection->get_id()));
+        if (drawn && drawn->stored) store(connection, drawn->route);
+    }
+}
+
+void ArchEditor::holdContent(const ArchLayout& before, Cyberiada::Level* level, const QPointF& offset,
+                             const QString& except) const
+{
+    const ArchElementPlace* band = before.element(str(level->get_id()));
+    for (Cyberiada::Element* child : level->get_children()) {
+        const QString id = str(child->get_id());
+        if (id == except) continue;
+        switch (child->get_type()) {
+        case Cyberiada::elementArchElement: {
+            Cyberiada::ArchElement* element = static_cast<Cyberiada::ArchElement*>(child);
+            storeDrawn(before, element);
+            Cyberiada::Rect r = element->get_geometry_rect();
+            r.x -= offset.x();
+            r.y -= offset.y();
+            element->update_geometry(r);
+            break;
+        }
+        case Cyberiada::elementComment:
+            if (const ArchCommentPlace* note = before.comment(id)) {
+                static_cast<Cyberiada::Comment*>(child)->update_geometry(rectOf(note->rect().center() - offset, note->size));
+            }
+            break;
+        case Cyberiada::elementJunction: {
+            const QPointF p = before.junction(id) - band->scene - offset;
+            static_cast<Cyberiada::Junction*>(child)->update_geometry(Cyberiada::Point(p.x(), p.y()));
+            break;
+        }
+        default:
+            break;
+        }
+    }
+}
+
 QList<Cyberiada::Connection*> ArchEditor::connectionsAt(const QString& end) const
 {
     QList<Cyberiada::Connection*> result;
@@ -881,13 +953,8 @@ bool ArchEditor::move(const QString& id, const QPointF& center, const QSizeF* si
         return change("move", [&]() {
             storeDrawn(layout, e);
             const Cyberiada::Rect& r = e->get_geometry_rect();
-            QSizeF to = size ? *size : QSizeF(r.width, r.height);
-            // the stored port points keep their places on the border
-            for (Cyberiada::Port* port : e->get_ports()) {
-                if (!port->has_geometry() || r.width <= 0 || r.height <= 0) continue;
-                const Cyberiada::Point& p = port->get_geometry_point();
-                port->update_geometry(Cyberiada::Point(p.x * to.width() / r.width, p.y * to.height() / r.height));
-            }
+            const QSizeF to = size ? layout.fit(id, *size) : QSizeF(r.width, r.height);
+            if (size) resizePorts(layout, e, to);
             e->update_geometry(rectOf(center, to));
             if (grid > 0) keepOnGrid(layout, id, grid);
             return true;
@@ -957,6 +1024,76 @@ bool ArchEditor::movePort(const QString& id, const QString& name, const QPointF&
     return change("move port", [&]() {
         storeDrawn(layout, element, true);
         storedPort(element, name)->update_geometry(Cyberiada::Point(border.x(), border.y()));
+        return true;
+    }, error);
+}
+
+void ArchEditor::growBand(const ArchLayout& before, Cyberiada::Element* child) const
+{
+    if (child->get_parent()->get_type() != Cyberiada::elementLevel) return;
+    Cyberiada::Level* level = static_cast<Cyberiada::Level*>(child->get_parent());
+    const QString id = str(level->get_id());
+    const ArchElementPlace* band = before.element(id);
+    const ArchLayout resized(document(), metrics);
+    const QRectF room = resized.levelRoom(id, band->size);
+    if (room.size() == band->size) return;
+    const QPointF offset = room.center();
+    holdContent(before, level, offset, str(child->get_id()));
+    const bool note = child->get_type() == Cyberiada::elementComment;
+    Cyberiada::Rect r = note ? static_cast<Cyberiada::Comment*>(child)->get_geometry_rect()
+                             : static_cast<Cyberiada::ArchElement*>(child)->get_geometry_rect();
+    r.x -= offset.x();
+    r.y -= offset.y();
+    if (note) static_cast<Cyberiada::Comment*>(child)->update_geometry(r);
+    else static_cast<Cyberiada::ArchElement*>(child)->update_geometry(r);
+    level->update_geometry(rectOf(band->center + offset, room.size()));
+}
+
+bool ArchEditor::resize(const QString& id, const QRectF& rect, QString* error)
+{
+    if (!editable(error)) return false;
+    ArchLayout layout(document(), metrics);
+    const ArchElementPlace* place = layout.element(id);
+    const ArchCommentPlace* note = layout.comment(id);
+    if (!place && !note) {
+        *error = "'" + id + "' is not resized";
+        return false;
+    }
+    if (place && place->symbolOnly()) {
+        *error = "the symbol '" + id + "' has one size";
+        return false;
+    }
+    const QRectF from = place ? centred(place->center, place->size) : note->rect();
+    const QRectF to(rect.topLeft(), layout.fit(id, rect.size()));
+    if (to == from) return true;
+    Cyberiada::Element* element = find(id);
+    auto apply = [&]() {
+        if (note) {
+            static_cast<Cyberiada::Comment*>(element)->update_geometry(rectOf(to.center(), to.size()));
+        } else if (element->get_type() == Cyberiada::elementLevel) {
+            Cyberiada::Level* level = static_cast<Cyberiada::Level*>(element);
+            holdContent(layout, level, to.center() - from.center());
+            level->update_geometry(rectOf(to.center(), to.size()));
+        } else {
+            Cyberiada::ArchElement* block = static_cast<Cyberiada::ArchElement*>(element);
+            storeDrawn(layout, block);
+            resizePorts(layout, block, to.size());
+            block->update_geometry(rectOf(to.center(), to.size()));
+        }
+        growBand(layout, element);
+    };
+    return change("resize", [&]() {
+        apply();
+        // a neighbour drawn larger than its stored rect would push it
+        const ArchLayout resized(document(), metrics);
+        const QPointF parent = place ? place->scene - place->center : note->scene - note->center;
+        if (QLineF(resized.sceneRect(id).center(), to.center() + parent).length() > EDIT_EPSILON) {
+            storePlaces(layout, id);
+            apply();
+        }
+        if (element->get_type() == Cyberiada::elementArchElement) {
+            keepBends(layout, static_cast<Cyberiada::ArchElement*>(element));
+        }
         return true;
     }, error);
 }

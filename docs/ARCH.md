@@ -371,7 +371,8 @@ most half of the segment) on its outer side, a junction none:
 
 Dragged back into line with its neighbour the segment joins it and the bends between them are dropped.
 
-**The resize** (`EDIT-ARCH-28`). The zone is 7 px on both sides of the border, as of a state:
+**The resize** (`EDIT-ARCH-28`). The zone is 7 px on both sides of the border, as of a state; a wire
+over the border, a port and a link icon take the press, the title of a band before the band above it:
 
 ```
  ┌───────────────┐            ┌──────────────────┐
@@ -430,8 +431,8 @@ Every edit is one undo step (the document snapshot, as in HSM).
   shown. Only the set values are stored (ARCH-extension 4.1).
 * Edited (stage 4c): the ID of an element (Rename), Title, the parameters and the built-in
   settings, Run of a board, the Name, Kind and Time of a level, the Source and the Target of a wire
-  (`uno.D7` or a junction); a text row is applied when its
-  line is left, a choice when chosen, each one `ArchEditor` edit; a refusal shows the reason at
+  (`uno.D7` or a junction), the Rect of an element and a level as drawn, round its centre
+  (`EDIT-ARCH-28`); a text row is applied when its line is left, a choice when chosen, each one `ArchEditor` edit; a refusal shows the reason at
   the cursor and puts the row back. The other rows are read-only.
 * A comment and the metainformation have their rows of HSM, edited as there; the rect of a comment
   goes by the rules of `move`, and a note is laid out again after its text. The Subject Target
@@ -487,7 +488,9 @@ Every edit is one undo step (the document snapshot, as in HSM).
 * A stored port without a point that loses its last wire is removed with it; a port is stored
   by the wire that takes it (at no point) or by a move (at its point).
 * A resize (`ArchEditor::resize`) stores the size the layout would draw (`ArchLayout::fit`), a level no
-  smaller than its content; the bends of its wires are stored again as drawn.
+  smaller than its content; the bends of its wires are stored again as drawn. The stored ports keep
+  their distances from the top left corner; on a side with ports of no stored point (the pins of a
+  board) their shares of it. A band an item outgrows is grown to the right and down, its content held.
 * A wire with bends stores the drawn points of its two ends (the library keeps a polyline only
   between ends of a stored geometry); a mirrored element stores all its ports then, so it stays
   mirrored.
@@ -501,7 +504,7 @@ Every edit is one undo step (the document snapshot, as in HSM).
 | a parameter | `set-param <id> <name> [<value>]` | a parameter of the definition, or a board's `<component>.<parameter>`: a choice of its list; a number with the unit of the definition (an SI prefix allowed: `22 kOhm`) within `min`..`max`; else a text; none, or the default, removes the record; a level: `level` (a formal name) and `time` (seconds, `10 ms`) |
 | run | `set-run <id> [<file>]` | a board: `run/` relative to the architecture; none removes it |
 | the sub-architecture | `set-architecture <id> [<file>]` | `architecture/` relative to the document, not the document itself; none removes it; the wired ports stay stored, unknown when the new document has no such boundary port |
-| move | `move <id> <x> <y> [<w> <h>]` (as HSM) | an element or a comment: its centre relative to its parent, the size kept or given (the stored ports keep their distance from the top left corner); the stored polylines keep their source end and come back into a row or a column at the other; a junction: its point |
+| move | `move <id> <x> <y> [<w> <h>]` (as HSM) | an element or a comment: its centre relative to its parent, the size kept or given, no smaller than it is drawn at (its stored ports as after a resize); the stored polylines keep their source end and come back into a row or a column at the other; a junction: its point |
 | a port | `move-port <id>.<port> <x> <y>` | relative to the element's centre: the nearest point of its border; the port stored |
 | a wire | `new-wire <end> <end> [via <x>,<y> ...]` | an end: `<id>.<port>`, a junction, or `<x>,<y>` on a drawn wire (a junction made there); two compatible kinds (ARCH-10), two different ends; the via points (absolute, each segment horizontal or vertical) become its polyline, else it is routed |
 | an end of a wire | `rewire <wire> source\|target <end>` | the end as of `new-wire`, by the same rules; the wire keeps its id, label and links and is routed again, its stored bends and label place dropped; the port it left is removed when it has no point, no other wire and no comment link |

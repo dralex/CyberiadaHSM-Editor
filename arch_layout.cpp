@@ -357,18 +357,27 @@ void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection,
         }
     }
     separate(children, comments);
-    if (parent >= 0) growLevel(parent, children, comments);
+    if (parent >= 0) growLevel(parent);
 }
 
-void ArchLayout::growLevel(int level, const QList<int>& children, const QList<int>& comments)
+QRectF ArchLayout::levelContent(int level) const
 {
     QRectF content;
-    for (int index : children) {
-        const ArchElementPlace& place = places[index];
+    for (int i = 0; i < places.size(); i++) {
+        if (placeParent[i] != level) continue;
+        const ArchElementPlace& place = places[i];
         content |= place.element->get_type() == Cyberiada::elementArchElement ? drawnRect(place, place.center)
                                                                                : centredRect(place.center, place.size);
     }
-    for (int index : comments) content |= notes[index].rect();
+    for (int i = 0; i < notes.size(); i++) {
+        if (noteParent[i] == level) content |= notes[i].rect();
+    }
+    return content;
+}
+
+void ArchLayout::growLevel(int level)
+{
+    const QRectF content = levelContent(level);
     ArchElementPlace& place = places[level];
     QSizeF title = metrics.levelTitle ? metrics.levelTitle(place) : QSizeF();
     // round its centre, so its content keeps its place
@@ -380,6 +389,50 @@ void ArchLayout::growLevel(int level, const QList<int>& children, const QList<in
         height = qMax(height, qMax(-content.top() + title.height(), content.bottom()) + margin);
     }
     place.size = QSizeF(2 * width, 2 * height);
+}
+
+QSizeF ArchLayout::fit(const QString& id, const QSizeF& size) const
+{
+    if (const ArchCommentPlace* note = comment(id)) {
+        const double width = qMax(size.width(), double(ARCH_COMMENT_MIN_WIDTH));
+        const double text = metrics.commentHeight ? metrics.commentHeight(note->comment, width) : 0;
+        return QSizeF(width, qMax(size.height(), qMax(text, double(ELEMENT_MIN_SIZE))));
+    }
+    const int index = placeIndex.value(id, -1);
+    if (index < 0) return size;
+    const ArchElementPlace& place = places[index];
+    const QSizeF asked = size.expandedTo(QSizeF(ELEMENT_MIN_SIZE, ELEMENT_MIN_SIZE));
+    if (place.element->get_type() != Cyberiada::elementLevel) return fitted(place, asked);
+    const QPointF corner = -QPointF(place.size.width(), place.size.height()) / 2;
+    return levelRoom(index, QRectF(corner, asked)).size();
+}
+
+QRectF ArchLayout::levelRoom(int level, const QRectF& rect) const
+{
+    // the content keeps its place, a clearance inside
+    const double margin = ArchRouter::clearance();
+    const QRectF content = levelContent(level);
+    QPointF last = content.isNull() ? rect.topLeft() : content.bottomRight();
+    for (const QPair<int, QPointF>& junction : junctionAnchors) {
+        if (junction.first != level) continue;
+        last = QPointF(qMax(last.x(), junction.second.x()), qMax(last.y(), junction.second.y()));
+    }
+    const QSizeF title = metrics.levelTitle ? metrics.levelTitle(places[level]) : QSizeF(0, 0);
+    const QSizeF least(last.x() + margin - rect.left(), last.y() + margin - rect.top());
+    return QRectF(rect.topLeft(), rect.size().expandedTo(title).expandedTo(least));
+}
+
+QRectF ArchLayout::levelRoom(const QString& id, const QSizeF& size) const
+{
+    const int index = placeIndex.value(id, -1);
+    return index < 0 ? QRectF() : levelRoom(index, centredRect(QPointF(), size));
+}
+
+QRectF ArchLayout::sceneRect(const QString& id) const
+{
+    if (const ArchCommentPlace* note = comment(id)) return note->rect().translated(note->scene - note->center);
+    const ArchElementPlace* place = element(id);
+    return place ? centredRect(place->scene, place->size) : QRectF();
 }
 
 QRectF ArchLayout::drawnRect(const ArchElementPlace& place, const QPointF& center) const
@@ -463,6 +516,50 @@ void ArchLayout::separate(const QList<int>& elements, const QList<int>& comments
     }
 }
 
+double ArchLayout::portsTop(const ArchElementPlace& place, const QSizeF& size) const
+{
+    if (place.known && (place.definition.kind == "board" || place.symbolOnly())) return 0;
+    return size.height() - metrics.titleBand >= PORT_ROOM_MIN ? metrics.titleBand : 0;
+}
+
+QHash<QString, QPointF> ArchLayout::resizedPorts(const QString& id, const QSizeF& size) const
+{
+    QHash<QString, QPointF> points;
+    const ArchElementPlace* place = element(id);
+    if (!place) return points;
+    bool pinned = false;
+    for (const ArchPortPlace& port : place->ports) pinned = pinned || (port.port && port.port->has_geometry());
+    if (!pinned) return points;
+    for (const char* side : SIDES) {
+        const bool down = QString(side) == SIDE_LEFT || QString(side) == SIDE_RIGHT;
+        const double before = down ? place->size.height() : place->size.width();
+        const double after = down ? size.height() : size.width();
+        bool shared = false;
+        double farthest = 0;
+        for (const ArchPortPlace& port : place->ports) {
+            if (port.side != side) continue;
+            shared = shared || !port.port;
+            farthest = qMax(farthest, before / 2 + (down ? port.pos.y() : port.pos.x()));
+        }
+        double from = 0, to = 0, scale = 1;
+        if (shared) {
+            from = down ? portsTop(*place, place->size) : 0;
+            to = down ? portsTop(*place, size) : 0;
+            scale = (after - to) / (before - from);
+        } else if (farthest > after - ARCH_PORT_HIT) {
+            // clear of the corner: there the side is not known
+            scale = (after - ARCH_PORT_HIT) / farthest;
+        }
+        for (const ArchPortPlace& port : place->ports) {
+            if (port.side != side || !port.port) continue;
+            const double at = to + (before / 2 + (down ? port.pos.y() : port.pos.x()) - from) * scale - after / 2;
+            const double edge = QString(side) == SIDE_LEFT || QString(side) == SIDE_TOP ? -1 : 1;
+            points.insert(port.name, down ? QPointF(edge * size.width() / 2, at) : QPointF(at, edge * size.height() / 2));
+        }
+    }
+    return points;
+}
+
 void ArchLayout::placePorts(ArchElementPlace* place)
 {
     const Cyberiada::ArchElement* element = static_cast<const Cyberiada::ArchElement*>(place->element);
@@ -491,12 +588,7 @@ void ArchLayout::placePorts(ArchElementPlace* place)
     for (const QString& name : storedOrder) {
         if (!stored.value(name)->has_geometry() && !place->definition.port(name)) sides[SIDE_LEFT].append(name);
     }
-    // a block keeps its side ports out of its title band when the rest holds them
-    double top = 0;
-    if (!(place->known && (place->definition.kind == "board" || place->symbolOnly())) &&
-        place->size.height() - metrics.titleBand >= PORT_ROOM_MIN) {
-        top = metrics.titleBand;
-    }
+    const double top = portsTop(*place, place->size);
     // a stored point keeps its place on the border of a grown block
     auto storedPoint = [place](const Cyberiada::Point& p) {
         QPointF point(p.x, p.y);
@@ -572,8 +664,7 @@ QRectF ArchLayout::blockOf(const QString& end) const
 {
     auto i = storedPorts.constFind(end);
     if (i == storedPorts.constEnd()) return QRectF();
-    const ArchElementPlace& place = places[i.value().first];
-    return centredRect(place.scene, place.size);
+    return sceneRect(QString::fromStdString(places[i.value().first].element->get_id()));
 }
 
 QPolygonF ArchLayout::uncovered(const QPolygonF& route, const QString& source, const QString& target) const

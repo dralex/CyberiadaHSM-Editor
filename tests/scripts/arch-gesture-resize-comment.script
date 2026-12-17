@@ -1,0 +1,8 @@
+# a comment resized (EDIT-ARCH-28): narrower it goes down to the end of its text; no thinner than the
+# least width
+press 700 340
+drag 650 340
+release 600 340
+press 600 400
+drag 500 400
+release 400 400

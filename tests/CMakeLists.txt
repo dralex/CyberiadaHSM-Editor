@@ -1064,6 +1064,11 @@ add_arch_edit_test(edit-route arch-semaphore arch-edit-route-output.txt)
 # the links of the comments by the verbs and by the handles (EDIT-ARCH-25)
 add_arch_edit_test(edit-links arch-links arch-edit-links-output.txt)
 add_arch_edit_test(gesture-links arch-links arch-gesture-links-output.txt)
+# the borders of the blocks, the bands and the comments dragged (EDIT-ARCH-28)
+add_arch_edit_test(gesture-resize arch-semaphore arch-gesture-resize-output.txt)
+add_arch_edit_test(gesture-resize-snap arch-semaphore arch-gesture-resize-snap-output.txt)
+add_arch_edit_test(gesture-resize-levels arch-levels arch-gesture-resize-levels-output.txt)
+add_arch_edit_test(gesture-resize-comment arch-links arch-gesture-resize-comment-output.txt)
 # a drag undone: the document as read
 add_arch_edit_test(gesture-undo arch-min arch-min-output.txt)
 

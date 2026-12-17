@@ -237,6 +237,7 @@ void ArchItem::hoverEnterEvent(QGraphicsSceneHoverEvent* event)
 
 void ArchItem::hoverMoveEvent(QGraphicsSceneHoverEvent* event)
 {
+    applyZoneCursor(this, isSelected() ? dragZone(event->pos()) : 0);
     QGraphicsItem::hoverMoveEvent(event);
 }
 
@@ -843,7 +844,7 @@ void ArchElementItem::hoverMoveEvent(QGraphicsSceneHoverEvent* event)
         if (!link.reason.isEmpty()) tip += "\n" + link.reason;
         setCursor(Qt::PointingHandCursor);
     } else {
-        unsetCursor();
+        applyZoneCursor(this, isSelected() ? dragZone(event->pos()) : 0);
     }
     // the element's own tip otherwise
     if (!tip.isEmpty()) setToolTip(tip);
@@ -854,7 +855,7 @@ void ArchElementItem::hoverMoveEvent(QGraphicsSceneHoverEvent* event)
         if (p->system() && p->reference.state == ArchReference::None) own += "\n" + tr("no architecture file");
         setToolTip(own);
     }
-    ArchItem::hoverMoveEvent(event);
+    QGraphicsItem::hoverMoveEvent(event);
 }
 
 void ArchElementItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event)

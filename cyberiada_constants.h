@@ -221,6 +221,7 @@
 // the size of a new comment of an architecture
 #define ARCH_COMMENT_WIDTH       200
 #define ARCH_COMMENT_HEIGHT      100
+#define ARCH_COMMENT_MIN_WIDTH   40
 // the reach of a click on a port of an architecture
 #define ARCH_PORT_HIT            6
 

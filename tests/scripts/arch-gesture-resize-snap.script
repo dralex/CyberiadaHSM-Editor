@@ -1,0 +1,13 @@
+# on the grid (EDIT-ARCH-23, EDIT-ARCH-28): the dragged sides on the lines, at the least size the next
+# line past it; Alt keeps the point
+snap on
+grid 25
+press -180 -280
+drag -150 -280
+release -131 -271
+press 20 -118
+drag 0 -140
+release -80 -190
+press 270 -120 alt
+drag 280 -120
+release 291 -120

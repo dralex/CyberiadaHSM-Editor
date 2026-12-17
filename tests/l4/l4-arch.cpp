@@ -71,6 +71,10 @@ private slots:
 	void test_rewire();
 	void test_wire_handles();
 	void test_grid();
+	void test_resize();
+	void test_resize_zones();
+	void test_resize_every_block_data();
+	void test_resize_every_block();
 	void test_property_edits();
 	void test_every_item();
 	void test_link_properties();
@@ -925,6 +929,165 @@ void TestArch::test_grid()
 	drag(&canvas, from, from + QPointF(13, 7), Qt::AltModifier);
 	QCOMPARE(place("display").scene, from + QPointF(13, 7));
 	settings.overrideSnapMode(mode);
+}
+
+// EDIT-ARCH-28: the rects changed by ArchEditor and by the Properties
+void TestArch::test_resize()
+{
+	CyberiadaSMModel edited(this);
+	CyberiadaSMEditorScene canvas(&edited);
+	QVERIFY(edited.loadDocument("diagrams/arch-semaphore.graphml"));
+	canvas.loadScene();
+	ArchEditor editor(&edited, ArchElementItem::metrics());
+	QString error;
+	auto rect = [&canvas](const char* id) { return canvas.archLayout()->sceneRect(id); };
+	auto port = [&canvas](const char* id) { return canvas.archLayout()->storedPort(id)->pos; };
+	// the bend in the way of the block goes a clearance out of it, the next one stays
+	const QRectF led = rect("led_green");
+	QVERIFY(editor.resize("led_green", led.adjusted(0, 0, 60, 20), &error));
+	QCOMPARE(rect("led_green"), led.adjusted(0, 0, 60, 20));
+	QCOMPARE(canvas.archLayout()->wire("n1-ledGreen:cathode")->route,
+	         QPolygonF() << QPointF(75, -225) << QPointF(-108, -225) << QPointF(-108, -297.5) << QPointF(-120, -297.5));
+	QCOMPARE(edited.undoStack()->count(), 1);
+	// the same rect: nothing to do
+	QVERIFY(editor.resize("led_green", rect("led_green"), &error));
+	QCOMPARE(edited.undoStack()->count(), 1);
+	// the least size; a port of a side of its own keeps its distance from the corner
+	const double above = port("R3:1").y() + rect("R3").height() / 2;
+	QVERIFY(editor.resize("R3", QRectF(rect("R3").topLeft(), QSizeF(1, 1)), &error));
+	QCOMPARE(rect("R3").size(), canvas.archLayout()->fit("R3", QSizeF()));
+	QCOMPARE(rect("R3").topLeft(), QPointF(150, -200));
+	QVERIFY(rect("R3").height() > above);
+	QCOMPARE(port("R3:1").y() + rect("R3").height() / 2, above);
+	// the pins of a board at their shares of its side
+	const double share = port("board:D3").x() / rect("board").width();
+	QVERIFY(editor.resize("board", rect("board").adjusted(0, 0, 200, 0), &error));
+	QVERIFY(qAbs(port("board:D3").x() / rect("board").width() - share) < 0.0001);
+	// neither a junction nor a wire nor a symbol of one size
+	QVERIFY(!editor.resize("n0", QRectF(0, 0, 50, 50), &error));
+	QCOMPARE(error, QString("'n0' is not resized"));
+	QVERIFY(editor.newElement("ground", "gnd", nullptr, &error));
+	QVERIFY(!editor.resize("gnd", QRectF(0, 0, 50, 50), &error));
+	QCOMPARE(error, QString("the symbol 'gnd' has one size"));
+
+	// the Properties: the rect as drawn, round its centre
+	view->setModel(&edited);
+	view->setScene(&canvas);
+	auto select = [&](const char* id) { view->slotElementSelected(edited.elementToIndex(edited.idToElement(id))); };
+	auto set = [this](const QString& name, double value) {
+		QtProperty* p = property(name);
+		dynamic_cast<QtDoublePropertyManager*>(p->propertyManager())->setValue(p, value);
+		QCoreApplication::processEvents();
+	};
+	select("led_red");
+	const QPointF center = rect("led_red").center();
+	set("Width", 300);
+	QCOMPARE(rect("led_red").size(), QSizeF(300, 80));
+	QCOMPARE(rect("led_red").center(), center);
+	select("led_red");
+	set("X", 400);
+	QCOMPARE(rect("led_red").center(), QPointF(400, center.y()));
+	// a size too small is the least one
+	select("led_red");
+	set("Height", 12);
+	QCOMPARE(rect("led_red").size(), canvas.archLayout()->fit("led_red", QSizeF(300, 12)));
+	select("gnd");
+	QVERIFY(property("X")->isEnabled() && !property("Width")->isEnabled() && !property("Height")->isEnabled());
+	view->setModel(model);
+	view->setScene(scene);
+}
+
+// EDIT-ARCH-28: the zones the cursor shows and the press takes
+void TestArch::test_resize_zones()
+{
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument("diagrams/arch-links.graphml"));
+	canvas.loadScene();
+	const int right = CyberiadaSMEditorAbstractItem::Right, bottom = CyberiadaSMEditorAbstractItem::Bottom;
+	for (const char* id : { "robot", "lScenario", "cNote" }) {
+		const QRectF r = canvas.archLayout()->sceneRect(id);
+		const QPointF off(5, 5);
+		QCOMPARE(canvas.archResizeSides(id, r.bottomRight() + off), right | bottom);
+		QCOMPARE(canvas.archResizeSides(id, r.bottomRight() - off), right | bottom);
+		QCOMPARE(canvas.archResizeSides(id, QPointF(r.right(), r.top() + 20)), right);
+		QCOMPARE(canvas.archResizeSides(id, QPointF(r.left() + 20, r.bottom())), bottom);
+		// the other borders move it
+		QCOMPARE(canvas.archResizeSides(id, QPointF(r.left(), r.top() + 20)), 0);
+		QCOMPARE(canvas.archResizeSides(id, r.bottomRight() + 2 * off), 0);
+	}
+	// a port takes the press
+	const ArchElementPlace ok = *canvas.archLayout()->element("ok");
+	QCOMPARE(canvas.archResizeSides("ok", ok.scene + canvas.archLayout()->port("ok", "2")->pos), 0);
+	canvas.setCurrentTool(ToolType::ArchWire);
+	QCOMPARE(canvas.archResizeSides("robot", canvas.archLayout()->sceneRect("robot").bottomRight()), 0);
+	canvas.setCurrentTool(ToolType::Select);
+	edited.setReadOnlyFlag(true);
+	QCOMPARE(canvas.archResizeSides("robot", canvas.archLayout()->sceneRect("robot").bottomRight()), 0);
+}
+
+void TestArch::test_resize_every_block_data()
+{
+	QTest::addColumn<QString>("file");
+	for (const char* name : { "min", "levels", "links", "voltmeter", "hsmbox", "systems", "instrument", "semaphore" }) {
+		QTest::newRow(name) << QString("diagrams/arch-%1.graphml").arg(name);
+	}
+}
+
+// EDIT-ARCH-28: every block, band and note larger and down to its least size: the corner kept, the
+// ports on their sides, the other items and the content of a band where they were, one undo step
+void TestArch::test_resize_every_block()
+{
+	QFETCH(QString, file);
+	CyberiadaSMModel edited(nullptr);
+	QVERIFY(edited.loadDocument(file));
+	auto layout = [&edited]() { return ArchLayout(edited.rootDocument(), ArchElementItem::metrics()); };
+	const ArchLayout loaded = layout();
+	QStringList ids;
+	for (const ArchElementPlace& p : loaded.elements()) {
+		if (!p.symbolOnly()) ids << QString::fromStdString(p.element->get_id());
+	}
+	for (const Cyberiada::Element* e : edited.rootDocument()->find_elements_by_type(Cyberiada::elementComment)) {
+		if (loaded.comment(QString::fromStdString(e->get_id()))) ids << QString::fromStdString(e->get_id());
+	}
+	auto near = [](const QPointF& a, const QPointF& b) { return QLineF(a, b).length() < 0.01; };
+	for (const QString& id : ids) {
+		for (const QPointF& by : { QPointF(35, 20), QPointF(-5000, -5000) }) {
+			const ArchLayout before = layout();
+			const QRectF from = before.sceneRect(id);
+			const ArchElementPlace* place = before.element(id);
+			const ArchCommentPlace* note = before.comment(id);
+			const QPointF parent = place ? place->scene - place->center : note->scene - note->center;
+			const QRectF asked(from.topLeft(), from.size() + QSizeF(by.x(), by.y()));
+			const QSizeF size = before.fit(id, asked.size());
+			const int steps = edited.undoStack()->count();
+			ArchEditor editor(&edited, ArchElementItem::metrics());
+			QString error;
+			QVERIFY2(editor.resize(id, asked.translated(-parent), &error), qPrintable(id + ": " + error));
+			QCOMPARE(edited.undoStack()->count(), steps + (QRectF(from.topLeft(), size) == from ? 0 : 1));
+			const ArchLayout after = layout();
+			const QRectF to = after.sceneRect(id);
+			QVERIFY2(near(to.topLeft(), from.topLeft()), qPrintable(id));
+			QVERIFY2(near(to.bottomRight(), from.topLeft() + QPointF(size.width(), size.height())), qPrintable(id));
+			if (place) {
+				for (const ArchPortPlace& p : place->ports) {
+					// a block of no stored point faces its wires
+					if (!p.port || !p.port->has_geometry()) continue;
+					QVERIFY2(after.port(id, p.name)->side == p.side, qPrintable(id + "." + p.name));
+				}
+			}
+			if (!place || place->element->get_type() != Cyberiada::elementLevel) continue;
+			for (const ArchElementPlace& p : before.elements()) {
+				const QString other = QString::fromStdString(p.element->get_id());
+				if (p.element->get_parent() != place->element) continue;
+				QVERIFY2(near(after.sceneRect(other).topLeft(), before.sceneRect(other).topLeft()), qPrintable(other));
+			}
+		}
+	}
+	// as it was read
+	while (edited.undoStack()->canUndo()) edited.undoStack()->undo();
+	const ArchLayout restored = layout();
+	for (const QString& id : ids) QCOMPARE(restored.sceneRect(id), loaded.sceneRect(id));
 }
 
 void TestArch::test_property_edits()

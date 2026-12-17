@@ -117,6 +117,8 @@ public:
     // the resize/move zone of a point in item coordinates (CornerFlags bits)
     int borderZone(const QPointF& pt) const;
     static void applyZoneCursor(QGraphicsItem* item, int flags);
+    // the zone a press at the point drags: of an item of an architecture, the scene's (EDIT-ARCH-28)
+    int dragZone(const QPointF& pt) const;
 
     void setHighlighted(bool on);
 

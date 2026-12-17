@@ -259,8 +259,8 @@ void EditableTextItem::hoverEnterEvent(QGraphicsSceneHoverEvent *event) {
 void EditableTextItem::hoverMoveEvent(QGraphicsSceneHoverEvent *event) {
     // the resize cursor of the box shows through the text at its border
     CyberiadaSMEditorAbstractItem* box = parentBox();
-    if (box && !hasFocus() && box->isEditable()) {
-        CyberiadaSMEditorAbstractItem::applyZoneCursor(this, box->borderZone(mapToParent(event->pos())));
+    if (box && !hasFocus() && (box->isEditable() || box->getModel()->isArchitecture())) {
+        CyberiadaSMEditorAbstractItem::applyZoneCursor(this, box->dragZone(mapToParent(event->pos())));
     }
     QGraphicsTextItem::hoverMoveEvent(event);
 }

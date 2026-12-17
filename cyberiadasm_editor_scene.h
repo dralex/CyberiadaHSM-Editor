@@ -82,6 +82,9 @@ public:
     // an architecture: the drawn geometry and the nets (docs/ARCH.md), null otherwise
     const ArchLayout* archLayout() const { return layoutOfArch.data(); }
     const ArchNets* archNets() const { return netsOfArch.data(); }
+    // the sides of the block, the level or the comment a press at the scene point drags (the
+    // CornerFlags bits): the right, the bottom, both at their corner (EDIT-ARCH-28)
+    int archResizeSides(const QString& id, const QPointF& point) const;
     // the net of the selected port, wire or junction, -1 for none
     int archHighlightNet() const { return highlightedArchNet; }
     // what has an error or a warning of the check, by the ids of the findings: the blocks of the
@@ -271,6 +274,8 @@ private:
                     QPointF* anchor) const;
     // a point on a wire slid to the grid line within its segment
     QPointF archOnWire(const QPointF& point, Qt::KeyboardModifiers mods) const;
+    // the block, the level or the comment whose border at the point is dragged: its id, else empty
+    QString archBorderAt(const QPointF& point, int* sides) const;
     // the next bend of the drawn wire
     QPointF archBend(const QPointF& point, Qt::KeyboardModifiers mods) const;
     // the move of the dragged item that brings it on the grid (EDIT-ARCH-23)
@@ -280,12 +285,15 @@ private:
     void  archRewirePreview(const QPointF& point, Qt::KeyboardModifiers mods);
     void  archDragPreview(const QPointF& delta);
     struct ArchDrag {
-        enum Kind { None, Element, Port, Junction, Level, Comment, Segment, WireEnd } kind = None;
+        enum Kind { None, Element, Port, Junction, Level, Comment, Segment, WireEnd, Resize } kind = None;
         QString id;
         QString port;
         // of a wire end
         bool source = false;
         int segment = -1;
+        // of a resize: the sides dragged (the CornerFlags bits) and the rect at the press
+        int sides = 0;
+        QRectF rect;
         QPointF press;
         // the absolute point the item is anchored at: its centre, the port, the junction
         QPointF origin;

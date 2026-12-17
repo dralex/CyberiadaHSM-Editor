@@ -74,6 +74,8 @@ public:
     // leaves a stub out of its block, a junction (a null out) turns at its point (EDIT-ARCH-9)
     static QPolygonF moved(const QPolygonF& route, int segment, const QPointF& across,
                            const QPointF& fromOut, const QPointF& toOut);
+    // the route with its ends at other points: the bends stay, the end segments follow their ends
+    static QPolygonF attached(const QPolygonF& route, const QPointF& from, const QPointF& to);
     // a first or last bend the block of its own end covers goes a clearance out of it, its
     // segment with it (EDIT-ARCH-28); another route is returned as it is
     static QPolygonF uncovered(const QPolygonF& route, const QRectF& from, const QPointF& fromOut,
