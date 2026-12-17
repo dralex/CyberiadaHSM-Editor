@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+**Document version:** 0.21 (2026-12-17), `record` of a session action (specified); 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
 session protocol 2 (`line`, specified); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
@@ -751,6 +751,7 @@ stdin and stdout.
 | `session.version` | the session protocol, `1` or `2` (`line`); an editor that does not run this version leaves the session actions out and keeps the other actions. A plugin declaring `1` runs on every editor with sessions and sends `line` only when `initialize` gives `session` 2 |
 | `session.actions` | the session actions, with the fields of an action except `timeout` and `load`; `result` is `log` (the default), `diagnostics` or `files`, taken when the session ends |
 | `replaces` | in a session action: the ids of the one-shot actions it supersedes; an editor that runs the sessions hides them from the menu and the toolbar, an older editor shows them, and `--run-plugin` runs them by id everywhere |
+| `record` | in a session action: the session can be recorded by Project > Record Measurements... — `device`, it relays the lines of a board; `simulator`, it runs the program on this computer and takes a scenario as its stream (`stream`, `input`). The plugin brings the platform of the program (`platforms`) and sends the lines of the program as `line` |
 
 * The action ids are unique across `actions` and `session.actions`.
 * An editor before the sessions ignores the block, so the plugin's other actions keep

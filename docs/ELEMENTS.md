@@ -1,6 +1,7 @@
 # The Element Library — Format
 
-**Document version:** 0.6 (2026-12-16), the field `series`: a resistor between a device and its pin;
+**Document version:** 0.7 (2026-12-17), the pin on any of the ports a driver names, the supply
+behind a resistor; 0.6 (2026-12-16), the field `series`: a resistor between a device and its pin;
 0.5 (2026-12-15), the kind `system`, the `boundary` element and the port
 kind `any`: an element described by another architecture; 0.4 (2026-12-14), the search path settled, the reading of a definition
 and its findings, the symbols drawn, read by the editor (`ElementLibrary`, ARCH.md); 0.3
@@ -126,7 +127,11 @@ it is looked for behind the parts with `series`, so an LED may have its resistor
  D2 ───────────► anode  LED  cathode ──[ R1 ]── GND      the pin in the net of the port
  D2 ──[ R1 ]───► anode  LED  cathode ────────── GND      the pin behind R1
  D8 ──[ R8 ]── 5V ──[ R7 ]── anode                       no pin: a supply net is never passed
+ 5V ──[ R1 ]── anode  LED  cathode ──────────── D2       the pin on the cathode, the anode on 5V behind R1
 ```
+
+* A driver may take its pin on several ports (an LED: the anode or the cathode). The supply a port
+  is on is found in the same way; the two tell the driver its active level (ARCH.md).
 
 * A net with board pins ends the search; several pins found are an error (ARCH-12).
 * The named `pin` labels its own net, so nothing is passed for it. A potentiometer, a socket and

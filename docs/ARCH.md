@@ -1,6 +1,8 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.18 (2026-12-16), the board pin behind the parts in series, the renamed
+**Document version:** 0.19 (2026-12-17), stage 7 specified: the data model and its two tabs, the
+sync with the active level found in the wiring, the recorder, the Records tab with the plots; the
+stages 8 and 9 joined to it; 0.18 (2026-12-16), the board pin behind the parts in series, the renamed
 boundary ports followed by the outer diagrams (`EDIT-ARCH-26`), the wires of two nets never drawn
 as joined (`EDIT-ARCH-27`); 0.17 (2026-12-16), stage 6e, the implicit view and Create Architecture, done;
 0.16 (2026-12-16), stage 6d, the checks, done; 0.15 (2026-12-16), stages 6b and 6c, the platforms
@@ -19,8 +21,7 @@ properties; 0.3 (2026-12-14), stage 3, the read-only `arch` mode, done: the bloc
 fitted to their texts, the wires routed round them (`ArchRouter`), the notes grown to their
 text; 0.2 (2026-12-14), stage 2, the element library (ElementLibrary), done; the name, the
 platform and the instances in the metainformation Properties, not on the canvas; 0.1
-(2026-12-13), specified (stage 0); stage 1, the libraries, done (2026-12-14); stages 5-9 are not
-implemented.
+(2026-12-13), specified (stage 0); stage 1, the libraries, done (2026-12-14).
 
 The requirements are `EDIT-PROJ`, `EDIT-ARCH` and `EDIT-DATA` in `EDITOR-SPEC.md` (§4.22-4.24).
 The formats are the architecture dialect (cyberiadaml-compat-tests `docs/ARCH-extension.md`),
@@ -42,11 +43,15 @@ CyberiadaSMEditorWindow                                                         
  |     Checks                  no GUI: the project, ARCH-1..16, PROG-1..3 -> findings
  |     SyncEngine              architecture + data -> the rows of the program changes
  |     Recorder                a plugin session (`line`) -> RecordStore (csv; sqlite, cybersphere later)
+ |     RecordList              the records of the stores: their headers, the ticked ones
  |
  +-- CyberiadaSMEditorDocument  mode arch                                          PER TAB
  |     CyberiadaSMModel over Cyberiada::Document (gFormat ...-Architecture-1.0)
  |     scene: ElementItem, PortItem, JunctionItem, WireItem, LevelItem; the comments as now
- +-- RecordDocument             mode record (read-only): the header bar, the rows table
+ +-- DataDocument               mode data: the table of a data description; a second view of the
+ |                              TextDocument of its file (the text, the undo, the save)
+ +-- RecordDocument             mode record (read-only): the bar, the rows table
+ +-- RecordsDocument            mode records (no file, one a project): the list and the plot
 ```
 
 The architecture reuses the HSM stack: one model, one scene, the snapshot undo, the geometry
@@ -520,7 +525,8 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
 | a driver parameter with a `port` and a pin number | a wire from the port to the board pin of the number |
 | (the element's definition) a port whose `requires` exactly one board pin has | a wire to it: the LCD on A4, A5 |
 | a parameter the element's definition has (`address/ 0x27`) | the same parameter |
-| the other parameters of the driver (`activeHigh/ 1`) | left in the program |
+| a parameter given by the wiring (`activeLow/ 1`) | the pin on the port of its value: the cathode of the LED (The active level) |
+| the other parameters of the driver (`stableMs/ 50`) | left in the program |
 | the parameters of a module or of a built-in instance (`serial`, `baud/ 9600`) | a setting of the board (`serial.baud/ 9600`) |
 | `constants`, the modules of the project HAL | nothing |
 
@@ -669,7 +675,7 @@ instances of the platform, then the instances with their type, title, values, ev
 * The pin of a port is the one of its net, else the one behind the parts in series
   (`BoardPins::of`, ELEMENTS.md): the checks, the Properties and later the sync use the same one.
 * It is computed when asked, never stored. The Properties show it, the checks test the events of the
-  programs against it, the sync (stage 7) compares the two and the completion of the text editors
+  programs against it, the sync compares the two and the completion of the text editors
   reads it later.
 
 **Checks** (`project_checks.h`). One engine without a GUI over documents already read: the
@@ -689,7 +695,7 @@ findings `{rule, severity, file, element, line, column, message}`.
 | `element-*`, `platform-json` | of the rule | the findings of a definition (ELEMENTS.md, Reading a definition), of a platform description or a project HAL used, with its file, once a file |
 | ARCH-10 | error | a connection or a net of kinds that may not be wired |
 | ARCH-11 | error | a `device` without a driver on the platform; a setting `<component>.<parameter>/` of an element that is no board, or naming no parameter of a module or of a built-in instance, or out of its values |
-| ARCH-12 | error | a port a driver parameter names, or with `requires`, that has not exactly one numbered board pin, in its net or behind the parts in series (none is allowed for a parameter that may be left out), or a pin without the capability |
+| ARCH-12 | error | a port a driver parameter names, or with `requires`, that has not exactly one numbered board pin, in its net or behind the parts in series (none is allowed for a parameter that may be left out), or a pin without the capability; of several ports a parameter names (the anode and the cathode of an LED) one is enough |
 | ARCH-13 | error | a board pin of two driven elements whose ports are not all `shared`, through the parts in series too |
 | ARCH-14 | error | a driven element named as a module or a built-in instance |
 | ARCH-15 | error | a connection of two levels that are not neighbours; a `system` in a level of another kind than the `level/` of its diagram |
@@ -702,11 +708,15 @@ findings `{rule, severity, file, element, line, column, message}`.
 | PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the parts and the events are not checked; an architecture of systems, with no board and no device, needs none |
 | PROG-2 | error | a `CGML_COMPONENT` whose `type/` is neither a module nor a driver of the platform nor `constants` |
 | PROG-3 | warning | an event nothing raises: `<id>.<EVENT>` of an unknown instance or not of its driver; a plain event that is no signal of a module and is not named in the code (the program raises it), when no module delivers any event (`inputEvents`, the serial port of the Uno) |
+| PROG-4 | warning | a program out of sync with the architecture that runs it: an instance missing, of another type or value, a setting of a built-in of another value, an instance the architecture has not; the row of Sync Configuration... tells the two values |
+| DATA-1..15 | of the rule | the rules of a data description and of the records ([DATA.md](DATA.md), Checks); DATA-10 and DATA-11 are reported in the program |
 
-* Without a description of the platform ARCH-11..14, `arch-board`, PROG-2 and PROG-3 are left out.
+* Without a description of the platform ARCH-11..14, `arch-board`, PROG-2..4 are left out.
+* PROG-4 and DATA-1..15 are stage 7b and 7c. PROG-4, DATA-10 and DATA-11 need a project: F7 in a program
+  compares it with the architectures and the data of its project.
 * Document > Check (F7) works in an architecture tab and in a state machine tab whose `platform/` is
-  described. Project > Check Project (Shift+F7) checks `CYBERIADA.md`, every architecture and program
-  entry and the programs of `run/`, each file once; `data.json` from stage 7.
+  described, and from stage 7b in both tabs of a data description. Project > Check Project (Shift+F7) checks
+  `CYBERIADA.md`, every architecture, program and data entry and the programs of `run/`, each file once.
 * A file open in a tab is checked as edited there, the others as saved.
 * A finding of another file than the tab's, and every one of Check Project, names its file in a File
   column, shown only then; a row opens its file and selects the element, or goes to the line; an edit
@@ -717,30 +727,118 @@ findings `{rule, severity, file, element, line, column, message}`.
 * After Check Project the entries of the dock with errors or warnings are marked until the next
   check or a change of the project.
 
-**SyncEngine.** Computes the rows `{program, component, parameter, now, new, source}`: the
-part instances from the elements, the built-in settings from the board, the constants from the
-data. Sync Configuration... shows them for review; Apply edits each program as one undo step
-in its tab (opened when needed), unsaved. A renamed element renames its instance; the uses in
-the program texts are left to the author and found by the checks.
+**DataModel** (`data_model.h`). A data description read from its text, without a GUI: the
+quantities, the code entries and the stores in the order of the text, each value with its range
+there, so a finding has its line and an edit its place. It computes the value of a quantity (its
+own or `from` the architecture), the literal of a constant and the programs that contain a name.
 
-**Recorder and RecordStore.** As DATA.md: the platform plugin's session (`monitor` or
-`scenario`) sends the program's lines as `line` notifications; the Recorder checks the build
-line and the committed files, writes the header and appends the lines through the store of the
-recording. `RecordStore` is the driver interface (`list`, `header`, `read`, `create`, `append`,
-`close`); `CsvStore` is the first. A record opens as a `RecordDocument` in the `record` mode.
+```
+ TextDocument: the text, the undo stack, the file, the disk state         the tabs [JSON] and [table]
+   │ a change ─ JSON_CHECK_DELAY_MS ─► DataModel::parse(text) ──┬─► DataTableModel ─► the table
+   │                                                            ├─► DataPropertiesView ─► the Properties
+   │                                                            └─► Checks, SyncEngine
+   ◄─ replaceRanges({begin, end, text}..., label) ◄─ JsonEdit: set, insert, remove, rename a member
+      one undo step                                  (json_text.h: only the characters of the value)
+```
+
+* `DataDocument` is an `EditorDocument` over the `TextDocument` of its file: the path, the undo
+  stack, the clean state, the save, the reload, the disk state and the read-only flag are those of
+  the text. The `TextDocument` lives while one of its tabs is open; the window closes, saves and
+  watches the two as one document (`EDIT-DATA-9`).
+* The Properties dock shows `DataPropertiesView` (`data_properties_view.h`) in the modes `data`,
+  `json` of a data description, `record` and `records`, the panel of the diagrams elsewhere.
+
+**SyncEngine** (`sync_engine.h`). Compares the programs with what runs them, without a GUI, and
+gives the rows `{program, component, parameter, now, new, source}`.
+
+```
+ the elements of the architecture with run/ of the program ─► CGML_COMPONENT ledRed   type/ name/ pin/
+ the settings of its board (serial.baud/ 9600) ─────────────► CGML_COMPONENT serial   baud/
+ the constants of the data the program uses ────────────────► CGML_COMPONENT constants K_UV_DEFAULT/
+```
+
+```
+┌ Sync Configuration ───────────────────────────────────────────────────────────────────────┐
+│   Program             Component  Parameter     Now     New     Source                     │
+│ ☑ instrument.graphml  buttonA    pin           2       4       uno.D4                     │
+│ ☑                     ledRun     activeLow     –       1       the cathode is on uno.D6   │
+│ ☑                     constants  K_UV_DEFAULT  4880L   4883L   k = 4.883 mV               │
+│ ☐                     pump       (new)         –       led     element pump, not used     │
+│ ⊘ logger.graphml      serial     baud          9600    –       two architectures differ   │
+│                                                                         [Cancel]  [Apply] │
+└───────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+* Apply edits each program as one undo step in its tab, opened when needed and left unsaved. Only
+  the ticked rows are applied; a row that cannot be (a read-only program, two architectures of
+  one program with other values) has no tick and tells why.
+* The parameters compared are the ones the engine computes: the pin numbers, the active level, the
+  parameters the element has (`address/`), `name/`. The other lines of an instance (`stableMs/ 50`)
+  stay. A value equal to the default of the driver is written only over another one.
+* An instance the program lacks is a row *(new)*, ticked when its texts use the name; its comment
+  is put under the last component. An instance the architecture lacks is told by PROG-4, never
+  removed.
+* A renamed element renames its instance: an instance the architecture lacks and an element the
+  program lacks, of one type on the same pins, are one row *(renamed)*. The uses in the texts of the
+  program are left to the author and found by the checks.
+
+**The active level** is the part of the wiring a driver asks for. The description of the driver
+(hsm-to-c, The Part Drivers) says which ports may be on the pin and which wiring gives which value:
+
+```
+ "led":    "pin": {"port": ["anode", "cathode"]}
+           "activeLow":  {"default": 0, "wiring": [{"pin": "anode", "value": 0}, {"pin": "cathode", "value": 1}]}
+ "button": "activeHigh": {"default": 0, "wiring": [{"ground": "2", "value": 0}, {"power": "2", "value": 1}]}
+
+ D5 ─── 1 keyRed 2 ─── 5V          the pin 5, the contact 2 on a supply: activeHigh/ 1
+ 5V ──[ R1 ]── anode ledRun cathode ─── D6      the pin 6 from the cathode: activeLow/ 1
+```
+
+* `BoardPins` finds all of it: the pin of a port as before, and the supply a port is on — its net,
+  else the nets behind the parts in series that are no pin net.
+* The first row whose every condition holds gives the value. When none does, nothing is computed
+  and the line of the author stays.
+* The number of the pin is of the first port of the list that has exactly one.
+* The implicit view goes the other way: the value of the program chooses the row, the row the port.
+
+**Recorder and RecordStore** (`recorder.h`, `record_store.h`). As DATA.md:
+
+```
+ Record Measurements... ─► Recorder ─► PluginSession (protocol 2) of the action with `record`
+                             │            device: the port        simulator: input {path}, run 0
+                             │  ◄── line {text} ──
+                             ▼
+     the build line, the committed files, the DataModel ─► the header, the columns, the rows
+                             │
+                             ├─► RecordStore: list, header, read, create, append, close   (CsvStore)
+                             ├─► RecordDocument [record]: the rows as they come
+                             └─► RecordsDocument [records]: the row of the list, the plot
+```
+
+* The files of the build are read by `git show <build>:<path>`: the constants of the header are
+  those of the program on the device.
+* The editor runs the sessions of the protocol 2 from stage 7e: `line` goes to the output tab and to
+  the Recorder.
+
+**RecordsDocument** (`records_document.h`). The list (`RecordList`) and the plot side by side. The plot
+(`record_plot.h`) is the only user of JKQtPlotter: it gets the series `{name, color, x, y}` and the
+titles of the axes, so the dump and the tests need no picture. The points come at most once in
+`PLOT_REFRESH_MS` while recording.
 
 ## Batch
 
 | Verb or option | Effect |
 |---|---|
-| `--dump-project` | the project, its entries in the order of the text, the findings (stage 5); the sync state later |
-| `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs; `project check` prints `== check` and a `<file>[:<line>[:<column>]]: [<element>] <severity> <rule> <message>` per finding, or `none` |
+| `--dump-project` | the project, its entries in the order of the text, the findings; from stage 7c `sync:` with the number of the rows of every program |
+| `project open <dir>`, `project check` | the menu verbs; `project check` prints `== check` and a `<file>[:<line>[:<column>]]: [<element>] <severity> <rule> <message>` per finding, or `none` |
 | `check` | F7 in an architecture, an automaton or a program tab: the same lines, the file only of a finding of another one |
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts `architecture`, `program`, `data`, `ontology`, `git`, `gitignore`; the values are quoted as those of a plugin |
 | `project architecture` | Project > Architecture: the architecture that runs the active program, its implicit view, or the first entry |
 | `project create-architecture [<file>] [link=no]` | Create Architecture... of the active program or view; the file by default `<program>-arch.graphml` beside it |
 | `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `rewire`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
-| `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>` | the records (DATA.md) |
+| `project sync [dry-run]` | prints the rows (`== sync`, or `none`) and, without `dry-run`, applies the ticked ones |
+| `open-table`, `new-quantity`, `set-quantity`, ... | the edits of a data description (DATA.md, The batch verbs of the data) |
+| `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>`, `project records`, `plot` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
 | `--dump-platforms` | the platforms of the active tab's file: the folders, the descriptions with the project HAL, the findings |
 | `--dump-context` | the execution context of the active program (of every machine) or architecture |
@@ -788,16 +886,18 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 4 | the editing: 4a the specs; 4b `ArchEditor` and the batch verbs; 4c the tools, the drags, the properties; 4d the link icons and the sub-architectures | 3; done |
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1; done |
 | 6 | 6b the platforms of hsm-to-c, done; 6c PlatformCatalog, ExecutionContext, done; 6d Checks with Check Project, done; 6e the implicit view, Create Architecture, done | 4, document 6 |
-| 7 | the design of the data screen; DataModel with DATA-1..13; SyncEngine and Sync Configuration..., the programs out of sync | 6, the hsm-to-c instances |
-| 8 | the Recorder, CsvStore, the record tab, Records | 5, the hsm-to-c monitor session |
-| 9 | the visualisation of the records | a later design |
+| 7a | the design of the data screen; the specs | 6; done |
+| 7b | JsonEdit, DataModel, DATA-1..13 in F7 and Check Project | 7a |
+| 7c | the active level in the drivers of hsm-to-c; SyncEngine, Sync Configuration..., PROG-4, the marks *out of sync* | 7b |
+| 7d | the table tab, the Properties of a data description | 7b, 7c (the literals, the states of the programs) |
+| 7e | the scenario of the hsm-to-c session; the protocol 2, the Recorder, CsvStore, the record tab, DATA-14, DATA-15 | 7b |
+| 7f | the Records tab; JKQtPlotter, the plots | 7e |
+| 8 | the frames of the formalised quantities (`EDIT-DATA-2`) | 7b |
 
 ## Open questions
 
 * The rotation and the mirroring of a symbol as a stored choice (the dialect has no field; the
   drawing mirrors a two-sided device of no stored port point only).
-* The quantity frames of the Markdown views (PROJECT.md) are a stage of their own: they need the
-  `DataModel` of stage 7.
 * An inspection of an architecture (the stored geometry only).
 * The values that differ between the systems of one document (the calibration of two equal
   instruments): with the data description.

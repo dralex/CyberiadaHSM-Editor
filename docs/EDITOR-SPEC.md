@@ -4,7 +4,10 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.114 (2026-12-16), the parts in series between a device and its pin
+**Document version:** 0.115 (2026-12-17), stage 7 specified: the two tabs of a data description with
+its table (`EDIT-DATA-9..13`), the records and their plots (`EDIT-DATA-3..8`, `14`), the sync
+with the active level found in the wiring (`EDIT-PROJ-7`, `EDIT-PROJ-14`), the sources of the
+recordings (`EDIT-PLUG-68`), the modes `data`, `record` and `records`; 0.114 (2026-12-16), the parts in series between a device and its pin
 (`EDIT-ARCH-15`), the renamed boundary ports followed (`EDIT-ARCH-26`), the wires of two nets never
 drawn as joined (`EDIT-ARCH-27`), the round trip of a submachine state renumbered `EDIT-IO-9`
 (`EDIT-IO-7` was given twice); 0.113 (2026-12-16), the implicit view and Create Architecture implemented
@@ -888,7 +891,8 @@ session protocol 1). `EDIT-PLUG-36..49` are the sessions (plugin level 2), `EDIT
 the conditions of an action, `EDIT-PLUG-56..59` the modes of an action and the diff result
 (`docs/MODES.md`), `EDIT-PLUG-60` the languages a plugin brings, `EDIT-PLUG-61..64` the plugin
 runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS.md`),
-`EDIT-PLUG-65` the `open` result (0.94), `EDIT-PLUG-66` the machine parameter (0.95).
+`EDIT-PLUG-65` the `open` result (0.94), `EDIT-PLUG-66` the machine parameter (0.95),
+`EDIT-PLUG-67` the platforms (0.110), `EDIT-PLUG-68` the sources of the recordings (0.115).
 
 - `EDIT-PLUG-1` MUST [A]: the plugins are looked up in `--plugin-path` (which replaces the
   rest), `$CYBERIADA_PRO_PLUGIN_PATH`, the user folder (moved by `$CYBERIADA_PRO_DATA_HOME`,
@@ -1179,6 +1183,11 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   order of the search path, read at start, on Rescan and after a switch; a missing folder or one
   outside the plugin directory is a warning, a `platforms` that is not a list of strings rejects
   the descriptor; a plugin with `platforms` may have no action. *design*
+- `EDIT-PLUG-68` MUST [A]: a session action with `record` — `device` or `simulator` — is a source of
+  the recordings (`EDIT-DATA-3`) for the platforms its plugin brings: the recording runs it with its
+  parameters of the dialog, sends the scenario of a `simulator` as its stream and takes its `line`
+  notifications. `initialize` names the session protocol 2; a `line` goes to the output tab as a
+  `log` does. Another value of `record` is a warning. Specified in 0.115. *design*
 - `EDIT-PLUG-66` MUST [A]: a `string` parameter with `machine` is an editable combo box of the
   state machines of the document in the document order, each by its name, by its id when the
   name is empty or shared; its value is the text. Its default is the current machine — the
@@ -1234,6 +1243,8 @@ The interface translations and their workflow are in `docs/TRANSLATION.md`.
   ```
   tab                         Structure tree   Properties   Changes   Outline   Repository
   HSM, inspection, FA, arch         x              x                                 x
+  data, record, records                            x                                 x
+  the JSON of a data description                   x                                 x
   diff, text diff                                               x                    x
   Markdown                                                                x          x
   text, a language                                                                   x
@@ -1279,18 +1290,18 @@ has a read-only flag; the architecture is `docs/MODES.md`. Specified in 0.47, th
 - `EDIT-MODE-1` MUST [A]: every tab has one mode — `hsm` (HSM diagram), `inspection` (HSM
   inspection), `fa` (FA diagram), `diff` (HSM diff), `text-diff` (Text diff, 0.65), `text` (Plain text), `markdown`
   (Markdown) or a language — a built-in one (`c`, `cpp`, `csharp`, `json`, `python`) or one a plugin
-  brings (`EDIT-PLUG-60`) — or, specified in 0.98, `arch` (`EDIT-ARCH-1`) or `record`
-  (`EDIT-DATA-6`) — and a read-only flag, off in every new or opened tab; changing
+  brings (`EDIT-PLUG-60`) — or `arch` (`EDIT-ARCH-1`) or, specified in 0.115, `data`
+  (`EDIT-DATA-9`), `record` (`EDIT-DATA-6`) or `records` (`EDIT-DATA-7`) — and a read-only flag, off in every new or opened tab; changing
   them in one tab leaves the others as they are (`EDIT-DOC-6`). *design*
 - `EDIT-MODE-2` MUST [A]: the tab text and the window title carry the mode after the title —
   nothing for HSM, `[inspection]`, `[FA]`, `[diff]`, `[text diff]`, `[text]`, `[Markdown]`, `[<language
-  name>]` — and the flag as `ro` in the tab, `read-only` in the window: `a.graphml [FA, ro]*`,
+  name>]`, `[arch]`, `[table]` for `data`, `[record]`, `[records]` — and the flag as `ro` in the tab, `read-only` in the window: `a.graphml [FA, ro]*`,
   `a.graphml [FA, read-only][*]`, `a.graphml [ro]` for HSM; the window title adds the platform
   before the marker (`EDIT-DOC-19`). *design*
 - `EDIT-MODE-3` MUST [A]: Document > Mode lists the modes, the active tab's checked; an entry
   the tab cannot reach is disabled: an HSM or FA tab reaches HSM, FA and HSM inspection
-  (`EDIT-MODE-6`), an inspection tab HSM and FA, a text tab every text mode, a diff or a text
-  diff tab none.
+  (`EDIT-MODE-6`), an inspection tab HSM and FA, a text tab every text mode, a diff, a text
+  diff, a data, a record or a records tab none.
   *design*
 - `EDIT-MODE-4` MUST [A]: Document > Read-only sets the flag of the active tab. A tab is
   *editable* when it is HSM, FA or a text mode without the flag and not locked by a plugin
@@ -2570,7 +2581,7 @@ element library (`EDIT-PROJ-8`, `EDIT-PROJ-11`) implemented in 0.99; 0.105 detai
 implements stage 5:
 `EDIT-PROJ-1..5`, `EDIT-PROJ-12`, and of `EDIT-PROJ-9` `project open`, `project new` and
 `--dump-project`. The entries of the later stages are not in the menu before they work:
-Records, Record Measurements... (stage 8), Sync Configuration... (stage 7).
+Sync Configuration... (stage 7c), Record Measurements... (7e), Records (7f).
 
 - `EDIT-PROJ-1` MUST [A]: the project of a file is the nearest `CYBERIADA.md` up from its
   folder, not above the root of its work tree (without git: in its folder only). Its entries
@@ -2583,10 +2594,10 @@ Records, Record Measurements... (stage 8), Sync Configuration... (stage 7).
   button of the Panels toolbar (`EDIT-UI-9`), is shown while the active tab's file is in a
   project: the title with the button `CYBERIADA.md`, which opens the overview and has a warning
   icon when a link has an unknown role, then the entries grouped by role (Ontology,
-  Architecture, Programs, Data) with the markers *missing*, *findings* and, from stage 7, *out
+  Architecture, Programs, Data) with the markers *missing*, *findings* and, from stage 7c, *out
   of sync*; the files open in tabs are bold, the tooltip gives the path, the description and
   the findings; a double click or Enter opens an entry in its mode (an architecture in `arch`,
-  a program as a diagram, an ontology in Markdown at its heading, a data description in JSON),
+  a program as a diagram, an ontology in Markdown at its heading, a data description as its table),
   a missing one tells so. View > Project hides and shows it as the others (`EDIT-UI-6`).
   *design*
 - `EDIT-PROJ-3` MUST [A]: the Project menu (Alt+P), after Document: New Project...,
@@ -2616,15 +2627,18 @@ Records, Record Measurements... (stage 8), Sync Configuration... (stage 7).
 - `EDIT-PROJ-6` MUST [A]: Check Project runs the checks of `CYBERIADA.md` (an unknown role, a
   missing target, a target of the wrong kind, a path outside the work tree), of every
   architecture (`EDIT-ARCH-15`) and program (`EDIT-PROJ-13`), linked or run by an architecture,
-  from stage 7 of the data descriptions (`EDIT-DATA-1`) and of the programs out of sync; a file
+  from stage 7 of the data descriptions (`EDIT-DATA-1`) and of the programs out of sync (PROG-4); a file
   open in a tab is checked as edited; the findings go to the Diagnostics with a File column, a
   row opening the file at its element or line, and mark the entries of the dock until the next
   check or a change of the project. *PROJECT.md, ARCH.md; design*
 - `EDIT-PROJ-7` MUST [A]: Sync Configuration... shows the rows program, component, parameter,
   now, new and source of every change the architecture and the data make to the programs —
   the part instances, the built-in settings, the constants — or says there is none; Apply
-  edits each program as one undo step in its tab, opened when needed and left unsaved; a
-  renamed element renames its instance only. *PROJECT.md; design*
+  edits each program with the ticked rows as one undo step in its tab, opened when needed and left
+  unsaved; a renamed element renames its instance only. An instance the program lacks is ticked
+  when its texts use the name; one the architecture lacks is never removed; the lines of an instance
+  the sync does not compute stay. A row that cannot be applied has no tick and tells the reason.
+  *PROJECT.md, ARCH.md; design*
 - `EDIT-PROJ-8` MUST [A]: the element library is read from the project's `elements/` first,
   then the folders of `--element-path` alone when given (they replace the rest, as
   `--plugin-path`), else `CYBERIADA_ELEMENT_PATH`, the user's folder and the system's; the
@@ -2660,6 +2674,12 @@ Records, Record Measurements... (stage 8), Sync Configuration... (stage 7).
   finds a component of a type the platform has not (PROG-2) and an event nothing raises
   (PROG-3); a platform without a description, or of another language than the program's, is told
   once (PROG-1) and nothing else is checked. *ARCH.md; design*
+- `EDIT-PROJ-14` MUST [A]: the value of a driver parameter that follows from the wiring (`wiring`
+  of the platform: `activeHigh` of a button, `activeLow` of an LED) is computed from the pins and
+  the supplies its ports are on, the parts in series passed, and synced as the pin number; the
+  pin may be on any of the ports the driver names, so an LED with its cathode on the pin is no
+  error (ARCH-12). A wiring that tells no value leaves the line of the author. The implicit
+  view (`EDIT-ARCH-16`) wires such a part by the value its program has. *ARCH.md; design*
 
 ### 4.23 The architecture mode — ARCH
 
@@ -2824,37 +2844,72 @@ pushed again; a level holds its
 ### 4.24 Data and records — DATA
 
 The data description and the records of the measurements (`docs/DATA.md`); the architecture
-is `docs/ARCH.md`. Specified in 0.98, not implemented.
+is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115 (the stages 7b-7f), not
+implemented.
 
-- `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a JSON tab whose file is a data description
-  of a project runs DATA-1..15 after the JSON check (`EDIT-MODE-26`); the findings go to the
-  Diagnostics with their lines. *DATA.md; design*
+- `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a tab of a data description, its JSON or its
+  table, runs DATA-1..14 after the JSON check (`EDIT-MODE-26`); the findings go to the
+  Diagnostics with their lines, a row goes to the line or to the cell, and the cells with findings
+  are marked until the next edit. Outside a project the rules that need it are left out.
+  *DATA.md; design*
 - `EDIT-DATA-2` SHOULD [A]: in the Markdown files of a project a symbol of a TeX formula is
   framed when a data description has a quantity of that `tex`, in the rendered view and in the
   source, each switched in Preferences > Text (both on by default), in the color of the scheme
   role `quantity`; the hover shows the quantity, Ctrl+click opens its data description at it;
   the exports draw the formulas as written. *PROJECT.md; design*
 - `EDIT-DATA-3` MUST [A]: Record Measurements... asks for the program, the source (the device
-  on a port, the simulator with a scenario, a file to import with its build), the store and a
-  note; Record is enabled when the program, the architecture and the data description are
+  on a port, the connected board when empty; the simulator with a scenario; a file to import with
+  its build), the store and a note; a source no plugin of the platform gives (`EDIT-PLUG-68`) is
+  greyed with the reason; Record is enabled when the program, the architecture and the data description are
   committed, else [Commit...] opens the commit with them. *DATA.md; design*
-- `EDIT-DATA-4` MUST [A]: a recording runs the platform plugin's session (`monitor` or
-  `scenario`), takes the program's lines from its `line` notifications, writes the header
+- `EDIT-DATA-4` MUST [A]: a recording runs the session action of the source, takes the program's
+  lines from its `line` notifications, writes the header
   (`Cyberiada-Record-0.1`: the build the device reports, the project commit, the files, the
-  source, the start, the columns and the constants) and appends the lines as they come; Stop
-  ends the session and writes `stopped`. *DATA.md; design*
+  source, the start and the constants), the columns before the header of their table, and appends the
+  lines as they come; Stop, or the end of the scenario, ends the session and writes `stopped`.
+  *DATA.md; design*
 - `EDIT-DATA-5` MUST [C]: the CSV store writes each line when it comes: a crash of the editor or
   of the session leaves a readable record of the lines received. *DATA.md; design*
 - `EDIT-DATA-6` MUST [A]: a record opens read-only in the mode `record`, marked `[record]`: the
-  bar of its header, the rows by table with the quantities and units of their columns, the
-  device text lines apart; while recording the rows grow and the tab shows their count. A
+  bar with its build, source and start, the rows by table with the quantities and units of their
+  columns, the device text lines apart, its whole header in the Properties; while recording the rows
+  grow and the tab shows their count. A
   record taken at another project commit whose data description, architecture or program
   changed since shows it with Compare. *DATA.md; design*
-- `EDIT-DATA-7` MUST [A]: Project > Records lists the records of the stores (the id, the start,
-  the build, the source, the rows, the note); a double click opens one. *design*
+- `EDIT-DATA-7` MUST [A]: Project > Records opens the one tab of the project in the mode `records`,
+  without a file and never modified: the records of the stores, the newest first (the program, the
+  start, the rows, the build, the source, the note), the reason of a mark in the tooltip; the
+  selected record shows its header in the Properties, a double click opens it. *DATA.md; design*
 - `EDIT-DATA-8` MUST [A]: the batch verbs `project record --simulator <scenario>`, `project
-  import-record <file> --build <revision>` and the option `--dump-record <file>` act as the
-  menu; the device source is GUI only. *DATA.md; design*
+  import-record <file> --build <revision>`, `project records` and the option `--dump-record <file>`
+  act as the menu; the device source is GUI only. *DATA.md; design*
+- `EDIT-DATA-9` MUST [A]: a data description opens in two tabs, its JSON and its table (the mode
+  `data`), views of one document: an edit in one shows in the other at once, the unsaved mark,
+  Save, Undo, the read-only flag and the bar of the disk (`EDIT-DOC-15`) are common, closing one of
+  them asks nothing. Document > Open as Table and Open as Text go to the other one. The dock and
+  Project > Data Description open the table, File > Open the JSON. While the text is not valid JSON
+  the table keeps its last rows, read-only, with a bar that names the error. *DATA.md; design*
+- `EDIT-DATA-10` MUST [A]: the table has a row per quantity in the order of the file (the id, the
+  symbol, the title, the value with its uncertainty or its `from`, the unit, the kind, the
+  programs), expanded to its other fields and its code names with their role, type, unit,
+  scale and, for a constant, the literal of the sync. *DATA.md; design*
+- `EDIT-DATA-11` MUST [A]: Enter, a double click or typing edits a cell, Tab goes to the next, Esc
+  leaves it as it was; F2 is not taken. The last rows add a quantity and a code name, Del removes the
+  selected ones. A renamed id is renamed in the code entries. A cell the kind does not allow is
+  read-only, a kind without a value removes the value; a value that cannot be taken keeps the cell
+  open with the reason. *DATA.md; design*
+- `EDIT-DATA-12` MUST [A]: an edit of the table or of the Properties is one undo step that changes
+  only the characters of its value: the order, the spaces and the lines of the other members stay
+  as written. *DATA.md; design*
+- `EDIT-DATA-13` MUST [A]: the programs that contain a code name show as their icons, the name, the
+  code name and the value in the tooltip, marked when out of sync; a click opens the program
+  and selects the element with the name. The Properties of both tabs show the format and the stores of
+  the file, edited there, whatever is selected in the table. *DATA.md; design*
+- `EDIT-DATA-14` MUST [A]: the ticked records of the Records tab are drawn on one plot: lines or
+  points of a quantity over another one or the number of the row, or a histogram with the number,
+  the mean and the standard deviation; the axes named by the symbols and the units, the records
+  by their start and build, in the colors of the list; a record being recorded grows on it. File >
+  Export writes it as SVG or PNG; `plot` and the dump act in batch. *DATA.md; design*
 
 ## 5. Coverage
 

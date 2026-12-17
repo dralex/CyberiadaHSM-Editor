@@ -1,6 +1,8 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.8 (2026-12-16), the checks, the implicit view and Create Architecture
+**Document version:** 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
+table of `data.json`, the records with their plots, the active level of a part taken from its
+wiring; 0.8 (2026-12-16), the checks, the implicit view and Create Architecture
 implemented (stage 6); 0.7 (2026-12-16), they are specified in detail; 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
 implemented; 0.5 (2026-12-15), the reading of `CYBERIADA.md` with its findings
 (`PROJ-1..4`), New Project and Open Project in detail (stage 5); 0.4 (2026-12-15), the levels against the composition decided: a document per
@@ -204,6 +206,9 @@ derived quantity is computed by the programs.
 * **Sync Configuration...** writes the part instances, the built-in settings and the
   constants into the programs:
   a review table first, then one undo step per program; the program tab opens, unsaved.
+* The instance follows the wiring: the number of the pin, and whether the part is on when the pin is
+  high or low (`activeHigh/ 1` of a key to 5 V, `activeLow/ 1` of an LED with its cathode on the
+  pin). The driver says which wiring means what; what it does not say stays the author's.
 * A calibration parameter is a synced default constant plus the author's variable (the
   program may change k until a restart; a persistent storage replaces the initializer later).
 * Only scalars are synced; arrays stay with the author.
@@ -226,8 +231,9 @@ Project (Alt+P)                                       after Document
   Check Project          Shift+F7    every project check -> Diagnostics
 ```
 
-* Overview opens `CYBERIADA.md`; Data Description opens the first entry of the role, the others
-  are in the dock; Programs lists all of them.
+* Overview opens `CYBERIADA.md`; Data Description opens the first entry of the role as its table
+  (the text is the other tab of the same document, [DATA.md](DATA.md)), the others
+  are in the dock; Programs lists all of them. Records lists the measurements and draws them.
 * Architecture opens the architecture that runs the active program, its implicit view when none
   does, and in another tab the first entry.
 * An entry without a file of its role is greyed. Outside a project New, Open and, in a program of
@@ -357,7 +363,7 @@ red outline on an element with findings):
 | Where | Findings |
 |---|---|
 | architecture | an unknown element; a required parameter missing; a driven part without a driver on the platform; a driver's port not reaching exactly one numbered board pin; a pin used by two parts; a wire on I2C pins in use; the level rules; a board or a program of another platform |
-| program | a component of a type the platform has not; an event nothing raises (`ok.CLICK` without `ok`); from stage 7 a synced instance or value that differs from the architecture or the data, a bound variable missing or of another type |
+| program | a component of a type the platform has not; an event nothing raises (`ok.CLICK` without `ok`); from stage 7 an instance, a setting or a constant that differs from the architecture or the data (PROG-4, DATA-10), a bound variable missing or of another type |
 | `CYBERIADA.md` | the entries (see above) |
 | `data.json` (stage 7) | the schema; the units; a representation out of its type over the range; a rounding over the uncertainty; one symbol for two quantities; a quantity's symbol missing from its ontology section |
 
@@ -412,10 +418,10 @@ and `ground` symbols; the program waits for `keyOk.DOWN`. The project HAL keeps 
 
 What the examples showed:
 
-* The sync writes only the parameters it computes; the other lines of an instance stay. The
-  keys of the box keep `activeHigh/ 1` and `stableMs/ 50`, the author's lines.
-* `activeHigh` follows the wiring (a key to 5 V with a pull-down, or to GND), but no rule
-  derives a driver parameter from a net yet (open questions).
+* The sync writes only the parameters it computes; the other lines of an instance stay: the
+  keys of the box keep the `stableMs/ 50` of the author.
+* `activeHigh` follows the wiring: the keys of the box go to 5 V with a pull-down, those of the
+  voltmeter to the ground. The sync takes it from there.
 * A parameter whose value differs between the variants of a part is required, so it is
   stored even when it equals the usual value: the LCD `address`.
 * Unknown hardware is a comment, never an invented value: the resistors of the box.
@@ -431,12 +437,9 @@ for `RIGHT_OPEN_SPACE` gets a finding: the turtle has no scanner.
   instruments).
 * ROS topics and services on the canvas: after it is decided whether ROS stays behind the
   HAL API; several robots need namespaces and addressed events in the ROS stack first.
-* A driver parameter given by the wiring (`activeHigh` of a key to 5 V or to GND): a rule
-  of the driver over the net, or the author's line as now.
 * The simulation: v1 inverts the static chain (1.5 V on a socket -> `@ANALOG 0 307`); plant
   models from the ontology formulas later.
-* The data screen, designed before stage 7: the table view of `data.json`, the visualisation of the
-  records (DATA.md), the `sqlite` and `cybersphere` stores.
+* The `sqlite` and `cybersphere` stores of the records (DATA.md).
 
 ## Documents
 

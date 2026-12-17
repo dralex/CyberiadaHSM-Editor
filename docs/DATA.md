@@ -1,7 +1,9 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.2 (2026-12-15), `from` in a project of several architectures; 0.1
-(2026-12-13), the records and the stores; specified, not implemented.
+**Document version:** 0.3 (2026-12-17), the two tabs of a data description with the table, the
+Records tab with the plots, the columns of a record written with their table; 0.2 (2026-12-15),
+`from` in a project of several architectures; 0.1 (2026-12-13), the records and the stores;
+specified, not implemented (the stages 7b-7f of [ARCH.md](ARCH.md)).
 
 The data description (`data.json`, the `data` role of `CYBERIADA.md`) is the registry of the
 **quantities** of a project and of their **representations in code**. It holds facts: the
@@ -26,8 +28,7 @@ interpreted later (PNST 982-2024, 7.5, the cybersphere). The projects are descri
 ```
 
 The records are kept by a store driver: local CSV files in this version, a local sqlite
-database and the cybersphere service later. The visualisation of the records (below) and a
-table view of the data description are later designs.
+database and the cybersphere service later.
 
 ## The file
 
@@ -42,7 +43,7 @@ table view of the data description are later designs.
   quantity ids, the TeX symbols and the code names are unique in the project.
 * The texts (`title`, `source`) are in the language of the project; they are not translated.
 * The paths (`source`, `ontology`, a store's `path`) are relative to the file.
-* Edited as text in a JSON tab with its check (F7); a table view comes with the data screen.
+* Edited as text or as a table (The two tabs), checked by F7 in both.
 
 ## Quantities
 
@@ -157,8 +158,8 @@ meaning of its columns and of the constants in force. The header:
 | `program`, `architecture`, `data` | the paths of these files in the project |
 | `source` | `device <board> <port> <baud>`, `simulator <scenario>` or `import <file>` |
 | `started`, `stopped` | ISO 8601 with the offset |
-| `column` | one per column of the device: `<name> = <quantity> [<unit>] <title>`; `<name> = ?` for a column without an entry |
-| `constant` | one per constant of the program at `build`: `<name> = <literal> <quantity> [<unit>]` |
+| `column` | one per column of a table, before the header of the table: `<name> = <quantity> [<unit>] <title>`; `<name> = ?` for a column without an entry |
+| `constant` | one per constant of the program at `build`: `<name> = <literal> <quantity> [<unit>]`; none when the build is no commit of the repository |
 | `note` | the user's text |
 
 The commits are full hashes (shortened in this document). The lines of the device:
@@ -188,13 +189,13 @@ Markdown plots as before (the `#` lines are comments):
 # data: data.json
 # source: device uno /dev/ttyACM0 115200
 # started: 2026-12-13T10:12:03+03:00
-# column: t_ms = t [ms] Время от начала записи
-# column: N = N [1] Отсчет АЦП
-# column: U_mV = U [mV] Измеряемое напряжение
 # constant: K_UV_DEFAULT = 4883L k [uV]
 # constant: DIV_X1000 = 3200L m [1] x1000
 # note: батарейка AA, гнездо 5 В
 # cyberiada instrument.graphml 2edb105
+# column: t_ms = t [ms] Время от начала записи
+# column: N = N [1] Отсчет АЦП
+# column: U_mV = U [mV] Измеряемое напряжение
 # t_ms;N;U_mV
 0;307;1499
 10;306;1494
@@ -203,8 +204,12 @@ Markdown plots as before (the `#` lines are comments):
 ```
 
 * The header is the leading `# <key>: <value>` lines of the keys above; the device lines
-  follow as printed, its text lines as `#> <line>`.
-* The file is written as the lines come, so a crash keeps the rows; `stopped` is the last line.
+  follow as printed, its text lines as `#> <line>`, and so a comment of the device that looks as a
+  key (`#> # note: ...`).
+* The columns are known when the device prints the header of a table: their lines stand before it.
+* The header is written when the build is known: at the build line, or at the first table or
+  after `RECORD_BUILD_WAIT_MS` without one (`unknown`). Then the file is written as the lines
+  come, so a crash keeps the rows; `stopped` is the last line.
 
 ## Stores
 
@@ -227,32 +232,139 @@ Markdown plots as before (the `#` lines are comments):
 * The credentials of a remote store are the user's settings, never a file of the project.
 * The drivers are an interface of the editor core; `sqlite` will use Qt SQL, a remote driver
   may come as a plugin.
+* The stores are edited in the Properties of the data description (The two tabs).
+
+## The two tabs
+
+A data description opens as text (`[JSON]`) and as a table (`[table]`): two tabs, two views of
+one document.
+
+```
+ data.json [table]                        ONE DOCUMENT                       data.json [JSON]
+ the quantities, their code names  ──►  the text, the undo history,  ◄──  the source, every
+ Properties: the whole file              the unsaved mark, the file         rare case
+```
+
+* An edit in one tab shows in the other at once. The unsaved mark, Save, Undo, the read-only
+  flag and the bar of a file changed on the disk are common. Closing one of the two asks
+  nothing; the last one asks as any tab.
+* The Project dock and Project > Data Description open the table, File > Open the text.
+  Document > Open as Table and Open as Text go to the other tab and open it when it is closed.
+* While the text is not valid JSON, the table keeps its last rows, grey and read-only; its bar
+  names the error, a click goes to it in the text tab.
+
+### The table
+
+```
+┌ data.json [table] ─────────────────────────────────────────────────────────────────┬ Properties ────────────────────┐
+│ Id              Symbol    Title             Value          Unit  Kind     Programs │ data.json                      │
+│ ▾ k             k         Цена отсчета АЦП  4.883 ± 0.005  mV    measured [▣]      │   Format  Cyberiada-Data-0.1   │
+│    range                  –                                                        │ ▾ Stores                       │
+│    source                 record:instrument-2026-12-10-153012                      │   ▾ local        (default)     │
+│    ontology               docs/ontology.md#шкала                                   │       Driver   csv       ▾     │
+│    K_UV_DEFAULT constant  long              4883L          uV             [▣]      │       Path     data     […]    │
+│    k_uv         variable  long                             uV             [▣]      │       Records  12              │
+│    + new code name                                                                 │     + new store                │
+│ ▸ R1            R₁        Верхнее плечо     22 ← R1.R      kOhm  given             │                                │
+│ ▸ U             U         Напряжение                       V     derived  [▣]      │                                │
+│ + new quantity                                                                     │                                │
+└────────────────────────────────────────────────────────────────────────────────────┴────────────────────────────────┘
+```
+
+| Column | A quantity | A field under it | A code name under it |
+|---|---|---|---|
+| Id | the id | `range`, `source`, `ontology`, `storage` | the code name |
+| Symbol | `tex`, drawn as a formula | | `role` |
+| Title | `title` | the value of the field | `type` |
+| Value | `value` ± `uncertainty`, or the value `from` the architecture | | the literal of a constant, computed |
+| Unit | `unit` | | `unit` |
+| Kind | `kind` | | `scale` (`×1000`) |
+| Programs | the programs of all its code names | | the programs that contain it |
+
+* The rows keep the order of the file. An expanded quantity shows `range`, `source` and
+  `ontology`, the empty ones as `–` (`storage` only when it is set), then its code names.
+* **Editing.** Enter, a double click or typing edits the cell, Tab goes to the next one, Esc
+  leaves it as it was. F2 is kept for other commands. A cell the kind does not allow is grey.
+* The kind, the role, the type and `storage` are lists. The units, the parameters of the
+  architectures, the headings of the ontology and the ids of the records are completed.
+* **Value** takes a number (`4.883`), a number with its uncertainty (`4.883 ± 0.005`, `+-` too) or
+  a parameter of the architecture (`R1.R`), which is written as `from`. A kind without a value
+  removes the value in the same step.
+* `+ new quantity` asks the id: the symbol is the id, the unit `1`, the kind `given` until they
+  are edited. `+ new code name` adds a variable. Del removes the selected rows, a quantity with
+  its code names.
+* An id renamed is renamed in the code entries too. A code name renamed is not followed in the
+  programs: their texts are the author's, the checks find them (DATA-10..12).
+* A value that cannot be taken (an id in use, a text for a number) keeps the cell open with the
+  reason.
+
+**The text stays the author's.** An edit of the table changes only the characters of its value,
+as one undo step. A new member goes after the last one of its object, written as its neighbours
+(on their line, or on a line of its own with their indent); a removed one takes its comma, and
+its line when it stands alone there.
+
+**The programs.** The icon of a program (the one of its block on an architecture) stands for each
+program of the project that contains the code name: a constant in its `constants` or its texts,
+a variable it declares, a column it prints.
+
+```
+ [▣]   instrument.graphml: K_UV_DEFAULT 4883L
+ [▣!]  instrument.graphml: K_UV_DEFAULT 4880L, out of sync: 4883L here
+```
+
+* The tooltip names the program, the code name and its value; `!` marks a program out of sync
+  (DATA-10). No icon: no program has it (DATA-12).
+* A click opens the program and selects the component `constants`, the element with the
+  declaration or the one that prints the column.
+
+### The Properties
+
+The Properties of both tabs show the whole file, whatever quantity is selected: the format and
+the stores. The first store is the default one, *Make Default* of its menu moves it there. A
+file without `stores` shows the implied `local`, written by its first edit. A store removed
+keeps its records on the disk.
+
+### The batch verbs of the data
+
+| Verb or option | Effect |
+|---|---|
+| `open-table`, `open-text` | Document > Open as Table, Open as Text |
+| `new-quantity <id>`, `rename-quantity <id> <new id>` | |
+| `set-quantity <id> <field> [<value>]` | a field of the format (`value`, `tex`, `kind` ...); without a value the field is removed |
+| `new-code <name> <quantity> <role> [<type>]`, `rename-code <name> <new name>`, `set-code <name> <field> [<value>]` | |
+| `new-store <id> <driver> <path>`, `set-store <id> <field> <value>`, `default-store <id>` | |
+| `delete-quantity <id>`, `delete-code <name>`, `delete-store <id>` | |
+| `--dump` of a table tab | `== data`: the rows as shown, the literals, the programs with their state, the stores |
 
 ## Recording
 
 The Project menu gets **Record Measurements...** (`Ctrl+Shift+R`, after Sync Configuration)
-and **Records** (a tab listing the records of the stores).
+and **Records** (The Records tab).
 
 ```
 ┌ Record Measurements ──────────────────────────────────────────────────────────────┐
 │ Program  [instrument.graphml ▾]                                                   │
-│ Source   (•) Device     [uno  /dev/ttyACM0 ▾]  115200 (serial.baud of uno)        │
+│ Source   (•) Device     port [                ]  empty: the connected board        │
 │          ( ) Simulator  scenario [programs/1-6/instrument.in        ] [ … ]       │
 │          ( ) Import     file [                         ] [ … ]  build [2edb105 ▾] │
 │ Store    [local (csv, data/) ▾]                                                   │
 │ Note     [батарейка AA, гнездо 5 В                                             ]  │
 │ Project  2edb105 ✓ committed       (or: data.json modified  [Commit...])          │
-│ Build    the device reports it after the reset                                    │
+│ Build    the device reports it at the start                                       │
 │                                                             [Cancel] [Record]     │
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 * **Record** needs the program, the architecture and the data description committed;
   [Commit...] opens the commit of the Git menu with these files.
-* The device source is the `monitor` session of the platform plugin (`observed`: the serial
-  port, reset on connect, as the Arduino does); the simulator source is its `scenario` run
-  (`driven`). The plugin sends the program's lines as `line` notifications `{text}`, a new
-  notification of the session protocol (PLUGIN-API, with the hsm-to-c part).
+* The sources are the session actions of the plugin of the platform that say `record`
+  ([PLUGIN-API.md](PLUGIN-API.md)): `device`, the serial port (hsm-to-c: `monitor`), and
+  `simulator`, the program run on this computer (hsm-to-c: `run`). The fields of the dialog are the
+  parameters of the action: the port. A source no plugin gives is greyed with the reason.
+* The editor sends the scenario to the simulator as the stream of the session (`input`), runs it as
+  fast as possible and ends the recording with the stream.
+* Both send the lines of the program as `line` notifications, protocol 2 of the sessions. The
+  program is locked while it records, as in any session.
 * **Import** wraps a CSV saved elsewhere (the serial monitor of the Arduino IDE); the build is
   the user's choice from the history and the header says `source: import <file>`.
 * A build that differs from the project's commit is shown in the record tab: Upload first, or
@@ -260,7 +372,7 @@ and **Records** (a tab listing the records of the stores).
 
 ```
 ┌ instrument-2026-12-13-101203 [record ● 412 rows] ─────────────────────────────────┐
-│ build 2edb105 · device uno /dev/ttyACM0 115200 · started 10:12:03          [Stop] │
+│ 2edb105 · device uno /dev/ttyACM0 115200 · started 10:12:03                [Stop] │
 │   t_ms      N      U_mV                                                           │
 │   t, ms     N      U, mV                                                          │
 │   4100      307    1499                                                           │
@@ -269,8 +381,8 @@ and **Records** (a tab listing the records of the stores).
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-* **Stop** ends the session and closes the record; the tab stays read-only. A record opens
-  again from Records or as a `.csv` file with the record header.
+* **Stop** ends the session and closes the record; the tab stays read-only, its whole header in
+  the Properties. A record opens again from Records or as a `.csv` file with the record header.
 * A record taken with an older model shows it: `data.json changed since 1a9c09e [Compare]`
   (the comparison of the Git menu).
 
@@ -282,7 +394,9 @@ and **Records** (a tab listing the records of the stores).
 
 ## Checks
 
-F7 in the tab of `data.json`, Shift+F7 for the project; the findings go to the Diagnostics.
+F7 in a tab of `data.json`, Shift+F7 for the project; the findings go to the Diagnostics, a row
+goes to its line in the text tab or to its cell in the table. The cells with findings are marked
+until the next edit.
 
 | Rule | Severity | Finding |
 |---|---|---|
@@ -354,30 +468,54 @@ is `R_1`.
 The micro:bit project has the same quantities with its own values (`m` 5.7 for 47k / 10k,
 its own `k`).
 
-## Visualisation (planned)
+## The Records tab
 
-The data of a project is collected to be seen: CyberiadaPro and the project will use
-visualisation tools on the records.
+Project > Records lists the records of the stores of the project and draws the ticked ones.
 
 ```
- records (any store)          header: columns -> quantities, units, build, project
-        |                                   |
-        v                                   v
- PLOT   U, mV                    axes titled from the header (U, mV against t, ms)
-  1500 |  ....                   several records on one plot, marked by the revision
-       |      ''..               they were taken with; live while recording
-     0 +-----------> t, ms       on the data screen and in the journal (Markdown)
+┌ Вольтметр-регистратор [records] ─────────────────────────────────┬───────────────────────────────────┐
+│     Program      Started      Rows  Build    Source     Note     │ ━ 12-13 14:30 1a9c09e             │
+│ ☑ ━ instrument   12-13 14:30  380   1a9c09e  uno        9 В      │ ━ 12-13 10:12 2edb105             │
+│ ☑ ━ instrument   12-13 10:12  412   2edb105  uno        AA       │ U, mV                             │
+│ ☐   instrument ! 12-12 18:40  400   +        simulator           │  1500 ┤━━..                       │
+│                                                                  │       │    ''━━..                 │
+│                                                                  │     0 ┼──────────────────► t, ms  │
+│                                                                  │                                   │
+│                                                                  │ X [t ▾]  Y [U ▾]  [lines ▾] [Fit] │
+└──────────────────────────────────────────────────────────────────┴───────────────────────────────────┘
 ```
 
-* The tools: plots of a column against the time or another column, histograms (the noise of
-  a series), the comparison of records across revisions; the data screen, the journal and
-  the record tab draw them.
-* The candidates: JKQtPlotter (its JKQTMathText is already in the editor), gnuplot (the
-  course), plot plugins. The design is a later round.
+* The newest record is the first. The tick draws it, in the colour of its line. `!` marks a
+  record with findings (DATA-15) or taken with another model, the reason in the tooltip.
+* The selected record shows its header in the Properties: the build, the commit, the files, the
+  source, the times, the columns, the constants, the note. A double click opens its tab.
+* X is a quantity of the columns or the number of the row, Y a quantity; a column without an
+  entry goes by its name. A quantity recorded in different units is drawn in the unit of the data
+  description. The symbols of the axes are drawn as formulas.
+* *lines* and *points* draw Y over X; *histogram* counts the values of Y in common intervals, the
+  legend then gives the number, the mean and the standard deviation of each record.
+* The legend names a record by its start and its build: the records of several revisions are
+  compared on one plot. The colours are of the color scheme.
+* A drag zooms, *Fit* shows everything. File > Export writes the plot as SVG or PNG (a picture of
+  the journal, put in by Insert Image).
+* A record being recorded is in the list, its rows growing; ticked, it is drawn as it grows.
+
+| Batch verb or option | Effect |
+|---|---|
+| `project records` | Project > Records |
+| `plot [x=<quantity>] y=<quantity> [draw=lines\|points\|histogram] <record id>...` | the records ticked and drawn |
+| `--dump` of a Records tab | `== records`: the list, then the plot: the axes and, for each record, the number of the points, the range of X and Y |
+| `--export <file>.svg`, `.png` of a Records tab | the plot |
+
+The plots are drawn by JKQtPlotter 5.0.0-beta2, the library of the formulas (`3rdparty/`,
+LGPL-2.1+). Its Qt XML and printing parts are left out, so the editor needs no other Qt library.
+A build without the formulas (`CYBERIADA_WITH_MATH` off) has the list without the plot.
 
 ## Open questions
 
-* The table view of the data description; the `sqlite` and `cybersphere` drivers.
+* The `sqlite` and `cybersphere` drivers.
+* The value of a `measured` quantity taken from a record: the mean of a series, the line of a
+  calibration.
 * The implicit records: the traces of the states and the events of a session.
 * The storage module of a platform for `persistent` quantities.
 * Representations for other languages (Python, the ROS parameters).

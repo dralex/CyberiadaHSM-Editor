@@ -1,9 +1,9 @@
 # The Document Modes — Architecture
 
-**Document version:** 0.25 (2026-12-16) — stages 1 to 9 implemented (see Stages); 0.16: the
+**Document version:** 0.26 (2026-12-17) — stages 1 to 9 implemented (see Stages); 0.16: the
 text toolbar and the Markdown tools of a text tab (`EDIT-MD-1..12`, `docs/MARKDOWN.md`, Tools);
 0.17: the outline dock of a Markdown tab (`EDIT-MD-13..17`); 0.18: the fill of a Markdown and a
-Plain text tab (`EDIT-MD-18..23`); 0.19: the mode line of a source editor (`EDIT-MODE-31`); 0.20: Insert Formula (`EDIT-MD-24..27`); 0.21: the indentation (`EDIT-INDENT-1..9`); 0.22: the code blocks of Markdown indented by their language (`EDIT-INDENT-10`); 0.23: Return starts the next item of a Markdown list (`EDIT-INDENT-11`); 0.24: Check of an architecture and of a program (`EDIT-ARCH-15`, `EDIT-PROJ-13`); 0.25: the implicit view of a program (`EDIT-ARCH-16`).
+Plain text tab (`EDIT-MD-18..23`); 0.19: the mode line of a source editor (`EDIT-MODE-31`); 0.20: Insert Formula (`EDIT-MD-24..27`); 0.21: the indentation (`EDIT-INDENT-1..9`); 0.22: the code blocks of Markdown indented by their language (`EDIT-INDENT-10`); 0.23: Return starts the next item of a Markdown list (`EDIT-INDENT-11`); 0.24: Check of an architecture and of a program (`EDIT-ARCH-15`, `EDIT-PROJ-13`); 0.25: the implicit view of a program (`EDIT-ARCH-16`); 0.26: the modes of the data description and of the records, specified (`EDIT-DATA-6`, `7`, `9`).
 The requirements are `EDIT-MODE-1..28` in `EDITOR-SPEC.md` §4.14, the plugin parts
 `EDIT-PLUG-56..60`.
 
@@ -51,8 +51,11 @@ CyberiadaSMEditorWindow                                                         
 | a language | `c`, `cpp`, `csharp`, `json`, `python`, a plugin's (`lua`) | CodeEditor | the toolbar hidden | none | `[C++]` ... |
 
 * The mode Architecture `arch` (canvas; the architecture tools; tree, properties; `[arch]`, the
-  implicit view of a program `[arch, implicit]`) is described in `docs/ARCH.md`. Specified there,
-  not implemented: Record `record` (the record view, read-only; `[record]`).
+  implicit view of a program `[arch, implicit]`) is described in `docs/ARCH.md`. Specified there and in
+  `docs/DATA.md`, not implemented, each with the properties dock: Data `data` (the table of a data
+  description, a second tab of the document of its JSON; `[table]`), Record `record` (a record,
+  read-only; `[record]`) and Records `records` (the records and their plot, no file; `[records]`).
+  They are no entries of Document > Mode.
 * A language mode is a language file: a built-in one of `syntax/`, or one a plugin brings in
   its `languages` (`EDIT-PLUG-60`, `PLUGINS.md` Discovery) — a new language needs no rebuild.
   Its stem is the id, its `name` the marker; the file gains `extensions`, the ones Open
@@ -470,4 +473,5 @@ Edit > Insert Image..., Insert Diagram..., Insert Link..., Insert Formula...
 * JSON is a language file, not a mode of its own: no new token or scheme color, the keys colored
   as strings; the check hangs on the built-in id `json`.
 * Strict JSON only (RFC 8259); the check is the editor's own, not Qt's.
-* A read-only JSON tab shows its source: no formatted or tree page.
+* A read-only JSON tab shows its source: no formatted or tree page. The table of a data description
+  is a tab of its own (0.26).
