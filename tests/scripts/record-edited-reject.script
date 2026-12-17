@@ -1,0 +1,4 @@
+open data.json
+open-table
+set-quantity k value 4.9
+project record --simulator run.in

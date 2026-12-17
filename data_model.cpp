@@ -35,6 +35,8 @@
 #include "si_units.h"
 #include "tex_symbol.h"
 
+const char* const SOURCE_RECORD = "record:";
+
 namespace {
 
 const char* const DATA_FORMAT = "Cyberiada-Data-0.1";

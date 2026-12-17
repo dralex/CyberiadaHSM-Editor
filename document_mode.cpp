@@ -33,6 +33,7 @@ const char* const MODE_INSPECTION = "inspection";
 const char* const MODE_FA = "fa";
 const char* const MODE_ARCH = "arch";
 const char* const MODE_DATA = "data";
+const char* const MODE_RECORD = "record";
 const char* const MODE_DIFF = "diff";
 const char* const MODE_TEXT_DIFF = "text-diff";
 const char* const MODE_TEXT = "text";
@@ -49,6 +50,7 @@ static const ModeTraits modes[] = {
     // edited through the architecture verbs (docs/ARCH.md, Editing)
     { MODE_ARCH,       QT_TRANSLATE_NOOP("DocumentMode", "arch"),   false, true, false, false, DIAGRAM_DOCKS },
     { MODE_DATA,       QT_TRANSLATE_NOOP("DocumentMode", "table"),  false, false, false, false, modeDockProperties },
+    { MODE_RECORD,     QT_TRANSLATE_NOOP("DocumentMode", "record"), true, false, false, false, modeDockProperties },
     { MODE_DIFF,       QT_TRANSLATE_NOOP("DocumentMode", "diff"),   true, true, false, false, modeDockChanges },
     { MODE_TEXT_DIFF,  QT_TRANSLATE_NOOP("DocumentMode", "text diff"), true, false, false, false, modeDockChanges },
     { MODE_TEXT,       QT_TRANSLATE_NOOP("DocumentMode", "text"),   false, false, false, true, 0 },
@@ -91,6 +93,7 @@ QString modeName(const QString& id)
     if (id == MODE_FA) return QCoreApplication::translate("DocumentMode", "FA diagram");
     if (id == MODE_ARCH) return QCoreApplication::translate("DocumentMode", "Architecture");
     if (id == MODE_DATA) return QCoreApplication::translate("DocumentMode", "Data description table");
+    if (id == MODE_RECORD) return QCoreApplication::translate("DocumentMode", "Record");
     if (id == MODE_DIFF) return QCoreApplication::translate("DocumentMode", "HSM diff");
     if (id == MODE_TEXT_DIFF) return QCoreApplication::translate("DocumentMode", "Text diff");
     if (id == MODE_TEXT) return QCoreApplication::translate("DocumentMode", "Plain text");
@@ -111,7 +114,7 @@ QString modeForFile(const QString& path)
 bool isDocumentFile(const QString& path)
 {
     QString suffix = QFileInfo(path).suffix().toLower();
-    if (suffix == "graphml" || suffix == "txt" || suffix == "md" || suffix == "markdown") return true;
+    if (suffix == "graphml" || suffix == "txt" || suffix == "csv" || suffix == "md" || suffix == "markdown") return true;
     return !suffix.isEmpty() && CodeStyle::instance().forExtension("." + suffix);
 }
 
@@ -131,7 +134,7 @@ QString markdownFilePatterns()
 QString textFilePatterns()
 {
     QStringList patterns;
-    patterns << "*.txt" << markdownFilePatterns();
+    patterns << "*.txt" << "*.csv" << markdownFilePatterns();
     for (const QString& id : CodeStyle::instance().ids()) {
         for (const QString& e : CodeStyle::instance().findId(id)->extensions) patterns << "*" + e;
     }
@@ -164,12 +167,13 @@ bool modeHasTool(const QString& mode, ToolType tool)
     }
 }
 
-QString modeMarker(const QString& mode, bool readOnlyFlag, bool window, bool implicit)
+QString modeMarker(const QString& mode, bool readOnlyFlag, bool window, bool implicit, const QString& detail)
 {
     const ModeTraits& traits = modeTraits(mode);
     QStringList parts;
     if (&traits == &languageTraits) parts << modeName(mode);
     else if (*traits.marker) parts << QCoreApplication::translate("DocumentMode", traits.marker);
+    if (!detail.isEmpty() && !parts.isEmpty()) parts.last() += " " + detail;
     // a read-only mode needs no flag in its marker
     if (implicit) {
         parts << QCoreApplication::translate("DocumentMode", "implicit");

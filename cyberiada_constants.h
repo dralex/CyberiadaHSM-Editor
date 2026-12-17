@@ -113,9 +113,16 @@
 #define PLUGIN_STDERR_TAIL      10
 
 // Plugin sessions, level 2 (docs/PLUGINS.md, Level 2)
-// the session.version the editor runs
-#define SESSION_PROTOCOL_VERSION 1
+// the session.version the editor runs; the plugins of the earlier ones run too
+#define SESSION_PROTOCOL_VERSION 2
 #define SESSION_INIT_TIMEOUT_MS  30000
+// a recorded device tells its build in this time, else the build is unknown (EDIT-DATA-4); a board
+// starts again when its port opens
+#define RECORD_BUILD_WAIT_MS     5000
+// the commits offered as the build of an import
+#define RECORD_BUILDS            50
+// the rows of a recording come to its tab at most this often
+#define RECORD_REFRESH_MS        100
 // the history rows kept per session tab
 #define SESSION_HISTORY_LIMIT    10000
 // seconds a batch session verb waits by default

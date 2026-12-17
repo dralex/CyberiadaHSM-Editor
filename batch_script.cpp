@@ -1087,6 +1087,10 @@ static bool saveDocument(CyberiadaSMEditorWindow* win, const QStringList& tokens
 		*error = "a diff tab cannot be saved";
 		return false;
 	}
+	if (win->currentRecord()) {
+		*error = "a record is written as it is recorded";
+		return false;
+	}
 	if (tokens.size() == 1) {
 		if (!doc->hasFile()) {
 			*error = "the document has no file: save <file> names one";

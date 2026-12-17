@@ -24,12 +24,17 @@
 #ifndef BATCH_SESSION_H
 #define BATCH_SESSION_H
 
+#include <functional>
+
 #include <QString>
 #include <QStringList>
 
 #include "plugin_runner.h"
 
 class CyberiadaSMEditorWindow;
+
+// the event loop runs until the condition holds or the time is up
+bool waitFor(const std::function<bool()>& done, double seconds);
 
 // a session action run from the verbs of the script (EDIT-PLUG-47); the dump
 // lines of the session come back for --dump-session (EDIT-PLUG-48); false with

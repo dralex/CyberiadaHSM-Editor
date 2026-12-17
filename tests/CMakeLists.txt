@@ -1737,6 +1737,58 @@ function(add_plugin_test name)
   set_tests_properties(plugin-${name} PROPERTIES TIMEOUT 60 ENVIRONMENT "${_env}")
 endfunction()
 
+# the recordings (EDIT-DATA-3..8): a fake platform plugin of plugins/records/ answers the sessions from
+# a script of projects/records/, in a repository of its own (add_git_test), at a fixed time; DUMP_RECORD
+# prints the record, the bytes of its file are checked by l4-record
+function(add_record_test name)
+  if(NOT EDITOR_TEST_GIT)
+    return()
+  endif()
+  set(_work ${CMAKE_CURRENT_BINARY_DIR}/record-${name})
+  if(name MATCHES "reject$")
+    set(_result -DEXPECTED=4)
+  else()
+    set(_result -DEXPECTED=0 -DDUMP_TABS=1 -DDUMP_RECORD=1
+                -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/record-${name}.out
+                -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/record-${name}-output.txt)
+  endif()
+  add_test(NAME record-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DGIT=${GIT_EXECUTABLE}
+      -DCLEAN_DIR=${_work}
+      -DGIT_SETUP=${CMAKE_CURRENT_SOURCE_DIR}/scripts/record-${name}.setup
+      -DTESTS_DIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -DINPUT=CYBERIADA.md
+      -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scripts/record-${name}.script
+      -DPLUGIN_PATH=${PLUGIN_TEST_DIR}/records
+      -DNO_DUMP=1
+      -DWORKDIR=${_work}
+      ${_result}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(record-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT};TZ=UTC0;CYBERIADA_RECORD_TIME=1767225600")
+endfunction()
+
+add_record_test(run)
+add_record_test(store)
+add_record_test(import)
+add_record_test(import-told)
+add_record_test(import-unknown)
+add_record_test(changed)
+add_record_test(uncommitted-reject)
+add_record_test(edited-reject)
+add_record_test(store-reject)
+add_record_test(silent-reject)
+add_record_test(scenario-reject)
+add_record_test(missing-reject)
+add_record_test(again-reject)
+add_record_test(build-reject)
+add_record_test(save-reject)
+add_record_test(argument-reject)
+add_record_test(git-reject)
+
 # discovery (EDIT-PLUG-1..4)
 add_plugin_test(list-main LIST)
 add_plugin_test(list-rejected LIST PATHS rejected)
@@ -1971,6 +2023,11 @@ target_compile_definitions(l4-plugins PRIVATE
   PLUGIN_TEST_DIR="${PLUGIN_TEST_DIR}"
   PLUGIN_HELPER="${PLUGIN_TEST_DIR}/bin/plugin-helper${CMAKE_EXECUTABLE_SUFFIX}")
 add_dependencies(l4-plugins plugin-helper)
+
+# the records in process: the lines, the store, the recordings of plugins/records/, the dialog (EDIT-DATA-3..8)
+add_l4_test(record)
+target_compile_definitions(l4-record PRIVATE PLUGIN_TEST_DIR="${PLUGIN_TEST_DIR}")
+add_dependencies(l4-record plugin-helper)
 
 # the plugins in the modes: the text tabs, the diff result, the languages (EDIT-PLUG-56..60)
 add_l4_test(plugin-modes)

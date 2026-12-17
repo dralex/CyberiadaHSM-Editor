@@ -34,6 +34,9 @@
 #include "plugin_descriptor.h"
 #include "document_mode.h"
 
+const char* const RECORD_DEVICE = "device";
+const char* const RECORD_SIMULATOR = "simulator";
+
 namespace {
 
 const QStringList descriptorFields = {
@@ -55,7 +58,7 @@ const QStringList sessionFields = { "version", "actions" };
 const QStringList sessionActionFields = {
     "id", "label", "description", "icon", "result", "argv", "exit_ok",
     "parameters", "outdir", "save", "cwd", "toolbar", "meta", "replaces", "requires", "when",
-    "reason", "modes"
+    "reason", "modes", "record"
 };
 const QStringList requirementFields = { "programs", "env", "plugins" };
 
@@ -467,6 +470,11 @@ bool parseAction(const QJsonValue& value, int index, bool session, PluginAction*
             a->replaces.append(id.toString());
         }
     }
+    if (session && !readString(o, "record", where, &a->record, error)) return false;
+    if (!a->record.isEmpty() && a->record != RECORD_DEVICE && a->record != RECORD_SIMULATOR) {
+        warnings->append(QString("unknown source '%1record/%2'").arg(where, a->record));
+        a->record.clear();
+    }
     if (o.contains("requires") &&
         !parseRequirements(o.value("requires"), where, &a->requirements, warnings, error)) {
         return false;
@@ -539,7 +547,7 @@ bool parseSession(const QJsonValue& value, PluginDescriptor* d, QString* error)
     warnUnknown(o, sessionFields, "session/", &d->warnings);
     if (!isInteger(o.value("version"))) return fail(error, "the session version is not given");
     int version = o.value("version").toInt();
-    if (version != SESSION_PROTOCOL_VERSION) {
+    if (version < 1 || version > SESSION_PROTOCOL_VERSION) {
         return fail(error, QString("the session version %1 is not supported").arg(version));
     }
     if (!o.value("actions").isArray()) return fail(error, "the field 'session.actions' is not a list");

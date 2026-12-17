@@ -1,0 +1,2 @@
+project record --simulator run.in --store lab
+project record --simulator run.in --store lab

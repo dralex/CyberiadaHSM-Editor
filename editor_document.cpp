@@ -106,5 +106,5 @@ bool EditorDocument::hasEdits() const
 
 QString EditorDocument::modeMarker(bool window) const
 {
-    return ::modeMarker(mode(), readOnlyFlag(), window, isImplicit());
+    return ::modeMarker(mode(), readOnlyFlag(), window, isImplicit(), markerDetail());
 }

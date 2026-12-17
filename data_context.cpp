@@ -29,14 +29,10 @@
 #include "markdown_tools.h"
 #include "project_model.h"
 #include "project_root.h"
+#include "record_store.h"
 #include "sync_engine.h"
 
 namespace {
-
-// the first characters of a record (docs/DATA.md, Records), the version aside
-const char* const RECORD_MARK = "# Cyberiada-Record-";
-const char* const RECORD_PATTERN = "*.csv";
-const char* const SOURCE_RECORD = "record:";
 
 // no value yet
 const QChar NO_VALUE(0x2013);
@@ -142,15 +138,8 @@ QString DataProgram::text() const
 
 QStringList DataContext::recordsOf(const DataStore& store, const QString& folder)
 {
-    QStringList ids;
-    if (folder.isEmpty() || store.path.isEmpty()) return ids;
-    const QDir records(QDir(folder).absoluteFilePath(store.path));
-    const QByteArray mark(RECORD_MARK);
-    for (const QFileInfo& f : records.entryInfoList(QStringList() << RECORD_PATTERN, QDir::Files, QDir::Name)) {
-        QFile file(f.filePath());
-        if (file.open(QIODevice::ReadOnly) && file.read(mark.size()) == mark) ids << f.completeBaseName();
-    }
-    return ids;
+    const QSharedPointer<RecordStore> records = RecordStore::make(store, folder);
+    return records ? records->ids() : QStringList();
 }
 
 DataContext DataContext::read(ProjectFiles files, const ProjectModel& project, const DataModel& model, const QString& path)

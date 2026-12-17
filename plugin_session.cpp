@@ -236,7 +236,10 @@ void PluginSession::slotReply(int id, const QJsonValue& result, const QJsonObjec
             if (!r.pending) kept.append(r);
         }
         rows = kept;
-        for (const QJsonValue& v: result.toObject().value("items").toArray()) {
+        const QJsonArray stream = result.toObject().value("items").toArray();
+        streamSize = stream.size();
+        currentState.position = -1;
+        for (const QJsonValue& v: stream) {
             QJsonObject item = v.toObject();
             HistoryRow r;
             r.event = item.value("event").toString();
@@ -302,6 +305,14 @@ void PluginSession::slotNotification(const QString& method, const QJsonValue& va
         emit logLine(params.value("text").toString(), level == "warning" || level == "error");
         return;
     }
+    if (method == "line") {
+        // the protocol 2 (docs/PLUGIN-API.md, The plugin's messages)
+        if (recording) record("line", QString(), params);
+        const QString text = params.value("text").toString();
+        emit logLine(text, false);
+        emit lineReceived(text);
+        return;
+    }
     if (method == "diagnostics") {
         // the level-1 array of the diagnostics file (EDIT-PLUG-49)
         QJsonArray array = value.toArray();
@@ -342,11 +353,14 @@ void PluginSession::readState(const QJsonObject& params)
     }
     if (params.contains("position")) {
         currentState.position = params.value("position").toInt(-1);
-        // the stream items before the position are handled
-        int index = 0;
+        // the stream items before the position are handled: as many wait as are left after it
+        int waiting = 0;
+        for (const HistoryRow& r: rows) waiting += r.pending;
         for (HistoryRow& r: rows) {
+            if (waiting <= streamSize - currentState.position) break;
             if (!r.pending) continue;
-            if (index++ < currentState.position) r.pending = false;
+            r.pending = false;
+            waiting--;
         }
     }
     if (params.contains("verdict")) currentState.verdict = params.value("verdict").toString();

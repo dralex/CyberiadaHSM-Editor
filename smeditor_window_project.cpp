@@ -134,6 +134,8 @@ void CyberiadaSMEditorWindow::initProjectMenu()
     connect(actionCreateArchitecture, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotCreateArchitecture);
     actionSyncConfiguration = add("actionSyncConfiguration", tr("Sync Configuration..."));
     connect(actionSyncConfiguration, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotSyncConfiguration);
+    actionRecordMeasurements = add("actionRecordMeasurements", tr("Record Measurements..."));
+    connect(actionRecordMeasurements, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotRecordMeasurements);
     actionCheckProject = add("actionCheckProject", tr("Check Project"));
     connect(actionCheckProject, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotCheckProject);
     updateProjectActions();
@@ -146,6 +148,7 @@ void CyberiadaSMEditorWindow::updateProjectActions()
     actionOverview->setEnabled(p.isValid());
     actionCheckProject->setEnabled(p.isValid());
     actionSyncConfiguration->setEnabled(p.isValid() && !p.entries(ProjectRole::program).isEmpty());
+    actionRecordMeasurements->setEnabled(!m_recorder && actionSyncConfiguration->isEnabled());
     updateArchitectureActions();
     actionProjectData->setEnabled(!p.entries(ProjectRole::data).isEmpty());
     m_programsMenu->clear();

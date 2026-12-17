@@ -49,7 +49,10 @@ public:
     // the element type of the board of the program's platform; empty: it has no view
     static QString boardOf(const Cyberiada::Document* program);
     // an element of the architecture of the file runs the program
-    static bool runs(const Cyberiada::Document* architecture, const QString& file, const QString& program);
+    static bool runs(const Cyberiada::Document* architecture, const QString& file, const QString& program)
+                { return !runner(architecture, file, program).isEmpty(); }
+    // the id of that element, empty without one
+    static QString runner(const Cyberiada::Document* architecture, const QString& file, const QString& program);
 
     // <program>-arch.graphml beside it
     static QString defaultFile(const QString& program);

@@ -87,6 +87,8 @@ public:
 
     // a diagram or an architecture of the disk; null when it cannot be read
     static QSharedPointer<Cyberiada::LocalDocument> readDocument(const QString& file);
+    // the same of its bytes
+    static QSharedPointer<Cyberiada::LocalDocument> decodeDocument(const QByteArray& bytes);
     // an absolute clean path; empty for an empty one
     static QString             clean(const QString& file);
     // a path written in a file: relative to its folder

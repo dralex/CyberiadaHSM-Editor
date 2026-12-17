@@ -3,6 +3,7 @@
 6:21: [] error DATA-2 N: the symbol N is of a in schema.json too
 17:24: [] warning DATA-9 T: no source file data/gone.csv
 17:53: [] warning DATA-9 T: docs/ontology.md#the-scale has no symbol T
+19:24: [] warning DATA-14 S: no record meter-2026-12-10
 19:63: [] warning DATA-9 S: no heading for docs/ontology.md#the-loss
 21:54: [] warning DATA-9 L: no ontology file docs/gone.md
 23:69: [] error DATA-4 R_two: 'R1' is in circuit-arch.graphml and in load-arch.graphml, name the file

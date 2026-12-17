@@ -30,6 +30,7 @@
 
 #include "project_checks.h"
 #include "project_model.h"
+#include "record_store.h"
 #include "si_units.h"
 #include "tex_symbol.h"
 
@@ -47,6 +48,7 @@ const char* const RULE_ROUNDING = "DATA-8";
 const char* const RULE_LINK = "DATA-9";
 const char* const RULE_VARIABLE = "DATA-11";
 const char* const RULE_UNUSED = "DATA-12";
+const char* const RULE_RECORD = "DATA-14";
 
 // a source that is a file: a path without spaces that ends with a suffix, no address
 const char* const SOURCE_FILE = "\\A(?!\\w{2,}:)\\S+\\.[A-Za-z]\\w*\\z";
@@ -170,7 +172,28 @@ void ProjectChecks::dataQuantity(const ProjectDataFile& description, const DataQ
         !QFileInfo::exists(ProjectFiles::beside(description.file, q.source))) {
         reportAt(RULE_LINK, SEVERITY_WARNING, model, q.place("source"), tr("%1: no source file %2").arg(q.id, q.source));
     }
+    if (!description.file.isEmpty() && q.source.startsWith(SOURCE_RECORD)) dataRecord(description, q);
     if (!description.file.isEmpty() && !q.ontology.isEmpty()) dataOntology(description, q);
+}
+
+void ProjectChecks::dataRecord(const ProjectDataFile& description, const DataQuantity& q)
+{
+    const QString source = q.source.mid(int(qstrlen(SOURCE_RECORD)));
+    const int slash = source.indexOf('/');
+    const QString name = source.left(qMax(0, slash)), id = source.mid(slash + 1);
+    for (const DataStore& store : description.model.storesInUse()) {
+        // the first one is the default
+        if (slash >= 0 && store.name != name) continue;
+        const QString folder = QFileInfo(description.file).absolutePath();
+        const QSharedPointer<RecordStore> records = RecordStore::make(store, folder);
+        // a store of another driver tells nothing here
+        if (!records) return;
+        const QString key = description.file + '\n' + store.name;
+        if (!recordIds.contains(key)) recordIds.insert(key, records->ids());
+        if (recordIds.value(key).contains(id)) return;
+        break;
+    }
+    reportAt(RULE_RECORD, SEVERITY_WARNING, description.model, q.place("source"), tr("%1: no record %2").arg(q.id, source));
 }
 
 void ProjectChecks::dataOntology(const ProjectDataFile& description, const DataQuantity& q)

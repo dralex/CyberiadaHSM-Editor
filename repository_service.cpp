@@ -346,6 +346,27 @@ QVector<LogEntry> RepositoryService::log(const QString& path, int count, int ski
     return parseLog(r.out);
 }
 
+bool RepositoryService::changedSince(const QString& revision, const QStringList& paths, QStringList* changed,
+                                     QString* error) const
+{
+    changed->clear();
+    const QString commit = commitOf(revision);
+    if (commit.isEmpty()) {
+        *error = tr("git knows no revision %1").arg(revision);
+        return false;
+    }
+    const GitResult r = GitProcess::run(m_root, QStringList() << "diff" << "--name-only" << "--no-renames" << "-z"
+                                                              << commit << "--" << paths);
+    if (!r.ok()) {
+        *error = r.message();
+        return false;
+    }
+    for (const QByteArray& path : r.out.split('\0')) {
+        if (!path.isEmpty()) *changed << QString::fromUtf8(path);
+    }
+    return true;
+}
+
 QString RepositoryService::lastMessage() const
 {
     GitResult r = GitProcess::run(m_root, QStringList() << "log" << "-1" << "--format=%B");

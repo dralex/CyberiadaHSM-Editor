@@ -9,6 +9,7 @@ meter.graphml: [cconst] warning DATA-10 L_M is not among the constants, values.j
 meter.graphml: [cinit] warning DATA-11 n_low is not declared, values.json has it as uint8_t
 values.json:17:24: [] warning DATA-9 T: no source file data/gone.csv
 values.json:17:53: [] warning DATA-9 T: docs/ontology.md#the-scale has no symbol T
+values.json:19:24: [] warning DATA-14 S: no record meter-2026-12-10
 values.json:19:63: [] warning DATA-9 S: no heading for docs/ontology.md#the-loss
 values.json:21:54: [] warning DATA-9 L: no ontology file docs/gone.md
 values.json:23:69: [] error DATA-4 R_two: 'R1' is in circuit-arch.graphml and in load-arch.graphml, name the file

@@ -1,0 +1,29 @@
+{
+  "api": 1,
+  "id": "bench",
+  "name": "Bench",
+  "version": "0.1.0",
+  "description": "the recordings answered from a script beside the program",
+  "platforms": ["platforms"],
+  "parameters": [
+    {"id": "port", "type": "string", "label": "Port", "scope": "document", "description": "empty: the connected board"}
+  ],
+  "session": {
+    "version": 2,
+    "actions": [
+      {
+        "id": "run",
+        "label": "Run on the bench",
+        "record": "simulator",
+        "argv": ["${plugin_dir}/../../bin/plugin-helper", "session", "${document_dir}/run.session"]
+      },
+      {
+        "id": "listen",
+        "label": "Listen to the board",
+        "record": "device",
+        "parameters": ["port"],
+        "argv": ["${plugin_dir}/../../bin/plugin-helper", "session", "${document_dir}/device.session"]
+      }
+    ]
+  }
+}

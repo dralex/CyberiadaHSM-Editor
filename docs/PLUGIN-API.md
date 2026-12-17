@@ -1,7 +1,7 @@
 # The Plugin Interface
 
-**Document version:** 0.21 (2026-12-17), `record` of a session action (specified); 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
-session protocol 2 (`line`, specified); 0.18 (2026-12-12), session protocol 1. In
+**Document version:** 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+session protocol 2 (`line`); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
 This is the brief for a plugin author. A plugin gives CyberiadaPro, the Cyberiada HSM editor, a
@@ -870,7 +870,7 @@ an agent, the fourth a bridge to a robot.
 | Method | Type | Params | The editor |
 |---|---|---|---|
 | `state` | notification | the fields below | marks the canvas, updates the status and the controls |
-| `history` | notification | `{event, params?, time?, origin, outcome, fired?, position?}` | adds a row to the history |
+| `history` | notification | `{event, params?, time?, origin, outcome?, fired?, position?}` | adds a row to the history |
 | `log` | notification | `{text, level?}` | the output tab; `warning` and `error` in the error colour |
 | `ask` | request | `{text, choices?}` | shows the question; replies `{action: "accept", text}`, `{action: "decline"}` or `{action: "cancel"}` |
 | `diagnostics` | notification | the array of the diagnostics file | replaces the session's findings |
@@ -895,7 +895,8 @@ an agent, the fourth a bridge to a robot.
   * `origin` is one of `input` (the stream), `user` (the event line), `model` (the machine
     itself: timers, completion, its own events) or `system` (the outside system).
   * `outcome` is one of `fired`, `dropped` (nothing reacted), `deferred` or `rejected`
-    (stream logic: the input is not accepted).
+    (stream logic: the input is not accepted); left out for an item of the stream that is no event
+    (a pin of a scenario).
 * `log` levels are `debug`, `info` (the default), `notice`, `warning` and `error`, the
   MCP logging names.
 * Several questions may be open at once: the editor shows them one at a time, in order.

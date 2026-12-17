@@ -195,6 +195,24 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 		dumpDiagnostics(stage.result, std::cout);
 	};
 
+	// a record has its rows, read-only
+	if (RecordDocument* record = win.currentRecord()) {
+		if (options.dump || options.dumpRecord) {
+			std::cout << "== record" << std::endl;
+			dumpRecord(record, std::cout);
+		}
+		dumpPluginSections();
+		if (!options.exportImage.isEmpty() || !options.save.isEmpty()) {
+			fprintf(stderr, "the active tab is a record\n");
+			return batchUsageError;
+		}
+		return pluginCode;
+	}
+	if (options.dumpRecord) {
+		fprintf(stderr, "the active tab is no record\n");
+		return batchUsageError;
+	}
+
 	// a diff tab dumps its comparison and has nothing to draw or save (EDIT-MODE-16/25)
 	if (ComparisonDocument* comparison = win.currentComparison()) {
 		if (options.dump) {

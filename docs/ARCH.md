@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.21 (2026-12-17), stage 7d, the table of a data description, done; 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
+**Document version:** 0.22 (2026-12-17), stage 7e, the recordings, done; 0.21 (2026-12-17), stage 7d, the table of a data description, done; 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
 0.19 (2026-12-17), stage 7 specified: the data model and its two tabs, the
 sync with the active level found in the wiring, the recorder, the Records tab with the plots; the
 stages 8 and 9 joined to it; 0.18 (2026-12-16), the board pin behind the parts in series, the renamed
@@ -713,7 +713,7 @@ findings `{rule, severity, file, element, line, column, message}`.
 | DATA-1..15 | of the rule | the rules of a data description and of the records ([DATA.md](DATA.md), Checks); DATA-10 and DATA-11 are reported in the program |
 
 * Without a description of the platform ARCH-11..14, `arch-board`, PROG-2..4 are left out.
-* DATA-14 and DATA-15 are stage 7e, PROG-4 is stage 7c. PROG-4, DATA-10 and DATA-11 need a project: F7
+* DATA-15 is told where a record is seen, not by F7 (DATA.md). PROG-4, DATA-10 and DATA-11 need a project: F7
   in a program compares it with the architectures and the data of its project, F7 in a data description
   tells the programs that differ from it.
 * Document > Check (F7) works in an architecture tab and in a state machine tab whose `platform/` is
@@ -852,15 +852,24 @@ gives the rows `{program, component, parameter, now, new, source}`.
                              ▼
      the build line, the committed files, the DataModel ─► the header, the columns, the rows
                              │
-                             ├─► RecordStore: list, header, read, create, append, close   (CsvStore)
+                             ├─► RecordStore: ids, read, begin, append, end               (CsvStore)
                              ├─► RecordDocument [record]: the rows as they come
                              └─► RecordsDocument [records]: the row of the list, the plot
 ```
 
+* A `Record` is a list of `RecordEntry` (a field of the header, the names of a table, a row, a summary,
+  a comment, a text) in their order; a store writes the same entries. The tables, the constants, the
+  findings are computed from them as they come.
+* The window starts a recording with a `RecordRequest` (`smeditor_window_record.cpp`), one at a time, and
+  tells its end with `recordingEnded`; the dialog, the batch verbs and the tests make the request. The
+  Recorder knows no window: it has the store, the data description and a reader of the files of a commit
+  in its `RecordingSetup`.
+* An import goes the same way without a session: `Recorder::import()`.
+
 * The files of the build are read by `git show <build>:<path>`: the constants of the header are
   those of the program on the device.
-* The editor runs the sessions of the protocol 2 from stage 7e: `line` goes to the output tab and to
-  the Recorder.
+* A `line` goes to the output tab and to the Recorder. Those before the build are kept until the header
+  can be written.
 
 **RecordsDocument** (`records_document.h`). The list (`RecordList`) and the plot side by side. The plot
 (`record_plot.h`) is the only user of JKQtPlotter: it gets the series `{name, color, x, y}` and the
@@ -880,7 +889,7 @@ titles of the axes, so the dump and the tests need no picture. The points come a
 | `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `rewire`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
 | `project sync [dry-run]` | prints the rows (`== sync`, or `none`), one a line: `[x] <program> <component> <parameter>: <now> -> <new> (<source>)`, `[ ]` not ticked, `[-]` one that cannot be applied with its reason; without `dry-run` applies the ticked ones |
 | `open-table`, `new-quantity`, `set-quantity`, ... | the edits of a data description (DATA.md, The batch verbs of the data) |
-| `project record --simulator <scenario>`, `project import-record <file> --build <rev>`, `--dump-record <file>`, `project records`, `plot` | the records (DATA.md) |
+| `project record --simulator <scenario>`, `project import-record <file> [--build <rev>]`, `--dump-record`, `project records`, `plot` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
 | `--dump-platforms` | the platforms of the active tab's file: the folders, the descriptions with the project HAL, the findings |
 | `--dump-context` | the execution context of the active program (of every machine) or architecture |
@@ -932,7 +941,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 7b | DataModel, ProgramCode, DATA-1..13 in F7 and Check Project; done | 7a |
 | 7c | the active level in the drivers of hsm-to-c; ProjectFiles, SyncEngine, Sync Configuration..., PROG-4, the marks *out of sync*; done | 7b |
 | 7d | JsonEdit, DataEdit, the table tab, the Properties of a data description, the verbs; done | 7b, 7c (the literals, the states of the programs) |
-| 7e | the scenario of the hsm-to-c session; the protocol 2, the Recorder, CsvStore, the record tab, DATA-14, DATA-15 | 7b |
+| 7e | the scenario of the hsm-to-c session; the protocol 2, the Recorder, CsvStore, the record tab, DATA-14, DATA-15; done | 7b |
 | 7f | the Records tab; JKQtPlotter, the plots | 7e |
 | 8 | the frames of the formalised quantities (`EDIT-DATA-2`) | 7b |
 

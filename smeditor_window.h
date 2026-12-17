@@ -41,6 +41,7 @@
 #include "text_diff_document.h"
 #include "plugin_runner.h"
 #include "meta_choice_menu.h"
+#include "record_request.h"
 
 class QToolBar;
 class QImage;
@@ -56,6 +57,10 @@ class PluginsMenu;
 class PluginDock;
 class FindBar;
 class DataPropertiesView;
+class RecordDocument;
+class RecordPropertiesView;
+class Recorder;
+struct RecordingSetup;
 class DiskBar;
 class RepositoryView;
 struct NewProject;
@@ -156,6 +161,11 @@ public:
     bool                    openAsTable(QString* error);
     bool                    openAsText(QString* error);
     DataPropertiesView*     dataProperties() const { return m_dataProperties; }
+    // the tab of a record (smeditor_window_record.cpp, EDIT-DATA-6)
+    RecordDocument*         currentRecord() const;
+    // a file with the header of a record
+    bool                    openRecord(const QString& path, QString* error);
+    RecordPropertiesView*   recordProperties() const { return m_recordProperties; }
     // the other tab of the same document, null for none
     EditorDocument*         otherTab(const EditorDocument* doc) const;
     // Insert Image of a Markdown tab on a file, or on a pasted image when source is empty:
@@ -246,6 +256,14 @@ public:
     QList<SyncRow>          syncRows() const;
     // the rows written into the tabs of their programs, opened when needed and left unsaved
     bool                    applySync(const QList<SyncRow>& rows, QString* error);
+    // what a recording of the program finds in the project (EDIT-DATA-3); the status is read
+    RecordOptions           recordOptions(const QString& program);
+    // Record Measurements...: false with the reason when it cannot start, else it ends with
+    // recordingEnded; one at a time
+    bool                    startRecording(const RecordRequest& request, QString* error);
+    void                    stopRecording();
+    // nullptr when nothing is recorded
+    Recorder*               recorder() const { return m_recorder; }
     // an entry of the project by its index, opened in its mode
     void                    openProjectEntry(int entry);
 
@@ -355,6 +373,8 @@ public:
     // why the action cannot run on the document now; empty when it can
     QString                 pluginDisabledReason(const PluginEntry& plugin, const PluginAction& action,
                                                  EditorDocument* doc) const;
+    // why it cannot run on any document
+    QString                 pluginUnusableReason(const PluginEntry& plugin, const PluginAction& action) const;
     // the values a GUI run starts from: the defaults, the stored persistent and
     // document values; needsDialog follows the click rule (EDIT-PLUG-7)
     PluginValues            pluginValues(const PluginEntry& plugin,
@@ -385,6 +405,8 @@ signals:
     void                    pluginRunStarted(PluginRunner* run, EditorDocument* doc);
     // emitted after the result is applied; the runner is deleted later
     void                    pluginRunFinished(PluginRunner* run);
+    // error: why it stopped or recorded nothing, empty for a good end
+    void                    recordingEnded(const QString& error);
 
 protected:
     void                    closeEvent(QCloseEvent* event) override;
@@ -630,6 +652,28 @@ private:
     bool                    isCellOpen() const;
     void                    updateDataProperties();
     void                    showDataError(DataDocument* table);
+    // the records (smeditor_window_record.cpp)
+    RecordPropertiesView*   m_recordProperties = nullptr;
+    Recorder*               m_recorder = nullptr;
+    // by the folder of the project
+    QHash<QString, RecordRequest> m_lastRecording;
+    void                    initRecords();
+    RecordDocument*         newRecordDocument();
+    void                    updateRecordActions();
+    // the bar of the files that changed since the record
+    void                    updateRecordChanges(RecordDocument* doc);
+    bool                    compareRecordFile(RecordDocument* doc, const QString& file, QString* error);
+    // the session action of the platform's plugin that records so
+    RecordAction            recordAction(const QString& platform, const QString& kind, EditorDocument* doc) const;
+    // the id of the element that runs the program
+    QString                 boardOf(const QString& architecture, const QString& program) const;
+    bool                    importRecord(const RecordingSetup& setup, const RecordRequest& request,
+                                         const RepositoryService* service, QString* error);
+    void                    connectRecorder(Recorder* recorder);
+    void                    recorderEnded();
+    // Commit... of the dialog: the files saved, staged and the commit dialog
+    void                    commitRecorded(const QStringList& files);
+    void                    slotRecordMeasurements();
     // the place of a finding in the table of the file; false when its text is to show it
     bool                    showInTable(DataDocument* table, int line, int column);
     // the active tab, and its diagram (null for a text tab)
@@ -669,6 +713,7 @@ private:
     QAction*                actionCheckProject = nullptr;
     QAction*                actionCreateArchitecture = nullptr;
     QAction*                actionSyncConfiguration = nullptr;
+    QAction*                actionRecordMeasurements = nullptr;
     // the implicit view of a program (smeditor_window_implicit.cpp)
     struct ActiveProgram;
     ImplicitBar*            m_implicitBar = nullptr;

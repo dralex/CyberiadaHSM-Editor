@@ -29,8 +29,12 @@
 
 #include "batch_plugin.h"
 #include "batch_project.h"
+#include "batch_session.h"
 #include "plugin_runner.h"
+#include "project_files.h"
 #include "project_maker.h"
+#include "record_request.h"
+#include "recorder.h"
 #include "smeditor_window.h"
 #include "sync_engine.h"
 
@@ -116,6 +120,75 @@ static bool runSync(CyberiadaSMEditorWindow* win, const QStringList& items, QStr
 	return win->applySync(chosen, error);
 }
 
+// the recording told by the request; waits for its end
+static bool runRecording(CyberiadaSMEditorWindow* win, const RecordRequest& request, QString* error)
+{
+	bool ended = false;
+	QString reason;
+	QMetaObject::Connection end = QObject::connect(win, &CyberiadaSMEditorWindow::recordingEnded, [&](const QString& why) {
+		ended = true;
+		reason = why;
+	});
+	bool ok = win->startRecording(request, error);
+	// as long as the program goes on
+	int before = -1;
+	while (ok && !ended) {
+		const int now = win->recorder()->received();
+		if (now == before) {
+			*error = "the recording stands still";
+			win->stopRecording();
+			ok = waitFor([&]() { return ended; }, SESSION_WAIT_S);
+			break;
+		}
+		before = now;
+		waitFor([&]() { return ended; }, SESSION_WAIT_S);
+	}
+	QObject::disconnect(end);
+	if (!ok || !reason.isEmpty()) {
+		if (!reason.isEmpty()) *error = reason;
+		return false;
+	}
+	return true;
+}
+
+// the program of the active tab, else the first of the project
+static QString recordedProgram(CyberiadaSMEditorWindow* win)
+{
+	const ProjectModel& project = win->project();
+	const QString active = win->currentDocument() ? ProjectFiles::clean(win->currentDocument()->filePath()) : QString();
+	ProjectFiles files;
+	files.read(project);
+	if (files.program(active)) return active;
+	return files.programs().isEmpty() ? QString() : files.programs().first().file;
+}
+
+// project record --simulator <scenario> [--store <id>] [--note <text>]
+// project import-record <file> [--build <revision>] [--store <id>] [--note <text>]
+static bool runRecord(CyberiadaSMEditorWindow* win, const QStringList& items, bool import, QString* error)
+{
+	const QString usage = import ? "project import-record takes a file, --build, --store and --note"
+								 : "project record takes --simulator <scenario>, --store and --note";
+	RecordRequest request;
+	request.source = import ? RecordRequest::sourceImport : RecordRequest::sourceSimulator;
+	for (int i = 0; i < items.size(); i++) {
+		const QString& item = items.at(i);
+		const bool last = i + 1 == items.size();
+		if (import && !item.startsWith("--") && request.file.isEmpty()) request.file = item;
+		else if (last) { *error = usage; return false; }
+		else if (!import && item == "--simulator") request.file = items.at(++i);
+		else if (import && item == "--build") request.build = items.at(++i);
+		else if (item == "--store") request.store = items.at(++i);
+		else if (item == "--note") request.note = items.at(++i);
+		else { *error = usage; return false; }
+	}
+	if (request.file.isEmpty()) { *error = usage; return false; }
+	if (!win->project().isValid()) { *error = "a recording needs a file of a project"; return false; }
+	request.file = QDir::cleanPath(QFileInfo(request.file).absoluteFilePath());
+	request.program = recordedProgram(win);
+	if (request.program.isEmpty()) { *error = "the project has no program"; return false; }
+	return runRecording(win, request, error);
+}
+
 bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* error)
 {
 	QStringList items;
@@ -133,6 +206,7 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 		return true;
 	}
 	if (verb == "sync") return runSync(win, items.mid(2), error);
+	if (verb == "record" || verb == "import-record") return runRecord(win, items.mid(2), verb == "import-record", error);
 	if (verb == "architecture") {
 		if (items.size() != 2) { *error = "project architecture takes no argument"; return false; }
 		return win->openArchitecture(error);
@@ -150,6 +224,6 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 		if (!notice.isEmpty()) fprintf(stderr, "%s\n", qPrintable(notice));
 		return true;
 	}
-	*error = "project needs open, new, check, sync, architecture or create-architecture";
+	*error = "project needs open, new, check, sync, record, import-record, architecture or create-architecture";
 	return false;
 }

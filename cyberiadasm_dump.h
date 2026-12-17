@@ -82,6 +82,11 @@ void dumpContext(EditorDocument* doc, std::ostream& os);
 // sync: the rows of Sync Configuration...
 void dumpProject(const ProjectModel& project, const QList<SyncRow>& sync, std::ostream& os);
 
+// --dump-record and --dump of a record tab: the header, the tables with the quantities of their
+// columns, the first and the last row, the findings (EDIT-DATA-8)
+class RecordDocument;
+void dumpRecord(RecordDocument* doc, std::ostream& os);
+
 class DiffDocument;
 // the active diff tab: its sides, the geometry option, the counts and the rows
 // by state machine, each with its change and the ids of its sides (EDIT-MODE-16)

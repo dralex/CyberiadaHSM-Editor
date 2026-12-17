@@ -35,6 +35,8 @@ extern const char* const MODE_FA;
 extern const char* const MODE_ARCH;
 // the table of a data description (EDIT-DATA-9)
 extern const char* const MODE_DATA;
+// a record of a measurement (EDIT-DATA-6)
+extern const char* const MODE_RECORD;
 extern const char* const MODE_DIFF;
 extern const char* const MODE_TEXT_DIFF;
 extern const char* const MODE_TEXT;
@@ -96,7 +98,9 @@ bool modeHasTool(const QString& mode, ToolType tool);
 
 // the marker after a tab or a window title: "", " [inspection]", " [ro]";
 // the window spells the flag out (" [read-only]")
-// implicit: the view of a program, read-only for good (EDIT-ARCH-16)
-QString modeMarker(const QString& mode, bool readOnlyFlag, bool window, bool implicit = false);
+// implicit: the view of a program, read-only for good (EDIT-ARCH-16); detail: after the marker of
+// the mode, " [record 412 rows]"
+QString modeMarker(const QString& mode, bool readOnlyFlag, bool window, bool implicit = false,
+                   const QString& detail = QString());
 
 #endif

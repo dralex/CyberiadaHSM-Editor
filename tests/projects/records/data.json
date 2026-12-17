@@ -1,0 +1,22 @@
+{
+  "format": "Cyberiada-Data-0.1",
+  "quantities": {
+    "k": {"title": "The step of the converter", "tex": "k", "unit": "mV", "kind": "measured", "value": 4.883},
+    "m": {"title": "The divider", "tex": "m", "unit": "1", "kind": "measured", "value": 3.2},
+    "N": {"title": "The reading", "tex": "N", "unit": "1", "kind": "observed", "range": [0, 1023]},
+    "U": {"title": "The voltage", "tex": "U", "unit": "V", "kind": "derived"},
+    "t": {"title": "The time", "tex": "t", "unit": "s", "kind": "observed"}
+  },
+  "code": {
+    "K_UV": {"quantity": "k", "role": "constant", "type": "long", "unit": "uV"},
+    "DIV_X1000": {"quantity": "m", "role": "constant", "type": "long", "scale": 1000},
+    "t_ms": {"quantity": "t", "role": "column", "unit": "ms"},
+    "N": {"quantity": "N", "role": "column"},
+    "U_mV": {"quantity": "U", "role": "column", "unit": "mV"}
+  },
+  "stores": {
+    "local": {"driver": "csv", "path": "data"},
+    "lab": {"driver": "csv", "path": "lab"},
+    "base": {"driver": "sqlite", "path": "base.sqlite"}
+  }
+}

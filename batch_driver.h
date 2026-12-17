@@ -77,6 +77,7 @@ struct BatchOptions {
 	bool dumpPlatforms = false;
 	bool dumpContext = false;
 	bool dumpProject = false;
+	bool dumpRecord = false;
 	// the repository of the active tab and the History dock (EDIT-GIT-22)
 	bool dumpRepository = false;
 	bool dumpHistory = false;

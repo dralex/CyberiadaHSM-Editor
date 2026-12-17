@@ -1,0 +1,12 @@
+# a board: it was on, it tells its build as it is asked, the cable comes out at the end
+on initialize
+  result {"kind":"observed"}
+  send {"method":"state","params":{"status":"running","text":"/dev/ttyTEST at 115200 baud"}}
+  send {"method":"line","params":{"text":"499"}}
+  send {"method":"line","params":{"text":"# cyberiada probe.graphml @HEAD@+"}}
+  send {"method":"line","params":{"text":"# t_ms;N;U_mV"}}
+  send {"method":"line","params":{"text":"0;307;1499"}}
+on shutdown
+  send {"method":"line","params":{"text":"10;306;1494"}}
+  result {}
+  exit 0

@@ -1,0 +1,38 @@
+== tabs
+count: 3
+0 CYBERIADA.md markdown
+1 probe.graphml hsm
+2 probe-2026-01-01-000000 record active
+== record
+file: probe-2026-01-01-000000.csv
+id: probe-2026-01-01-000000
+build: probe.graphml 2db6eef2e9025d1e4d286bb241c84db64495c813
+project: 2db6eef2e9025d1e4d286bb241c84db64495c813
+program: probe.graphml
+architecture: bench-arch.graphml
+data: data.json
+source: simulator run.in
+started: 2026-01-01T00:00:00Z
+stopped: 2026-01-01T00:00:00Z
+note: two tables
+constant: K_UV = 4883L k [uV]
+constant: DIV_X1000 = 3200L m [1] x1000
+constant: LIMIT = 8 ?
+table: 3 rows, 1 summaries
+  t_ms = t [ms] The time | t, ms
+  N = N [1] The reading | N
+  U_mV = U [mV] The voltage | U, mV
+  first: 0;307;1499
+  last: 20;;1499
+table: 1 rows, 0 summaries
+  i = ? | i
+  N = N [1] The reading | N
+  first: 0;640
+  last: 0;640
+table: 1 rows, 1 summaries
+  U_mV = U [mV] The voltage | U, mV
+  first: 3125
+  last: 3125
+rows: 5
+lines: 9
+finding: no entry of the data for the columns: i

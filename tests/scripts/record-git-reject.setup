@@ -1,0 +1,4 @@
+# a project outside git
+copy projects/records/CYBERIADA.md CYBERIADA.md
+copy projects/records/probe.graphml probe.graphml
+copy projects/records/old.csv old.csv

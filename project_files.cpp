@@ -83,6 +83,20 @@ QSharedPointer<Cyberiada::LocalDocument> ProjectFiles::readDocument(const QStrin
     return read;
 }
 
+QSharedPointer<Cyberiada::LocalDocument> ProjectFiles::decodeDocument(const QByteArray& bytes)
+{
+    QSharedPointer<Cyberiada::LocalDocument> read(new Cyberiada::LocalDocument());
+    Cyberiada::DocumentFormat format = Cyberiada::formatDetect;
+    Cyberiada::String name;
+    try {
+        read->decode(bytes.toStdString(), format, name, Cyberiada::geometryFormatQt,
+                     false, false, false, false, false, false, true);
+    } catch (const Cyberiada::Exception&) {
+        read.reset();
+    }
+    return read;
+}
+
 const Cyberiada::Document* ProjectFiles::document(const QString& path, QString* error)
 {
     const Cyberiada::Document* edited = tabs ? tabs(path) : nullptr;

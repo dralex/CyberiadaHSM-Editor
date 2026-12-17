@@ -119,6 +119,8 @@ private:
     void                data(const ProjectDataFile& description, const QList<ProjectDataFile>& others);
     void                dataNames(const ProjectDataFile& description, const QList<ProjectDataFile>& others);
     void                dataQuantity(const ProjectDataFile& description, const DataQuantity& quantity);
+    // a source record:[<store>/]<id>
+    void                dataRecord(const ProjectDataFile& description, const DataQuantity& quantity);
     void                dataConstant(const ProjectDataFile& description, const DataCode& code, const DataQuantity& quantity);
     void                dataVariable(const ProjectDataFile& description, const DataCode& code, const DataQuantity& quantity);
     bool                dataFits(const ProjectDataFile& description, const DataCode& code, double value);
@@ -139,6 +141,8 @@ private:
     QList<SyncExtra>    syncExtras;
     // the ontologies read
     QHash<QString, TextFile> textFiles;
+    // the ids of the records by the description and the store
+    QHash<QString, QStringList> recordIds;
 };
 
 #endif

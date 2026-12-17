@@ -87,6 +87,10 @@ struct PluginArgument {
     bool isConditional() const { return !condition.isEmpty(); }
 };
 
+// the sources of the recordings (EDIT-PLUG-68)
+extern const char* const RECORD_DEVICE;
+extern const char* const RECORD_SIMULATOR;
+
 struct PluginAction {
     enum Result {
         resultReplace = 0,
@@ -128,6 +132,9 @@ struct PluginAction {
     bool session = false;
     // a session action: the one-shot actions it supersedes (EDIT-PLUG-36)
     QStringList replaces;
+    // a session action: the source of the recordings it is, RECORD_DEVICE or RECORD_SIMULATOR, empty
+    // for none (EDIT-PLUG-68)
+    QString record;
     // a one-shot action a session action replaces: not in the menu or the toolbar
     bool hidden = false;
     // the conditions of the action (EDIT-PLUG-50..54); reason replaces the reason of a

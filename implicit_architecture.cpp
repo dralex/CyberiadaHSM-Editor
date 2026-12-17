@@ -94,16 +94,16 @@ QString ImplicitArchitecture::boardOf(const Cyberiada::Document* program)
     return boardDefinition(*platform) ? platform->board : QString();
 }
 
-bool ImplicitArchitecture::runs(const Cyberiada::Document* architecture, const QString& file, const QString& program)
+QString ImplicitArchitecture::runner(const Cyberiada::Document* architecture, const QString& file, const QString& program)
 {
-    if (!architecture->is_architecture() || program.isEmpty()) return false;
+    if (!architecture->is_architecture() || program.isEmpty()) return QString();
     const QDir folder = QFileInfo(file).absoluteDir();
     const QString path = QDir::cleanPath(QFileInfo(program).absoluteFilePath());
     for (const Cyberiada::Element* e : architecture->find_elements_by_type(Cyberiada::elementArchElement)) {
         const QString run = str(static_cast<const Cyberiada::ArchElement*>(e)->get_run());
-        if (!run.isEmpty() && QDir::cleanPath(folder.absoluteFilePath(run)) == path) return true;
+        if (!run.isEmpty() && QDir::cleanPath(folder.absoluteFilePath(run)) == path) return str(e->get_name());
     }
-    return false;
+    return QString();
 }
 
 QString ImplicitArchitecture::defaultFile(const QString& program)

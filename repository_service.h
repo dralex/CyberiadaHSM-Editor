@@ -83,6 +83,10 @@ public:
     // the commits of a file, its renames followed, or of the work tree for an empty path
     // (EDIT-GIT-15)
     QVector<LogEntry>         log(const QString& path, int count, int skip, QString* error) const;
+    // those of the files that differ on the disk from a revision (EDIT-DATA-6); false with the
+    // reason for a revision git does not know
+    bool                      changedSince(const QString& revision, const QStringList& paths, QStringList* changed,
+                                           QString* error) const;
     // the message of the last commit, empty before the first one (Amend, EDIT-GIT-14)
     QString                   lastMessage() const;
     // the message git prepared for the merge in progress, its comments left out (EDIT-GIT-14)

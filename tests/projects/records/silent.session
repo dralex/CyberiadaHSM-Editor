@@ -1,0 +1,12 @@
+# a program that prints nothing
+on initialize
+  result {"kind":"driven","steps":["event"],"speeds":[0],"stream":true}
+  send {"method":"state","params":{"status":"waiting"}}
+on input
+  result {"items":[{"event":"START"}]}
+on control:run
+  send {"method":"state","params":{"status":"running","position":0}}
+  send {"method":"state","params":{"status":"waiting","position":1}}
+on shutdown
+  result {}
+  exit 0

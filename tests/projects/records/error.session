@@ -1,0 +1,9 @@
+# a scenario the simulator refuses
+on initialize
+  result {"kind":"driven","steps":["event"],"speeds":[0],"stream":true}
+  send {"method":"state","params":{"status":"waiting"}}
+on input
+  error {"code":-32000,"message":"run.in:1: no pin 99"}
+on shutdown
+  result {}
+  exit 0

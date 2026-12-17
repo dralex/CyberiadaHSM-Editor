@@ -1,0 +1,6 @@
+project import-record old.csv --build HEAD
+open data.json
+open-table
+set-quantity k value 4.9
+save
+switch 1

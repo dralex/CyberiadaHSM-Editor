@@ -84,6 +84,7 @@ const DefaultKeys DEFAULT_KEYS[] = {
     { "actionCheck",            "F7",                   QKeySequence::UnknownKey },
     { "actionCheckProject",     "Shift+F7",             QKeySequence::UnknownKey },
     { "actionSyncConfiguration", "Ctrl+Shift+Y",        QKeySequence::UnknownKey },
+    { "actionRecordMeasurements", "Ctrl+Shift+R",       QKeySequence::UnknownKey },
     { "actionNextChange",       "Alt+Down",             QKeySequence::UnknownKey },
     { "actionPreviousChange",   "Alt+Up",               QKeySequence::UnknownKey },
     { "actionSessionStep",      "F10",                  QKeySequence::UnknownKey },

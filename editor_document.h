@@ -67,6 +67,8 @@ public:
     virtual QString          platform() const { return QString(); }
     // " [inspection]", " [FA, ro]" ... after the title (EDIT-MODE-2)
     QString                  modeMarker(bool window = false) const;
+    // after the name of the mode in the marker
+    virtual QString          markerDetail() const { return QString(); }
     virtual QString          filePath() const = 0;
     bool                     hasFile() const { return !filePath().isEmpty(); }
     // the file whose project, HAL and repository are the tab's: its own, of an implicit view its

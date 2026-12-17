@@ -34,6 +34,9 @@
 struct JsonNode;
 struct SiUnit;
 
+// a source that names a record: record:[<store>/]<id>, without a store of the default one
+extern const char* const SOURCE_RECORD;
+
 // what is wrong with the text: the rules DATA-n of docs/DATA.md
 struct DataFinding {
     QString rule;

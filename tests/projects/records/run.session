@@ -1,0 +1,33 @@
+# the simulator: what it prints before the scenario is not of the recording
+on initialize
+  result {"kind":"driven","steps":["event"],"speeds":[1,0],"stream":true}
+  send {"method":"line","params":{"text":"# cyberiada probe.graphml 0000000"}}
+  send {"method":"line","params":{"text":"0;1;2"}}
+  send {"method":"state","params":{"status":"waiting","active":["n1"]}}
+on input
+  result {"items":[{"event":"START"},{"event":"STOP"}]}
+  send {"method":"line","params":{"text":"LCD 0 |U=1.5 V|"}}
+  send {"method":"line","params":{"text":"# cyberiada probe.graphml @HEAD@"}}
+on control:run
+  send {"method":"state","params":{"status":"running","position":0}}
+  send {"method":"line","params":{"text":"# START"}}
+  send {"method":"line","params":{"text":"1;2;3"}}
+  send {"method":"line","params":{"text":"# t_ms;N;U_mV"}}
+  send {"method":"line","params":{"text":"0;307;1499"}}
+  send {"method":"line","params":{"text":"10;306;1494,5"}}
+  send {"method":"line","params":{"text":"20;;1499"}}
+  send {"method":"line","params":{"text":"# 10;306.5;1496.8"}}
+  send {"method":"line","params":{"text":"# 2 of the three"}}
+  send {"method":"line","params":{"text":"42"}}
+  send {"method":"line","params":{"text":""}}
+  send {"method":"line","params":{"text":"# note: the display is on"}}
+  send {"method":"line","params":{"text":"#> a line"}}
+  send {"method":"line","params":{"text":"# i;N"}}
+  send {"method":"line","params":{"text":"0;640"}}
+  send {"method":"line","params":{"text":"# U_mV"}}
+  send {"method":"line","params":{"text":"3125"}}
+  send {"method":"line","params":{"text":"# 3125"}}
+  send {"method":"state","params":{"status":"waiting","position":2}}
+on shutdown
+  result {}
+  exit 0

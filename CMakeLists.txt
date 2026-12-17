@@ -166,7 +166,7 @@ add_library(CyberiadaEditorCore STATIC
   smeditor_window_project.cpp
   smeditor_window_check.cpp
   smeditor_window_implicit.cpp
-  smeditor_window_sync.cpp smeditor_window_data.cpp
+  smeditor_window_sync.cpp smeditor_window_data.cpp smeditor_window_record.cpp
   document_mode.h document_mode.cpp
   editor_document.h editor_document.cpp
   text_document.h text_document.cpp
@@ -210,6 +210,14 @@ add_library(CyberiadaEditorCore STATIC
   arch_reference.h arch_reference.cpp
   project_files.h project_files.cpp
   sync_engine.h sync_engine.cpp
+  record.h record.cpp
+  record_store.h record_store.cpp
+  recorder.h recorder.cpp
+  record_rows_model.h record_rows_model.cpp
+  record_document.h record_document.cpp
+  record_properties_view.h record_properties_view.cpp
+  record_request.h
+  dialogs/record_dialog.h dialogs/record_dialog.cpp
   project_checks.h project_checks.cpp project_checks_data.cpp
   implicit_architecture.h implicit_architecture.cpp
   implicit_bar.h implicit_bar.cpp

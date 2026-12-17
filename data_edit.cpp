@@ -57,8 +57,6 @@ const char* const KIND_GIVEN = "given";
 const char* const ROLE_COLUMN = "column";
 // the type of a code name that is given none: no overflow on a board of 16 bits
 const char* const TYPE_DEFAULT = "long";
-// a source of the store: record:<store>/<id>
-const char* const SOURCE_RECORD = "record:";
 
 const int NUMBER_DIGITS = 10;
 

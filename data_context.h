@@ -77,8 +77,8 @@ public:
     // record:<id> of the default store, record:<store>/<id> of the others
     QStringList                         records;
 
-    // the ids of the records of a store, the newest last; the path from the folder of the
-    // description, empty for one without a file
+    // the ids of the records of a store, the newest last; the folder of the description, empty for
+    // one without a file
     static QStringList recordsOf(const DataStore& store, const QString& folder);
 };
 

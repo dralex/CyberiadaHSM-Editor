@@ -1,11 +1,12 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.4 (2026-12-17), the table, the Properties and the batch verbs implemented
-(stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
+**Document version:** 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
+DATA-15 implemented (stage 7e): the lines of a device exact, the scale of a column, the import; 0.4
+(2026-12-17), the table, the Properties and the batch verbs implemented (stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
 Records tab with the plots, the columns of a record written with their table; 0.2 (2026-12-15),
 `from` in a project of several architectures; 0.1 (2026-12-13), the records and the stores. The
-checks DATA-1..13, the sync of the constants and the two tabs are implemented, the records are
-specified (the stages 7e and 7f of [ARCH.md](ARCH.md)).
+checks, the sync of the constants, the two tabs and the recordings are implemented, the Records tab
+with the plots is specified (the stage 7f of [ARCH.md](ARCH.md)).
 
 The data description (`data.json`, the `data` role of `CYBERIADA.md`) is the registry of the
 **quantities** of a project and of their **representations in code**. It holds facts: the
@@ -158,10 +159,10 @@ meaning of its columns and of the constants in force. The header:
 | `build` | the program and the revision the device reports; `unknown` without a build line; `+` after the revision: built from uncommitted files |
 | `project` | the commit of the project when the recording starts; the program, the architecture and the data description are committed |
 | `program`, `architecture`, `data` | the paths of these files in the project |
-| `source` | `device <board> <port> <baud>`, `simulator <scenario>` or `import <file>` |
+| `source` | `device <board>` with what the source says of itself (`/dev/ttyACM0 at 115200 baud`), `simulator <scenario>` or `import <file>`; the board is the element of the architecture that runs the program |
 | `started`, `stopped` | ISO 8601 with the offset |
-| `column` | one per column of a table, before the header of the table: `<name> = <quantity> [<unit>] <title>`; `<name> = ?` for a column without an entry |
-| `constant` | one per constant of the program at `build`: `<name> = <literal> <quantity> [<unit>]`; none when the build is no commit of the repository |
+| `column` | one per column of a table, before the header of the table: `<name> = <quantity> [<unit>] x<scale> <title>`, the scale only when it is not 1; `<name> = ?` for a column without an entry |
+| `constant` | one per constant of the program at `build`: `<name> = <literal> <quantity> [<unit>] x<scale>`; none when the build is no commit of the repository |
 | `note` | the user's text |
 
 The commits are full hashes (shortened in this document). The lines of the device:
@@ -169,14 +170,15 @@ The commits are full hashes (shortened in this document). The lines of the devic
 | Line | Meaning |
 |---|---|
 | `# cyberiada <program> <revision>` | the build line, printed by the program at start (hsm-to-c) |
-| `# a;b;c` (names) | the header of a table: its columns |
-| `1;2;3` | a row of the current table |
+| `# a;b;c` (names) | the header of a table: its columns; a single word only when the data description has a column of this name |
+| `1;2;3` | a row of the current table; a single number only in a table of one column |
 | `# 1;2;3` (numbers) | a summary row of the current table (the course prints the mean so) |
 | `# text` | a comment |
 | another line | the text of the device (an LCD line of the simulator) |
 
 The fields are separated by `;`, as in the course (a comma is the decimal separator of a
-Russian spreadsheet); the values are kept as printed.
+Russian spreadsheet); the values are kept as printed, an empty field is a value the program did not
+print.
 
 **The CSV driver** keeps a record as one UTF-8 file, read by gnuplot, the spreadsheets and the
 Markdown plots as before (the `#` lines are comments):
@@ -189,7 +191,7 @@ Markdown plots as before (the `#` lines are comments):
 # program: instrument.graphml
 # architecture: instrument-arch.graphml
 # data: data.json
-# source: device uno /dev/ttyACM0 115200
+# source: device uno /dev/ttyACM0 at 115200 baud
 # started: 2026-12-13T10:12:03+03:00
 # constant: K_UV_DEFAULT = 4883L k [uV]
 # constant: DIV_X1000 = 3200L m [1] x1000
@@ -372,35 +374,48 @@ and **Records** (The Records tab).
   `simulator`, the program run on this computer (hsm-to-c: `run`). The fields of the dialog are the
   parameters of the action: the port. A source no plugin gives is greyed with the reason.
 * The editor sends the scenario to the simulator as the stream of the session (`input`), runs it as
-  fast as possible and ends the recording with the stream.
+  fast as possible and ends the recording with the stream. What the program printed before it got the
+  scenario is not of the recording.
 * Both send the lines of the program as `line` notifications, protocol 2 of the sessions. The
   program is locked while it records, as in any session.
-* **Import** wraps a CSV saved elsewhere (the serial monitor of the Arduino IDE); the build is
-  the user's choice from the history and the header says `source: import <file>`.
+* **Import** wraps a CSV saved elsewhere (the serial monitor of the Arduino IDE); the build is the
+  one the file tells in its build line, or the user's choice from the history of the program, and the
+  header says `source: import <file>`. The time of the record is the time of the file. A record is not
+  imported again.
 * A build that differs from the project's commit is shown in the record tab: Upload first, or
   go on with the data of the device's build.
 
 ```
 ┌ instrument-2026-12-13-101203 [record ● 412 rows] ─────────────────────────────────┐
-│ 2edb105 · device uno /dev/ttyACM0 115200 · started 10:12:03                [Stop] │
+│ instrument.graphml 2edb105 · device uno /dev/ttyACM0 at 115200 baud ...    [Stop] │
 │   t_ms      N      U_mV                                                           │
 │   t, ms     N      U, mV                                                          │
-│   4100      307    1499                                                           │
-│   4110      306    1494                                                           │
-│ #> LCD 0 |U=1.49 V        |                                                       │
+│ 1 4100      307    1499                                                           │
+│ 2 4110      306    1494                                                           │
+├───────────────────────────────────────────────────────────────────────────────────┤
+│ # cyberiada instrument.graphml 2edb105                                            │
+│ LCD 0 |U=1.49 V        |                                                          │
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-* **Stop** ends the session and closes the record; the tab stays read-only, its whole header in
-  the Properties. A record opens again from Records or as a `.csv` file with the record header.
-* A record taken with an older model shows it: `data.json changed since 1a9c09e [Compare]`
-  (the comparison of the Git menu).
+* The rows are above, the tables one after the other: the names of the columns, their quantities,
+  the rows, a summary row marked `#`. The comments and the texts of the device are below.
+* **Stop** ends the session and closes the record, as closing its tab does; the tab stays read-only,
+  its whole header in the Properties. A record opens again from Records or as a `.csv` file with the
+  record header.
+* A bar tells the findings of the record (DATA-15).
+* A record taken with an older model shows it: `Changed since 1a9c09e: data.json [Compare]`
+  (the comparison of the Git menu), of the program, the architecture and the data description, as they
+  are on the disk when the tab is shown.
+* One recording goes on at a time. A program that prints nothing leaves no record.
 
 | Batch verb or option | Effect |
 |---|---|
 | `project record --simulator <scenario> [--store <id>] [--note <text>]` | records a run of the simulator (the device source is GUI only) |
-| `project import-record <file> --build <revision>` | wraps a CSV saved elsewhere |
-| `--dump-record <file>` | the header, the tables with the quantities of their columns, the findings |
+| `project import-record <file> [--build <revision>] [--store <id>] [--note <text>]` | wraps a CSV saved elsewhere; without `--build` the one the file tells |
+| `--dump-record` | `== record`, of the active record tab (`--dump` prints it too): the header, the tables with the quantities of their columns, the first and the last rows, the changed files, the findings |
+
+The program of the batch verbs is the one of the active tab, else the first of the project.
 
 ## Checks
 
@@ -423,9 +438,11 @@ until the next edit.
 | DATA-11 | warning | a variable the programs do not declare with its type (the text `long k_uv` in a C program) |
 | DATA-12 | info | a constant no program uses |
 | DATA-13 | error | a store with an unknown driver or a missing `path` |
-| DATA-14 | warning | a `record:` source naming no record |
+| DATA-14 | warning | a `record:` source naming no record of its store, or a store the description has not |
 | DATA-15 | warning | a record: a column without an entry; the build `unknown` or with `+`; the build differing from the project's commit |
 
+* DATA-15 is told where a record is seen: in its tab, in the Records tab and in `--dump-record`; a
+  record is a result, not a file to correct, so F7 and Check Project leave it out.
 * The symbols are compared after dropping spaces and the braces of a one-token group: `R_{1}`
   is `R_1`. A symbol is looked for in the formulas of its section, its subsections included, not in
   the subscripts and the words of other symbols: `T` is neither in `T_0` nor in `x_T` nor in

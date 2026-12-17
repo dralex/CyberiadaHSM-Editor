@@ -260,7 +260,7 @@ void TestPluginCore::test_parse_session()
         "session": {"version": 1, "actions": [{"id": "step", "label": "Step", "argv": ["x"],
                                                "replaces": ["run"]}]}})", &error);
     QVERIFY2(error.isEmpty(), qPrintable(error));
-    QCOMPARE(d.sessionVersion, SESSION_PROTOCOL_VERSION);
+    QCOMPARE(d.sessionVersion, 1);
     QCOMPARE(d.actions.size(), 3);
     QVERIFY(d.action("run")->hidden);
     QVERIFY(!d.action("check")->hidden);
@@ -270,9 +270,24 @@ void TestPluginCore::test_parse_session()
     QCOMPARE(step->timeout, 0);
     QVERIFY(d.warnings.isEmpty());
 
+    // a source of the recordings (EDIT-PLUG-68)
+    d = parsed(R"({"api": 1, "id": "p", "name": "P",
+        "actions": [{"id": "run", "label": "Run", "result": "log", "argv": ["x"]}],
+        "session": {"version": 2, "actions": [
+            {"id": "a", "label": "A", "argv": ["x"], "record": "device"},
+            {"id": "b", "label": "B", "argv": ["x"], "record": "simulator"},
+            {"id": "c", "label": "C", "argv": ["x"], "record": "radio"}]}})", &error);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QCOMPARE(d.sessionVersion, SESSION_PROTOCOL_VERSION);
+    QCOMPARE(d.action("a")->record, QString(RECORD_DEVICE));
+    QCOMPARE(d.action("b")->record, QString(RECORD_SIMULATOR));
+    QVERIFY(d.action("c")->record.isEmpty());
+    QCOMPARE(d.warnings, QStringList() << "unknown source 'session/actions/c/record/radio'");
+
     // each broken block keeps the plugin with its one-shot actions
     const char* const broken[][2] = {
-        { R"({"version": 2, "actions": []})", "the session version 2 is not supported" },
+        { R"({"version": 3, "actions": []})", "the session version 3 is not supported" },
+        { R"({"version": 0, "actions": []})", "the session version 0 is not supported" },
         { R"({"actions": []})", "the session version is not given" },
         { R"({"version": 1, "actions": [{"id": "s", "label": "S", "argv": ["x"], "replaces": ["nope"]}]})",
           "replaces an unknown action 'nope'" },

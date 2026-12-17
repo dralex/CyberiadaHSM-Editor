@@ -235,6 +235,15 @@ QString PluginRegistry::pathInside(const PluginEntry& entry, const QString& name
     return inside ? path : QString();
 }
 
+bool PluginRegistry::bringsPlatform(const PluginEntry& entry, const QString& platform)
+{
+    for (const QString& name : entry.descriptor.platforms) {
+        const QString path = pathInside(entry, name);
+        if (!path.isEmpty() && QFileInfo(QDir(path).filePath(platform + "/" PLATFORM_FILE)).isFile()) return true;
+    }
+    return false;
+}
+
 void PluginRegistry::loadPlatforms()
 {
     QList<PlatformFolder> folders;

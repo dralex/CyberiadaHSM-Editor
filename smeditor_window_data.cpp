@@ -34,6 +34,8 @@
 #include "data_view.h"
 #include "project_files.h"
 #include "project_root.h"
+#include "record_document.h"
+#include "record_properties_view.h"
 #include "settings_manager.h"
 #include "timing_log.h"
 
@@ -230,7 +232,10 @@ void CyberiadaSMEditorWindow::updateDataProperties()
     DataDescription* description = text && (currentData() || text->isDataDescription()) ? text->data() : nullptr;
     m_dataProperties->setDescription(description);
     m_dataProperties->setVisible(description);
-    propertiesWidget->setVisible(!description);
+    const RecordDocument* record = currentRecord();
+    m_recordProperties->setRecord(record ? &record->record() : nullptr);
+    m_recordProperties->setVisible(record);
+    propertiesWidget->setVisible(!description && !record);
 }
 
 void CyberiadaSMEditorWindow::updateDataActions()

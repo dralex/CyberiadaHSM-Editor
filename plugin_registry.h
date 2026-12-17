@@ -99,6 +99,8 @@ public:
     const QList<PluginEntry>& entries() const { return list; }
     // the enabled or disabled entry of the id, nullptr if none
     const PluginEntry* find(const QString& id) const;
+    // one of its platform folders has the description
+    static bool bringsPlatform(const PluginEntry& entry, const QString& platform);
 
 signals:
     void scanned();

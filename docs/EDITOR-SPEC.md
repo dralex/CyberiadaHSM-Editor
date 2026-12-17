@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.118 (2026-12-17), the table of a data description implemented (stage 7d, `EDIT-DATA-9..13`, `EDIT-DATA-1` in
+**Document version:** 0.119 (2026-12-17), the recordings implemented (stage 7e, `EDIT-DATA-3..6`, `EDIT-PLUG-68`,
+of `EDIT-DATA-8` all but `project records`, DATA-14 and DATA-15); 0.118 (2026-12-17), the table of a data description implemented (stage 7d, `EDIT-DATA-9..13`, `EDIT-DATA-1` in
 the table, its docks in `EDIT-UI-6`, the entries of the dock and of the menu in `EDIT-PROJ-2`, `3`); 0.117 (2026-12-17), Sync Configuration... with the active level of the wiring implemented
 (stage 7c, `EDIT-PROJ-7`, `EDIT-PROJ-14`, of `EDIT-PROJ-2` the marks *out of sync*, of `EDIT-PROJ-9` `project sync`);
 0.116 (2026-12-17), the checks of the data descriptions implemented (stage 7b,
@@ -1192,7 +1193,7 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   the recordings (`EDIT-DATA-3`) for the platforms its plugin brings: the recording runs it with its
   parameters of the dialog, sends the scenario of a `simulator` as its stream and takes its `line`
   notifications. `initialize` names the session protocol 2; a `line` goes to the output tab as a
-  `log` does. Another value of `record` is a warning. Specified in 0.115. *design*
+  `log` does. Another value of `record` is a warning. *design*
 - `EDIT-PLUG-66` MUST [A]: a `string` parameter with `machine` is an editable combo box of the
   state machines of the document in the document order, each by its name, by its id when the
   name is empty or shared; its value is the text. Its default is the current machine — the
@@ -2867,15 +2868,16 @@ is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemen
   the exports draw the formulas as written. *PROJECT.md; design*
 - `EDIT-DATA-3` MUST [A]: Record Measurements... asks for the program, the source (the device
   on a port, the connected board when empty; the simulator with a scenario; a file to import with
-  its build), the store and a note; a source no plugin of the platform gives (`EDIT-PLUG-68`) is
+  its build, the one it tells or a commit), the store and a note; a source no plugin of the platform gives (`EDIT-PLUG-68`) is
   greyed with the reason; Record is enabled when the program, the architecture and the data description are
-  committed, else [Commit...] opens the commit with them. *DATA.md; design*
+  committed, else [Commit...] opens the commit with them. One
+  recording goes on at a time. *DATA.md; design*
 - `EDIT-DATA-4` MUST [A]: a recording runs the session action of the source, takes the program's
   lines from its `line` notifications, writes the header
   (`Cyberiada-Record-0.1`: the build the device reports, the project commit, the files, the
   source, the start and the constants), the columns before the header of their table, and appends the
-  lines as they come; Stop, or the end of the scenario, ends the session and writes `stopped`.
-  *DATA.md; design*
+  lines as they come; Stop, the close of the tab or the end of the scenario ends the session and writes
+  `stopped`. A program that prints nothing leaves no record. *DATA.md; design*
 - `EDIT-DATA-5` MUST [C]: the CSV store writes each line when it comes: a crash of the editor or
   of the session leaves a readable record of the lines received. *DATA.md; design*
 - `EDIT-DATA-6` MUST [A]: a record opens read-only in the mode `record`, marked `[record]`: the
@@ -2883,13 +2885,14 @@ is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemen
   columns, the device text lines apart, its whole header in the Properties; while recording the rows
   grow and the tab shows their count. A
   record taken at another project commit whose data description, architecture or program
-  changed since shows it with Compare. *DATA.md; design*
+  changed since shows it with Compare. A `.csv` file opens as a record by its first line. It is not
+  edited and not saved, Copy takes its cells or its text. *DATA.md; design*
 - `EDIT-DATA-7` MUST [A]: Project > Records opens the one tab of the project in the mode `records`,
   without a file and never modified: the records of the stores, the newest first (the program, the
   start, the rows, the build, the source, the note), the reason of a mark in the tooltip; the
   selected record shows its header in the Properties, a double click opens it. *DATA.md; design*
 - `EDIT-DATA-8` MUST [A]: the batch verbs `project record --simulator <scenario>`, `project
-  import-record <file> --build <revision>`, `project records` and the option `--dump-record <file>`
+  import-record <file>`, `project records` and the option `--dump-record` (of the active record)
   act as the menu; the device source is GUI only. *DATA.md; design*
 - `EDIT-DATA-9` MUST [A]: a data description opens in two tabs, its JSON and its table (the mode
   `data`), views of one document: an edit in one shows in the other at once, the unsaved mark,

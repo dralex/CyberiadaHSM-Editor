@@ -114,6 +114,9 @@ public:
     // the speed of the last Run, else the first one offered
     double      lastSpeed() const;
     QString     streamText() const { return lastStreamText; }
+    // the items of the loaded stream, and all of them handled
+    int         streamItems() const { return streamSize; }
+    bool        streamEnded() const { return currentState.position >= streamSize; }
 
     // the controls the model offers and the status allows now (EDIT-PLUG-39)
     bool        canStep() const;
@@ -161,6 +164,8 @@ signals:
     void        questionsChanged();
     void        diagnosticsChanged();
     void        logLine(const QString& text, bool isError);
+    // a line the program printed, after its logLine (EDIT-DATA-4)
+    void        lineReceived(const QString& text);
     void        requestDone(int id, bool ok, const QString& message);
 
 private slots:
@@ -188,6 +193,8 @@ private:
     State       currentState;
     int         states = 0;
     QList<HistoryRow> rows;
+    // the items of the stream
+    int         streamSize = 0;
     QList<Question> open;
     QList<PluginDiagnostic> findings;
     bool        findingsReceived = false;

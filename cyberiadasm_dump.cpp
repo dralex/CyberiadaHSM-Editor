@@ -60,6 +60,7 @@
 #include "platform_catalog.h"
 #include "project_model.h"
 #include "project_root.h"
+#include "record_document.h"
 #include "sync_engine.h"
 
 // an untitled document before its first edit has no root yet
@@ -439,6 +440,56 @@ static void dumpDataRows(const DataTreeModel* model, const QModelIndex& parent, 
 		}
 		dumpDataRows(model, row, depth + 1, os);
 	}
+}
+
+void dumpRecord(RecordDocument* doc, std::ostream& os)
+{
+	doc->refresh();
+	const Record& record = doc->record();
+	os << "file: " << QFileInfo(doc->filePath()).fileName().toStdString() << std::endl;
+	if (doc->isRecording()) os << "recording: yes" << std::endl;
+	for (const char* key : { RECORD_ID, RECORD_BUILD, RECORD_PROJECT, RECORD_PROGRAM, RECORD_ARCHITECTURE, RECORD_DATA,
+	                         RECORD_SOURCE, RECORD_STARTED, RECORD_STOPPED, RECORD_NOTE }) {
+		const QString value = record.value(key);
+		if (!value.isEmpty()) os << key << ": " << value.toStdString() << std::endl;
+	}
+	for (const RecordConstant& c : record.constants()) os << "constant: " << c.text().toStdString() << std::endl;
+	const QList<RecordEntry>& entries = record.entries();
+	int table = -1;
+	QStringList first, last;
+	int summaries = 0, words = 0;
+	auto flush = [&]() {
+		if (table < 0) return;
+		const RecordTable& t = record.tables().at(table);
+		os << "table: " << t.rows << " rows, " << summaries << " summaries" << std::endl;
+		for (int c = 0; c < t.names.size(); c++) {
+			os << "  " << t.names.at(c).toStdString() << " = " << t.columns.at(c).text().toStdString()
+			   << " | " << t.title(c).toStdString() << std::endl;
+		}
+		if (!first.isEmpty()) os << "  first: " << first.join(';').toStdString() << std::endl;
+		if (!last.isEmpty()) os << "  last: " << last.join(';').toStdString() << std::endl;
+	};
+	for (const RecordEntry& e : entries) {
+		if (e.kind == RecordEntry::table) {
+			flush();
+			table++;
+			first.clear();
+			last.clear();
+			summaries = 0;
+		} else if (e.kind == RecordEntry::row) {
+			if (first.isEmpty()) first = e.fields;
+			last = e.fields;
+		} else if (e.kind == RecordEntry::summary) {
+			summaries++;
+		} else {
+			words++;
+		}
+	}
+	flush();
+	os << "rows: " << record.rows() << std::endl;
+	os << "lines: " << words << std::endl;
+	for (const QString& file : doc->changes()) os << "changed: " << file.toStdString() << std::endl;
+	for (const QString& f : record.findings()) os << "finding: " << f.toStdString() << std::endl;
 }
 
 void dumpDataDocument(DataDocument* doc, DataStoresModel* stores, std::ostream& os)

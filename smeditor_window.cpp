@@ -94,6 +94,9 @@
 #include "find_bar.h"
 #include "data_description.h"
 #include "data_properties_view.h"
+#include "record_document.h"
+#include "record_store.h"
+#include "recorder.h"
 #include "data_view.h"
 #include "disk_bar.h"
 #include "implicit_bar.h"
@@ -139,6 +142,7 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
     resizeDocks(QList<QDockWidget*>() << treeDock << propertiesDock,
                 QList<int>() << PANE_DOCK_WIDTH << PANE_DOCK_WIDTH, Qt::Horizontal);
     initDataTabs();
+    initRecords();
     initPaneDocks();
 
     undoGroup = new QUndoGroup(this);
@@ -517,6 +521,8 @@ EditorDocument* CyberiadaSMEditorWindow::untitledTab() const
 bool CyberiadaSMEditorWindow::openTextFile(const QString& fileName, QString* error)
 {
     QString absolute = QFileInfo(fileName).absoluteFilePath();
+    // its first line tells a record (EDIT-DATA-6)
+    if (CsvStore::isRecord(absolute)) return openRecord(absolute, error);
     // an open file is activated, not loaded twice (EDIT-DOC-2)
     if (TextDocument* open = findTextTab(absolute)) {
         showText(open);
@@ -627,6 +633,9 @@ bool CyberiadaSMEditorWindow::closeDocument(EditorDocument* doc, bool discard)
     documentStack->removeWidget(doc->page());
     // the result of a closed document is never applied (EDIT-PLUG-23)
     if (doc->pluginRun() && !other) doc->pluginRun()->abort();
+    // a record is closed with its tab
+    RecordDocument* record = qobject_cast<RecordDocument*>(doc);
+    if (record && record->isRecording()) stopRecording();
     // a stack with steps signals its clean state as it goes
     delete m_tabLinks.take(doc);
     if (other) pluginDockWidget->moveDiagnostics(doc, other);
@@ -737,6 +746,9 @@ void CyberiadaSMEditorWindow::setCurrentDocument(EditorDocument* tab)
     updateImplicitBar();
     updateRepositoryDock();
     updateProject();
+    // its files may have changed since the tab was left
+    RecordDocument* record = currentRecord();
+    if (record && !record->isRecording()) updateRecordChanges(record);
     QTimer::singleShot(0, this, &CyberiadaSMEditorWindow::restoreSavedView);
 }
 
@@ -769,9 +781,16 @@ void CyberiadaSMEditorWindow::checkDisk(EditorDocument* doc, bool follow)
     if (current && current->scene()->refreshArchReferences()) propertiesWidget->scheduleRebuild();
 }
 
+// the editor itself writes its file
+static bool isBeingRecorded(const EditorDocument* doc)
+{
+    const RecordDocument* record = qobject_cast<const RecordDocument*>(doc);
+    return record && record->isRecording();
+}
+
 void CyberiadaSMEditorWindow::checkDiskTab(EditorDocument* doc, bool follow)
 {
-    if (!doc->hasFile() || qobject_cast<ComparisonDocument*>(doc)) return;
+    if (!doc->hasFile() || qobject_cast<ComparisonDocument*>(doc) || isBeingRecorded(doc)) return;
     DiskState now;
     switch (checkDiskState(doc->diskState(), doc->filePath(), &now)) {
     case DiskCheck::touched:
@@ -913,7 +932,7 @@ void CyberiadaSMEditorWindow::updateDiskWatch()
     }
     QSet<QString> wanted;
     for (EditorDocument* doc : documents) {
-        if (doc->hasFile() && !qobject_cast<ComparisonDocument*>(doc)) {
+        if (doc->hasFile() && !qobject_cast<ComparisonDocument*>(doc) && !isBeingRecorded(doc)) {
             wanted.insert(QFileInfo(doc->filePath()).absoluteFilePath());
         }
     }
@@ -2936,12 +2955,13 @@ void CyberiadaSMEditorWindow::updateModeActions()
     // a diagram reaches the diagram modes, a text the text ones, a diff none (EDIT-MODE-3),
     // an architecture its own (EDIT-ARCH-1)
     auto kind = [](const QString& id) {
-        return isTextMode(id) ? 1 : id == MODE_DIFF || id == MODE_TEXT_DIFF || id == MODE_DATA ? 2 : id == MODE_ARCH ? 3 : 0;
+        return isTextMode(id) ? 1 : id == MODE_DIFF || id == MODE_TEXT_DIFF || id == MODE_DATA || id == MODE_RECORD ? 2
+             : id == MODE_ARCH ? 3 : 0;
     };
     for (QAction* action : modeGroup->actions()) {
         QString id = action->data().toString();
         action->setChecked(id == mode);
-        // a diff, opened by Compare with..., and a table of data reach none (EDIT-MODE-3)
+        // a diff, opened by Compare with..., a table of data and a record reach none (EDIT-MODE-3)
         action->setEnabled(kind(mode) != 2 && kind(id) == kind(mode));
     }
     if (QMenu* code = menuMode->findChild<QMenu*>("menuModeCode")) code->setEnabled(text);
@@ -2975,6 +2995,10 @@ bool CyberiadaSMEditorWindow::setDocumentMode(EditorDocument* tab, const QString
     if (qobject_cast<DataDocument*>(tab) || mode == MODE_DATA) {
         if (error) *error = mode == MODE_DATA ? tr("a table of data is opened by Document > Open as Table")
                                               : tr("a table of data has no other mode");
+        return false;
+    }
+    if (qobject_cast<RecordDocument*>(tab) || mode == MODE_RECORD) {
+        if (error) *error = mode == MODE_RECORD ? tr("a record is opened by its file") : tr("a record has no other mode");
         return false;
     }
     CyberiadaSMEditorDocument* doc = static_cast<CyberiadaSMEditorDocument*>(tab);
@@ -3863,6 +3887,7 @@ void CyberiadaSMEditorWindow::updateEditActions()
     if (!current) {
         if (currentText()) updateTextActions();
         else if (currentData()) updateDataActions();
+        else if (currentRecord()) updateRecordActions();
         else updateDiffActions();
         return;
     }
@@ -3973,6 +3998,8 @@ void CyberiadaSMEditorWindow::updateEditActions()
 CyberiadaSMEditorWindow::~CyberiadaSMEditorWindow()
 {
     // the runs end while the docks and the actions they report to are alive
+    delete m_recorder;
+    m_recorder = nullptr;
     for (PluginRunner* run: pluginRuns.keys()) {
         if (run->session()) run->session()->disconnect(this);
         run->disconnect(this);
@@ -4901,6 +4928,10 @@ void CyberiadaSMEditorWindow::slotCopy()
         QApplication::clipboard()->setText((stores && stores->hasFocus() ? stores : table->view())->copyText());
         return;
     }
+    if (RecordDocument* record = currentRecord()) {
+        QApplication::clipboard()->setText(record->copyText());
+        return;
+    }
     if (!current || scene()->selectedItems().isEmpty()) return;
     CyberiadaSMEditorAbstractItem* item =
         dynamic_cast<CyberiadaSMEditorAbstractItem*>(scene()->selectedItems().first());
@@ -4981,9 +5012,7 @@ static QString documentFormatName(const Cyberiada::LocalDocument* root)
     }
 }
 
-QString CyberiadaSMEditorWindow::pluginDisabledReason(const PluginEntry& plugin,
-                                                      const PluginAction& action,
-                                                      EditorDocument* doc) const
+QString CyberiadaSMEditorWindow::pluginUnusableReason(const PluginEntry& plugin, const PluginAction& action) const
 {
     if (plugin.status == PluginEntry::statusDisabled) return plugin.reason;
     if (!plugin.usable()) return tr("the plugin is %1").arg(PluginEntry::statusText(plugin.status));
@@ -4992,8 +5021,15 @@ QString CyberiadaSMEditorWindow::pluginDisabledReason(const PluginEntry& plugin,
         !SettingsManager::instance().getPluginEnabled(plugin.descriptor.id)) {
         return tr("the plugin is switched off");
     }
-    QString unavailable = plugin.unavailable.value(action.id);
-    if (!unavailable.isEmpty()) return unavailable;
+    return plugin.unavailable.value(action.id);
+}
+
+QString CyberiadaSMEditorWindow::pluginDisabledReason(const PluginEntry& plugin,
+                                                      const PluginAction& action,
+                                                      EditorDocument* doc) const
+{
+    const QString unusable = pluginUnusableReason(plugin, action);
+    if (!unusable.isEmpty()) return unusable;
     if (!doc) return tr("there is no document");
     // the mode before the when tokens (EDIT-PLUG-56)
     if (!action.modes.contains(doc->mode())) {

@@ -37,9 +37,6 @@
 // the event loop turns this often while a verb waits
 #define WAIT_SLICE_MS  50
 
-namespace {
-
-// the event loop runs until the condition holds or the time is up
 bool waitFor(const std::function<bool()>& done, double seconds)
 {
     QElapsedTimer clock;
@@ -50,6 +47,8 @@ bool waitFor(const std::function<bool()>& done, double seconds)
     }
     return true;
 }
+
+namespace {
 
 QString sorted(QStringList ids)
 {

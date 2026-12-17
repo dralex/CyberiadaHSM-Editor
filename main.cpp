@@ -104,6 +104,8 @@ int main(int argc, char *argv[])
 	parser.addOption(dumpContextOption);
 	QCommandLineOption dumpProjectOption("dump-project", "Dump the project of the active tab's file: the entries of its CYBERIADA.md by role and their findings.");
 	parser.addOption(dumpProjectOption);
+	QCommandLineOption dumpRecordOption("dump-record", "Dump the record of the active tab: its header, its tables with the quantities of the columns, its findings.");
+	parser.addOption(dumpRecordOption);
 	QCommandLineOption dumpRepositoryOption("dump-repository", "Dump the git repository of the active tab: the branch and the files with their status.");
 	parser.addOption(dumpRepositoryOption);
 	QCommandLineOption dumpHistoryOption("dump-history", "Dump the History dock: the commits of the file or the repository asked.");
@@ -271,6 +273,7 @@ int main(int argc, char *argv[])
 			options.dumpPlatforms = parser.isSet(dumpPlatformsOption);
 			options.dumpContext = parser.isSet(dumpContextOption);
 			options.dumpProject = parser.isSet(dumpProjectOption);
+			options.dumpRecord = parser.isSet(dumpRecordOption);
 			options.dumpRepository = parser.isSet(dumpRepositoryOption);
 			options.dumpHistory = parser.isSet(dumpHistoryOption);
 			options.plugin = parser.value(pluginOption);

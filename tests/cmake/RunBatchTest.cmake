@@ -3,7 +3,7 @@
 # to OUTPUT), SAVE_OUT/SAVE_GOOD compare the saved document and re-open it;
 # TEXT shows the text elements, DUMP_TEXT dumps their font and layout and
 # DUMP_STACK dumps the undo stack, DUMP_TABS adds the tab line to the dump,
-# DUMP_OUTLINE dumps the outline of the active Markdown tab;
+# DUMP_OUTLINE dumps the outline of the active Markdown tab, DUMP_RECORD the record of the active one;
 # the plugin cases: PLUGIN_PATH and PLUGIN_PARAMS ('|'-separated), PLUGIN,
 # LIST_PLUGINS, DUMP_PLUGIN, DUMP_SESSION and SESSION_SCRIPT (a plugin session),
 # NO_DUMP (stdout without --dump), CLEAN_DIR (a fresh
@@ -65,6 +65,7 @@ function(normalize_subject_coords in_file out_file)
   string(REGEX REPLACE "cyberiadaEditorView/ [-0-9. ]*" "cyberiadaEditorView/ #" _text "${_text}")
   # a commit hash: the bytes of the test files differ on Windows (CRLF), so do the hashes
   string(REGEX REPLACE "detached [0-9a-f]+" "detached #" _text "${_text}")
+  string(REGEX REPLACE "(build: [^ \n]+|project:|built at|was at) [0-9a-f]+" "\\1 #" _text "${_text}")
   string(REGEX REPLACE "\n[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] " "\n# " _text "${_text}")
   file(WRITE "${out_file}" "${_text}")
 endfunction()
@@ -83,7 +84,8 @@ endif()
 # the repository of a git case: git isolated as the settings are - an empty configuration
 # of its own, no system one, fixed names and dates, so the hashes are the same everywhere;
 # no folder above the work dir is searched. A step a line: git <args> (git! when it may
-# fail), copy <tests file> <file>, write <file> <text>, remove <file>; remote: a bare repository
+# fail), copy <tests file> <file>, stamp <tests file> <file> (a copy with the hash of the commit for
+# @HEAD@), write <file> <text>, remove <file>; remote: a bare repository
 # <work>.remote added as origin; other <step>: the step in <work>.other, a clone of the remote
 # made at its first step (another user)
 if(DEFINED GIT_SETUP)
@@ -150,6 +152,12 @@ if(DEFINED GIT_SETUP)
       list(GET _words 0 _src)
       list(GET _words 1 _dst)
       configure_file(${TESTS_DIR}/${_src} ${_dir}/${_dst} COPYONLY)
+    elseif(_verb STREQUAL "stamp")
+      list(GET _words 0 _src)
+      list(GET _words 1 _dst)
+      execute_process(COMMAND ${GIT} rev-parse HEAD WORKING_DIRECTORY ${_dir}
+                      OUTPUT_VARIABLE HEAD OUTPUT_STRIP_TRAILING_WHITESPACE)
+      configure_file(${TESTS_DIR}/${_src} ${_dir}/${_dst} @ONLY)
     elseif(_verb STREQUAL "write")
       list(GET _words 0 _dst)
       list(REMOVE_AT _words 0)
@@ -207,6 +215,9 @@ if(DEFINED DUMP_OUTLINE)
 endif()
 if(DEFINED DUMP_REPOSITORY)
   list(APPEND _args --dump-repository)
+endif()
+if(DEFINED DUMP_RECORD)
+  list(APPEND _args --dump-record)
 endif()
 if(DEFINED DUMP_HISTORY)
   list(APPEND _args --dump-history)
