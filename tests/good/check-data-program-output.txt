@@ -1,0 +1,4 @@
+== check
+[cconst] warning DATA-10 R2_OHM/ 22000L is out of sync, values.json gives 10000L
+[cconst] warning DATA-10 L_M is not among the constants, values.json gives 0
+[cinit] warning DATA-11 n_low is not declared, values.json has it as uint8_t

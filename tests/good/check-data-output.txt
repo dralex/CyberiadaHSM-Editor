@@ -1,0 +1,64 @@
+== check
+load-arch.graphml: [R3] error ARCH-9 the parameter 'R' is not set
+bench.graphml: [idle] warning DATA-10 K_UV is not among the constants, values.json gives 4883L
+bench.graphml: [cinit] warning DATA-11 n is declared as uint16_t, values.json has it as int
+bench.graphml: [cinit] warning DATA-11 n_low is declared as uint16_t [], values.json has it as uint8_t
+bench.graphml: [idle] warning DATA-11 u_sum is not declared, values.json has it as unsigned long
+meter.graphml: [cconst] warning DATA-10 R2_OHM/ 22000L is out of sync, values.json gives 10000L
+meter.graphml: [cconst] warning DATA-10 L_M is not among the constants, values.json gives 0
+meter.graphml: [cinit] warning DATA-11 n_low is not declared, values.json has it as uint8_t
+values.json:17:24: [] warning DATA-9 T: no source file data/gone.csv
+values.json:17:53: [] warning DATA-9 T: docs/ontology.md#the-scale has no symbol T
+values.json:19:63: [] warning DATA-9 S: no heading for docs/ontology.md#the-loss
+values.json:21:54: [] warning DATA-9 L: no ontology file docs/gone.md
+values.json:23:69: [] error DATA-4 R_two: 'R1' is in circuit-arch.graphml and in load-arch.graphml, name the file
+values.json:24:69: [] error DATA-4 R_no: no architecture of the project has the element 'R9'
+values.json:25:69: [] error DATA-4 R_arc: meter.graphml is not an architecture of the project
+values.json:26:69: [] error DATA-4 R_in: load-arch.graphml has no element 'R2'
+values.json:27:69: [] error DATA-4 R_par: the element 'R2' (resistor) has no parameter 'colour'
+values.json:28:69: [] error DATA-4 R_set: R3.R is not set
+values.json:29:64: [] error DATA-4 A: display.address is '0x27', not a number
+values.json:30:67: [] error DATA-3 V2: R2.R is '10 kOhm', the quantity is in mV
+values.json:31:68: [] warning DATA-6 R_out: 10000 is out of the range 0 ... 4700
+values.json:35:4: [] info DATA-12 K_MV: no program uses the constant
+values.json:36:4: [] info DATA-12 T_MS: no program uses the constant
+values.json:37:4: [] warning DATA-7 S_MS: 100000 does not fit int of 16 bits on ArduinoUno
+values.json:38:4: [] warning DATA-8 L_M: 0 is 0 m, more than 0.01 from 0.4
+values.json:39:4: [] warning DATA-7 L_MM: 400 does not fit int8_t of 8 bits
+values.json:40:4: [] error DATA-5 W_W: the quantity W has no value
+values.json:41:4: [] error DATA-5 N_MAX: a constant of the observed quantity N
+values.json:45:4: [] warning DATA-7 n_low: 1023U does not fit uint8_t of 8 bits
+values.json:46:4: [] warning DATA-7 u_mv: 40000 does not fit int of 16 bits on ArduinoUno
+values.json:48:4: [] warning DATA-11 u_lost: no program has the variable
+schema.json:1:12: [] error DATA-1 the format 'Cyberiada-Data-9.0' is not known: Cyberiada-Data-0.1 is
+schema.json:2:2: [] warning DATA-1 the description: unknown field 'author'
+schema.json:4:4: [] error DATA-2 the quantity 'k' is in values.json too
+schema.json:5:21: [] error DATA-2 a: the symbol N is of N in values.json too
+schema.json:6:4: [] error DATA-2 the quantity '2x' is not a name of letters, digits and _
+schema.json:7:4: [] error DATA-1 b: no field 'tex'
+schema.json:8:34: [] error DATA-3 c: unknown unit 'mX'
+schema.json:8:48: [] error DATA-1 c: the kind 'guessed' is not one of: given, measured, method, observed, derived
+schema.json:8:68: [] error DATA-1 c: 'value' is not a number
+schema.json:8:73: [] warning DATA-1 c: unknown field 'uncertanty'
+schema.json:9:70: [] error DATA-1 d1: a quantity of the kind observed has no value
+schema.json:9:82: [] error DATA-1 d1: the range is not [min, max]
+schema.json:10:21: [] error DATA-2 d2: the symbol d_{1} is of d1 too
+schema.json:10:69: [] error DATA-1 d2: both 'value' and 'from'
+schema.json:11:69: [] error DATA-1 d3: only a given quantity has 'from'
+schema.json:11:88: [] error DATA-1 d3: the storage 'disk' is not one of: build, persistent
+schema.json:12:66: [] error DATA-1 d4: 'R2' is not <element>.<parameter>
+schema.json:12:87: [] error DATA-1 d4: a negative uncertainty
+schema.json:13:4: [] error DATA-1 d5: not an object
+schema.json:14:4: [] error DATA-2 quantities: 'a' is there twice
+schema.json:16:4: [] error DATA-2 the code name 'K_UV' is in values.json too
+schema.json:17:4: [] error DATA-2 the code name 'c-1' is not a name of letters, digits and _
+schema.json:18:26: [] error DATA-1 c1: no quantity 'none'
+schema.json:18:62: [] error DATA-1 c1: unknown type 'word'
+schema.json:19:39: [] error DATA-1 c2: the role 'number' is not one of: constant, variable, column
+schema.json:19:57: [] error DATA-3 c2: V is not a unit of a (1)
+schema.json:19:71: [] error DATA-1 c2: the scale is 0
+schema.json:20:4: [] error DATA-1 c3: no field 'type'
+schema.json:20:4: [] warning DATA-11 c3: no program has the variable
+schema.json:23:24: [] error DATA-13 the store base: the driver 'sqlite' is not one of: csv
+schema.json:24:4: [] error DATA-13 the store lost has no path
+broken.json:3:12: [] error DATA-1 trailing comma

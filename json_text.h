@@ -24,6 +24,7 @@
 #ifndef CYBERIADA_JSON_TEXT
 #define CYBERIADA_JSON_TEXT
 
+#include <QList>
 #include <QString>
 #include <QStringList>
 
@@ -45,5 +46,30 @@ JsonCheck checkJson(const QString& text);
 // the keys of the object at the path of keys from the root object, in the order of the
 // text (QJsonObject sorts them); empty when there is none; the text is valid JSON
 QStringList jsonObjectKeys(const QString& text, const QStringList& path);
+
+// a value with its place, [begin, end) of the text
+struct JsonNode {
+    enum Kind { none, null, boolean, number, string, array, object };
+
+    Kind            kind = none;
+    int             begin = 0;
+    int             end = 0;
+    // a string unescaped, another scalar as written
+    QString         text;
+    // of a member: its key, the place of the key with its quotes
+    QString         key;
+    int             keyBegin = 0;
+    int             keyEnd = 0;
+    // the members or the items in the order of the text; a key may come twice
+    QList<JsonNode> children;
+
+    bool            isNull() const { return kind == none || kind == null; }
+    // the first member of the key, nullptr without one
+    const JsonNode* member(const QString& name) const;
+};
+
+// the value of a valid JSON text; none for another one or for one nested deeper than
+// JSON_DEPTH_MAX
+JsonNode readJson(const QString& text);
 
 #endif

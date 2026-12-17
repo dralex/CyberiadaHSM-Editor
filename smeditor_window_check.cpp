@@ -57,6 +57,9 @@ ProjectChecks CyberiadaSMEditorWindow::newChecks() const
     return ProjectChecks([this](const QString& file) {
         const CyberiadaSMEditorDocument* doc = findDocument(file, false);
         return doc ? doc->model()->rootDocument() : nullptr;
+    }, [this](const QString& file) {
+        const TextDocument* tab = findTextTab(file);
+        return tab ? tab->text() : QString();
     });
 }
 
@@ -91,7 +94,7 @@ QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkDiagram()
     const QString file = base.isEmpty() ? base : QDir::cleanPath(QFileInfo(base).absoluteFilePath());
     ProjectChecks checks = newChecks();
     const QList<CheckFinding> findings = document->is_architecture() ? checks.checkArchitecture(document, file)
-                                                                     : checks.checkProgram(document, file);
+                                                                     : checks.checkProgram(document, file, project());
     QStringList marked;
     for (const CheckFinding& f : findings) {
         PluginDiagnostic d = diagnostic(f);
@@ -190,12 +193,39 @@ QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkMarkdown(TextDocument* tex
     return diagnostics;
 }
 
+bool CyberiadaSMEditorWindow::canCheckData(const TextDocument* text)
+{
+    return text && text->isJson() && DataModel::isDataDescription(text->text());
+}
+
+QList<PluginDiagnostic> CyberiadaSMEditorWindow::checkData(TextDocument* text)
+{
+    QList<PluginDiagnostic> diagnostics;
+    if (!canCheckData(text)) return diagnostics;
+    const QString file = absoluteFile(text);
+    ProjectChecks checks = newChecks();
+    for (const CheckFinding& f : checks.checkData(text->text(), file, project())) {
+        PluginDiagnostic d = diagnostic(f);
+        // a program out of sync keeps its file
+        if (f.file == file) d.file.clear();
+        diagnostics << d;
+    }
+    showFindings(diagnostics, text, file.isEmpty() ? QString() : QFileInfo(file).absolutePath());
+    return diagnostics;
+}
+
 void CyberiadaSMEditorWindow::slotCheck()
 {
     commitPendingEdit();
     const bool batch = qApp->property("batchMode").toBool();
-    // a Markdown text: its broken links (EDIT-MD-8)
+    // a Markdown text: its broken links (EDIT-MD-8); a data description: its rules (EDIT-DATA-1)
     if (TextDocument* text = currentText()) {
+        if (canCheckData(text)) {
+            if (checkData(text).isEmpty() && !batch) {
+                QMessageBox::information(this, tr("Check"), tr("The data description has no findings."));
+            }
+            return;
+        }
         if (checkMarkdown(text).isEmpty() && text->mode() == MODE_MARKDOWN && !batch) {
             QMessageBox::information(this, tr("Check"), isProjectFile(text) ? tr("The links and the roles of the project have no findings.")
                                                                               : tr("The text has no broken link."));

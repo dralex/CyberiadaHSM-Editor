@@ -374,6 +374,10 @@ PlatformDescription PlatformCatalog::read(const PlatformFolder& folder, const QS
         }
         d.instances << instance;
     }
+    const QJsonObject types = root.value("types").toObject();
+    for (auto i = types.begin(); i != types.end(); ++i) {
+        if (i.value().isDouble()) d.types.insert(i.key(), i.value().toInt());
+    }
     d.ignore = root.contains("ignore") ? strings(root.value("ignore")) : QStringList(PLATFORM_IGNORE_DEFAULT);
     return d;
 }

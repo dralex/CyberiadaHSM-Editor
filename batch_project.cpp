@@ -77,7 +77,7 @@ void printFindings(const QList<PluginDiagnostic>& findings, const QString& folde
 	if (findings.isEmpty()) printf("none\n");
 	for (const PluginDiagnostic& f : findings) {
 		QString place = f.file.isEmpty() ? QString() : QDir(folder).relativeFilePath(f.file);
-		if (f.line > 0) place += ":" + QString::number(f.line) + (f.column > 0 ? ":" + QString::number(f.column) : QString());
+		if (f.line > 0) place += (place.isEmpty() ? "" : ":") + QString::number(f.line) + (f.column > 0 ? ":" + QString::number(f.column) : QString());
 		if (!place.isEmpty()) place += ": ";
 		printf("%s[%s] %s %s %s\n", qPrintable(place), qPrintable(f.element), qPrintable(f.severity),
 			   qPrintable(f.rule), qPrintable(f.message));

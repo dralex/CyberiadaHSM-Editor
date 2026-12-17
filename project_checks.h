@@ -36,7 +36,11 @@
 
 #include "cyberiadamlpp.h"
 
+#include "data_model.h"
+#include "markdown_importer.h"
+#include "markdown_tools.h"
 #include "platform_catalog.h"
+#include "program_code.h"
 
 class ArchLayout;
 class ArchNets;
@@ -67,21 +71,58 @@ class ProjectChecks {
 public:
     // the document of the file as edited in its tab, nullptr when no tab has it
     typedef std::function<const Cyberiada::Document*(const QString& file)> OpenDocuments;
+    // the text of the file as edited in its tab, a null string when no tab has it
+    typedef std::function<QString(const QString& file)> OpenTexts;
 
-    explicit ProjectChecks(const OpenDocuments& tabs = OpenDocuments());
+    explicit ProjectChecks(const OpenDocuments& tabs = OpenDocuments(), const OpenTexts& texts = OpenTexts());
 
     // a diagram or an architecture of the disk; null when it cannot be read
     static QSharedPointer<Cyberiada::LocalDocument> readDocument(const QString& file);
 
     // file: of the document, empty when it has none
     QList<CheckFinding> checkArchitecture(const Cyberiada::Document* document, const QString& file);
-    // a state machine document, an automaton by its own rules (EXT-FA)
-    QList<CheckFinding> checkProgram(const Cyberiada::Document* document, const QString& file);
-    // CYBERIADA.md, its architectures and programs and the programs the architectures run, each
-    // file once
+    // a state machine document, an automaton by its own rules (EXT-FA); a program of the project
+    // is compared with its data descriptions too
+    QList<CheckFinding> checkProgram(const Cyberiada::Document* document, const QString& file,
+                                     const ProjectModel& project);
+    // a data description and the programs that differ from it; the project may be invalid
+    QList<CheckFinding> checkData(const QString& text, const QString& file, const ProjectModel& project);
+    // CYBERIADA.md, its architectures, programs and data descriptions and the programs the
+    // architectures run, each file once
     QList<CheckFinding> checkProject(const ProjectModel& project);
 
 private:
+    struct DataFile {
+        QString   file;
+        // relative to the folder of the project
+        QString   label;
+        DataModel model;
+    };
+    struct ProgramFile {
+        QString            file;
+        QString            platform;
+        // the bits of the types of C
+        QMap<QString, int> types;
+        bool               inC = false;
+        QList<ProgramCode> machines;
+
+        bool uses(const QString& name) const;
+    };
+    struct TextFile {
+        bool                       read = false;
+        QString                    text;
+        QList<MarkdownHeading>     headings;
+        QVector<MarkdownMathRange> formulas;
+    };
+    // the value of a quantity, its own or of the architecture
+    struct Value {
+        bool    known = false;
+        double  number = 0;
+        // why the architecture gives none: DATA-3, DATA-4
+        QString rule;
+        QString message;
+    };
+
     void                report(const QString& rule, const char* severity, const QString& element,
                                const QString& message);
     const Cyberiada::Document* document(const QString& file, QString* error);
@@ -102,7 +143,25 @@ private:
                                        const ArchNets& nets);
     void                events(const PlatformDescription& platform, const Cyberiada::StateMachine* machine);
 
+    // project_checks_data.cpp: what the rules of the data need of the project
+    void                readProject(const ProjectModel& project);
+    QString             fileText(const QString& path) const;
+    void                reportAt(const char* rule, const char* severity, const DataModel& model, int position,
+                                 const QString& message);
+    // the findings in the text of one description; others: compared with it for the names
+    void                data(const DataFile& description, const QList<DataFile>& others);
+    void                dataNames(const DataFile& description, const QList<DataFile>& others);
+    void                dataQuantity(const DataFile& description, const DataQuantity& quantity);
+    void                dataConstant(const DataFile& description, const DataCode& code, const DataQuantity& quantity);
+    void                dataVariable(const DataFile& description, const DataCode& code, const DataQuantity& quantity);
+    bool                dataFits(const DataFile& description, const DataCode& code, double value);
+    void                dataOntology(const DataFile& description, const DataQuantity& quantity);
+    // DATA-10, DATA-11 in the program
+    void                programData(const QString& path);
+    Value               valueOf(const DataFile& description, const DataQuantity& quantity);
+
     OpenDocuments       tabs;
+    OpenTexts           texts;
     QList<CheckFinding> findings;
     // the file being checked
     QString             file;
@@ -112,6 +171,13 @@ private:
     QSet<QString>       told;
     // the programs of run/ met
     QStringList         programs;
+
+    // read by readProject()
+    bool                inProject = false;
+    QStringList         architectures;
+    QList<ProgramFile>  programFiles;
+    QList<DataFile>     dataFiles;
+    QHash<QString, TextFile> textFiles;
 };
 
 #endif

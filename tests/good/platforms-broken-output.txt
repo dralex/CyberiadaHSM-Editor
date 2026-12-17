@@ -21,6 +21,7 @@ platform Console C platform-path 2 platforms/good/Console/platform.json
     event CLICK
     event LONG
     method pressed() -> int
+  types int=32 long=64
   ignore build/
 platform Folder unreadable platform-path 1 platforms/broken/Folder/platform.json
   ignore build/
@@ -46,6 +47,7 @@ platform MicrobitV1 C platform-path 2 platforms/good/MicrobitV1/platform.json
     method off()
     method set(int value)
   instance buttonA button pin="5"
+  types int=32 long=32
   ignore build/
 platform NoId unreadable platform-path 1 platforms/broken/NoId/platform.json
   finding platform-json 0:0 platforms/broken/NoId/platform.json: no id

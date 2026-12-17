@@ -160,6 +160,8 @@
 // a JSON tab (EDIT-MODE-26, docs/MODES.md, JSON): the check after an edit, the underline and
 // the margin number of the error, the bar under the text
 #define JSON_CHECK_DELAY_MS      300
+// the values nested deeper are not read (Qt reads no more)
+#define JSON_DEPTH_MAX           1024
 // the stored cursor of the text editors (EDIT-MODE-29)
 #define EDITOR_CURSOR_LINE       "line"
 #define EDITOR_CURSOR_BLOCK      "block"

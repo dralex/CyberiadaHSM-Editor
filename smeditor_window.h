@@ -145,6 +145,9 @@ public:
     QList<PluginDiagnostic> updateDiagramImages(TextDocument* text, bool all);
     // Check of a Markdown tab: the broken links in Diagnostics, returned for the tests (EDIT-MD-8)
     QList<PluginDiagnostic> checkMarkdown(TextDocument* text);
+    // the rules of a data description and the programs of its project (EDIT-DATA-1)
+    static bool             canCheckData(const TextDocument* text);
+    QList<PluginDiagnostic> checkData(TextDocument* text);
     // F7 of a diagram tab: an architecture, an automaton, a program of a described platform
     // (EDIT-ARCH-15, EDIT-MODE-9, EDIT-PROJ-13); the findings shown
     bool                    canCheck() const;

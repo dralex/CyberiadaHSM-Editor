@@ -253,5 +253,6 @@
   "ignore": [
     "build/",
     "arduino/"
-  ]
+  ],
+  "types": {"int": 16, "long": 32}
 }

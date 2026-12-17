@@ -32,7 +32,6 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QRegularExpression>
 #include <QSvgRenderer>
 
 #include "element_library.h"
@@ -40,6 +39,7 @@
 #include "interface_language.h"
 #include "json_text.h"
 #include "settings_manager.h"
+#include "si_units.h"
 
 namespace {
 
@@ -65,9 +65,6 @@ const char* const PARAMETER_FIELDS[] = {"unit", "default", "required", "choices"
                                         "show", "title", "description"};
 const char* const HEADER_FIELDS[] = {"name", "side", "pins"};
 const char* const INTERNAL_FIELDS[] = {"title", "element", "ports", "parameters"};
-
-// ARCH-extension 4.2: a base unit with an SI prefix or none
-const char* const UNIT_PATTERN = "\\A(?:%|(?:p|n|u|m|k|M|G)?(?:V|A|Ohm|F|H|Hz|s|W|m|g|rad|deg))\\z";
 
 template <size_t N>
 bool listed(const char* const (&list)[N], const QString& value)
@@ -493,7 +490,6 @@ ElementDefinition ElementLibrary::read(const ElementFolder& folder, const QStrin
         r.add("element-value", SEVERITY_ERROR, "parameters", QCoreApplication::translate("ElementLibrary", "not an object"));
     }
     const QJsonObject parameters = root.value("parameters").toObject();
-    static const QRegularExpression unitPattern(UNIT_PATTERN);
     for (const QString& name: jsonObjectKeys(text, QStringList() << "parameters")) {
         const QString where = "parameters." + name + ".";
         if (def.parameter(name)) continue;
@@ -506,7 +502,8 @@ ElementDefinition ElementLibrary::read(const ElementFolder& folder, const QStrin
         r.unknownFields(p, PARAMETER_FIELDS, where);
         ElementParameter parameter;
         parameter.name = name;
-        if (r.string(p, "unit", where, &parameter.unit) && !unitPattern.match(parameter.unit).hasMatch()) {
+        if (r.string(p, "unit", where, &parameter.unit) &&
+            (parameter.unit == UNIT_ONE || !SiUnit::read(parameter.unit).isValid())) {
             r.add("element-unit", SEVERITY_WARNING, where + "unit", QCoreApplication::translate("ElementLibrary", "%1 is not a unit").arg(shown(parameter.unit)));
         }
         r.boolean(p, "required", where, &parameter.required);

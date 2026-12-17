@@ -4,8 +4,10 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.115 (2026-12-17), stage 7 specified: the two tabs of a data description with
-its table (`EDIT-DATA-9..13`), the records and their plots (`EDIT-DATA-3..8`, `14`), the sync
+**Document version:** 0.116 (2026-12-17), the checks of the data descriptions implemented (stage 7b,
+`EDIT-DATA-1`, `EDIT-PROJ-13` with DATA-10 and DATA-11); 0.115 (2026-12-17), stage 7 specified:
+the two tabs of a data description with its table (`EDIT-DATA-9..13`), the records and their plots
+(`EDIT-DATA-3..8`, `14`), the sync
 with the active level found in the wiring (`EDIT-PROJ-7`, `EDIT-PROJ-14`), the sources of the
 recordings (`EDIT-PLUG-68`), the modes `data`, `record` and `records`; 0.114 (2026-12-16), the parts in series between a device and its pin
 (`EDIT-ARCH-15`), the renamed boundary ports followed (`EDIT-ARCH-26`), the wires of two nets never
@@ -2626,9 +2628,9 @@ Sync Configuration... (stage 7c), Record Measurements... (7e), Records (7f).
   reason. File > Open Recent names a `CYBERIADA.md` with its folder. *design*
 - `EDIT-PROJ-6` MUST [A]: Check Project runs the checks of `CYBERIADA.md` (an unknown role, a
   missing target, a target of the wrong kind, a path outside the work tree), of every
-  architecture (`EDIT-ARCH-15`) and program (`EDIT-PROJ-13`), linked or run by an architecture,
-  from stage 7 of the data descriptions (`EDIT-DATA-1`) and of the programs out of sync (PROG-4); a file
-  open in a tab is checked as edited; the findings go to the Diagnostics with a File column, a
+  architecture (`EDIT-ARCH-15`) and program (`EDIT-PROJ-13`), linked or run by an architecture, of
+  every data description (`EDIT-DATA-1`), from stage 7c of the programs out of sync with the
+  architecture (PROG-4); a file open in a tab is checked as edited; the findings go to the Diagnostics with a File column, a
   row opening the file at its element or line, and mark the entries of the dock until the next
   check or a change of the project. *PROJECT.md, ARCH.md; design*
 - `EDIT-PROJ-7` MUST [A]: Sync Configuration... shows the rows program, component, parameter,
@@ -2673,7 +2675,8 @@ Sync Configuration... (stage 7c), Record Measurements... (7e), Records (7f).
   context*) and `--dump-context` prints it (`== context`). Document > Check (F7) of the program
   finds a component of a type the platform has not (PROG-2) and an event nothing raises
   (PROG-3); a platform without a description, or of another language than the program's, is told
-  once (PROG-1) and nothing else is checked. *ARCH.md; design*
+  once (PROG-1) and no part and no event is checked. A program of the project is compared with its
+  data descriptions (DATA-10, DATA-11). *ARCH.md; design*
 - `EDIT-PROJ-14` MUST [A]: the value of a driver parameter that follows from the wiring (`wiring`
   of the platform: `activeHigh` of a button, `activeLow` of an LED) is computed from the pins and
   the supplies its ports are on, the parts in series passed, and synced as the pin number; the
@@ -2844,14 +2847,15 @@ pushed again; a level holds its
 ### 4.24 Data and records — DATA
 
 The data description and the records of the measurements (`docs/DATA.md`); the architecture
-is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115 (the stages 7b-7f), not
-implemented.
+is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemented: `EDIT-DATA-1`
+for the JSON tab (stage 7b); the rest follows with the stages 7c-7f.
 
 - `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a tab of a data description, its JSON or its
-  table, runs DATA-1..14 after the JSON check (`EDIT-MODE-26`); the findings go to the
-  Diagnostics with their lines, a row goes to the line or to the cell, and the cells with findings
-  are marked until the next edit. Outside a project the rules that need it are left out.
-  *DATA.md; design*
+  table, runs DATA-1..14 on the text as edited; the findings go to the Diagnostics with their
+  lines, the programs out of sync with their files (`EDIT-PROJ-6`), a row goes to the line or to the
+  cell, and the cells with findings are marked until the next edit. A text with a JSON error
+  (`EDIT-MODE-26`) has this one finding. Outside a project, and for a description the project does not
+  link, the rules that need one are left out. *DATA.md; design*
 - `EDIT-DATA-2` SHOULD [A]: in the Markdown files of a project a symbol of a TeX formula is
   framed when a data description has a quantity of that `tex`, in the rendered view and in the
   source, each switched in Preferences > Text (both on by default), in the color of the scheme

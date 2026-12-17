@@ -37,6 +37,7 @@ platform ArduinoUno C platform-path 1 platforms/good/ArduinoUno/platform.json
     parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port IN
     method tone(unsigned hz)
   instance led13 led pin="13"
+  types int=16 long=32
   ignore build/ arduino/
 platform Console C platform-path 1 platforms/good/Console/platform.json
   any-event
@@ -54,6 +55,7 @@ platform Console C platform-path 1 platforms/good/Console/platform.json
     event CLICK
     event LONG
     method pressed() -> int
+  types int=32 long=64
   ignore build/
 platform MicrobitV1 C platform-path 1 platforms/good/MicrobitV1/platform.json
   board bbc-microbit-v1 buttonA=buttonA P0=100
@@ -76,4 +78,5 @@ platform MicrobitV1 C platform-path 1 platforms/good/MicrobitV1/platform.json
     method off()
     method set(int value)
   instance buttonA button pin="5"
+  types int=32 long=32
   ignore build/

@@ -809,6 +809,11 @@ void dumpPlatforms(EditorDocument* doc, std::ostream& os)
 		for (const PlatformInstance& i: p.instances) {
 			os << QString("  instance " + i.id + " " + i.type + valuesText(i.values)).toStdString() << std::endl;
 		}
+		if (!p.types.isEmpty()) {
+			row = "  types";
+			for (auto i = p.types.begin(); i != p.types.end(); ++i) row += " " + i.key() + "=" + QString::number(i.value());
+			os << row.toStdString() << std::endl;
+		}
 		if (!p.ignore.isEmpty()) os << "  ignore " << p.ignore.join(" ").toStdString() << std::endl;
 		for (const PlatformFinding& f: p.findings) {
 			row = QString("  finding platform-json %1:%2 ").arg(f.line).arg(f.column) +

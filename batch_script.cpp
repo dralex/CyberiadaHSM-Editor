@@ -1508,19 +1508,20 @@ static bool updateDiagramImagesVerb(CyberiadaSMEditorWindow* win, const QStringL
 }
 
 // check: F7 as == check: the broken links of a Markdown tab (EDIT-MD-8), the findings of a diagram
-// (EDIT-ARCH-15, EDIT-MODE-9, EDIT-PROJ-13)
+// (EDIT-ARCH-15, EDIT-MODE-9, EDIT-PROJ-13) and of a data description (EDIT-DATA-1)
 static bool checkVerb(CyberiadaSMEditorWindow* win, const QStringList& tokens, QString* error)
 {
 	TextDocument* text = win->currentText();
 	bool markdown = text && text->mode() == MODE_MARKDOWN;
-	if (!markdown && !win->canCheck()) {
-		*error = "check needs an active Markdown tab, an architecture, an automaton or a program of a described platform";
+	bool data = CyberiadaSMEditorWindow::canCheckData(text);
+	if (!markdown && !data && !win->canCheck()) {
+		*error = "check needs an active Markdown tab, a data description, an architecture, an automaton or a program of a described platform";
 		return false;
 	}
 	if (tokens.size() != 1) { *error = "check takes no argument"; return false; }
 	if (!markdown) {
-		QString file = win->getModel()->documentPath();
-		printFindings(win->checkDiagram(), file.isEmpty() ? QDir::currentPath() : QFileInfo(file).absolutePath());
+		QString file = data ? text->filePath() : win->getModel()->documentPath();
+		printFindings(data ? win->checkData(text) : win->checkDiagram(), file.isEmpty() ? QDir::currentPath() : QFileInfo(file).absolutePath());
 		return true;
 	}
 	QList<PluginDiagnostic> findings = win->checkMarkdown(text);

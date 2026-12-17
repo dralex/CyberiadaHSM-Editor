@@ -1,0 +1,2 @@
+== check
+3:12: [] error DATA-1 trailing comma

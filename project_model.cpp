@@ -24,8 +24,6 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QRegularExpression>
 #include <QTextDocumentFragment>
 #include <QUrl>
@@ -39,6 +37,7 @@
 #include "markdown_tools.h"
 #include "md4c.h"
 #include "project_model.h"
+#include "data_model.h"
 #include "project_root.h"
 
 static const char* const ROLE_NAMES[] = { "ontology", "architecture", "program", "data" };
@@ -49,9 +48,6 @@ static const char* const RULE_KIND = "PROJ-3";
 static const char* const RULE_OUTSIDE = "PROJ-4";
 static const char* const SEVERITY_ERROR = "error";
 static const char* const SEVERITY_WARNING = "warning";
-
-// the format of a data description without its version (docs/DATA.md)
-static const char* const DATA_FORMAT_FAMILY = "Cyberiada-Data-";
 
 // the dash or the colon between a link and its description
 static const char* const DESCRIPTION_LEAD = R"(^\s*(?:[–—-]+|:)\s*)";
@@ -245,7 +241,7 @@ bool isDataDescription(const QString& path)
 {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) return false;
-    return QJsonDocument::fromJson(file.readAll()).object().value("format").toString().startsWith(DATA_FORMAT_FAMILY);
+    return DataModel::isDataDescription(QString::fromUtf8(file.readAll()));
 }
 
 } // namespace

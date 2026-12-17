@@ -36,6 +36,7 @@
 #include "cyberiada_constants.h"
 #include "cyberiadasm_model.h"
 #include "element_library.h"
+#include "si_units.h"
 #include "timing_log.h"
 
 // a point on a drawn wire: within this distance of its route
@@ -66,13 +67,6 @@ static const char* const VOLTAGE_PARAMETER = "voltage";
 static const char* const RESERVED[] = { CYBERIADA_ARCH_RECORD_TYPE, CYBERIADA_ARCH_RECORD_NAME,
                                         CYBERIADA_ARCH_RECORD_DESCRIPTION, CYBERIADA_ARCH_RECORD_RUN,
                                         CYBERIADA_ARCH_RECORD_ARCHITECTURE };
-
-struct SiPrefix {
-    const char* prefix;
-    double factor;
-};
-static const SiPrefix SI_PREFIXES[] = { { "p", 1e-12 }, { "n", 1e-9 }, { "u", 1e-6 }, { "m", 1e-3 },
-                                        { "k", 1e3 }, { "M", 1e6 }, { "G", 1e9 } };
 
 static QString str(const std::string& s)
 {
@@ -286,19 +280,15 @@ ArchEditor::ParameterFit ArchEditor::parameterFit(const ElementParameter& parame
 
 bool ArchEditor::quantity(const QString& text, const QString& unit, double* value, QString* normalized)
 {
-    QString prefixes;
-    for (const SiPrefix& p : SI_PREFIXES) prefixes += p.prefix;
     // the prefix and the unit together: "5 m" is 5 metres, "22 k" no quantity of Ohm
     QRegularExpression pattern(unit.isEmpty() ? QString("\\A(%1)\\z").arg(NUMBER)
                                               : QString("\\A(%1)\\s*(?:([%2])?(%3))?\\z")
-                                                    .arg(NUMBER, prefixes, QRegularExpression::escape(unit)));
+                                                    .arg(NUMBER, siPrefixes(), QRegularExpression::escape(unit)));
     QRegularExpressionMatch m = pattern.match(text.trimmed());
     if (!m.hasMatch()) return false;
-    double factor = 1;
-    for (const SiPrefix& p : SI_PREFIXES) {
-        if (m.captured(2) == p.prefix) factor = p.factor;
-    }
-    *value = m.captured(1).toDouble() * factor;
+    SiUnit prefixed, base;
+    prefixed.exponent = m.captured(2).isEmpty() ? 0 : siExponent(m.captured(2).at(0));
+    *value = prefixed.convert(m.captured(1).toDouble(), base);
     *normalized = unit.isEmpty() ? m.captured(1) : m.captured(1) + " " + m.captured(2) + unit;
     return true;
 }

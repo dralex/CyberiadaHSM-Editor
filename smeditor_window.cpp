@@ -3059,8 +3059,8 @@ void CyberiadaSMEditorWindow::updateTextActions()
         << actionNextChange << actionPreviousChange << actionIgnoreWhitespace;
     for (QAction* off : diagramOnly) off->setEnabled(false);
     actionIgnoreWhitespace->setChecked(false);
-    // a Markdown text checks its links, read-only too (EDIT-MD-8)
-    actionCheck->setEnabled(text->mode() == MODE_MARKDOWN);
+    // a Markdown text checks its links, read-only too (EDIT-MD-8), a data description its rules
+    actionCheck->setEnabled(text->mode() == MODE_MARKDOWN || canCheckData(text));
     // a text compares with a text (EDIT-MODE-19)
     actionCompare->setEnabled(true);
     // a Markdown text exports its rendered pages (EDIT-MODE-18)

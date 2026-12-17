@@ -1,0 +1,24 @@
+{"format": "Cyberiada-Data-9.0",
+ "author": "nobody",
+ "quantities": {
+   "k":     {"tex": "k_s", "unit": "mV", "kind": "method", "value": 1},
+   "a":     {"tex": "N", "unit": "1", "kind": "method", "value": 1},
+   "2x":    {"tex": "x", "unit": "1", "kind": "method", "value": 2},
+   "b":     {"unit": "1", "kind": "method"},
+   "c":     {"tex": "c", "unit": "mX", "kind": "guessed", "value": "1", "uncertanty": 2},
+   "d1":    {"tex": "d_1", "unit": "1", "kind": "observed", "value": 1, "range": [2, 1]},
+   "d2":    {"tex": "d_{1}", "unit": "1", "kind": "given", "value": 1, "from": "R2.R"},
+   "d3":    {"tex": "d_3", "unit": "1", "kind": "measured", "from": "R2.R", "storage": "disk"},
+   "d4":    {"tex": "d_4", "unit": "1", "kind": "given", "from": "R2", "uncertainty": -1},
+   "d5":    7,
+   "a":     {}},
+ "code": {
+   "K_UV":  {"quantity": "k", "role": "column"},
+   "c-1":   {"quantity": "a", "role": "column"},
+   "c1":    {"quantity": "none", "role": "constant", "type": "word"},
+   "c2":    {"quantity": "a", "role": "number", "unit": "V", "scale": 0},
+   "c3":    {"quantity": "a", "role": "variable"}},
+ "stores": {
+   "local": {"driver": "csv", "path": "data"},
+   "base":  {"driver": "sqlite", "path": "data.db"},
+   "lost":  {"driver": "csv"}}}

@@ -28,6 +28,7 @@
 #include <QVector>
 
 #include "json_text.h"
+#include "cyberiada_constants.h"
 
 // the editor's own reading, not Qt's: QJsonDocument takes "\q", calls a missing comma an
 // unterminated object and gives UTF-8 offsets (docs/MODES.md, JSON)
@@ -388,6 +389,76 @@ JsonCheck checkJson(const QString& text)
     }
 }
 
+// a string token unescaped as JSON reads it
+static QString unescaped(const QString& text, const JsonToken& token)
+{
+    const QByteArray item = "[" + tokenText(text, token).toUtf8() + "]";
+    return QJsonDocument::fromJson(item).array().at(0).toString();
+}
+
+const JsonNode* JsonNode::member(const QString& name) const
+{
+    for (const JsonNode& child : children) {
+        if (kind == object && child.key == name) return &child;
+    }
+    return nullptr;
+}
+
+JsonNode readJson(const QString& text)
+{
+    if (!checkJson(text).ok) return JsonNode();
+    JsonLexer lexer(text);
+    QVector<JsonNode> open;
+    JsonNode root;
+    // the key waiting for its value
+    JsonNode member;
+    auto close = [&](const JsonNode& node) {
+        if (open.isEmpty()) root = node;
+        else open.last().children.append(node);
+    };
+    for (JsonToken token = lexer.next(); token.kind != tokenEnd; token = lexer.next()) {
+        const int end = token.start + token.length;
+        switch (token.kind) {
+        case tokenColon:
+        case tokenComma:
+            continue;
+        case tokenEndObject:
+        case tokenEndArray: {
+            JsonNode node = open.takeLast();
+            node.end = end;
+            close(node);
+            continue;
+        }
+        case tokenString:
+            if (!open.isEmpty() && open.last().kind == JsonNode::object && member.keyEnd == 0) {
+                member.key = unescaped(text, token);
+                member.keyBegin = token.start;
+                member.keyEnd = end;
+                continue;
+            }
+            break;
+        default:
+            break;
+        }
+        JsonNode node = member;
+        member = JsonNode();
+        node.begin = token.start;
+        node.end = end;
+        if (token.kind == tokenBeginObject || token.kind == tokenBeginArray) {
+            if (open.size() == JSON_DEPTH_MAX) return JsonNode();
+            node.kind = token.kind == tokenBeginObject ? JsonNode::object : JsonNode::array;
+            open.append(node);
+            continue;
+        }
+        node.text = token.kind == tokenString ? unescaped(text, token) : tokenText(text, token);
+        node.kind = token.kind == tokenString ? JsonNode::string
+                  : token.kind == tokenNumber ? JsonNode::number
+                  : node.text == "null" ? JsonNode::null : JsonNode::boolean;
+        close(node);
+    }
+    return root;
+}
+
 QStringList jsonObjectKeys(const QString& text, const QStringList& path)
 {
     // the open containers; an object reached through an array has no path
@@ -423,10 +494,8 @@ QStringList jsonObjectKeys(const QString& text, const QStringList& path)
             break;
         case tokenString:
             if (!open.isEmpty() && open.last().object && open.last().keyDue) {
-                // the key unescaped as JSON reads it
-                QByteArray item = "[" + tokenText(text, token).toUtf8() + "]";
                 Open& object = open.last();
-                object.key = QJsonDocument::fromJson(item).array().at(0).toString();
+                object.key = unescaped(text, token);
                 object.keyDue = false;
                 if (object.addressed && object.path == path) keys.append(object.key);
             }

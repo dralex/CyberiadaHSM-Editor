@@ -125,6 +125,8 @@ struct PlatformDescription {
     QList<PlatformComponent>       modules;
     QList<PlatformComponent>       drivers;
     QList<PlatformInstance>        instances;
+    // the bits of the types of C: int, long
+    QMap<QString, int>             types;
     // the lines of .gitignore
     QStringList                    ignore;
     // the file of the project HAL added, absolute; empty for none

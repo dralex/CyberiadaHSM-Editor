@@ -1,0 +1,9 @@
+{"format": "Cyberiada-Data-0.1",
+ "quantities": {
+   "R1": {"tex": "R_1", "unit": "kOhm", "kind": "given", "from": "R1.R"},
+   "T":  {"tex": "T", "unit": "ms", "kind": "method", "value": 10, "range": [20, 50],
+          "source": "data/gone.csv"}},
+ "code": {
+   "R1_OHM": {"quantity": "R1", "role": "constant", "type": "long", "unit": "Ohm"},
+   "T_S":    {"quantity": "T", "role": "constant", "type": "float", "unit": "s"},
+   "t_low":  {"quantity": "T", "role": "variable", "type": "int8_t", "unit": "us"}}}

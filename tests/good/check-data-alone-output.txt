@@ -1,0 +1,4 @@
+== check
+4:64: [] warning DATA-6 T: 10 is out of the range 20 ... 50
+5:21: [] warning DATA-9 T: no source file data/gone.csv
+9:4: [] warning DATA-7 t_low: 50000 does not fit int8_t of 8 bits

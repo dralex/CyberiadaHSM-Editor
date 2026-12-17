@@ -363,9 +363,9 @@ red outline on an element with findings):
 | Where | Findings |
 |---|---|
 | architecture | an unknown element; a required parameter missing; a driven part without a driver on the platform; a driver's port not reaching exactly one numbered board pin; a pin used by two parts; a wire on I2C pins in use; the level rules; a board or a program of another platform |
-| program | a component of a type the platform has not; an event nothing raises (`ok.CLICK` without `ok`); from stage 7 an instance, a setting or a constant that differs from the architecture or the data (PROG-4, DATA-10), a bound variable missing or of another type |
+| program | a component of a type the platform has not; an event nothing raises (`ok.CLICK` without `ok`); a constant that differs from the data (DATA-10), a bound variable missing or of another type (DATA-11); from stage 7c an instance or a setting that differs from the architecture (PROG-4) |
 | `CYBERIADA.md` | the entries (see above) |
-| `data.json` (stage 7) | the schema; the units; a representation out of its type over the range; a rounding over the uncertainty; one symbol for two quantities; a quantity's symbol missing from its ontology section |
+| `data.json` | the schema; the units; a representation out of its type over the range; a rounding over the uncertainty; one symbol for two quantities; a quantity's symbol missing from its ontology section |
 
 **Batch**:
 
@@ -376,7 +376,7 @@ red outline on an element with findings):
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts are `architecture`, `program`, `data`, `ontology`, `git`, `gitignore` |
 | `project architecture` | Architecture: the one that runs the active program, else its implicit view |
 | `project create-architecture [<file>] [link=no]` | from the active program |
-| `check` | F7 of an architecture, an automaton or a program tab |
+| `check` | F7 of an architecture, an automaton, a program or a data description tab |
 | `--dump-platforms`, `--dump-context` | the platforms found; what the active program sees |
 | `project record --simulator <scenario>`, `project import-record`, `--dump-record` | the records (DATA.md) |
 | `new-element <type> <id> [x y]`, `rename-element <id> <new id>`, `set-param <element> <name> <value>` | the architecture |

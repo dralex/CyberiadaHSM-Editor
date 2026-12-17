@@ -1,0 +1,34 @@
+== check
+3:4: [] error DATA-2 the quantity 'k' is in schema.json too
+6:21: [] error DATA-2 N: the symbol N is of a in schema.json too
+17:24: [] warning DATA-9 T: no source file data/gone.csv
+17:53: [] warning DATA-9 T: docs/ontology.md#the-scale has no symbol T
+19:63: [] warning DATA-9 S: no heading for docs/ontology.md#the-loss
+21:54: [] warning DATA-9 L: no ontology file docs/gone.md
+23:69: [] error DATA-4 R_two: 'R1' is in circuit-arch.graphml and in load-arch.graphml, name the file
+24:69: [] error DATA-4 R_no: no architecture of the project has the element 'R9'
+25:69: [] error DATA-4 R_arc: meter.graphml is not an architecture of the project
+26:69: [] error DATA-4 R_in: load-arch.graphml has no element 'R2'
+27:69: [] error DATA-4 R_par: the element 'R2' (resistor) has no parameter 'colour'
+28:69: [] error DATA-4 R_set: R3.R is not set
+29:64: [] error DATA-4 A: display.address is '0x27', not a number
+30:67: [] error DATA-3 V2: R2.R is '10 kOhm', the quantity is in mV
+31:68: [] warning DATA-6 R_out: 10000 is out of the range 0 ... 4700
+33:4: [] error DATA-2 the code name 'K_UV' is in schema.json too
+35:4: [] info DATA-12 K_MV: no program uses the constant
+36:4: [] info DATA-12 T_MS: no program uses the constant
+37:4: [] warning DATA-7 S_MS: 100000 does not fit int of 16 bits on ArduinoUno
+38:4: [] warning DATA-8 L_M: 0 is 0 m, more than 0.01 from 0.4
+39:4: [] warning DATA-7 L_MM: 400 does not fit int8_t of 8 bits
+40:4: [] error DATA-5 W_W: the quantity W has no value
+41:4: [] error DATA-5 N_MAX: a constant of the observed quantity N
+45:4: [] warning DATA-7 n_low: 1023U does not fit uint8_t of 8 bits
+46:4: [] warning DATA-7 u_mv: 40000 does not fit int of 16 bits on ArduinoUno
+48:4: [] warning DATA-11 u_lost: no program has the variable
+bench.graphml: [idle] warning DATA-10 K_UV is not among the constants, values.json gives 4883L
+bench.graphml: [cinit] warning DATA-11 n is declared as uint16_t, values.json has it as int
+bench.graphml: [cinit] warning DATA-11 n_low is declared as uint16_t [], values.json has it as uint8_t
+bench.graphml: [idle] warning DATA-11 u_sum is not declared, values.json has it as unsigned long
+meter.graphml: [cconst] warning DATA-10 R2_OHM/ 22000L is out of sync, values.json gives 10000L
+meter.graphml: [cconst] warning DATA-10 L_M is not among the constants, values.json gives 0
+meter.graphml: [cinit] warning DATA-11 n_low is not declared, values.json has it as uint8_t

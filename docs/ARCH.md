@@ -712,8 +712,9 @@ findings `{rule, severity, file, element, line, column, message}`.
 | DATA-1..15 | of the rule | the rules of a data description and of the records ([DATA.md](DATA.md), Checks); DATA-10 and DATA-11 are reported in the program |
 
 * Without a description of the platform ARCH-11..14, `arch-board`, PROG-2..4 are left out.
-* PROG-4 and DATA-1..15 are stage 7b and 7c. PROG-4, DATA-10 and DATA-11 need a project: F7 in a program
-  compares it with the architectures and the data of its project.
+* DATA-14 and DATA-15 are stage 7e, PROG-4 is stage 7c. PROG-4, DATA-10 and DATA-11 need a project: F7
+  in a program compares it with the architectures and the data of its project, F7 in a data description
+  tells the programs that differ from it.
 * Document > Check (F7) works in an architecture tab and in a state machine tab whose `platform/` is
   described, and from stage 7b in both tabs of a data description. Project > Check Project (Shift+F7) checks
   `CYBERIADA.md`, every architecture, program and data entry and the programs of `run/`, each file once.
@@ -729,8 +730,16 @@ findings `{rule, severity, file, element, line, column, message}`.
 
 **DataModel** (`data_model.h`). A data description read from its text, without a GUI: the
 quantities, the code entries and the stores in the order of the text, each value with its range
-there, so a finding has its line and an edit its place. It computes the value of a quantity (its
-own or `from` the architecture), the literal of a constant and the programs that contain a name.
+there, so a finding has its line and an edit its place. It gives the literal of a constant from the
+value of its quantity; the rules of the format are its own (DATA-1..3, 13).
+
+```
+ data.json ─ readJson() ─► DataModel ──┐          json_text.h      the values with their places
+                                       ├► Checks  si_units.h       mV, kOhm, %, deg: the conversion
+ the programs ───────────► ProgramCode ┤          program_code.h   the names used, the types declared,
+ the architectures ► ArchLayout (from) ┤                           the constants of a machine
+ the ontology ► the formulas ──────────┘          tex_symbol.h     a symbol in a formula
+```
 
 ```
  TextDocument: the text, the undo stack, the file, the disk state         the tabs [JSON] and [table]
@@ -741,6 +750,8 @@ own or `from` the architecture), the literal of a constant and the programs that
       one undo step                                  (json_text.h: only the characters of the value)
 ```
 
+* A description links the project it is in; a JSON that names the format and is not linked is checked
+  alone, as outside a project.
 * `DataDocument` is an `EditorDocument` over the `TextDocument` of its file: the path, the undo
   stack, the clean state, the save, the reload, the disk state and the read-only flag are those of
   the text. The `TextDocument` lives while one of its tabs is open; the window closes, saves and
@@ -887,9 +898,9 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 5 | ProjectModel, the Project dock and menu, New Project, Open Project | 1; done |
 | 6 | 6b the platforms of hsm-to-c, done; 6c PlatformCatalog, ExecutionContext, done; 6d Checks with Check Project, done; 6e the implicit view, Create Architecture, done | 4, document 6 |
 | 7a | the design of the data screen; the specs | 6; done |
-| 7b | JsonEdit, DataModel, DATA-1..13 in F7 and Check Project | 7a |
+| 7b | DataModel, ProgramCode, DATA-1..13 in F7 and Check Project; done | 7a |
 | 7c | the active level in the drivers of hsm-to-c; SyncEngine, Sync Configuration..., PROG-4, the marks *out of sync* | 7b |
-| 7d | the table tab, the Properties of a data description | 7b, 7c (the literals, the states of the programs) |
+| 7d | JsonEdit, the table tab, the Properties of a data description | 7b, 7c (the literals, the states of the programs) |
 | 7e | the scenario of the hsm-to-c session; the protocol 2, the Recorder, CsvStore, the record tab, DATA-14, DATA-15 | 7b |
 | 7f | the Records tab; JKQtPlotter, the plots | 7e |
 | 8 | the frames of the formalised quantities (`EDIT-DATA-2`) | 7b |

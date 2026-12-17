@@ -2,8 +2,8 @@
 
 **Document version:** 0.3 (2026-12-17), the two tabs of a data description with the table, the
 Records tab with the plots, the columns of a record written with their table; 0.2 (2026-12-15),
-`from` in a project of several architectures; 0.1 (2026-12-13), the records and the stores;
-specified, not implemented (the stages 7b-7f of [ARCH.md](ARCH.md)).
+`from` in a project of several architectures; 0.1 (2026-12-13), the records and the stores. The
+checks DATA-1..13 are implemented, the rest is specified (the stages 7c-7f of [ARCH.md](ARCH.md)).
 
 The data description (`data.json`, the `data` role of `CYBERIADA.md`) is the registry of the
 **quantities** of a project and of their **representations in code**. It holds facts: the
@@ -400,7 +400,7 @@ until the next edit.
 
 | Rule | Severity | Finding |
 |---|---|---|
-| DATA-1 | error | the schema: the format, a missing required field, an unknown kind, a role or a type; a `value` of an `observed` or `derived` quantity; `value` together with `from` |
+| DATA-1 | error | the JSON; the schema: the format, a missing required field, a field of another JSON type, an unknown kind, a role, a type or a storage; a code entry of no quantity of the file; a `value` of an `observed` or `derived` quantity; a `from` of a quantity that is not `given`, or together with `value`; an unknown field is a warning |
 | DATA-2 | error | an id or a code name that is not a formal name; a quantity id, a symbol or a code name used twice in the project |
 | DATA-3 | error | an unknown unit; a code unit of another dimension than its quantity's; a `from` parameter of another dimension |
 | DATA-4 | error | `from` naming an element or a parameter no architecture of the project has; a short `from` whose element several of them have; a file that is not an architecture of the project |
@@ -416,8 +416,22 @@ until the next edit.
 | DATA-14 | warning | a `record:` source naming no record |
 | DATA-15 | warning | a record: a column without an entry; the build `unknown` or with `+`; the build differing from the project's commit |
 
-The symbols are compared after dropping spaces and the braces of a one-token group: `R_{1}`
-is `R_1`.
+* The symbols are compared after dropping spaces and the braces of a one-token group: `R_{1}`
+  is `R_1`. A symbol is looked for in the formulas of its section, its subsections included, not in
+  the subscripts and the words of other symbols: `T` is neither in `T_0` nor in `x_T` nor in
+  `\mathrm{TTL}`.
+* A `source` is a file when it is a path without spaces that ends with a suffix (`data/cal.csv`);
+  another text (`опыт 1.4`) is not checked.
+* The names are looked for in the code of the programs: the actions, the guards and the formal
+  comments that are no components, without the comments and the strings of the language.
+* DATA-7 takes the sizes of `int` and `long` from the platforms of the programs that use the name,
+  of every program when none does, the smallest one; without a described platform only the types of a
+  fixed size are checked.
+* DATA-10 and DATA-11 are told in the program: at its `constants`, at the code with the name. A
+  variable that no program names is told in the data description. The constants and the types are
+  checked in the C programs; a constant that does not fit its type (DATA-7) is not compared.
+* The programs are the entries of the project and those of `run/` of its architectures. Outside a
+  project DATA-4, DATA-10, DATA-11 and DATA-12 are left out, and a quantity with `from` has no value.
 
 ## Example: module 1
 

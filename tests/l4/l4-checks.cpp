@@ -45,6 +45,7 @@
 
 static const char* const FAULTS = "projects/faults/";
 static const char* const BOX = "projects/box/";
+static const char* const DATA = "projects/data/";
 
 // the columns of the Diagnostics
 enum { columnElement = 2, columnLine = 3, columnMessage = 4, columnFile = 5 };
@@ -73,6 +74,7 @@ private slots:
 	void test_file_column();
 	void test_check_project();
 	void test_project_edit();
+	void test_data();
 
 private:
 	static QTreeWidget* list(CyberiadaSMEditorWindow& window) { return window.pluginDock()->diagnostics(); }
@@ -264,6 +266,55 @@ void TestChecks::test_project_edit()
 	QVERIFY(grey(own));
 	QVERIFY(!grey(other));
 	QCOMPARE(marked(window, QStringList() << "pc" << "v5"), QStringList());
+}
+
+// F7 of a data description (EDIT-DATA-1): the text as edited, the rows of its lines and of the
+// programs that differ from it, the texts of the open tabs in the check of the project
+void TestChecks::test_data()
+{
+	CyberiadaSMEditorWindow window;
+	QVERIFY(open(window, "texts/settings.json"));
+	QVERIFY(!window.actionCheck->isEnabled());
+	QVERIFY(open(window, QString(DATA) + "values.json"));
+	QVERIFY(window.actionCheck->isEnabled());
+	window.actionCheck->trigger();
+	QVERIFY(!list(window)->isColumnHidden(columnFile));
+	// the order of the two constants out of sync in the program is that of the data
+	QTreeWidgetItem* program = row(list(window), "meter.graphml", "cconst");
+	QVERIFY(program && program->text(columnMessage).startsWith("R2_OHM/ 22000L"));
+	QTreeWidgetItem* own = row(list(window), QString(), QString());
+	QVERIFY(own && own->text(columnMessage).startsWith("T: "));
+	TextDocument* text = window.currentText();
+	emit list(window)->itemClicked(own, 0);
+	QCOMPARE(text->editor()->textCursor().blockNumber() + 1, own->text(columnLine).toInt());
+
+	// an edit greys the rows, the next check reads it, the one of the program too
+	const QString before = text->text();
+	QVERIFY(text->replaceText(QString(before).replace("\"from\": \"R2.R\",\n             \"ontology\"",
+	                                                   "\"value\": 22,\n             \"ontology\""), "edit"));
+	QVERIFY(text->text() != before);
+	QVERIFY(grey(own));
+	window.actionCheck->trigger();
+	program = row(list(window), "meter.graphml", "cconst");
+	QVERIFY(program && program->text(columnMessage).startsWith("L_M "));
+	emit list(window)->itemClicked(program, 0);
+	QCOMPARE(absolute(window.getModel()->documentPath()), absolute(QString(DATA) + "meter.graphml"));
+	QVERIFY(window.actionCheck->isEnabled());
+	window.actionCheck->trigger();
+	program = row(list(window), QString(), "cconst");
+	QVERIFY(program && program->text(columnMessage).startsWith("L_M "));
+	window.findChild<QAction*>("actionCheckProject")->trigger();
+	program = row(list(window), "meter.graphml", "cconst");
+	QVERIFY(program && program->text(columnMessage).startsWith("L_M "));
+	QVERIFY(!entry(window, "The values")->text(ProjectView::columnMarker).isEmpty());
+
+	// a broken text is still the data description
+	text->undoStack()->undo();
+	QVERIFY(open(window, QString(DATA) + "broken.json"));
+	QVERIFY(window.actionCheck->isEnabled());
+	window.actionCheck->trigger();
+	QCOMPARE(list(window)->topLevelItemCount(), 1);
+	QCOMPARE(list(window)->topLevelItem(0)->text(columnLine), QString("3"));
 }
 
 QTEST_MAIN(TestChecks)

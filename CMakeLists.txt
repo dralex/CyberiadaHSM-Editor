@@ -184,6 +184,10 @@ add_library(CyberiadaEditorCore STATIC
   svg_markers.h svg_markers.cpp
   code_editor.h code_editor.cpp
   json_text.h json_text.cpp
+  si_units.h si_units.cpp
+  tex_symbol.h tex_symbol.cpp
+  data_model.h data_model.cpp
+  program_code.h program_code.cpp
   element_library.h element_library.cpp
   platform_catalog.h platform_catalog.cpp
   execution_context.h execution_context.cpp
@@ -193,7 +197,7 @@ add_library(CyberiadaEditorCore STATIC
   project_maker.h project_maker.cpp
   project_view.h project_view.cpp
   arch_reference.h arch_reference.cpp
-  project_checks.h project_checks.cpp
+  project_checks.h project_checks.cpp project_checks_data.cpp
   implicit_architecture.h implicit_architecture.cpp
   implicit_bar.h implicit_bar.cpp
   arch_layout.h arch_layout.cpp

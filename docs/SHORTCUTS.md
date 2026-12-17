@@ -69,7 +69,7 @@ have before 0.62.
 | | Close Panel | `Esc`, which returns to the Select tool among its steps | *new* (0.8, `EDIT-KEYS-13`) |
 | | Preferences | `Ctrl+I` | |
 | Document | Properties | `Alt+Return` | *new* |
-| | Check | `F7` | *new* |
+| | Check | `F7` | *new* (of a data description from 0.116, `EDIT-DATA-1`) |
 | | Next Change, Previous Change | `Alt+Down`, `Alt+Up` | *new* (0.2) |
 | Project | the menu | `Alt+P` (the mnemonic) | *new* (0.10, `EDIT-PROJ-3`) |
 | | Check Project | `Shift+F7` | *new* (0.11, `EDIT-PROJ-6`) |

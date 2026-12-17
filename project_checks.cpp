@@ -117,7 +117,7 @@ struct Uses {
 
 } // namespace
 
-ProjectChecks::ProjectChecks(const OpenDocuments& tabs): tabs(tabs)
+ProjectChecks::ProjectChecks(const OpenDocuments& tabs, const OpenTexts& texts): tabs(tabs), texts(texts)
 {
 }
 
@@ -166,11 +166,14 @@ QList<CheckFinding> ProjectChecks::checkArchitecture(const Cyberiada::Document* 
     return findings;
 }
 
-QList<CheckFinding> ProjectChecks::checkProgram(const Cyberiada::Document* document, const QString& path)
+QList<CheckFinding> ProjectChecks::checkProgram(const Cyberiada::Document* document, const QString& path,
+                                                const ProjectModel& project)
 {
     findings.clear();
+    readProject(project);
     file = cleanFile(path);
     program(document);
+    programData(file);
     return findings;
 }
 
@@ -178,6 +181,7 @@ QList<CheckFinding> ProjectChecks::checkProject(const ProjectModel& project)
 {
     findings.clear();
     if (!project.isValid()) return findings;
+    readProject(project);
     for (const ProjectFinding& f : project.findings()) {
         CheckFinding c;
         c.rule = f.rule;
@@ -208,12 +212,14 @@ QList<CheckFinding> ProjectChecks::checkProject(const ProjectModel& project)
         }
         if (!doc->is_architecture()) {
             program(doc);
+            programData(file);
             continue;
         }
         programs.clear();
         architecture(doc);
         queue << programs;
     }
+    for (int i = 0; i < dataFiles.size(); i++) data(dataFiles.at(i), dataFiles.mid(0, i));
     return findings;
 }
 
