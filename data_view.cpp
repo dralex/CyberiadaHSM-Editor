@@ -89,6 +89,15 @@ int markWidth()
     return QFontMetrics(QApplication::font()).horizontalAdvance(OUT_OF_SYNC);
 }
 
+// the place of the tick of a cell, 0 for a cell without one
+int tickWidth(const QStyleOptionViewItem& item)
+{
+    if (!(item.features & QStyleOptionViewItem::HasCheckIndicator)) return 0;
+    const QStyle* style = item.widget ? item.widget->style() : QApplication::style();
+    return style->pixelMetric(QStyle::PM_IndicatorWidth, &item, item.widget) +
+           2 * style->pixelMetric(QStyle::PM_CheckBoxLabelSpacing, &item, item.widget);
+}
+
 // the places of the icons of a cell
 QList<QRect> iconRects(const QList<DataPrograms>& programs, const QRect& cell)
 {
@@ -173,6 +182,7 @@ void DataCellDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     const QStyle* style = item.widget ? item.widget->style() : QApplication::style();
     const QString text = item.text;
     const bool formula = index.data(DataTreeModel::FormulaRole).toBool() && !text.isEmpty();
+    const int tick = tickWidth(item);
     if (formula) item.text.clear();
     style->drawControl(QStyle::CE_ItemViewItem, &item, painter, item.widget);
 
@@ -184,7 +194,7 @@ void DataCellDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     if (formula) {
         const MathBox& box = MathRenderer::instance().render(text, false, item.font, color);
         const qreal top = item.rect.top() + (item.rect.height() - box.ascent - box.descent) / 2;
-        painter->drawPicture(QPointF(item.rect.left() + CELL_MARGIN, top + box.ascent), box.picture);
+        painter->drawPicture(QPointF(item.rect.left() + tick + CELL_MARGIN, top + box.ascent), box.picture);
     }
     const QList<DataPrograms> programs = byFile(index);
     const QList<QRect> rects = iconRects(programs, item.rect);
@@ -212,7 +222,9 @@ QSize DataCellDelegate::sizeHint(const QStyleOptionViewItem& option, const QMode
     if (index.data(DataTreeModel::FormulaRole).toBool()) {
         const MathBox& box = MathRenderer::instance().render(index.data().toString(), false, option.font,
                                                              option.palette.color(QPalette::Text));
-        size = QSize(qCeil(box.width) + 2 * CELL_MARGIN, qMax(size.height(), qCeil(box.ascent + box.descent) + 2 * CELL_MARGIN));
+        QStyleOptionViewItem item = option;
+        initStyleOption(&item, index);
+        size = QSize(tickWidth(item) + qCeil(box.width) + 2 * CELL_MARGIN, qMax(size.height(), qCeil(box.ascent + box.descent) + 2 * CELL_MARGIN));
     }
     const QList<QRect> rects = iconRects(byFile(index), QRect());
     if (!rects.isEmpty()) size.setWidth(rects.last().right() + CELL_MARGIN);

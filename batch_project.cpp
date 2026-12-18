@@ -30,6 +30,7 @@
 #include "batch_plugin.h"
 #include "batch_project.h"
 #include "batch_session.h"
+#include "ontology_symbols.h"
 #include "plugin_runner.h"
 #include "project_files.h"
 #include "project_maker.h"
@@ -38,6 +39,7 @@
 #include "records_document.h"
 #include "smeditor_window.h"
 #include "sync_engine.h"
+#include "tex_symbol.h"
 
 bool isProjectVerb(const QString& cmd)
 {
@@ -119,6 +121,77 @@ static bool runSync(CyberiadaSMEditorWindow* win, const QStringList& items, QStr
 		if (r.ticked()) chosen << r;
 	}
 	return win->applySync(chosen, error);
+}
+
+// == data from the ontology: the rows of Update Data..., x ticked, - one that cannot be applied,
+// with its reason, else the section
+static void printOntologyRows(const QList<OntologyRow>& rows, const QString& notice)
+{
+	auto shown = [](const QString& text) { return text.isEmpty() ? QString("-") : text; };
+	printf("== data from the ontology\n");
+	if (!notice.isEmpty()) printf("%s\n", qPrintable(notice));
+	if (rows.isEmpty()) printf("none\n");
+	for (const OntologyRow& r : rows) {
+		if (r.change == OntologyRow::added) {
+			printf("[ ] new %s: %s %s %s %s (%s)\n", qPrintable(r.tex), qPrintable(r.id), qPrintable(shown(r.kind)),
+				   qPrintable(shown(r.number)), qPrintable(shown(r.unit)), qPrintable(r.sectionText()));
+			continue;
+		}
+		printf("[%s] %s %s %s: %s -> %s (%s)\n", r.ticked() ? "x" : r.problem.isEmpty() ? " " : "-",
+			   qPrintable(r.label), qPrintable(r.id), qPrintable(r.changeText()), qPrintable(shown(r.now)),
+			   qPrintable(shown(r.next)), qPrintable(r.problem.isEmpty() ? r.sectionText() : r.problem));
+	}
+	fflush(stdout);
+}
+
+// project update-data [dry-run] [<quantity>...]
+static bool runUpdateData(CyberiadaSMEditorWindow* win, QStringList items, QString* error)
+{
+	const bool dry = items.value(0) == "dry-run";
+	if (dry) items.removeFirst();
+	if (!win->project().isValid()) { *error = "project update-data needs a file of a project"; return false; }
+	QString notice;
+	const QList<OntologyRow> rows = win->ontologyRows(&notice);
+	printOntologyRows(rows, notice);
+	QList<OntologyRow> chosen;
+	QStringList unknown = items;
+	for (const OntologyRow& r : rows) {
+		if (r.change == OntologyRow::added) continue;
+		const bool named = items.contains(r.id);
+		if (named && !r.problem.isEmpty()) { *error = r.id + ": " + r.problem; return false; }
+		unknown.removeAll(r.id);
+		if (named || (items.isEmpty() && r.ticked())) chosen << r;
+	}
+	if (!unknown.isEmpty()) { *error = "the ontology changes nothing of " + unknown.join(", "); return false; }
+	return dry || win->applyOntology(chosen, error);
+}
+
+// project add-quantity <symbol> [kind=] [unit=] [value=] [id=] [title=] [to=<data description>]
+static bool runAddQuantity(CyberiadaSMEditorWindow* win, const QStringList& items, QString* error)
+{
+	if (!win->project().isValid()) { *error = "project add-quantity needs a file of a project"; return false; }
+	if (items.isEmpty()) { *error = "project add-quantity needs a symbol of the ontology"; return false; }
+	for (OntologyRow row : win->ontologyRows()) {
+		if (row.change != OntologyRow::added || texSymbolKey(row.tex) != texSymbolKey(items.first())) continue;
+		bool valued = false;
+		for (const QString& item : items.mid(1)) {
+			const int eq = item.indexOf('=');
+			const QString key = item.left(eq), value = item.mid(eq + 1);
+			if (eq > 0 && key == "kind") row.kind = value;
+			else if (eq > 0 && key == "unit") row.unit = value;
+			else if (eq > 0 && key == "value") { row.number = value; valued = true; }
+			else if (eq > 0 && key == "id") row.id = value;
+			else if (eq > 0 && key == "title") row.title = value;
+			else if (eq > 0 && key == "to") row.file = ProjectFiles::clean(value);
+			else { *error = "project add-quantity takes kind=, unit=, value=, id=, title= and to=, not " + item; return false; }
+		}
+		// the value the text gives a constant
+		if (DataQuantity::isComputed(row.kind) && !valued) row.number.clear();
+		*error = OntologySymbols::missing(row);
+		return error->isEmpty() && win->applyOntology(QList<OntologyRow>() << row, error);
+	}
+	*error = "the ontology introduces no " + items.first() + " without a quantity";
+	return false;
 }
 
 // the recording told by the request; waits for its end
@@ -241,6 +314,8 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 		printFindings(win->checkProject(), win->project().folder());
 		return true;
 	}
+	if (verb == "update-data") return runUpdateData(win, items.mid(2), error);
+	if (verb == "add-quantity") return runAddQuantity(win, items.mid(2), error);
 	if (verb == "sync") return runSync(win, items.mid(2), error);
 	if (verb == "record" || verb == "import-record") return runRecord(win, items.mid(2), verb == "import-record", error);
 	if (verb == "records") {
@@ -264,6 +339,6 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 		if (!notice.isEmpty()) fprintf(stderr, "%s\n", qPrintable(notice));
 		return true;
 	}
-	*error = "project needs open, new, check, sync, record, import-record, records, architecture or create-architecture";
+	*error = "project needs open, new, check, update-data, add-quantity, sync, record, import-record, records, architecture or create-architecture";
 	return false;
 }

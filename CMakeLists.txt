@@ -193,6 +193,7 @@ add_library(CyberiadaEditorCore STATIC
   data_description.h data_description.cpp
   data_context.h data_context.cpp
   quantity_symbols.h quantity_symbols.cpp
+  ontology_symbols.h ontology_symbols.cpp
   data_tree_model.h data_tree_model.cpp
   data_table_model.h data_table_model.cpp
   data_stores_model.h data_stores_model.cpp
@@ -300,6 +301,7 @@ add_library(CyberiadaEditorCore STATIC
   dialogs/new_project_dialog.h dialogs/new_project_dialog.cpp
   dialogs/create_architecture_dialog.h dialogs/create_architecture_dialog.cpp
   dialogs/sync_dialog.h dialogs/sync_dialog.cpp
+  dialogs/data_update_dialog.h dialogs/data_update_dialog.cpp
   dialogs/file_dialog.h dialogs/file_dialog.cpp
   dialogs/open_file_dialog.h dialogs/open_file_dialog.cpp dialogs/open_file_dialog.ui
   dialogs/save_file_dialog.h dialogs/save_file_dialog.cpp dialogs/save_file_dialog.ui

@@ -1,6 +1,7 @@
 == check
 3:4: [] error DATA-2 the quantity 'k' is in schema.json too
 6:21: [] error DATA-2 N: the symbol N is of a in schema.json too
+8:4: [] info DATA-17 U_in: the ontology has it in docs/ontology.md#the-scale
 17:24: [] warning DATA-9 T: no source file data/gone.csv
 17:53: [] warning DATA-9 T: docs/ontology.md#the-scale has no symbol T
 19:24: [] warning DATA-14 S: no record meter-2026-12-10

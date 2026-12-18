@@ -42,6 +42,8 @@ struct SiUnit {
     bool isValid() const { return !dimension.isEmpty(); }
     // case matters: mW is no MW
     static SiUnit read(const QString& unit);
+    // the unit as a text writes it, kOhm of k\u03A9 and of its Russian name; empty for none
+    static QString written(const QString& word);
     // every unit it reads: the base ones, those with a prefix after their own
     static QStringList names();
     // the value in another unit of the dimension

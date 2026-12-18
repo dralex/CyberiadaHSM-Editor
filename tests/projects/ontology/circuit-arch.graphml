@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-Architecture-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+    <graph id="G0" edgedefault="directed">
+    <node id="meta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">name/ The circuit
+
+platform/ ArduinoUno</data>
+    </node>
+    <node id="uno">
+      <data key="dName">uno</data>
+      <data key="dData">type/ arduino-uno-r3</data>
+      <data key="dGeometry"><rect x="300" y="200" width="420" height="200"/></data>
+      <graph id="uno:">
+        <node id="uno:A4"><data key="dVertex">port</data><data key="dName">A4</data></node>
+        <node id="uno:A5"><data key="dVertex">port</data><data key="dName">A5</data></node>
+        <node id="uno:A1"><data key="dVertex">port</data><data key="dName">A1</data></node>
+        <node id="uno:GND"><data key="dVertex">port</data><data key="dName">GND</data></node>
+        <node id="uno:5V"><data key="dVertex">port</data><data key="dName">5V</data></node>
+      </graph>
+    </node>
+    <node id="R1">
+      <data key="dName">R1</data>
+      <data key="dData">type/ resistor
+
+R/ 22 kOhm</data>
+      <data key="dGeometry"><rect x="0" y="0" width="90" height="60"/></data>
+      <graph id="R1:">
+        <node id="R1:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R1:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="R2">
+      <data key="dName">R2</data>
+      <data key="dData">type/ resistor
+
+R/ 10 kOhm</data>
+      <data key="dGeometry"><rect x="150" y="0" width="90" height="60"/></data>
+      <graph id="R2:">
+        <node id="R2:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+        <node id="R2:2"><data key="dVertex">port</data><data key="dName">2</data></node>
+      </graph>
+    </node>
+    <node id="display">
+      <data key="dName">display</data>
+      <data key="dData">type/ lcd1602-i2c
+
+address/ 0x27</data>
+      <data key="dGeometry"><rect x="300" y="0" width="140" height="80"/></data>
+      <graph id="display:">
+        <node id="display:SDA"><data key="dVertex">port</data><data key="dName">SDA</data></node>
+        <node id="display:SCL"><data key="dVertex">port</data><data key="dName">SCL</data></node>
+      </graph>
+    </node>
+    <edge id="w1" source="R1:2" target="uno:A1"/>
+    <edge id="w2" source="R2:1" target="uno:A1"/>
+    <edge id="w3" source="R2:2" target="uno:GND"/>
+    <edge id="w4" source="R1:1" target="uno:5V"/>
+    <edge id="w5" source="display:SDA" target="uno:A4"/>
+    <edge id="w6" source="display:SCL" target="uno:A5"/>
+  </graph>
+</graphml>

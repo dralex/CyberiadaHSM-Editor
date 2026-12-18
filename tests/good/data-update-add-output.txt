@@ -1,0 +1,52 @@
+== data from the ontology
+[ ] values.json b symbol: b_0 -> q (The scale)
+[x] values.json U section: - -> docs/ontology.md#the-scale (The scale)
+[x] values.json R1 section: docs/ontology.md#the-resistors -> docs/ontology.md#the-divider (The divider)
+[-] values.json R2 value: 10 kOhm -> 4.7 kOhm (change R2.R or the text)
+[ ] values.json T value: 10 ms -> 20 ms (The series)
+[ ] values.json f value: - -> 50 Hz (The series)
+[ ] values.json p value: 10 ± 0.5 % -> 12.5 ± 0.5 % (The series)
+[-] values.json W gone: W -> - (the ontology has no symbol W)
+[x] more.json S section: - -> docs/ontology.md#the-series (The series)
+[ ] new x_\text{bar}: x_bar_2 - - - (The new ones)
+[ ] new \alpha: alpha - - - (The new ones)
+[ ] new V_2: V2 given -5 mV (The new ones)
+[ ] new V_1: V1 given 3 - (The new ones)
+== tabs
+count: 3
+0 values.json* json
+1 values.json* data
+2 more.json* data active
+== data
+file: more.json
+modified: yes
+error: none
+n | n |  | 100 | 1 | method
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-series
+  (+ new code name)
+S | S | Used in a law |  | 1 | derived
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+g | g | No value |  | 1 | measured
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md
+  (+ new code name)
+h | h |  | 1.25 | m | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/method.md#the-method
+  (+ new code name)
+(+ new quantity)
+== properties
+Format | Cyberiada-Data-0.1
+Stores
+  local | (default)
+    Driver | csv
+    Path | data
+    Records | 0
+  (+ new store)

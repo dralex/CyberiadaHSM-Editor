@@ -764,6 +764,8 @@ add_check_test(data-values projects/data/values.json)
 add_check_test(data-broken projects/data/broken.json)
 add_check_test(data-program projects/data/meter.graphml)
 add_check_test(data-alone texts/measurements.json)
+add_check_test(data-ontology projects/ontology/CYBERIADA.md)
+add_check_test(data-pages projects/ontology/more.json)
 add_check_test(json-reject texts/settings.json)
 add_check_test(undescribed-reject diagrams/hierarchy.graphml)
 add_check_test(outside-reject diagrams/hierarchy.graphml)
@@ -843,6 +845,17 @@ add_data_test(read-only-reject projects/sync/data.json)
 add_data_test(kind-reject projects/sync/data.json)
 add_data_test(store-reject projects/sync/data.json)
 add_data_test(mode-reject projects/sync/data.json)
+# the data updated from the ontology (EDIT-DATA-15, 16)
+add_data_test(update-dry projects/ontology/CYBERIADA.md)
+add_data_test(update-apply projects/ontology/values.json)
+add_data_test(update-add projects/ontology/values.json)
+add_data_test(update-value-reject projects/ontology/values.json)
+add_data_test(update-unknown-reject projects/ontology/values.json)
+add_data_test(update-kind-reject projects/ontology/values.json)
+add_data_test(update-unit-reject projects/ontology/values.json)
+add_data_test(update-symbol-reject projects/ontology/values.json)
+add_data_test(update-id-reject projects/ontology/values.json)
+add_data_test(update-outside-reject diagrams/hierarchy.graphml)
 add_data_test(text-reject texts/settings.json)
 add_data_test(diagram-reject projects/sync/box.graphml)
 
@@ -1592,6 +1605,7 @@ add_executable(l4
   l4/l4-colors.cpp
   l4/l4-data-edit.cpp
   l4/l4-data-table.cpp
+  l4/l4-data-update.cpp
   l4/l4-data.cpp
   l4/l4-dialog.cpp
   l4/l4-disk.cpp
@@ -1667,6 +1681,7 @@ add_l4_test(json)
 add_l4_test(data)
 add_l4_test(data-edit)
 add_l4_test(data-table)
+add_l4_test(data-update)
 add_l4_test(quantities)
 add_l4_test(markdown-tools)
 add_l4_test(markdown-outline)

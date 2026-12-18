@@ -1,13 +1,13 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.8 (2026-12-18), the update of the data from the ontology specified (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
+**Document version:** 0.9 (2026-12-18), the update of the data from the ontology implemented (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.8 (2026-12-18), the same specified; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
 of the records, the intervals, the batch verb `plot`; 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
 DATA-15 implemented (stage 7e): the lines of a device exact, the scale of a column, the import; 0.4
 (2026-12-17), the table, the Properties and the batch verbs implemented (stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
 Records tab with the plots, the columns of a record written with their table; 0.2 (2026-12-15),
 `from` in a project of several architectures; 0.1 (2026-12-13), the records and the stores. The
 checks, the sync of the constants, the two tabs, the recordings and the Records tab are implemented
-(the stages 7b to 7f of [ARCH.md](ARCH.md)).
+(the stages 7b to 8b of [ARCH.md](ARCH.md)).
 
 The data description (`data.json`, the `data` role of `CYBERIADA.md`) is the registry of the
 **quantities** of a project and of their **representations in code**. It holds facts: the
@@ -349,8 +349,8 @@ that name it. A store removed keeps its records on the disk.
 | `new-code <name> <quantity> <role> [<type>]`, `rename-code <name> <new name>`, `set-code <name> <field> [<value>]` | |
 | `new-store <id> <driver> <path>`, `rename-store <id> <new id>`, `set-store <id> <field> <value>`, `default-store <id>` | |
 | `delete-quantity <id>`, `delete-code <name>`, `delete-store <id>` | |
-| `project update-data [dry-run] [<quantity>...]` | Update Data...: prints the rows (`== data from the ontology`, or `none`), `[x] <quantity> <change>: <now> -> <new> (<section>)`, `[ ]` not ticked, `[-]` one that cannot be, with its reason, `[ ] <symbol> new <id> <kind> <value> <unit> (<section>)`; without `dry-run` applies the ticked changes, or those of the quantities named |
-| `project add-quantity <symbol> [kind=<kind>] [unit=<unit>] [value=<value>] [id=<id>] [title="..."]` | adds one of the new quantities, with what the text proposes |
+| `project update-data [dry-run] [<quantity>...]` | Update Data...: prints the rows (`== data from the ontology`, or `none`): `[x] <file> <quantity> <change>: <now> -> <new> (<section>)`, `[ ]` not ticked, `[-]` one that cannot be applied, with its reason, `[ ] new <symbol>: <id> <kind> <value> <unit> (<section>)`; without `dry-run` applies the ticked changes, or those of the quantities named |
+| `project add-quantity <symbol> [kind=<kind>] [unit=<unit>] [value=<value>] [id=<id>] [title="..."] [to=<file>]` | adds one of the new quantities with what the text proposes, to the first data description or to the file |
 | `undo`, `redo` | of the active tab, one step |
 | `--dump` of a table tab | `== data`: the rows as shown, the greyed texts in brackets, the programs of each code name with their state; `== properties`: the format and the stores |
 
@@ -422,8 +422,8 @@ A row per symbol introduced that no quantity has.
 * **The id** is proposed from the symbol: `R_1` gives `R1`, `U_{in}` `U_in`, `\alpha` `alpha`, `\bar{x}`
   `x_bar`; one in use gets a number.
 * The id, the title, the kind, the value and the unit are edited in their cells as in the table; a variable has no
-  value. A row without a kind or a unit, or with a value that cannot be taken, has no tick, the line under the
-  table tells why. No row is ticked at first; a row completed by hand gets its tick.
+  value. A row without a kind or a unit, or with a value that cannot be taken, cannot be ticked, the line under the
+  tables tells why. No row is ticked at first; a row completed by hand gets its tick.
 * *Add to* is shown when the project has several descriptions.
 
 ### The changes
@@ -433,20 +433,23 @@ A row per symbol introduced that no quantity has.
 | section | a quantity without `ontology`, or one whose file, heading or symbol there is gone (DATA-9), while the ontology has the symbol: its place now, the one it is introduced at first | yes |
 | value | a `given` or `method` quantity whose value the text gives another: the two in the unit of the quantity | no |
 | symbol | the only quantity of a section whose symbol is gone from the ontology, while the section introduces one new symbol: the new `tex`, the id stays | no |
-| gone | another quantity with an `ontology` whose symbol is gone | none |
+| gone | another quantity with an `ontology` whose symbol is gone; the reason names the new symbols of its section | none |
 
 * The two sides of a value are seen, not which one is right: the author ticks the row or corrects
   the text. The text may round the value: `22 kOhm` is no change of 21.96. A `measured` value is
   not compared: the text tells its nominal. A value `from` the architecture differs without a tick: it is
   changed there.
+* The numbers of the section the quantity is linked to count first; one that agrees is enough.
+* The new symbol of a *symbol* row is not among the new quantities.
 * A quantity that is gone is deleted in the table, if at all.
+* While a data description cannot be read, no new quantity is shown: it may be there.
 
 Apply writes the ticked rows as one undo step of each table, opened when needed and left unsaved.
 
 * The pages are the entries of the role `ontology`, the open tabs as edited.
 * The command is on the bar of the Project dock too. It is greyed without an ontology or a data description
   in the project; without a difference it tells so.
-* The dock marks a data description *ontology changed* while it has rows of the changes, which its
+* The dock marks a data description *outdated* while it has rows of the changes, which its
   tooltip tells with the new symbols. These do not mark it: not every symbol is a quantity.
 * DATA-9, 16, 17 and 19 are the same rows, so the dialog and the checks never differ.
 

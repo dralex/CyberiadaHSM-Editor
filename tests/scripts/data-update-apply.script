@@ -1,0 +1,5 @@
+# the ticked rows alone, then the named ones; an undo step each
+project update-data
+project update-data T p b
+undo
+project update-data dry-run

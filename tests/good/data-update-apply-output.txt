@@ -1,0 +1,135 @@
+== data from the ontology
+[ ] values.json b symbol: b_0 -> q (The scale)
+[x] values.json U section: - -> docs/ontology.md#the-scale (The scale)
+[x] values.json R1 section: docs/ontology.md#the-resistors -> docs/ontology.md#the-divider (The divider)
+[-] values.json R2 value: 10 kOhm -> 4.7 kOhm (change R2.R or the text)
+[ ] values.json T value: 10 ms -> 20 ms (The series)
+[ ] values.json f value: - -> 50 Hz (The series)
+[ ] values.json p value: 10 ± 0.5 % -> 12.5 ± 0.5 % (The series)
+[-] values.json W gone: W -> - (the ontology has no symbol W)
+[x] more.json S section: - -> docs/ontology.md#the-series (The series)
+[ ] new U_0: U0 given 5 V (The new ones)
+[ ] new R_3: R3 given 10000 Ohm (The new ones)
+[ ] new \bar{x}: x_bar derived - - (The new ones)
+[ ] new x_\text{bar}: x_bar_2 - - - (The new ones)
+[ ] new \alpha: alpha - - - (The new ones)
+[ ] new L: L given 3 - (The new ones)
+[ ] new V_2: V2 given -5 mV (The new ones)
+[ ] new V_1: V1 given 3 - (The new ones)
+[ ] new h: h given 1.25 m (The method)
+== data from the ontology
+[ ] values.json b symbol: b_0 -> q (The scale)
+[-] values.json R2 value: 10 kOhm -> 4.7 kOhm (change R2.R or the text)
+[ ] values.json T value: 10 ms -> 20 ms (The series)
+[ ] values.json f value: - -> 50 Hz (The series)
+[ ] values.json p value: 10 ± 0.5 % -> 12.5 ± 0.5 % (The series)
+[-] values.json W gone: W -> - (the ontology has no symbol W)
+[ ] new U_0: U0 given 5 V (The new ones)
+[ ] new R_3: R3 given 10000 Ohm (The new ones)
+[ ] new \bar{x}: x_bar derived - - (The new ones)
+[ ] new x_\text{bar}: x_bar_2 - - - (The new ones)
+[ ] new \alpha: alpha - - - (The new ones)
+[ ] new L: L given 3 - (The new ones)
+[ ] new V_2: V2 given -5 mV (The new ones)
+[ ] new V_1: V1 given 3 - (The new ones)
+[ ] new h: h given 1.25 m (The method)
+== data from the ontology
+[ ] values.json b symbol: b_0 -> q (The scale)
+[-] values.json R2 value: 10 kOhm -> 4.7 kOhm (change R2.R or the text)
+[ ] values.json T value: 10 ms -> 20 ms (The series)
+[ ] values.json f value: - -> 50 Hz (The series)
+[ ] values.json p value: 10 ± 0.5 % -> 12.5 ± 0.5 % (The series)
+[-] values.json W gone: W -> - (the ontology has no symbol W)
+[ ] new U_0: U0 given 5 V (The new ones)
+[ ] new R_3: R3 given 10000 Ohm (The new ones)
+[ ] new \bar{x}: x_bar derived - - (The new ones)
+[ ] new x_\text{bar}: x_bar_2 - - - (The new ones)
+[ ] new \alpha: alpha - - - (The new ones)
+[ ] new L: L given 3 - (The new ones)
+[ ] new V_2: V2 given -5 mV (The new ones)
+[ ] new V_1: V1 given 3 - (The new ones)
+[ ] new h: h given 1.25 m (The method)
+== tabs
+count: 3
+0 values.json* json
+1 values.json* data active
+2 more.json* data
+== data
+file: values.json
+modified: yes
+error: none
+k | k |  | 4.883 | mV | measured
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-scale
+  (+ new code name)
+N | N |  |  | 1 | observed
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-scale
+  (+ new code name)
+b | b_0 | The symbol is q now | 0 | mV | measured
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-scale
+  (+ new code name)
+U | U | In a law alone |  | V | derived
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-scale
+  (+ new code name)
+R1 | R_1 | The heading is gone | 22 ← R1.R | kOhm | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-divider
+  (+ new code name)
+R2 | R_2 | The architecture gives another | 10 ← R2.R | kOhm | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-divider
+  (+ new code name)
+m | m | The nominal is not compared | 3.21 | 1 | measured
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-divider
+  (+ new code name)
+T | T | The other page agrees | 10 | ms | method
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-series
+  T_MS | constant | unsigned | 10U | (ms)
+  (+ new code name)
+tau | \tau | The same in another unit | 1500 | ms | method
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-series
+  (+ new code name)
+E | E | Rounded in the text | 4.96 | V | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-series
+  (+ new code name)
+f | f | No value here |  | Hz | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-series
+  (+ new code name)
+p | p |  | 10 ± 0.5 | % | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-series
+  (+ new code name)
+W | W | Gone |  | W | observed
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-series
+  (+ new code name)
+(+ new quantity)
+== properties
+Format | Cyberiada-Data-0.1
+Stores
+  local | (default)
+    Driver | csv
+    Path | data
+    Records | 0
+  (+ new store)

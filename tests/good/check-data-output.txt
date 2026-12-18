@@ -7,6 +7,7 @@ bench.graphml: [idle] warning DATA-11 u_sum is not declared, values.json has it 
 meter.graphml: [cconst] warning DATA-10 R2_OHM/ 22000L is out of sync, values.json gives 10000L
 meter.graphml: [cconst] warning DATA-10 L_M is not among the constants, values.json gives 0
 meter.graphml: [cinit] warning DATA-11 n_low is not declared, values.json has it as uint8_t
+values.json:8:4: [] info DATA-17 U_in: the ontology has it in docs/ontology.md#the-scale
 values.json:17:24: [] warning DATA-9 T: no source file data/gone.csv
 values.json:17:53: [] warning DATA-9 T: docs/ontology.md#the-scale has no symbol T
 values.json:19:24: [] warning DATA-14 S: no record meter-2026-12-10
@@ -34,9 +35,11 @@ values.json:48:4: [] warning DATA-11 u_lost: no program has the variable
 schema.json:1:12: [] error DATA-1 the format 'Cyberiada-Data-9.0' is not known: Cyberiada-Data-0.1 is
 schema.json:2:2: [] warning DATA-1 the description: unknown field 'author'
 schema.json:4:4: [] error DATA-2 the quantity 'k' is in values.json too
+schema.json:5:4: [] info DATA-17 a: the ontology has it in docs/ontology.md#the-scale
 schema.json:5:21: [] error DATA-2 a: the symbol N is of N in values.json too
 schema.json:6:4: [] error DATA-2 the quantity '2x' is not a name of letters, digits and _
 schema.json:7:4: [] error DATA-1 b: no field 'tex'
+schema.json:7:4: [] info DATA-18 b: a constant without a value
 schema.json:8:34: [] error DATA-3 c: unknown unit 'mX'
 schema.json:8:48: [] error DATA-1 c: the kind 'guessed' is not one of: given, measured, method, observed, derived
 schema.json:8:68: [] error DATA-1 c: 'value' is not a number
@@ -45,8 +48,10 @@ schema.json:9:70: [] error DATA-1 d1: a quantity of the kind observed has no val
 schema.json:9:82: [] error DATA-1 d1: the range is not [min, max]
 schema.json:10:21: [] error DATA-2 d2: the symbol d_{1} is of d1 too
 schema.json:10:69: [] error DATA-1 d2: both 'value' and 'from'
+schema.json:11:4: [] info DATA-18 d3: a constant without a value
 schema.json:11:69: [] error DATA-1 d3: only a given quantity has 'from'
 schema.json:11:88: [] error DATA-1 d3: the storage 'disk' is not one of: build, persistent
+schema.json:12:4: [] info DATA-18 d4: a constant without a value
 schema.json:12:66: [] error DATA-1 d4: 'R2' is not <element>.<parameter>
 schema.json:12:87: [] error DATA-1 d4: a negative uncertainty
 schema.json:13:4: [] error DATA-1 d5: not an object

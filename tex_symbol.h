@@ -36,6 +36,17 @@ struct TexSymbolPlace {
     int end;
 };
 
+// a formula whose left side is one symbol
+struct TexEquation {
+    // as written, empty for another formula
+    QString symbol;
+    // the right side when it is a number, with a point; the words after it are its unit
+    QString number;
+    QString unit;
+    // the right side has other symbols
+    bool    law = false;
+};
+
 // characters of a formula a marked one draws apart
 struct TexMark {
     int  begin;
@@ -55,6 +66,12 @@ QString texSymbolKey(const QString& symbol);
 bool    texHasSymbol(const QString& formula, const QString& symbol);
 // the symbols in the formula from the left, the longest one at a place, none inside another
 QVector<TexSymbolPlace> texSymbolPlaces(const QString& formula, const TexSymbols& symbols);
+// the formula that is one symbol: a letter, with an accent or a subscript; as written, empty for
+// another formula and for \pi (docs/DATA.md, The data from the ontology)
+QString texSymbolAlone(const QString& formula);
+TexEquation texEquation(const QString& formula);
+// a formal name of the symbol: R1 of R_1, U_in of U_{in}, x_bar of \bar{x}; may be empty
+QString texSymbolName(const QString& symbol);
 // the formula with the color #000001, #000002... round the characters of the places: the same
 // drawing, where each mark tells its place by its color (docs/MARKDOWN.md, The frames)
 QString texMarked(const QString& formula, const QVector<TexSymbolPlace>& places, QVector<TexMark>* marks);

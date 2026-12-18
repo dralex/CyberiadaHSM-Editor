@@ -100,11 +100,13 @@ public:
 
     // the entries of the project; nothing for an invalid one
     void                       read(const ProjectModel& project);
-    // its data descriptions and architectures alone: enough for value()
+    // its data descriptions, architectures and ontology pages alone: enough for value()
     void                       readData(const ProjectModel& project);
     void                       clear();
     bool                       isValid() const { return valid; }
     const QStringList&         architectures() const { return m_architectures; }
+    // the pages of the ontology
+    const QStringList&         ontologies() const { return m_ontologies; }
     const QList<ProjectProgram>& programs() const { return m_programs; }
     const QList<ProjectDataFile>& dataFiles() const { return m_dataFiles; }
     const ProjectProgram*      program(const QString& file) const;
@@ -125,6 +127,7 @@ private:
     bool                       valid = false;
     QString                    folder;
     QStringList                m_architectures;
+    QStringList                m_ontologies;
     QList<ProjectProgram>      m_programs;
     QList<ProjectDataFile>     m_dataFiles;
 };

@@ -142,6 +142,7 @@ void ProjectFiles::clear()
     valid = false;
     folder.clear();
     m_architectures.clear();
+    m_ontologies.clear();
     m_programs.clear();
     m_dataFiles.clear();
 }
@@ -171,6 +172,7 @@ void ProjectFiles::readData(const ProjectModel& project)
         m_dataFiles << d;
     }
     m_architectures = entriesOf(project, ProjectRole::architecture);
+    m_ontologies = entriesOf(project, ProjectRole::ontology);
 }
 
 void ProjectFiles::read(const ProjectModel& project)

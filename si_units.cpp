@@ -59,6 +59,31 @@ bool readBase(const QString& unit, SiUnit* result)
     return false;
 }
 
+// the letters a text writes a unit with and those of the format
+struct WrittenUnit {
+    const char* text;
+    const char* unit;
+};
+const WrittenUnit WRITTEN_UNITS[] = {
+    { u8"В", "V" }, { u8"А", "A" }, { u8"Ом", "Ohm" }, { u8"\u03A9", "Ohm" }, { u8"\u2126", "Ohm" }, { u8"Ф", "F" },
+    { u8"Гн", "H" }, { u8"Гц", "Hz" }, { u8"с", "s" }, { u8"сек", "s" }, { u8"Вт", "W" }, { u8"м", "m" }, { u8"г", "g" },
+    { u8"рад", "rad" }, { u8"град", "deg" }, { u8"\u00B0", "deg" }
+};
+// the longer ones first
+const WrittenUnit WRITTEN_PREFIXES[] = {
+    { u8"мк", "u" }, { u8"\u00B5", "u" }, { u8"\u03BC", "u" }, { u8"п", "p" }, { u8"н", "n" }, { u8"м", "m" },
+    { u8"к", "k" }, { u8"М", "M" }, { u8"Г", "G" }
+};
+
+QString writtenBase(const QString& word)
+{
+    for (const WrittenUnit& u : WRITTEN_UNITS) {
+        if (word == QString(u.text)) return u.unit;
+    }
+    SiUnit unit;
+    return readBase(word, &unit) ? word : QString();
+}
+
 } // namespace
 
 SiUnit SiUnit::read(const QString& unit)
@@ -74,6 +99,21 @@ SiUnit SiUnit::read(const QString& unit)
     const int exponent = siExponent(unit.at(0));
     if (exponent && readBase(unit.mid(1), &result)) result.exponent = exponent;
     return result;
+}
+
+QString SiUnit::written(const QString& word)
+{
+    const QString base = writtenBase(word);
+    if (!base.isEmpty()) return base;
+    if (read(word).isValid()) return word;
+    for (const WrittenUnit& p : WRITTEN_PREFIXES) {
+        const QString prefix(p.text);
+        const QString rest = word.startsWith(prefix) ? writtenBase(word.mid(prefix.size())) : QString();
+        if (!rest.isEmpty()) return p.unit + rest;
+    }
+    // a Latin prefix of a sign: k\u03A9
+    const QString rest = word.size() > 1 && siExponent(word.at(0)) ? writtenBase(word.mid(1)) : QString();
+    return rest.isEmpty() ? rest : word.at(0) + rest;
 }
 
 QStringList SiUnit::names()

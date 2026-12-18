@@ -135,11 +135,19 @@ void DataEdit::drop(const QString& id, const char* field)
 
 bool DataEdit::newQuantity(const QString& id)
 {
+    return newQuantity(id, id, QString(), UNIT_ONE, KIND_GIVEN);
+}
+
+bool DataEdit::newQuantity(const QString& id, const QString& tex, const QString& title, const QString& unit, const QString& kind)
+{
     if (!isName(id)) return false;
     if (m_model.quantity(id)) return fail(tr("the quantity '%1' is there already").arg(id));
+    if (!SiUnit::read(unit).isValid()) return fail(tr("unknown unit '%1'").arg(unit));
+    if (!listed(DataModel::kinds(), FIELD_KIND, kind)) return false;
     JsonEdit::Members members;
-    members << qMakePair(QString(FIELD_TEX), JsonEdit::quoted(id)) << qMakePair(QString(FIELD_UNIT), JsonEdit::quoted(UNIT_ONE))
-            << qMakePair(QString(FIELD_KIND), JsonEdit::quoted(KIND_GIVEN));
+    members << qMakePair(QString(FIELD_TEX), JsonEdit::quoted(tex));
+    if (!title.isEmpty()) members << qMakePair(QString(FIELD_TITLE), JsonEdit::quoted(title));
+    members << qMakePair(QString(FIELD_UNIT), JsonEdit::quoted(unit)) << qMakePair(QString(FIELD_KIND), JsonEdit::quoted(kind));
     return done(json.add(QStringList() << QUANTITIES << id, members));
 }
 

@@ -44,6 +44,25 @@ const char* const BRACE_COMMANDS[] = { "\\left", "\\right", "\\big", "\\Big", "\
 const char* const RUN_ENDS = "(&[|)]\\${}_^+-/*=<>~";
 // a group of one token: { x }
 const int SMALL_GROUP = 3;
+const char* const EQUALS = "=";
+const char* const ACCENTS[] = { "\\bar", "\\hat", "\\vec", "\\dot", "\\ddot", "\\tilde", "\\overline" };
+// the commands that are letters, \pi is a number
+const char* const GREEK[] = {
+    "\\alpha", "\\beta", "\\gamma", "\\delta", "\\epsilon", "\\varepsilon", "\\zeta", "\\eta", "\\theta",
+    "\\vartheta", "\\iota", "\\kappa", "\\lambda", "\\mu", "\\nu", "\\xi", "\\rho", "\\varrho", "\\sigma",
+    "\\tau", "\\upsilon", "\\phi", "\\varphi", "\\chi", "\\psi", "\\omega", "\\Gamma", "\\Delta", "\\Theta",
+    "\\Lambda", "\\Xi", "\\Sigma", "\\Upsilon", "\\Phi", "\\Psi", "\\Omega", "\\ell", "\\hbar"
+};
+const ushort PI_LETTER = 0x03C0;
+const ushort ASCII_END = 0x80;
+// the commands of the units
+const char* const OHM = "\\Omega";
+const char* const OHM_SIGN = u8"\u03A9";
+const char* const MICRO = "\\mu";
+const char* const MICRO_SIGN = u8"\u00B5";
+const char* const PERCENT = "\\%";
+// what stands between a number and its unit, or between its digits
+const char* const SPACES[] = { "\\,", "\\;", "\\:", "\\!", "\\ ", "\\quad", "~" };
 
 // a command or a character, the spaces left out
 struct Token {
@@ -122,6 +141,56 @@ bool standsAt(const Tokens& text, int i, const QStringList& wanted)
     return end == text.size() || text.at(end).text != SUBSCRIPT;
 }
 
+bool isLetter(const QString& token)
+{
+    if (token.size() == 1) return token.at(0).isLetter() && token.at(0) != QChar(PI_LETTER);
+    return isOneOf(token, GREEK);
+}
+
+// the end of the argument at i: a token or a group, with the command of its words
+int argumentEnd(const Tokens& list, int i)
+{
+    if (i < list.size() && isWordCommand(list.at(i).text)) i++;
+    if (i >= list.size()) return i;
+    return list.at(i).text == GROUP_OPEN ? groupEnd(list, i) : i + 1;
+}
+
+// the end of the symbol that begins at i, i for none
+int symbolEnd(const Tokens& list, int i)
+{
+    int k = i;
+    if (k < list.size() && isOneOf(list.at(k).text, ACCENTS)) k++;
+    if (k >= list.size() || !isLetter(list.at(k).text)) return i;
+    k++;
+    if (k + 1 < list.size() && list.at(k).text == SUBSCRIPT) k = argumentEnd(list, k + 1);
+    return k;
+}
+
+// the characters of the tokens, the braces a token is alone in kept where they belong to a command
+QString written(const QString& formula, const Tokens& list, int begin, int end)
+{
+    if (end - begin == 1) return formula.mid(list.at(begin).begin, list.at(begin).end - list.at(begin).begin);
+    return formula.mid(list.at(begin).from, list.at(end - 1).to - list.at(begin).from);
+}
+
+// the tokens from i to the end are a unit: its letters, empty for anything else
+QString unitText(const Tokens& list, int i)
+{
+    QString letters;
+    bool unit = false;
+    for (; i < list.size(); i++) {
+        const QString& t = list.at(i).text;
+        if (isWordCommand(t) || t == OHM || t == PERCENT) unit = true;
+        if (isWordCommand(t) || t == GROUP_OPEN || t == GROUP_CLOSE || isOneOf(t, SPACES)) continue;
+        if (t == OHM) letters += QString(OHM_SIGN);
+        else if (t == MICRO) letters += QString(MICRO_SIGN);
+        else if (t == PERCENT) letters += t.mid(1);
+        else if (t.size() == 1 && t.at(0).isLetter()) letters += t;
+        else return QString();
+    }
+    return unit ? letters : QString();
+}
+
 } // namespace
 
 TexSymbols texSymbols(const QStringList& symbols)
@@ -172,6 +241,70 @@ QVector<TexSymbolPlace> texSymbolPlaces(const QString& formula, const TexSymbols
 bool texHasSymbol(const QString& formula, const QString& symbol)
 {
     return !texSymbolPlaces(formula, texSymbols(QStringList(symbol))).isEmpty();
+}
+
+QString texSymbolAlone(const QString& formula)
+{
+    const Tokens list = tokens(formula);
+    const int end = symbolEnd(list, 0);
+    return end > 0 && end == list.size() ? written(formula, list, 0, end) : QString();
+}
+
+TexEquation texEquation(const QString& formula)
+{
+    TexEquation result;
+    const Tokens list = tokens(formula);
+    const int end = symbolEnd(list, 0);
+    if (end == 0 || end >= list.size() || list.at(end).text != EQUALS) return result;
+    result.symbol = written(formula, list, 0, end);
+
+    int i = end + 1;
+    QString number;
+    if (i < list.size() && list.at(i).text == "-") number = list.at(i++).text;
+    bool digit = false, point = false;
+    for (; i < list.size(); i++) {
+        const QString& t = list.at(i).text;
+        const bool separator = t == "." || t == ",";
+        if (separator ? !digit || point : t.size() != 1 || !t.at(0).isDigit()) break;
+        digit = digit || !separator;
+        point = point || separator;
+        number += separator ? QString(".") : t;
+    }
+    if (digit && !number.endsWith('.')) {
+        while (i < list.size() && isOneOf(list.at(i).text, SPACES)) i++;
+        result.unit = unitText(list, i);
+        if (i == list.size() || !result.unit.isEmpty()) {
+            result.number = number;
+            return result;
+        }
+    }
+    for (i = end + 1; i < list.size() && !result.law;) {
+        result.law = symbolEnd(list, i) > i;
+        i = isWordCommand(list.at(i).text) ? argumentEnd(list, i) : i + 1;
+    }
+    return result;
+}
+
+QString texSymbolName(const QString& symbol)
+{
+    const Tokens list = tokens(symbol);
+    auto name = [](const QString& text) {
+        QString letters;
+        for (const QChar c : text) {
+            if (c.unicode() < ASCII_END && c.isLetterOrNumber()) letters += c;
+        }
+        return letters;
+    };
+    const int letter = !list.isEmpty() && isOneOf(list.first().text, ACCENTS) ? 1 : 0;
+    if (letter >= list.size()) return QString();
+    QString result = name(list.at(letter).text);
+    if (result.isEmpty()) return result;
+    QString subscript;
+    for (int i = letter + 2; i < list.size(); i++) {
+        if (!isWordCommand(list.at(i).text)) subscript += name(list.at(i).text);
+    }
+    if (!subscript.isEmpty()) result += subscript.at(0).isDigit() ? subscript : "_" + subscript;
+    return letter ? result + "_" + name(list.first().text) : result;
 }
 
 QString texMarked(const QString& formula, const QVector<TexSymbolPlace>& places, QVector<TexMark>* marks)

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 67.733333 67.733333">
+<!-- a page of the ontology goes into the data -->
+<path d="M7 6H27L35 14.5V43H7Z" fill="#ffffff" stroke="#000000" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M13 19H29M13 26H29M13 33H24" fill="none" stroke="#999999" stroke-width="2.4" stroke-linecap="round"/>
+<g stroke="#000000" stroke-width="2.4" stroke-linejoin="round">
+<path d="M33 36V55C33 58.6 39.3 61.5 47 61.5S61 58.6 61 55V36Z" fill="#ffd42a"/>
+<ellipse cx="47" cy="36" rx="14" ry="6.5" fill="#ffe680"/>
+<path d="M33 45.5C33 49.1 39.3 52 47 52S61 49.1 61 45.5" fill="none"/>
+</g>
+<path d="M42 11H48.5Q52 11 52 14.5V22" fill="none" stroke="#37abc8" stroke-width="4.2" stroke-linecap="round"/>
+<path d="M45 20.5H59L52 29Z" fill="#37abc8" stroke="#37abc8" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

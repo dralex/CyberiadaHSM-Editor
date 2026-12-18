@@ -71,6 +71,7 @@ class ImplicitBar;
 class ProjectFiles;
 class ProjectService;
 class ProjectView;
+struct OntologyRow;
 struct SyncRow;
 class HistoryView;
 class MergeDialog;
@@ -268,6 +269,11 @@ public:
     QList<SyncRow>          syncRows() const;
     // the rows written into the tabs of their programs, opened when needed and left unsaved
     bool                    applySync(const QList<SyncRow>& rows, QString* error);
+    // what Update Data... changes in the data descriptions of the project (EDIT-DATA-15); the
+    // notice: a description cannot be read
+    QList<OntologyRow>      ontologyRows(QString* notice = nullptr) const;
+    // the rows written into the tables of their descriptions, opened when needed and left unsaved
+    bool                    applyOntology(const QList<OntologyRow>& rows, QString* error);
     // what a recording of the program finds in the project (EDIT-DATA-3); the status is read
     RecordOptions           recordOptions(const QString& program);
     // Record Measurements...: false with the reason when it cannot start, else it ends with
@@ -741,6 +747,7 @@ private:
     QAction*                actionProjectData = nullptr;
     QAction*                actionCheckProject = nullptr;
     QAction*                actionCreateArchitecture = nullptr;
+    QAction*                actionUpdateData = nullptr;
     QAction*                actionSyncConfiguration = nullptr;
     QAction*                actionRecords = nullptr;
     QAction*                actionRecordMeasurements = nullptr;
@@ -771,6 +778,7 @@ private:
     void                    scheduleSyncMarks();
     void                    updateSyncMarks();
     void                    slotSyncConfiguration();
+    void                    slotUpdateData();
     // an edit: the findings of the last check are of the document before it
     void                    findingsEdited(EditorDocument* doc);
     ProjectFiles            projectFiles() const;

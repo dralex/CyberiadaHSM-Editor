@@ -1,0 +1,6 @@
+{"format": "Cyberiada-Data-0.1",
+ "quantities": {
+   "n": {"tex": "n", "unit": "1", "kind": "method", "value": 100, "ontology": "docs/ontology.md#the-series"},
+   "S": {"tex": "S", "title": "Used in a law", "unit": "1", "kind": "derived"},
+   "g": {"tex": "g", "title": "No value", "unit": "1", "kind": "measured", "ontology": "docs/ontology.md"}},
+ "code": {}}

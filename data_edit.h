@@ -45,6 +45,9 @@ public:
 
     // given, of the unit 1, its symbol is the id
     bool             newQuantity(const QString& id);
+    // the title may be empty
+    bool             newQuantity(const QString& id, const QString& tex, const QString& title, const QString& unit,
+                                 const QString& kind);
     // in the code entries too
     bool             renameQuantity(const QString& id, const QString& to);
     // a field of the format, an empty value removes it. `value` as its cell takes it: 4.883,

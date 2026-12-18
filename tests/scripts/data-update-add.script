@@ -1,0 +1,8 @@
+# the new quantities (EDIT-DATA-16): what the text proposes, what is told, a variable, the second
+# description
+project add-quantity U_0
+project add-quantity \bar{x} unit=V title="The mean"
+project add-quantity L unit=1 id=apples
+project add-quantity R_3 kind=observed
+project add-quantity h to=projects/ontology/more.json
+project update-data dry-run

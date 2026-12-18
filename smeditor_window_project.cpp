@@ -142,12 +142,21 @@ void CyberiadaSMEditorWindow::initProjectMenu()
     m_projectMenu->addSeparator();
     actionCreateArchitecture = add("actionCreateArchitecture", tr("Create Architecture..."));
     connect(actionCreateArchitecture, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotCreateArchitecture);
+    actionUpdateData = add("actionUpdateData", tr("Update Data..."));
+    actionUpdateData->setIcon(QIcon(":/Icons/images/update-data.png"));
+    actionUpdateData->setToolTip(tr("Update the data from the ontology"));
+    connect(actionUpdateData, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotUpdateData);
     actionSyncConfiguration = add("actionSyncConfiguration", tr("Sync Configuration..."));
+    actionSyncConfiguration->setIcon(QIcon(":/Icons/images/sync-configuration.png"));
+    actionSyncConfiguration->setToolTip(tr("Sync the programs with the architecture and the data"));
     connect(actionSyncConfiguration, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotSyncConfiguration);
     actionRecordMeasurements = add("actionRecordMeasurements", tr("Record Measurements..."));
     connect(actionRecordMeasurements, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotRecordMeasurements);
     actionCheckProject = add("actionCheckProject", tr("Check Project"));
+    actionCheckProject->setIcon(QIcon(":/Icons/images/check-project.png"));
     connect(actionCheckProject, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotCheckProject);
+    // the commands that keep the files together (EDIT-PROJ-2)
+    m_projectView->setActions(QList<QAction*>() << actionUpdateData << actionSyncConfiguration << actionCheckProject);
     updateProjectActions();
 }
 
@@ -159,6 +168,8 @@ void CyberiadaSMEditorWindow::updateProjectActions()
     actionCheckProject->setEnabled(p.isValid());
     actionRecords->setEnabled(p.isValid());
     actionSyncConfiguration->setEnabled(p.isValid() && !p.entries(ProjectRole::program).isEmpty());
+    actionUpdateData->setEnabled(p.isValid() && !p.entries(ProjectRole::ontology).isEmpty() &&
+                                 !p.entries(ProjectRole::data).isEmpty());
     actionRecordMeasurements->setEnabled(!m_recorder && actionSyncConfiguration->isEnabled());
     updateArchitectureActions();
     actionProjectData->setEnabled(!p.entries(ProjectRole::data).isEmpty());

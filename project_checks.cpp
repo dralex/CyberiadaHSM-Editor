@@ -115,13 +115,13 @@ struct Uses {
 
 } // namespace
 
-ProjectChecks::ProjectChecks(const ProjectFiles& files): files(files)
+ProjectChecks::ProjectChecks(const ProjectFiles& files): files(files), ontology(this->files)
 {
 }
 
 void ProjectChecks::readProject(const ProjectModel& project)
 {
-    textFiles.clear();
+    ontology.clear();
     files.read(project);
     const SyncEngine sync(files);
     syncRows = sync.rows();
@@ -219,6 +219,7 @@ QList<CheckFinding> ProjectChecks::checkProject(const ProjectModel& project)
     }
     const QList<ProjectDataFile>& descriptions = files.dataFiles();
     for (int i = 0; i < descriptions.size(); i++) data(descriptions.at(i), descriptions.mid(0, i));
+    dataSymbols(descriptions);
     return findings;
 }
 

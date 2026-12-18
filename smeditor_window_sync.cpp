@@ -27,10 +27,15 @@
 #include <QTimer>
 
 #include "smeditor_window.h"
+#include "data_description.h"
+#include "data_document.h"
+#include "dialogs/data_update_dialog.h"
 #include "dialogs/sync_dialog.h"
+#include "ontology_symbols.h"
 #include "project_files.h"
 #include "project_view.h"
 #include "sync_engine.h"
+#include "text_document.h"
 #include "timing_log.h"
 
 // the marks of the dock wait for the typing to pause
@@ -97,6 +102,72 @@ void CyberiadaSMEditorWindow::slotSyncConfiguration()
     if (!applySync(dialog.chosen(), &error)) QMessageBox::warning(this, tr("Sync Configuration"), error);
 }
 
+QList<OntologyRow> CyberiadaSMEditorWindow::ontologyRows(QString* notice) const
+{
+    if (!project().isValid()) return QList<OntologyRow>();
+    ProjectFiles files = projectFiles();
+    files.readData(project());
+    if (notice) {
+        for (const ProjectDataFile& d : files.dataFiles()) {
+            if (OntologySymbols::isReadable(d.model)) continue;
+            *notice = tr("%1 cannot be read: the new quantities are not shown").arg(d.label);
+        }
+    }
+    QList<OntologyRow> rows = OntologySymbols(files).rows(files.dataFiles());
+    for (OntologyRow& r : rows) {
+        const TextDocument* tab = r.change == OntologyRow::added ? nullptr : findTextTab(r.file);
+        if (tab && tab->isReadOnly() && r.problem.isEmpty()) r.problem = tr("the data description is read-only");
+    }
+    return rows;
+}
+
+bool CyberiadaSMEditorWindow::applyOntology(const QList<OntologyRow>& rows, QString* error)
+{
+    commitPendingEdit();
+    QPointer<EditorDocument> before(active);
+    QList<DataDocument*> changed;
+    QStringList problems, descriptions;
+    for (const OntologyRow& r : rows) {
+        if (!descriptions.contains(r.file)) descriptions << r.file;
+    }
+    for (const QString& file : descriptions) {
+        QString problem;
+        if (!openTable(file, &problem) || !currentData()) {
+            problems << tr("Cannot open %1:\n%2").arg(file, problem);
+        } else if (!currentData()->data()->edit([&rows, &file](DataEdit& e) { return OntologySymbols::apply(e, rows, file); },
+                                                tr("Update Data"), &problem)) {
+            problems << tr("%1 was not changed:\n%2").arg(file, problem);
+        } else {
+            changed << currentData();
+        }
+    }
+    // the changes are seen: a changed table is the active tab
+    DataDocument* table = qobject_cast<DataDocument*>(before.data());
+    if (changed.contains(table)) setCurrentDocument(table);
+    else if (!changed.isEmpty()) setCurrentDocument(changed.first());
+    if (!problems.isEmpty() && error) *error = problems.join('\n');
+    return problems.isEmpty();
+}
+
+void CyberiadaSMEditorWindow::slotUpdateData()
+{
+    commitPendingEdit();
+    if (!project().isValid()) return;
+    QString notice;
+    const QList<OntologyRow> rows = ontologyRows(&notice);
+    if (rows.isEmpty()) {
+        QMessageBox::information(this, tr("Update Data"),
+                                 notice.isEmpty() ? tr("The data agrees with the ontology.") : notice);
+        return;
+    }
+    ProjectFiles files = projectFiles();
+    files.readData(project());
+    DataUpdateDialog dialog(rows, files, notice, this);
+    if (dialog.exec() != QDialog::Accepted) return;
+    QString error;
+    if (!applyOntology(dialog.chosen(), &error)) QMessageBox::warning(this, tr("Update Data"), error);
+}
+
 void CyberiadaSMEditorWindow::scheduleSyncMarks()
 {
     // the batch tells the rows by its verb and its dump
@@ -127,4 +198,13 @@ void CyberiadaSMEditorWindow::updateSyncMarks()
         if (r.used) programs[r.program] << r.message();
     }
     m_projectView->setOutOfSync(programs);
+    QHash<QString, QStringList> descriptions;
+    QStringList added;
+    for (const OntologyRow& r : ontologyRows()) {
+        if (r.change == OntologyRow::added) added << r.message();
+        else descriptions[r.file] << r.message();
+    }
+    // a new symbol alone is no mark: it may be no quantity
+    for (QStringList& messages : descriptions) messages << added;
+    m_projectView->setOntologyChanged(descriptions);
 }

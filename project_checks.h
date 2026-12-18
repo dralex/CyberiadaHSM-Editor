@@ -33,8 +33,7 @@
 
 #include "cyberiadamlpp.h"
 
-#include "markdown_importer.h"
-#include "markdown_tools.h"
+#include "ontology_symbols.h"
 #include "platform_catalog.h"
 #include "project_files.h"
 #include "sync_engine.h"
@@ -81,13 +80,6 @@ public:
     QList<CheckFinding> checkProject(const ProjectModel& project);
 
 private:
-    struct TextFile {
-        bool                       read = false;
-        QString                    text;
-        QList<MarkdownHeading>     headings;
-        QVector<MarkdownMathRange> formulas;
-    };
-
     void                report(const QString& rule, const char* severity, const QString& element,
                                const QString& message);
     // the drivers and the events are checked with it; else the reason is a finding
@@ -127,8 +119,15 @@ private:
     void                dataVariable(const ProjectDataFile& description, const DataCode& code, const DataQuantity& quantity);
     bool                dataFits(const ProjectDataFile& description, const DataCode& code, double value);
     void                dataOntology(const ProjectDataFile& description, const DataQuantity& quantity);
+    // DATA-17 and 19 of one description
+    void                dataPages(const ProjectDataFile& description);
+    // DATA-16: the symbols without a quantity in any of them
+    void                dataSymbols(const QList<ProjectDataFile>& descriptions);
     // DATA-11 in the program
     void                programData(const QString& path);
+
+    // the pages are read through the files of this object
+    Q_DISABLE_COPY(ProjectChecks)
 
     ProjectFiles        files;
     QList<CheckFinding> findings;
@@ -141,8 +140,7 @@ private:
 
     QList<SyncRow>      syncRows;
     QList<SyncExtra>    syncExtras;
-    // the ontologies read
-    QHash<QString, TextFile> textFiles;
+    OntologySymbols     ontology;
     // the ids of the records by the description and the store
     QHash<QString, QStringList> recordIds;
 };

@@ -26,6 +26,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QStyle>
+#include <QToolBar>
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
@@ -86,6 +87,11 @@ ProjectView::ProjectView(QWidget* parent): QWidget(parent)
     layout->addLayout(row);
     connect(m_overview, &QToolButton::clicked, this, &ProjectView::overviewRequested);
 
+    m_toolBar = new QToolBar(this);
+    m_toolBar->setObjectName("projectToolBar");
+    m_toolBar->setIconSize(QSize(icon, icon));
+    layout->addWidget(m_toolBar);
+
     m_tree = new QTreeWidget(this);
     m_tree->setObjectName("projectTree");
     m_tree->setColumnCount(columnCount);
@@ -129,6 +135,7 @@ void ProjectView::setProject(const ProjectModel& project)
     if (project.folder() != m_project.folder()) {
         m_closed.clear();
         m_outOfSync.clear();
+        m_ontologyChanged.clear();
     }
     m_project = project;
     m_findings.clear();
@@ -147,6 +154,18 @@ void ProjectView::setOutOfSync(const QHash<QString, QStringList>& programs)
     if (programs == m_outOfSync) return;
     m_outOfSync = programs;
     fill();
+}
+
+void ProjectView::setOntologyChanged(const QHash<QString, QStringList>& descriptions)
+{
+    if (descriptions == m_ontologyChanged) return;
+    m_ontologyChanged = descriptions;
+    fill();
+}
+
+void ProjectView::setActions(const QList<QAction*>& actions)
+{
+    m_toolBar->addActions(actions);
 }
 
 void ProjectView::fill()
@@ -186,13 +205,16 @@ void ProjectView::fill()
             if (!e.description.isEmpty()) tip << e.description;
             QStringList problems = m_project.messages(i) + m_findings.value(e.file);
             const bool findings = !problems.isEmpty();
-            const QStringList changes = e.role == ProjectRole::program ? m_outOfSync.value(e.file) : QStringList();
+            const bool data = e.role == ProjectRole::data;
+            const QStringList changes = data ? m_ontologyChanged.value(e.file)
+                                             : e.role == ProjectRole::program ? m_outOfSync.value(e.file) : QStringList();
             // the last check has told some of them
             for (const QString& change : changes) {
                 if (!problems.contains(change)) problems << change;
             }
             if (!problems.isEmpty()) {
-                item->setText(columnMarker, e.missing ? tr("missing") : findings ? tr("findings") : tr("out of sync"));
+                item->setText(columnMarker, e.missing ? tr("missing") : findings ? tr("findings")
+                                            : data ? tr("outdated") : tr("out of sync"));
                 item->setIcon(columnMarker, style()->standardIcon(QStyle::SP_MessageBoxWarning));
                 tip << problems;
             }

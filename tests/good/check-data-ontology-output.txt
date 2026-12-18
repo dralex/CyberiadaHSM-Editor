@@ -1,0 +1,13 @@
+== check
+values.json:6:24: [] warning DATA-9 b: docs/ontology.md#the-scale has no symbol b_0
+values.json:7:4: [] info DATA-17 U: the ontology has it in docs/ontology.md#the-scale
+values.json:9:24: [] warning DATA-9 R1: no heading for docs/ontology.md#the-resistors
+values.json:10:110: [] warning DATA-19 R2: 10 kOhm, the ontology gives 4.7 kOhm (docs/ontology.md:15)
+values.json:14:99: [] warning DATA-19 T: 10 ms, the ontology gives 20 ms (docs/ontology.md:19)
+values.json:20:4: [] info DATA-18 f: a constant without a value
+values.json:21:63: [] warning DATA-19 p: 10 ± 0.5 %, the ontology gives 12.5 ± 0.5 % (docs/ontology.md:20)
+values.json:23:86: [] warning DATA-9 W: docs/ontology.md#the-series has no symbol W
+more.json:4:4: [] info DATA-17 S: the ontology has it in docs/ontology.md#the-series
+more.json:5:4: [] info DATA-18 g: a constant without a value
+docs/ontology.md:11:3: [] info DATA-16 no quantity for q, U_0, R_3, \bar{x}, x_\text{bar}, \alpha, L, V_2, V_1
+docs/method.md:3:12: [] info DATA-16 no quantity for h

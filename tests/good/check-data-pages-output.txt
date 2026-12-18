@@ -1,0 +1,5 @@
+== check
+4:4: [] info DATA-17 S: the ontology has it in docs/ontology.md#the-series
+5:4: [] info DATA-18 g: a constant without a value
+docs/ontology.md:11:3: [] info DATA-16 no quantity for q, U_0, R_3, \bar{x}, x_\text{bar}, \alpha, L, V_2, V_1
+docs/method.md:3:12: [] info DATA-16 no quantity for h

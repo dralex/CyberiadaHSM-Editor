@@ -26,7 +26,6 @@
 
 #include <QFileInfo>
 #include <QRegularExpression>
-#include <QUrl>
 
 #include "project_checks.h"
 #include "project_model.h"
@@ -49,6 +48,10 @@ const char* const RULE_LINK = "DATA-9";
 const char* const RULE_VARIABLE = "DATA-11";
 const char* const RULE_UNUSED = "DATA-12";
 const char* const RULE_RECORD = "DATA-14";
+const char* const RULE_NO_QUANTITY = "DATA-16";
+const char* const RULE_NO_LINK = "DATA-17";
+const char* const RULE_CONSTANT = "DATA-18";
+const char* const RULE_OTHER_VALUE = "DATA-19";
 
 // a source that is a file: a path without spaces that ends with a suffix, no address
 const char* const SOURCE_FILE = "\\A(?!\\w{2,}:)\\S+\\.[A-Za-z]\\w*\\z";
@@ -61,12 +64,6 @@ QString numberText(double value)
     return QString::number(value, 'g', MESSAGE_DIGITS);
 }
 
-bool isMarkdown(const QString& file)
-{
-    const QString suffix = QFileInfo(file).suffix().toLower();
-    return suffix == "md" || suffix == "markdown";
-}
-
 } // namespace
 
 // ---------------------------------------------------------------------------- a description
@@ -74,7 +71,7 @@ bool isMarkdown(const QString& file)
 QList<CheckFinding> ProjectChecks::checkData(const QString& text, const QString& path, const ProjectModel& project)
 {
     findings.clear();
-    textFiles.clear();
+    ontology.clear();
     files.read(project);
     ProjectDataFile description;
     description.file = ProjectFiles::clean(path);
@@ -94,6 +91,7 @@ QList<CheckFinding> ProjectChecks::checkData(const QString& text, const QString&
     if (linked) files.setData(description);
     else files.clear();
     data(description, others);
+    if (linked) dataSymbols(QList<ProjectDataFile>() << description << others);
     syncRows = SyncEngine(files).rows();
     for (const ProjectProgram& p : files.programs()) {
         file = p.file;
@@ -126,6 +124,7 @@ void ProjectChecks::data(const ProjectDataFile& description, const QList<Project
         if (c.isConstant()) dataConstant(description, c, *q);
         else if (c.isVariable()) dataVariable(description, c, *q);
     }
+    dataPages(description);
     std::stable_sort(findings.begin() + first, findings.end(), [](const CheckFinding& a, const CheckFinding& b) {
         return a.line < b.line || (a.line == b.line && a.column < b.column);
     });
@@ -167,6 +166,12 @@ void ProjectChecks::dataQuantity(const ProjectDataFile& description, const DataQ
                  tr("%1: %2 is out of the range %3 ... %4")
                      .arg(q.id, numberText(value.number), numberText(q.min), numberText(q.max)));
     }
+    // DATA-5 tells it of a constant of the code
+    if (!q.kind.isEmpty() && !q.computed() && !q.hasValue && q.from.isEmpty() &&
+        std::none_of(model.code().begin(), model.code().end(),
+                     [&q](const DataCode& c) { return c.isConstant() && c.quantity == q.id; })) {
+        reportAt(RULE_CONSTANT, SEVERITY_INFO, model, q.position, tr("%1: a constant without a value").arg(q.id));
+    }
     static const QRegularExpression sourceFile(SOURCE_FILE);
     if (!description.file.isEmpty() && sourceFile.match(q.source).hasMatch() &&
         !QFileInfo::exists(ProjectFiles::beside(description.file, q.source))) {
@@ -198,46 +203,51 @@ void ProjectChecks::dataRecord(const ProjectDataFile& description, const DataQua
 
 void ProjectChecks::dataOntology(const ProjectDataFile& description, const DataQuantity& q)
 {
-    const DataModel& model = description.model;
-    const int place = q.place("ontology");
-    const QString target = q.ontology.section('#', 0, 0);
-    const QString anchor = QUrl::fromPercentEncoding(q.ontology.section('#', 1).toUtf8()).toLower();
-    const QString path = ProjectFiles::beside(description.file, target);
-    if (target.isEmpty() || !QFileInfo(path).isFile()) {
-        reportAt(RULE_LINK, SEVERITY_WARNING, model, place, tr("%1: no ontology file %2").arg(q.id, target));
+    QString message;
+    switch (ontology.link(description.file, q).state) {
+    case OntologySymbols::Link::noFile:
+        message = tr("%1: no ontology file %2").arg(q.id, q.ontology.section('#', 0, 0));
+        break;
+    case OntologySymbols::Link::noHeading:
+        message = tr("%1: no heading for %2").arg(q.id, q.ontology);
+        break;
+    case OntologySymbols::Link::noSymbol:
+        message = tr("%1: %2 has no symbol %3").arg(q.id, q.ontology, q.tex);
+        break;
+    default:
         return;
     }
-    if (!isMarkdown(path)) return;
-    TextFile& ontology = textFiles[path];
-    if (!ontology.read) {
-        ontology.read = true;
-        ontology.text = files.text(path);
-        ontology.headings = markdownHeadings(ontology.text);
-        ontology.formulas = markdownSourceRanges(ontology.text).math;
-    }
-    // the lines of the section, its subsections included; from 1, 0 for no end
-    int first = 1, last = 0;
-    if (!anchor.isEmpty()) {
-        const QList<MarkdownHeading>& headings = ontology.headings;
-        auto heading = std::find_if(headings.begin(), headings.end(),
-                                    [&anchor](const MarkdownHeading& h) { return h.anchor == anchor; });
-        if (heading == headings.end()) {
-            reportAt(RULE_LINK, SEVERITY_WARNING, model, place, tr("%1: no heading for %2").arg(q.id, q.ontology));
-            return;
+    reportAt(RULE_LINK, SEVERITY_WARNING, description.model, q.place("ontology"), message);
+}
+
+void ProjectChecks::dataPages(const ProjectDataFile& description)
+{
+    const DataModel& model = description.model;
+    for (const OntologyRow& row : ontology.rows(QList<ProjectDataFile>() << description)) {
+        const DataQuantity* q = model.quantity(row.id);
+        if (!q) continue;
+        if (row.change == OntologyRow::section && q->ontology.isEmpty()) {
+            reportAt(RULE_NO_LINK, SEVERITY_INFO, model, q->position, row.message());
+        } else if (row.change == OntologyRow::value && !row.now.isEmpty()) {
+            reportAt(RULE_OTHER_VALUE, SEVERITY_WARNING, model, q->place(q->hasValue ? "value" : "from"),
+                     QString("%1 (%2:%3)").arg(row.message(), files.label(row.place.file)).arg(row.place.line));
         }
-        first = heading->line;
-        const int level = heading->level;
-        auto next = std::find_if(heading + 1, headings.end(),
-                                 [level](const MarkdownHeading& h) { return h.level <= level; });
-        if (next != headings.end()) last = next->line;
     }
-    if (q.tex.isEmpty()) return;
-    for (const MarkdownMathRange& m : ontology.formulas) {
-        const int line = ontology.text.leftRef(m.begin).count('\n') + 1;
-        if (line < first || (last > 0 && line >= last)) continue;
-        if (texHasSymbol(ontology.text.mid(m.texBegin, m.texEnd - m.texBegin), q.tex)) return;
+}
+
+void ProjectChecks::dataSymbols(const QList<ProjectDataFile>& descriptions)
+{
+    if (descriptions.isEmpty()) return;
+    const QList<OntologySymbol> symbols = ontology.undescribed(descriptions);
+    for (int i = 0; i < symbols.size();) {
+        const OntologyPlace& first = symbols.at(i).place;
+        QStringList names;
+        for (; i < symbols.size() && symbols.at(i).place.file == first.file; i++) names << symbols.at(i).tex;
+        file = first.file;
+        report(RULE_NO_QUANTITY, SEVERITY_INFO, QString(), tr("no quantity for %1").arg(names.join(", ")));
+        findings.last().line = first.line;
+        findings.last().column = first.column;
     }
-    reportAt(RULE_LINK, SEVERITY_WARNING, model, place, tr("%1: %2 has no symbol %3").arg(q.id, q.ontology, q.tex));
 }
 
 // DATA-7: told once, for the smallest size of the type
