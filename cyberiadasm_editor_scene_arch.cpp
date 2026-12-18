@@ -44,6 +44,8 @@ static const double PREVIEW_DOT = 6;
 static const double PREVIEW_Z = 1e6;
 // of a line of the grid, in its steps
 static const double LINE_EPSILON = 1e-6;
+// two sizes of a block nearer than this are the same
+static const double SIZE_EPSILON = 0.01;
 // the zone of a dragged border, on both sides of it (as of a state)
 static const double BORDER_HIT = 7;
 // off the grid a dragged segment joins a line this near
@@ -266,10 +268,15 @@ QPointF CyberiadaSMEditorScene::archOnGrid(const QPointF& delta, Qt::KeyboardMod
         const QPointF corner = snapToGrid(to.bottomRight() + delta, mods);
         if (archDrag.sides & CyberiadaSMEditorAbstractItem::Right) to.setRight(corner.x());
         if (archDrag.sides & CyberiadaSMEditorAbstractItem::Bottom) to.setBottom(corner.y());
-        const QSizeF least = layout->fit(archDrag.id, to.size());
-        // at the least size the next line past it
-        if (least.width() > to.width()) to.setRight(lineFrom(to.left() + least.width(), step));
-        if (least.height() > to.height()) to.setBottom(lineFrom(to.top() + least.height(), step));
+        // at the least size the next line past it; a wider block may take the names of its ports
+        for (bool grown = true; grown;) {
+            const QSizeF least = layout->fit(archDrag.id, to.size());
+            const bool wider = least.width() > to.width() + SIZE_EPSILON;
+            const bool higher = least.height() > to.height() + SIZE_EPSILON;
+            if (wider) to.setRight(lineFrom(to.left() + least.width(), step));
+            if (higher) to.setBottom(lineFrom(to.top() + least.height(), step));
+            grown = wider || higher;
+        }
         return to.bottomRight() - archDrag.rect.bottomRight();
     }
     case ArchDrag::Segment: {

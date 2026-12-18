@@ -63,6 +63,8 @@ static const double BOARD_PADDING = 4;
 static const double LABEL_GAP = 2;
 // the design size of the symbols (ELEMENTS.md): a block keeps it under its parameter lines
 static const double SYMBOL_READABLE = 24;
+// of the side of a symbol: the blank above and below its drawing
+static const double SYMBOL_BLANK_PARTS = 8;
 // the net members a tooltip lists before an ellipsis
 static const int TIP_MEMBERS = 8;
 static const QColor DIMMED_COLOR(170, 170, 170);
@@ -307,6 +309,7 @@ ArchMetrics ArchElementItem::metrics()
     m.portWidth = [](const QString& name) {
         return QFontMetricsF(portFont()).horizontalAdvance(name) + PORT_RADIUS + 2 * PORT_LABEL_GAP;
     };
+    m.nameRoom = 2 * (QFontMetricsF(portFont()).height() + PORT_RADIUS + PORT_LABEL_GAP);
     m.outside = outside;
     m.board = boardMinimum;
     m.levelTitle = ArchLevelItem::titleSize;
@@ -626,15 +629,51 @@ QPainterPath ArchElementItem::shape() const
     return path;
 }
 
-void ArchElementItem::paintSymbol(QPainter* painter, const QRectF& area, const QColor& color) const
+QRectF ArchElementItem::symbolRect(const ArchElementPlace& place)
+{
+    QRectF area(-place.size.width() / 2, -place.size.height() / 2, place.size.width(), place.size.height());
+    if (!symbolOnly(place)) {
+        QList<bool> defaults;
+        const QStringList lines = shownParameters(place, &defaults);
+        double top = area.top() + qMin(area.height(), titleBand());
+        if (parametersInside(place, lines)) top += lines.size() * QFontMetricsF(textFont()).height();
+        const QRectF content = contentRect(place);
+        area = QRectF(content.left(), top, content.width(), area.bottom() - top);
+    }
+    const double least = qMin(area.width(), area.height());
+    double side = least;
+    QPointF center = area.center();
+    // power and ground fill their rect
+    if (!symbolOnly(place)) {
+        double names = 0, line = DBL_MAX;
+        for (const ArchPortPlace& port : place.ports) {
+            const ArchPortStyle s = ArchPortItem::style(place, port);
+            if (!s.lead || vertical(port.side)) continue;
+            const QRectF label = ArchPortItem::portRect(port.pos, port.side, port.name, s);
+            if (label.width() > 2 * PORT_RADIUS) names = qMax(names, label.width() - PORT_RADIUS + PORT_LABEL_GAP);
+            if (qAbs(port.pos.y() - center.y()) < qAbs(line - center.y())) line = port.pos.y();
+        }
+        // the symbols leave the top and the bottom of their squares blank: a line this near to the
+        // end of the area has room for a readable one, else the symbol is in the middle
+        const double room = qMin(line - area.top(), area.bottom() - line);
+        if (room >= SYMBOL_READABLE / 2 - SYMBOL_READABLE / SYMBOL_BLANK_PARTS - LABEL_GAP) {
+            side = 2 * room;
+            center.setY(line);
+        }
+        side = qMin(side, area.width() - 2 * names);
+        side -= 2 * qMin(SYMBOL_INSET, side / SYMBOL_INSET_PARTS);
+        side = qMin(qMax(side, SYMBOL_READABLE), least);
+    }
+    return QRectF(center.x() - side / 2, center.y() - side / 2, side, side);
+}
+
+void ArchElementItem::paintSymbol(QPainter* painter, const QColor& color) const
 {
     const ArchElementPlace* p = place();
     if (!p) return;
-    double side = qMin(area.width(), area.height());
+    const QRectF square = symbolRect(*p);
+    const double side = square.width();
     if (side <= 0) return;
-    // power and ground fill their rect
-    if (!symbolOnly(*p)) side -= 2 * qMin(SYMBOL_INSET, side / SYMBOL_INSET_PARTS);
-    QRectF square(area.center().x() - side / 2, area.center().y() - side / 2, side, side);
     if (!p->known) {
         QFont f = titleFont();
         f.setPixelSize(qMax(FONT_SIZE_MIN, int(side * UNKNOWN_MARK_SCALE)));
@@ -753,7 +792,7 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
     QList<bool> defaults;
     QStringList parameters = shownParameters(*p, &defaults);
     if (symbolOnly(*p)) {
-        paintSymbol(painter, r, color);
+        paintSymbol(painter, color);
         if (showText() && !parameters.isEmpty()) {
             QFontMetricsF fm(textFont());
             painter->setFont(textFont());
@@ -794,10 +833,7 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
                 }
                 y += fm.height();
             }
-            double top = inside ? y : band.bottom();
-            QRectF content = contentRect(*p);
-            QRectF area(content.left(), top, content.width(), r.bottom() - top);
-            paintSymbol(painter, area, color);
+            paintSymbol(painter, color);
             paintTitle(painter, band, color);
         }
         for (const ArchLink& link : links()) paintLinkIcon(painter, link);
@@ -890,7 +926,7 @@ ArchPortStyle ArchPortItem::style(const ArchElementPlace& owner, const ArchPortP
     }
     s.rotated = board && vertical(port.side);
     s.lead = !board && onSide == 1;
-    s.named = !symbolOnly(owner);
+    s.named = !symbolOnly(owner) && (owner.names || !s.lead || vertical(port.side));
     if (!board && !symbolOnly(owner)) {
         s.bandBottom = -owner.size.height() / 2 + qMin(owner.size.height(), ArchElementItem::titleBand());
         s.blockBottom = owner.size.height() / 2;

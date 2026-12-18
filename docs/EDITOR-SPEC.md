@@ -2732,12 +2732,12 @@ last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage
   its `show` parameters inside and its ports on the border by `side` and order; a board shows
   its headers, its internal hardware as small blocks and the `▣ run` chip; an element of an
   unknown type is a dashed block marked `?`. A block is drawn no smaller than its id (a system: its title
-  too), its port names, those of lone ports beside the symbol too, the parameter lines it has the height
-  for and a readable symbol (a board: its pin names, title, internal blocks and chip), grown
-  round its centre, the symbol on the line of its lone side ports; the items after the block are pushed
-  to keep the file's room (their texts included; a
-text running into the next item keeps one clearance), an item stored at its drawn place not
-pushed again; a level holds its
+  too), its port names and a readable symbol (a board: its pin names, title, internal blocks and chip),
+  grown round its centre. The names of its lone side ports, beside the symbol, make it wider at most
+  one and a half times, else they are left to the tooltip; the symbol is on the line of these ports; the
+  parameter lines that do not fit in the block go under it. The items
+  after the block are pushed to keep the file's room (their texts included; a text running into the
+  next item keeps one clearance), an item stored at its drawn place not pushed again; a level holds its
   content under its title; a note grows down to the end of its text. *ELEMENTS.md; design*
 - `EDIT-ARCH-5` MUST [U]: a port lies on the border of its element and stays on it when the
   port is moved (as `EDIT-NODE-14`) or the element is moved or resized: a resize keeps the distance

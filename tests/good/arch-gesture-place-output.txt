@@ -3,7 +3,7 @@ LocalDocument: {Document: {id: '', name: 'Вольтметр-регистрат�
 
 platform/ ArduinoUno
 
-geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'name': 'Прибор', 'serial.baud': '9600', 'run': 'instrument.graphml'}, geometry: (510; 280; 420; 160), elements: {Port: {id: 'uno:A1', name: 'A1', geometry: (-150; -80)}, Port: {id: 'uno:GND', name: 'GND', geometry: (-210; 40)}}}, Element: {id: 'socket15', name: 'socket15', records: {'type': 'socket', 'name': 'Гнездо 15 В', 'U_max': '16 V'}, geometry: (45; 80; 90; 40), elements: {Port: {id: 'socket15:plus', name: '+'}}}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor', 'R': '22 kOhm'}, geometry: (160; 80; 80; 30), elements: {Port: {id: 'R1:1', name: '1'}, Port: {id: 'R1:2', name: '2'}}}, Element: {id: 'R2', name: 'R2', records: {'type': 'resistor', 'R': '10 kOhm'}, geometry: (245; 160; 30; 80), elements: {Port: {id: 'R2:1', name: '1'}, Port: {id: 'R2:2', name: '2'}}}, Element: {id: 'in15', name: 'in15', records: {'type': 'pin', 'name': 'Вход 15 В'}, geometry: (230; 30; 60; 20), elements: {Port: {id: 'in15:1', name: '1'}}}, Junction: {id: 'j1', geometry: (245; 80)}, Element: {id: 'led1', name: 'led1', records: {'type': 'led'}, geometry: (100; 300; 120; 80)}, Element: {id: 'led2', name: 'led2', records: {'type': 'led'}, geometry: (100; 420; 120; 80)}, Junction: {id: 'n0', geometry: (316.625; 250)}, Comment: {id: 'n1', body: 'New comment', geometry: (760; 420; 200; 100)}, Connection: {id: 'w1', source: 'socket15:plus', target: 'R1:1'}, Connection: {id: 'w2', source: 'R1:2', target: 'j1'}, Connection: {id: 'w3', source: 'j1', target: 'R2:1'}, Connection: {id: 'w4', source: 'j1', target: 'uno:A1'}, Connection: {id: 'w5', source: 'j1', target: 'in15:1'}, Connection: {id: 'w6', source: 'R2:2', target: 'n0'}, Connection: {id: 'n0-uno:GND', source: 'n0', target: 'uno:GND'}}}}, bounding rect: (430; 245; 860; 450)}, file: 'diagrams/arch-min.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'name': 'Прибор', 'serial.baud': '9600', 'run': 'instrument.graphml'}, geometry: (510; 280; 420; 160), elements: {Port: {id: 'uno:A1', name: 'A1', geometry: (-150; -80)}, Port: {id: 'uno:GND', name: 'GND', geometry: (-210; 40)}}}, Element: {id: 'socket15', name: 'socket15', records: {'type': 'socket', 'name': 'Гнездо 15 В', 'U_max': '16 V'}, geometry: (45; 80; 90; 40), elements: {Port: {id: 'socket15:plus', name: '+'}}}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor', 'R': '22 kOhm'}, geometry: (160; 80; 80; 30), elements: {Port: {id: 'R1:1', name: '1'}, Port: {id: 'R1:2', name: '2'}}}, Element: {id: 'R2', name: 'R2', records: {'type': 'resistor', 'R': '10 kOhm'}, geometry: (245; 160; 30; 80), elements: {Port: {id: 'R2:1', name: '1'}, Port: {id: 'R2:2', name: '2'}}}, Element: {id: 'in15', name: 'in15', records: {'type': 'pin', 'name': 'Вход 15 В'}, geometry: (230; 30; 60; 20), elements: {Port: {id: 'in15:1', name: '1'}}}, Junction: {id: 'j1', geometry: (245; 80)}, Element: {id: 'led1', name: 'led1', records: {'type': 'led'}, geometry: (100; 300; 151.062; 80)}, Element: {id: 'led2', name: 'led2', records: {'type': 'led'}, geometry: (100; 420; 151.062; 80)}, Junction: {id: 'n0', geometry: (316.625; 250)}, Comment: {id: 'n1', body: 'New comment', geometry: (760; 420; 200; 100)}, Connection: {id: 'w1', source: 'socket15:plus', target: 'R1:1'}, Connection: {id: 'w2', source: 'R1:2', target: 'j1'}, Connection: {id: 'w3', source: 'j1', target: 'R2:1'}, Connection: {id: 'w4', source: 'j1', target: 'uno:A1'}, Connection: {id: 'w5', source: 'j1', target: 'in15:1'}, Connection: {id: 'w6', source: 'R2:2', target: 'n0'}, Connection: {id: 'n0-uno:GND', source: 'n0', target: 'uno:GND'}}}}, bounding rect: (430; 245; 860; 450)}, file: 'diagrams/arch-min.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
 == scene
     Element: {id: 'uno', pos: (538.63; 280.00), rect: (-214.50; -86.88; 429.00; 173.75)}
       Link: {program: 'instrument.graphml', icon: (-163.84; 21.78)}
@@ -40,17 +40,17 @@ geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-
       Port: {id: 'R1:1', pos: (-40.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
       Port: {id: 'R1:2', pos: (40.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
     Element: {id: 'R2', pos: (245.00; 160.00), rect: (-22.50; -44.50; 94.13; 105.50)}
-      Port: {id: 'R2:1', pos: (-18.00; 12.50), rect: (-4.00; -4.00; 17.22; 25.00)}
-      Port: {id: 'R2:2', pos: (18.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
+      Port: {id: 'R2:1', pos: (-18.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'R2:2', pos: (18.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
     Element: {id: 'in15', pos: (230.00; 30.00), rect: (-34.50; -35.00; 69.00; 70.00)}
       Port: {id: 'in15:1', pos: (30.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
     Junction: {id: 'j1', pos: (245.00; 80.00), rect: (-4.50; -4.50; 9.00; 9.00)}
-    Element: {id: 'led1', pos: (100.00; 300.00), rect: (-64.50; -44.50; 129.00; 89.00)}
-      Port (virtual): {name: 'anode', pos: (-60.00; 12.50)}
-      Port (virtual): {name: 'cathode', pos: (60.00; 12.50)}
-    Element: {id: 'led2', pos: (100.00; 420.00), rect: (-64.50; -44.50; 129.00; 89.00)}
-      Port (virtual): {name: 'anode', pos: (-60.00; 12.50)}
-      Port (virtual): {name: 'cathode', pos: (60.00; 12.50)}
+    Element: {id: 'led1', pos: (100.00; 300.00), rect: (-80.03; -44.50; 160.06; 89.00)}
+      Port (virtual): {name: 'anode', pos: (-75.53; 12.50)}
+      Port (virtual): {name: 'cathode', pos: (75.53; 12.50)}
+    Element: {id: 'led2', pos: (100.00; 420.00), rect: (-80.03; -44.50; 160.06; 89.00)}
+      Port (virtual): {name: 'anode', pos: (-75.53; 12.50)}
+      Port (virtual): {name: 'cathode', pos: (75.53; 12.50)}
     Junction: {id: 'n0', pos: (316.63; 250.00), rect: (-4.50; -4.50; 9.00; 9.00)}
     Comment: {id: 'n1', pos: (760.00; 422.38), rect: (-100.00; -50.00; 200.00; 100.00)}
     Connection: {id: 'w1', pos: (0.00; 0.00), rect: (82.00; 84.50; 46.00; 51.00)}

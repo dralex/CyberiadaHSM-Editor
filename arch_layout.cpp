@@ -50,6 +50,8 @@ static const double BOARD_MIN_HEIGHT = 160;
 static const double PLACE_GAP = 40;
 // the least part of a side under the title band that takes its ports
 static const double PORT_ROOM_MIN = 12;
+// the names of the lone side ports make a block this much wider at most
+static const double WIDTH_GROWTH = 1.5;
 // the coordinates closer than this are the same
 static const double PLACE_EPSILON = 0.01;
 
@@ -229,6 +231,52 @@ void ArchLayout::orient(const Cyberiada::Architecture* architecture)
     }
 }
 
+QString ArchLayout::sideOf(const ArchElementPlace& place, const ElementPort& port) const
+{
+    for (const Cyberiada::Port* stored : static_cast<const Cyberiada::ArchElement*>(place.element)->get_ports()) {
+        if (!stored->has_geometry() || QString::fromStdString(stored->get_name()) != port.name) continue;
+        QString side;
+        const Cyberiada::Point& p = stored->get_geometry_point();
+        borderPoint(QPointF(p.x, p.y), place.fileSize, &side);
+        return side;
+    }
+    return port.side;
+}
+
+QHash<QString, QStringList> ArchLayout::portSides(const ArchElementPlace& place) const
+{
+    QHash<QString, QStringList> sides;
+    if (place.known) {
+        for (const ElementPort& port : place.definition.ports) sides[sideOf(place, port)].append(port.name);
+    }
+    return sides;
+}
+
+double ArchLayout::columnsWidth(const ArchElementPlace& place, double* lone) const
+{
+    // a side of several ports takes a column of their names, a side of one its lead with the name
+    const QHash<QString, QStringList> sides = portSides(place);
+    double columns = 0;
+    for (const char* side : { SIDE_LEFT, SIDE_RIGHT }) {
+        const QStringList names = sides.value(side);
+        double column = 0;
+        for (const QString& name : names) {
+            if (metrics.portWidth) column = qMax(column, metrics.portWidth(name));
+        }
+        if (names.size() > 1) columns += column;
+        else if (lone) *lone = qMax(*lone, column);
+    }
+    return columns;
+}
+
+double ArchLayout::namesWidth(const ArchElementPlace& place) const
+{
+    if (place.symbolOnly() || (place.known && place.definition.kind == "board")) return 0;
+    double lone = 0;
+    const double columns = columnsWidth(place, &lone);
+    return lone > 0 ? columns + 2 * lone + metrics.symbolArea : 0;
+}
+
 QSizeF ArchLayout::fitted(const ArchElementPlace& place, const QSizeF& size) const
 {
     if (place.element->get_type() != Cyberiada::elementArchElement || place.symbolOnly()) return size;
@@ -241,26 +289,18 @@ QSizeF ArchLayout::fitted(const ArchElementPlace& place, const QSizeF& size) con
     QString title = place.system() ? place.caption() : QString::fromStdString(place.element->get_id());
     double width = metrics.titleWidth ? metrics.titleWidth(title) : 0;
     if (metrics.linksWidth) width += metrics.linksWidth(place);
-    QHash<QString, QStringList> sides;
-    if (place.known) {
-        for (const ElementPort& port : place.definition.ports) sides[port.side].append(port.name);
-    }
-    // a side of several ports takes a column of their names, a side of one its lead
-    double columns = 0;
-    int rows = 0;
-    const char* const across[] = { SIDE_LEFT, SIDE_RIGHT };
-    for (const char* side : across) {
-        const QStringList& names = sides.value(side);
-        rows = qMax(rows, names.size());
-        if (names.size() < 2 || !metrics.portWidth) continue;
-        double column = 0;
-        for (const QString& name : names) column = qMax(column, metrics.portWidth(name));
-        columns += column;
-    }
-    int along = qMax(sides.value(SIDE_TOP).size(), sides.value(SIDE_BOTTOM).size());
+    const QHash<QString, QStringList> sides = portSides(place);
+    const double columns = columnsWidth(place);
+    const int rows = qMax(sides.value(SIDE_LEFT).size(), sides.value(SIDE_RIGHT).size());
+    const int along = qMax(sides.value(SIDE_TOP).size(), sides.value(SIDE_BOTTOM).size());
     width = qMax(width, qMax(columns + metrics.symbolArea, (along + 1) * metrics.portRow));
-    double height = metrics.titleBand + qMax(metrics.symbolArea, (rows + 1) * metrics.portRow);
-    return QSizeF(qMax(size.width(), width), qMax(size.height(), height));
+    const double height = qMax(size.height(), metrics.titleBand +
+                                                  qMax(metrics.symbolArea, (rows + 1) * metrics.portRow));
+    width = qMax(width, size.width());
+    // a compact block keeps its form: the names of its lone ports are left to the tooltip then
+    const double names = namesWidth(place);
+    if (height - metrics.titleBand >= metrics.nameRoom && names <= WIDTH_GROWTH * width) width = qMax(width, names);
+    return QSizeF(width, height);
 }
 
 void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection, int parent)
@@ -310,6 +350,9 @@ void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection,
                                                                  : defaultSize(definition);
                 place.size = fitted(place, place.fileSize);
                 drawn.append(places.size());
+            }
+            if (type == Cyberiada::elementArchElement) {
+                place.names = place.size.width() >= namesWidth(place) - PLACE_EPSILON;
             }
             placeIndex.insert(QString::fromStdString(child->get_id()), places.size());
             children.append(places.size());

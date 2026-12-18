@@ -38,7 +38,7 @@ geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-
       Port (virtual): {name: '+', pos: (45.00; 12.50)}
     Element: {id: 'R2', pos: (245.00; 160.00), rect: (-22.50; -44.50; 94.13; 105.50)}
       Port (virtual): {name: '1', pos: (-18.00; 12.50)}
-      Port: {id: 'R2:2', pos: (18.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
+      Port: {id: 'R2:2', pos: (18.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
     Element: {id: 'in15', pos: (230.00; 30.00), rect: (-34.50; -35.00; 69.00; 70.00)}
       Port (virtual): {name: '1', pos: (-30.00; 12.50)}
     Connection: {id: 'w6', pos: (0.00; 0.00), rect: (255.00; 164.50; 81.63; 164.69)}

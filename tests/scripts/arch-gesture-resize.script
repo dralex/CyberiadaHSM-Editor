@@ -1,9 +1,9 @@
 # the borders dragged (EDIT-ARCH-28): the right side of a block, its bend out of it; the corner
 # inwards: the least size; the bottom side, the ports of the lone sides at their distances from the
 # top; the right side of the board, its pins at their shares of it; a press on a port drags the port
-press -180 -280
-drag -150 -280
-release -120 -280
+press -164 -280
+drag -130 -280
+release -104 -280
 press -178 -118
 drag -200 -140
 release -260 -190

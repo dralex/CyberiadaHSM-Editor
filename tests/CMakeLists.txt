@@ -965,8 +965,8 @@ foreach(diagram min levels links voltmeter hsmbox systems instrument unknown run
 endforeach()
 
 # the texts: the titles, the parameters, the port names, the labels; leads: those of narrow
-# blocks beside the leads of their top ports
-foreach(diagram links leads)
+# blocks beside the leads of their top ports; semaphore: the names beside the symbols
+foreach(diagram links leads semaphore)
   add_test(NAME arch-render-${diagram}-text
     COMMAND ${CMAKE_COMMAND}
       -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>

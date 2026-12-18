@@ -174,11 +174,16 @@ file keeps its rect until an edit stores the drawn one:
                                               └───────────────┘     or the title height, + insets)
                                                                     (rows + 1) port rows under the band
 
- file 120x80  ┌ led ───────┐      drawn 151x80 ┌ led ───────────┐   when the height has room for them:
-              │ color ye…  │                   │ color yellow   │   the longest parameter line (to 180)
-              ●──┐ ▷| ┌────●      ──────►      ●────── ▷| ──────●   twice the wider name of the lone side
-              │ano└───┘thode                   │ anode  cathode │     ports + the symbol
+ file 120x80  ┌ led ───────┐      drawn 151x80 ┌ led ───────────┐   when the height has room for them and it
+              │ color ye…  │                   │ color yellow   │   is at most 1.5 times wider: twice the
+              ●──┐ ▷| ┌────●      ──────►      ●────── ▷| ──────●   wider name of the lone side ports +
+              │ano└───┘thode                   │ anode  cathode │   the symbol
               └────────────┘                   └────────────────┘
+
+ file 30x80   ┌ R2 ─┐            drawn 36x80  ┌ R2 ─┐              too narrow for `1` and `2`: in the
+              │  ▭  │   ──────►               ●  ▭  ●              tooltip
+              └─────┘                         └─────┘
+                                               R 10 kOhm
 ```
 
 * It grows round the stored centre; the stored port points are scaled with it and snapped to
@@ -188,7 +193,10 @@ file keeps its rect until an edit stores the drawn one:
 * The items after a grown one (by the file's top, then left) are pushed down or right to keep
   the file's room to it, up to two clearances; a level then grows round its centre to hold its
   content under its title.
-* A block too low for the names of its lone ports leaves them to the tooltip and does not grow for them.
+* A block too low for the names of its lone ports, or too narrow (under two thirds of the width they
+  need), leaves them to the tooltip and does not grow for them: a compact diagram stays compact. A
+  resize meets the same two forms: it stops at the one with the names, then goes on to the compact one.
+* The size a block is drawn with does not change once it is stored.
 * The parameter lines a block has no room for go under it, or above it when its bottom has ports, then to the right
   of a port on its top. They are inside only when they end left of the line to that port.
 * A grown block or its text pushes the next item right or down, keeping the room the file had

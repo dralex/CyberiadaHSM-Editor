@@ -54,6 +54,8 @@ private slots:
 	void test_near_wires_data();
 	void test_near_wires();
 	void test_layout_fit();
+	void test_text_fit_data();
+	void test_text_fit();
 	void test_moved_segments();
 	void test_routings();
 	void test_nets();
@@ -338,6 +340,22 @@ void TestArch::test_layout_fit()
 	QCOMPARE(note->size.width(), note->fileSize.width());
 	QVERIFY(note->size.height() >= CyberiadaSMEditorCommentItem::textHeight(note->comment, note->size.width()));
 	QCOMPARE(note->rect().top(), note->center.y() - note->fileSize.height() / 2);
+	// a narrow block does not become a much wider one for the names of its ports
+	CyberiadaSMModel divider(nullptr), leds(nullptr);
+	QVERIFY(divider.loadDocument("diagrams/arch-min.graphml"));
+	const ArchLayout min(divider.rootDocument(), metrics);
+	const ArchElementPlace* narrow = min.element("R2");
+	QVERIFY(narrow && !narrow->names);
+	QCOMPARE(narrow->fileSize, QSizeF(30, 80));
+	QCOMPARE(narrow->size, QSizeF(metrics.symbolArea, 80));
+	// the LEDs: the names beside the symbol on the line of the ports, the color over them
+	QVERIFY(leds.loadDocument("diagrams/arch-semaphore.graphml"));
+	const ArchLayout semaphore(leds.rootDocument(), metrics);
+	const ArchElementPlace* led = semaphore.element("led_green");
+	QVERIFY(led && led->names);
+	QCOMPARE(led->fileSize, QSizeF(120, 80));
+	QCOMPARE(led->size, QSizeF(2 * metrics.portWidth("cathode") + metrics.symbolArea, 80));
+	QCOMPARE(ArchElementItem::symbolRect(*led).center(), QPointF(0, semaphore.port("led_green", "anode")->pos.y()));
 	// the level holds its board and its title
 	const ArchElementPlace* level = layout->element("lScenario");
 	const ArchElementPlace* uno = layout->element("uno");
@@ -346,6 +364,45 @@ void TestArch::test_layout_fit()
 	QRectF board(uno->scene - QPointF(uno->size.width() / 2, uno->size.height() / 2), uno->size);
 	QVERIFY(band.contains(board));
 	QVERIFY(board.top() - band.top() >= metrics.levelTitle(*level).height());
+}
+
+void TestArch::test_text_fit_data()
+{
+	test_resize_every_block_data();
+}
+
+// EDIT-ARCH-4: at every width of every block: the size it is drawn with, once stored, stays; its
+// symbol crosses neither the names of the lone side ports nor the parameter lines
+void TestArch::test_text_fit()
+{
+	QFETCH(QString, file);
+	CyberiadaSMModel edited(nullptr);
+	QVERIFY(edited.loadDocument(file));
+	const ArchMetrics metrics = ArchElementItem::metrics();
+	const ArchLayout layout(edited.rootDocument(), metrics);
+	// the symbols leave an eighth of their squares blank, the lines their spacing
+	const double blank = 8, spacing = 2;
+	for (const ArchElementPlace& drawn : layout.elements()) {
+		if (drawn.element->get_type() != Cyberiada::elementArchElement || drawn.symbolOnly()) continue;
+		const QString id = QString::fromStdString(drawn.element->get_id());
+		const bool board = drawn.known && drawn.definition.kind == "board";
+		for (int width = 10; width <= 400; width += 13) {
+			for (double height : { 40., 80., 110. }) {
+				const QSizeF size = layout.fit(id, QSizeF(width, height));
+				QCOMPARE(layout.fit(id, size), size);
+				QVERIFY(size.width() >= width && size.height() >= height);
+			}
+		}
+		if (board) continue;
+		const QRectF symbol = ArchElementItem::symbolRect(drawn);
+		QVERIFY2(symbol.width() >= 0, qPrintable(id));
+		const double in = symbol.width() / blank + spacing;
+		for (const ArchPortPlace& port : drawn.ports) {
+			if (port.side != "left" && port.side != "right") continue;
+			const QRectF name = ArchPortItem::portRect(port.pos, port.side, port.name, ArchPortItem::style(drawn, port));
+			QVERIFY2(!name.intersects(symbol.adjusted(0, in, 0, -in)), qPrintable(id + "." + port.name));
+		}
+	}
 }
 
 // EDIT-ARCH-22: the wires are routed for a changed drawing only, whoever lays it out
@@ -943,11 +1000,12 @@ void TestArch::test_resize()
 	auto rect = [&canvas](const char* id) { return canvas.archLayout()->sceneRect(id); };
 	auto port = [&canvas](const char* id) { return canvas.archLayout()->storedPort(id)->pos; };
 	// the bend in the way of the block goes a clearance out of it, the next one stays
-	const QRectF led = rect("led_green");
-	QVERIFY(editor.resize("led_green", led.adjusted(0, 0, 60, 20), &error));
-	QCOMPARE(rect("led_green"), led.adjusted(0, 0, 60, 20));
+	const QRectF led = rect("led_green").adjusted(0, 0, 60, 20);
+	QVERIFY(editor.resize("led_green", led, &error));
+	QCOMPARE(rect("led_green"), led);
+	const double out = led.right() + ArchRouter::clearance();
 	QCOMPARE(canvas.archLayout()->wire("n1-ledGreen:cathode")->route,
-	         QPolygonF() << QPointF(75, -225) << QPointF(-108, -225) << QPointF(-108, -297.5) << QPointF(-120, -297.5));
+	         QPolygonF() << QPointF(75, -225) << QPointF(out, -225) << QPointF(out, -297.5) << QPointF(led.right(), -297.5));
 	QCOMPARE(edited.undoStack()->count(), 1);
 	// the same rect: nothing to do
 	QVERIFY(editor.resize("led_green", rect("led_green"), &error));

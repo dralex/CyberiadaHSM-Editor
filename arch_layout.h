@@ -59,6 +59,8 @@ struct ArchMetrics {
     std::function<double(const ArchElementPlace&)> linksWidth;
     // the width a port name takes beside its dot
     std::function<double(const QString&)> portWidth;
+    // the height under the title band that shows the names of lone side ports at any place
+    double nameRoom = 0;
     // the text drawn outside a block (its parameter lines), relative to its centre; null
     // when there is none
     std::function<QRectF(const ArchElementPlace&)> outside;
@@ -107,6 +109,8 @@ struct ArchElementPlace {
     ArchReference reference;
     QList<ArchPortPlace> ports;
     QSharedPointer<QSvgRenderer> symbol;
+    // wide enough for the names of its lone side ports beside the symbol
+    bool names = true;
     // drawn mirrored left to right: its wires are shorter so (no port point in the file)
     bool mirrored = false;
     // described by another architecture
@@ -207,6 +211,14 @@ private:
     void placeWires(const Cyberiada::Architecture* architecture);
     // a two-sided element of no stored port point faces its wires
     void orient(const Cyberiada::Architecture* architecture);
+    // the side a port of the definition is drawn on: of a stored point its nearest
+    QString sideOf(const ArchElementPlace& place, const ElementPort& port) const;
+    // the names of the ports of the definition by their sides
+    QHash<QString, QStringList> portSides(const ArchElementPlace& place) const;
+    // the width the names of the lone side ports need beside the symbol; 0 when there is none
+    double namesWidth(const ArchElementPlace& place) const;
+    // the width the columns of the names take on the sides of several ports
+    double columnsWidth(const ArchElementPlace& place, double* lone = nullptr) const;
     // the size grown to what the block draws
     QSizeF fitted(const ArchElementPlace& place, const QSizeF& size) const;
     // the items of a collection that grew into the next ones push them down or right, as

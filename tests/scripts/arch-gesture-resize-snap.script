@@ -2,7 +2,7 @@
 # line past it; Alt keeps the point
 snap on
 grid 25
-press -180 -280
+press -164 -280
 drag -150 -280
 release -131 -271
 press 20 -118

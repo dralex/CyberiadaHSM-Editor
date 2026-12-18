@@ -115,6 +115,9 @@ public:
     // the side of a readable symbol with its inset: the design size of the symbols, else
     // the title's height
     static double symbolArea();
+    // the square of the symbol in a block, relative to its centre: under the title and the lines,
+    // on the line of the lone side ports, beside their names
+    static QRectF symbolRect(const ArchElementPlace& place);
     // the texts of the items for ArchLayout
     static ArchMetrics metrics();
     // the board areas (docs/ARCH.md, Drawing), in the item coordinates
@@ -148,7 +151,7 @@ private:
     static QSizeF boardMinimum(const ArchElementPlace& place);
     // the band of a board's side its pin names take, 0 for a side of no pins
     static double boardLabelSpace(const ArchElementPlace& place, const QString& side);
-    void paintSymbol(QPainter* painter, const QRectF& area, const QColor& color) const;
+    void paintSymbol(QPainter* painter, const QColor& color) const;
     void paintBoard(QPainter* painter, const QColor& color) const;
     void paintTitle(QPainter* painter, const QRectF& band, const QColor& color) const;
     QString elementId;
