@@ -23,4 +23,5 @@ files from the same places.
   with its images. The parts that need Qt XML and Qt Print Support are compiled out.
 
 `CMakeLists.txt` builds them as the static libraries `md4c`, `CyberiadaMathText` and
-`CyberiadaPlot`.
+`CyberiadaPlot`. What a file lacks to compile is given by the compiler options there: `<memory>`
+for `jkqtpkey.h`, which Qt 5.12 does not include.

@@ -83,4 +83,15 @@ if(CYBERIADA_WITH_MATH)
   target_include_directories(CyberiadaPlot PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/jkqtplotter)
   target_compile_definitions(CyberiadaPlot PUBLIC JKQTPLOTTER_HAS_NO_PRINTSUPPORT PRIVATE QT_NO_OPENGL)
   target_link_libraries(CyberiadaPlot PUBLIC CyberiadaMathText Qt5::Widgets Qt5::Svg)
+  # jkqtpkey.h uses std::unique_ptr without <memory>; Qt 5.15 includes it, Qt 5.12 does not
+  if(MSVC)
+    target_compile_options(CyberiadaPlot PRIVATE /FImemory)
+  else()
+    target_compile_options(CyberiadaPlot PRIVATE -include memory)
+  endif()
+  # the color tables exceed the limit of GCC for the debug information of the variables
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    set_source_files_properties(jkqtplotter/jkqtcommon/jkqtpbasicimagetools.cpp PROPERTIES
+      COMPILE_FLAGS -fno-var-tracking-assignments)
+  endif()
 endif()
