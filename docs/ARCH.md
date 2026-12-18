@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.30 (2026-12-18), stage 8b, the quantities from the ontology, specified; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.30 (2026-12-18), stage 8b, the data updated from the ontology, specified; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -894,14 +894,17 @@ gives the rows `{program, component, parameter, now, new, source}`.
    └─► ProjectChecks
 ```
 
-**OntologySymbols** (`ontology_symbols.h`). The symbols the ontology pages introduce, without a GUI. It takes
-the reading of a page (the headings, the formulas) from DATA-9, so the checks and the dialog never differ.
+**OntologySymbols** (`ontology_symbols.h`). What the ontology pages say of the quantities, without a GUI:
+the symbols introduced with their section, value and law, and the rows that compare them with the data descriptions.
+DATA-9 reads the pages by it too, so the checks, the dialog and the mark of the dock never differ.
 
 ```
- ProjectFiles: the ontology pages (the open tabs as edited, else the disk)
-   └─► OntologySymbols: {symbol, id, page, anchor, line} ─┬─► DATA-9, DATA-16
-            ▲ texSymbolAlone() of tex_symbol.h            ├─► `project quantities`
-       DataModel: the quantities there already            └─► Add Quantities... ─► DataEdit: one undo step
+ ProjectFiles: the ontology pages, the data descriptions (the open tabs as edited, else the disk)
+   └─► OntologySymbols ─► rows ─┬─► Update Data... ─► apply(DataEdit, rows): one undo step a table
+            ▲                   ├─► DATA-9, 16, 17, 19
+       tex_symbol.h: a symbol   ├─► the mark *ontology changed*
+       alone, an equation       └─► `project update-data`
+       si_units.h: a unit as a text writes it
 ```
 
 **The active level** is the part of the wiring a driver asks for. The description of the driver
@@ -1042,7 +1045,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 7e | the scenario of the hsm-to-c session; the protocol 2, the Recorder, CsvStore, the record tab, DATA-14, DATA-15; done | 7b |
 | 7f | the Records tab; JKQtPlotter, the plots; done | 7e |
 | 8 | QuantitySymbols, the frames of the formalised quantities (`EDIT-DATA-2`, `docs/MARKDOWN.md`); done | 7b |
-| 8b | OntologySymbols, Add Quantities... (`EDIT-DATA-15`), DATA-16 and DATA-17; specified | 7d, 8 |
+| 8b | OntologySymbols, Update Data... (`EDIT-DATA-15`, `16`), DATA-16 to DATA-19, the bar and the mark of the Project dock; specified | 7d, 8 |
 
 Proposed, each to be designed before it is planned:
 

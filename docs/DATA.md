@@ -1,6 +1,6 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.8 (2026-12-18), the quantities from the ontology specified (stage 8b): Add Quantities..., DATA-16 and DATA-17; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
+**Document version:** 0.8 (2026-12-18), the update of the data from the ontology specified (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
 of the records, the intervals, the batch verb `plot`; 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
 DATA-15 implemented (stage 7e): the lines of a device exact, the scale of a column, the import; 0.4
 (2026-12-17), the table, the Properties and the batch verbs implemented (stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
@@ -349,56 +349,106 @@ that name it. A store removed keeps its records on the disk.
 | `new-code <name> <quantity> <role> [<type>]`, `rename-code <name> <new name>`, `set-code <name> <field> [<value>]` | |
 | `new-store <id> <driver> <path>`, `rename-store <id> <new id>`, `set-store <id> <field> <value>`, `default-store <id>` | |
 | `delete-quantity <id>`, `delete-code <name>`, `delete-store <id>` | |
-| `project quantities` | the rows of Add Quantities... (`== quantities from the ontology`, or `none`): `[ ] <symbol> <id> <file>#<anchor>`, `[x] <id> ontology: <now> -> <new>` |
-| `project add-quantity <symbol> [unit=<unit>] [kind=<kind>] [id=<id>] [title="..."]` | applies one row; a new one needs the unit |
+| `project update-data [dry-run] [<quantity>...]` | Update Data...: prints the rows (`== data from the ontology`, or `none`), `[x] <quantity> <change>: <now> -> <new> (<section>)`, `[ ]` not ticked, `[-]` one that cannot be, with its reason, `[ ] <symbol> new <id> <kind> <value> <unit> (<section>)`; without `dry-run` applies the ticked changes, or those of the quantities named |
+| `project add-quantity <symbol> [kind=<kind>] [unit=<unit>] [value=<value>] [id=<id>] [title="..."]` | adds one of the new quantities, with what the text proposes |
 | `undo`, `redo` | of the active tab, one step |
 | `--dump` of a table tab | `== data`: the rows as shown, the greyed texts in brackets, the programs of each code name with their state; `== properties`: the format and the stores |
 
-## The quantities from the ontology
+## The data from the ontology
 
-The ontology introduces a quantity by its symbol alone in a formula: `$k$ – the step of the
-converter`. **Project > Add Quantities...** lists the symbols introduced there that the data has not, and
-writes the chosen ones.
+The ontology introduces the quantities in its formulas; the data description says what they are: a
+constant or a variable, the value, the unit. **Project > Update Data...** compares the two and lists the
+differences for a review. It is run again after every edit of the ontology; nothing is written without it.
 
 ```
- docs/ontology.md                                              data.json
- ## The scale                      the review                  "U0": {"tex": "U_0", "title": "The reference",
- the reference voltage $U_0$ ... ─► the id, the title, ──────►         "unit": "V", "kind": "given",
-                                    the unit, the kind                 "ontology": "docs/ontology.md#the-scale"}
+ ONTOLOGY ──Update Data... (reviewed)──► DATA ──Sync Configuration... (reviewed)──► PROGRAMS
+ $U_0$, $T$ = 10 ms                      U0, T                                     SAMPLE_MS/ 10U
 ```
 
 ```
-┌ Add Quantities from the Ontology ────────────────────────────────────────────┐
-│ Add to  [data.json ▾]                                                        │
-│   Symbol   Id      Title             Unit   Kind      Section                │
-│ ☑ U₀       U0      The reference     V      given     ontology.md#the-scale  │
-│ ☐ Tₓ       T_x                       –      given     ontology.md#the-supply │
-│ ☑ R₁       R1      (its section)                      ontology.md#the-divider│
-│                                                           [Cancel]  [Apply]  │
-└──────────────────────────────────────────────────────────────────────────────┘
+┌ Update Data from the Ontology ─────────────────────────────────────────────────────┐
+│ Changes                                                                            │
+│   Quantity  Change     Now                     New                 Section         │
+│ ☑ R1        section    –                       ontology.md#div...  The divider     │
+│ ☐ T         value      10 ms                   20 ms               The series      │
+│ ☐ k         symbol     k                       q                   The scale       │
+│   W         gone       W                       –                   the ontology... │
+│ New quantities                                              Add to [data.json ▾]   │
+│   Symbol  Id   Title          Kind                 Value  Unit     Section         │
+│ ☐ U₀      U0                  –                           –        The scale       │
+│ ☐ T       T                   Constant: given      10     ms       The series      │
+│ ☐ U       U                   Variable: derived    ░░░░   –        The scale       │
+│ Choose the kind and the unit of U0.                                                │
+│                                                                [Cancel]  [Apply]   │
+└────────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+### Constants and variables
+
+The difference is the `kind` of the quantity, not a mark of the ontology: a period is a constant of one
+project and is measured in another.
+
+| In the ontology | `kind` | Value | In a program | In a record |
+|---|---|---|---|---|
+| a constant: `k`, `R_1`, `T`, `g` | `given`, `measured`, `method` | here, or `from` the architecture | the sync writes it | no column |
+| a variable: `N`, `U`, `t` | `observed`, `derived` | none, a `range` | the author declares it | a column |
+| a mathematical constant: `\pi` | no quantity | – | a part of the formula | – |
+
+The role of a code name is another thing: the constant `k` has the constant `K_UV_DEFAULT`
+and the variable `k_uv` the calibration changes.
+
+### The symbols
 
 * **A symbol** is one letter (`k`, `\alpha`), with an accent (`\bar{x}`) or a subscript (`R_1`,
-  `U_{in}`, `x_\text{out}`), alone in a formula, inline or of its own line. The other formulas introduce
-  nothing: `$U = k N + b$`, `$k^2$`, `$U_0 / 1024$`. So an index or a constant used in the laws only is no
-  row. The symbols are compared as the checks do.
-* **The section** is the nearest heading above the first place the symbol stands alone at; above the
-  first heading the file only.
+  `U_{in}`, `x_\text{out}`), but `\pi`. The symbols are compared as the checks do.
+* **It is introduced** where it stands alone in a formula (`$k$ – the step of the converter`) or equals a
+  number there (`$g = 9.8$`). A symbol only used in the laws is not: `$U = k N + b$`, `$k^2$`,
+  `$U_0 / 1024$`.
+* **The section** is the nearest heading above the first place it is introduced at; above the first
+  heading the file only.
+* **The value** is the number that follows the symbol: `$T$ = 10 ms`, `$T = 10$ ms`,
+  `$T = 10\,\text{ms}$`, `$R_1$ = 2,2 kΩ`. The unit is one of the format, in the Russian
+  letters too (`мс`, `кОм`); a number before a punctuation mark has the unit `1`.
+* **The law** of a symbol is a formula it is alone on the left of, with other symbols on the right:
+  `$U = k N + b$`.
+
+### The new quantities
+
+A row per symbol introduced that no quantity has.
+
+* **The kind** is chosen of two groups, *Constant: given, measured, method* and *Variable: observed, derived*. The
+  text proposes it: a symbol with a value is a constant, `given`, with its value and unit; one with a law
+  and no value is a variable, `derived`; another one has none.
 * **The id** is proposed from the symbol: `R_1` gives `R1`, `U_{in}` `U_in`, `\alpha` `alpha`, `\bar{x}`
   `x_bar`; one in use gets a number.
-* The id, the title, the unit and the kind are edited in their cells as in the table. The unit is the
-  author's: a row without one has no tick and tells why, the row gets its tick with it. The kind is `given`
-  until it is changed. The tooltip of a row shows the line of the text.
-* **A quantity there already** is a row of its section only, ticked: one without `ontology`, or one whose
-  section is gone or has lost the symbol (DATA-9), when the ontology has the symbol elsewhere. The place it
-  stands alone at comes before one inside a law.
-* Apply writes the ticked rows as one undo step of the table, opened when needed and left unsaved. Nothing is
-  removed or renamed: a symbol renamed in the ontology is a new one here, and its old quantity is told by
-  DATA-9.
-* The pages are the entries of the role `ontology`, the open tabs as edited. A value in the text
-  (`$T$ = 10 ms`) is not read: the values are those of `data.json`.
-* The entry is greyed without an ontology or a data description in the project; a project with
-  nothing to add tells so. *Add to* is shown when the project has several descriptions.
+* The id, the title, the kind, the value and the unit are edited in their cells as in the table; a variable has no
+  value. A row without a kind or a unit, or with a value that cannot be taken, has no tick, the line under the
+  table tells why. No row is ticked at first; a row completed by hand gets its tick.
+* *Add to* is shown when the project has several descriptions.
+
+### The changes
+
+| Change | Row | Ticked |
+|---|---|---|
+| section | a quantity without `ontology`, or one whose file, heading or symbol there is gone (DATA-9), while the ontology has the symbol: its place now, the one it is introduced at first | yes |
+| value | a `given` or `method` quantity whose value the text gives another: the two in the unit of the quantity | no |
+| symbol | the only quantity of a section whose symbol is gone from the ontology, while the section introduces one new symbol: the new `tex`, the id stays | no |
+| gone | another quantity with an `ontology` whose symbol is gone | none |
+
+* The two sides of a value are seen, not which one is right: the author ticks the row or corrects
+  the text. The text may round the value: `22 kOhm` is no change of 21.96. A `measured` value is
+  not compared: the text tells its nominal. A value `from` the architecture differs without a tick: it is
+  changed there.
+* A quantity that is gone is deleted in the table, if at all.
+
+Apply writes the ticked rows as one undo step of each table, opened when needed and left unsaved.
+
+* The pages are the entries of the role `ontology`, the open tabs as edited.
+* The command is on the bar of the Project dock too. It is greyed without an ontology or a data description
+  in the project; without a difference it tells so.
+* The dock marks a data description *ontology changed* while it has rows of the changes, which its
+  tooltip tells with the new symbols. These do not mark it: not every symbol is a quantity.
+* DATA-9, 16, 17 and 19 are the same rows, so the dialog and the checks never differ.
 
 ## Recording
 
@@ -493,7 +543,9 @@ until the next edit.
 | DATA-14 | warning | a `record:` source naming no record of its store, or a store the description has not |
 | DATA-15 | warning | a record: a column without an entry; the build `unknown` or with `+`; the build differing from the project's commit |
 | DATA-16 | info | the symbols an ontology page introduces that no quantity has: one finding a page, at the first of them |
-| DATA-17 | info | a quantity without `ontology` in a project that has an ontology |
+| DATA-17 | info | a quantity without `ontology` whose symbol the ontology has |
+| DATA-18 | info | a constant quantity without a value, unless DATA-5 tells it |
+| DATA-19 | warning | a value the ontology gives another |
 
 * DATA-15 is told where a record is seen: in its tab, in the Records tab and in `--dump-record`; a
   record is a result, not a file to correct, so F7 and Check Project leave it out.
