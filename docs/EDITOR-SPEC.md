@@ -4,7 +4,9 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.124 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route
+**Document version:** 0.125 (2026-12-18), the alias of a port drawn after its name (`EDIT-ARCH-4`); the
+platforms of New Architecture and New Project with their boards, `(none)`, a board choosing its platform, a line
+when none is described (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.124 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route
 Again, the texts of a block fitted (`EDIT-ARCH-4`, `5`, `8`, `9`, `15`, `23`, `28`, `29`); 0.123 (2026-12-17), Settings... saves with a required plugin value left
 empty (`EDIT-PLUG-7`); 0.122 (2026-12-17), the frames of the formalised quantities implemented (stage 8, `EDIT-DATA-2`); 0.121 (2026-12-17), the frames of the formalised quantities in detail (stage 8, `EDIT-DATA-2`, the role `quantity` in `EDIT-COLOR-1`, `2`, `6`, `7`); 0.120 (2026-12-17), the Records tab with the plots implemented (stage 7f, `EDIT-DATA-7`, `14`,
 of `EDIT-DATA-8` the rest, the entry Records in `EDIT-PROJ-3`); 0.119 (2026-12-17), the recordings implemented (stage 7e, `EDIT-DATA-3..6`, `EDIT-PLUG-68`,
@@ -2631,7 +2633,10 @@ Record Measurements... (7e), Records (7f).
   a state, `data.json` with the `local` store, the ontology with its heading; it commits
   nothing, its git box is off inside a work tree and greyed without git; a failure removes what
   was made; then the architecture opens and `CYBERIADA.md` in front of it. The platforms listed
-  are the described ones (`EDIT-PROJ-10`), another may be typed; the board follows the platform,
+  are the described ones (`EDIT-PROJ-10`), each with the title of its board (`MicrobitV1 · BBC
+  micro:bit v1`, `LinuxConsole · no board`), the empty field `(none)`, another may be typed; with
+  none described a line under the list says so; the board follows the platform, and a board
+  chosen while the platform is empty chooses the one platform that names it;
   the program takes its language and `.gitignore` its build outputs, else `build/`.
   *PROJECT.md; design*
 - `EDIT-PROJ-5` MUST [A]: Open Project... picks a `CYBERIADA.md` and opens it as the overview in
@@ -2717,7 +2722,8 @@ last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
   platform (none: an architecture of other systems) and the board (the boards of the library, or
-  none) and opens an untitled tab with the board placed. *ARCH-extension 3; design*
+  none), the two lists as in New Project (`EDIT-PROJ-4`), and opens an untitled tab with the board
+  placed. *ARCH-extension 3; design*
 - `EDIT-ARCH-2` MUST [A]: the root is drawn without a border and a title, on the HSM canvas
   with nothing painted on it but the items; the document's name and platform are its
   metainformation, a node of the tree with its Properties (`EDIT-META-1..4`), whose read-only
@@ -2732,7 +2738,7 @@ last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage
   its `show` parameters inside and its ports on the border by `side` and order; a board shows
   its headers, its internal hardware as small blocks and the `▣ run` chip; an element of an
   unknown type is a dashed block marked `?`. A block is drawn no smaller than its id (a system: its title
-  too), its port names and a readable symbol (a board: its pin names, title, internal blocks and chip),
+  too), its port names (a port with an alias: `A4 / SDA`, its tooltip and Properties too) and a readable symbol (a board: its pin names, title, internal blocks and chip),
   grown round its centre. The names of its lone side ports, beside the symbol, make it wider at most
   one and a half times, else they are left to the tooltip; the symbol is on the line of these ports; the
   parameter lines that do not fit in the block go under it. The items

@@ -1,6 +1,7 @@
 # The Element Library — Format
 
-**Document version:** 0.7 (2026-12-17), the pin on any of the ports a driver names, the supply
+**Document version:** 0.8 (2026-12-18), the `alias` of a port: a second name drawn after its own
+(`A4 / SDA`); 0.7 (2026-12-17), the pin on any of the ports a driver names, the supply
 behind a resistor; 0.6 (2026-12-16), the field `series`: a resistor between a device and its pin;
 0.5 (2026-12-15), the kind `system`, the `boundary` element and the port
 kind `any`: an element described by another architecture; 0.4 (2026-12-14), the search path settled, the reading of a definition
@@ -99,6 +100,7 @@ The kinds:
 | `kind` | one of the port kinds below (required) |
 | `side` | the default side on the block: `left`, `right`, `top`, `bottom`; the user may move a port along the border |
 | `title` | a text for the Properties (`"Serial data"`) |
+| `alias` | a second name drawn after the port's own (`A4 / SDA`), in the tooltip and the Properties too; the files, the wires, the checks and the programs name the port by its key |
 | `voltage` | a `power` port: its voltage (`"5 V"`) |
 | `number`, `capabilities` | a board pin: the number programs use and what it can do |
 | `requires` | a device port: the capability the board pin in its net must have |
@@ -165,7 +167,7 @@ driver; the platform takes the value from the element (ARCH-extension 4.5).
            "D2":  {"kind": "pin", "number": 2,  "capabilities": ["digital", "interrupt"]},
            "D3":  {"kind": "pin", "number": 3,  "capabilities": ["digital", "interrupt", "pwm"]},
            "A1":  {"kind": "pin", "number": 15, "capabilities": ["digital", "analog"]},
-           "A4":  {"kind": "pin", "number": 18, "capabilities": ["digital", "analog", "i2c-sda"]},
+           "A4":  {"kind": "pin", "number": 18, "alias": "SDA", "capabilities": ["digital", "analog", "i2c-sda"]},
            "5V":  {"kind": "power", "voltage": "5 V"}, "GND": {"kind": "ground"},
            "USB": {"kind": "usb"}, "...": "..."},
  "internal": {"led13":     {"title": "LED", "element": "led", "ports": ["D13"]},
@@ -184,6 +186,9 @@ driver; the platform takes the value from the element (ARCH-extension 4.5).
 
 * `headers` orders the pins on the sides of the block; a pin outside every header is not
   drawn. The editor draws a logical view, not a photo of the board.
+* `alias` is the other marking of a pin on the board: the Uno's A4 and A5 are its I2C pins SDA
+  and SCL, drawn `A4 / SDA`. The shipped boards give it to their I2C pins alone, so the headers
+  stay readable; it is a marking, not translated.
 * `number` is the pin number the programs use (Arduino: `A1` is 15). A platform whose HAL
   numbers the pins otherwise overrides the numbers in its `board` section.
 * `internal` is the hardware on the board (an LED, a USB serial bridge, an ADC, the buttons
