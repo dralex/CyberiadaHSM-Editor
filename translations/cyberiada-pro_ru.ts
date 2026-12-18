@@ -353,7 +353,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorScene</name>
     <message>
-        <location filename="../cyberiadasm_editor_scene.cpp" line="+1409"/>
+        <location filename="../cyberiadasm_editor_scene.cpp" line="+1412"/>
         <location line="+35"/>
         <location line="+152"/>
         <location line="+35"/>
@@ -385,7 +385,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="-126"/>
         <location line="+134"/>
         <location line="+216"/>
-        <location filename="../cyberiadasm_editor_scene_arch.cpp" line="+745"/>
+        <location filename="../cyberiadasm_editor_scene_arch.cpp" line="+746"/>
         <source>New comment</source>
         <translation>Новый комментарий</translation>
     </message>
@@ -492,9 +492,9 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">«%1» не является платой библиотеки элементов</translation>
     </message>
     <message>
-        <location line="+205"/>
+        <location line="+202"/>
         <location filename="../smeditor_window_implicit.cpp" line="+165"/>
-        <location filename="../smeditor_window_project.cpp" line="+126"/>
+        <location filename="../smeditor_window_project.cpp" line="+130"/>
         <source>Architecture</source>
         <translation>Архитектура</translation>
     </message>
@@ -572,7 +572,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>! %1 не открывается в редакторе: %2</translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+113"/>
         <source>Undefined</source>
         <translation>Не задан</translation>
     </message>
@@ -617,7 +617,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">у вкладки записей нет другого режима</translation>
     </message>
     <message>
-        <location line="+1026"/>
+        <location line="+1038"/>
         <source>Undo</source>
         <translation>Отменить</translation>
     </message>
@@ -711,12 +711,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Масштаб</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+30"/>
         <source>Open Recent</source>
         <translation>Недавние файлы</translation>
     </message>
     <message>
-        <location line="+255"/>
+        <location line="+242"/>
         <source>Geometry reconstruction</source>
         <translation>Восстановление геометрии</translation>
     </message>
@@ -802,13 +802,13 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="-2013"/>
         <location line="+2014"/>
-        <location filename="../smeditor_window_arch.cpp" line="+501"/>
+        <location filename="../smeditor_window_arch.cpp" line="+504"/>
         <location filename="../smeditor_window_implicit.cpp" line="+119"/>
         <source>the tab is read-only</source>
         <translation>вкладка доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-3169"/>
+        <location line="-3183"/>
         <source>History</source>
         <translation>История</translation>
     </message>
@@ -1449,14 +1449,14 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <location line="+5"/>
-        <location line="+2211"/>
+        <location line="+2233"/>
         <location line="+7"/>
         <location filename="../smeditor_window_arch.cpp" line="-26"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location line="-2204"/>
+        <location line="-2226"/>
         <source>Compare with a Revision</source>
         <translation>Сравнение с ревизией</translation>
     </message>
@@ -1479,7 +1479,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Коммит</translation>
     </message>
     <message>
-        <location line="+182"/>
+        <location line="+196"/>
         <source>Text file</source>
         <translation>Текстовый файл</translation>
     </message>
@@ -1522,12 +1522,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Автомат не нарушает ни одного правила EXT-FA.</translation>
     </message>
     <message>
-        <location filename="../smeditor_window.cpp" line="+912"/>
+        <location filename="../smeditor_window.cpp" line="+923"/>
         <source>%1: not an element of a finite automaton</source>
         <translation>%1: не элемент конечного автомата</translation>
     </message>
     <message>
-        <location line="+500"/>
+        <location line="+501"/>
         <location line="+27"/>
         <location line="+7"/>
         <source>Save Text</source>
@@ -1544,21 +1544,21 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 (*%2)</translation>
     </message>
     <message>
-        <location line="-668"/>
+        <location line="-680"/>
         <location line="+55"/>
-        <location line="+613"/>
+        <location line="+625"/>
         <location filename="../smeditor_window_arch.cpp" line="+56"/>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
     <message>
-        <location line="-2804"/>
-        <location line="+1211"/>
+        <location line="-2830"/>
+        <location line="+1225"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location line="+1245"/>
+        <location line="+1257"/>
         <source>Element</source>
         <translation>Элемент</translation>
     </message>
@@ -1568,12 +1568,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Изменение</translation>
     </message>
     <message>
-        <location line="-1146"/>
+        <location line="-1158"/>
         <source>a diff tab is opened by Document &gt; Compare with...</source>
         <translation>вкладку сравнения открывает «Документ &gt; Сравнить с...»</translation>
     </message>
     <message>
-        <location line="-2124"/>
+        <location line="-2138"/>
         <source>Reload</source>
         <translation>Перечитать</translation>
     </message>
@@ -1616,7 +1616,7 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+983"/>
+        <location line="+997"/>
         <source>%1 is not in a git repository</source>
         <translation>%1 не в репозитории git</translation>
     </message>
@@ -1861,12 +1861,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Граф CyberiadaML (*.graphml)</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+95"/>
         <source>%1: not an element of an architecture</source>
         <translation>%1: не элемент архитектуры</translation>
     </message>
     <message>
-        <location line="+189"/>
+        <location line="+190"/>
         <source>Changes</source>
         <translation>Изменения</translation>
     </message>
@@ -1902,7 +1902,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Экспортировать</translation>
     </message>
     <message>
-        <location line="+484"/>
+        <location line="+472"/>
         <source>the action works in: %1</source>
         <translation>действие работает в режимах: %1</translation>
     </message>
@@ -2000,10 +2000,10 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить журнал...</translation>
     </message>
     <message>
-        <location line="-3866"/>
+        <location line="-3880"/>
         <location line="+239"/>
-        <location line="+905"/>
-        <location line="+3002"/>
+        <location line="+918"/>
+        <location line="+3003"/>
         <location filename="../smeditor_window_check.cpp" line="+12"/>
         <location filename="../smeditor_window_data.cpp" line="+212"/>
         <source>Open</source>
@@ -2015,13 +2015,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-4803"/>
-        <location line="+4804"/>
+        <location line="-4817"/>
+        <location line="+4818"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_arch.cpp" line="-240"/>
+        <location filename="../smeditor_window_arch.cpp" line="-243"/>
         <source>Wire</source>
         <translation>Провод</translation>
     </message>
@@ -2066,9 +2066,14 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Другие элементы библиотеки</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Architecture...</source>
         <translation>Архитектура...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>New architecture</source>
+        <translation type="unfinished">Новая архитектура</translation>
     </message>
     <message>
         <location line="+160"/>
@@ -2149,14 +2154,14 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Плата:</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_project.cpp" line="-90"/>
-        <location line="+141"/>
+        <location filename="../smeditor_window_project.cpp" line="-94"/>
+        <location line="+145"/>
         <location line="+5"/>
         <source>Project</source>
         <translation>Проект</translation>
     </message>
     <message>
-        <location line="-90"/>
+        <location line="-94"/>
         <source>&amp;Project</source>
         <translation>П&amp;роект</translation>
     </message>
@@ -2167,6 +2172,11 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+2"/>
+        <source>New project</source>
+        <translation type="unfinished">Новый проект</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Open Project...</source>
         <translation>Открыть проект...</translation>
     </message>
@@ -2531,12 +2541,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+43"/>
-        <location line="+1803"/>
+        <location line="+1809"/>
         <source>reparent</source>
         <translation>смена родителя</translation>
     </message>
     <message>
-        <location line="-1728"/>
+        <location line="-1734"/>
         <source>comment</source>
         <translation>комментарий</translation>
     </message>
@@ -2547,7 +2557,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>метаинформация</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+56"/>
         <source>New State Machine</source>
         <translation>Новая машина состояний</translation>
     </message>
@@ -2616,7 +2626,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>предмет комментирования</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+60"/>
         <source>delete</source>
         <translation>удаление</translation>
     </message>
@@ -5463,12 +5473,12 @@ Ctrl+клик мыши — открыть</translation>
     <name>NewProjectDialog</name>
     <message>
         <location filename="../dialogs/new_project_dialog.cpp" line="+56"/>
-        <location line="+120"/>
+        <location line="+125"/>
         <source>New Project</source>
         <translation>Новый проект</translation>
     </message>
     <message>
-        <location line="-95"/>
+        <location line="-100"/>
         <source>Folder:</source>
         <translation>Папка:</translation>
     </message>
@@ -5498,7 +5508,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Платформа:</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+3"/>
         <source>(none)</source>
         <translation>(нет)</translation>
     </message>
@@ -6641,7 +6651,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>PluginsMenu</name>
     <message>
-        <location filename="../plugins_menu.cpp" line="+42"/>
+        <location filename="../plugins_menu.cpp" line="+41"/>
         <source>Plugins</source>
         <translation>Плагины</translation>
     </message>
@@ -6651,7 +6661,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Панели плагинов</translation>
     </message>
     <message>
-        <location line="+94"/>
+        <location line="+103"/>
         <source>Settings...</source>
         <translation>Параметры...</translation>
     </message>
