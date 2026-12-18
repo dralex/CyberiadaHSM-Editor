@@ -1,6 +1,6 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
+**Document version:** 0.7 (2026-12-18), a link to a data description opens its table; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
 of the records, the intervals, the batch verb `plot`; 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
 DATA-15 implemented (stage 7e): the lines of a device exact, the scale of a column, the import; 0.4
 (2026-12-17), the table, the Properties and the batch verbs implemented (stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
@@ -253,7 +253,9 @@ one document.
 * An edit in one tab shows in the other at once. The unsaved mark, Save, Undo, the read-only
   flag and the bar of a file changed on the disk are common. Closing one of the two asks
   nothing; the last one asks as any tab.
-* The Project dock and Project > Data Description open the table, File > Open the text.
+* The Project dock, Project > Data Description, a quantity Ctrl+clicked in the ontology and a link in a
+  Markdown page (`[values](../data.json)`, `../data.json#k` at the quantity `k`) open the table,
+  File > Open the text.
   Document > Open as Table and Open as Text go to the other tab and open it when it is closed.
 * While the text is not valid JSON, the table keeps its last rows, grey and read-only; its bar
   names the error, [Show] goes to it in the text tab.

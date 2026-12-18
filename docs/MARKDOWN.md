@@ -1,6 +1,6 @@
 # The Markdown Rendering — Architecture
 
-**Document version:** 0.19 (2026-12-17) — the frames of the formalised quantities implemented (The frames of the quantities); 0.18 specified; 0.16 (2026-11-22): the authoring tools specified and implemented
+**Document version:** 0.20 (2026-12-18) — a link to a data description opens its table; 0.19 (2026-12-17) — the frames of the formalised quantities implemented (The frames of the quantities); 0.18 specified; 0.16 (2026-11-22): the authoring tools specified and implemented
 (Tools, stages 1 to 6); 0.14: the outline specified (Outline); 0.15: the outline implemented
 (Outline, stage 1); 0.16: the fill of the paragraphs (Fill); 0.17: the formula insert and edit
 (Insert Formula).
@@ -442,7 +442,8 @@ The text links the image to its diagram; the SVG records where it was drawn from
 * Opening `file.md#anchor`: `openFileRequested(path, fragment)` (Ctrl+click in the source, a
   click on a rendered page); `openLinkedFile` opens or activates the tab, then its
   `showHeading`: the heading's line in the source, or the rendered page scrolled to it; an
-  anchor no heading has only opens the tab.
+  anchor no heading has only opens the tab. A data description opens as its table, `data.json#k` at
+  the quantity `k` (`EDIT-DATA-9`).
 * Batch `insert-link <target> [line <n>] [<text>]`: a paragraph of its own; the target written
   as given, relative to the text; a missing file or an unknown anchor refused.
 

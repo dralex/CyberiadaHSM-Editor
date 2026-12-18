@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
+**Document version:** 0.129 (2026-12-18), a link of a Markdown tab to a data description opens its table (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
 in two rows, the plugin ones in the second (`EDIT-UI-11`, `EDIT-PLUG-6`), the Zoom toolbar always whole, in an
 architecture too (`EDIT-TOOL-7`); 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
 metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
@@ -1858,7 +1858,8 @@ the fill (`EDIT-MD-18..23`, of a Plain text tab too) in 0.77, the formulas (`EDI
 - `EDIT-MD-10` MUST [A]: a link `file.md#anchor` opens the file's tab (an open one is
   activated) at the line of the heading in the source or scrolled to it on a rendered page —
   by Ctrl+click in the source (`EDIT-MODE-28`) and by a click on a rendered page
-  (`EDIT-MODE-14`); an anchor no heading has only opens the tab. *design*
+  (`EDIT-MODE-14`); an anchor no heading has only opens the tab. A link to a data description opens
+  its table (`EDIT-DATA-9`). *design*
 - `EDIT-MD-11` SHOULD [A]: View > Preview, off by default and remembered
   (`display/markdownPreview`), shows each writable Markdown tab as its source and its rendered
   page side by side in a splitter; the page is rendered again 300 ms after the last edit with
@@ -2968,9 +2969,9 @@ is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemen
 - `EDIT-DATA-9` MUST [A]: a data description opens in two tabs, its JSON and its table (the mode
   `data`), views of one document: an edit in one shows in the other at once, the unsaved mark,
   Save, Undo, the read-only flag and the bar of the disk (`EDIT-DOC-15`) are common, closing one of
-  them asks nothing; Compare compares the text. Document > Open as Table and Open as Text go to the other one. The dock and
-  Project > Data Description open the table (a file that is no valid JSON its text), File > Open the
-  JSON. While the text is not valid JSON the table keeps its last rows, read-only, with a bar that
+  them asks nothing; Compare compares the text. Document > Open as Table and Open as Text go to the other one. The dock,
+  Project > Data Description and a link of a Markdown tab (`EDIT-MD-10`; `data.json#k` at the quantity `k`)
+  open the table (a file that is no valid JSON its text), File > Open the JSON. While the text is not valid JSON the table keeps its last rows, read-only, with a bar that
   names the error and goes to it. In batch `open-table` and `open-text`. *DATA.md; design*
 - `EDIT-DATA-10` MUST [A]: the table has a row per quantity in the order of the file (the id, the
   symbol, the title, the value with its uncertainty or its `from`, the unit, the kind, the

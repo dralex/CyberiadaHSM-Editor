@@ -49,6 +49,7 @@
 #include "data_table_model.h"
 #include "data_view.h"
 #include "element_library.h"
+#include "markdown_view.h"
 #include "platform_catalog.h"
 #include "plugin_dock.h"
 #include "project_view.h"
@@ -71,6 +72,7 @@ private slots:
 	void initTestCase();
 	void init();
 	void test_open();
+	void test_open_link();
 	void test_same_place();
 	void test_one_document();
 	void test_close();
@@ -236,6 +238,58 @@ void TestDataTable::test_open()
 	QVERIFY(o.window.currentText());
 	QVERIFY(!action(o, "actionOpenAsTable")->isEnabled());
 	QVERIFY(!o.window.openAsTable(&error));
+	QCOMPARE(dialogs, 0);
+}
+
+// EDIT-DATA-9, EDIT-MD-10: a link of a page opens the table, from its source and from the rendered
+// page, at the quantity its anchor names
+void TestDataTable::test_open_link()
+{
+	const QString folder = makeProject("link");
+	QVERIFY(!folder.isEmpty());
+	const QString page = folder + "/page.md", other = folder + "/other.json", broken = folder + "/broken.json";
+	QVERIFY(write(page, "[the values](data.json), [the most](data.json#n_max)\n"));
+	QVERIFY(write(other, "{\"a\": 1}\n"));
+	QVERIFY(write(broken, "{\"format\": \"Cyberiada-Data-0.1\",\n"));
+	CyberiadaSMEditorWindow window;
+	QString error;
+	QVERIFY2(window.openFile(page, &error), qPrintable(error));
+	TextDocument* text = window.currentText();
+	QVERIFY(text);
+
+	text->openLink("data.json");
+	QTRY_VERIFY(window.currentData());
+	DataDocument* table = window.currentData();
+	QCOMPARE(window.documentCount(), 2);
+
+	// the open table comes forward, at the quantity
+	window.setCurrentDocument(text);
+	text->openLink("data.json#n_max");
+	QTRY_COMPARE(window.currentData(), table);
+	QCOMPARE(window.documentCount(), 2);
+	QCOMPARE(table->view()->currentIndex().row(), quantity(table, "n_max").row());
+
+	// a quantity it has not: the table only
+	window.setCurrentDocument(text);
+	text->openLink("data.json#nowhere");
+	QTRY_COMPARE(window.currentData(), table);
+
+	// the rendered page
+	window.setCurrentDocument(text);
+	text->setReadOnlyFlag(true);
+	QVERIFY(text->showsRendered());
+	MarkdownView* view = text->page()->findChild<MarkdownView*>();
+	QVERIFY(view);
+	emit view->anchorClicked(QUrl("data.json"));
+	QTRY_COMPARE(window.currentData(), table);
+
+	// another JSON and one that is not valid open as texts
+	for (const QString& file : { other, broken }) {
+		window.setCurrentDocument(text);
+		text->openLink(QFileInfo(file).fileName());
+		QTRY_VERIFY(window.currentText() && window.currentText()->filePath() == file);
+		QVERIFY(!window.currentData());
+	}
 	QCOMPARE(dialogs, 0);
 }
 

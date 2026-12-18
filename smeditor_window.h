@@ -774,6 +774,7 @@ private:
     // the quantities of the project framed in the active Markdown tab (EDIT-DATA-2)
     void                    updateQuantities();
     // the table of the data description at the quantity
+    // the table of a data description, at the quantity if it has it; what is none opens as a text
     void                    openQuantity(const QString& file, const QString& id);
     void                    showFindings(const QList<PluginDiagnostic>& findings, EditorDocument* doc,
                                          const QString& folder);

@@ -4459,6 +4459,11 @@ void CyberiadaSMEditorWindow::rebuildRecentMenu()
 
 void CyberiadaSMEditorWindow::openLinkedFile(const QString& path, const QString& fragment)
 {
+    // a data description opens as its table, at the quantity named (EDIT-DATA-9), another JSON as a text
+    if (modeForFile(path) == LANGUAGE_JSON && QFileInfo::exists(path)) {
+        openQuantity(path, fragment);
+        return;
+    }
     openRecentFile(path);
     // an anchor no heading has only opens the tab
     TextDocument* text = findTextTab(path);
