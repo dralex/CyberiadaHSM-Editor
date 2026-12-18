@@ -1168,6 +1168,46 @@ they are derived from the test name (the layer prefix and the subsystem token it
 already carries) by a central pass at the end of `tests/CMakeLists.txt`, so a new
 case is labelled with no extra line - a name of no known subsystem gets `area:core`.
 
+### The development loop
+
+Run the subset the change touches; keep the whole suite for the gate. The labels
+make the selection direct:
+
+* a change inside one leaf subsystem - architecture, data, markdown, git, plugins,
+  project, sync, indent, ... - runs that column while you iterate
+  (`ctest -L area:<name>`), with `-L layer:l4` added when you change the in-process
+  behaviour (the l4 tests share one binary, so that layer rebuilds one executable);
+* a change to shared or foundational code - the model, the undo stack, the scene
+  and its items, the dump, `batch_driver`, the window, the settings - feeds every
+  area, so a column is not enough: run the whole suite, or at least `-L area:core`
+  with the dependents you can name;
+* a change to the harness alone (`tests/CMakeLists.txt`, the l4 runner) runs
+  `-L layer:l4` and a couple of batch cases.
+
+Before a commit run the touched area(s) with `layer:l4`, and the whole suite when
+shared code was touched. The `area:` label is a name proxy, not a dependency graph,
+so when a leaf file reaches into the core, widen the run; the nightly runs
+everything regardless.
+
+### The build-script gate
+
+The packaging scripts are outside ctest; a release builds **and** tests each
+target, each on the host it needs:
+
+* Linux deb - `packaging/build-linux-docker.sh`, then `packaging/test-linux-docker.sh`
+  (`linux-docker/package-tests.sh` installs the deb in the image and runs the
+  suite); needs Docker.
+* Windows installer - `packaging/build-windows-installer.sh` with
+  `windows-installer/make-installer.sh` and `windows-installer/cyberiada-pro.nsi`
+  build `setup.exe` on Linux; check the payload (the Python/pydantic version guards,
+  `cybparser.exe`, the bundled plugins). A smoke build belongs in CI whenever
+  `packaging/` changes.
+* Windows MSVC build and tests - `packaging/build-toolchain.bat`,
+  `tests/windows/run-batch-tests.bat`, `tests/windows/debug-l4.bat`; a Windows host.
+* Windows via Docker - `packaging/build-windows-docker.sh`
+  (`windows-docker/cross-build.sh`).
+* macOS dmg - `packaging/build-macos.sh` (`macos/make-icns.sh`); the Mac only.
+
 At every run ctest first prints the commit under test (hash, branch, subject
 and a local-changes marker, via `tests/cmake/PrintRevision.cmake`), so a saved
 test log identifies the exact version it exercised.
