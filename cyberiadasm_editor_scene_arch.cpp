@@ -42,6 +42,8 @@ static const double LEVEL_BAND_MIN = 40;
 // the side of a junction or a port in the preview
 static const double PREVIEW_DOT = 6;
 static const double PREVIEW_Z = 1e6;
+// of its line in pixels, over the one of a wire
+static const int PREVIEW_WIDTH = 2;
 // of a line of the grid, in its steps
 static const double LINE_EPSILON = 1e-6;
 // two sizes of a block nearer than this are the same
@@ -361,8 +363,7 @@ void CyberiadaSMEditorScene::archShowPreview(const QPainterPath& path)
 {
     if (!archPreview) {
         archPreview = new QGraphicsPathItem();
-        QPen pen(Qt::DashLine);
-        pen.setColor(Qt::gray);
+        QPen pen(Qt::black, PREVIEW_WIDTH, Qt::DashLine);
         pen.setCosmetic(true);
         archPreview->setPen(pen);
         archPreview->setZValue(PREVIEW_Z);

@@ -25,6 +25,7 @@
 #include <QDir>
 #include <QTemporaryDir>
 #include <QGraphicsSceneMouseEvent>
+#include <QPainter>
 #include <QSignalSpy>
 #include "cyberiadasm_model.h"
 #include "cyberiadasm_editor_scene.h"
@@ -72,6 +73,7 @@ private slots:
 	void test_editor_drags();
 	void test_rewire();
 	void test_wire_handles();
+	void test_drag_preview();
 	void test_grid();
 	void test_resize();
 	void test_resize_zones();
@@ -961,6 +963,61 @@ void TestArch::test_wire_handles()
 	QApplication::sendEvent(&canvas, &escape);
 	mouse(&canvas, QEvent::GraphicsSceneMouseRelease, gnd);
 	QCOMPARE(edited.undoStack()->count(), 2);
+}
+
+// EDIT-ARCH-30: the preview of a drag is black on the canvas at any zoom
+void TestArch::test_drag_preview()
+{
+	SettingsManager& settings = SettingsManager::instance();
+	const bool mode = settings.getSnapMode();
+	settings.overrideSnapMode(false);
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument("diagrams/arch-semaphore.graphml"));
+	canvas.loadScene();
+	const QPointF by(0, -20);
+	const double step = 1;         // of the points looked at along the line
+	const int dark = 64;           // a grey line is lighter
+	const double dashes = 0.5;     // of the line at least, the rest are its gaps
+	// the share of the dark points of the line from a to b, the canvas drawn at the zoom
+	auto share = [&canvas, step, dark](const QPointF& a, const QPointF& b, double zoom) {
+		const QRectF area = QRectF(a, b).normalized().adjusted(-10, -10, 10, 10);
+		QImage image((area.size() * zoom).toSize(), QImage::Format_RGB32);
+		image.fill(Qt::white);
+		QPainter painter(&image);
+		canvas.render(&painter, QRectF(image.rect()), area);
+		painter.end();
+		const QLineF line((a - area.topLeft()) * zoom, (b - area.topLeft()) * zoom);
+		int found = 0, all = 0;
+		for (double at = 0; at < line.length(); at += step, all++) {
+			if (qGray(image.pixel(line.pointAt(at / line.length()).toPoint())) < dark) found++;
+		}
+		return double(found) / all;
+	};
+	const QPointF from = canvas.archLayout()->sceneRect("led_red").center();
+	const QRectF moved = canvas.archLayout()->sceneRect("led_red").translated(by);
+	const double zooms[] = { 1, 0.5, 2 };
+	for (double zoom : zooms) QVERIFY(share(moved.topLeft(), moved.topRight(), zoom) < dashes);
+	mouse(&canvas, QEvent::GraphicsSceneMousePress, from);
+	mouse(&canvas, QEvent::GraphicsSceneMouseMove, from + by);
+	for (double zoom : zooms) QVERIFY(share(moved.topLeft(), moved.topRight(), zoom) > dashes);
+	mouse(&canvas, QEvent::GraphicsSceneMouseRelease, from);
+	// a segment of a wire
+	const QString id = "R3:2-board:D4";
+	const QPolygonF route = canvas.archLayout()->wire(id)->route;
+	int longest = 0;
+	for (int i = 0; i + 1 < route.size(); i++) {
+		if (QLineF(route[i], route[i + 1]).length() > QLineF(route[longest], route[longest + 1]).length()) longest = i;
+	}
+	const QPointF a = route[longest] + by, b = route[longest + 1] + by;
+	QCOMPARE(a.y(), b.y());
+	canvas.archSelect(QStringList() << id);
+	const QPointF press = (a + b) / 2 - by;
+	mouse(&canvas, QEvent::GraphicsSceneMousePress, press);
+	mouse(&canvas, QEvent::GraphicsSceneMouseMove, press + by);
+	for (double zoom : zooms) QVERIFY(share(a, b, zoom) > dashes);
+	mouse(&canvas, QEvent::GraphicsSceneMouseRelease, press);
+	settings.overrideSnapMode(mode);
 }
 
 // EDIT-ARCH-23: what is dropped with snap on lies on the grid and is drawn there

@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.27 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
+**Document version:** 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+(2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
 the lone port names and of the parameters (`EDIT-ARCH-28`, `EDIT-ARCH-29`); 0.25 (2026-12-17), stage 8, the frames of the quantities, done; 0.24 (2026-12-17), the stages 9 to 11 proposed; 0.23 (2026-12-17), stage 7f, the Records tab with the plots, done; 0.22 (2026-12-17), stage 7e, the recordings, done; 0.21 (2026-12-17), stage 7d, the table of a data description, done; 0.20 (2026-12-17), stage 7c, the sync with the active level of the wiring, done;
@@ -415,8 +416,9 @@ neighbours are stored with it. Dropped onto the parameter lines under another bl
 to the next grid line past them.
 
 The gestures are the scene's (`cyberiadasm_editor_scene_arch.cpp`): applied through `ArchEditor` at
-the release with a dashed preview meanwhile, a refusal shown at the cursor and logged; the batch
-replays them by its gesture verbs (`tool`, `press`, `drag`, `release`, `click`, `key`).
+the release with a dashed preview meanwhile, black and 2 px wide at any zoom (`EDIT-ARCH-30`), a
+refusal shown at the cursor and logged; the batch replays them by its gesture verbs (`tool`,
+`press`, `drag`, `release`, `click`, `key`).
 
 Every edit is one undo step (the document snapshot, as in HSM).
 

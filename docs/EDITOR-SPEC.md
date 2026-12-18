@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.125 (2026-12-18), the alias of a port drawn after its name (`EDIT-ARCH-4`); the
+**Document version:** 0.126 (2026-12-18), the black preview of the gestures of an architecture
+(`EDIT-ARCH-30`); 0.125 (2026-12-18), the alias of a port drawn after its name (`EDIT-ARCH-4`); the
 platforms of New Architecture and New Project with their boards, `(none)`, a board choosing its platform, a line
 when none is described (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.124 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route
 Again, the texts of a block fitted (`EDIT-ARCH-4`, `5`, `8`, `9`, `15`, `23`, `28`, `29`); 0.123 (2026-12-17), Settings... saves with a required plugin value left
@@ -2877,6 +2878,8 @@ last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage
 - `EDIT-ARCH-29` MUST [A]: Route Again, beside Geometry Reconstruction, and the verb `route <wire>`
   drop the stored bends and the label place of the selected wires, routed then as `EDIT-ARCH-7` says,
   in one undo step; off when no selected wire has stored bends. *design*
+- `EDIT-ARCH-30` MUST [A]: the preview of a gesture - a drag, a resize, a drawn wire, the Level
+  band - is a black dashed line 2 pixels wide at any zoom. *design*
 
 ### 4.24 Data and records — DATA
 
