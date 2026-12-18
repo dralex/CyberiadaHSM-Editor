@@ -32,6 +32,13 @@
 #include "cyberiadasm_editor_view.h"
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_editor_state_item.h"
+#include "comparison_document.h"
+#include "data_document.h"
+#include "diff_document.h"
+#include "record_document.h"
+#include "records_document.h"
+#include "text_document.h"
+#include "text_diff_document.h"
 #include "settings_manager.h"
 #include "plugin_dock.h"
 #include "gesture_log.h"
@@ -64,11 +71,18 @@ private slots:
 	void test_new_fa();
 	void test_fa_check();
 	void test_fa_symbols();
+	void test_actions_return_data();
+	void test_actions_return();
+	void test_delete_selected();
+	void test_delete_tree_only();
+	void test_delete_architecture();
 
 private:
 	// answer the pending modal prompt with the button once it is up
 	void answerPrompt(QMessageBox::StandardButton button);
 	static int stateCount(CyberiadaSMModel* model);
+	// the named actions of the window that are on
+	static QStringList enabledActions(const CyberiadaSMEditorWindow& w);
 
 	CyberiadaSMEditorWindow* window;
 	QTemporaryDir logRoot;
@@ -86,6 +100,16 @@ int TestTabs::stateCount(CyberiadaSMModel* model)
 {
 	if (!model->rootDocument()) return 0;
 	return int(model->rootDocument()->find_elements_by_type(Cyberiada::elementSimpleState).size());
+}
+
+QStringList TestTabs::enabledActions(const CyberiadaSMEditorWindow& w)
+{
+	QStringList on;
+	for (const QAction* a : w.findChildren<QAction*>()) {
+		if (!a->objectName().isEmpty() && a->isEnabled()) on << a->objectName();
+	}
+	on.sort();
+	return on;
 }
 
 void TestTabs::initTestCase()
@@ -541,6 +565,153 @@ void TestTabs::test_fa_symbols()
 	QCOMPARE(entryText(), QString("unlock"));
 	fresh.actionFASymbols->trigger();
 	QVERIFY(entryText().startsWith("entry"));
+}
+
+void TestTabs::test_actions_return_data()
+{
+	QTest::addColumn<QString>("diagram");
+	QTest::addColumn<QString>("other");
+	for (const char* diagram : {"diagrams/hierarchy.graphml", "diagrams/arch-min.graphml"}) {
+		for (const char* other : {"markdown", "text", "diff", "text diff", "table", "record", "records"}) {
+			QTest::newRow(qPrintable(QString("%1, %2").arg(diagram, other))) << diagram << other;
+		}
+	}
+}
+
+// EDIT-DOC-3: a tab of another kind turns the commands of a diagram off, its own tab has them
+// again: the view tools too (EDIT-INSPECT-1)
+void TestTabs::test_actions_return()
+{
+	QFETCH(QString, diagram);
+	QFETCH(QString, other);
+	CyberiadaSMEditorWindow w;
+	QString error;
+	// the diagram first: its state is the one of a window that had no other tab
+	QVERIFY2(w.openFile(diagram, &error), qPrintable(error));
+	CyberiadaSMEditorDocument* doc = w.currentDocument();
+	const QList<QAction*> view = QList<QAction*>() << w.actionSelectTool << w.actionPan << w.actionZoomTool;
+	for (const QAction* tool : view) QVERIFY2(tool->isEnabled(), qPrintable(tool->objectName()));
+	const QStringList before = enabledActions(w);
+
+	DiffOrigin base;
+	base.kind = DiffOrigin::originFile;
+	bool opened = true;
+	if (other == "markdown") {
+		opened = w.openFile("projects/plots/CYBERIADA.md", &error);
+	} else if (other == "text") {
+		opened = w.openFile("texts/settings.json", &error);
+	} else if (other == "diff") {
+		base.path = diagram;
+		// an architecture has no diagram diff
+		if (doc->model()->isArchitecture()) return;
+		opened = w.compareDocument(doc, base, &error) != nullptr;
+	} else if (other == "text diff") {
+		opened = w.openFile("texts/notes.md", &error);
+		base.path = "texts/outline.md";
+		QVERIFY(opened && w.compareText(w.currentText(), base, &error));
+	} else if (other == "table") {
+		opened = w.openTable("projects/plots/data.json", &error);
+	} else if (other == "record") {
+		opened = w.openRecord("projects/plots/data/probe-2026-01-02-100000.csv", &error);
+	} else {
+		opened = w.openFile("projects/plots/CYBERIADA.md", &error) && w.openRecords(&error);
+	}
+	QVERIFY2(opened, qPrintable(error));
+	QVERIFY(!w.currentDocument());
+	for (const QAction* tool : view) QVERIFY2(!tool->isEnabled(), qPrintable(tool->objectName()));
+
+	w.setCurrentDocument(doc);
+	QCOMPARE(w.currentDocument(), doc);
+	for (const QAction* tool : view) QVERIFY2(tool->isEnabled(), qPrintable(tool->objectName()));
+	// but for the list of the tabs, and the project of the other tab
+	const QStringList after = enabledActions(w);
+	for (const QString& name : before) QVERIFY2(after.contains(name), qPrintable(name));
+	w.actionPan->trigger();
+	QCOMPARE(w.getScene()->getCurrentTool(), ToolType::Pan);
+}
+
+// EDIT-TOOL-19: Delete follows the selection of the canvas; with none it is off, and an element
+// clicked in the tree before stays
+void TestTabs::test_delete_selected()
+{
+	CyberiadaSMEditorWindow w;
+	QVERIFY(w.openFile("diagrams/hierarchy.graphml"));
+	CyberiadaSMModel* m = w.getModel();
+	CyberiadaSMEditorScene* scene = w.getScene();
+	scene->clearSelection();
+	QVERIFY(!w.actionDeleteElement->isEnabled());
+	const std::vector<Cyberiada::Element*> vertices = m->rootDocument()->find_elements_by_type(Cyberiada::elementSimpleState);
+	QVERIFY(vertices.size() >= 2);
+	const QString first = QString::fromStdString(vertices[0]->get_id());
+	const QString second = QString::fromStdString(vertices[1]->get_id());
+	// one in the tree, the other on the canvas, then none
+	w.SMView->setCurrentIndex(m->elementToIndex(vertices[0]));
+	QVERIFY(w.actionDeleteElement->isEnabled());
+	scene->clearSelection();
+	scene->getMap().value(second.toStdString())->setSelected(true);
+	QVERIFY(w.actionDeleteElement->isEnabled());
+	scene->clearSelection();
+	QVERIFY(!w.actionDeleteElement->isEnabled());
+	w.slotDeleteElement();
+	QVERIFY(m->idToElement(first));
+	QVERIFY(m->idToElement(second));
+	// the row the canvas selected is the current one; a click on it selects it on the canvas again
+	const QModelIndex row = m->elementToIndex(vertices[1]);
+	QCOMPARE(w.SMView->currentIndex(), row);
+	w.SMView->scrollTo(row);
+	QTest::mouseClick(w.SMView->viewport(), Qt::LeftButton, Qt::NoModifier, w.SMView->visualRect(row).center());
+	QCOMPARE(scene->selectedItems().size(), 1);
+	QVERIFY(w.actionDeleteElement->isEnabled());
+	// a machine without a border has nothing to delete (its border is what Delete removes)
+	w.SMView->setCurrentIndex(m->firstSMIndex());
+	QVERIFY(!w.actionDeleteElement->isEnabled());
+	CyberiadaSMEditorWindow bordered;
+	QVERIFY(bordered.openFile("diagrams/two-sm-bordered.graphml"));
+	bordered.SMView->setCurrentIndex(bordered.getModel()->firstSMIndex());
+	QVERIFY(bordered.actionDeleteElement->isEnabled());
+}
+
+// EDIT-TOOL-19: an element only the tree shows is deleted from there
+void TestTabs::test_delete_tree_only()
+{
+	SettingsManager::instance().overrideShowComponentComments(false);
+	CyberiadaSMEditorWindow w;
+	QVERIFY(w.openFile("diagrams/components.graphml"));
+	CyberiadaSMModel* m = w.getModel();
+	QVERIFY(!w.getScene()->getMap().contains("nComp"));
+	w.SMView->setCurrentIndex(m->elementToIndex(m->idToElement("nComp")));
+	QVERIFY(w.actionDeleteElement->isEnabled());
+	// an element of the canvas selected after it is the one deleted
+	w.getScene()->getMap().value("n0")->setSelected(true);
+	w.getScene()->clearSelection();
+	QVERIFY(!w.actionDeleteElement->isEnabled());
+	w.SMView->select(m->elementToIndex(m->idToElement("nComp")));
+	QVERIFY(w.actionDeleteElement->isEnabled());
+	w.actionDeleteElement->trigger();
+	QVERIFY(!m->idToElement("nComp"));
+	QVERIFY(m->idToElement("n0"));
+	// the metainformation stays: the document refers to it (EDIT-META-2)
+	const QModelIndex meta = m->elementToIndex(m->idToElement("nMeta"));
+	w.SMView->setCurrentIndex(meta);
+	QVERIFY(!w.actionDeleteElement->isEnabled());
+	const int steps = m->undoStack()->count();
+	QVERIFY(!m->deleteElement(meta));
+	QCOMPARE(m->undoStack()->count(), steps);
+	QVERIFY(m->idToElement("nMeta"));
+}
+
+// EDIT-TOOL-19 in an architecture
+void TestTabs::test_delete_architecture()
+{
+	CyberiadaSMEditorWindow w;
+	QVERIFY(w.openFile("diagrams/arch-min.graphml"));
+	CyberiadaSMModel* m = w.getModel();
+	w.getScene()->clearSelection();
+	QVERIFY(!w.actionDeleteElement->isEnabled());
+	w.SMView->setCurrentIndex(m->elementToIndex(m->idToElement("uno")));
+	QVERIFY(w.actionDeleteElement->isEnabled());
+	w.getScene()->clearSelection();
+	QVERIFY(!w.actionDeleteElement->isEnabled());
 }
 
 #include "l4_runner.h"

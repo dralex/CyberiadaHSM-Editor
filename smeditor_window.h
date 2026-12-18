@@ -427,6 +427,11 @@ protected:
 private:
     CyberiadaSMModel*       model() const { return current ? current->model() : nullptr; }
     CyberiadaSMEditorScene* scene() const { return current ? current->scene() : nullptr; }
+    // Delete has something to act on: the selection of the canvas, else the row of the tree the
+    // canvas does not show (EDIT-TOOL-19)
+    bool                    canDelete() const;
+    // the selected element of the tree that is not drawn, null for none
+    Cyberiada::Element*     treeOnlyElement() const;
 
     void                    initializeTools();
     void                    updateTitle();

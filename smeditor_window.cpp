@@ -283,9 +283,6 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
     connect(actionCut, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotCut);
     connect(actionCopy, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotCopy);
     connect(actionPaste, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotPaste);
-    // a tree selection refreshes the edit actions too: an element shown in the
-    // tree but not on the scene (a component formal comment) still drives Delete
-    connect(SMView, &CyberiadaSMView::currentIndexActivated, this, &CyberiadaSMEditorWindow::updateEditActions);
     connect(actionReconstructGeometry, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotReconstructGeometry);
     connect(actionUpdateGeometry, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotUpdateGeometry);
     connect(actionRouteAgain, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotRouteAgain);
@@ -2772,6 +2769,8 @@ void CyberiadaSMEditorWindow::bindDocument(CyberiadaSMEditorDocument* doc)
     connect(doc->model(), &CyberiadaSMModel::modelReset, this, &CyberiadaSMEditorWindow::slotModelReset);
     connect(SMView, SIGNAL(currentIndexActivated(QModelIndex)),
             doc->scene(), SLOT(slotElementSelected(QModelIndex)));
+    // after the scene took the selection, silently: the edit actions read it
+    connect(SMView, &CyberiadaSMView::currentIndexActivated, this, &CyberiadaSMEditorWindow::updateEditActions);
     connect(doc->scene(), &CyberiadaSMEditorScene::elementSelected, SMView, &CyberiadaSMView::select);
     // a double click on a run chip or a referenced architecture (EDIT-ARCH-13)
     // queued: the open replaces the scene that sent it
@@ -2788,6 +2787,7 @@ void CyberiadaSMEditorWindow::unbindDocument(CyberiadaSMEditorDocument* doc)
 {
     disconnect(doc->model(), &CyberiadaSMModel::modelReset, this, &CyberiadaSMEditorWindow::slotModelReset);
     disconnect(SMView, nullptr, doc->scene(), nullptr);
+    disconnect(SMView, &CyberiadaSMView::currentIndexActivated, this, &CyberiadaSMEditorWindow::updateEditActions);
     disconnect(doc->scene(), nullptr, SMView, nullptr);
     disconnect(doc->scene(), &CyberiadaSMEditorScene::openFileRequested, this, nullptr);
 }
@@ -3889,6 +3889,30 @@ void CyberiadaSMEditorWindow::slotCompare()
     }
 }
 
+Cyberiada::Element* CyberiadaSMEditorWindow::treeOnlyElement() const
+{
+    if (!current || model()->isArchitecture() || !SMView->currentIndex().isValid()) return nullptr;
+    Cyberiada::Element* el = model()->indexToElement(SMView->currentIndex());
+    // a machine is deleted by its border, which is drawn; the metainformation is not (EDIT-META-2)
+    if (!el || el->get_type() == Cyberiada::elementSM || CyberiadaSMModel::isMetainformation(el) ||
+        !dynamic_cast<Cyberiada::ElementCollection*>(el->get_parent())) return nullptr;
+    const QGraphicsItem* item = scene()->getMap().value(el->get_id());
+    return item && item->isVisible() ? nullptr : el;
+}
+
+bool CyberiadaSMEditorWindow::canDelete() const
+{
+    if (!current || model()->readOnly()) return false;
+    const QList<QGraphicsItem*> selected = scene()->selectedItems();
+    if (selected.isEmpty()) return treeOnlyElement() != nullptr;
+    // a selected link is deleted on its own (its subject)
+    if (dynamic_cast<CyberiadaSMEditorSubjectItem*>(selected.first())) return true;
+    CyberiadaSMEditorAbstractItem* item = dynamic_cast<CyberiadaSMEditorAbstractItem*>(selected.first());
+    Cyberiada::Element* el = item ? item->getElement() : nullptr;
+    if (!el || !dynamic_cast<Cyberiada::ElementCollection*>(el->get_parent())) return false;
+    return el->get_type() != Cyberiada::elementSM || static_cast<Cyberiada::StateMachine*>(el)->has_geometry();
+}
+
 void CyberiadaSMEditorWindow::updateEditActions()
 {
     if (!active) return;   // the documents are gone (destructor)
@@ -3913,25 +3937,12 @@ void CyberiadaSMEditorWindow::updateEditActions()
     // (EDIT-MODE-4, EDIT-PLUG-22)
     bool readOnly = model()->readOnly();
     bool hasElement = (el != nullptr);
-    // the Delete action also reaches an element shown in the tree but not on the
-    // scene (a component formal comment, possibly without geometry): fall back to
-    // the tree's current element when the scene has no selection
-    Cyberiada::Element* del = el;
-    if (!del && SMView->currentIndex().isValid()) {
-        del = model()->indexToElement(SMView->currentIndex());
-    }
-    bool deletable = del && dynamic_cast<Cyberiada::ElementCollection*>(del->get_parent());
-    // a selected link is deleted on its own (its subject); it is not copied
-    if (!scene()->selectedItems().isEmpty() &&
-        dynamic_cast<CyberiadaSMEditorSubjectItem*>(scene()->selectedItems().first())) {
-        deletable = true;
-    }
     // an SM is not copyable, nor an element of an architecture (a state machine would take it)
     bool copyable = hasElement && el->get_type() != Cyberiada::elementSM && !model()->isArchitecture();
     actionCut->setEnabled(copyable && !readOnly);
     // copying changes nothing: a read-only tab is copied from too
     actionCopy->setEnabled(copyable);
-    actionDeleteElement->setEnabled(deletable && !readOnly);
+    actionDeleteElement->setEnabled(canDelete());
     actionPaste->setEnabled(clipboardElement != nullptr && !readOnly && !model()->isArchitecture());
     // centring needs a parent frame: never on the top level (EDIT-TOOL-18); an architecture
     // places by the drags
@@ -3955,8 +3966,8 @@ void CyberiadaSMEditorWindow::updateEditActions()
     actionNewExitPoint->setEnabled(hasContainer && !readOnly);
     // the order matters: the tool loop below turns off what the mode lacks
     // a read-only tab keeps its view: the creation tools wait, select, pan and zoom
-    // stay (EDIT-INSPECT-1, EDIT-PLUG-41); an FA tab has the automaton tools only,
-    // the others say why (EDIT-MODE-7)
+    // stay (EDIT-INSPECT-1, EDIT-PLUG-41), on again after a tab of another kind; an FA
+    // tab has the automaton tools only, the others say why (EDIT-MODE-7)
     QString mode = current->mode();
     for (auto i = toolActMap.constBegin(); i != toolActMap.constEnd(); i++) {
         bool offered = modeHasTool(mode, i.key());
@@ -3965,8 +3976,9 @@ void CyberiadaSMEditorWindow::updateEditActions()
         i.value()->setToolTip(offered ? toolTips.value(i.value()) : reason.arg(toolTips.value(i.value())));
         if (!offered) {
             i.value()->setEnabled(false);
-        } else if (i.key() != ToolType::Select && i.key() != ToolType::Pan && i.key() != ToolType::Zoom &&
-                   i.key() != ToolType::NewEntryPoint && i.key() != ToolType::NewExitPoint) {
+        } else if (i.key() == ToolType::Select || i.key() == ToolType::Pan || i.key() == ToolType::Zoom) {
+            i.value()->setEnabled(true);
+        } else if (i.key() != ToolType::NewEntryPoint && i.key() != ToolType::NewExitPoint) {
             i.value()->setEnabled(!readOnly);
         }
     }
@@ -4862,16 +4874,8 @@ void CyberiadaSMEditorWindow::slotDeleteElement()
     }
     if (scene()->selectedItems().isEmpty()) {
         // an element shown in the tree but not on the scene (a component formal
-        // comment, possibly without geometry) is deleted by its tree index, with
-        // the same semantics as the scene path (an SM clears only its border)
-        QModelIndex idx = SMView->currentIndex();
-        Cyberiada::Element* el = idx.isValid() ? model()->indexToElement(idx) : nullptr;
-        if (!el || !dynamic_cast<Cyberiada::ElementCollection*>(el->get_parent())) return;
-        if (el->get_type() == Cyberiada::elementSM) {
-            model()->clearStateMachineBorder(idx);
-            return;
-        }
-        model()->deleteElement(idx);
+        // comment, possibly without geometry) is deleted by its tree index
+        if (treeOnlyElement()) model()->deleteElement(SMView->currentIndex());
         return;
     }
     // a selected comment link removes its subject, never the comment (EDIT-EDGE-20)

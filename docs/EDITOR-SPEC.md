@@ -4,7 +4,8 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.126 (2026-12-18), the black preview of the gestures of an architecture
+**Document version:** 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
+metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
 (`EDIT-ARCH-30`); 0.125 (2026-12-18), the alias of a port drawn after its name (`EDIT-ARCH-4`); the
 platforms of New Architecture and New Project with their boards, `(none)`, a board choosing its platform, a line
 when none is described (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.124 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route
@@ -680,6 +681,12 @@ the third is a derived display value the format does not store):
   node with geometry in a state or a bordered state machine; disabled on the top level (a machine,
   a child of a frameless machine), for a submachine connector and in a tab that is not editable
   (`EDIT-MODE-4`). *design*
+- `EDIT-TOOL-19` MUST [A]: *Delete* is on only when it has something to act on: what is selected on
+  the canvas; with nothing selected there, the row selected in the structure tree when the canvas
+  does not draw its element (a component comment, `EDIT-META-6`). A state machine counts with its
+  border only, which is what Delete removes of it. An element of the canvas that lost its selection
+  is never deleted, though the tree still shows its row. Off in a tab that is not editable
+  (`EDIT-MODE-4`). *design*
 
 ### 4.7 History — HIST
 
@@ -743,8 +750,8 @@ the third is a derived display value the format does not store):
   comment: standard version, transition order, event propagation, geometry mode) is not
   drawn on the scene. *design*
 - `EDIT-META-2` MUST [A]: the metainformation is edited only through the metainformation
-  editor (`update-meta`); it is not an ordinary comment and its body is not editable
-  through the comment-body path. *design*
+  editor (`update-meta`); it is not an ordinary comment, its body is not editable
+  through the comment-body path and the node is not deleted. *design*
 - `EDIT-META-3` MUST [I]: editing the metainformation changes no diagram element and no
   geometry, and the metainformation round-trips through save and reopen. *PNST 1044*
 - `EDIT-META-4` MUST [A]: a free-form metainformation parameter can be added and removed
@@ -797,7 +804,9 @@ check.
   editing and an inspection tab of one path are counted apart (`EDIT-MODE-6`). *design*
 - `EDIT-DOC-3` MUST [A]: the structure tree, the properties panel, undo/redo and their texts, the
   window title with the modified marker, the zoom level and the armed tool follow the active
-  document on every tab switch; a background document is not changed by a switch. *design*
+  document on every tab switch; a background document is not changed by a switch. A command a tab
+  of another kind turns off is on again in the tab of the diagram, the Select, Pan and Zoom tools
+  too. *design*
 - `EDIT-DOC-4` MUST [A]: closing a tab with unsaved changes asks to save, discard or cancel for that
   document only; closing the last tab leaves a fresh untitled document; exiting the editor asks
   for every modified document in turn and a cancel keeps the editor open. *design*

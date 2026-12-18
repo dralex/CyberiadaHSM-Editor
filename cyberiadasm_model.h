@@ -178,6 +178,8 @@ public:
     // a CGML_COMPONENT formal comment: a machine-readable component descriptor whose
     // title is CYBERIADA_COMPONENT_NODE_TITLE, optionally followed by an instance name
     static bool                         isComponentComment(const Cyberiada::Element* e);
+    // CGML_META, the metainformation: the document refers to it, it is not deleted
+    static bool                         isMetainformation(const Cyberiada::Element* e);
     // CGML_META or CGML_COMPONENT: a fixed grammar, always code
     static bool                         isReservedComment(const Cyberiada::Element* e);
     // a comment body highlighted by its markup (EDIT-TEXT-11): every informal comment,

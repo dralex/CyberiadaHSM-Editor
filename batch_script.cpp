@@ -477,6 +477,10 @@ static bool runCommand(CyberiadaSMModel* model, const QStringList& tokens, QStri
 		}
 		return model->updateParent(index, tokens.at(2).toStdString());
 	} else if (cmd == "delete") {
+		if (CyberiadaSMModel::isMetainformation(element)) {
+			*error = "the metainformation is not deleted";
+			return false;
+		}
 		return model->deleteElement(index);
 	} else if (cmd == "update-comment") {
 		if (element->get_type() != Cyberiada::elementComment &&

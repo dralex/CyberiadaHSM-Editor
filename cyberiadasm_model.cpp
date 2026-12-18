@@ -1928,10 +1928,14 @@ bool CyberiadaSMModel::isComponentComment(const Cyberiada::Element* e)
 	       (name.size() == len || name[len] == ' ');
 }
 
+bool CyberiadaSMModel::isMetainformation(const Cyberiada::Element* e)
+{
+	return e && e->get_type() == Cyberiada::elementFormalComment && e->get_name() == CYBERIADA_META_NODE_TITLE;
+}
+
 bool CyberiadaSMModel::isReservedComment(const Cyberiada::Element* e)
 {
-	if (!e || e->get_type() != Cyberiada::elementFormalComment) return false;
-	return e->get_name() == CYBERIADA_META_NODE_TITLE || isComponentComment(e);
+	return isMetainformation(e) || isComponentComment(e);
 }
 
 bool CyberiadaSMModel::isMarkupBody(const Cyberiada::Element* e)
@@ -2604,6 +2608,8 @@ void CyberiadaSMModel::reconcileFragments()
 bool CyberiadaSMModel::deleteElement(const QModelIndex &index)
 {
 	if (machineReadOnly()) return false;
+	// a save writes the metainformation through the document: without its node it would crash
+	if (isMetainformation(indexToElement(index))) return false;
 	UndoScope scope(this, tr("delete"));
     Cyberiada::Element* child_element = indexToElement(index);
     if (!child_element) return false;

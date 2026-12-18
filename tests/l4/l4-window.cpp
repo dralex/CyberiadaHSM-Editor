@@ -470,16 +470,22 @@ void TestWindow::test_edit_action_gating()
 	QVERIFY(window->actionCut->isEnabled());
 	QVERIFY(window->actionDeleteElement->isEnabled());
 
-	// the state machine: not copyable, but delete (border clear) is allowed
-	scene->clearSelection();
-	Cyberiada::Element* sm = window->getModel()->indexToElement(window->getModel()->firstSMIndex());
-	QVERIFY(sm && sm->get_type() == Cyberiada::elementSM);
-	QGraphicsItem* smItem = scene->getMap().value(sm->get_id());
-	QVERIFY(smItem);
-	smItem->setSelected(true);
-	QCoreApplication::processEvents();
-	QVERIFY(!window->actionCopy->isEnabled());
-	QVERIFY(window->actionDeleteElement->isEnabled());
+	// the state machine: not copyable, but delete (border clear) is allowed; one without a
+	// border has nothing to delete (EDIT-TOOL-19)
+	for (bool bordered : {false, true}) {
+		if (bordered) QVERIFY(window->openDocument("diagrams/two-sm-bordered.graphml"));
+		scene = window->getScene();
+		scene->clearSelection();
+		Cyberiada::Element* sm = window->getModel()->indexToElement(window->getModel()->firstSMIndex());
+		QVERIFY(sm && sm->get_type() == Cyberiada::elementSM);
+		QCOMPARE(static_cast<Cyberiada::StateMachine*>(sm)->has_geometry(), bordered);
+		QGraphicsItem* smItem = scene->getMap().value(sm->get_id());
+		QVERIFY(smItem);
+		smItem->setSelected(true);
+		QCoreApplication::processEvents();
+		QVERIFY(!window->actionCopy->isEnabled());
+		QCOMPARE(window->actionDeleteElement->isEnabled(), bordered);
+	}
 }
 
 void TestWindow::test_center_actions()

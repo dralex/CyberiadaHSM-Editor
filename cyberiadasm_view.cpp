@@ -28,6 +28,7 @@
 
 #include "cyberiadasm_model.h"
 #include <QLineEdit>
+#include <QMouseEvent>
 #include <QStyledItemDelegate>
 #include "cyberiadasm_view.h"
 #include "autoreplace.h"
@@ -64,9 +65,27 @@ CyberiadaSMView::CyberiadaSMView(QWidget* parent):
 
 void CyberiadaSMView::select(const QModelIndex& index)
 {
-    // selectionModel()->select(index, QItemSelectionModel::SelectCurrent | QItemSelectionModel::Rows);
     selectionModel()->select(index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
-    emit currentIndexActivated(index);
+    if (index == currentIndex()) {
+        emit currentIndexActivated(index);
+        return;
+    }
+    // the current row goes with the selected one, for Delete and for a click on the row before;
+    // the tree is not scrolled. currentChanged tells the others
+    const bool scrolls = hasAutoScroll();
+    setAutoScroll(false);
+    selectionModel()->setCurrentIndex(index, QItemSelectionModel::NoUpdate);
+    setAutoScroll(scrolls);
+}
+
+void CyberiadaSMView::mousePressEvent(QMouseEvent* event)
+{
+	const QPersistentModelIndex before = currentIndex();
+	QTreeView::mousePressEvent(event);
+	// the row current already: the canvas may have lost its selection since
+	if (before.isValid() && currentIndex() == before && indexAt(event->pos()) == before) {
+		emit currentIndexActivated(before);
+	}
 }
 
 void CyberiadaSMView::currentChanged(const QModelIndex &current, const QModelIndex &previous)

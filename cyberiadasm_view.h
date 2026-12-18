@@ -44,6 +44,7 @@ signals:
 	
 protected:
     void startDrag(Qt::DropActions);
+	void mousePressEvent(QMouseEvent* event) override;
 };
 
 #endif
