@@ -35,14 +35,14 @@ geometry/ full</data>
 
 run/ semaphore.graphml</data>
       <data key="dGeometry">
-        <rect x="-225.000000" y="-50.000000" width="428.781250" height="160.000000"/>
+        <rect x="-225.000000" y="-63.203100" width="428.781000" height="186.406000"/>
       </data>
       <graph id="board:" edgedefault="directed">
         <node id="board:GND">
           <data key="dVertex">port</data>
           <data key="dName">GND</data>
           <data key="dGeometry">
-            <point x="362.814904" y="160.000000"/>
+            <point x="362.814904" y="186.406250"/>
           </data>
         </node>
         <node id="board:D2">
@@ -71,14 +71,14 @@ run/ semaphore.graphml</data>
 
 color/ green</data>
       <data key="dGeometry">
-        <rect x="-300.000000" y="-350.000000" width="120.000000" height="80.000000"/>
+        <rect x="-315.531300" y="-350.000000" width="151.063000" height="80.000000"/>
       </data>
       <graph id="led_green:" edgedefault="directed">
         <node id="led_green:cathode">
           <data key="dVertex">port</data>
           <data key="dName">cathode</data>
           <data key="dGeometry">
-            <point x="120.000000" y="52.500000"/>
+            <point x="151.062500" y="52.500000"/>
           </data>
         </node>
         <node id="led_green:anode">
@@ -96,14 +96,14 @@ color/ green</data>
 
 color/ yellow</data>
       <data key="dGeometry">
-        <rect x="-75.000000" y="-350.000000" width="120.000000" height="80.000000"/>
+        <rect x="-90.531300" y="-350.000000" width="151.063000" height="80.000000"/>
       </data>
       <graph id="led_yellow:" edgedefault="directed">
         <node id="led_yellow:cathode">
           <data key="dVertex">port</data>
           <data key="dName">cathode</data>
           <data key="dGeometry">
-            <point x="120.000000" y="52.500000"/>
+            <point x="151.062500" y="52.500000"/>
           </data>
         </node>
         <node id="led_yellow:anode">
@@ -121,7 +121,7 @@ color/ yellow</data>
 
 color/ red</data>
       <data key="dGeometry">
-        <rect x="150.000000" y="-350.000000" width="120.000000" height="80.000000"/>
+        <rect x="134.468800" y="-350.000000" width="151.063000" height="80.000000"/>
       </data>
       <graph id="led_red:" edgedefault="directed">
         <node id="led_red:cathode">
@@ -135,7 +135,7 @@ color/ red</data>
           <data key="dVertex">port</data>
           <data key="dName">anode</data>
           <data key="dGeometry">
-            <point x="120.000000" y="52.500000"/>
+            <point x="151.062500" y="52.500000"/>
           </data>
         </node>
       </graph>
@@ -227,8 +227,8 @@ R/ 100 Ohm</data>
     <edge id="board:GND-ledRed:cathode" source="board:GND" target="n0">
       <data key="dGeometry">
         <point x="0.000000" y="45.000000"/>
-        <point x="162.185096" y="45.000000"/>
-        <point x="162.185096" y="-335.000000"/>
+        <point x="162.185100" y="45.000000"/>
+        <point x="162.185100" y="-335.000000"/>
       </data>
       <data key="dSourcePoint">
         <point x="0.000000" y="0.000000"/>
@@ -321,7 +321,7 @@ R/ 100 Ohm</data>
       <data key="dGeometry">
         <point x="12.000000" y="0.000000"/>
         <point x="12.000000" y="47.500000"/>
-        <point x="-120.048958" y="47.500000"/>
+        <point x="-120.049000" y="47.500000"/>
       </data>
       <data key="dSourcePoint">
         <point x="0.000000" y="0.000000"/>

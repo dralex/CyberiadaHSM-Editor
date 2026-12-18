@@ -165,17 +165,20 @@ bool ArchElementPlace::symbolOnly() const
     return known && definition.kind == "virtual" && (definition.id == "power" || definition.id == "ground");
 }
 
-ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& textMetrics):
-    metrics(textMetrics)
+ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& textMetrics, bool fit):
+    metrics(textMetrics), fitToText(fit)
 {
     const Cyberiada::Architecture* architecture = document ? document->get_architecture() : nullptr;
     if (!architecture) return;
+    // a full document carries exact sizes, so the texts fit into the stored rects and a font
+    // change moves nothing; otherwise the rects are nominal and grow to the text as drawn
+    if (document->meta().get_geometry() != Cyberiada::geometryDeclarationFull) fitToText = true;
     TimedStep step("layout");
     if (const Cyberiada::LocalDocument* local = dynamic_cast<const Cyberiada::LocalDocument*>(document)) {
         file = QString::fromStdString(local->get_file_path());
     }
     placeCollection(architecture, -1);
-    // a level before its content
+    // a level before its content: the scene point is the sum down the parents
     for (int i = 0; i < places.size(); i++) {
         places[i].scene = (placeParent[i] < 0 ? QPointF() : places[placeParent[i]].scene) + places[i].center;
     }
@@ -342,7 +345,9 @@ void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection,
                 const Cyberiada::Rect& r = box->get_geometry_rect();
                 place.center = QPointF(r.x, r.y);
                 place.fileSize = QSizeF(r.width, r.height);
-                place.size = fitted(place, place.fileSize);
+                // a stored block keeps its stored size; the texts fit into it (a font change
+                // moves nothing); fitToText grows it for a bake or a size-changing edit
+                place.size = fitToText ? fitted(place, place.fileSize) : place.fileSize;
                 place.stored = true;
                 placed |= centredRect(place.center, place.size);
             } else {

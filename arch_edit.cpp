@@ -648,8 +648,8 @@ bool ArchEditor::newElement(const QString& type, const QString& id, const QPoint
         Cyberiada::ArchElement* element = document()->new_arch_element(parent, toStd(name), toStd(type),
                                                                        rectOf(point - origin, size));
         if (!reference.isEmpty()) element->set_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE, toStd(reference));
-        // the drawn size: the fit to its texts
-        ArchLayout fitted(document(), metrics);
+        // the drawn size: the fit to its texts, stored so it keeps it on reopen
+        ArchLayout fitted(document(), metrics, true);
         storeDrawn(fitted, element);
         const ArchElementPlace* place = grid > 0 ? fitted.element(name) : nullptr;
         if (place) {
@@ -1094,6 +1094,17 @@ bool ArchEditor::resize(const QString& id, const QRectF& rect, QString* error)
         if (element->get_type() == Cyberiada::elementArchElement) {
             keepBends(layout, static_cast<Cyberiada::ArchElement*>(element));
         }
+        return true;
+    }, error);
+}
+
+bool ArchEditor::bakeGeometry(QString* error)
+{
+    if (!editable(error)) return false;
+    return change("bake geometry", [&]() {
+        // fit every block to its texts and store the drawn geometry (sizes and ports)
+        ArchLayout layout(document(), metrics, true);
+        storePlaces(layout, QString());
         return true;
     }, error);
 }

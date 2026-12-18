@@ -246,6 +246,10 @@ static bool runArchCommand(CyberiadaSMModel* model, const QStringList& tokens, b
 		if (tokens.size() != 2) { *error = "route requires a wire"; return false; }
 		return editor.routeAgain(QStringList() << tokens.at(1), error);
 	}
+	if (cmd == "normalize-geometry") {
+		if (tokens.size() != 1) { *error = "normalize-geometry takes no argument"; return false; }
+		return editor.bakeGeometry(error);
+	}
 	if (cmd == "new-junction") {
 		ArchWireEnd at;
 		if (tokens.size() != 2 || !ArchWireEnd::parse(tokens.at(1), &at) || !at.atPoint) {

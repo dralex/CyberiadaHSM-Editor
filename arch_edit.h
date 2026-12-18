@@ -84,6 +84,9 @@ public:
     // top left corner kept; the bends of the wires and the content of a level keep their places
     // (EDIT-ARCH-28)
     bool resize(const QString& id, const QRectF& rect, QString* error);
+    // store every block's drawn (fitted) geometry, so a hand-authored file keeps its sizes
+    // on reopen without refitting from the host fonts (EDIT-ARCH-31)
+    bool bakeGeometry(QString* error);
     // a segment of the drawn route moved across itself by the offset (ArchLayout::movedSegment), the
     // route stored with its ends placed
     bool moveSegment(const QString& wire, int segment, const QPointF& offset, QString* error);

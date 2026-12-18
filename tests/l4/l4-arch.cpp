@@ -40,6 +40,17 @@
 #include "document_mode.h"
 #include "settings_manager.h"
 
+// a point read back from a stored parent-relative rect can carry a sub-pixel frame remainder,
+// stable across a save-reopen but below the thousandth the geometry is drawn to; compare to it
+static bool nearPoint(const QPointF& a, const QPointF& b) {
+	return qAbs(a.x() - b.x()) < 1e-3 && qAbs(a.y() - b.y()) < 1e-3;
+}
+static bool nearRoute(const QPolygonF& a, const QPolygonF& b) {
+	if (a.size() != b.size()) return false;
+	for (int i = 0; i < a.size(); i++) if (!nearPoint(a[i], b[i])) return false;
+	return true;
+}
+
 // arch-links: uno (a board in a level) with D2, GND and USB stored, ok wired to D2 through j1
 // and to GND, a data link d1 from uno.USB to robot.USB with its polyline, a comment
 class TestArch: public QObject {
@@ -183,8 +194,8 @@ void TestArch::test_layout_elements()
 	QVERIFY(uno->stored);
 	QCOMPARE(uno->definition.kind, QString("board"));
 	// the level's child: centre-relative to the level, the scene point the sum
-	QCOMPARE(uno->center, QPointF(-90, 0));
-	QCOMPARE(uno->scene, QPointF(230, 130));
+	QVERIFY(nearPoint(uno->center, QPointF(-90, 0)));
+	QVERIFY(nearPoint(uno->scene, QPointF(230, 130)));
 	// the file's width; the height grown to the labels of the bottom pins (A4 / SDA)
 	QCOMPARE(uno->size.width(), 420.0);
 	QVERIFY(uno->size.height() > 180);
@@ -201,7 +212,7 @@ void TestArch::test_layout_ports()
 	const ArchPortPlace* usb = layout->port("uno", "USB");
 	QVERIFY(usb);
 	QVERIFY(usb->port);
-	QCOMPARE(usb->pos, QPointF(210, 0));
+	QVERIFY(nearPoint(usb->pos, QPointF(210, 0)));
 	QCOMPARE(usb->side, QString("right"));
 	QString element, name;
 	QVERIFY(layout->portOf("uno:USB", &element, &name));
@@ -243,7 +254,7 @@ void TestArch::test_layout_routes()
 	QVERIFY(d1->dataLink);
 	QPolygonF expected;
 	expected << QPointF(440, 130) << QPointF(600, 130) << QPointF(600, 120) << QPointF(760, 120);
-	QCOMPARE(d1->route, expected);
+	QVERIFY(nearRoute(d1->route, expected));
 	// a drawn route: one bend, vertical first from a port on the top of the grown block
 	const ArchWirePlace* w1 = layout->wire("w1");
 	QVERIFY(w1);
@@ -332,48 +343,57 @@ void TestArch::test_layout_fit()
 {
 	const ArchLayout* layout = scene->archLayout();
 	ArchMetrics metrics = ArchElementItem::metrics();
-	// a block is drawn no smaller than its file size and its id
+	// a stored block is drawn at its stored size; the texts fit into it, so a font change
+	// moves nothing (EDIT-ARCH-31). The fit computation that a bake or an edit runs is checked
+	// on a fitToText layout, so it holds against the host fonts on any toolchain.
 	for (const ArchElementPlace& place : layout->elements()) {
-		QVERIFY(place.size.width() >= place.fileSize.width());
-		QVERIFY(place.size.height() >= place.fileSize.height());
+		QCOMPARE(place.size, place.fileSize);
+	}
+	const ArchLayout fit(model->rootDocument(), metrics, true);
+	for (const ArchElementPlace& place : fit.elements()) {
 		if (place.element->get_type() != Cyberiada::elementArchElement || place.symbolOnly()) continue;
 		QVERIFY(place.size.width() >= metrics.titleWidth(QString::fromStdString(place.element->get_id())));
 	}
-	// ok: 70x40 in the file, its symbol kept readable under the title band
-	const ArchElementPlace* ok = layout->element("ok");
+	// ok: its symbol kept readable under the title band when fitted
+	const ArchElementPlace* ok = fit.element("ok");
 	QVERIFY(ok);
-	QCOMPARE(ok->fileSize, QSizeF(70, 40));
 	QVERIFY(ok->size.height() >= metrics.titleBand + metrics.symbolArea);
-	// the note grows down to the end of its text, its top as the file's
+	// the note's stored height holds its text when fitted; its top is the file's
 	const ArchCommentPlace* note = layout->comment("cNote");
-	QVERIFY(note);
+	const ArchCommentPlace* fitNote = fit.comment("cNote");
+	QVERIFY(note && fitNote);
 	QCOMPARE(note->size.width(), note->fileSize.width());
-	QVERIFY(note->size.height() >= CyberiadaSMEditorCommentItem::textHeight(note->comment, note->size.width()));
+	QVERIFY(fitNote->size.height() >= CyberiadaSMEditorCommentItem::textHeight(fitNote->comment, fitNote->size.width()));
 	QCOMPARE(note->rect().top(), note->center.y() - note->fileSize.height() / 2);
 	// a narrow block does not become a much wider one for the names of its ports
 	CyberiadaSMModel divider(nullptr), leds(nullptr);
 	QVERIFY(divider.loadDocument("diagrams/arch-min.graphml"));
-	const ArchLayout min(divider.rootDocument(), metrics);
+	const ArchLayout min(divider.rootDocument(), metrics, true);
 	const ArchElementPlace* narrow = min.element("R2");
 	QVERIFY(narrow && !narrow->names);
-	QCOMPARE(narrow->fileSize, QSizeF(30, 80));
-	QCOMPARE(narrow->size, QSizeF(metrics.symbolArea, 80));
+	// a stored size is serialized to whole thousandths, so the fit is matched within that
+	QVERIFY(qAbs(narrow->size.width() - metrics.symbolArea) < 0.01);
+	QCOMPARE(narrow->size.height(), 80.0);
 	// the LEDs: the names beside the symbol on the line of the ports, the color over them
 	QVERIFY(leds.loadDocument("diagrams/arch-semaphore.graphml"));
-	const ArchLayout semaphore(leds.rootDocument(), metrics);
+	const ArchLayout semaphore(leds.rootDocument(), metrics, true);
 	const ArchElementPlace* led = semaphore.element("led_green");
 	QVERIFY(led && led->names);
-	QCOMPARE(led->fileSize, QSizeF(120, 80));
-	QCOMPARE(led->size, QSizeF(2 * metrics.portWidth("cathode") + metrics.symbolArea, 80));
+	QVERIFY(qAbs(led->size.width() - (2 * metrics.portWidth("cathode") + metrics.symbolArea)) < 0.01);
+	QCOMPARE(led->size.height(), 80.0);
 	QCOMPARE(ArchElementItem::symbolRect(*led).center(), QPointF(0, semaphore.port("led_green", "anode")->pos.y()));
 	// the level holds its board and its title
 	const ArchElementPlace* level = layout->element("lScenario");
 	const ArchElementPlace* uno = layout->element("uno");
-	QVERIFY(level && uno);
+	const ArchElementPlace* fitLevel = fit.element("lScenario");
+	const ArchElementPlace* fitUno = fit.element("uno");
+	QVERIFY(level && uno && fitLevel && fitUno);
 	QRectF band(level->scene - QPointF(level->size.width() / 2, level->size.height() / 2), level->size);
 	QRectF board(uno->scene - QPointF(uno->size.width() / 2, uno->size.height() / 2), uno->size);
 	QVERIFY(band.contains(board));
-	QVERIFY(board.top() - band.top() >= metrics.levelTitle(*level).height());
+	QRectF fitBand(fitLevel->scene - QPointF(fitLevel->size.width() / 2, fitLevel->size.height() / 2), fitLevel->size);
+	QRectF fitBoard(fitUno->scene - QPointF(fitUno->size.width() / 2, fitUno->size.height() / 2), fitUno->size);
+	QVERIFY(fitBoard.top() - fitBand.top() >= metrics.levelTitle(*fitLevel).height());
 }
 
 void TestArch::test_text_fit_data()
@@ -500,8 +520,8 @@ void TestArch::test_items()
 	QCOMPARE(item("d1")->type(), int(CyberiadaSMEditorAbstractItem::ArchWireType));
 	QCOMPARE(uno->parentItem(), level);
 	QCOMPARE(usb->parentItem(), uno);
-	QCOMPARE(uno->pos(), QPointF(-90, 0));
-	QCOMPARE(usb->scenePos(), QPointF(440, 130));
+	QVERIFY(nearPoint(uno->pos(), QPointF(-90, 0)));
+	QVERIFY(nearPoint(usb->scenePos(), QPointF(440, 130)));
 	// the wires over the elements, the junctions over the wires
 	QVERIFY(item("d1")->zValue() > uno->zValue());
 	QVERIFY(item("j1")->zValue() > item("w1")->zValue());
@@ -1071,8 +1091,15 @@ void TestArch::test_resize()
 	QVERIFY(editor.resize("led_green", led, &error));
 	QCOMPARE(rect("led_green"), led);
 	const double out = led.right() + ArchRouter::clearance();
-	QCOMPARE(canvas.archLayout()->wire("n1-ledGreen:cathode")->route,
-	         QPolygonF() << QPointF(75, -225) << QPointF(out, -225) << QPointF(out, -297.5) << QPointF(led.right(), -297.5));
+	// the route ends on the snapped port, within the thousandth the layout snaps to
+	const QPolygonF resizedRoute = canvas.archLayout()->wire("n1-ledGreen:cathode")->route;
+	const QPolygonF wantRoute = QPolygonF() << QPointF(75, -225) << QPointF(out, -225)
+	                                        << QPointF(out, -297.5) << QPointF(led.right(), -297.5);
+	QCOMPARE(resizedRoute.size(), wantRoute.size());
+	for (int i = 0; i < resizedRoute.size(); i++) {
+		QVERIFY2(qAbs(resizedRoute[i].x() - wantRoute[i].x()) < 0.01 &&
+		         qAbs(resizedRoute[i].y() - wantRoute[i].y()) < 0.01, qPrintable(QString::number(i)));
+	}
 	QCOMPARE(edited.undoStack()->count(), 1);
 	// the same rect: nothing to do
 	QVERIFY(editor.resize("led_green", rect("led_green"), &error));

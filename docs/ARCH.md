@@ -169,8 +169,13 @@ only, the document unchanged:
 | the polyline of a connection | routed round the blocks (below); one bend when there is no way: horizontal first from a port on the left or right side or from a junction, vertical first from the top or the bottom |
 | a definition (unknown type) | a dashed block, `?` in place of the symbol, its stored ports at their points (without one: the border point nearest the centre) |
 
-**The fit.** A block is drawn no smaller than its texts need at the fonts of the canvas; the
-file keeps its rect until an edit stores the drawn one:
+**The fit.** A block of a document without full geometry (`geometry/ full` absent) is drawn no
+smaller than its texts need at the fonts of the canvas, the file keeping its rect until an edit
+stores the drawn one. A full-geometry document carries exact sizes (the editor stores them on
+save, and `normalize-geometry` migrates an older file): its blocks are drawn at the stored size,
+the texts fitting in, so the host fonts move nothing and the drawing reproduces across toolchains.
+The fit below is how the drawn size is computed — on the canvas for a non-full file, at save or
+`normalize-geometry` for a full one:
 
 ```
  file 70x40   ┌──────┐            drawn 92x61 ┌───────────────┐   no smaller than:
@@ -525,6 +530,7 @@ Every edit is one undo step (the document snapshot, as in HSM).
 | a wire | `new-wire <end> <end> [via <x>,<y> ...]` | an end: `<id>.<port>`, a junction, or `<x>,<y>` on a drawn wire (a junction made there); two compatible kinds (ARCH-10), two different ends; the via points (absolute, each segment horizontal or vertical) become its polyline, else it is routed |
 | an end of a wire | `rewire <wire> source\|target <end>` | the end as of `new-wire`, by the same rules; the wire keeps its id, label and links and is routed again, its stored bends and label place dropped; the port it left is removed when it has no point, no other wire and no comment link |
 | the route of a wire | `route <wire>` | the stored bends and the label place dropped, the wire routed; a wire of no stored bends is refused |
+| the geometry | `normalize-geometry` | every block fit to its texts and its drawn geometry stored (the sizes and the ports), so a hand-authored file is migrated to full geometry (`geometry/ full`) in one step and reproduces across toolchains |
 | a junction | `new-junction <x>,<y>` | on a drawn wire (within 4 px): the junction there, the wire broken into two at it |
 | a level | `new-level <kind> <time> <y> <height> [<name>]` | a band across the drawn items (the name: the kind), not over another band; the root elements, junctions and comments whose drawn centres it holds become its children, the band grown to hold them and its title |
 | delete | `delete <id>` (as HSM) | an element: with its ports, wires and comment links; a wire: its junctions stay; a junction of two wires: joined into one (the first keeps its id, label and links), of more: removed with them; a level: its content kept, moved to the root; the metainformation and a port: refused |

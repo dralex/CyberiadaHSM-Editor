@@ -155,7 +155,11 @@ class ArchLayout {
 public:
     // metrics: the texts of the items; the left and right ports of a device are spread
     // below its title band when it leaves them room
-    explicit ArchLayout(const Cyberiada::Document* document, const ArchMetrics& metrics = ArchMetrics());
+    // fitToText: grow a block with stored geometry to its texts (for a bake or an edit that
+    // persists the drawn size); by default a stored block keeps its stored size, the texts
+    // fit into it, so a font change moves nothing (as the HSM screen stores its geometry)
+    explicit ArchLayout(const Cyberiada::Document* document, const ArchMetrics& metrics = ArchMetrics(),
+                        bool fitToText = false);
 
     // the elements and the levels in the document order
     const QList<ArchElementPlace>& elements() const { return places; }
@@ -255,6 +259,8 @@ private:
     QList<ArchCommentPlace> notes;
     QHash<QString, int> noteIndex;
     ArchMetrics metrics;
+    // grow a stored block to its texts instead of keeping its stored size
+    bool fitToText = false;
 };
 
 // the nets: the ports and the junctions joined by the connections, every ground port in
