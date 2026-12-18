@@ -1,7 +1,7 @@
 # drops into and out of a level band, a level by its title, the Level tool (EDIT-ARCH-13)
 press 700 85
 drag 600 200
-release 450 330
+release 450 340.82
 press 55 290.88
 drag 55 400
 release 55 600

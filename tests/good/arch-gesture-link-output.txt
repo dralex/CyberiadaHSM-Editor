@@ -1,34 +1,34 @@
 == document
 LocalDocument: {Document: {id: '', name: 'Run', geometry format: qt, meta: {name: 'Run', platform: 'ArduinoUno'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Run
 
-platform/ ArduinoUno'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'hierarchy.graphml'}, geometry: (260; 130; 420; 180)}}}}, bounding rect: (260; 130; 420; 180)}, file: 'diagrams/arch-run.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+platform/ ArduinoUno'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'hierarchy.graphml'}, geometry: (260; 130; 420; 186.406)}}}}, bounding rect: (260; 130; 420; 186.406)}, file: 'diagrams/arch-run.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
 == scene
-    Element: {id: 'uno', pos: (260.00; 130.00), rect: (-214.50; -94.50; 429.00; 189.00)}
-      Link: {program: 'hierarchy.graphml', icon: (-163.84; 14.16)}
+    Element: {id: 'uno', pos: (260.00; 130.00), rect: (-214.50; -97.70; 429.00; 195.41)}
+      Link: {program: 'hierarchy.graphml', icon: (-163.84; 10.95)}
       Port (virtual): {name: 'USB', pos: (-210.00; 0.00)}
-      Port (virtual): {name: 'D0', pos: (-182.00; -90.00)}
-      Port (virtual): {name: 'D1', pos: (-154.00; -90.00)}
-      Port (virtual): {name: 'D2', pos: (-126.00; -90.00)}
-      Port (virtual): {name: 'D3', pos: (-98.00; -90.00)}
-      Port (virtual): {name: 'D4', pos: (-70.00; -90.00)}
-      Port (virtual): {name: 'D5', pos: (-42.00; -90.00)}
-      Port (virtual): {name: 'D6', pos: (-14.00; -90.00)}
-      Port (virtual): {name: 'D7', pos: (14.00; -90.00)}
-      Port (virtual): {name: 'D8', pos: (42.00; -90.00)}
-      Port (virtual): {name: 'D9', pos: (70.00; -90.00)}
-      Port (virtual): {name: 'D10', pos: (98.00; -90.00)}
-      Port (virtual): {name: 'D11', pos: (126.00; -90.00)}
-      Port (virtual): {name: 'D12', pos: (154.00; -90.00)}
-      Port (virtual): {name: 'D13', pos: (182.00; -90.00)}
-      Port (virtual): {name: 'A0', pos: (-177.69; 90.00)}
-      Port (virtual): {name: 'A1', pos: (-145.38; 90.00)}
-      Port (virtual): {name: 'A2', pos: (-113.08; 90.00)}
-      Port (virtual): {name: 'A3', pos: (-80.77; 90.00)}
-      Port (virtual): {name: 'A4', pos: (-48.46; 90.00)}
-      Port (virtual): {name: 'A5', pos: (-16.15; 90.00)}
-      Port (virtual): {name: 'IOREF', pos: (16.15; 90.00)}
-      Port (virtual): {name: 'RESET', pos: (48.46; 90.00)}
-      Port (virtual): {name: '3V3', pos: (80.77; 90.00)}
-      Port (virtual): {name: '5V', pos: (113.08; 90.00)}
-      Port (virtual): {name: 'GND', pos: (145.38; 90.00)}
-      Port (virtual): {name: 'VIN', pos: (177.69; 90.00)}
+      Port (virtual): {name: 'D0', pos: (-182.00; -93.20)}
+      Port (virtual): {name: 'D1', pos: (-154.00; -93.20)}
+      Port (virtual): {name: 'D2', pos: (-126.00; -93.20)}
+      Port (virtual): {name: 'D3', pos: (-98.00; -93.20)}
+      Port (virtual): {name: 'D4', pos: (-70.00; -93.20)}
+      Port (virtual): {name: 'D5', pos: (-42.00; -93.20)}
+      Port (virtual): {name: 'D6', pos: (-14.00; -93.20)}
+      Port (virtual): {name: 'D7', pos: (14.00; -93.20)}
+      Port (virtual): {name: 'D8', pos: (42.00; -93.20)}
+      Port (virtual): {name: 'D9', pos: (70.00; -93.20)}
+      Port (virtual): {name: 'D10', pos: (98.00; -93.20)}
+      Port (virtual): {name: 'D11', pos: (126.00; -93.20)}
+      Port (virtual): {name: 'D12', pos: (154.00; -93.20)}
+      Port (virtual): {name: 'D13', pos: (182.00; -93.20)}
+      Port (virtual): {name: 'A0', pos: (-177.69; 93.20)}
+      Port (virtual): {name: 'A1', pos: (-145.38; 93.20)}
+      Port (virtual): {name: 'A2', pos: (-113.08; 93.20)}
+      Port (virtual): {name: 'A3', pos: (-80.77; 93.20)}
+      Port (virtual): {name: 'A4', pos: (-48.46; 93.20)}
+      Port (virtual): {name: 'A5', pos: (-16.15; 93.20)}
+      Port (virtual): {name: 'IOREF', pos: (16.15; 93.20)}
+      Port (virtual): {name: 'RESET', pos: (48.46; 93.20)}
+      Port (virtual): {name: '3V3', pos: (80.77; 93.20)}
+      Port (virtual): {name: '5V', pos: (113.08; 93.20)}
+      Port (virtual): {name: 'GND', pos: (145.38; 93.20)}
+      Port (virtual): {name: 'VIN', pos: (177.69; 93.20)}

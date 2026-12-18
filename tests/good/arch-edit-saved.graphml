@@ -114,7 +114,7 @@ name/ Вход 15 В</data>
 
 time/ 1 ms</data>
       <data key="dGeometry">
-        <rect x="-44.000000" y="163.625000" width="816.625000" height="296.375000"/>
+        <rect x="-44.000000" y="152.796900" width="816.625000" height="307.203000"/>
       </data>
       <graph id="n0:" edgedefault="directed">
         <node id="uno">
@@ -127,7 +127,7 @@ serial.baud/ 9600
 
 run/ instrument.graphml</data>
           <data key="dGeometry">
-            <rect x="372.625000" y="36.375000" width="420.000000" height="160.000000"/>
+            <rect x="372.625000" y="47.203100" width="420.000000" height="160.000000"/>
           </data>
           <graph id="uno:" edgedefault="directed">
             <node id="uno:A1">
@@ -152,7 +152,7 @@ run/ instrument.graphml</data>
 
 name/ Кнопка A</data>
           <data key="dGeometry">
-            <rect x="24.000000" y="96.375000" width="120.000000" height="80.000000"/>
+            <rect x="24.000000" y="107.203100" width="120.000000" height="80.000000"/>
           </data>
           <graph id="key1:" edgedefault="directed">
             <node id="key1:1">

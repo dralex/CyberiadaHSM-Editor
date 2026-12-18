@@ -24,7 +24,8 @@
         "d": {
             "kind": "pin",
             "side": "left",
-            "number": -1
+            "number": -1,
+            "alias": 7
         },
         "e": {
             "kind": "pin",

@@ -21,8 +21,8 @@ element arduino-uno-r3 board "Arduino Uno R3" element-path 1 ../elements/arduino
   port A1 pin number 15 capabilities digital,analog
   port A2 pin number 16 capabilities digital,analog
   port A3 pin number 17 capabilities digital,analog
-  port A4 pin number 18 capabilities digital,analog,i2c-sda
-  port A5 pin number 19 capabilities digital,analog,i2c-scl
+  port A4 pin number 18 alias "SDA" capabilities digital,analog,i2c-sda
+  port A5 pin number 19 alias "SCL" capabilities digital,analog,i2c-scl
   port IOREF power voltage "5 V" "I/O reference"
   port RESET pin "Reset, active low"
   port 3V3 power voltage "3.3 V"
@@ -62,8 +62,8 @@ element bbc-microbit-v1 board "BBC micro:bit v1" element-path 1 ../elements/bbc-
   port P14 pin number 14 capabilities digital,pwm,spi-miso
   port P15 pin number 15 capabilities digital,pwm,spi-mosi
   port P16 pin number 16 capabilities digital,pwm
-  port P19 pin number 19 capabilities digital,pwm,i2c-scl
-  port P20 pin number 20 capabilities digital,pwm,i2c-sda
+  port P19 pin number 19 alias "SCL" capabilities digital,pwm,i2c-scl
+  port P20 pin number 20 alias "SDA" capabilities digital,pwm,i2c-sda
   port 3V power voltage "3 V"
   port GND ground
   port USB usb

@@ -181,6 +181,13 @@ void TestElements::test_shipped()
 	const ElementDefinition* uno = library.definition("arduino-uno-r3");
 	QCOMPARE(uno->port("A1")->number, 15);
 	QVERIFY(uno->port("A4")->capabilities.contains("i2c-sda"));
+	// the alias is drawn after the name, the name stays the key
+	QCOMPARE(uno->port("A4")->alias, QString("SDA"));
+	QCOMPARE(uno->portLabel("A5"), QString("A5 / SCL"));
+	QCOMPARE(uno->portLabel("D2"), QString("D2"));
+	QCOMPARE(uno->portLabel("none"), QString("none"));
+	QVERIFY(!uno->port("A4 / SDA"));
+	QCOMPARE(library.definition("bbc-microbit-v1")->portLabel("P20"), QString("P20 / SDA"));
 	QCOMPARE(uno->headers.value(0).name, QString("digital"));
 	QCOMPARE(uno->internal.value(0).name, QString("led13"));
 	QVERIFY(!library.symbol(*uno));

@@ -59,8 +59,10 @@ const char* const CAPABILITIES[] = {"digital", "analog", "pwm", "interrupt", "i2
                                     "spi-mosi", "spi-miso", "spi-sck", "uart-rx", "uart-tx"};
 const char* const ELEMENT_FIELDS[] = {"format", "element", "kind", "title", "description", "symbol",
                                       "ports", "parameters", "headers", "internal", "series"};
-const char* const PORT_FIELDS[] = {"kind", "side", "title", "voltage", "number", "capabilities",
+const char* const PORT_FIELDS[] = {"kind", "side", "title", "alias", "voltage", "number", "capabilities",
                                    "requires", "shared"};
+// between the name of a port and its alias
+const char* const ALIAS_SEPARATOR = " / ";
 const char* const PARAMETER_FIELDS[] = {"unit", "default", "required", "choices", "min", "max",
                                         "show", "title", "description"};
 const char* const HEADER_FIELDS[] = {"name", "side", "pins"};
@@ -180,12 +182,23 @@ public:
 
 } // namespace
 
+QString ElementPort::label() const
+{
+    return alias.isEmpty() ? name : name + ALIAS_SEPARATOR + alias;
+}
+
 const ElementPort* ElementDefinition::port(const QString& name) const
 {
     for (const ElementPort& p: ports) {
         if (p.name == name) return &p;
     }
     return nullptr;
+}
+
+QString ElementDefinition::portLabel(const QString& name) const
+{
+    const ElementPort* p = port(name);
+    return p ? p->label() : name;
 }
 
 const ElementParameter* ElementDefinition::parameter(const QString& name) const
@@ -453,6 +466,7 @@ ElementDefinition ElementLibrary::read(const ElementFolder& folder, const QStrin
         }
         if (port.side.isEmpty() && !board) port.side = SIDES[index % sides];
         r.string(p, "title", where, &port.title);
+        r.string(p, "alias", where, &port.alias);
         r.string(p, "voltage", where, &port.voltage);
         if (p.contains("number")) {
             const QJsonValue number = p.value("number");

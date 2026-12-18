@@ -1525,7 +1525,7 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 				QString value = port.known ? port.definition.kind : QString();
 				QString net = netText(nets ? nets->portNet(id, port.name) : -1);
 				if (nets && nets->wired(id, port.name)) value += (value.isEmpty() ? "" : ", ") + tr("net: %1").arg(net);
-				row(ports, port.name, value);
+				row(ports, port.label(), value);
 			}
 			addProperty(ports);
 		}
@@ -1563,6 +1563,7 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 		row(element_group, tr("Element", "Property name"), owner);
 		if (port && port->known) {
 			row(element_group, tr("Kind", "Property name"), port->definition.kind);
+			if (!port->definition.alias.isEmpty()) row(element_group, tr("Alias", "Property name"), port->definition.alias);
 			if (port->definition.number >= 0) {
 				row(element_group, tr("Number", "Property name"), QString::number(port->definition.number));
 			}

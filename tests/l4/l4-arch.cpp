@@ -183,7 +183,9 @@ void TestArch::test_layout_elements()
 	// the level's child: centre-relative to the level, the scene point the sum
 	QCOMPARE(uno->center, QPointF(-90, 0));
 	QCOMPARE(uno->scene, QPointF(230, 130));
-	QCOMPARE(uno->size, QSizeF(420, 180));
+	// the file's width; the height grown to the labels of the bottom pins (A4 / SDA)
+	QCOMPARE(uno->size.width(), 420.0);
+	QVERIFY(uno->size.height() > 180);
 	const ArchElementPlace* robot = layout->element("robot");
 	QVERIFY(robot);
 	QCOMPARE(robot->title, QString("Robot computer"));
@@ -210,8 +212,14 @@ void TestArch::test_layout_ports()
 	QVERIFY(!d0->port);
 	QVERIFY(d0->known);
 	QCOMPARE(d0->side, QString("top"));
-	QCOMPARE(d0->pos.y(), -90.0);
+	QCOMPARE(d0->pos.y(), -layout->element("uno")->size.height() / 2);
 	QCOMPARE(d0->definition.number, 0);
+	// the alias is drawn after the name, the name stays the key
+	const ArchPortPlace* a4 = layout->port("uno", "A4");
+	QVERIFY(a4);
+	QCOMPARE(a4->label(), QString("A4 / SDA"));
+	QCOMPARE(d0->label(), QString("D0"));
+	QVERIFY(!layout->port("uno", "A4 / SDA"));
 	// every port lies on the border of its element
 	for (const ArchElementPlace& place : layout->elements()) {
 		QRectF r(QPointF(-place.size.width() / 2, -place.size.height() / 2), place.size);
@@ -549,6 +557,8 @@ void TestArch::test_properties()
 	QCOMPARE(row("Element Type"), QString("arduino-uno-r3"));
 	QVERIFY(row("Definition").endsWith("arduino-uno-r3.json"));
 	QCOMPARE(row("Run"), QString("main.graphml"));
+	// the ports by their labels
+	QCOMPARE(row("A4 / SDA"), QString("pin"));
 	// a record the definition has no parameter for is listed as stored
 	view->slotElementSelected(model->elementToIndex(model->idToElement("robot")));
 	QCOMPARE(row("colour"), QString("red"));

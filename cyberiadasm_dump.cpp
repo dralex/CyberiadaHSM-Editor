@@ -887,6 +887,7 @@ void dumpElements(EditorDocument* doc, std::ostream& os)
 			row = "  port " + port.name + " " + port.kind;
 			if (!port.side.isEmpty()) row += " " + port.side;
 			if (port.number >= 0) row += " number " + QString::number(port.number);
+			if (!port.alias.isEmpty()) row += " alias " + quotedText(port.alias);
 			if (!port.capabilities.isEmpty()) row += " capabilities " + port.capabilities.join(",");
 			if (!port.requires.isEmpty()) row += " requires " + port.requires;
 			if (port.shared) row += " shared";

@@ -56,12 +56,17 @@ struct ElementPort {
     // as written, else the side of the order; empty for a board pin
     QString side;
     QString title;
+    // the other marking of the port, drawn after its name: A4 / SDA
+    QString alias;
     QString voltage;
     // a board pin: the number the programs use; -1 for none
     int number = -1;
     QStringList capabilities;
     QString requires;
     bool shared = false;
+
+    // the name as drawn: with the alias, else alone
+    QString label() const;
 };
 
 struct ElementParameter {
@@ -118,6 +123,8 @@ struct ElementDefinition {
 
     const ElementPort* port(const QString& name) const;
     const ElementParameter* parameter(const QString& name) const;
+    // the label of a port of the definition, else the name itself
+    QString portLabel(const QString& name) const;
 };
 
 // a definition file on the search path

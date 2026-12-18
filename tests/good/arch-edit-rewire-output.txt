@@ -6,34 +6,34 @@ platform/ ArduinoUno
 geometry/ full'}, Level: {id: 'lScenario', name: 'Scenario', records: {'level': 'scenario', 'time': '10 ms'}, geometry: (320; 130; 640; 260), elements: {Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'main.graphml'}, geometry: (-90; 0; 420; 180), elements: {Port: {id: 'uno:D2', name: 'D2', geometry: (-150; -90)}, Port: {id: 'uno:GND', name: 'GND', geometry: (-210; 30)}, Port: {id: 'uno:USB', name: 'USB', geometry: (210; 0)}}}, Junction: {id: 'lScenario::n0', geometry: (-312; 70)}}}, Element: {id: 'robot', name: 'robot', records: {'type': 'pc', 'name': 'Robot computer', 'colour': 'red', 'architecture': 'robot.graphml'}, geometry: (830; 120; 140; 80), elements: {Port: {id: 'robot:USB', name: 'USB', geometry: (-70; 0)}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'button'}, geometry: (135; 340; 70; 40), elements: {Port: {id: 'ok:1', name: '1', geometry: (0; -20)}, Port: {id: 'ok:2', name: '2', geometry: (35; 0)}}}, Junction: {id: 'j1', geometry: (180; 290)}, Comment: {id: 'cNote', body: 'The log goes to the robot computer.', geometry: (600; 350; 200; 60), subjects: {{id: 'cNote-robot', type: element, to: 'robot'}, {id: 'cNote-uno-USB', type: element, to: 'uno:USB'}, {id: 'cNote-j1', type: element, to: 'j1'}, {id: 'cNote-d1', type: element, to: 'd1'}, {id: 'cNote-lScenario', type: element, to: 'lScenario'}}}, Element: {id: 'pc1', name: 'pc1', records: {'type': 'pc'}, geometry: (900; 400; 120; 80), elements: {Port: {id: 'pc1:USB', name: 'USB'}}}, Connection: {id: 'w1', source: 'ok:1', target: 'lScenario::n0'}, Connection: {id: 'w2', source: 'j1', target: 'lScenario::n0'}, Connection: {id: 'w3', source: 'ok:2', target: 'j1'}, Connection: {id: 'd1', source: 'pc1:USB', target: 'robot:USB', records: {'label': 'CSV'}}, Connection: {id: 'lScenario::n0-uno:D2', source: 'lScenario::n0', target: 'uno:D2'}}}}, bounding rect: (480; 220; 960; 440)}, file: 'diagrams/arch-links.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
 == scene
     Level: {id: 'lScenario', pos: (320.00; 130.00), rect: (-321.00; -131.00; 642.00; 262.00)}
-      Element: {id: 'uno', pos: (-90.00; 0.00), rect: (-214.50; -94.50; 429.00; 189.00)}
-        Link: {program: 'main.graphml', icon: (-163.84; 14.16)}
-        Port (virtual): {name: 'D0', pos: (-182.00; -90.00)}
-        Port (virtual): {name: 'D1', pos: (-154.00; -90.00)}
-        Port (virtual): {name: 'D3', pos: (-98.00; -90.00)}
-        Port (virtual): {name: 'D4', pos: (-70.00; -90.00)}
-        Port (virtual): {name: 'D5', pos: (-42.00; -90.00)}
-        Port (virtual): {name: 'D6', pos: (-14.00; -90.00)}
-        Port (virtual): {name: 'D7', pos: (14.00; -90.00)}
-        Port (virtual): {name: 'D8', pos: (42.00; -90.00)}
-        Port (virtual): {name: 'D9', pos: (70.00; -90.00)}
-        Port (virtual): {name: 'D10', pos: (98.00; -90.00)}
-        Port (virtual): {name: 'D11', pos: (126.00; -90.00)}
-        Port (virtual): {name: 'D12', pos: (154.00; -90.00)}
-        Port (virtual): {name: 'D13', pos: (182.00; -90.00)}
-        Port (virtual): {name: 'A0', pos: (-177.69; 90.00)}
-        Port (virtual): {name: 'A1', pos: (-145.38; 90.00)}
-        Port (virtual): {name: 'A2', pos: (-113.08; 90.00)}
-        Port (virtual): {name: 'A3', pos: (-80.77; 90.00)}
-        Port (virtual): {name: 'A4', pos: (-48.46; 90.00)}
-        Port (virtual): {name: 'A5', pos: (-16.15; 90.00)}
-        Port (virtual): {name: 'IOREF', pos: (16.15; 90.00)}
-        Port (virtual): {name: 'RESET', pos: (48.46; 90.00)}
-        Port (virtual): {name: '3V3', pos: (80.77; 90.00)}
-        Port (virtual): {name: '5V', pos: (113.08; 90.00)}
-        Port (virtual): {name: 'VIN', pos: (177.69; 90.00)}
-        Port: {id: 'uno:D2', pos: (-150.00; -90.00), rect: (-8.50; -4.00; 17.00; 24.44)}
-        Port: {id: 'uno:GND', pos: (-210.00; 30.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+      Element: {id: 'uno', pos: (-90.00; 0.00), rect: (-214.50; -97.70; 429.00; 195.41)}
+        Link: {program: 'main.graphml', icon: (-163.84; 10.95)}
+        Port (virtual): {name: 'D0', pos: (-182.00; -93.20)}
+        Port (virtual): {name: 'D1', pos: (-154.00; -93.20)}
+        Port (virtual): {name: 'D3', pos: (-98.00; -93.20)}
+        Port (virtual): {name: 'D4', pos: (-70.00; -93.20)}
+        Port (virtual): {name: 'D5', pos: (-42.00; -93.20)}
+        Port (virtual): {name: 'D6', pos: (-14.00; -93.20)}
+        Port (virtual): {name: 'D7', pos: (14.00; -93.20)}
+        Port (virtual): {name: 'D8', pos: (42.00; -93.20)}
+        Port (virtual): {name: 'D9', pos: (70.00; -93.20)}
+        Port (virtual): {name: 'D10', pos: (98.00; -93.20)}
+        Port (virtual): {name: 'D11', pos: (126.00; -93.20)}
+        Port (virtual): {name: 'D12', pos: (154.00; -93.20)}
+        Port (virtual): {name: 'D13', pos: (182.00; -93.20)}
+        Port (virtual): {name: 'A0', pos: (-177.69; 93.20)}
+        Port (virtual): {name: 'A1', pos: (-145.38; 93.20)}
+        Port (virtual): {name: 'A2', pos: (-113.08; 93.20)}
+        Port (virtual): {name: 'A3', pos: (-80.77; 93.20)}
+        Port (virtual): {name: 'A4', pos: (-48.46; 93.20)}
+        Port (virtual): {name: 'A5', pos: (-16.15; 93.20)}
+        Port (virtual): {name: 'IOREF', pos: (16.15; 93.20)}
+        Port (virtual): {name: 'RESET', pos: (48.46; 93.20)}
+        Port (virtual): {name: '3V3', pos: (80.77; 93.20)}
+        Port (virtual): {name: '5V', pos: (113.08; 93.20)}
+        Port (virtual): {name: 'VIN', pos: (177.69; 93.20)}
+        Port: {id: 'uno:D2', pos: (-150.00; -93.20), rect: (-8.50; -4.00; 17.00; 24.44)}
+        Port: {id: 'uno:GND', pos: (-210.00; 31.07), rect: (-4.00; -8.50; 31.66; 17.00)}
         Port: {id: 'uno:USB', pos: (210.00; 0.00), rect: (-27.66; -8.50; 31.66; 17.00)}
       Junction: {id: 'lScenario::n0', pos: (-312.00; 70.00), rect: (-4.50; -4.50; 9.00; 9.00)}
     Element: {id: 'robot', pos: (830.00; 120.00), rect: (-74.50; -44.50; 149.00; 89.00)}
@@ -53,12 +53,12 @@ geometry/ full'}, Level: {id: 'lScenario', name: 'Scenario', records: {'level': 
     Element: {id: 'pc1', pos: (900.00; 400.00), rect: (-64.50; -44.50; 129.00; 89.00)}
       Port: {id: 'pc1:USB', pos: (-60.00; 12.50), rect: (-4.00; -4.00; 31.66; 25.00)}
     Connection: {id: 'w1', pos: (0.00; 0.00), rect: (0.00; 192.00; 143.00; 125.50)}
-      Route: {points: [(135.00; 309.50), (135.00; 232.00), (8.00; 232.00), (8.00; 200.00)], drawn, net: 'uno.D2', branches: [(8.00; 232.00)]}
+      Route: {points: [(135.00; 309.50), (135.00; 235.20), (8.00; 235.20), (8.00; 200.00)], drawn, net: 'uno.D2', branches: [(8.00; 235.20)]}
     Connection: {id: 'w2', pos: (0.00; 0.00), rect: (0.00; 192.00; 188.00; 106.00)}
       Route: {points: [(180.00; 290.00), (8.00; 290.00), (8.00; 200.00)], drawn, net: 'uno.D2'}
     Connection: {id: 'w3', pos: (0.00; 0.00), rect: (162.00; 282.00; 28.00; 66.00)}
       Route: {points: [(170.00; 340.00), (182.00; 340.00), (182.00; 290.00), (180.00; 290.00)], drawn, net: 'uno.D2'}
     Connection: {id: 'd1', pos: (0.00; 0.00), rect: (733.56; 112.00; 114.44; 308.50)}
       Route: {points: [(840.00; 412.50), (748.00; 412.50), (748.00; 120.00), (760.00; 120.00)], drawn, data link, net: 'robot.USB'}
-    Connection: {id: 'lScenario::n0-uno:D2', pos: (0.00; 0.00), rect: (0.00; 27.00; 88.00; 181.00)}
-      Route: {points: [(8.00; 200.00), (8.00; 35.00), (80.00; 35.00), (80.00; 40.00)], drawn, net: 'uno.D2'}
+    Connection: {id: 'lScenario::n0-uno:D2', pos: (0.00; 0.00), rect: (0.00; 26.00; 88.00; 182.00)}
+      Route: {points: [(8.00; 200.00), (8.00; 34.00), (80.00; 34.00), (80.00; 36.80)], drawn, net: 'uno.D2'}

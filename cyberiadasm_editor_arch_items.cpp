@@ -147,7 +147,7 @@ static QString portTip(const ArchElementPlace& element, const ArchPortPlace& por
 {
     QString id = QString::fromStdString(element.element->get_id());
     QStringList lines;
-    lines << id + "." + port.name +
+    lines << id + "." + port.label() +
              (port.definition.title.isEmpty() ? QString() : QString::fromUtf8(TITLE_SEPARATOR) + port.definition.title);
     if (port.known) {
         QString kind = port.definition.kind;
@@ -262,7 +262,7 @@ ArchElementItem::ArchElementItem(CyberiadaSMModel* model, Cyberiada::Element* el
     border = r;
     bounds = r.adjusted(-m, -m, m, m);
     for (const ArchPortPlace& port : place.ports) {
-        bounds |= ArchPortItem::portRect(port.pos, port.side, port.name, ArchPortItem::style(place, port));
+        bounds |= ArchPortItem::portRect(port.pos, port.side, port.label(), ArchPortItem::style(place, port));
     }
     QRectF text = outside(place);
     if (!text.isNull()) bounds |= text;
@@ -411,7 +411,7 @@ QRectF ArchElementItem::contentRect(const ArchElementPlace& place)
     for (const ArchPortPlace& port : place.ports) {
         ArchPortStyle s = ArchPortItem::style(place, port);
         if (s.lead || vertical(port.side)) continue;
-        QRectF label = ArchPortItem::portRect(port.pos, port.side, port.name, s);
+        QRectF label = ArchPortItem::portRect(port.pos, port.side, port.label(), s);
         if (port.side == "left") left = qMax(left, label.right() - r.left());
         else right = qMax(right, r.right() - label.left());
     }
@@ -531,7 +531,7 @@ double ArchElementItem::boardLabelSpace(const ArchElementPlace& place, const QSt
     if (names.isEmpty()) return 0;
     QFontMetricsF fm(portFont());
     double width = 0;
-    for (const QString& name : names) width = qMax(width, fm.horizontalAdvance(name));
+    for (const QString& name : names) width = qMax(width, fm.horizontalAdvance(place.definition.portLabel(name)));
     return PORT_RADIUS + 2 * PORT_LABEL_GAP + width;
 }
 
@@ -649,7 +649,7 @@ QRectF ArchElementItem::symbolRect(const ArchElementPlace& place)
         for (const ArchPortPlace& port : place.ports) {
             const ArchPortStyle s = ArchPortItem::style(place, port);
             if (!s.lead || vertical(port.side)) continue;
-            const QRectF label = ArchPortItem::portRect(port.pos, port.side, port.name, s);
+            const QRectF label = ArchPortItem::portRect(port.pos, port.side, port.label(), s);
             if (label.width() > 2 * PORT_RADIUS) names = qMax(names, label.width() - PORT_RADIUS + PORT_LABEL_GAP);
             if (qAbs(port.pos.y() - center.y()) < qAbs(line - center.y())) line = port.pos.y();
         }
@@ -846,7 +846,7 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
         bool dimmed = board && !(n && n->wired(elementId, port.name));
         int net = n ? n->portNet(elementId, port.name) : -1;
         QColor c = inHighlightedNet(net) ? settings.getSelectionColor() : QColor(Qt::black);
-        ArchPortItem::paintPort(painter, port.pos, port.side, port.name, c, dimmed && !inHighlightedNet(net),
+        ArchPortItem::paintPort(painter, port.pos, port.side, port.label(), c, dimmed && !inHighlightedNet(net),
                                 ArchPortItem::style(*p, port));
     }
     const CyberiadaSMEditorScene* s = archScene();
@@ -1007,7 +1007,7 @@ ArchPortItem::ArchPortItem(CyberiadaSMModel* model, Cyberiada::Element* element,
 {
     placeAt(owner.scene + port.pos);
     border = QRectF(-PORT_RADIUS, -PORT_RADIUS, 2 * PORT_RADIUS, 2 * PORT_RADIUS);
-    bounds = portRect(QPointF(), port.side, portName, itemStyle(owner, port)).adjusted(-1, -1, 1, 1);
+    bounds = portRect(QPointF(), port.side, port.label(), itemStyle(owner, port)).adjusted(-1, -1, 1, 1);
     setToolTip(portTip(owner, port, nets));
 }
 
@@ -1050,7 +1050,7 @@ void ArchPortItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWi
     bool highlighted = inHighlightedNet(net());
     bool dimmed = board && !highlighted && !(nets() && nets()->wired(elementId, portName));
     QColor color = isSelected() || highlighted ? SettingsManager::instance().getSelectionColor() : lineColor();
-    paintPort(painter, QPointF(), p->side, portName, color, dimmed, itemStyle(*owner, *p));
+    paintPort(painter, QPointF(), p->side, p->label(), color, dimmed, itemStyle(*owner, *p));
 }
 
 /* -----------------------------------------------------------------------------

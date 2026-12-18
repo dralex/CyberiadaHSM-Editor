@@ -3,8 +3,8 @@ new-element led led1 100 300
 tool wire
 click 175.53 312.5
 click 200 330
-click 200 197.62
-click 412.63 197.62
+click 200 186.8
+click 412.63 186.8
 click 40 312.5
 click 328.63 280
 key escape

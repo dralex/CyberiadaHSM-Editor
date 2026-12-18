@@ -55,6 +55,7 @@ element port device "Ports" element-path 1 elements/broken/port.json
   finding warning element-side 0 ports.b.side: 'middle' is not a side
   finding error element-capability 0 ports.c.capabilities: 'magic' is not a capability
   finding error element-capability 0 ports.c.requires: 'telepathy' is not a capability
+  finding error element-value 0 ports.d.alias: not a string
   finding error element-number 0 ports.d.number: -1 is not a non-negative integer
   finding error element-number 0 ports.e.number: 2.5 is not a non-negative integer
   finding error element-value 0 ports.e.shared: not true or false

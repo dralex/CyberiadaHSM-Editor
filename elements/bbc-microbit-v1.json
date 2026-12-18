@@ -27,8 +27,8 @@
         "P14": {"kind": "pin", "number": 14, "capabilities": ["digital", "pwm", "spi-miso"]},
         "P15": {"kind": "pin", "number": 15, "capabilities": ["digital", "pwm", "spi-mosi"]},
         "P16": {"kind": "pin", "number": 16, "capabilities": ["digital", "pwm"]},
-        "P19": {"kind": "pin", "number": 19, "capabilities": ["digital", "pwm", "i2c-scl"]},
-        "P20": {"kind": "pin", "number": 20, "capabilities": ["digital", "pwm", "i2c-sda"]},
+        "P19": {"kind": "pin", "number": 19, "alias": "SCL", "capabilities": ["digital", "pwm", "i2c-scl"]},
+        "P20": {"kind": "pin", "number": 20, "alias": "SDA", "capabilities": ["digital", "pwm", "i2c-sda"]},
         "3V": {"kind": "power", "voltage": "3 V"},
         "GND": {"kind": "ground"},
         "USB": {"kind": "usb"}

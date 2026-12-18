@@ -261,7 +261,7 @@ double ArchLayout::columnsWidth(const ArchElementPlace& place, double* lone) con
         const QStringList names = sides.value(side);
         double column = 0;
         for (const QString& name : names) {
-            if (metrics.portWidth) column = qMax(column, metrics.portWidth(name));
+            if (metrics.portWidth) column = qMax(column, metrics.portWidth(place.definition.portLabel(name)));
         }
         if (names.size() > 1) columns += column;
         else if (lone) *lone = qMax(*lone, column);

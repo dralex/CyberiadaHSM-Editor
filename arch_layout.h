@@ -84,6 +84,9 @@ struct ArchPortPlace {
     QPointF pos;
     // left, right, top or bottom: the side it is on
     QString side;
+
+    // the name as drawn (A4 / SDA); the name identifies the port
+    QString label() const { return known ? definition.label() : name; }
 };
 
 // an element or a level: the centres as the Qt geometry (relative to the parent's centre)
