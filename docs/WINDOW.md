@@ -1,6 +1,6 @@
 # The Editor Window — Documents and Tabs
 
-**Document version:** 0.39 (2026-12-17) — the tab of the records (`EDIT-DATA-7`); 0.38 (2026-12-17) — the tab of a record (`EDIT-DATA-6`); 0.37 (2026-12-17) — two tabs of one document, a data description and its
+**Document version:** 0.40 (2026-12-18) — the toolbars at the top in two rows (`EDIT-UI-11`); 0.39 (2026-12-17) — the tab of the records (`EDIT-DATA-7`); 0.38 (2026-12-17) — the tab of a record (`EDIT-DATA-6`); 0.37 (2026-12-17) — two tabs of one document, a data description and its
 table (`EDIT-DATA-9`); 0.36 (2026-12-15) — the Project dock and menu (`EDIT-PROJ-2/3`); 0.35
 (2026-12-13) — the disk bar of a tab without edits and the tab
 mark (`EDIT-DOC-14/15/20`); 0.34 (2026-11-30) — the Repository dock's folder, branch and actions
@@ -42,9 +42,9 @@ plugin sessions its chapter Level 2 (`EDIT-PLUG-36..49`).
 CyberiadaSMEditorWindow (QMainWindow)                                   GLOBAL
  | menuBar (File, Edit, Document, Project, View, Git,       ModeTraits (document_mode.h)
  |          Plugins, Help)
- | mainToolBar, diagramToolBar, panelsToolBar (top)  elementToolBar | textToolBar (left)
- | zoomOptionsToolBar  zoomCombo
- | Plugins menu + plugin toolbars (PluginsMenu, before zoomOptionsToolBar, so after Panels)
+ | top, row 1: mainToolBar, diagramToolBar, zoomOptionsToolBar (zoomCombo)      (EDIT-UI-11)
+ | top, row 2: panelsToolBar, the plugin toolbars (PluginsMenu, which has the Plugins menu too)
+ | left: elementToolBar | textToolBar
  | clipboard (a detached element copy)   armed tool (toolGroup)   QUndoGroup
  | documents : QList<EditorDocument*>   current
  |
@@ -173,7 +173,7 @@ setCurrentDocument(doc)
 | Project menu and dock | document | the project of the active tab's file, read again on a switch, a save, an activation and a change on the disk (`EDIT-PROJ-1..3`); outside a project only New Project... and Open Project... are enabled and the dock is hidden, the choice of View > Project kept |
 | Document > Reconstruct geometry, Update geometry | document | the active diagram; disabled in a tab that is not editable (`EDIT-MODE-4`) |
 | Zoom in/out, Fit, Zoom to SM, zoom combo | document | the active view; disabled in a text tab |
-| Toolbars | global | Main and Panels always, a Panels button only for a dock of the tab (`EDIT-UI-9`); Diagram in a diagram or a diff tab, Elements in a diagram tab, Text in a text tab, none of the three in a text diff tab; the entries of a hidden one greyed in the menus; one the user closed stays closed (`EDIT-MD-1`) |
+| Toolbars | global | two rows at the top, the plugins and Panels in the second (`EDIT-UI-11`); Main and Panels always, a Panels button only for a dock of the tab (`EDIT-UI-9`); Diagram in a diagram or a diff tab, Elements in a diagram tab, Text in a text tab, none of the three in a text diff tab; the entries of a hidden one greyed in the menus; one the user closed stays closed (`EDIT-MD-1`) |
 | Document > Language, code highlighting | document | the checked entry is the active document's `platformLanguage`; each tab is highlighted by its own (`EDIT-TEXT-9`); the list of unknown values met is global |
 | Document > Markup, comment markup | document | the checked entry is the active document's `markupLanguage` (`EDIT-TEXT-12`); the list of unknown values met is global |
 | Structure tree, properties panel, changes, outline | shared docks | content re-targeted on a switch; shown in the tabs that have them as View chose, the choice kept (`EDIT-UI-6`): a diagram the tree and the properties, a (text) diff the changes, a Markdown tab the outline, another text tab none |

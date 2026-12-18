@@ -195,12 +195,15 @@ void CyberiadaSMEditorWindow::initArchTools()
         button->setPopupMode(QToolButton::InstantPopup);
     }
 
-    // File > New > Architecture..., after the automaton
+    // File > New > Architecture..., after the automaton; on the main toolbar the last of the
+    // new documents (EDIT-UI-10)
     actionNewArchitecture = new QAction(QIcon(":/Icons/images/document-new-arch.png"), tr("Architecture..."), this);
     actionNewArchitecture->setObjectName("actionNewArchitecture");
+    actionNewArchitecture->setToolTip(tr("New architecture"));
     QList<QAction*> news = menuNew->actions();
     int fa = news.indexOf(actionNewFA);
     menuNew->insertAction(fa >= 0 && fa + 1 < news.size() ? news.at(fa + 1) : nullptr, actionNewArchitecture);
+    mainToolBar->insertAction(actionOpen, actionNewArchitecture);
     connect(actionNewArchitecture, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotNewArchitecture);
 }
 

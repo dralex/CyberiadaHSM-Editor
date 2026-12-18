@@ -38,16 +38,14 @@ struct PluginEntry;
 struct PluginAction;
 
 // Plugins before Help: a submenu per plugin (EDIT-PLUG-5); the actions marked
-// toolbar form one toolbar per plugin right of the main toolbar (EDIT-PLUG-6);
+// toolbar form one toolbar per plugin in a row of their own (EDIT-PLUG-6, EDIT-UI-11);
 // the menu and the toolbar share each action
 class PluginsMenu : public QObject {
     Q_OBJECT
 
 public:
-    // the menu goes before the help menu, the toolbars before the anchor
-    // toolbar, the Plugin toolbars submenu before the view entry
-    PluginsMenu(QMainWindow* window, QMenu* helpMenu, QToolBar* anchor, QMenu* viewMenu,
-                QAction* viewBefore);
+    // the menu goes before the help menu, the Plugin toolbars submenu before the view entry
+    PluginsMenu(QMainWindow* window, QMenu* helpMenu, QMenu* viewMenu, QAction* viewBefore);
 
     QMenu*      menu() const { return pluginsMenu; }
     QMenu*      toolbarsMenu() const { return viewToolbars; }
@@ -69,10 +67,11 @@ signals:
 
 private:
     void        clear();
+    // a new toolbar after the others of the plugins, which begin a row at the top
+    void        placeToolBar(QToolBar* bar, const QList<QToolBar*>& others);
 
     QMainWindow* window;
     QMenu*      pluginsMenu;
-    QToolBar*   anchor;
     QMenu*      viewToolbars;
     QList<QAction*> tail;
     QMap<QPair<QString, QString>, QAction*> actions;

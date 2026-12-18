@@ -116,8 +116,12 @@ void CyberiadaSMEditorWindow::initProjectMenu()
         action->setObjectName(name);
         return action;
     };
-    connect(add("actionNewProject", tr("New Project...")), &QAction::triggered,
-            this, &CyberiadaSMEditorWindow::slotNewProject);
+    QAction* create = add("actionNewProject", tr("New Project..."));
+    create->setIcon(QIcon(":/Icons/images/document-new-project.png"));
+    create->setToolTip(tr("New project"));
+    // after the new diagram (EDIT-UI-10)
+    mainToolBar->insertAction(actionNewMarkdown, create);
+    connect(create, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotNewProject);
     connect(add("actionOpenProject", tr("Open Project...")), &QAction::triggered,
             this, &CyberiadaSMEditorWindow::slotOpenProject);
     m_projectMenu->addSeparator();

@@ -4,7 +4,9 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
+**Document version:** 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
+in two rows, the plugin ones in the second (`EDIT-UI-11`, `EDIT-PLUG-6`), the Zoom toolbar always whole, in an
+architecture too (`EDIT-TOOL-7`); 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
 metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
 (`EDIT-ARCH-30`); 0.125 (2026-12-18), the alias of a port drawn after its name (`EDIT-ARCH-4`); the
 platforms of New Architecture and New Project with their boards, `(none)`, a board choosing its platform, a line
@@ -620,7 +622,10 @@ the third is a derived display value the format does not store):
 - `EDIT-TOOL-7` MUST [I]: the view tools (pan, zoom — first-class tools with the `pan`/`zoom`
   verbs) change only the viewport; the document model and the scene geometry in the dump are
   unchanged. Zoom-to-content frames a rect-less state machine, and the viewport is restored after
-  a layout pass. *design*
+  a layout pass. While the Zoom tool is on, the *Zoom* toolbar at the top - Zoom In, Zoom Out, Fit
+  Content, Zoom to SM and the scale - is shown whole (`EDIT-UI-11`) in a tab of a diagram and of an
+  architecture. The scale is the one of the canvas after every zoom, Fit Content, Zoom to SM and an
+  opened file too. *design*
 - `EDIT-TOOL-8` MUST [A]: with snap-to-grid on (the toolbar toggle), a placed, moved or resized
   geometry snaps to the grid spacing (the grid lines are its multiples in scene coordinates); with
   it off the geometry is unrounded. The transition points follow `EDIT-EDGE-15`/`16`, an
@@ -931,8 +936,8 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
 - `EDIT-PLUG-5` MUST [A]: the Plugins menu stands before Help: a submenu per plugin, ending with
   Settings... when the plugin has stored parameters, or a single entry for a plugin with one
   action and none; Output panel and Plugin manager... close the menu. *design*
-- `EDIT-PLUG-6` MUST [A]: the actions marked `toolbar` form one toolbar per plugin to the right
-  of the main toolbar, after the Panels toolbar (`EDIT-UI-9`, 0.82); View > Plugin toolbars
+- `EDIT-PLUG-6` MUST [A]: the actions marked `toolbar` form one toolbar per plugin in the second
+  row at the top (`EDIT-UI-11`), after the Panels toolbar (`EDIT-UI-9`, 0.82); View > Plugin toolbars
   shows or hides each, and the choice is kept.
   *design*
 - `EDIT-PLUG-7` MUST [A]: an action opens the generated parameter dialog when it has `run`
@@ -1283,8 +1288,8 @@ The interface translations and their workflow are in `docs/TRANSLATION.md`.
   transient draw item; a handle a rebuild replaces leaves the scene at once, never lingering to be
   painted after it is freed. The editor reports a violation through the `--dump-audit` scene audit
   and the polygon holds it as a standing law. *design*
-- `EDIT-UI-9` SHOULD [A]: the *Panels* toolbar (0.82), at the top after *Diagram* and before the
-  plugin toolbars (`EDIT-PLUG-6`), has a checkable button per dock: the navigator of the tab —
+- `EDIT-UI-9` SHOULD [A]: the *Panels* toolbar (0.82), at the top, the first of the second row
+  (`EDIT-UI-11`), before the plugin toolbars (`EDIT-PLUG-6`), has a checkable button per dock: the navigator of the tab —
   *Structure tree*, *Changes* or *Outline* — and *Properties*, a separator, *Repository* and
   *Output panel*. A button is the dock's View entry (Plugins > Output panel for the plugin
   dock): it is checked while the dock is shown, a click shows or hides the dock and keeps the
@@ -1298,10 +1303,24 @@ The interface translations and their workflow are in `docs/TRANSLATION.md`.
   *design*
 
   ```
-  diagram tab   [Main ...][Diagram ...][Tree Properties | Repository Output][plugins ...]
-  diff tab      [Main ...][Diagram ...][Changes | Repository Output][plugins ...]
-  Markdown tab  [Main ...][Outline | Repository Output][plugins ...]
-  text tab      [Main ...][Repository Output][plugins ...]
+  diagram tab   [Tree Properties | Repository Output][plugins ...]
+  diff tab      [Changes | Repository Output][plugins ...]
+  Markdown tab  [Outline | Repository Output][plugins ...]
+  text tab      [Repository Output][plugins ...]
+  ```
+- `EDIT-UI-10` MUST [A]: the main toolbar begins with the new documents: New HSM diagram, New project
+  (the dialog of `EDIT-PROJ-4`), New Markdown text, New architecture (the dialog of `EDIT-ARCH-1`), then
+  Open. They are the actions of the menus, on in every tab. *design*
+- `EDIT-UI-11` MUST [A]: the toolbars at the top are in two rows: the document and the drawing -
+  *Main*, *Diagram*, then *Zoom* with the Zoom tool - and the window and the plugins - *Panels*
+  (`EDIT-UI-9`), the plugin toolbars (`EDIT-PLUG-6`). The break is fixed: a narrower window folds the
+  toolbars of a row from its end behind `»`, no button changes its row; a row of no toolbar takes no
+  place. *Zoom*, the options of the tool in hand, is the last of its row and is never folded: the others
+  fold before it, and showing it moves neither a button nor the canvas. The toolbars are movable. *design*
+
+  ```
+  row 1   [Main: new ... open save | undo | clipboard | Read-only][Diagram ...][Zoom, with its tool]
+  row 2   [Panels][plugin][plugin] ...
   ```
 
 ### 4.14 Document modes — MODE
@@ -1382,8 +1401,8 @@ has a read-only flag; the architecture is `docs/MODES.md`. Specified in 0.47, th
   its tab, its file, the saved file, or a run of its plugin action with the same values.
   *design*
 - `EDIT-MODE-13` MUST [A]: File > New > Text file opens an untitled text tab in Plain text,
-  Markdown or a language, the Markdown one also by the main toolbar button after New HSM
-  diagram; Open reads a file into a text tab in the mode its extension names
+  Markdown or a language, the Markdown one also by a button of the main toolbar
+  (`EDIT-UI-10`); Open reads a file into a text tab in the mode its extension names
   (the `extensions` of the languages, `.json` for JSON, `.md` and `.markdown`, `.txt`), Plain text for an
   extension no mode names, a diagram for `.graphml`, its dialog offering the CyberiadaML
   graphs, the Markdown files, the text files, the files of each language and all files - the
@@ -1774,9 +1793,9 @@ the fill (`EDIT-MD-18..23`, of a Plain text tab too) in 0.77, the formulas (`EDI
   *design*
 
   ```
-  diagram tab   [Main ............ Read-only][Diagram: Delete Geometry Centre Grid Snap ...][Panels]
+  diagram tab   [Main ............ Read-only][Diagram: Delete Geometry Centre Grid Snap ...]
                 [Elements (left)]
-  Markdown tab  [Main ............ Read-only][Panels]
+  Markdown tab  [Main ............ Read-only]
                 [Text (left): Go to Line | Fill Paragraph | Image Diagram Link Formula | Update Diagram Images]
   Plain text    [Text (left): Go to Line | Fill Paragraph]
   ```

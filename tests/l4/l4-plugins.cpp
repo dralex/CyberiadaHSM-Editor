@@ -71,6 +71,7 @@ private slots:
     void cleanup();
     void test_menu_structure();
     void test_toolbars();
+    void test_toolbar_rows();
     void test_dialog_widgets();
     void test_dialog_widths();
     void test_click_runs_at_once();
@@ -187,7 +188,7 @@ void TestPlugins::test_menu_structure()
     QVERIFY(never->toolTip().contains("no-such-interpreter"));
 }
 
-// one toolbar per plugin right of the main toolbar, hidden and kept (EDIT-PLUG-6)
+// one toolbar per plugin in the row under the main toolbar, hidden and kept (EDIT-PLUG-6)
 void TestPlugins::test_toolbars()
 {
     CyberiadaSMEditorWindow win;
@@ -201,7 +202,9 @@ void TestPlugins::test_toolbars()
     QCOMPARE(win.toolBarArea(checker), Qt::TopToolBarArea);
     QVERIFY(checker->actions().contains(pm->action("checker", "check")));
     QVERIFY(!checker->actions().contains(pm->action("checker", "bad")));
-    QVERIFY(checker->geometry().x() > win.mainToolBar->geometry().x());
+    QVERIFY(checker->y() > win.mainToolBar->y());
+    QCOMPARE(echo->y(), checker->y());
+    QCOMPARE(win.diagramToolBar->y(), win.mainToolBar->y());
 
     QAction* toggle = checker->toggleViewAction();
     QVERIFY(pm->toolbarsMenu()->actions().contains(toggle));
@@ -210,6 +213,51 @@ void TestPlugins::test_toolbars()
     QVERIFY(!SettingsManager::instance().getPluginToolbarVisible("checker"));
     CyberiadaSMEditorWindow second;
     QVERIFY(second.pluginsMenu()->toolbar("checker")->isHidden());
+}
+
+// EDIT-UI-11: the Zoom toolbar ends the first row and is never folded, the others fold before it;
+// showing it moves neither a toolbar nor the canvas
+void TestPlugins::test_toolbar_rows()
+{
+    CyberiadaSMEditorWindow win;
+    win.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&win));
+    QToolBar* zoom = win.findChild<QToolBar*>("zoomOptionsToolBar");
+    QVERIFY(zoom);
+    QList<QToolBar*> bars = QList<QToolBar*>() << win.mainToolBar << win.diagramToolBar
+                                               << win.pluginsMenu()->toolbar("checker");
+    const QStringList files = QStringList() << "diagrams/geometry.graphml" << "diagrams/arch-min.graphml";
+    for (const QString& file : files) {
+        QVERIFY2(win.openFile(file), qPrintable(file));
+        for (int width : {1400, 900}) {
+            win.actionSelectTool->trigger();
+            win.resize(width, win.height());
+            QCoreApplication::processEvents();
+            const QPoint canvas = win.currentDocument()->view()->mapTo(&win, QPoint());
+            QList<QPoint> places;
+            for (QToolBar* bar : bars) places << bar->pos();
+            win.actionZoomTool->trigger();
+            QCoreApplication::processEvents();
+            const QByteArray at = qPrintable(QString("%1, %2").arg(file).arg(win.width()));
+            QCOMPARE(win.currentDocument()->view()->mapTo(&win, QPoint()), canvas);
+            QCOMPARE(bars.first()->pos(), places.first());
+            for (QToolBar* bar : bars) QCOMPARE(bar->y(), places.at(bars.indexOf(bar)).y());
+            QCOMPARE(zoom->y(), win.mainToolBar->y());
+            QVERIFY2(zoom->x() > win.diagramToolBar->x(), at);
+            QVERIFY2(win.rect().contains(zoom->geometry()), at);
+            for (QAction* a : zoom->actions()) {
+                QWidget* widget = zoom->widgetForAction(a);
+                QVERIFY2(widget && widget->isVisible() && zoom->rect().contains(widget->geometry()), at);
+            }
+            // a wide window has the place for all of them
+            if (width > 1300) {
+                for (QToolBar* bar : bars) {
+                    QCOMPARE(bar->pos(), places.at(bars.indexOf(bar)));
+                    QVERIFY2(bar->width() >= bar->sizeHint().width(), qPrintable(bar->objectName()));
+                }
+            }
+        }
+    }
 }
 
 // one widget per type, the text box highlighted, Run waits for the required (EDIT-PLUG-7)
@@ -645,7 +693,7 @@ void TestPlugins::test_manager_switch()
     QCOMPARE(echo->checkState(0), Qt::Unchecked);
     QCOMPARE(dlg.list()->verticalScrollBar()->value(), position);
 
-    // on again: back with its stored visibility, the last toolbar at the top
+    // on again: back with its stored visibility, the last toolbar of the second row (EDIT-UI-11)
     echo->setCheckState(0, Qt::Checked);
     QTRY_VERIFY(pm->action("echo", "say"));
     QVERIFY(pm->action("echo", "say")->isEnabled());
@@ -653,10 +701,11 @@ void TestPlugins::test_manager_switch()
     QVERIFY(back);
     QTRY_VERIFY(back->isVisible());
     QCOMPARE(win.toolBarArea(back), Qt::TopToolBarArea);
-    QTRY_VERIFY(back->geometry().x() > 0);
+    QTRY_VERIFY(back->y() > win.mainToolBar->y());
     for (QToolBar* tb: win.findChildren<QToolBar*>()) {
         if (tb == back || !tb->isVisible() || win.toolBarArea(tb) != Qt::TopToolBarArea) continue;
-        QVERIFY2(tb->geometry().right() < back->geometry().x(), qPrintable(tb->objectName()));
+        QVERIFY2(tb->y() < back->y() || (tb->y() == back->y() && tb->geometry().right() < back->geometry().x()),
+                 qPrintable(tb->objectName()));
     }
     QVERIFY(actionTexts(pm->toolbarsMenu()).contains("Echo"));
     QCOMPARE(pm->toolbar("checker"), checker);

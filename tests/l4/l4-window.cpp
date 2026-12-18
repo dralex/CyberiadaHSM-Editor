@@ -62,6 +62,7 @@ private slots:
 	void test_recent_files();
 	void test_menu_refactor();
 	void test_edit_action_gating();
+	void test_zoom_toolbar();
 	void test_center_actions();
 	void test_delete_component_formal_from_tree();
 	void test_pane_toggles();
@@ -485,6 +486,54 @@ void TestWindow::test_edit_action_gating()
 		QCoreApplication::processEvents();
 		QVERIFY(!window->actionCopy->isEnabled());
 		QCOMPARE(window->actionDeleteElement->isEnabled(), bordered);
+	}
+}
+
+// EDIT-TOOL-7: the Zoom toolbar is shown at the top with the Zoom tool, in a diagram and in an
+// architecture, and zooms the canvas of the tab
+void TestWindow::test_zoom_toolbar()
+{
+	CyberiadaSMEditorWindow w;
+	w.show();
+	QVERIFY(QTest::qWaitForWindowExposed(&w));
+	QToolBar* bar = w.findChild<QToolBar*>("zoomOptionsToolBar");
+	QVERIFY(bar);
+	QComboBox* scale = bar->findChild<QComboBox*>();
+	QVERIFY(scale);
+	const QStringList files = QStringList() << "diagrams/hierarchy.graphml" << "diagrams/arch-min.graphml";
+	QList<EditorDocument*> tabs;
+	for (const QString& file : files) {
+		QVERIFY2(w.openFile(file), qPrintable(file));
+		tabs << w.currentDocument();
+		w.actionSelectTool->trigger();
+		QVERIFY2(!bar->isVisible(), qPrintable(file));
+		w.actionZoomTool->trigger();
+		QVERIFY2(bar->isVisible(), qPrintable(file));
+		QCOMPARE(w.toolBarArea(bar), Qt::TopToolBarArea);
+		for (QAction* a : bar->actions()) QVERIFY2(a->isEnabled(), qPrintable(file + ", " + a->text()));
+		CyberiadaSMGraphicsView* view = w.currentDocument()->view();
+		auto shown = [view]() { return QString("%1%").arg(qRound(view->currentScale() * 100.0)); };
+		QCOMPARE(scale->currentText(), shown());
+		scale->setCurrentText("100%");
+		QCOMPARE(view->currentScale(), 1.0);
+		w.actionZoomIn->trigger();
+		QVERIFY2(view->currentScale() > 1.0, qPrintable(file));
+		w.actionZoomOut->trigger();
+		QCOMPARE(qRound(view->currentScale() * 100.0), 100);
+		const QList<QAction*> fits = QList<QAction*>() << w.actionFitContent << w.actionZoomToSM;
+		for (QAction* fit : fits) {
+			scale->setCurrentText("25%");
+			fit->trigger();
+			QVERIFY2(view->currentScale() > 0.25, qPrintable(file + ", " + fit->text()));
+			QCOMPARE(scale->currentText(), shown());
+		}
+	}
+	// it goes with a text tab and comes back with a drawing, the tool still on
+	for (EditorDocument* tab : tabs) {
+		w.actionNewMarkdown->trigger();
+		QVERIFY(!bar->isVisible());
+		w.setCurrentDocument(tab);
+		QVERIFY(w.actionZoomTool->isChecked() && bar->isVisible());
 	}
 }
 

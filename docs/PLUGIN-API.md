@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+**Document version:** 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
 session protocol 2 (`line`); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
@@ -141,7 +141,7 @@ An action:
   Settings... when the plugin has stored parameters; a plugin with one action and no
   stored parameters is a single entry.
 * **The plugin toolbar** — the actions with `toolbar: true` form a small toolbar named
-  after the plugin, to the right of the main toolbar; the user can hide it.
+  after the plugin, in the row under the main toolbar; the user can hide it.
 * **A click** — when the action has `run` parameters, a `document` parameter not yet set
   for this document, or a required `persistent` parameter without a value, the editor
   opens a dialog generated from them; otherwise the action runs at once with the stored

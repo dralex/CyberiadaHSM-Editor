@@ -42,6 +42,7 @@
 #include <cmath>
 #include <cstdio>
 #include "cyberiadasm_editor_scene.h"
+#include "cyberiadasm_editor_view.h"
 #include "document_mode.h"
 #include "cyberiadasm_editor_items.h"
 #include "cyberiadasm_editor_sm_item.h"
@@ -1104,7 +1105,9 @@ void CyberiadaSMEditorScene::loadScene(bool fit)
     // view can always reach and frame the objects
     updateSceneRect();
     if (fit && !views().isEmpty()) {
-        views().first()->fitInView(diagramRect(), Qt::KeepAspectRatio);
+        if (CyberiadaSMGraphicsView* view = qobject_cast<CyberiadaSMGraphicsView*>(views().first())) {
+            view->fitRect(diagramRect());
+        }
     }
     update();
 }

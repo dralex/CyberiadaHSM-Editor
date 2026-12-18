@@ -314,14 +314,23 @@ void TestModes::test_read_only_button()
 	for (QAction* a : switches) QVERIFY2(a->isEnabled(), qPrintable(a->text()));
 }
 
-// EDIT-MODE-13: the toolbar button after New HSM diagram opens an untitled Markdown text; it
-// is the Markdown entry of File > New > Text file
+// EDIT-MODE-13: the toolbar button of a new Markdown text opens it untitled; it is the Markdown
+// entry of File > New > Text file. The toolbar begins with the new documents (EDIT-UI-10)
 void TestModes::test_new_markdown_button()
 {
 	CyberiadaSMEditorWindow window;
 	QList<QAction*> tools = window.mainToolBar->actions();
-	QCOMPARE(tools.indexOf(window.actionNewMarkdown), tools.indexOf(window.actionNew) + 1);
-	QVERIFY(!window.actionNewMarkdown->icon().isNull());
+	const QList<QAction*> news = QList<QAction*>()
+		<< window.actionNew << window.findChild<QAction*>("actionNewProject")
+		<< window.actionNewMarkdown << window.findChild<QAction*>("actionNewArchitecture");
+	QCOMPARE(tools.mid(0, news.size() + 1), news + (QList<QAction*>() << window.actionOpen));
+	QStringList tips;
+	for (QAction* a : news) {
+		QVERIFY2(a->isEnabled() && !a->icon().isNull(), qPrintable(a->text()));
+		tips << a->toolTip();
+	}
+	QCOMPARE(tips, QStringList() << tr("New HSM diagram") << tr("New project") << tr("New Markdown text")
+	                             << tr("New architecture"));
 	QVERIFY(window.menuNew->findChild<QMenu*>("menuNewText")->actions().contains(window.actionNewMarkdown));
 	window.actionNewMarkdown->trigger();
 	TextDocument* text = window.currentText();

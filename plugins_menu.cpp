@@ -35,9 +35,8 @@
 #include "plugin_registry.h"
 #include "settings_manager.h"
 
-PluginsMenu::PluginsMenu(QMainWindow* window, QMenu* helpMenu, QToolBar* anchor, QMenu* viewMenu,
-                         QAction* viewBefore):
-    QObject(window), window(window), anchor(anchor)
+PluginsMenu::PluginsMenu(QMainWindow* window, QMenu* helpMenu, QMenu* viewMenu, QAction* viewBefore):
+    QObject(window), window(window)
 {
     pluginsMenu = new QMenu(tr("Plugins"), window);
     pluginsMenu->setObjectName("menuPlugins");
@@ -66,6 +65,15 @@ void PluginsMenu::clear()
     submenus.clear();
     // the toolbars stay where the user put them, rebuild() fills them again (EDIT-PLUG-30)
     for (QToolBar* tb: toolbars) tb->clear();
+}
+
+void PluginsMenu::placeToolBar(QToolBar* bar, const QList<QToolBar*>& others)
+{
+    const bool row = std::any_of(others.begin(), others.end(), [this](QToolBar* other) {
+        return !other->isFloating() && window->toolBarArea(other) == Qt::TopToolBarArea;
+    });
+    if (!row) window->addToolBarBreak(Qt::TopToolBarArea);
+    window->addToolBar(Qt::TopToolBarArea, bar);
 }
 
 void PluginsMenu::rebuild()
@@ -125,7 +133,7 @@ void PluginsMenu::rebuild()
                 if (!tb) {
                     tb = new QToolBar(window);
                     tb->setObjectName("pluginToolBar-" + pluginId);
-                    window->insertToolBar(anchor, tb);
+                    placeToolBar(tb, toolbars.values() + kept.values());
                     // only the user's choice is kept (EDIT-PLUG-6)
                     connect(tb->toggleViewAction(), &QAction::triggered, this, [pluginId](bool on) {
                         SettingsManager::instance().setPluginToolbarVisible(pluginId, on);

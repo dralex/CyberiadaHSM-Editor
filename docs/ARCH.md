@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -331,7 +331,8 @@ the blocks are opened by their icons.
 * The double click stays: on the chip, or on the body of a block with a link; on the title band
   it renames.
 * The architecture icon marks the architectures everywhere the program icon marks the machines:
-  the root of the tree; its page (`document-new-arch`) is File > New > Architecture....
+  the root of the tree; its page (`document-new-arch`) is File > New > Architecture... and its button
+  on the main toolbar (`EDIT-UI-10`).
 
 ## Input
 

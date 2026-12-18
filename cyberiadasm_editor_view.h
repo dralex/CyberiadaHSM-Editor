@@ -51,9 +51,11 @@ public:
     void setCurrentTool(ToolType tool);
 
     // the uniform zoom factor (1.0 == 100%); setScale re-zooms around the view
-    // centre and both paths emit scaleChanged so the zoom combo stays in sync
+    // centre, fitRect shows the whole scene rect; every path emits scaleChanged so the
+    // zoom combo stays in sync
     qreal currentScale() const;
     void  setScale(qreal scale);
+    void  fitRect(const QRectF& rect);
 
     // the view state persisted in the document (scale and scroll offsets)
     QString viewState() const;

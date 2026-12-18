@@ -241,7 +241,7 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
     initializeTools();
 
     // the plugins installed now (EDIT-PLUG-1); the search path comes from main
-    pluginMenu = new PluginsMenu(this, menuHelp, zoomOptionsToolBar, menuView, actionPreferences);
+    pluginMenu = new PluginsMenu(this, menuHelp, menuView, actionPreferences);
     connect(pluginMenu, &PluginsMenu::actionTriggered, this, &CyberiadaSMEditorWindow::slotPluginTriggered);
     connect(pluginMenu, &PluginsMenu::settingsTriggered, this, &CyberiadaSMEditorWindow::slotPluginSettings);
     connect(&PluginRegistry::instance(), &PluginRegistry::scanned,
@@ -2737,16 +2737,27 @@ void CyberiadaSMEditorWindow::showDiagramParts(bool on)
     showModeBar(elementToolBar, on);
     showModeBar(diagramToolBar, on || currentDiff());
     showModeBar(textToolBar, currentText() != nullptr);
-    if (!on) {
-        for (QToolBar* bar : toolOptionBars) bar->hide();
-    } else {
-        for (auto i = toolOptionBars.constBegin(); i != toolOptionBars.constEnd(); i++) {
-            i.value()->setVisible(i.key() == currentTool);
-        }
-    }
+    showToolOptions(on);
     const QList<QAction*> zooms = QList<QAction*>() << actionZoomIn << actionZoomOut
                                                     << actionFitContent << actionZoomToSM;
     for (QAction* zoom : zooms) zoom->setEnabled(on);
+}
+
+// a toolbar with a minimum size gets it first, the others of the row fold (EDIT-UI-11)
+static void keepWhole(QToolBar* bar)
+{
+    const QSize hint = bar->sizeHint();
+    bar->setMinimumSize(bar->orientation() == Qt::Horizontal ? QSize(hint.width(), 0) : QSize(0, hint.height()));
+}
+
+void CyberiadaSMEditorWindow::showToolOptions(bool on)
+{
+    for (auto i = toolOptionBars.constBegin(); i != toolOptionBars.constEnd(); i++) {
+        const bool shown = on && i.key() == currentTool;
+        i.value()->setVisible(shown);
+        // the size is known when its widgets are shown
+        if (shown) keepWhole(i.value());
+    }
 }
 
 void CyberiadaSMEditorWindow::showModeBar(QToolBar* bar, bool on)
@@ -4627,7 +4638,7 @@ void CyberiadaSMEditorWindow::initializeTools()
     initArchTools();
 
     // the zoom tool-options toolbar: actions (not tools), shown only when the
-    // zoom tool is active
+    // zoom tool is active; the last of the first row (EDIT-UI-11)
     zoomOptionsToolBar = addToolBar(tr("Zoom"));
     zoomOptionsToolBar->setObjectName("zoomOptionsToolBar");
     zoomOptionsToolBar->addAction(actionZoomIn);
@@ -4641,6 +4652,7 @@ void CyberiadaSMEditorWindow::initializeTools()
     zoomOptionsToolBar->addWidget(zoomCombo);
     zoomOptionsToolBar->setVisible(false);
     toolOptionBars[ToolType::Zoom] = zoomOptionsToolBar;
+    connect(zoomOptionsToolBar, &QToolBar::orientationChanged, this, [this]() { keepWhole(zoomOptionsToolBar); });
 
     // a diff tab zooms both of its sides
     connect(actionZoomIn, &QAction::triggered, this, [this]() {
@@ -4699,10 +4711,7 @@ void CyberiadaSMEditorWindow::slotToolSelected(QAction *action)
     // view and the option bars here
     scene()->setCurrentTool(currentTool);
     sceneView->setCurrentTool(currentTool);
-    // show the active tool's options toolbar, hide the others
-    for (auto i = toolOptionBars.constBegin(); i != toolOptionBars.constEnd(); i++) {
-        i.value()->setVisible(i.key() == currentTool);
-    }
+    showToolOptions(true);
     // the log records the tools the batch language replays; pan/zoom are view
     // only and change nothing in the model
     static const QMap<ToolType, QString> verbs = {
@@ -4732,7 +4741,7 @@ void CyberiadaSMEditorWindow::slotFitContent() {
     // the target may sit outside the current scene rect (fitInView cannot scroll
     // past it); re-sync the rect to the content first
     scene()->updateSceneRect();
-    sceneView->fitInView(bounds, Qt::KeepAspectRatio);
+    sceneView->fitRect(bounds);
 }
 
 void CyberiadaSMEditorWindow::slotZoomToSM() {
@@ -4740,7 +4749,7 @@ void CyberiadaSMEditorWindow::slotZoomToSM() {
     QRectF bounds = scene()->recentlyModifiedSMRect();
     if (bounds.isNull()) { slotFitContent(); return; }
     scene()->updateSceneRect();
-    sceneView->fitInView(bounds, Qt::KeepAspectRatio);
+    sceneView->fitRect(bounds);
 }
 
 void CyberiadaSMEditorWindow::slotZoomScaleChanged(qreal scale) {
@@ -4828,9 +4837,7 @@ void CyberiadaSMEditorWindow::slotSceneToolChanged(ToolType tool)
     sceneView->setCurrentTool(tool);
     QAction* action = toolActMap.value(tool, nullptr);
     if (action) action->setChecked(true);
-    for (auto i = toolOptionBars.constBegin(); i != toolOptionBars.constEnd(); i++) {
-        i.value()->setVisible(i.key() == tool);
-    }
+    showToolOptions(true);
 }
 
 // the element creation actions are modal tools now: they arm the tool through

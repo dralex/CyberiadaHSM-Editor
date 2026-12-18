@@ -1,6 +1,6 @@
 # The Plugin System — Architecture
 
-**Document version:** 0.14 (2026-12-12)
+**Document version:** 0.15 (2026-12-18), the plugin toolbars in the second row; 0.14 (2026-12-12)
 
 A plugin adds a feature to the editor without rebuilding it: a diagram checker, a code
 generator, a compiler front end, an LLM diagram maker. A plugin is a directory with a
@@ -141,7 +141,7 @@ the highlighting and the text modes needs no rebuild of the editor.
   settings; every submenu ends with Settings... for the persistent parameters. It is built
   from the registry, like the `MetaChoiceMenu` menus.
 * **Plugin toolbars** — the actions marked `toolbar` form one small toolbar per plugin in
-  the top area, to the right of `mainToolBar`; a narrow window folds them into the `»`
+  the second row of the top area (`EDIT-UI-11`); a narrow window folds them into the `»`
   extension. View > Plugin toolbars shows or hides each one.
 * **A click** — an action with `run` parameters, a `document` parameter not yet set for
   this document, or a required `persistent` parameter without a value opens its dialog,

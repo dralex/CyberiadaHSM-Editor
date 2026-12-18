@@ -496,6 +496,8 @@ private:
     // toolbars follow the tab's kind (EDIT-MD-1)
     void                    showDiagramParts(bool on);
     void                    showModeBar(QToolBar* bar, bool on);
+    // the options toolbar of the tool in hand, the others hidden
+    void                    showToolOptions(bool on);
     // the Document menu: the modes, the flag (EDIT-MODE-3/4)
     void                    initDocumentMenu();
     void                    updateModeActions();

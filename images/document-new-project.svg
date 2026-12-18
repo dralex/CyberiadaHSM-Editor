@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 67.733333 67.733333">
+<!-- folder on the page of document-new -->
+<path d="M50.92 53.76H16.81V13.97H36.14L50.92 29.89Z" fill="#ffffff" stroke="#000000" stroke-width="2.4" stroke-linejoin="round"/>
+<g stroke="#000000" stroke-width="1.5" stroke-linejoin="round">
+<path d="M21.5 48.5V29.5H30L32.5 33H46.2V48.5Z" fill="#999999"/>
+<path d="M21.5 37.5H46.2V48.5H21.5Z" fill="#ffd42a"/>
+</g>
+</svg>

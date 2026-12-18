@@ -109,6 +109,12 @@ void CyberiadaSMGraphicsView::setScale(qreal scale)
     emit scaleChanged(currentScale());
 }
 
+void CyberiadaSMGraphicsView::fitRect(const QRectF& rect)
+{
+    fitInView(rect, Qt::KeepAspectRatio);
+    emit scaleChanged(currentScale());
+}
+
 void CyberiadaSMGraphicsView::zoomBy(qreal factor)
 {
     scale(factor, factor);
@@ -203,8 +209,7 @@ void CyberiadaSMGraphicsView::mouseReleaseEvent(QMouseEvent *event)
         QRect band = zoomBand->geometry();
         zoomBand->hide();
         if (zoomDragging && band.width() > 4 && band.height() > 4) {
-            fitInView(mapToScene(band).boundingRect(), Qt::KeepAspectRatio);
-            emit scaleChanged(currentScale());
+            fitRect(mapToScene(band).boundingRect());
         } else {
             zoomBy(1.25);                      // a plain click zooms in
         }
