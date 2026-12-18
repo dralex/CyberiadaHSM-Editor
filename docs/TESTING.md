@@ -1152,6 +1152,22 @@ The unattended run of the whole suite - the stack update, an out-of-tree build,
 every tier with the polygon one and the polygon producers - is
 `tests/nightly/run-nightly.sh` (`docs/NIGHTLY.md`).
 
+Every case carries two ctest labels, the layer and the area of the matrix above,
+so a column or a row runs alone while the nightly still runs them all:
+
+```
+ctest -L area:arch       # every layer of the architecture surface
+ctest -L layer:l4        # the in-process tests of every area
+ctest -L area:arch -L layer:l4   # their intersection
+ctest --print-labels     # the labels in use
+```
+
+The labels are `layer:<l0|l1|l2|l3|l4|text|reconstruct|undo|plugin>` and
+`area:<arch|data|record|git|plugin|project|check|sync|markdown|mode|indent|keys|color|find|diff|doc|io|inspect|model|scene|text|core>`;
+they are derived from the test name (the layer prefix and the subsystem token it
+already carries) by a central pass at the end of `tests/CMakeLists.txt`, so a new
+case is labelled with no extra line - a name of no known subsystem gets `area:core`.
+
 At every run ctest first prints the commit under test (hash, branch, subject
 and a local-changes marker, via `tests/cmake/PrintRevision.cmake`), so a saved
 test log identifies the exact version it exercised.
