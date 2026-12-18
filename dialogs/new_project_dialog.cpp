@@ -88,7 +88,6 @@ NewProjectDialog::NewProjectDialog(const QString& folder, QWidget* parent): QDia
     m_platform = new QComboBox(this);
     m_platform->setObjectName("projectPlatform");
     m_platform->setEditable(true);
-    m_platform->lineEdit()->setPlaceholderText(ARCH_PLATFORM_EXAMPLE);
     form->addRow(tr("Platform:"), m_platform);
     m_board = new QComboBox(this);
     m_board->setObjectName("projectBoard");
@@ -126,7 +125,7 @@ NewProject NewProjectDialog::project() const
     p.folder = QDir::fromNativeSeparators(m_folder->text().trimmed());
     p.name = m_name->text();
     p.title = m_title->text();
-    p.platform = m_platform->currentText();
+    p.platform = platform(m_platform);
     p.architecture = m_architecture->isChecked();
     p.board = p.architecture ? m_board->currentData().toString() : QString();
     p.program = m_program->isChecked();
@@ -152,6 +151,29 @@ void NewProjectDialog::check()
     m_create->setEnabled(problem.isEmpty());
     // nothing is wrong with a name not typed yet
     m_line->setText(p.name.isEmpty() ? QString() : problem.isEmpty() ? QDir::toNativeSeparators(p.path()) : problem);
+}
+
+void NewProjectDialog::setPlatformNote(const QString& text)
+{
+    // a row made when needed: a hidden one would still take its spacing
+    QFormLayout* form = qobject_cast<QFormLayout*>(layout());
+    if (!m_platformNote && form) {
+        m_platformNote = new QLabel(this);
+        m_platformNote->setObjectName("projectNoPlatforms");
+        m_platformNote->setWordWrap(true);
+        int row = -1;
+        QFormLayout::ItemRole role;
+        form->getWidgetPosition(m_platform, &row, &role);
+        form->insertRow(row + 1, m_platformNote);
+    }
+    if (m_platformNote) m_platformNote->setText(text);
+}
+
+QString NewProjectDialog::platform(const QComboBox* list)
+{
+    const int i = list->findText(list->currentText());
+    const QString id = i >= 0 ? list->itemData(i).toString() : QString();
+    return id.isEmpty() ? list->currentText().trimmed() : id;
 }
 
 void NewProjectDialog::browse()

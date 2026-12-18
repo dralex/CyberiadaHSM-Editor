@@ -216,8 +216,8 @@
 // the file of the architecture of a project or a program
 #define ARCHITECTURE_SUFFIX      "-arch.graphml"
 #define ARCH_BOARD_FIRST_NUMBER  2
-// a platform name shown as an example, not translated
-#define ARCH_PLATFORM_EXAMPLE    "ArduinoUno"
+// an entry of the platform lists of the dialogs: ArduinoUno · Arduino Uno R3 (EDIT-PROJ-4)
+#define PLATFORM_BOARD_SEPARATOR " · "
 // the size of a new comment of an architecture
 #define ARCH_COMMENT_WIDTH       200
 #define ARCH_COMMENT_HEIGHT      100

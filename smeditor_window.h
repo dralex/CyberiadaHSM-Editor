@@ -247,8 +247,12 @@ public:
     bool                    newProject(const NewProject& what, QString* error, QString* notice = nullptr);
     // the boards of the library added to a list by their titles, the type as the data
     static void             addBoardItems(QComboBox* combo);
-    // the described platforms added to an editable list; one chosen or typed chooses its board
-    static void             addPlatformItems(QComboBox* platforms, QComboBox* boards);
+    // the described platforms added to an editable list with the titles of their boards, empty
+    // (none); one chosen or typed chooses its board, a board chosen with no platform the one
+    // platform naming it (EDIT-PROJ-4); false: none is described
+    static bool             addPlatformItems(QComboBox* platforms, QComboBox* boards);
+    // the line under the platforms when none is described
+    static QString          noPlatformsText();
     // Project > Architecture: the one that runs the active program, else the implicit view of the
     // program, else the first of the project (EDIT-PROJ-3, EDIT-ARCH-16)
     bool                    openArchitecture(QString* error);

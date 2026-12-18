@@ -25,6 +25,7 @@
 #include <QScrollBar>
 #include <QComboBox>
 #include <QFileDialog>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QWidgetAction>
@@ -887,6 +888,9 @@ void TestWindow::test_arch_tools()
 		QComboBox* platform = dialog->findChild<QComboBox*>("archPlatform");
 		QComboBox* boards = dialog->findChild<QComboBox*>("archBoard");
 		QVERIFY(platform && boards);
+		// the line under the platforms only when none is described
+		QCOMPARE(dialog->findChild<QLabel*>("archNoPlatforms") != nullptr, platform->count() == 0);
+		QVERIFY(dialog->grab().save(QT_TESTCASE_BUILDDIR "/tests/new-architecture.png"));
 		platform->setEditText("ArduinoUno");
 		boards->setCurrentIndex(boards->findData("arduino-uno-r3"));
 		QMetaObject::invokeMethod(dialog, "accept");

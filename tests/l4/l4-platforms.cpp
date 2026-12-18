@@ -26,6 +26,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QLabel>
+#include <QLineEdit>
 #include <QTemporaryDir>
 
 #include "arch_layout.h"
@@ -257,12 +259,20 @@ void TestPlatforms::test_dialog_lists()
 {
 	NewProjectDialog dialog(QDir::tempPath());
 	CyberiadaSMEditorWindow::addBoardItems(dialog.boards());
-	CyberiadaSMEditorWindow::addPlatformItems(dialog.platforms(), dialog.boards());
-	// nothing chosen at first
+	QVERIFY(CyberiadaSMEditorWindow::addPlatformItems(dialog.platforms(), dialog.boards()));
+	// nothing chosen at first: the field reads (none)
 	QCOMPARE(dialog.project().platform, QString());
 	QCOMPARE(dialog.project().board, QString());
-	QStringList ids;
-	for (int i = 0; i < dialog.platforms()->count(); i++) ids << dialog.platforms()->itemText(i);
+	QCOMPARE(dialog.platforms()->lineEdit()->placeholderText(), QString("(none)"));
+	QVERIFY(!dialog.findChild<QLabel*>("projectNoPlatforms"));
+	// each with the title of its board, the id as the data
+	QStringList texts, ids;
+	for (int i = 0; i < dialog.platforms()->count(); i++) {
+		texts << dialog.platforms()->itemText(i);
+		ids << dialog.platforms()->itemData(i).toString();
+	}
+	QCOMPARE(texts, QStringList() << QString::fromUtf8("ArduinoUno · Arduino Uno R3") << QString::fromUtf8("Console · no board")
+			 << QString::fromUtf8("MicrobitV1 · BBC micro:bit v1"));
 	QCOMPARE(ids, QStringList() << "ArduinoUno" << "Console" << "MicrobitV1");
 	// the board follows the platform, chosen or typed
 	dialog.platforms()->setCurrentIndex(0);
@@ -277,6 +287,32 @@ void TestPlatforms::test_dialog_lists()
 	dialog.platforms()->setEditText("My Board");
 	QCOMPARE(dialog.project().platform, QString("My Board"));
 	QCOMPARE(dialog.project().board, QString("arduino-uno-r3"));
+	// a typed platform keeps the board free
+	dialog.boards()->setCurrentIndex(dialog.boards()->findData("bbc-microbit-v1"));
+	QCOMPARE(dialog.project().platform, QString("My Board"));
+	// a board chosen with no platform: the one platform naming it, also the entry shown before
+	dialog.platforms()->setEditText(QString());
+	dialog.boards()->setCurrentIndex(dialog.boards()->findData("arduino-uno-r3"));
+	QCOMPARE(dialog.project().platform, QString("ArduinoUno"));
+	QCOMPARE(dialog.platforms()->currentText(), QString::fromUtf8("ArduinoUno · Arduino Uno R3"));
+	dialog.platforms()->setEditText(QString());
+	dialog.boards()->setCurrentIndex(0);
+	QCOMPARE(dialog.project().platform, QString());
+	dialog.boards()->setCurrentIndex(dialog.boards()->findData("bbc-microbit-v1"));
+	QCOMPARE(dialog.project().platform, QString("MicrobitV1"));
+	QVERIFY(dialog.grab().save(QT_TESTCASE_BUILDDIR "/tests/new-project-platforms.png"));
+	// none described: an empty list and the line under it
+	PlatformCatalog::instance().setCustomPath(QStringList() << "platforms/none");
+	NewProjectDialog empty(QDir::tempPath());
+	CyberiadaSMEditorWindow::addBoardItems(empty.boards());
+	QVERIFY(!CyberiadaSMEditorWindow::addPlatformItems(empty.platforms(), empty.boards()));
+	QCOMPARE(empty.platforms()->count(), 0);
+	empty.setPlatformNote(CyberiadaSMEditorWindow::noPlatformsText());
+	QVERIFY(empty.findChild<QLabel*>("projectNoPlatforms"));
+	QVERIFY(empty.grab().save(QT_TESTCASE_BUILDDIR "/tests/new-project-no-platforms.png"));
+	// a board alone chooses no platform then
+	empty.boards()->setCurrentIndex(empty.boards()->findData("arduino-uno-r3"));
+	QCOMPARE(empty.project().platform, QString());
 }
 
 void TestPlatforms::test_new_project()

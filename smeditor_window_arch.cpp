@@ -31,6 +31,7 @@
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QInputDialog>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPainter>
@@ -45,6 +46,7 @@
 #include "smeditor_window.h"
 #include "arch_edit.h"
 #include "arch_reference.h"
+#include "dialogs/new_project_dialog.h"
 #include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_editor_subject_item.h"
@@ -437,23 +439,53 @@ void CyberiadaSMEditorWindow::addBoardItems(QComboBox* combo)
     }
 }
 
-void CyberiadaSMEditorWindow::addPlatformItems(QComboBox* platforms, QComboBox* boards)
+bool CyberiadaSMEditorWindow::addPlatformItems(QComboBox* platforms, QComboBox* boards)
 {
     PlatformCatalog& catalog = PlatformCatalog::instance();
+    ElementLibrary& library = ElementLibrary::instance();
     for (const QString& id : catalog.ids()) {
         const PlatformDescription* p = catalog.platform(id);
         if (!p) continue;
-        platforms->addItem(id);
+        QString board = tr("no board");
+        if (!p->board.isEmpty()) {
+            const ElementDefinition* d = library.definition(p->board);
+            board = d && d->readable ? elementTitle(*d) : p->board;
+        }
+        platforms->addItem(id + QString::fromUtf8(PLATFORM_BOARD_SEPARATOR) + board, id);
         platforms->setItemData(platforms->count() - 1, p->description, Qt::ToolTipRole);
     }
-    // another platform may be typed, or none
+    // another platform may be typed, kept as text: an entry has an id
+    platforms->setInsertPolicy(QComboBox::NoInsert);
+    platforms->lineEdit()->setPlaceholderText(tr("(none)"));
     platforms->setCurrentIndex(-1);
     platforms->clearEditText();
-    connect(platforms, &QComboBox::currentTextChanged, boards, [boards](const QString& id) {
-        const PlatformDescription* p = PlatformCatalog::instance().platform(id.trimmed());
+    connect(platforms, &QComboBox::currentTextChanged, boards, [platforms, boards]() {
+        const PlatformDescription* p = PlatformCatalog::instance().platform(NewProjectDialog::platform(platforms));
         int board = p ? boards->findData(p->board) : -1;
         if (board >= 0) boards->setCurrentIndex(board);
     });
+    connect(boards, QOverload<int>::of(&QComboBox::currentIndexChanged), platforms, [platforms, boards]() {
+        const QString board = boards->currentData().toString();
+        if (board.isEmpty() || !NewProjectDialog::platform(platforms).isEmpty()) return;
+        int found = -1;
+        for (int i = 0; i < platforms->count(); i++) {
+            const PlatformDescription* p = PlatformCatalog::instance().platform(platforms->itemData(i).toString());
+            if (!p || p->board != board) continue;
+            // two platforms of the board: the user chooses
+            if (found >= 0) return;
+            found = i;
+        }
+        if (found < 0) return;
+        platforms->setCurrentIndex(found);
+        // the index may be the one shown before the text was cleared
+        platforms->setEditText(platforms->itemText(found));
+    });
+    return platforms->count() > 0;
+}
+
+QString CyberiadaSMEditorWindow::noPlatformsText()
+{
+    return tr("No platforms are described: switch on or install a plugin that brings them, such as HSM to C.");
 }
 
 // the ports of the file in the diagram by their new names; a tab with other edits stays unsaved
@@ -545,14 +577,18 @@ void CyberiadaSMEditorWindow::slotNewArchitecture()
     QComboBox* platform = new QComboBox(&dialog);
     platform->setObjectName("archPlatform");
     platform->setEditable(true);
-    platform->lineEdit()->setPlaceholderText(ARCH_PLATFORM_EXAMPLE);
     platform->setToolTip(tr("Empty for an architecture of other systems, which runs no program itself"));
     form->addRow(tr("Platform:"), platform);
     QComboBox* board = new QComboBox(&dialog);
     board->setObjectName("archBoard");
     board->addItem(tr("(none)"), QString());
     addBoardItems(board);
-    addPlatformItems(platform, board);
+    if (!addPlatformItems(platform, board)) {
+        QLabel* note = new QLabel(noPlatformsText(), &dialog);
+        note->setObjectName("archNoPlatforms");
+        note->setWordWrap(true);
+        form->addRow(note);
+    }
     form->addRow(tr("Board:"), board);
     QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
     form->addRow(buttons);
@@ -560,7 +596,7 @@ void CyberiadaSMEditorWindow::slotNewArchitecture()
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     if (dialog.exec() != QDialog::Accepted) return;
     QString error;
-    if (!newArchitectureDocument(platform->currentText(), board->currentData().toString(), &error)) {
+    if (!newArchitectureDocument(NewProjectDialog::platform(platform), board->currentData().toString(), &error)) {
         QMessageBox::warning(this, tr("New Architecture"), error);
     }
 }

@@ -46,6 +46,10 @@ public:
     QComboBox*   boards() const { return m_board; }
     // the described ones are added by the window, another one may be typed
     QComboBox*   platforms() const { return m_platform; }
+    // the line under the platforms when none is described, made at the first call
+    void         setPlatformNote(const QString& text);
+    // the platform of such a list: the id of the entry shown, else the text typed
+    static QString platform(const QComboBox* list);
 
 private slots:
     void         check();
@@ -56,6 +60,7 @@ private:
     QLineEdit*   m_name;
     QLineEdit*   m_title;
     QComboBox*   m_platform;
+    QLabel*      m_platformNote = nullptr;
     QComboBox*   m_board;
     QCheckBox*   m_architecture;
     QCheckBox*   m_program;

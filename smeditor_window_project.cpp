@@ -239,7 +239,7 @@ void CyberiadaSMEditorWindow::slotNewProject()
         // a new project has no elements of its own
         ProjectLibraryScope library{QString()};
         addBoardItems(dialog.boards());
-        addPlatformItems(dialog.platforms(), dialog.boards());
+        if (!addPlatformItems(dialog.platforms(), dialog.boards())) dialog.setPlatformNote(noPlatformsText());
     }
     if (dialog.exec() != QDialog::Accepted) return;
     NewProject what = dialog.project();
