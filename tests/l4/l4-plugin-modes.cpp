@@ -342,5 +342,6 @@ void TestPluginModes::test_open_result()
 	QVERIFY(busy.closeDocument(busy.tabAt(0), true));
 }
 
-QTEST_MAIN(TestPluginModes)
+#include "l4_runner.h"
+L4_TEST_MAIN("plugin-modes", TestPluginModes)
 #include "l4-plugin-modes.moc"

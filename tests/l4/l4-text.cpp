@@ -208,5 +208,6 @@ void TestText::test_size_limits()
 	settings.setFontSize(fontRoleComment, FONT_SIZE);
 }
 
-QTEST_MAIN(TestText)
+#include "l4_runner.h"
+L4_TEST_MAIN("text", TestText)
 #include "l4-text.moc"

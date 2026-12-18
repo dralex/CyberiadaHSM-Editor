@@ -691,5 +691,6 @@ void TestProject::test_renamed_ports()
 	QVERIFY(told.isEmpty());
 }
 
-QTEST_MAIN(TestProject)
+#include "l4_runner.h"
+L4_TEST_MAIN("project", TestProject)
 #include "l4-project.moc"

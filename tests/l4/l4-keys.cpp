@@ -906,5 +906,6 @@ void TestKeys::test_close_panel_focus()
 	QVERIFY(!dock->isHidden());
 }
 
-QTEST_MAIN(TestKeys)
+#include "l4_runner.h"
+L4_TEST_MAIN("keys", TestKeys)
 #include "l4-keys.moc"

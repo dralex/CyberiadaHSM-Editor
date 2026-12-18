@@ -835,5 +835,6 @@ void TestModes::test_text_compare()
 	QVERIFY(window.actionCompare->isEnabled() && !window.actionNextChange->isEnabled());
 }
 
-QTEST_MAIN(TestModes)
+#include "l4_runner.h"
+L4_TEST_MAIN("modes", TestModes)
 #include "l4-modes.moc"

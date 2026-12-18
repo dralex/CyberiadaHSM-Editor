@@ -555,6 +555,7 @@ void TestMarkdownOutline::test_diagram_leaf_opens()
 	QVERIFY(window.outlineDock->isHidden());
 }
 
-QTEST_MAIN(TestMarkdownOutline)
+#include "l4_runner.h"
+L4_TEST_MAIN("markdown-outline", TestMarkdownOutline)
 
 #include "l4-markdown-outline.moc"

@@ -768,5 +768,6 @@ void TestHighlight::test_markdown_dialog()
 	QVERIFY(!hasFormats(plainDialog.findChild<QPlainTextEdit*>()->document()));
 }
 
-QTEST_MAIN(TestHighlight)
+#include "l4_runner.h"
+L4_TEST_MAIN("highlight", TestHighlight)
 #include "l4-highlight.moc"

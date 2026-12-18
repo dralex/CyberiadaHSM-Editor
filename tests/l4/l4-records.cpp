@@ -612,5 +612,6 @@ void TestRecords::test_look()
 	qApp->setPalette(light);
 }
 
-QTEST_MAIN(TestRecords)
+#include "l4_runner.h"
+L4_TEST_MAIN("records", TestRecords)
 #include "l4-records.moc"

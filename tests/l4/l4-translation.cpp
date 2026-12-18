@@ -298,5 +298,6 @@ void TestTranslation::test_adopt_settings()
 	QCOMPARE(current.value("interface/language").toString(), QString("ru"));
 }
 
-QTEST_MAIN(TestTranslation)
+#include "l4_runner.h"
+L4_TEST_MAIN("translation", TestTranslation)
 #include "l4-translation.moc"

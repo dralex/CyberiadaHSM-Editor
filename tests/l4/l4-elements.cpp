@@ -276,5 +276,6 @@ void TestElements::test_unknown()
 	QVERIFY(library.shadowed("nothing").isEmpty());
 }
 
-QTEST_MAIN(TestElements)
+#include "l4_runner.h"
+L4_TEST_MAIN("elements", TestElements)
 #include "l4-elements.moc"

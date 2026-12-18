@@ -1251,5 +1251,6 @@ void TestModel::test_tree_drag_flags()
 	QVERIFY(!model->flags(indexOf("t0")).testFlag(Qt::ItemIsDragEnabled));
 }
 
-QTEST_MAIN(TestModel)
+#include "l4_runner.h"
+L4_TEST_MAIN("model", TestModel)
 #include "l4-model.moc"

@@ -400,5 +400,6 @@ void TestLanguage::test_markup_tabs()
 	QVERIFY(window->closeDocument(fresh, true));
 }
 
-QTEST_MAIN(TestLanguage)
+#include "l4_runner.h"
+L4_TEST_MAIN("language", TestLanguage)
 #include "l4-language.moc"

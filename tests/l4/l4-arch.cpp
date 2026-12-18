@@ -1660,5 +1660,6 @@ void TestArch::test_reference_changed()
 	QCOMPARE(outerScene.archLayout()->element("right")->reference.state, ArchReference::Read);
 }
 
-QTEST_MAIN(TestArch)
+#include "l4_runner.h"
+L4_TEST_MAIN("arch", TestArch)
 #include "l4-arch.moc"

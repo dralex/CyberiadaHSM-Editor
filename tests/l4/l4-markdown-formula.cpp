@@ -670,5 +670,6 @@ void TestMarkdownFormula::test_actions()
     QVERIFY(!window.actionInsertFormula->isEnabled());
 }
 
-QTEST_MAIN(TestMarkdownFormula)
+#include "l4_runner.h"
+L4_TEST_MAIN("markdown-formula", TestMarkdownFormula)
 #include "l4-markdown-formula.moc"

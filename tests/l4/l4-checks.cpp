@@ -317,5 +317,6 @@ void TestChecks::test_data()
 	QCOMPARE(list(window)->topLevelItem(0)->text(columnLine), QString("3"));
 }
 
-QTEST_MAIN(TestChecks)
+#include "l4_runner.h"
+L4_TEST_MAIN("checks", TestChecks)
 #include "l4-checks.moc"

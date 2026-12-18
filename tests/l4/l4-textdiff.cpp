@@ -259,5 +259,6 @@ void TestTextDiff::test_large()
 	QCOMPARE(r.changed, 1);
 }
 
-QTEST_MAIN(TestTextDiff)
+#include "l4_runner.h"
+L4_TEST_MAIN("textdiff", TestTextDiff)
 #include "l4-textdiff.moc"

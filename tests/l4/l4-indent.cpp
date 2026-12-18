@@ -955,6 +955,7 @@ void TestIndent::test_preferences()
     QCOMPARE(sm.getIndentWidth(), INDENT_WIDTH_MAX);
 }
 
-QTEST_MAIN(TestIndent)
+#include "l4_runner.h"
+L4_TEST_MAIN("indent", TestIndent)
 
 #include "l4-indent.moc"

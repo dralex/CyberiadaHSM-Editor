@@ -284,5 +284,6 @@ void TestLog::test_snap_state()
 	QCOMPARE(replayed->get_target_point().y, recorded->get_target_point().y);
 }
 
-QTEST_MAIN(TestLog)
+#include "l4_runner.h"
+L4_TEST_MAIN("log", TestLog)
 #include "l4-log.moc"

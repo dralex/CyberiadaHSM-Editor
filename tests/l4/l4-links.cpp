@@ -454,7 +454,8 @@ void TestLinks::test_link_rebased_on_model_resize()
 	QVERIFY(onBorder(scene->getMap().value("n2")->sceneBoundingRect(), l->sourceEnd()));
 }
 
-QTEST_MAIN(TestLinks)
+#include "l4_runner.h"
+L4_TEST_MAIN("links", TestLinks)
 
 void TestLinks::addFragmentActions()
 {

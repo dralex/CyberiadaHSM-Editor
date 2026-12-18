@@ -650,5 +650,6 @@ void TestQuantities::test_panel()
 	QVERIFY(panel.grab().toImage().save(QT_TESTCASE_BUILDDIR "/tests/quantities-panel.png"));
 }
 
-QTEST_MAIN(TestQuantities)
+#include "l4_runner.h"
+L4_TEST_MAIN("quantities", TestQuantities)
 #include "l4-quantities.moc"

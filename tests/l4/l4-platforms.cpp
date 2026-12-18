@@ -371,5 +371,6 @@ void TestPlatforms::test_arch_tools()
 	QVERIFY(shown("bbc-microbit-v1") && shown("speaker") && shown("battery"));
 }
 
-QTEST_MAIN(TestPlatforms)
+#include "l4_runner.h"
+L4_TEST_MAIN("platforms", TestPlatforms)
 #include "l4-platforms.moc"

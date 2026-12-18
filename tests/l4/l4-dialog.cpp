@@ -310,7 +310,8 @@ void TestDialog::test_open_follows_tab()
 	QCOMPARE(diagram.selectedNameFilter(), filters.first());
 }
 
-QTEST_MAIN(TestDialog)
+#include "l4_runner.h"
+L4_TEST_MAIN("dialog", TestDialog)
 void TestDialog::test_action_dialog()
 {
 	StateActionDialog dialog("entry");

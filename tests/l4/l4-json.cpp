@@ -270,5 +270,6 @@ void TestJson::test_tab_mode()
 	QCOMPARE(editor->errorMessage(), QString("Line 1, column 1: 'x' is not a JSON value"));
 }
 
-QTEST_MAIN(TestJson)
+#include "l4_runner.h"
+L4_TEST_MAIN("json", TestJson)
 #include "l4-json.moc"

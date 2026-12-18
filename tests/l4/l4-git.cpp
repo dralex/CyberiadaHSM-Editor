@@ -422,5 +422,6 @@ void TestGit::test_watching()
 	service->setWatching(false);
 }
 
-QTEST_MAIN(TestGit)
+#include "l4_runner.h"
+L4_TEST_MAIN("git", TestGit)
 #include "l4-git.moc"

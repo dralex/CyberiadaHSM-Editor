@@ -1271,6 +1271,7 @@ void TestMarkdownTools::test_preview_action()
 	QVERIFY(!window.actionPreview->isEnabled());
 }
 
-QTEST_MAIN(TestMarkdownTools)
+#include "l4_runner.h"
+L4_TEST_MAIN("markdown-tools", TestMarkdownTools)
 
 #include "l4-markdown-tools.moc"

@@ -947,5 +947,6 @@ void TestPluginCore::test_git_marker()
              QString("the document is not in a git repository"));
 }
 
-QTEST_MAIN(TestPluginCore)
+#include "l4_runner.h"
+L4_TEST_MAIN("plugin-core", TestPluginCore)
 #include "l4-plugin-core.moc"

@@ -384,5 +384,6 @@ void TestSync::test_marks_hidden()
 	QTRY_COMPARE_WITH_TIMEOUT(marker(window, "The game"), QString(MARK), MARK_TIMEOUT_MS);
 }
 
-QTEST_MAIN(TestSync)
+#include "l4_runner.h"
+L4_TEST_MAIN("sync", TestSync)
 #include "l4-sync.moc"

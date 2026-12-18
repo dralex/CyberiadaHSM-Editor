@@ -806,5 +806,6 @@ void TestRecord::test_action()
 	QTRY_VERIFY(told.contains("no pin 99"));
 }
 
-QTEST_MAIN(TestRecord)
+#include "l4_runner.h"
+L4_TEST_MAIN("record", TestRecord)
 #include "l4-record.moc"

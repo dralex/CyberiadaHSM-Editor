@@ -1580,13 +1580,61 @@ add_l3_test(choice)
 add_l3_test(polyline)
 add_l3_test(comment-transition)
 
-# The L4 in-process test suite: QtTest binaries linked against the core
-# library, checking the model contract and the scene structure directly
-# (see docs/TESTING.md)
+# The L4 in-process test suite: QtTest classes linked against the core library,
+# checking the model contract and the scene structure directly. They share one
+# runner binary (l4) dispatched by the test name (l4_main.cpp / l4_runner.h), so
+# the core is linked once rather than once per test (see docs/TESTING.md).
+add_executable(l4
+  l4/l4_main.cpp
+  l4/l4-arch.cpp
+  l4/l4-autoreplace.cpp
+  l4/l4-checks.cpp
+  l4/l4-colors.cpp
+  l4/l4-data-edit.cpp
+  l4/l4-data-table.cpp
+  l4/l4-data.cpp
+  l4/l4-dialog.cpp
+  l4/l4-disk.cpp
+  l4/l4-elements.cpp
+  l4/l4-find.cpp
+  l4/l4-git.cpp
+  l4/l4-highlight.cpp
+  l4/l4-implicit.cpp
+  l4/l4-indent.cpp
+  l4/l4-json.cpp
+  l4/l4-keys.cpp
+  l4/l4-language.cpp
+  l4/l4-links.cpp
+  l4/l4-log.cpp
+  l4/l4-markdown-formula.cpp
+  l4/l4-markdown-outline.cpp
+  l4/l4-markdown-tools.cpp
+  l4/l4-markdown.cpp
+  l4/l4-model.cpp
+  l4/l4-modes.cpp
+  l4/l4-platforms.cpp
+  l4/l4-plugin-core.cpp
+  l4/l4-plugin-modes.cpp
+  l4/l4-plugins.cpp
+  l4/l4-project.cpp
+  l4/l4-properties.cpp
+  l4/l4-quantities.cpp
+  l4/l4-record.cpp
+  l4/l4-records.cpp
+  l4/l4-repository.cpp
+  l4/l4-scene.cpp
+  l4/l4-sync.cpp
+  l4/l4-tabs.cpp
+  l4/l4-text-fill.cpp
+  l4/l4-text.cpp
+  l4/l4-textdiff.cpp
+  l4/l4-translation.cpp
+  l4/l4-window.cpp)
+target_link_libraries(l4 CyberiadaEditorCore Qt5::Test)
+target_include_directories(l4 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/l4)
+
 function(add_l4_test name)
-  add_executable(l4-${name} l4/l4-${name}.cpp)
-  target_link_libraries(l4-${name} CyberiadaEditorCore Qt5::Test)
-  add_test(NAME l4-${name} COMMAND l4-${name})
+  add_test(NAME l4-${name} COMMAND l4 ${name})
   set_tests_properties(l4-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}"
@@ -2087,31 +2135,20 @@ file(WRITE ${OPEN_SCRIPT} "# the documents of an open result (EDIT-PLUG-65)\n"
   "plugin opener:list path=\"${_open_out}/demo/demo.graphml\"\n")
 add_plugin_test(script-open SCRIPT ${OPEN_SCRIPT} DUMP_PLUGIN DUMP_TABS CLEAN)
 
-# the plugin core in process: the descriptors, the values and the runner over the helper
-add_l4_test(plugin-core)
-target_compile_definitions(l4-plugin-core PRIVATE
-  PLUGIN_HELPER="${PLUGIN_TEST_DIR}/bin/plugin-helper${CMAKE_EXECUTABLE_SUFFIX}")
-add_dependencies(l4-plugin-core plugin-helper)
-
-# the plugin window: the menu, the toolbars, the dialog, the lock and the dock
-add_l4_test(plugins)
-target_compile_definitions(l4-plugins PRIVATE
+# the plugin core (the descriptors, the values and the runner over the helper),
+# the plugin window, the records (EDIT-DATA-3..8) and the modes (EDIT-PLUG-56..60)
+# read the helper path and the plugin dir at compile time; the defs ride the whole
+# runner, harmless to the translation units that do not read them
+target_compile_definitions(l4 PRIVATE
   PLUGIN_TEST_DIR="${PLUGIN_TEST_DIR}"
   PLUGIN_HELPER="${PLUGIN_TEST_DIR}/bin/plugin-helper${CMAKE_EXECUTABLE_SUFFIX}")
-add_dependencies(l4-plugins plugin-helper)
+add_dependencies(l4 plugin-helper)
 
-# the records in process: the lines, the store, the recordings of plugins/records/, the dialog (EDIT-DATA-3..8)
+add_l4_test(plugin-core)
+add_l4_test(plugins)
 add_l4_test(record)
-target_compile_definitions(l4-record PRIVATE PLUGIN_TEST_DIR="${PLUGIN_TEST_DIR}")
-add_dependencies(l4-record plugin-helper)
-
-# the Records tab in process: the plot without a picture, the list, the window (EDIT-DATA-7/8)
 add_l4_test(records)
-
-# the plugins in the modes: the text tabs, the diff result, the languages (EDIT-PLUG-56..60)
 add_l4_test(plugin-modes)
-target_compile_definitions(l4-plugin-modes PRIVATE PLUGIN_TEST_DIR="${PLUGIN_TEST_DIR}")
-add_dependencies(l4-plugin-modes plugin-helper)
 
 # Test labels: the layer x area matrix of docs/TESTING.md, mechanized so one
 # column or row can be run alone, e.g. `ctest -L area:arch`, `ctest -L layer:l4`.

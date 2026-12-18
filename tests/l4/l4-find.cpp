@@ -605,5 +605,6 @@ void TestFind::test_canvas_switch()
 	QVERIFY(doc->scene()->selectedIds().isEmpty());
 }
 
-QTEST_MAIN(TestFind)
+#include "l4_runner.h"
+L4_TEST_MAIN("find", TestFind)
 #include "l4-find.moc"

@@ -852,5 +852,6 @@ void TestDataTable::test_look()
 	QVERIFY(o.window.grab().save(QT_TESTCASE_BUILDDIR "/tests/data-table.png"));
 }
 
-QTEST_MAIN(TestDataTable)
+#include "l4_runner.h"
+L4_TEST_MAIN("data-table", TestDataTable)
 #include "l4-data-table.moc"

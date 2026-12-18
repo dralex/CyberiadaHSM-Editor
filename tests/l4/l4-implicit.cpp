@@ -408,5 +408,6 @@ void TestImplicit::test_dialog()
 	QVERIFY(!lone.findChild<QCheckBox*>("architectureLink")->isEnabled() && !lone.link());
 }
 
-QTEST_MAIN(TestImplicit)
+#include "l4_runner.h"
+L4_TEST_MAIN("implicit", TestImplicit)
 #include "l4-implicit.moc"

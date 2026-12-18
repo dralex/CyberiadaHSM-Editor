@@ -1083,7 +1083,8 @@ void TestPlugins::test_git_refresh()
     QVERIFY(win.pluginsMenu()->action("git", "in")->isEnabled());
 }
 
-QTEST_MAIN(TestPlugins)
+#include "l4_runner.h"
+L4_TEST_MAIN("plugins", TestPlugins)
 // the session test plugins beside the main ones, for one test
 struct SessionPlugins {
     SessionPlugins()

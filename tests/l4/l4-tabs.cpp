@@ -543,5 +543,6 @@ void TestTabs::test_fa_symbols()
 	QVERIFY(entryText().startsWith("entry"));
 }
 
-QTEST_MAIN(TestTabs)
+#include "l4_runner.h"
+L4_TEST_MAIN("tabs", TestTabs)
 #include "l4-tabs.moc"

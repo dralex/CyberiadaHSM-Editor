@@ -814,7 +814,8 @@ void TestWindow::test_arch_systems()
 	QVERIFY(window->closeDocument(outer, true));
 }
 
-QTEST_MAIN(TestWindow)
+#include "l4_runner.h"
+L4_TEST_MAIN("window", TestWindow)
 // the tools of an architecture instead of the HSM ones, an element tool, Esc, Delete, File >
 // New > Architecture... (EDIT-ARCH-1/3, docs/ARCH.md, Editing)
 void TestWindow::test_arch_tools()

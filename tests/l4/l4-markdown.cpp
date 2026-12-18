@@ -633,7 +633,8 @@ void TestMarkdown::test_comment_rendered()
 	QVERIFY(notes->fieldText(field, &start) == body);
 }
 
-QTEST_MAIN(TestMarkdown)
+#include "l4_runner.h"
+L4_TEST_MAIN("markdown", TestMarkdown)
 // the PDF of the text, its pages counted by the export
 QByteArray TestMarkdown::pdfFile(const QString& text, const QString& baseDir, int* pages)
 {

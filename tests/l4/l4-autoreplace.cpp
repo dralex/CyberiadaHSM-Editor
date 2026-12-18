@@ -605,5 +605,6 @@ void TestAutoreplace::test_tree_rename()
 	QTRY_COMPARE(QString::fromStdString(model->idToElement("n1")->get_name()), name + u(" \u2122"));
 }
 
-QTEST_MAIN(TestAutoreplace)
+#include "l4_runner.h"
+L4_TEST_MAIN("autoreplace", TestAutoreplace)
 #include "l4-autoreplace.moc"

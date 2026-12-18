@@ -323,5 +323,6 @@ void TestData::test_names()
 	QVERIFY(!whole.declaration("A"));
 }
 
-QTEST_MAIN(TestData)
+#include "l4_runner.h"
+L4_TEST_MAIN("data", TestData)
 #include "l4-data.moc"

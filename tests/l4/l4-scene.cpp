@@ -4487,7 +4487,8 @@ void TestScene::test_snap_roundtrip()
 	QCOMPARE(route(tr, t), before);
 }
 
-QTEST_MAIN(TestScene)
+#include "l4_runner.h"
+L4_TEST_MAIN("scene", TestScene)
 CyberiadaSMEditorStateItem* TestScene::stateItem(const Cyberiada::ID& id)
 {
 	return dynamic_cast<CyberiadaSMEditorStateItem*>(scene->getMap().value(id));

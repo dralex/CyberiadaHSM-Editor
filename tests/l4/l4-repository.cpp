@@ -1258,5 +1258,6 @@ void TestRepository::test_docks_right()
 	QVERIFY(window.repositoryDock->grab().save(QT_TESTCASE_BUILDDIR "/tests/history-dock.png"));
 }
 
-QTEST_MAIN(TestRepository)
+#include "l4_runner.h"
+L4_TEST_MAIN("repository", TestRepository)
 #include "l4-repository.moc"

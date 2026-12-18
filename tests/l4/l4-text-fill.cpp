@@ -475,6 +475,7 @@ void TestTextFill::test_preferences()
     QCOMPARE(sm.getTextWidth(), TEXT_WIDTH_MAX);
 }
 
-QTEST_MAIN(TestTextFill)
+#include "l4_runner.h"
+L4_TEST_MAIN("text-fill", TestTextFill)
 
 #include "l4-text-fill.moc"

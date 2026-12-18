@@ -1083,5 +1083,6 @@ void TestColors::test_mode_line()
 	QVERIFY(editor->modeLineShown());
 }
 
-QTEST_MAIN(TestColors)
+#include "l4_runner.h"
+L4_TEST_MAIN("colors", TestColors)
 #include "l4-colors.moc"

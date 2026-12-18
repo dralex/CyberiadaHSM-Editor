@@ -337,5 +337,6 @@ void TestDataEdit::test_replacements()
 	QCOMPARE(text, edit.text());
 }
 
-QTEST_GUILESS_MAIN(TestDataEdit)
+#include "l4_runner.h"
+L4_TEST_MAIN("data-edit", TestDataEdit)
 #include "l4-data-edit.moc"

@@ -575,5 +575,6 @@ void TestProperties::test_removed_element()
 	QCOMPARE(rowCount(), 0);
 }
 
-QTEST_MAIN(TestProperties)
+#include "l4_runner.h"
+L4_TEST_MAIN("properties", TestProperties)
 #include "l4-properties.moc"

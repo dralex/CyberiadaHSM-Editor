@@ -627,5 +627,6 @@ void TestDisk::test_watcher()
 	QTRY_COMPARE_WITH_TIMEOUT(doc->diskStatus(), EditorDocument::diskChanged, 5000);
 }
 
-QTEST_MAIN(TestDisk)
+#include "l4_runner.h"
+L4_TEST_MAIN("disk", TestDisk)
 #include "l4-disk.moc"
