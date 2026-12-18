@@ -73,6 +73,7 @@ private slots:
 	void init();
 	void test_open();
 	void test_open_link();
+	void test_open_everywhere();
 	void test_same_place();
 	void test_one_document();
 	void test_close();
@@ -200,7 +201,7 @@ void TestDataTable::type(DataDocument* table, const QString& text)
 	QTest::keyClicks(line, text);
 }
 
-// EDIT-DATA-9: the dock and the menu open the table, File > Open the JSON; the other tab by the
+// EDIT-DATA-9: the dock and the menu open the table, the batch open the JSON; the other tab by the
 // Document menu
 void TestDataTable::test_open()
 {
@@ -290,6 +291,54 @@ void TestDataTable::test_open_link()
 		QTRY_VERIFY(window.currentText() && window.currentText()->filePath() == file);
 		QVERIFY(!window.currentData());
 	}
+	QCOMPARE(dialogs, 0);
+}
+
+// EDIT-DATA-9: the command line, a listed file and a finding open the table alone, the findings of
+// its error the text
+void TestDataTable::test_open_everywhere()
+{
+	const QString folder = makeProject("everywhere");
+	const QString file = folder + "/data.json", broken = folder + "/broken.json";
+	QVERIFY(write(broken, "{\"format\": \"Cyberiada-Data-0.1\",\n"));
+	CyberiadaSMEditorWindow window;
+	QString error;
+	QVERIFY2(window.openFiles(QStringList() << file, &error), qPrintable(error));
+	DataDocument* table = window.currentData();
+	QVERIFY(table);
+	QCOMPARE(window.documentCount(), 1);
+
+	// from its JSON too, which stays open
+	QVERIFY(window.openAsText(&error));
+	QCOMPARE(window.documentCount(), 2);
+	window.slotFileActivated(file);
+	QCOMPARE(window.currentData(), table);
+	QCOMPARE(window.documentCount(), 2);
+	QVERIFY(window.closeDocument(table->text(), true));
+
+	// the text closed is not opened again
+	window.actionNewMarkdown->trigger();
+	window.slotFileActivated(file);
+	QCOMPARE(window.currentData(), table);
+	QCOMPARE(window.documentCount(), 2);
+
+	// a finding of a file that is not open
+	const QString text = read(file);
+	const int place = text.indexOf("\"value\": 8") + QString("\"value\": ").size();
+	const int line = text.left(place).count('\n') + 1, column = place - text.lastIndexOf('\n', place);
+	QVERIFY(window.closeDocument(table, true));
+	window.slotFindingActivated(file, QString(), line, column);
+	table = window.currentData();
+	QVERIFY(table);
+	QCOMPARE(table->view()->currentIndex(), quantity(table, "n_max", Table::columnValue));
+	const int tabs = window.documentCount();
+	window.slotFindingActivated(broken, QString(), 1, 2);
+	QVERIFY(window.currentText() && window.currentText()->filePath() == broken);
+	QCOMPARE(window.documentCount(), tabs + 1);
+
+	// the inner opening keeps the text: Compare, the batch verb
+	QVERIFY2(window.openFile(file, &error), qPrintable(error));
+	QCOMPARE(window.currentText(), table->text());
 	QCOMPARE(dialogs, 0);
 }
 

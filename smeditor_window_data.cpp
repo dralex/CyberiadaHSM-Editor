@@ -165,6 +165,11 @@ bool CyberiadaSMEditorWindow::openTable(const QString& path, QString* error)
     return true;
 }
 
+bool CyberiadaSMEditorWindow::openFileOrTable(const QString& path, QString* error)
+{
+    return modeForFile(path) == LANGUAGE_JSON ? openTable(path, error) : openFile(path, error);
+}
+
 bool CyberiadaSMEditorWindow::openAsTable(QString* error)
 {
     commitPendingEdit();
@@ -213,8 +218,12 @@ void CyberiadaSMEditorWindow::openQuantity(const QString& file, const QString& i
         }
         return;
     }
-    DataDocument* table = currentData();
-    const DataQuantity* quantity = table ? table->data()->model().quantity(id) : nullptr;
+    if (currentData()) showQuantity(currentData(), id);
+}
+
+void CyberiadaSMEditorWindow::showQuantity(DataDocument* table, const QString& id)
+{
+    const DataQuantity* quantity = table->data()->model().quantity(id);
     if (!quantity) return;
     int line = 0, column = 0;
     table->data()->model().place(quantity->position, &line, &column);

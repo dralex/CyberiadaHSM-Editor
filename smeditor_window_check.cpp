@@ -267,10 +267,12 @@ void CyberiadaSMEditorWindow::slotFindingActivated(const QString& file, const QS
 {
     QString error;
     const TextDocument* read = findTextTab(file);
-    DataDocument* table = read ? tableOf(read) : nullptr;
+    bool opened = read || openFileOrTable(file, &error);
+    DataDocument* table = read ? tableOf(read) : currentData();
     // the table the user is in, or the only tab of the file
-    if (table && (table == active || !documents.contains(table->text())) && showInTable(table, line, column)) return;
-    if (!openFile(file, &error)) {
+    if (opened && table && (table == active || !documents.contains(table->text())) && showInTable(table, line, column)) return;
+    opened = opened && openFile(file, &error);
+    if (!opened) {
         if (!qApp->property("batchMode").toBool()) QMessageBox::warning(this, tr("Open"), error);
         return;
     }

@@ -159,6 +159,9 @@ public:
     void                    showText(TextDocument* text);
     // a data description opens as its table, a file that is none as its text
     bool                    openTable(const QString& path, QString* error);
+    // a file as the user opens it: a data description as its table, another one as openFile does;
+    // Compare and the batch open take openFile, the text
+    bool                    openFileOrTable(const QString& path, QString* error);
     // Document > Open as Table, Open as Text: of the active tab, at the same place
     bool                    openAsTable(QString* error);
     bool                    openAsText(QString* error);
@@ -774,8 +777,9 @@ private:
     // the quantities of the project framed in the active Markdown tab (EDIT-DATA-2)
     void                    updateQuantities();
     // the table of the data description at the quantity
-    // the table of a data description, at the quantity if it has it; what is none opens as a text
     void                    openQuantity(const QString& file, const QString& id);
+    // one the description has not leaves the place
+    void                    showQuantity(DataDocument* table, const QString& id);
     void                    showFindings(const QList<PluginDiagnostic>& findings, EditorDocument* doc,
                                          const QString& folder);
     void                    slotNewProject();

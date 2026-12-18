@@ -680,7 +680,10 @@ bool CyberiadaSMEditorWindow::openFiles(const QStringList& fileNames, QString* e
     bool ok = true;
     for (const QString& fileName : fileNames) {
         QString one;
-        if (!openFile(fileName, &one, reconstruct, reconstruct_sm, strict, inspect)) {
+        // the flags are of the diagrams
+        const bool opened = modeForFile(fileName) == MODE_HSM ?
+            openFile(fileName, &one, reconstruct, reconstruct_sm, strict, inspect) : openFileOrTable(fileName, &one);
+        if (!opened) {
             ok = false;
             if (error) *error += tr("Cannot open %1:\n%2\n").arg(fileName, one);
         }
@@ -1632,7 +1635,7 @@ void CyberiadaSMEditorWindow::openRepositoryFile(const QString& path)
     // the editor opens a diagram and a text of a known mode, the system the rest (EDIT-GIT-7)
     if (isDocumentFile(file)) {
         QString error;
-        if (!openFile(file, &error)) QMessageBox::warning(this, tr("Open"), error);
+        if (!openFileOrTable(file, &error)) QMessageBox::warning(this, tr("Open"), error);
         return;
     }
     QDesktopServices::openUrl(QUrl::fromLocalFile(file));
@@ -4389,9 +4392,11 @@ void CyberiadaSMEditorWindow::slotFileOpen()
     bool strict = dlg.strictModeEnabled();
 
     if (!fileName.isEmpty()) {
-        // the inspection box opens an inspection tab (EDIT-MODE-6)
+        // the inspection box opens an inspection tab (EDIT-MODE-6); the boxes are of the diagrams
         QString error;
-        if (!openFile(fileName, &error, reconstruct, reconstruct_sm, strict, inspector)) {
+        const bool opened = modeForFile(fileName) == MODE_HSM ?
+            openFile(fileName, &error, reconstruct, reconstruct_sm, strict, inspector) : openFileOrTable(fileName, &error);
+        if (!opened) {
             QMessageBox::critical(this, tr("Load State Machine"), error);
         }
     }
@@ -4459,21 +4464,18 @@ void CyberiadaSMEditorWindow::rebuildRecentMenu()
 
 void CyberiadaSMEditorWindow::openLinkedFile(const QString& path, const QString& fragment)
 {
-    // a data description opens as its table, at the quantity named (EDIT-DATA-9), another JSON as a text
-    if (modeForFile(path) == LANGUAGE_JSON && QFileInfo::exists(path)) {
-        openQuantity(path, fragment);
-        return;
-    }
     openRecentFile(path);
-    // an anchor no heading has only opens the tab
+    if (fragment.isEmpty()) return;
+    // the quantity of a data description; an anchor nothing has only opens the tab
     TextDocument* text = findTextTab(path);
-    if (!fragment.isEmpty() && text && text == currentText()) text->showHeading(fragment);
+    if (currentData() && currentData()->text() == text) showQuantity(currentData(), fragment);
+    else if (text && text == currentText()) text->showHeading(fragment);
 }
 
 void CyberiadaSMEditorWindow::openRecentFile(const QString& path)
 {
     QString error;
-    if (!openFile(path, &error)) {
+    if (!openFileOrTable(path, &error)) {
         QMessageBox::warning(this, tr("Open State Machine"),
                              tr("Cannot open the document:\n") + error);
     }
@@ -5466,7 +5468,7 @@ EditorDocument* CyberiadaSMEditorWindow::openPluginDocuments(PluginResult* r)
             error = tr("the path is not a file");
         } else if (!isDocumentFile(f.path)) {
             error = tr("the file is neither a diagram nor a text of a known mode");
-        } else if (!(ok = openFile(f.path, &error))) {
+        } else if (!(ok = openFileOrTable(f.path, &error))) {
             // the dumps name no machine path (EDIT-PLUG-28)
             error = error.replace(QDir::toNativeSeparators(f.path), info.fileName())
                          .replace(f.path, info.fileName()).simplified();
@@ -5796,7 +5798,7 @@ void CyberiadaSMEditorWindow::slotFileActivated(const QString& path)
 {
     // an open file activates its tab (EDIT-DOC-2)
     QString error;
-    if (!openFile(path, &error) && !qApp->property("batchMode").toBool()) {
+    if (!openFileOrTable(path, &error) && !qApp->property("batchMode").toBool()) {
         QMessageBox::warning(this, tr("Open"), error);
     }
 }
