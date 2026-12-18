@@ -1,6 +1,6 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.17 (2026-12-18), the button of a new project on the main toolbar; 0.16 (2026-12-18), the platforms of New Project with their boards, `(none)`, a board choosing its platform; 0.15 (2026-12-17), the frames of the formalised quantities implemented (stage 8); 0.14 (2026-12-17), the frames of the formalised quantities in detail (stage 8); 0.13 (2026-12-17), Records with the plots implemented (stage 7f); 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
+**Document version:** 0.18 (2026-12-18), Add Quantities... from the ontology specified (stage 8b); 0.17 (2026-12-18), the button of a new project on the main toolbar; 0.16 (2026-12-18), the platforms of New Project with their boards, `(none)`, a board choosing its platform; 0.15 (2026-12-17), the frames of the formalised quantities implemented (stage 8); 0.14 (2026-12-17), the frames of the formalised quantities in detail (stage 8); 0.13 (2026-12-17), Records with the plots implemented (stage 7f); 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
 table of `data.json`, the records with their plots, the active level of a part taken from its
 wiring; 0.8 (2026-12-16), the checks, the implicit view and Create Architecture
 implemented (stage 6); 0.7 (2026-12-16), they are specified in detail; 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
@@ -227,6 +227,7 @@ Project (Alt+P)                                       after Document
   Overview  Architecture  Data Description  Records  Programs >
   -
   Create Architecture...             from the implicit view of the active program
+  Add Quantities...                  the symbols of the ontology -> data.json (DATA.md)
   Sync Configuration...  Ctrl+Shift+Y
   Record Measurements... Ctrl+Shift+R  the device or the simulator -> a record (DATA.md)
   Check Project          Shift+F7    every project check -> Diagnostics
@@ -377,7 +378,7 @@ red outline on an element with findings):
 | architecture | an unknown element; a required parameter missing; a driven part without a driver on the platform; a driver's port not reaching exactly one numbered board pin; a pin used by two parts; a wire on I2C pins in use; the level rules; a board or a program of another platform |
 | program | a component of a type the platform has not; an event nothing raises (`ok.CLICK` without `ok`); a constant that differs from the data (DATA-10), a bound variable missing or of another type (DATA-11); an instance or a setting that differs from the architecture (PROG-4) |
 | `CYBERIADA.md` | the entries (see above) |
-| `data.json` | the schema; the units; a representation out of its type over the range; a rounding over the uncertainty; one symbol for two quantities; a quantity's symbol missing from its ontology section |
+| `data.json` | the schema; the units; a representation out of its type over the range; a rounding over the uncertainty; one symbol for two quantities; a quantity's symbol missing from its ontology section; a symbol of the ontology without a quantity |
 
 **Batch**:
 
@@ -385,6 +386,7 @@ red outline on an element with findings):
 |---|---|
 | `--dump-project` | the roles, the files, the kinds, the sync state of the opened file's project |
 | `project open <dir>`, `project check`, `project sync [dry-run]` | the menu verbs |
+| `project quantities`, `project add-quantity <symbol> ...` | Add Quantities... (DATA.md) |
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts are `architecture`, `program`, `data`, `ontology`, `git`, `gitignore` |
 | `project architecture` | Architecture: the one that runs the active program, else its implicit view |
 | `project create-architecture [<file>] [link=no]` | from the active program |

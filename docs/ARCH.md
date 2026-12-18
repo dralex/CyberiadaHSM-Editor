@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.30 (2026-12-18), stage 8b, the quantities from the ontology, proposed; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.30 (2026-12-18), stage 8b, the quantities from the ontology, specified; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -894,6 +894,16 @@ gives the rows `{program, component, parameter, now, new, source}`.
    └─► ProjectChecks
 ```
 
+**OntologySymbols** (`ontology_symbols.h`). The symbols the ontology pages introduce, without a GUI. It takes
+the reading of a page (the headings, the formulas) from DATA-9, so the checks and the dialog never differ.
+
+```
+ ProjectFiles: the ontology pages (the open tabs as edited, else the disk)
+   └─► OntologySymbols: {symbol, id, page, anchor, line} ─┬─► DATA-9, DATA-16
+            ▲ texSymbolAlone() of tex_symbol.h            ├─► `project quantities`
+       DataModel: the quantities there already            └─► Add Quantities... ─► DataEdit: one undo step
+```
+
 **The active level** is the part of the wiring a driver asks for. The description of the driver
 (hsm-to-c, The Part Drivers) says which ports may be on the pin and which wiring gives which value:
 
@@ -1032,12 +1042,12 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 7e | the scenario of the hsm-to-c session; the protocol 2, the Recorder, CsvStore, the record tab, DATA-14, DATA-15; done | 7b |
 | 7f | the Records tab; JKQtPlotter, the plots; done | 7e |
 | 8 | QuantitySymbols, the frames of the formalised quantities (`EDIT-DATA-2`, `docs/MARKDOWN.md`); done | 7b |
+| 8b | OntologySymbols, Add Quantities... (`EDIT-DATA-15`), DATA-16 and DATA-17; specified | 7d, 8 |
 
 Proposed, each to be designed before it is planned:
 
 | # | Stage | Main question |
 |---|---|---|
-| 8b | the quantities from the ontology: the symbols of its formulas that have no quantity listed for a review and added to `data.json` with their id, symbol and `ontology` section; Check Project tells a symbol without a quantity and a quantity without a section | which symbols are quantities; the unit and the kind are the author's |
 | 9 | the calibration from the recordings: the mean of a series or the fit of `U = k N + b` computed from a record, `k` and `b` with their uncertainties accepted into `data.json`, written to the programs by the sync | in the Records tab or in the table |
 | 10 | the simulation from the wiring: 1.5 V set on a socket, followed through the wires and the divider to the input of the converter, the scenario of the simulator written from it | which parts the editor can calculate |
 | 11 | the values of an instrument: two equal instruments with their own calibrations; the values that outlive a restart (a storage module of hsm-to-c) | where the values of an instrument are stored |

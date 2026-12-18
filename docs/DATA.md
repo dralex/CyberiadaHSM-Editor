@@ -1,6 +1,6 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
+**Document version:** 0.8 (2026-12-18), the quantities from the ontology specified (stage 8b): Add Quantities..., DATA-16 and DATA-17; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
 of the records, the intervals, the batch verb `plot`; 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
 DATA-15 implemented (stage 7e): the lines of a device exact, the scale of a column, the import; 0.4
 (2026-12-17), the table, the Properties and the batch verbs implemented (stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
@@ -349,8 +349,56 @@ that name it. A store removed keeps its records on the disk.
 | `new-code <name> <quantity> <role> [<type>]`, `rename-code <name> <new name>`, `set-code <name> <field> [<value>]` | |
 | `new-store <id> <driver> <path>`, `rename-store <id> <new id>`, `set-store <id> <field> <value>`, `default-store <id>` | |
 | `delete-quantity <id>`, `delete-code <name>`, `delete-store <id>` | |
+| `project quantities` | the rows of Add Quantities... (`== quantities from the ontology`, or `none`): `[ ] <symbol> <id> <file>#<anchor>`, `[x] <id> ontology: <now> -> <new>` |
+| `project add-quantity <symbol> [unit=<unit>] [kind=<kind>] [id=<id>] [title="..."]` | applies one row; a new one needs the unit |
 | `undo`, `redo` | of the active tab, one step |
 | `--dump` of a table tab | `== data`: the rows as shown, the greyed texts in brackets, the programs of each code name with their state; `== properties`: the format and the stores |
+
+## The quantities from the ontology
+
+The ontology introduces a quantity by its symbol alone in a formula: `$k$ – the step of the
+converter`. **Project > Add Quantities...** lists the symbols introduced there that the data has not, and
+writes the chosen ones.
+
+```
+ docs/ontology.md                                              data.json
+ ## The scale                      the review                  "U0": {"tex": "U_0", "title": "The reference",
+ the reference voltage $U_0$ ... ─► the id, the title, ──────►         "unit": "V", "kind": "given",
+                                    the unit, the kind                 "ontology": "docs/ontology.md#the-scale"}
+```
+
+```
+┌ Add Quantities from the Ontology ────────────────────────────────────────────┐
+│ Add to  [data.json ▾]                                                        │
+│   Symbol   Id      Title             Unit   Kind      Section                │
+│ ☑ U₀       U0      The reference     V      given     ontology.md#the-scale  │
+│ ☐ Tₓ       T_x                       –      given     ontology.md#the-supply │
+│ ☑ R₁       R1      (its section)                      ontology.md#the-divider│
+│                                                           [Cancel]  [Apply]  │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+* **A symbol** is one letter (`k`, `\alpha`), with an accent (`\bar{x}`) or a subscript (`R_1`,
+  `U_{in}`, `x_\text{out}`), alone in a formula, inline or of its own line. The other formulas introduce
+  nothing: `$U = k N + b$`, `$k^2$`, `$U_0 / 1024$`. So an index or a constant used in the laws only is no
+  row. The symbols are compared as the checks do.
+* **The section** is the nearest heading above the first place the symbol stands alone at; above the
+  first heading the file only.
+* **The id** is proposed from the symbol: `R_1` gives `R1`, `U_{in}` `U_in`, `\alpha` `alpha`, `\bar{x}`
+  `x_bar`; one in use gets a number.
+* The id, the title, the unit and the kind are edited in their cells as in the table. The unit is the
+  author's: a row without one has no tick and tells why, the row gets its tick with it. The kind is `given`
+  until it is changed. The tooltip of a row shows the line of the text.
+* **A quantity there already** is a row of its section only, ticked: one without `ontology`, or one whose
+  section is gone or has lost the symbol (DATA-9), when the ontology has the symbol elsewhere. The place it
+  stands alone at comes before one inside a law.
+* Apply writes the ticked rows as one undo step of the table, opened when needed and left unsaved. Nothing is
+  removed or renamed: a symbol renamed in the ontology is a new one here, and its old quantity is told by
+  DATA-9.
+* The pages are the entries of the role `ontology`, the open tabs as edited. A value in the text
+  (`$T$ = 10 ms`) is not read: the values are those of `data.json`.
+* The entry is greyed without an ontology or a data description in the project; a project with
+  nothing to add tells so. *Add to* is shown when the project has several descriptions.
 
 ## Recording
 
@@ -444,6 +492,8 @@ until the next edit.
 | DATA-13 | error | a store with an unknown driver or a missing `path` |
 | DATA-14 | warning | a `record:` source naming no record of its store, or a store the description has not |
 | DATA-15 | warning | a record: a column without an entry; the build `unknown` or with `+`; the build differing from the project's commit |
+| DATA-16 | info | the symbols an ontology page introduces that no quantity has: one finding a page, at the first of them |
+| DATA-17 | info | a quantity without `ontology` in a project that has an ontology |
 
 * DATA-15 is told where a record is seen: in its tab, in the Records tab and in `--dump-record`; a
   record is a result, not a file to correct, so F7 and Check Project leave it out.

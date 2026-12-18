@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
+**Document version:** 0.130 (2026-12-18), the quantities from the ontology specified (stage 8b, `EDIT-DATA-15`, DATA-16 and DATA-17 in `EDIT-DATA-1`); 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
 in two rows, the plugin ones in the second (`EDIT-UI-11`, `EDIT-PLUG-6`), the Zoom toolbar always whole, in an
 architecture too (`EDIT-TOOL-7`); 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
 metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
@@ -2647,7 +2647,7 @@ Record Measurements... (7e), Records (7f).
   *design*
 - `EDIT-PROJ-3` MUST [A]: the Project menu (Alt+P), after Document: New Project...,
   Open Project..., Overview, Architecture, Data Description, Records, Programs ▸, Create
-  Architecture..., Sync Configuration... (Ctrl+Shift+Y), Record Measurements... (Ctrl+Shift+R),
+  Architecture..., Add Quantities... (`EDIT-DATA-15`), Sync Configuration... (Ctrl+Shift+Y), Record Measurements... (Ctrl+Shift+R),
   Check Project (Shift+F7). Data Description opens the first entry of its role, Programs lists
   the programs; an entry of no file is greyed. Architecture opens the architecture of the project
   that runs the active program; when none does, the implicit view of the program
@@ -2915,10 +2915,10 @@ last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage
 The data description and the records of the measurements (`docs/DATA.md`); the architecture
 is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemented: `EDIT-DATA-1`
 (stages 7b and 7d), `EDIT-DATA-9..13` (stage 7d), `EDIT-DATA-3..6` (stage 7e), `EDIT-DATA-7`, `8` and `14` (stage 7f),
-`EDIT-DATA-2` (stage 8).
+`EDIT-DATA-2` (stage 8). Specified: `EDIT-DATA-15`, DATA-16 and DATA-17 (stage 8b).
 
 - `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a tab of a data description, its JSON or its
-  table, runs DATA-1..14 on the text as edited; the findings go to the Diagnostics with their
+  table, runs DATA-1..14, 16 and 17 on the text as edited; the findings go to the Diagnostics with their
   lines, the programs out of sync with their files (`EDIT-PROJ-6`), a row goes to the line or to the
   cell, and the cells with findings are marked until the next edit. A text with a JSON error
   (`EDIT-MODE-26`) has this one finding. Outside a project, and for a description the project does not
@@ -3000,6 +3000,15 @@ is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemen
   while the axes do; the point under the mouse tells its values. File > Export writes it on white as
   SVG or PNG; `plot` and the dump act in batch. A build without the formulas has the list without
   the plot. *DATA.md; design*
+- `EDIT-DATA-15` MUST [A]: Project > Add Quantities... lists the symbols that stand alone in a formula of
+  the ontology pages of the project and that no quantity has, each with its proposed id, an empty title and unit, the
+  kind `given` and its section, and the quantities whose section is missing or broken (DATA-9) while
+  the ontology has their symbol, with the new one; the texts are the open tabs as edited. The id, the title, the unit and the
+  kind are edited in the cells; a row without a unit has no tick and tells the reason. Apply writes the
+  ticked rows into the data description, the chosen one of several, as one undo step of its table, opened when needed and
+  left unsaved; it removes and renames nothing and reads no value of the text. The entry is greyed
+  without an ontology or a data description. In batch `project quantities` and `project add-quantity`.
+  *DATA.md; design*
 
 ## 5. Coverage
 
