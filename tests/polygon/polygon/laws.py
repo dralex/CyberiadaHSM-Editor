@@ -639,6 +639,53 @@ def arch_wire_orthogonal(dump):                          # EDIT-ARCH-7, EDIT-ARC
                                     % (e.id, ax, ay, bx, by))
 
 
+# --- data description laws (the == data table) ----------------------------
+# A data law no-ops unless the dump carries a == data table (a data tab), so a
+# diagram or an architecture dump is untouched.
+
+def data_unique(dump):                                   # EDIT-DATA-10 (a well-formed table)
+    # the ids of the quantities, the code names and the store ids are unique in a
+    # data description (docs/DATA.md), and one store at most is the default
+    if dump.data is None:
+        return
+    seen = set()
+    for q in dump.data.quantities:
+        if q.id in seen:
+            yield Violation("DATA-10", "duplicate quantity id %s" % q.id)
+        seen.add(q.id)
+    owner = {}
+    for q in dump.data.quantities:
+        for c in q.codes:
+            if c.name in owner:
+                yield Violation("DATA-10", "code name %s is on both %s and %s"
+                                % (c.name, owner[c.name], q.id))
+            owner[c.name] = q.id
+    stores = set()
+    defaults = []
+    for s in dump.data.stores:
+        if s.id in stores:
+            yield Violation("DATA-10", "duplicate store id %s" % s.id)
+        stores.add(s.id)
+        if s.default:
+            defaults.append(s.id)
+    if len(defaults) > 1:
+        yield Violation("DATA-10", "more than one default store: %s" % ", ".join(defaults))
+
+
+def data_kind_value(dump):                               # EDIT-DATA-11 (the kind/value rules)
+    # an observed or a derived quantity is a run-time variable: it stores no value
+    # (docs/DATA.md, the kinds), and the editor removes a value a kind does not
+    # allow (EDIT-DATA-11). So a value on such a quantity is a kind/value defect.
+    # (A constant code of an observed/derived quantity is an error too, but the
+    # editor keeps and flags it rather than removing it, so it is not a law here.)
+    if dump.data is None:
+        return
+    for q in dump.data.quantities:
+        if q.kind in ("observed", "derived") and q.value.strip():
+            yield Violation("DATA-11", "the %s quantity %s carries the value %r"
+                            % (q.kind, q.id, q.value))
+
+
 def scene_no_orphans(dump):                              # EDIT-UI-8
     # the editor's scene-graph self-audit (the == audit section): a graphics item
     # no live owner tracks - a handle a rebuild left in the scene, which an async
@@ -656,7 +703,8 @@ HARD = [unique_ids, no_cycle, endpoints_same_machine, composite_by_children,
         meta_hidden, containment, no_overlap, points_named, submachine_reference,
         single_behaviour_blocks, event_names, event_handling, machine_names,
         endpoint_on_border, loop_outside,
-        arch_port_attached, arch_wire_ends_on_anchors, arch_wire_orthogonal, scene_no_orphans]
+        arch_port_attached, arch_wire_ends_on_anchors, arch_wire_orthogonal,
+        data_unique, data_kind_value, scene_no_orphans]
 GATED = []
 
 

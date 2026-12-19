@@ -1288,7 +1288,7 @@ def parse_properties(text, table):
             continue
         if indent == 0:                 # the "Stores" header
             continue
-        if indent == 2 and " | " in line:
+        if indent == 2:                 # a store row: `id` or `id | (default)`
             cols = [c.strip() for c in stripped.split(" | ")]
             store = DataStore(id=cols[0], default=any("(default)" in c for c in cols[1:]))
             table.stores.append(store)

@@ -429,3 +429,50 @@ class ArchLawTest(unittest.TestCase):
         self.assertFalse(getattr(d.document, "is_arch", False))
         self.assertEqual([r for r in reqs(d) if r.startswith("ARCH-")], [])
 
+
+def data_dump(rows, props="Format | Cyberiada-Data-0.1\nStores\n  local | (default)\n"):
+    return D.parse_dump("== data\n" + rows + "\n== properties\n" + props + "\n")
+
+
+class DataLawTest(unittest.TestCase):
+    """The data laws fire on a == data dump and never on an HSM or arch one."""
+
+    GOOD_ROWS = ("k | k | The scale | 4.883 \u00b1 0.005 | mV | measured\n"
+                 "  K_UV | constant | long | 4883L | uV\n"
+                 "N | N | The count |  | 1 | observed\n"
+                 "  n | variable | int |  | \n"
+                 "R2 | R_2 | The divider | 10 \u2190 R2.R | kOhm | given")
+
+    def test_good_table_is_clean(self):
+        d = data_dump(self.GOOD_ROWS)
+        self.assertIsNotNone(d.data)
+        self.assertEqual([r for r in reqs(d) if r.startswith("DATA-")], [])
+
+    def test_golden_dump_is_clean(self):
+        d = D.parse_dump((GOOD / "data-table-output.txt").read_text())
+        self.assertEqual([r for r in reqs(d) if r.startswith("DATA-")], [])
+
+    def test_duplicate_quantity_id(self):
+        d = data_dump(self.GOOD_ROWS + "\nk | k | Again |  | mV | measured")
+        self.assertIn("DATA-10", reqs(d))
+
+    def test_duplicate_code_name(self):
+        rows = self.GOOD_ROWS + "\nM | M | m |  | 1 | measured\n  K_UV | constant | int |  | "
+        self.assertIn("DATA-10", reqs(data_dump(rows)))
+
+    def test_two_default_stores(self):
+        d = data_dump(self.GOOD_ROWS,
+                      "Format | X\nStores\n  a | (default)\n  b | (default)\n")
+        self.assertIn("DATA-10", reqs(d))
+
+    def test_value_on_observed_or_derived(self):
+        d = data_dump("N | N | n | 7 | 1 | observed")
+        self.assertIn("DATA-11", reqs(d))
+        d = data_dump("U | U | u | 3 | V | derived")
+        self.assertIn("DATA-11", reqs(d))
+
+    def test_data_laws_silent_on_an_hsm_document(self):
+        d = wrap([node(D.KIND_SIMPLE, "n0", "A")])
+        self.assertIsNone(d.data)
+        self.assertEqual([r for r in reqs(d) if r.startswith("DATA-")], [])
+

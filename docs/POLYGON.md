@@ -356,6 +356,10 @@ quantity (`quantity <id> <kind>`, `qvalue`, `qtitle`), its code names (`code <na
 renamed with the quantity by `EDIT-DATA-11`) and the stores (`store`, `storedefault`), with
 `undo`/`redo` moving a stack of shadow snapshots. The data-roundtrip and undo-all/redo-all oracles
 carry the save/reopen and the reversibility; the shadow names what each edit leaves in the table.
+Two standing laws ride every data dump and are silent on a diagram or an arch one: **DATA-10** (a
+well-formed table — quantity ids, code names and store ids unique, one default store at most) and
+**DATA-11** (an observed or derived quantity, a run-time variable, carries no value — the editor
+removes a value a kind forbids).
 
 The **architecture drill** (`arch`) reaches the architecture canvas (`EDITOR-SPEC` EDIT-ARCH,
 `docs/ARCH.md`) the diagram producers never touch. Its start document is the arch seed
