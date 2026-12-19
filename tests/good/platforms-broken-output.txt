@@ -11,7 +11,7 @@ platform Console C platform-path 2 platforms/good/Console/platform.json
     event TIME_TICK
     event TIMER_ELAPSED
     method hal_timer_start(unsigned long ms)
-  module serial any-event
+  module serial input-events
     method hal_print(const char * s)
   driver button
     parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port 1
@@ -29,7 +29,7 @@ platform Folder unreadable platform-path 1 platforms/broken/Folder/platform.json
   finding platform-json 0:0 platforms/broken/Folder/platform.json: the platform 'Other' in the folder 'Folder'
 platform MicrobitV1 C platform-path 2 platforms/good/MicrobitV1/platform.json
   board bbc-microbit-v1 buttonA=buttonA P0=100
-  module serial any-event
+  module serial input-events
     parameter baud "unsigned long" default "115200"
     method hal_print(const char * s)
   driver button

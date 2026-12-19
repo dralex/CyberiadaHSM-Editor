@@ -203,7 +203,9 @@ void TestPlatforms::test_declared_builtin()
 	// the module and the constants are no instances; the built-in of the program is one
 	QStringList ids;
 	for (const ContextInstance& i: context.instances()) ids << i.id;
-	QCOMPARE(ids, QStringList() << "led13" << "ok" << "lamp" << "beeper" << "display");
+	QCOMPARE(ids, QStringList() << "led13" << "ok" << "lamp" << "beeper" << "display" << "blink");
+	// a software part has no element
+	QVERIFY(context.instance("blink") && context.instance("blink")->driver.software);
 	const ContextInstance* led = context.instance("led13");
 	QVERIFY(led && led->builtin && !led->element.isEmpty());
 	QCOMPARE(led->values, NamedValues() << qMakePair(QString("pin"), QString("13"))
@@ -228,6 +230,11 @@ void TestPlatforms::test_program_properties()
 	QVERIFY(context.contains("ok: button, pin 7"));
 	QVERIFY(context.contains("  ok.CLICK: event"));
 	QVERIFY(context.contains("  ok.pressed(): method, returns int"));
+	// a module's method is of its object; a software part is listed as any instance
+	QVERIFY(context.contains("serial: module, events typed in"));
+	QVERIFY(context.contains("  serial.print(const char * s): method"));
+	QVERIFY(context.contains("blink: countdown"));
+	QVERIFY(context.contains("  blink.start(unsigned long ms): method"));
 	QVERIFY(context.contains("  beeper.tone(unsigned hz): method"));
 	// not described: no section
 	PlatformCatalog::instance().setCustomPath(QStringList() << "platforms/broken");

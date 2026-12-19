@@ -39,6 +39,10 @@
 
 namespace {
 
+// the sections of the modules and of the drivers
+const char* const SECTION_MODULES = "components";
+const char* const SECTION_DRIVERS = "drivers";
+
 // the digits a number of a description keeps as text
 const int NUMBER_PRECISION = 15;
 
@@ -147,6 +151,7 @@ QList<PlatformComponent> readComponents(const Source& source, const QString& sec
         c.name = name;
         c.project = project;
         c.inputEvents = o.value("inputEvents").toBool();
+        c.software = o.value("software").toBool();
         c.description = o.value("description").toString();
         c.parameters = readParameters(source, o, path);
         const QJsonObject raised = o.value(events).toObject();
@@ -158,6 +163,8 @@ QList<PlatformComponent> readComponents(const Source& source, const QString& sec
             const QJsonObject m = methods.value(method).toObject();
             PlatformMethod entry;
             entry.name = method;
+            // a driver's methods are of its instances
+            entry.object = section == SECTION_MODULES && m.contains("call");
             entry.returns = m.value("returns").toString();
             entry.description = m.value("description").toString();
             for (const QJsonValue& argument : m.value("parameters").toArray()) {
@@ -328,8 +335,8 @@ PlatformDescription PlatformCatalog::forFile(const QString& id, const QString& f
         return result;
     }
     result.hal = source.file;
-    addProject(&result.modules, readComponents(source, "components", "signals", true));
-    addProject(&result.drivers, readComponents(source, "drivers", "events", true));
+    addProject(&result.modules, readComponents(source, SECTION_MODULES, "signals", true));
+    addProject(&result.drivers, readComponents(source, SECTION_DRIVERS, "events", true));
     return result;
 }
 
@@ -368,8 +375,8 @@ PlatformDescription PlatformCatalog::read(const PlatformFolder& folder, const QS
     for (auto i = pins.begin(); i != pins.end(); ++i) {
         if (i.value().isDouble()) d.pins.insert(i.key(), i.value().toInt());
     }
-    d.modules = readComponents(source, "components", "signals", false);
-    d.drivers = readComponents(source, "drivers", "events", false);
+    d.modules = readComponents(source, SECTION_MODULES, "signals", false);
+    d.drivers = readComponents(source, SECTION_DRIVERS, "events", false);
     const QJsonObject instances = root.value("instances").toObject();
     for (const QString& id : source.keys(QStringList("instances"))) {
         const QJsonObject o = instances.value(id).toObject();

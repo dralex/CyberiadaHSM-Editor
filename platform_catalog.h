@@ -83,6 +83,8 @@ struct PlatformEvent {
 
 struct PlatformMethod {
     QString     name;
+    // a module's with a call: of its object (clock.now()); else a C function by its name
+    bool        object = false;
     QString     returns;
     // "int value"
     QStringList parameters;
@@ -99,6 +101,8 @@ struct PlatformComponent {
     bool                     project = false;
     // dispatches the events typed in by their names, those of events/ of its declaration
     bool                     inputEvents = false;
+    // a driver of no element (a timer): of the programs only, out of the architectures
+    bool                     software = false;
     QString                  description;
     // in the order of the file
     QList<PlatformParameter> parameters;

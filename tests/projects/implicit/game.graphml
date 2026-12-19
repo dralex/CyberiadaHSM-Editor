@@ -111,6 +111,18 @@ tickMs/ 50</data>
 
 speed/ 2</data>
     </node>
+    <node id="c13">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT blink</data>
+      <data key="dData">type/ countdown</data>
+    </node>
+    <node id="c14">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT serial</data>
+      <data key="dData">type/ serial
+
+events/ START</data>
+    </node>
     <node id="c12">
       <data key="dNote">formal</data>
       <data key="dName">CGML_COMPONENT constants</data>

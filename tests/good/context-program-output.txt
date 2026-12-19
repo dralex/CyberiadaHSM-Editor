@@ -4,8 +4,8 @@ module timer
   event TIME_TICK
   event TIMER_ELAPSED
   method hal_timer_start(unsigned long ms)
-module serial
-  method hal_print(const char * s)
+module serial input-events
+  method serial.print(const char * s)
 builtin led13 led pin="13" activeLow="1"
   method led13.on()
   method led13.off()
@@ -24,3 +24,6 @@ instance beeper speaker pin="3"
   method beeper.tone(unsigned hz)
 instance display lcd1602-i2c
   method display.print(int row, const char * text)
+instance blink countdown
+  event blink.ELAPSED
+  method blink.start(unsigned long ms)

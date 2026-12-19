@@ -590,7 +590,7 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
 | a parameter given by the wiring (`activeLow/ 1`) | the pin on the port of its value: the cathode of the LED (The active level) |
 | the other parameters of the driver (`stableMs/ 50`) | left in the program |
 | the parameters of a module or of a built-in instance (`serial`, `baud/ 9600`) | a setting of the board (`serial.baud/ 9600`) |
-| `constants`, the modules of the project HAL, an instance of a `software` driver (a timer) | nothing |
+| `constants`, the modules of the project HAL, an instance of a `software` driver (a timer), `events/` of a module that types them in (`serial`) | nothing |
 
   The power, the ground and the resistors are the author's to add.
 * What cannot be drawn is named, never dropped in silence: a component of a type the platform or
