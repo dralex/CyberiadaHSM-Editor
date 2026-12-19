@@ -203,7 +203,7 @@ private:
     // next line
     void keepOnGrid(const ArchLayout& before, const QString& moved, double grid) const;
     // the elements, the levels and the comments as drawn, but one
-    void storePlaces(const ArchLayout& layout, const QString& except) const;
+    void storePlaces(const ArchLayout& layout, const QString& except, bool comments = true) const;
 
     CyberiadaSMModel* model;
     ArchMetrics metrics;

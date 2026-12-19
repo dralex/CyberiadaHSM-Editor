@@ -396,7 +396,7 @@ void ArchEditor::keepOnGrid(const ArchLayout& before, const QString& moved, doub
     }
 }
 
-void ArchEditor::storePlaces(const ArchLayout& layout, const QString& except) const
+void ArchEditor::storePlaces(const ArchLayout& layout, const QString& except, bool comments) const
 {
     for (const ArchElementPlace& place : layout.elements()) {
         QString id = str(place.element->get_id());
@@ -407,6 +407,10 @@ void ArchEditor::storePlaces(const ArchLayout& layout, const QString& except) co
             static_cast<Cyberiada::Level*>(element)->update_geometry(rectOf(place.center, place.size));
         }
     }
+    // a comment reflows to its body text on display, so its stored size is not
+    // authoritative; resizing it here would desync a subject link's source point
+    // kept on the old border, so baking leaves comment geometry untouched
+    if (!comments) return;
     for (Cyberiada::Element* element : document()->find_elements_by_type(Cyberiada::elementComment)) {
         const ArchCommentPlace* place = layout.comment(str(element->get_id()));
         if (place && str(element->get_id()) != except) {
@@ -1102,9 +1106,10 @@ bool ArchEditor::bakeGeometry(QString* error)
 {
     if (!editable(error)) return false;
     return change("bake geometry", [&]() {
-        // fit every block to its texts and store the drawn geometry (sizes and ports)
+        // fit every block to its texts and store the drawn geometry (sizes and ports);
+        // comments are left as authored, they reflow to their body on display
         ArchLayout layout(document(), metrics, true);
-        storePlaces(layout, QString());
+        storePlaces(layout, QString(), false);
         return true;
     }, error);
 }
