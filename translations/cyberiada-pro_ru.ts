@@ -2745,13 +2745,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1496"/>
+        <location line="+1498"/>
         <source>Element</source>
         <comment>Property name</comment>
         <translation>Элемент</translation>
     </message>
     <message>
-        <location line="-1495"/>
+        <location line="-1497"/>
         <location line="+21"/>
         <source>Geometry</source>
         <comment>Property name</comment>
@@ -2874,13 +2874,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1498"/>
+        <location line="+1500"/>
         <source>Source</source>
         <comment>Property name</comment>
         <translation>Исходная вершина</translation>
     </message>
     <message>
-        <location line="-1497"/>
+        <location line="-1499"/>
         <source>Subject Target</source>
         <comment>Property name</comment>
         <translation>Цель предмета комментирования</translation>
@@ -2893,13 +2893,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1497"/>
+        <location line="+1499"/>
         <source>Target</source>
         <comment>Property name</comment>
         <translation>Целевая вершина</translation>
     </message>
     <message>
-        <location line="-1496"/>
+        <location line="-1498"/>
         <source>Trigger</source>
         <comment>Property name</comment>
         <translation>Событие</translation>
@@ -3246,7 +3246,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">событие</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>method</source>
         <translation type="unfinished">метод</translation>
     </message>
@@ -3262,14 +3262,18 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Контекст исполнения</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>module, any event</source>
-        <translation type="unfinished">модуль, любое событие</translation>
+        <translation type="obsolete">модуль, любое событие</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>module</source>
+        <translation type="unfinished">модуль</translation>
     </message>
     <message>
         <location line="+0"/>
-        <source>module</source>
-        <translation type="unfinished">модуль</translation>
+        <source>module, events typed in</source>
+        <translation type="unfinished">модуль, вводимые события</translation>
     </message>
     <message>
         <location line="+19"/>
@@ -4882,7 +4886,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>ImplicitArchitecture</name>
     <message>
-        <location filename="../implicit_architecture.cpp" line="+118"/>
+        <location filename="../implicit_architecture.cpp" line="+120"/>
         <source>%1 exists</source>
         <translation type="unfinished">%1 уже существует</translation>
     </message>
@@ -4902,7 +4906,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">у программы нет платформы с платой</translation>
     </message>
     <message>
-        <location line="+95"/>
+        <location line="+100"/>
         <source>the board has no pin %1</source>
         <translation type="unfinished">у платы нет вывода %1</translation>
     </message>
@@ -5901,7 +5905,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>PlatformCatalog</name>
     <message>
-        <location filename="../platform_catalog.cpp" line="+74"/>
+        <location filename="../platform_catalog.cpp" line="+78"/>
         <source>cannot read the file: %1</source>
         <translation type="unfinished">не удалось прочитать файл: %1</translation>
     </message>
@@ -5911,7 +5915,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">не объект JSON</translation>
     </message>
     <message>
-        <location line="+212"/>
+        <location line="+209"/>
         <source>the platform &apos;%1&apos; in the folder &apos;%2&apos;</source>
         <translation type="unfinished">платформа «%1» в папке «%2»</translation>
     </message>
@@ -7396,13 +7400,18 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">у компонента «%1» нет записи type/</translation>
     </message>
     <message>
+        <location line="+57"/>
+        <source>one typed in is listed in events/ of %1</source>
+        <translation type="unfinished">событие, вводимое строкой, перечисляется в events/ компонента %1</translation>
+    </message>
+    <message>
         <location filename="../implicit_architecture.cpp" line="-11"/>
-        <location filename="../project_checks.cpp" line="+1"/>
+        <location filename="../project_checks.cpp" line="-56"/>
         <source>the platform %1 has no component type &apos;%2&apos;</source>
         <translation type="unfinished">у платформы %1 нет типа компонента «%2»</translation>
     </message>
     <message>
-        <location filename="../project_checks.cpp" line="+20"/>
+        <location filename="../project_checks.cpp" line="+41"/>
         <source>%1: the program has no part &apos;%2&apos;</source>
         <translation type="unfinished">%1: в программе нет части «%2»</translation>
     </message>
@@ -7412,7 +7421,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1: у части «%2» (%3) нет события «%4»</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+8"/>
         <source>%1: nothing of the platform %2 raises the event</source>
         <translation type="unfinished">%1: ничто в платформе %2 не порождает это событие</translation>
     </message>
@@ -9678,7 +9687,7 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+192"/>
+        <location line="+194"/>
         <source>%1 gives %2, %3 gives %4</source>
         <translation type="unfinished">%1 дает %2, %3 дает %4</translation>
     </message>
@@ -9707,7 +9716,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>SyncRow</name>
     <message>
-        <location line="-340"/>
+        <location line="-342"/>
         <source>(new)</source>
         <translation type="unfinished">(новый)</translation>
     </message>

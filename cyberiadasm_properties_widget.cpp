@@ -1345,7 +1345,9 @@ void CyberiadaSMPropertiesWidget::addContextRows(QtProperty* row, const Platform
 		archRow(row, owner + event.name, tr("event"))->setToolTip(event.description);
 	}
 	for (const PlatformMethod& method : component.methods) {
-		archRow(row, owner + method.signature(), method.returns.isEmpty() ? tr("method") :
+		// a module's object is named as the module, an instance's by its id
+		const QString prefix = owner.isEmpty() && method.object ? component.name + "." : owner;
+		archRow(row, prefix + method.signature(), method.returns.isEmpty() ? tr("method") :
 		        tr("method, returns %1").arg(method.returns))->setToolTip(method.description);
 	}
 }
@@ -1368,7 +1370,7 @@ void CyberiadaSMPropertiesWidget::addContextProperties()
 	QtProperty* group = constructProperty(propArchGroup, tr("Execution Context", "Property name"));
 	QList<QtProperty*> closed;
 	for (const PlatformComponent& module : platform.modules) {
-		QtProperty* row = archRow(group, module.name, module.inputEvents ? tr("module, any event") : tr("module"));
+		QtProperty* row = archRow(group, module.name, module.inputEvents ? tr("module, events typed in") : tr("module"));
 		row->setToolTip(module.description);
 		addContextRows(row, module, QString());
 		closed << row;

@@ -286,6 +286,8 @@ void SyncEngine::instances(const ProjectProgram& program, const WantedProgram& w
     for (const Component& c : found) {
         // a module of the name of a driver comes first, as in hsmc
         if (wanted.platform.module(c.type) || !wanted.platform.driver(c.type) || wanted.platform.instance(c.id)) continue;
+        // a timer has no element
+        if (wanted.platform.driver(c.type)->software) continue;
         const bool known = std::any_of(wanted.components.begin(), wanted.components.end(),
                                        [&c](const WantedComponent& w) { return w.id == c.id; });
         if (!known) extra << &c;

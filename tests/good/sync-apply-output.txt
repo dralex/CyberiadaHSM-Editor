@@ -19,7 +19,7 @@
 [ ] box.graphml spare (new): - -> led (the element spare, not used by the program)
 [-] logger.graphml serial baud: 9600 -> - (bench-arch.graphml gives 9600, field-arch.graphml gives 19200)
 == check
-box.graphml: [m0t4] warning PROG-3 go.CLICK: the program has no part 'go'
+box.graphml: [m0t4] error PROG-3 go.CLICK: the program has no part 'go'
 box.graphml: [] info PROG-4 the program does not use the part spare (led) of box-arch.graphml
 box.graphml: [m0c7] warning PROG-4 no architecture that runs the program has the part old (led)
 logger.graphml: [m0c1] warning PROG-4 serial, baud/: bench-arch.graphml gives 9600, field-arch.graphml gives 19200

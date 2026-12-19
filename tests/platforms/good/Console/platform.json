@@ -1,7 +1,6 @@
 {
   "id": "Console",
   "language": "C",
-  "inputEvents": true,
   "components": {
     "timer": {
       "parameters": {
@@ -31,6 +30,10 @@
           "description": "start the one-shot timer"
         }
       }
+    },
+    "serial": {
+      "inputEvents": true,
+      "methods": {"hal_print": {"parameters": [{"name": "s", "type": "const char *"}]}}
     }
   },
   "drivers": {

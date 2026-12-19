@@ -45,6 +45,8 @@ const int NUMBER_BASE_ANY = 0;
 // the clearances of the wires between two blocks, and of the board beyond its wires
 const int BLOCK_STEPS = 3;
 
+// the record of a module listing the events typed in (hsm-to-c D37)
+const char* const RECORD_EVENTS = "events";
 const char* const SIDE_LEFT = "left";
 const char* const SIDE_RIGHT = "right";
 const char* const SIDE_TOP = "top";
@@ -183,8 +185,13 @@ void ImplicitArchitecture::read(const PlatformDescription& platform, const Eleme
         if (module ? module->project : false) continue;
         if (module || (driver && platform.instance(c.id))) {
             for (const QPair<QString, QString>& value : c.values) {
-                if (value.first != CYBERIADA_ARCH_RECORD_NAME) settings << qMakePair(c.id + "." + value.first, value.second);
+                // events/ of a reader lists the events typed in: no setting
+                if (value.first == CYBERIADA_ARCH_RECORD_NAME || (module && module->inputEvents && value.first == RECORD_EVENTS)) continue;
+                settings << qMakePair(c.id + "." + value.first, value.second);
             }
+        } else if (driver && driver->software) {
+            // a timer: no element to draw
+            continue;
         } else if (driver) {
             readPart(platform, board, *driver, c);
         } else {

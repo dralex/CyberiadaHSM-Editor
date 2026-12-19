@@ -37,6 +37,7 @@
     },
     "serial": {
       "optional": true,
+      "inputEvents": true,
       "parameters": {
         "baud": {
           "macro": "CYB_SERIAL_BAUD",
@@ -45,7 +46,8 @@
         }
       },
       "methods": {
-        "hal_print": {
+        "print": {
+          "call": "hal_print(s)",
           "parameters": [
             {
               "name": "s",
@@ -57,6 +59,13 @@
     }
   },
   "drivers": {
+    "countdown": {
+      "software": true,
+      "description": "a timer of the program, no element",
+      "events": {"ELAPSED": {}},
+      "methods": {"start": {"parameters": [{"name": "ms", "type": "unsigned long"}],
+                            "call": "cyb_countdown_start(${index}, ms)"}}
+    },
     "button": {
       "description": "a push button",
       "parameters": {

@@ -937,7 +937,8 @@ static void dumpComponent(const PlatformComponent& c, const QString& indent, con
 		os << QString(indent + "event " + owner + e.name).toStdString() << std::endl;
 	}
 	for (const PlatformMethod& m: c.methods) {
-		QString row = indent + "method " + owner + m.signature();
+		const QString prefix = owner.isEmpty() && m.object ? c.name + "." : owner;
+		QString row = indent + "method " + prefix + m.signature();
 		if (!m.returns.isEmpty()) row += " -> " + m.returns;
 		os << row.toStdString() << std::endl;
 	}
@@ -969,7 +970,8 @@ static void dumpComponents(const QString& kind, const QList<PlatformComponent>& 
 	for (const PlatformComponent& c: list) {
 		QString row = "  " + kind + " " + c.name;
 		if (c.project) row += " project";
-		if (c.inputEvents) row += " any-event";
+		if (c.inputEvents) row += " input-events";
+		if (c.software) row += " software";
 		os << row.toStdString() << std::endl;
 		dumpParameters(c, os);
 		dumpComponent(c, "    ", QString(), os);
@@ -1002,7 +1004,7 @@ void dumpPlatforms(EditorDocument* doc, std::ostream& os)
 			for (auto i = p.pins.begin(); i != p.pins.end(); ++i) row += " " + i.key() + "=" + QString::number(i.value());
 			os << row.toStdString() << std::endl;
 		}
-		if (p.inputEvents) os << "  any-event" << std::endl;
+		if (p.inputEvents) os << "  input-events" << std::endl;
 		dumpComponents("module", p.modules, os);
 		dumpComponents("driver", p.drivers, os);
 		for (const PlatformInstance& i: p.instances) {
@@ -1044,7 +1046,7 @@ void dumpContext(EditorDocument* doc, std::ostream& os)
 	}
 	os << QString("platform " + platform.id + " " + platform.language).toStdString() << std::endl;
 	for (const PlatformComponent& module: platform.modules) {
-		os << QString("module " + module.name + (module.inputEvents ? " any-event" : "")).toStdString() << std::endl;
+		os << QString("module " + module.name + (module.inputEvents ? " input-events" : "")).toStdString() << std::endl;
 		dumpComponent(module, "  ", QString(), os);
 	}
 	if (document->is_architecture()) {

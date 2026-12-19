@@ -4,8 +4,8 @@ module timer
   event TIME_TICK
   event TIMER_ELAPSED
   method hal_timer_start(unsigned long ms)
-module serial
-  method hal_print(const char * s)
+module serial input-events
+  method serial.print(const char * s)
 builtin led13 led pin="13"
   method led13.on()
   method led13.off()

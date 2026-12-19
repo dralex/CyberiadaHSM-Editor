@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
+**Document version:** 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
 in two rows, the plugin ones in the second (`EDIT-UI-11`, `EDIT-PLUG-6`), the Zoom toolbar always whole, in an
 architecture too (`EDIT-TOOL-7`); 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
 metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
@@ -2723,12 +2723,16 @@ Record Measurements... (7e), Records (7f).
   *PROJECT.md; design*
 - `EDIT-PROJ-13` MUST [A]: what a program sees is computed from its platform, its project HAL and
   its `CGML_COMPONENT` comments: the modules, the built-in instances and the instances with
-  their events and methods; the Properties of its metainformation show it read-only (*Execution
-  context*) and `--dump-context` prints it (`== context`). Document > Check (F7) of the program
-  finds a component of a type the platform has not (PROG-2) and an event nothing raises
-  (PROG-3); a platform without a description, or of another language than the program's, is told
+  their events and methods, a method of a module with `call` as of its object (`clock.now()`),
+  one without as the C function it names (0.131); the Properties of its metainformation show it
+  read-only (*Execution context*, a module with `inputEvents` as *module, events typed in*) and
+  `--dump-context` prints it (`== context`). Document > Check (F7) of the program
+  finds a component of a type the platform has not (PROG-2) and an event nothing raises nor
+  `events/` of a module with `inputEvents` lists, the nearest event named (PROG-3, an error, 0.130);
+  a platform without a description, or of another language than the program's, is told
   once (PROG-1) and no part and no event is checked. A program of the project is compared with its
-  architectures (PROG-4) and data descriptions (DATA-10, DATA-11). *ARCH.md; design*
+  architectures (PROG-4) and data descriptions (DATA-10, DATA-11); an instance of a `software`
+  driver (a timer) is no part of an architecture, PROG-4 does not miss it. *ARCH.md; design*
 - `EDIT-PROJ-14` MUST [A]: the value of a driver parameter that follows from the wiring (`wiring`
   of the platform: `activeHigh` of a button, `activeLow` of an LED) is computed from the pins and
   the supplies its ports are on, the parts in series passed, and synced as the pin number; the

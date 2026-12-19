@@ -1,0 +1,3 @@
+== check
+[t2] error PROG-3 START_RECORDS: nothing of the platform MicrobitV1 raises the event: START_RECORD?; one typed in is listed in events/ of serial
+[t3] error PROG-3 ALARM: nothing of the platform MicrobitV1 raises the event; one typed in is listed in events/ of serial

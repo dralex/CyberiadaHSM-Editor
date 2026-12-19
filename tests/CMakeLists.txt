@@ -754,6 +754,7 @@ add_check_test(series projects/series/circuit-arch.graphml)
 # the stored bends of a wire go through two blocks
 add_check_test(wire diagrams/arch-semaphore.graphml)
 add_check_test(program projects/faults/events.graphml)
+add_check_test(typed projects/faults/typed.graphml)
 add_check_test(automaton projects/faults/automaton.graphml)
 add_check_test(edited projects/box/box-arch.graphml)
 add_check_test(unsaved diagrams/hierarchy.graphml)

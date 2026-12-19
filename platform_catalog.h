@@ -83,6 +83,8 @@ struct PlatformEvent {
 
 struct PlatformMethod {
     QString     name;
+    // a module's with a call: of its object (clock.now()); else a C function by its name
+    bool        object = false;
     QString     returns;
     // "int value"
     QStringList parameters;
@@ -97,8 +99,10 @@ struct PlatformComponent {
     QString                  name;
     // of the project HAL
     bool                     project = false;
-    // any event of the diagram comes by its name (a serial port)
+    // dispatches the events typed in by their names, those of events/ of its declaration
     bool                     inputEvents = false;
+    // a driver of no element (a timer): of the programs only, out of the architectures
+    bool                     software = false;
     QString                  description;
     // in the order of the file
     QList<PlatformParameter> parameters;
@@ -147,8 +151,6 @@ struct PlatformDescription {
     const PlatformComponent* module(const QString& name) const;
     const PlatformComponent* driver(const QString& type) const;
     const PlatformInstance*  instance(const QString& id) const;
-    // any event may come: the console, a serial port
-    bool                     deliversAny() const;
 };
 
 class PlatformCatalog {
