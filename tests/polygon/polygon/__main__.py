@@ -207,10 +207,13 @@ def cmd_drill(args):
         # architecture seed, so the oracle reruns resolve the element library)
         seed_doc = getattr(producer, "start_document", None)
         start = env.polygon / seed_doc if seed_doc else empty
+        # a drill may name its own preamble (the data drill opens the table instead
+        # of turning gesture snapping on, which a data tab has no use for)
+        own_preamble = getattr(producer, "preamble", None)
         folder = S.session_folder(env.polygon, "drill-" + name, args.seed)
         session = S.Session(env, cfg, start, producer, _register(env), coverage, folder,
                             producer_name="drill:" + name, seed=args.seed, minimize=not args.no_minimize,
-                            preamble=preamble)
+                            preamble=own_preamble if own_preamble is not None else preamble)
         session.stress = True
         session.invariant = True
         session.run(args.rounds)

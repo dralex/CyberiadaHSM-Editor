@@ -334,6 +334,20 @@ steps (`oracles.Round.tier1` skips the diagram tiers when a dump carries no `== 
 the `== text`, `== tabs` and `== outline` sections (the latter two now parsed by `polygon/dump.py`)
 feed the `text-mode`, `text-line`, `text-modified` and `outline-heading`/`outline-headings` facts.
 
+A **data description** (`format: Cyberiada-Data-0.1`, `EDITOR-SPEC` EDIT-DATA, `docs/DATA.md`)
+opens as a table and dumps `== data` (the quantity rows with their fields and per-program code
+names) and `== properties` (the format and the stores), with no `== document` or `== text`. So
+`oracles.Round.tier1` runs neither the diagram tiers nor `text-roundtrip` but the **data-roundtrip**
+oracle — the table saved as JSON and reopened keeps every row (`polygon/dump.py` parses the two
+sections into `Dump.data`; `D.compare_data` compares the rows and ignores the view-only header the
+reopen resets) — and an **undo-all / redo-all** over the table (a data tab dumps no `== stack`, so
+the step count is the data-mutation verbs, backed off past a no-op edit). A quantity's `from` and
+its code-sync markers resolve against the rest of the project, so the start document is staged with
+its sibling architecture and program files and the reruns inherit `--element-path` (`oracles.Round`
+stages the project and picks up the library for a data start as it does for the arch dialect); the
+round trip saves the JSON under its own name inside a full copy of the project, so the project
+context — and the cross-references — survive the reopen.
+
 The **architecture drill** (`arch`) reaches the architecture canvas (`EDITOR-SPEC` EDIT-ARCH,
 `docs/ARCH.md`) the diagram producers never touch. Its start document is the arch seed
 (`corpus/seed-arch.graphml`, a battery–resistor–led loop) rather than the empty HSM start, so the

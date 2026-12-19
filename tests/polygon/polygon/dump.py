@@ -1108,6 +1108,9 @@ class Dump:
     # the == audit section: one line per graphics item no live owner tracks
     # (a handle a rebuild left in the scene), empty when the scene graph is clean
     audit: list = field(default_factory=list)
+    # the == data / == properties sections (EDIT-DATA-9..13): the active data
+    # description's table and its format + stores, or None when not a data tab
+    data: "DataTable" = None
 
     def scene_items(self):
         return {item.id: item for root in self.scene for item in root.walk()}
@@ -1154,6 +1157,184 @@ class Dump:
         return (text_item.abs[0], text_item.abs[1], text_item.size[0], text_item.size[1])
 
 
+# --- the data description table (EDIT-DATA-9..13) ----------------------------
+
+@dataclass
+class DataCode:
+    """One code name of a quantity: the row `name | role | type | value | unit`
+    and the per-program lines `[file: name state]` under it (the sync state)."""
+    name: str = ""
+    role: str = ""
+    type: str = ""
+    value: str = ""
+    unit: str = ""
+    programs: list = field(default_factory=list)   # the raw bracketed lines
+
+
+@dataclass
+class DataQuantity:
+    """One quantity row `id | symbol | title | value | unit | kind`, its indented
+    field rows (range/source/ontology) and its code names."""
+    id: str = ""
+    symbol: str = ""
+    title: str = ""
+    value: str = ""
+    unit: str = ""
+    kind: str = ""
+    fields: dict = field(default_factory=dict)
+    codes: list = field(default_factory=list)
+
+
+@dataclass
+class DataStore:
+    """One store of the Properties: its id, whether it is the default, and its
+    Driver/Path/Records fields."""
+    id: str = ""
+    default: bool = False
+    fields: dict = field(default_factory=dict)
+
+
+@dataclass
+class DataTable:
+    """The `== data` table and the `== properties` of a data description tab. The
+    `file`, `modified` and `error` header lines are view state (a reopen resets
+    them), so compare_data leaves them out."""
+    file: str = ""
+    modified: str = ""
+    error: str = ""
+    quantities: list = field(default_factory=list)
+    format: str = ""
+    stores: list = field(default_factory=list)
+
+    def quantity(self, qid):
+        for q in self.quantities:
+            if q.id == qid:
+                return q
+        return None
+
+    def store(self, sid):
+        for s in self.stores:
+            if s.id == sid:
+                return s
+        return None
+
+
+# the roles a code-name row carries in its second column; a field row (range,
+# source, ontology ...) has that column empty, which tells the two apart
+_CODE_ROLES = ("constant", "variable", "column")
+# the marker rows the table ends each group with - a UI affordance, not content
+_DATA_MARKERS = ("(+ new quantity)", "(+ new code name)", "(+ new store)")
+
+
+def _indent(line):
+    return len(line) - len(line.lstrip(" "))
+
+
+def parse_data(text):
+    """The `== data` section: the quantity rows with their fields and code names."""
+    table = DataTable()
+    quantity = None
+    code = None
+    for line in text.splitlines():
+        if not line.strip() or line.strip() in _DATA_MARKERS:
+            continue
+        indent = _indent(line)
+        stripped = line.strip()
+        if indent == 0 and " | " not in line and ": " in stripped:
+            key, _, value = stripped.partition(": ")
+            if key == "file":
+                table.file = value
+            elif key == "modified":
+                table.modified = value
+            elif key == "error":
+                table.error = value
+            continue
+        if indent == 0 and " | " in line:
+            cols = [c.strip() for c in stripped.split(" | ")]
+            cols += [""] * (6 - len(cols))
+            quantity = DataQuantity(id=cols[0], symbol=cols[1], title=cols[2],
+                                    value=cols[3], unit=cols[4], kind=cols[5])
+            table.quantities.append(quantity)
+            code = None
+            continue
+        if indent == 2 and quantity is not None and " | " in line:
+            cols = [c.strip() for c in stripped.split(" | ")]
+            if len(cols) >= 2 and cols[1] in _CODE_ROLES:
+                cols += [""] * (5 - len(cols))
+                code = DataCode(name=cols[0], role=cols[1], type=cols[2],
+                                value=cols[3], unit=cols[4])
+                quantity.codes.append(code)
+            else:                       # a field row: `name |  | value`
+                quantity.fields[cols[0]] = cols[-1]
+                code = None
+            continue
+        if indent >= 4 and code is not None and stripped.startswith("["):
+            code.programs.append(stripped)
+            continue
+    return table
+
+
+def parse_properties(text, table):
+    """The `== properties` section: the Format line and the Stores, attached to
+    the given table (the two sections describe one data description tab)."""
+    store = None
+    for line in text.splitlines():
+        if not line.strip() or line.strip() in _DATA_MARKERS:
+            continue
+        indent = _indent(line)
+        stripped = line.strip()
+        if indent == 0 and stripped.startswith("Format | "):
+            table.format = stripped[len("Format | "):].strip()
+            continue
+        if indent == 0:                 # the "Stores" header
+            continue
+        if indent == 2 and " | " in line:
+            cols = [c.strip() for c in stripped.split(" | ")]
+            store = DataStore(id=cols[0], default=any("(default)" in c for c in cols[1:]))
+            table.stores.append(store)
+            continue
+        if indent >= 4 and store is not None and " | " in line:
+            key, _, value = stripped.partition(" | ")
+            store.fields[key.strip()] = value.strip()
+    return table
+
+
+def _data_tuple(table):
+    """The comparable shape of a table: the content, without the view-state
+    header (file/modified/error) a reopen resets."""
+    return (table.format,
+            [(s.id, s.default, tuple(sorted(s.fields.items()))) for s in table.stores],
+            [(q.id, q.symbol, q.title, q.value, q.unit, q.kind,
+              tuple(sorted(q.fields.items())),
+              tuple((c.name, c.role, c.type, c.value, c.unit, tuple(c.programs))
+                    for c in q.codes))
+             for q in table.quantities])
+
+
+def compare_data(first_text, second_text):
+    """None when two `== data`/`== properties` dumps carry the same table, else a
+    short description of the first difference (the view-state header is ignored)."""
+    a, b = parse_dump(first_text).data, parse_dump(second_text).data
+    if a is None or b is None:
+        if a is None and b is None:
+            return None
+        return "one dump has no data table, the other does"
+    ta, tb = _data_tuple(a), _data_tuple(b)
+    if ta == tb:
+        return None
+    if ta[0] != tb[0]:
+        return "format %r vs %r" % (ta[0], tb[0])
+    if ta[1] != tb[1]:
+        return "stores %r vs %r" % (ta[1], tb[1])
+    ida, idb = [q[0] for q in ta[2]], [q[0] for q in tb[2]]
+    if ida != idb:
+        return "quantities %r vs %r" % (ida, idb)
+    for qa, qb in zip(ta[2], tb[2]):
+        if qa != qb:
+            return "quantity %r: %r vs %r" % (qa[0], qa, qb)
+    return "the data tables differ"
+
+
 def parse_dump(text):
     parts = sections(text)
     dump = Dump(text=text)
@@ -1178,6 +1359,12 @@ def parse_dump(text):
         dump.history = parse_history(parts["history"])
     if "audit" in parts:
         dump.audit = [l.strip() for l in parts["audit"].splitlines() if l.strip()]
+    if "data" in parts:
+        dump.data = parse_data(parts["data"])
+    if "properties" in parts:
+        if dump.data is None:
+            dump.data = DataTable()
+        parse_properties(parts["properties"], dump.data)
     if dump.document is not None:
         _to_scene_frame(dump)
     return dump

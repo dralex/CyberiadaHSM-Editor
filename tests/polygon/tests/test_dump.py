@@ -279,3 +279,37 @@ class HandleTest(unittest.TestCase):
         self.assertEqual(h["vertices"], [(100.0, 300.0), (500.0, 300.0)])
         self.assertIn((300.0, 300.0), h["segments"])
         self.assertIsNone(d.transition_handles("nope"))
+
+
+class DataSectionTest(unittest.TestCase):
+    """The == data / == properties table of a data description (EDIT-DATA-9..13)."""
+
+    def table(self):
+        return D.parse_dump((GOOD / "data-table-output.txt").read_text()).data
+
+    def test_quantities_fields_and_codes(self):
+        t = self.table()
+        self.assertEqual(t.format, "Cyberiada-Data-0.1")
+        self.assertEqual([q.id for q in t.quantities][:4], ["k", "N", "U_in", "R2"])
+        k = t.quantity("k")
+        self.assertEqual((k.symbol, k.title, k.unit, k.kind), ("k", "The scale", "mV", "measured"))
+        self.assertEqual(k.value, "4.883 ± 0.005")
+        self.assertEqual(k.fields["range"], "4 ... 5")
+        self.assertEqual([c.name for c in k.codes], ["K_UV", "K_MV", "k_uv"])
+        self.assertEqual(k.codes[0].role, "constant")
+        self.assertTrue(any("out of sync" in p for p in k.codes[0].programs))
+
+    def test_from_values_and_stores(self):
+        t = self.table()
+        self.assertEqual(t.quantity("R2").value, "10 ← R2.R")
+        self.assertEqual(t.quantity("R_no").value, "? ← R9.R")   # a broken from
+        self.assertEqual([(s.id, s.default) for s in t.stores], [("local", True)])
+        self.assertEqual(t.store("local").fields["Driver"], "csv")
+
+    def test_compare_ignores_view_state(self):
+        text = (GOOD / "data-table-output.txt").read_text()
+        self.assertIsNone(D.compare_data(text, text))
+        flipped = text.replace("modified: no", "modified: yes").replace("error: none", "error: x")
+        self.assertIsNone(D.compare_data(text, flipped))
+        changed = text.replace("4.883 ± 0.005", "9.999 ± 0.005")
+        self.assertIsNotNone(D.compare_data(text, changed))
