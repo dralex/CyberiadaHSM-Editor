@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
+**Document version:** 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
 in two rows, the plugin ones in the second (`EDIT-UI-11`, `EDIT-PLUG-6`), the Zoom toolbar always whole, in an
 architecture too (`EDIT-TOOL-7`); 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
 metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
@@ -710,7 +710,9 @@ the third is a derived display value the format does not store):
   format's expressiveness. *PNST 1044.* Note: the format does not distinguish local and
   external transitions, so the transition type is excluded from the identity.
 - `EDIT-IO-2` MUST [C]: export to PNG and SVG succeeds for any valid document. The export
-  dialog proposes the open diagram's file base name as the default image name. *design*
+  dialog proposes the open diagram's file base name as the default image name. A diagram too large
+  to raster at full size has its PNG scaled down uniformly to fit a bounded image (`EDIT-IO-6`); the
+  vector formats stay exact at the full size. *design*
 - `EDIT-IO-3` MUST [I]: geometry round-trips losslessly *design.*
 - `EDIT-IO-4` MUST [I]: an element's colour is a persisted attribute and round-trips
   through save and reopen. *PNST 1044.*
@@ -722,7 +724,9 @@ the third is a derived display value the format does not store):
   standalone entry/exit point, round-trip through save and reopen. *PNST 1044 8.1/8.3*
 - `EDIT-IO-6` MUST [A]: an exported image is the diagram's own size — the visible items'
   bounding rect padded by 1px, with no scene margin — and the `export frame` is reported on stderr
-  in batch mode only (silent in the interactive editor). *design*
+  in batch mode only (silent in the interactive editor). A raster export of a diagram beyond the
+  image bounds is scaled down uniformly to fit (reported as `export scaled to fit` in batch mode);
+  the vector formats keep the full size. *design*
 - `EDIT-IO-7` MUST [A]: Save is enabled only for an open document in an editable tab
   (`EDIT-MODE-4`) that is modified or has a canvas text being edited (`EDIT-KEYS-10`); Save-As is enabled in every tab but a diff tab, Export in every diagram tab.
   *design*

@@ -27,6 +27,7 @@
 #include <QSaveFile>
 #include <QImage>
 #include <QMargins>
+#include <cmath>
 #include <QPageSize>
 #include <QPainter>
 #include <QPdfWriter>
@@ -210,13 +211,28 @@ bool renderScene(CyberiadaSMEditorScene* scene, const QString& path, QString* er
 	// whole diagram scales with it, and the dpi is stamped into the file
 	if (dpi <= 0) dpi = 96;
 	double scale = dpi / 96.0;
-	QRect raster(QPoint(0, 0), (QSizeF(target.size()) * scale).toSize());
+	QSizeF want = QSizeF(target.size()) * scale;
+	// a very large scene would ask for an image too big to allocate (and Qt's raster
+	// engine clamps coordinates past 32767 anyway), so the whole diagram is scaled down
+	// uniformly to fit the bounds: the raster export always succeeds, svg/pdf stay exact
+	double fit = 1.0;
+	if (want.width() > RENDER_MAX_RASTER_SIDE)  fit = qMin(fit, RENDER_MAX_RASTER_SIDE / want.width());
+	if (want.height() > RENDER_MAX_RASTER_SIDE) fit = qMin(fit, RENDER_MAX_RASTER_SIDE / want.height());
+	double pixels = want.width() * want.height();
+	if (pixels > RENDER_MAX_RASTER_PIXELS) fit = qMin(fit, std::sqrt(RENDER_MAX_RASTER_PIXELS / pixels));
+	if (fit < 1.0) {
+		scale *= fit;
+		want = QSizeF(target.size()) * scale;
+		if (qApp && qApp->property("batchMode").toBool())
+			fprintf(stderr, "export scaled to fit %g\n", fit);
+	}
+	QRect raster(QPoint(0, 0), want.toSize().expandedTo(QSize(1, 1)));
 	QImage image(raster.size(), QImage::Format_ARGB32);
 	if (image.isNull()) {
 		if (error) *error = "cannot allocate the image";
 		return false;
 	}
-	int dpm = qRound(dpi / 0.0254);   // dots per metre = dpi / (metres per inch)
+	int dpm = qRound(dpi * fit / 0.0254);   // dots per metre = dpi / (metres per inch)
 	image.setDotsPerMeterX(dpm);
 	image.setDotsPerMeterY(dpm);
 	image.fill(Qt::white);

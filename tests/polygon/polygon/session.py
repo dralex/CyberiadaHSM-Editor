@@ -40,6 +40,11 @@ from . import render
 from . import runner
 
 MAX_REJECTIONS = 5
+# a producer step that grows the diagram past this many scene units on a side is
+# rejected: an element placed astronomically far (geometry extremes) only makes an
+# unwieldy picture with nothing new to learn; the editor renders any size, this just
+# keeps the generated scenes sane. generous - no real or corpus diagram comes near it
+MAX_CANVAS = 20000
 
 
 @dataclass
@@ -174,6 +179,15 @@ class Session:
             self.register_finding(f, lines, expectations, plan, verb)
         self.coverage.record(verb, kind, self.previous_verb, fired)
         self.previous_verb = verb
+        # keep the generated scene within a sane canvas: a benign step that places
+        # something astronomically far is rejected so the producer builds elsewhere;
+        # a step that surfaced a real finding is kept (the bug matters at any size)
+        if result.accepted and not fired and result.dump is not None:
+            frame = render.scene_frame(list(result.dump.scene_items().values()))
+            if frame and (frame[2] > MAX_CANVAS or frame[3] > MAX_CANVAS):
+                record.script_error = ("the edit grows the diagram to %dx%d, past the %d-unit canvas"
+                                       % (round(frame[2]), round(frame[3]), MAX_CANVAS))
+                return record
         record.accepted = result.accepted
         if result.accepted:
             self.script += list(lines)

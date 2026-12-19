@@ -31,6 +31,13 @@ class CyberiadaSMEditorScene;
 // one scene unit per pixel
 const int RENDER_DEFAULT_DPI = 96;
 
+// a raster export of a very large diagram is scaled down to fit these bounds, so it
+// never asks for an image too big to allocate; the side cap is Qt's raster paint-engine
+// coordinate limit, beyond which the drawing would be clipped. the vector formats are
+// exact and ignore both.
+const int RENDER_MAX_RASTER_SIDE = 32767;
+const double RENDER_MAX_RASTER_PIXELS = 64.0 * 1024 * 1024;
+
 // render the scene into an image file (the selection is cleared first); the
 // raster formats are chosen by the file suffix, svg and pdf are vector. dpi
 // scales the raster output (96 = one scene unit per pixel, today's 1:1) and is

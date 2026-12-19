@@ -12,7 +12,7 @@
     {
       "name": "geometry extremes",
       "start": "corpus",
-      "hint": "tiny and huge rects, negative coordinates, states far apart, children on the border of the parent",
+      "hint": "tiny and huge rects, negative coordinates, states far apart (within a few thousand units of the origin, not astronomically far), children on the border of the parent",
       "budget": [
         10,
         16

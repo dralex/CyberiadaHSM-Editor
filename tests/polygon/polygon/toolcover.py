@@ -36,7 +36,7 @@ PATTERN_HINT = {
     "single": "place a single one",
     "several": "place several of them",
     "in-container": "place one inside a state or a state machine",
-    "extreme": "use it at an extreme position (tiny, huge or negative coordinates)",
+    "extreme": "use it at an extreme position (tiny, huge or negative coordinates, within a few thousand units of the origin)",
     "then-undo": "place one, then undo and redo it",
     "combined": "combine it with what you built (a transition, a comment, copy-paste)",
 }

@@ -1159,6 +1159,20 @@ endfunction()
 add_text_export_test(markdown-pdf texts/markdown.md pdf 0)
 add_text_export_test(markdown-export-reject texts/markdown.md png 1)
 add_text_export_test(text-export-reject texts/blink.cpp pdf 1)
+# a diagram far larger than any image buffer still exports: the raster is scaled to
+# fit the bounds (RENDER_MAX_RASTER_*), the png is produced, never a failed allocation
+add_test(NAME render-huge-scene
+  COMMAND ${CMAKE_COMMAND}
+    -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+    -DINPUT=diagrams/huge-scene.graphml
+    -DEXPECTED=0
+    -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+    -DIMAGE_OUT=${CMAKE_CURRENT_BINARY_DIR}/render-huge-scene.png
+    -DPNG_MAGIC=1
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+set_tests_properties(render-huge-scene PROPERTIES
+  TIMEOUT 60
+  ENVIRONMENT "${L0_ENVIRONMENT}")
 add_text_test(new-text diagrams/hierarchy.graphml 0)
 add_mode_test(compare-saved geometry 0)
 add_mode_test(compare-refresh geometry 0)
