@@ -97,7 +97,7 @@ struct PlatformComponent {
     QString                  name;
     // of the project HAL
     bool                     project = false;
-    // any event of the diagram comes by its name (a serial port)
+    // dispatches the events typed in by their names, those of events/ of its declaration
     bool                     inputEvents = false;
     QString                  description;
     // in the order of the file
@@ -147,8 +147,6 @@ struct PlatformDescription {
     const PlatformComponent* module(const QString& name) const;
     const PlatformComponent* driver(const QString& type) const;
     const PlatformInstance*  instance(const QString& id) const;
-    // any event may come: the console, a serial port
-    bool                     deliversAny() const;
 };
 
 class PlatformCatalog {

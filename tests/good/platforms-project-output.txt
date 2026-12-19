@@ -40,12 +40,13 @@ platform ArduinoUno C platform-path 1 platforms/good/ArduinoUno/platform.json
   types int=16 long=32
   ignore build/ arduino/
 platform Console C platform-path 1 platforms/good/Console/platform.json
-  any-event
   module timer
     parameter tickMs "unsigned long" default "100"
     event TIME_TICK
     event TIMER_ELAPSED
     method hal_timer_start(unsigned long ms)
+  module serial any-event
+    method hal_print(const char * s)
   driver button
     parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port 1
     parameter longMs "unsigned long" default "1500"

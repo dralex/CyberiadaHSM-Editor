@@ -39,10 +39,11 @@ systems-arch.graphml: [broken] error ARCH-16 architecture/ broken.graphml: the f
 systems-arch.graphml: [robot:wifi] error ARCH-16 robot-arch.graphml has no boundary port 'wifi'
 events.graphml: [c2] error PROG-2 the platform ArduinoUno has no component type 'motor'
 events.graphml: [c3] error PROG-2 the component 'bare' has no type/
-events.graphml: [idle] warning PROG-3 ko.CLICK: the program has no part 'ko'
-events.graphml: [t2] warning PROG-3 ok.PUSH: the part 'ok' (button) has no event 'PUSH'
-events.graphml: [t5] warning PROG-3 ALARM: nothing of the platform ArduinoUno raises the event
-events.graphml: [t6] warning PROG-3 led13.ON: the part 'led13' (led) has no event 'ON'
+events.graphml: [idle] error PROG-3 ko.CLICK: the program has no part 'ko'
+events.graphml: [t2] error PROG-3 ok.PUSH: the part 'ok' (button) has no event 'PUSH'
+events.graphml: [t3] error PROG-3 DONE: nothing of the platform ArduinoUno raises the event
+events.graphml: [t5] error PROG-3 ALARM: nothing of the platform ArduinoUno raises the event
+events.graphml: [t6] error PROG-3 led13.ON: the part 'led13' (led) has no event 'ON'
 lapki.graphml: [] info PROG-1 the platform ArduinoUno is described for C, not for C++: the parts and the events are not checked
 broken.graphml: [] error graphml-read the file cannot be read as a diagram
 automaton.graphml: [locked-unlocked] error CGML-FA-3.4-1 transition locked-unlocked carries no symbol

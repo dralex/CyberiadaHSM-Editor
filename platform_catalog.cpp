@@ -223,12 +223,6 @@ const PlatformInstance* PlatformDescription::instance(const QString& name) const
     return nullptr;
 }
 
-bool PlatformDescription::deliversAny() const
-{
-    return inputEvents || std::any_of(modules.begin(), modules.end(),
-                                      [](const PlatformComponent& m) { return m.inputEvents; });
-}
-
 PlatformCatalog& PlatformCatalog::instance()
 {
     static PlatformCatalog catalog;

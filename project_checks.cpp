@@ -27,6 +27,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QRegularExpression>
+#include <QVector>
 
 #include "project_checks.h"
 #include "arch_edit.h"
@@ -53,6 +54,11 @@ const char* const FILE_RULE = "graphml-read";
 const char* const PLATFORM_RULE = "platform-json";
 // a program and its architecture
 const char* const RULE_SYNC = "PROG-4";
+// the record of a module listing the events typed in, its separators (hsm-to-c D37)
+const char* const RECORD_EVENTS = "events";
+const char* const EVENT_SEPARATORS = "[\\s,]+";
+// the least likeness of the nearest event to a misspelt one
+const double      NEAREST_RATIO = 0.8;
 
 inline QString str(const std::string& s)
 {
@@ -83,14 +89,45 @@ QString pinsText(const QList<BoardPin>& pins)
     return texts.join(", ");
 }
 
-// the triggers of a machine with their elements, and the texts of its code
+// the edit distance of two names
+int editDistance(const QString& a, const QString& b)
+{
+    QVector<int> row(b.size() + 1);
+    for (int j = 0; j <= b.size(); j++) row[j] = j;
+    for (int i = 1; i <= a.size(); i++) {
+        int diagonal = row[0];
+        row[0] = i;
+        for (int j = 1; j <= b.size(); j++) {
+            const int above = row[j];
+            row[j] = std::min({row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] == b[j - 1] ? 0 : 1)});
+            diagonal = above;
+        }
+    }
+    return row[b.size()];
+}
+
+// the known event of the closest spelling, empty when none is close
+QString nearestEvent(const QString& event, const QStringList& known)
+{
+    QString best;
+    double bestLikeness = NEAREST_RATIO;
+    for (const QString& name : known) {
+        const int longest = std::max(event.size(), name.size());
+        const double likeness = longest ? 1.0 - double(editDistance(event, name)) / longest : 0.0;
+        if (likeness >= bestLikeness && (best.isEmpty() || likeness > bestLikeness)) {
+            best = name;
+            bestLikeness = likeness;
+        }
+    }
+    return best;
+}
+
+// the triggers of a machine with their elements
 struct Uses {
     QList<QPair<QString, QString>> triggers;
-    QString                        code;
 
     void add(const Cyberiada::Action& action, const Cyberiada::Element* element)
     {
-        code += str(action.get_guard()) + '\n' + str(action.get_behavior()) + '\n';
         if (action.has_trigger()) triggers << qMakePair(str(action.get_trigger()).trimmed(), str(element->get_id()));
     }
     void collect(const Cyberiada::ElementCollection* parent)
@@ -105,11 +142,6 @@ struct Uses {
                 collect(state);
             }
         }
-    }
-    // the code names it: the program raises the event itself
-    bool named(const QString& event) const
-    {
-        return QRegularExpression("\\b" + QRegularExpression::escape(event) + "(_SIG)?\\b").match(code).hasMatch();
     }
 };
 
@@ -700,6 +732,27 @@ void ProjectChecks::events(const PlatformDescription& platform, const Cyberiada:
     const ExecutionContext context = ExecutionContext::ofProgram(platform, machine);
     Uses uses;
     uses.collect(machine);
+    // the events typed in: events/ of a module reading them (hsm-to-c D37)
+    QStringList readers, typed, known;
+    for (const PlatformComponent& m : platform.modules) {
+        if (m.inputEvents) readers << m.name;
+        for (const PlatformEvent& e : m.events) known << e.name;
+    }
+    const QRegularExpression separators(EVENT_SEPARATORS);
+    for (const ProgramComponent& c : ExecutionContext::components(machine)) {
+        if (!readers.contains(c.type)) continue;
+        for (const auto& value : c.values) {
+            if (value.first != RECORD_EVENTS) continue;
+            // split without the flag: Qt 5.12 has no Qt::SkipEmptyParts, 5.15 deprecates the other
+            for (const QString& name : value.second.split(separators)) {
+                if (!name.isEmpty()) typed << name;
+            }
+        }
+    }
+    for (const ContextInstance& i : context.instances()) {
+        for (const PlatformEvent& e : i.driver.events) known << i.id + '.' + e.name;
+    }
+    known += typed;
     for (const auto& trigger : uses.triggers) {
         // the parameters of the event are its own matter
         const QString event = trigger.first.section('(', 0, 0).trimmed();
@@ -709,19 +762,24 @@ void ProjectChecks::events(const PlatformDescription& platform, const Cyberiada:
             const QString id = event.left(dot), name = event.mid(dot + 1);
             const ContextInstance* instance = context.instance(id);
             if (!instance) {
-                report("PROG-3", SEVERITY_WARNING, trigger.second, tr("%1: the program has no part '%2'").arg(event, id));
+                report("PROG-3", SEVERITY_ERROR, trigger.second, tr("%1: the program has no part '%2'").arg(event, id));
             } else if (!instance->driver.raises(name)) {
-                report("PROG-3", SEVERITY_WARNING, trigger.second,
+                report("PROG-3", SEVERITY_ERROR, trigger.second,
                        tr("%1: the part '%2' (%3) has no event '%4'").arg(event, id, instance->type, name));
             }
             continue;
         }
-        const bool raised = platform.deliversAny() || uses.named(event) ||
+        const bool raised = typed.contains(event) ||
             std::any_of(platform.modules.begin(), platform.modules.end(),
                         [&event](const PlatformComponent& m) { return m.raises(event); });
         if (!raised) {
-            report("PROG-3", SEVERITY_WARNING, trigger.second,
-                   tr("%1: nothing of the platform %2 raises the event").arg(event, platform.id));
+            QString message = tr("%1: nothing of the platform %2 raises the event").arg(event, platform.id);
+            const QString nearest = nearestEvent(event, known);
+            if (!nearest.isEmpty()) message += ": " + nearest + "?";
+            if (!readers.isEmpty()) {
+                message += "; " + tr("one typed in is listed in events/ of %1").arg(readers.join(", "));
+            }
+            report("PROG-3", SEVERITY_ERROR, trigger.second, message);
         }
     }
 }

@@ -673,7 +673,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Очистить список</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+22"/>
         <source>Open State Machine</source>
         <translation>Открытие машины состояний</translation>
     </message>
@@ -741,8 +741,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>нет документа</translation>
     </message>
     <message>
-        <location line="-2008"/>
-        <location line="+2018"/>
+        <location line="-2013"/>
+        <location line="+2023"/>
         <source>a plugin is running on the document</source>
         <translation>для документа выполняется плагин</translation>
     </message>
@@ -751,8 +751,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="vanished">в режиме инспектора документ доступен только для чтения</translation>
     </message>
     <message>
-        <location line="-1984"/>
-        <location line="+2021"/>
+        <location line="-1989"/>
+        <location line="+2026"/>
         <location filename="../smeditor_window_implicit.cpp" line="-32"/>
         <source>the document cannot be encoded</source>
         <translation>не удалось сериализовать документ</translation>
@@ -785,7 +785,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Плагин: %1</translation>
     </message>
     <message>
-        <location line="-2465"/>
+        <location line="-2470"/>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
@@ -795,20 +795,20 @@ Ctrl+клик мыши — открыть</translation>
         <translation>режим %1 недоступен</translation>
     </message>
     <message>
-        <location line="+2034"/>
+        <location line="+2039"/>
         <source>the inspection tab is read-only</source>
         <translation>вкладка инспекции доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-2013"/>
-        <location line="+2014"/>
+        <location line="-2018"/>
+        <location line="+2019"/>
         <location filename="../smeditor_window_arch.cpp" line="+504"/>
         <location filename="../smeditor_window_implicit.cpp" line="+119"/>
         <source>the tab is read-only</source>
         <translation>вкладка доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-3183"/>
+        <location line="-3188"/>
         <source>History</source>
         <translation>История</translation>
     </message>
@@ -1449,14 +1449,14 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <location line="+5"/>
-        <location line="+2233"/>
+        <location line="+2238"/>
         <location line="+7"/>
         <location filename="../smeditor_window_arch.cpp" line="-26"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location line="-2226"/>
+        <location line="-2231"/>
         <source>Compare with a Revision</source>
         <translation>Сравнение с ревизией</translation>
     </message>
@@ -1527,7 +1527,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1: не элемент конечного автомата</translation>
     </message>
     <message>
-        <location line="+501"/>
+        <location line="+506"/>
         <location line="+27"/>
         <location line="+7"/>
         <source>Save Text</source>
@@ -1544,15 +1544,15 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 (*%2)</translation>
     </message>
     <message>
-        <location line="-680"/>
+        <location line="-685"/>
         <location line="+55"/>
-        <location line="+625"/>
+        <location line="+630"/>
         <location filename="../smeditor_window_arch.cpp" line="+56"/>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
     <message>
-        <location line="-2830"/>
+        <location line="-2835"/>
         <location line="+1225"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
@@ -1886,7 +1886,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Заголовка «%1» больше нет в тексте</translation>
     </message>
     <message>
-        <location line="+259"/>
+        <location line="+264"/>
         <source>Save the diagram first: the metadata records its saved file</source>
         <translation>Сначала сохраните диаграмму: метаданные указывают на сохранённый файл</translation>
     </message>
@@ -2000,10 +2000,10 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить журнал...</translation>
     </message>
     <message>
-        <location line="-3880"/>
+        <location line="-3885"/>
         <location line="+239"/>
         <location line="+918"/>
-        <location line="+3003"/>
+        <location line="+3008"/>
         <location filename="../smeditor_window_check.cpp" line="+12"/>
         <location filename="../smeditor_window_data.cpp" line="+212"/>
         <source>Open</source>
@@ -2015,8 +2015,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-4817"/>
-        <location line="+4818"/>
+        <location line="-4822"/>
+        <location line="+4823"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -5670,7 +5670,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">не объект JSON</translation>
     </message>
     <message>
-        <location line="+212"/>
+        <location line="+206"/>
         <source>the platform &apos;%1&apos; in the folder &apos;%2&apos;</source>
         <translation type="unfinished">платформа «%1» в папке «%2»</translation>
     </message>
@@ -6932,7 +6932,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">файл не читается как диаграмма</translation>
     </message>
     <message>
-        <location filename="../project_checks.cpp" line="+245"/>
+        <location filename="../project_checks.cpp" line="+277"/>
         <source>the document names no platform</source>
         <translation type="unfinished">платформа в документе не указана</translation>
     </message>
@@ -7155,13 +7155,18 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">у компонента «%1» нет записи type/</translation>
     </message>
     <message>
+        <location line="+57"/>
+        <source>one typed in is listed in events/ of %1</source>
+        <translation type="unfinished">событие, вводимое строкой, перечисляется в events/ компонента %1</translation>
+    </message>
+    <message>
         <location filename="../implicit_architecture.cpp" line="-11"/>
-        <location filename="../project_checks.cpp" line="+1"/>
+        <location filename="../project_checks.cpp" line="-56"/>
         <source>the platform %1 has no component type &apos;%2&apos;</source>
         <translation type="unfinished">у платформы %1 нет типа компонента «%2»</translation>
     </message>
     <message>
-        <location filename="../project_checks.cpp" line="+20"/>
+        <location filename="../project_checks.cpp" line="+41"/>
         <source>%1: the program has no part &apos;%2&apos;</source>
         <translation type="unfinished">%1: в программе нет части «%2»</translation>
     </message>
@@ -7171,7 +7176,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1: у части «%2» (%3) нет события «%4»</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+8"/>
         <source>%1: nothing of the platform %2 raises the event</source>
         <translation type="unfinished">%1: ничто в платформе %2 не порождает это событие</translation>
     </message>
