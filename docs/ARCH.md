@@ -1,6 +1,7 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in
+**Document version:** 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts
+out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in
 `events/`; 0.30 (2026-12-18), stage 8b, the quantities from the ontology, proposed; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
@@ -589,7 +590,7 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
 | a parameter given by the wiring (`activeLow/ 1`) | the pin on the port of its value: the cathode of the LED (The active level) |
 | the other parameters of the driver (`stableMs/ 50`) | left in the program |
 | the parameters of a module or of a built-in instance (`serial`, `baud/ 9600`) | a setting of the board (`serial.baud/ 9600`) |
-| `constants`, the modules of the project HAL | nothing |
+| `constants`, the modules of the project HAL, an instance of a `software` driver (a timer) | nothing |
 
   The power, the ground and the resistors are the author's to add.
 * What cannot be drawn is named, never dropped in silence: a component of a type the platform or
@@ -702,8 +703,9 @@ PlatformCatalog                              PlatformDescription (a value)
   setCustomPath(dirs)  --platform-path         id, language, file, findings[]
   setPluginPath(dirs)  the registry's scan     board {element, builtins, pins}
   searchPath()         [PlatformFolder]        modules[]   name, project, inputEvents, parameters,
-  ids()                                                    events, methods
-  platform(id)         nullptr: unknown        drivers[]   type, project, parameters, events, methods
+  ids()                                                    events, methods (object: with a call)
+  platform(id)         nullptr: unknown        drivers[]   type, project, software, parameters,
+                                                           events, methods
   forFile(id, file)    with the project HAL    instances[] id, type, values   (led13, buttonA)
   rescan()                                     ignore      the outputs of a build
                                              parameter: name, type or choices, default, optional,
@@ -736,14 +738,16 @@ PlatformCatalog                              PlatformDescription (a value)
 
 **ExecutionContext** (`execution_context.h`). What a program sees: the modules and the built-in
 instances of the platform, then the instances with their type, title, values, events
-(`ok.CLICK`) and methods (`in15.analog_read()`).
+(`ok.CLICK`) and methods (`in15.analog_read()`). A method of a module with `call` is of its object,
+`clock.now()` (hsm-to-c D38); one without is the C function it names.
 
 * Of a program (`ofProgram`): the instances are the `CGML_COMPONENT` comments of the machine whose
   `type/` is a driver.
 * A built-in instance the program declares again keeps the values of the platform and gets those of
   the program; `type/ constants` is the open component of hsm-to-c, no instance.
 * Of an architecture (`ofArchitecture`): its driven elements — those whose type has a driver — with
-  the pin numbers of their nets.
+  the pin numbers of their nets. A `software` driver (the timer of hsm-to-c) has no element: its
+  instances are of the programs only.
 * The pin of a port is the one of its net, else the one behind the parts in series
   (`BoardPins::of`, ELEMENTS.md): the checks, the Properties and later the sync use the same one.
 * It is computed when asked, never stored. The Properties show it, the checks test the events of the
@@ -781,7 +785,7 @@ findings `{rule, severity, file, element, line, column, message}`.
 | PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the parts and the events are not checked; an architecture of systems, with no board and no device, needs none |
 | PROG-2 | error | a `CGML_COMPONENT` whose `type/` is neither a module nor a driver of the platform nor `constants` |
 | PROG-3 | error | an event nothing raises: `<id>.<EVENT>` of an unknown instance or not of its driver; a plain event that is no signal of a module (of the platform or the project HAL) and that no `events/` of a module with `inputEvents` lists (`CGML_COMPONENT serial`, `events/ START STOP`); the message names the nearest event of the program of a close spelling (`TIMER_TICK_1S`: `TIME_TICK_1S?`), as hsm-to-c (D37) |
-| PROG-4 | warning | a program out of sync with the architecture that runs it: an instance missing (an information when the program does not use it), of another type or value, a setting of a built-in of another value, an instance the architecture has not; the row of Sync Configuration... tells the two values |
+| PROG-4 | warning | a program out of sync with the architecture that runs it: an instance missing (an information when the program does not use it), of another type or value, a setting of a built-in of another value, an instance the architecture has not (a `software` one apart); the row of Sync Configuration... tells the two values |
 | DATA-1..15 | of the rule | the rules of a data description and of the records ([DATA.md](DATA.md), Checks); DATA-10 and DATA-11 are reported in the program |
 
 * Without a description of the platform ARCH-11..14, `arch-board`, PROG-2..4 are left out.
