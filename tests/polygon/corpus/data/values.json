@@ -1,0 +1,20 @@
+{"format": "Cyberiada-Data-0.1",
+ "quantities": {
+   "k":    {"tex": "k", "title": "The scale", "unit": "mV", "kind": "measured", "value": 4.883,
+            "uncertainty": 0.005, "range": [4, 5], "source": "data/cal.csv",
+            "ontology": "docs/ontology.md#the-scale"},
+   "N":    {"tex": "N", "title": "The count", "unit": "1", "kind": "observed", "range": [0, 1023]},
+   "U_in": {"tex": "U_{in}", "title": "The input", "unit": "V", "kind": "derived", "range": [0, 40]},
+   "R2":   {"tex": "R_2", "title": "The divider", "unit": "kOhm", "kind": "given", "from": "R2.R",
+            "ontology": "docs/ontology.md#the-divider"},
+   "S":    {"tex": "S", "title": "The step", "unit": "s", "kind": "method", "value": 100},
+   "W":    {"tex": "W", "title": "Not measured yet", "unit": "W", "kind": "measured"}},
+ "code": {
+   "K_UV":  {"quantity": "k", "role": "constant", "type": "long", "unit": "uV"},
+   "K_MV":  {"quantity": "k", "role": "constant", "type": "float"},
+   "R2_OHM": {"quantity": "R2", "role": "constant", "type": "long", "unit": "Ohm"},
+   "S_MS":  {"quantity": "S", "role": "constant", "type": "int", "unit": "ms"},
+   "N_MAX": {"quantity": "N", "role": "constant", "type": "int"},
+   "k_uv":  {"quantity": "k", "role": "variable", "type": "long", "unit": "uV"},
+   "n":     {"quantity": "N", "role": "variable", "type": "int"},
+   "u_mv":  {"quantity": "U_in", "role": "variable", "type": "int", "unit": "mV"}}}

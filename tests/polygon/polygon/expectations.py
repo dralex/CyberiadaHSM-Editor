@@ -122,6 +122,88 @@ def _check_text(verb, t, dump):
     return _NOT_TEXT_FACT
 
 
+_NOT_DATA_FACT = object()
+_DATA_VERBS = {"quantity", "qvalue", "qtitle", "qfield", "qabsent",
+               "code", "codeabsent", "store", "storedefault"}
+
+
+def _check_data(verb, t, dump):
+    """The data-table facts (EDIT-DATA): the == data quantities, their fields and
+    code names, and the == properties stores, for a table tab that has no
+    == document. Returns _NOT_DATA_FACT when the verb is not one of them."""
+    if verb not in _DATA_VERBS:
+        return _NOT_DATA_FACT
+    data = dump.data
+    if data is None:
+        return "no data table in the dump"
+    if verb == "quantity":
+        # quantity <id> [kind]
+        if len(t) < 2:
+            return "usage: quantity <id> [kind]"
+        q = data.quantity(t[1])
+        if q is None:
+            return "no quantity %s" % t[1]
+        if len(t) >= 3 and q.kind != t[2]:
+            return "quantity %s is a %s, not %s" % (t[1], q.kind, t[2])
+        return None
+    if verb == "qabsent":
+        if len(t) != 2:
+            return "usage: qabsent <id>"
+        return None if data.quantity(t[1]) is None else "quantity %s still exists" % t[1]
+    if verb in ("qvalue", "qtitle"):
+        if len(t) < 3:
+            return "usage: %s <id> <text>" % verb
+        q = data.quantity(t[1])
+        if q is None:
+            return "no quantity %s" % t[1]
+        got = q.value if verb == "qvalue" else q.title
+        want = " ".join(t[2:])
+        if " ".join(got.split()) == " ".join(want.split()):
+            return None
+        return "quantity %s %s is %r" % (t[1], verb[1:], got)
+    if verb == "qfield":
+        # qfield <id> <field> <text>
+        if len(t) < 4:
+            return "usage: qfield <id> <field> <text>"
+        q = data.quantity(t[1])
+        if q is None:
+            return "no quantity %s" % t[1]
+        got = q.fields.get(t[2])
+        if got is None:
+            return "quantity %s has no %s field" % (t[1], t[2])
+        want = " ".join(t[3:])
+        return None if " ".join(got.split()) == " ".join(want.split()) else \
+            "quantity %s %s is %r" % (t[1], t[2], got)
+    if verb == "code":
+        # code <name> <quantity>: the code name binds to the live quantity
+        if len(t) != 3:
+            return "usage: code <name> <quantity>"
+        q = data.quantity(t[2])
+        if q is None:
+            return "no quantity %s" % t[2]
+        return None if any(c.name == t[1] for c in q.codes) else \
+            "no code %s on quantity %s" % (t[1], t[2])
+    if verb == "codeabsent":
+        if len(t) != 2:
+            return "usage: codeabsent <name>"
+        for q in data.quantities:
+            if any(c.name == t[1] for c in q.codes):
+                return "code %s still exists on %s" % (t[1], q.id)
+        return None
+    if verb == "store":
+        if len(t) != 2:
+            return "usage: store <id>"
+        return None if data.store(t[1]) is not None else "no store %s" % t[1]
+    if verb == "storedefault":
+        if len(t) != 2:
+            return "usage: storedefault <id>"
+        s = data.store(t[1])
+        if s is None:
+            return "no store %s" % t[1]
+        return None if s.default else "store %s is not the default" % t[1]
+    return _NOT_DATA_FACT
+
+
 def check(fact, dump):
     """None when the fact holds, else the reason."""
     t = fact.tokens
@@ -129,6 +211,9 @@ def check(fact, dump):
     text_reason = _check_text(verb, t, dump)
     if text_reason is not _NOT_TEXT_FACT:
         return text_reason
+    data_reason = _check_data(verb, t, dump)
+    if data_reason is not _NOT_DATA_FACT:
+        return data_reason
     doc = dump.document
     items = dump.scene_items()
     if doc is None:

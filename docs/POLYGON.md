@@ -348,6 +348,15 @@ stages the project and picks up the library for a data start as it does for the 
 round trip saves the JSON under its own name inside a full copy of the project, so the project
 context — and the cross-references — survive the reopen.
 
+The **data drill** (`data`) escalates the table edits on the data seed (`corpus/data/`, a trimmed
+`values.json` with its architecture and program). The data model is deterministic — a dict of
+quantities, codes and stores, no geometry or float drift — so the drill keeps a **Python shadow**
+of the editable state and asserts the exact rows each step: `new`/`rename`/`set`/`delete` a
+quantity (`quantity <id> <kind>`, `qvalue`, `qtitle`), its code names (`code <name> <quantity>`,
+renamed with the quantity by `EDIT-DATA-11`) and the stores (`store`, `storedefault`), with
+`undo`/`redo` moving a stack of shadow snapshots. The data-roundtrip and undo-all/redo-all oracles
+carry the save/reopen and the reversibility; the shadow names what each edit leaves in the table.
+
 The **architecture drill** (`arch`) reaches the architecture canvas (`EDITOR-SPEC` EDIT-ARCH,
 `docs/ARCH.md`) the diagram producers never touch. Its start document is the arch seed
 (`corpus/seed-arch.graphml`, a battery–resistor–led loop) rather than the empty HSM start, so the

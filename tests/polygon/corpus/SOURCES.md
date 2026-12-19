@@ -27,6 +27,7 @@ Cyberiada-GraphML, and verified law-clean and save-reopen stable before adoption
 | `orchestrate-robot-ext.graphml` | generated (`tools/combine.py orchestrate-robot-ext`) — the robot orchestrator referencing the machines by file name (external) |
 | `orchestrate-home-ext.graphml` | generated (`tools/combine.py orchestrate-home-ext`) — the home orchestrator with external file references |
 | `seed-arch.graphml` | editor-generated (`new-architecture` + battery/resistor/led wired through `elements/`) — the start document of the architecture drill; the arch dialect `Cyberiada-GraphML-Architecture-1.0` |
+| `data/` | `CyberiadaHSM-Editor/tests/projects/data/` trimmed — the data drill's start project: `values.json` (`Cyberiada-Data-0.1`) cut to six quantities over the five kinds with one `from` and the program-bound codes, kept with its `CYBERIADA.md`, architecture (`circuit-arch.graphml`, `load-arch.graphml`), program (`meter.graphml`, `bench.graphml`) and `docs/ontology.md` so the `from` and the code sync resolve |
 
 The gate is `tools/gate.py` (load, save to native, save/reopen stable, standing laws silent,
 strict reload through libcyberiadaml); the corpus was re-gated on 2026-09-24 against the

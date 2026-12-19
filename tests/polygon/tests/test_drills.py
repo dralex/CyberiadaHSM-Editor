@@ -29,7 +29,7 @@ from polygon import catalog as CAT
 from polygon import coverage as COV
 from polygon import dump as D
 from polygon import oracles
-from polygon.drills import nesting, features, compound, text, arch
+from polygon.drills import nesting, features, compound, text, arch, data
 from tests.test_laws import MINI_ARCH
 from tests.helpers import GOOD
 
@@ -158,6 +158,47 @@ class DrillTest(unittest.TestCase):
         from polygon import register as R
         self.assertIn(oracles.KIND_INVARIANT, R.DEFECT_KINDS)
         self.assertNotIn(oracles.KIND_SEMANTIC, R.DEFECT_KINDS)
+
+
+class DataDrillTest(unittest.TestCase):
+    """The data drill drives its shadow off a == data dump; the steps and the
+    facts it emits must mirror the edits, with undo/redo moving the snapshots."""
+
+    def run_plan(self):
+        cov = COV.Coverage(Path(tempfile.mkdtemp()) / "c.json")
+        drill = data.DataDrill(CAT.Catalog(), cov, 1, budget=20)
+        dump = D.parse_dump((GOOD / "data-table-output.txt").read_text())
+        self.assertIsNotNone(dump.data)
+        facts = []
+        while True:
+            step = drill.next(dump)
+            if step is None:
+                break
+            lines, verb, kind, expectations = step
+            self.assertTrue(verb.startswith("drill:data"))
+            self.assertEqual(kind, "data")
+            self.assertTrue(all(l.split()[0] for l in lines))
+            facts.append(expectations)
+        return facts
+
+    def test_shadow_facts_track_the_plan(self):
+        f = self.run_plan()
+        self.assertEqual(len(f), 16)                       # the whole plan ran
+        self.assertIn("quantity Z measured", f[4])         # new + kind + value
+        self.assertIn("qvalue Z 7 \u00b1 0.3", f[4])
+        self.assertIn("code CZ Z", f[5])                   # a code on the new quantity
+        self.assertIn("quantity Wx", f[6])                 # rename-quantity W Wx
+        self.assertNotIn("quantity W ", f[6])
+        self.assertIn("code K_MICRO k", f[8])              # rename-code K_UV K_MICRO
+        self.assertNotIn("code K_UV ", f[8])
+        self.assertIn("store bench", f[10])                # new-store
+        self.assertIn("storedefault bench", f[11])         # default-store
+
+    def test_undo_redo_moves_the_snapshots(self):
+        f = self.run_plan()
+        self.assertNotIn("quantity U_in", f[12])           # delete-quantity U_in
+        self.assertIn("quantity U_in", f[13])              # undo restores it
+        self.assertNotIn("quantity U_in", f[14])           # redo deletes it again
 
 
 if __name__ == "__main__":

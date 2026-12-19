@@ -48,6 +48,7 @@ from .drills import features as DRILLF
 from .drills import compound as DRILLC
 from .drills import text as DRILLT
 from .drills import arch as DRILLA
+from .drills import data as DRILLD
 import json
 
 HARNESS_HINT = ("the LLM commands need the cybersphere agents harness (cybersphere-agents, "
@@ -173,6 +174,7 @@ DRILL_CLASSES = {
     "markdown": DRILLT.MarkdownDrill,
     "code": DRILLT.CodeDrill,
     "arch": DRILLA.ArchDrill,
+    "data": DRILLD.DataDrill,
 }
 
 
