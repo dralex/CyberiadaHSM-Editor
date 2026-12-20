@@ -34,6 +34,7 @@
 #include <QMouseEvent>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTextBlock>
@@ -72,6 +73,37 @@ static QString severityText(const QString& severity)
     if (severity == "info") return PluginDock::tr("info", "severity");
     return severity;
 }
+
+static void scrollToTail(QPlainTextEdit* edit)
+{
+    QScrollBar* bar = edit->verticalScrollBar();
+    bar->setValue(bar->maximum());
+}
+
+// a new line at the end, scrolled into view; the cursor and the selection of the user stay
+// (EDIT-PLUG-17)
+static void appendLine(QPlainTextEdit* edit, const QString& text, const QTextCharFormat& format)
+{
+    QTextCursor cursor(edit->document());
+    cursor.movePosition(QTextCursor::End);
+    if (!edit->document()->isEmpty()) cursor.insertBlock();
+    cursor.insertText(text, format);
+    scrollToTail(edit);
+}
+
+// the text of an output tab: a resize keeps the tail in view, the first show of the dock too
+class OutputText : public QPlainTextEdit {
+public:
+    OutputText(QWidget* parent): QPlainTextEdit(parent) {}
+
+protected:
+    void resizeEvent(QResizeEvent* event) override
+    {
+        bool tail = verticalScrollBar()->value() == verticalScrollBar()->maximum();
+        QPlainTextEdit::resizeEvent(event);
+        if (tail) scrollToTail(this);
+    }
+};
 
 PluginDock::PluginDock(QWidget* parent):
     QDockWidget(tr("Plugins"), parent)
@@ -119,7 +151,7 @@ QPlainTextEdit* PluginDock::outputTab(const QString& pluginId)
     OutputTab& tab = outputs[pluginId];
     if (tab.text) return tab.text;
     // a closed tab comes back empty (EDIT-PLUG-35)
-    tab.text = new QPlainTextEdit(tabWidget);
+    tab.text = new OutputText(tabWidget);
     tab.text->setReadOnly(true);
     tab.text->setMaximumBlockCount(OUTPUT_BLOCK_LIMIT);
     tab.text->viewport()->installEventFilter(this);
@@ -315,14 +347,9 @@ void PluginDock::runStarted(PluginRunner* run, EditorDocument* doc)
 
 void PluginDock::append(const QString& pluginId, const QString& text, bool isError)
 {
-    QPlainTextEdit* edit = outputTab(pluginId);
     QTextCharFormat format;
     if (isError) format.setForeground(Qt::darkRed);
-    QTextCursor cursor(edit->document());
-    cursor.movePosition(QTextCursor::End);
-    if (!edit->document()->isEmpty()) cursor.insertBlock();
-    cursor.insertText(text, format);
-    edit->ensureCursorVisible();
+    appendLine(outputTab(pluginId), text, format);
 }
 
 void PluginDock::appendTool(const QString& id, const QString& name, const QString& text, bool isError)
@@ -335,18 +362,13 @@ void PluginDock::appendTool(const QString& id, const QString& name, const QStrin
 
 void PluginDock::appendLink(const QString& pluginId, const QString& text, const QString& path)
 {
-    QPlainTextEdit* edit = outputTab(pluginId);
     QTextCharFormat format;
     format.setAnchor(true);
     format.setAnchorHref(path);
     format.setForeground(palette().link());
     format.setFontUnderline(true);
     format.setToolTip(QDir::toNativeSeparators(path));
-    QTextCursor cursor(edit->document());
-    cursor.movePosition(QTextCursor::End);
-    if (!edit->document()->isEmpty()) cursor.insertBlock();
-    cursor.insertText(text, format);
-    edit->ensureCursorVisible();
+    appendLine(outputTab(pluginId), text, format);
 }
 
 bool PluginDock::eventFilter(QObject* watched, QEvent* event)

@@ -94,6 +94,7 @@ private slots:
     void test_translated_texts();
     void test_meta_fill();
     void test_output_tabs();
+    void test_output_follows_tail();
     void test_output_tab_reopens();
     void test_output_menu();
     void test_session_window();
@@ -902,6 +903,47 @@ void TestPlugins::test_output_tabs()
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     QCoreApplication::sendPostedEvents();
     QVERIFY(dock->grab().save(PLUGIN_TEST_DIR "/../plugins-dock.png"));
+}
+
+// new text scrolls the output to its tail, wherever the user clicked or scrolled, in a hidden
+// tab too, and a resize keeps the tail in view; the user's selection stays (EDIT-PLUG-17)
+void TestPlugins::test_output_follows_tail()
+{
+    CyberiadaSMEditorWindow win;
+    win.show();
+    QVERIFY(win.openDocument("diagrams/hierarchy.graphml"));
+    PluginDock* dock = win.pluginDock();
+    QStringList lines;
+    for (int i = 0; i < 200; i++) lines << QString("line %1").arg(i);
+    // the first text comes with the dock still hidden
+    QVERIFY(!dock->isVisible());
+    dock->appendTool("checker", "Diagram checker", lines.join('\n'), false);
+    QPlainTextEdit* text = dock->output("checker");
+    QScrollBar* scroll = text->verticalScrollBar();
+    QTRY_VERIFY(text->isVisible() && scroll->maximum() > 0);
+    QTRY_COMPARE(scroll->value(), scroll->maximum());
+    int shown = scroll->maximum();
+    win.resizeDocks(QList<QDockWidget*>() << dock, QList<int>() << dock->height() / 2, Qt::Vertical);
+    QTRY_VERIFY(scroll->maximum() > shown);
+    QCOMPARE(scroll->value(), scroll->maximum());
+
+    // a selection at the top, the view scrolled there
+    scroll->setValue(0);
+    QTest::mouseDClick(text->viewport(), Qt::LeftButton, Qt::NoModifier, text->cursorRect().center());
+    QString selected = text->textCursor().selectedText();
+    QVERIFY(!selected.isEmpty());
+    QCOMPARE(scroll->value(), 0);
+    dock->appendTool("checker", "Diagram checker", "one more", false);
+    QTRY_COMPARE(scroll->value(), scroll->maximum());
+    QCOMPARE(text->textCursor().selectedText(), selected);
+
+    // the findings of a run cover its output
+    scroll->setValue(0);
+    QCOMPARE(win.runPluginAndWait("checker", "check", PluginValues()).state, PluginResult::stateDone);
+    QCOMPARE(dock->tabs()->currentWidget(), static_cast<QWidget*>(dock->diagnostics()));
+    dock->tabs()->setCurrentWidget(text);
+    QTRY_VERIFY(text->isVisible());
+    QTRY_COMPARE(scroll->value(), scroll->maximum());
 }
 
 // a closed tab drops its text and comes back empty with the next output (EDIT-PLUG-35)

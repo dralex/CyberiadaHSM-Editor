@@ -1,6 +1,7 @@
 # The Plugin System — Architecture
 
-**Document version:** 0.15 (2026-12-18), the plugin toolbars in the second row; 0.14 (2026-12-12)
+**Document version:** 0.16 (2026-12-20), an output follows its tail; 0.15 (2026-12-18), the plugin
+toolbars in the second row; 0.14 (2026-12-12)
 
 A plugin adds a feature to the editor without rebuilding it: a diagram checker, a code
 generator, a compiler front end, an LLM diagram maker. A plugin is a directory with a
@@ -154,11 +155,11 @@ the highlighting and the text modes needs no rebuild of the editor.
 * **Plugin dock** — under the canvas, hidden until the first run: the running plugins with
   their time and Cancel, the Diagnostics tab (a click selects and centres the element) and
   an output tab per plugin, "<plugin> output": one block per run headed by the action and
-  the document; a starting run makes its tab current. An output tab closes with its `x`,
-  dropping the text, and comes back empty with the plugin's next output; its context
-  menu (on the text or the tab) adds Save to File... (plain UTF-8 text,
-  `<plugin id>-output.txt` in the document folder) and Clear... (after a confirmation) to
-  Copy and Select All.
+  the document; a starting run makes its tab current, new text scrolls the tab to its tail.
+  An output tab closes with its `x`, dropping the text, and comes back empty with the
+  plugin's next output; its context menu (on the text or the tab) adds Save to File...
+  (plain UTF-8 text, `<plugin id>-output.txt` in the document folder) and Clear... (after
+  a confirmation) to Copy and Select All.
 * **Plugin manager** — the plugins found: folder, version, enabled or the reason why not;
   enable/disable, Rescan. A plugin switched off leaves the menu, the toolbars and the
   languages at once and comes back when switched on (`EDIT-PLUG-30`).
