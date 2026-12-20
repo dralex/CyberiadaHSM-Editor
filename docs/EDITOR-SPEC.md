@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.144 (2026-12-20), new text scrolls a plugin output to its tail (`EDIT-PLUG-17`); 0.143 (2026-12-20), the Devices and the Circuit view of an architecture implemented (`EDIT-ARCH-35..37`, stage 8e), Delete of an item of the tree the view hides; 0.142 (2026-12-20), the components of a board and the ports on its pins implemented (`EDIT-ARCH-32..34`, `EDIT-PROJ-15`, stage 8d); 0.141 (2026-12-20), the Devices and the Circuit view of an architecture (`EDIT-ARCH-35..37`), a port and a device on one pin a warning (`EDIT-ARCH-34`), stage 8e; 0.140 (2026-12-20), a junction of two wires removed by a double click, the icon of a junction (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.139 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-33`, `34`, `EDIT-PROJ-15`); 0.138 (2026-12-20), the boards of New Project and New Architecture limited to the one of the platform chosen (`EDIT-PROJ-4`, `EDIT-ARCH-1`); 0.137 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`, with `EDIT-PROJ-7`, `13` and `EDIT-ARCH-17`); 0.136 (2026-12-20), the same specified; 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
+**Document version:** 0.145 (2026-12-20), the Interface dock, the events and the methods of a program with its aliases, specified (`EDIT-PROJ-16..18`, stage 8f, its place in `EDIT-UI-6`, `EDIT-UI-9`); 0.144 (2026-12-20), new text scrolls a plugin output to its tail (`EDIT-PLUG-17`); 0.143 (2026-12-20), the Devices and the Circuit view of an architecture implemented (`EDIT-ARCH-35..37`, stage 8e), Delete of an item of the tree the view hides; 0.142 (2026-12-20), the components of a board and the ports on its pins implemented (`EDIT-ARCH-32..34`, `EDIT-PROJ-15`, stage 8d); 0.141 (2026-12-20), the Devices and the Circuit view of an architecture (`EDIT-ARCH-35..37`), a port and a device on one pin a warning (`EDIT-ARCH-34`), stage 8e; 0.140 (2026-12-20), a junction of two wires removed by a double click, the icon of a junction (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.139 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-33`, `34`, `EDIT-PROJ-15`); 0.138 (2026-12-20), the boards of New Project and New Architecture limited to the one of the platform chosen (`EDIT-PROJ-4`, `EDIT-ARCH-1`); 0.137 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`, with `EDIT-PROJ-7`, `13` and `EDIT-ARCH-17`); 0.136 (2026-12-20), the same specified; 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
 in two rows, the plugin ones in the second (`EDIT-UI-11`, `EDIT-PLUG-6`), the Zoom toolbar always whole, in an
 architecture too (`EDIT-TOOL-7`); 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
 metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
@@ -1271,16 +1271,20 @@ The interface translations and their workflow are in `docs/TRANSLATION.md`.
   tree, the properties and the Repository at once. Its View entry is *Repository*, shown by
   default; without a git program or with *Use git* off (`EDIT-GIT-1`) it is hidden and its
   entry greyed. The Project dock (`EDIT-PROJ-2`, 0.105) is right above it, in every tab whose
-  file is in a project. Each dock has a button of the Panels toolbar too (`EDIT-UI-9`, 0.82). *design*
+  file is in a project. Each dock has a button of the Panels toolbar too (`EDIT-UI-9`, 0.82).
+  The Interface dock (`EDIT-PROJ-16`, 0.145) of an HSM, an inspection and an architecture tab is a tab
+  beside the structure tree, which is in front at first; its View entry is *Interface*; a dock dragged
+  out keeps its place. *design*
 
   ```
-  tab                         Structure tree   Properties   Changes   Outline   Repository
-  HSM, inspection, FA, arch         x              x                                 x
-  data, record, records                            x                                 x
-  the JSON of a data description                   x                                 x
-  diff, text diff                                               x                    x
-  Markdown                                                                x          x
-  text, a language                                                                   x
+  tab                         Structure tree   Interface   Properties   Changes   Outline   Repository
+  HSM, inspection, arch             x              x           x                                 x
+  FA                                x                          x                                 x
+  data, record, records                                        x                                 x
+  the JSON of a data description                               x                                 x
+  diff, text diff                                                          x                     x
+  Markdown                                                                            x          x
+  text, a language                                                                               x
   any, its file in a project: Project, above Repository
   ```
 - `EDIT-UI-7` MUST [A]: `CYBERIADA_PRO_CONFIG_HOME` keeps the preferences in the ini file
@@ -1295,11 +1299,11 @@ The interface translations and their workflow are in `docs/TRANSLATION.md`.
   and the polygon holds it as a standing law. *design*
 - `EDIT-UI-9` SHOULD [A]: the *Panels* toolbar (0.82), at the top, the first of the second row
   (`EDIT-UI-11`), before the plugin toolbars (`EDIT-PLUG-6`), has a checkable button per dock: the navigator of the tab —
-  *Structure tree*, *Changes* or *Outline* — and *Properties*, a separator, *Repository* and
+  *Structure tree*, *Changes* or *Outline* — *Interface* (0.145) and *Properties*, a separator, *Repository* and
   *Output panel*. A button is the dock's View entry (Plugins > Output panel for the plugin
   dock): it is checked while the dock is shown, a click shows or hides the dock and keeps the
   choice as the entry does (`EDIT-UI-6`), the close button of the dock unchecks it. The button
-  of a dock the active tab has not is hidden, not greyed: four buttons in a diagram tab, three
+  of a dock the active tab has not is hidden, not greyed: five buttons in a diagram tab (four in FA), three
   in a diff, a text diff and a Markdown tab, two in another text tab; the Repository one is
   hidden without git (`EDIT-GIT-1`); the separator only between two shown groups. The toolbar
   is in every tab, closable and movable as the others; one the user closed stays closed. No
@@ -1308,7 +1312,7 @@ The interface translations and their workflow are in `docs/TRANSLATION.md`.
   *design*
 
   ```
-  diagram tab   [Tree Properties | Repository Output][plugins ...]
+  diagram tab   [Tree Interface Properties | Repository Output][plugins ...]
   diff tab      [Changes | Repository Output][plugins ...]
   Markdown tab  [Outline | Repository Output][plugins ...]
   text tab      [Repository Output][plugins ...]
@@ -2730,7 +2734,7 @@ Record Measurements... (7e), Records (7f).
   one without as the C function it names (0.131); the Properties of its metainformation show it
   read-only (*Execution context*, a module with `inputEvents` as *module, events typed in*) and
   `--dump-context` prints it (`== context`). Document > Check (F7) of the program
-  finds a component of a type the platform has not (PROG-2) and an event nothing raises nor
+  finds a component of a type the platform has not (PROG-2), a wrong alias (PROG-5, `EDIT-PROJ-17`) and an event nothing raises nor
   `events/` of a module with `inputEvents` lists, the nearest event named (PROG-3, an error, 0.130);
   a platform without a description, or of another language than the program's, is told
   once (PROG-1) and no part and no event is checked. A program of the project is compared with its
@@ -2751,6 +2755,34 @@ Record Measurements... (7e), Records (7f).
   The same holds for the built-ins and the ports of the board: a program that uses a built-in by
   its name has it without a comment; a port goes with its pin, the number in the program and the name in the
   architecture; a number of no pin and a pin in use leave the row without a tick, with the reason.
+  *ARCH.md; design*
+- `EDIT-PROJ-16` MUST [A]: the Interface dock, a tab beside the structure tree (`EDIT-UI-6`), lists what
+  the program of the tab may use (`EDIT-PROJ-13`): the aliases, then by part and by module the events
+  and the methods, the events typed in, and the names of its triggers nothing raises with the nearest
+  event; a name in use is bold with the number of its uses, the others gray; the filter takes the rows
+  with its text. The row of the trigger of the selected transition is current. A double click or Enter on
+  an event puts its name at the cursor of a text being edited, else makes it the trigger of the selected
+  transition, its guard and action kept, else adds an internal transition to the selected state; on a
+  method it puts the call at the cursor of a text being edited; where there is no place for it the status
+  bar tells what to select. A click on the list ends no edit of a text. Show Uses searches the names of the row
+  by the find bar (`EDIT-FIND-6`). Each edit is one undo step; an inspection tab has no edits. Without a
+  described platform the dock lists the aliases and the names in use. The batch verb `insert-event
+  <name>` acts as the double click, `--dump-context` prints the uses. *ARCH.md, The interface of a
+  program; design*
+- `EDIT-PROJ-17` MUST [A]: an alias is a name the author gives an event in the program, stored in its
+  `CGML_COMPONENT aliases` (`START/ ok.CLICK`), made when the first is added and removed with the last.
+  Add Alias... of an event asks for the name and, unless unticked, puts it into the triggers of the event;
+  Rename (F2) changes the triggers too, Change Event... leaves them, Delete (Del) puts the event back
+  into them, each one undo step. A name that is no C identifier, an event of the platform or of `events/`, a
+  reserved one or another alias is refused with the reason while typing. No alias is made by itself.
+  The uses, the checks and the sync take the event for the alias; PROG-5 tells a wrong alias, an error,
+  and one no trigger uses, a warning. The batch verbs are `new-alias`, `rename-alias`, `set-alias`,
+  `delete-alias`. *hsm-to-c SPECIFICATION, Aliases; ARCH.md; design*
+- `EDIT-PROJ-18` MUST [A]: in an architecture the Interface dock lists, read-only, the events and the
+  methods of its driven elements, of its boards (the timers, the ports, the built-ins) and of the platform,
+  with the uses and the aliases in the programs its boards run, each with the name of the program. A selected
+  block makes its group current, a click on a group selects the block; a double click on a name in use opens
+  the program with the find bar on it, a menu asks which of several. The architecture stores no alias.
   *ARCH.md; design*
 
 ### 4.23 The architecture mode — ARCH

@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.40 (2026-12-20), the Devices and the Circuit view implemented (stage 8e, `EDIT-ARCH-35..37`): the hidden contacts exactly, the lines of two devices joined without a board, Delete of a hidden item; 0.39 (2026-12-20), the components of a board and the ports on its pins implemented (stage 8d, `EDIT-ARCH-32..34`, `EDIT-PROJ-15`): the timers added by a double click, the settings of a built-in in the sync; 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.41 (2026-12-20), the interface of a program and of an architecture, the aliases of the events specified (stage 8f, `EDIT-PROJ-16..18`, PROG-5); 0.40 (2026-12-20), the Devices and the Circuit view implemented (stage 8e, `EDIT-ARCH-35..37`): the hidden contacts exactly, the lines of two devices joined without a board, Delete of a hidden item; 0.39 (2026-12-20), the components of a board and the ports on its pins implemented (stage 8d, `EDIT-ARCH-32..34`, `EDIT-PROJ-15`): the timers added by a double click, the settings of a built-in in the sync; 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -598,7 +598,7 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
 | the other parameters of the driver (`stableMs/ 50`) | left in the program |
 | the parameters of a module or of a built-in instance (`serial`, `baud/ 9600`) | a setting of the board (`serial.baud/ 9600`) |
 | an instance of a `software` driver (a timer) | a timer of the board (The timers of a board) |
-| `constants`, the modules of the project HAL, `events/` of a module that types them in (`serial`) | nothing |
+| `constants`, `aliases`, the modules of the project HAL, `events/` of a module that types them in (`serial`) | nothing |
 
   The power, the ground and the resistors are the author's to add.
 * What cannot be drawn is named, never dropped in silence: a component of a type the platform or
@@ -897,6 +897,138 @@ Implementation: `ArchLayout` takes the view, places every block as ever, marks t
 (`hidden`) and gives the links beside the wires; the items of hidden places are made and not shown, so
 the selection, the undo and the edits stay one code.
 
+## The interface of a program
+
+The **Interface** dock lists the events and the methods a program may use: the context of the
+platform and the parts (`ExecutionContext`), the names of the author (the aliases) and the uses in
+the triggers and the code. It is a tab beside the Structure tree, so the Properties stay in view
+under it.
+
+```
+ platform.json, hal/<id>.json ──┐
+ CGML_COMPONENT of the program ─┼─► ExecutionContext ─┐                       ┌─► InterfaceView, the dock:
+   aliases: START/ ok.CLICK ────┘                     ├─► ProgramInterface ───┤   a program: edits
+ the elements, the board (arch) ─► ExecutionContext ──┤    groups, rows, uses │   an architecture: read-only
+ the triggers, the code ─► ProgramCode, the uses ─────┘                       └─► --dump-context
+                                                        ProgramEdit ◄── a double click, Add Alias..., the verbs
+                                                        one undo step of the program
+```
+
+```
+ a program                                      an architecture
+┌ Structure │ Interface ────────────────────┐  ┌ Structure │ Interface ──────────────────────┐
+│ [filter                                 ] │  │ [filter                                   ] │
+│ v Aliases                                 │  │ v ok         button                         │
+│     START    → ok.CLICK            1 use  │  │     ok.CLICK            START in instrument │
+│     MEASURE  → timer.ELAPSED       4 uses │  │     ok.LONG                                 │
+│ v Parts                                   │  │ v uno        runs instrument, logger        │
+│   v ok       button                       │  │   v timer    timer                          │
+│       ok.CLICK                  as START  │  │       timer.ELAPSED   MEASURE in instrument │
+│       ok.LONG                       gray  │  │                       TICK in logger        │
+│       ok.pressed() -> int                 │  │       timer.every(ms)     2 in instrument   │
+│   v timer    timer                        │  │ v Platform   ArduinoUno                     │
+│       timer.ELAPSED           as MEASURE  │  │   v clock                                   │
+│       timer.every(ms)              2 uses │  │       TIME_TICK_1S        1 in logger       │
+│ v Platform   ArduinoUno                   │  │                                             │
+│   v clock                                 │  │                                             │
+│       TIME_TICK_1S                  1 use │  │                                             │
+│ v Typed in   serial, events/              │  │                                             │
+│     STOP                            1 use │  │                                             │
+│ v Unknown                                 │  │                                             │
+│   ! TIMER_TICK_1S       TIME_TICK_1S?     │  │                                             │
+├ Properties ───────────────────────────────┤  ├ Properties ─────────────────────────────────┤
+```
+
+| Group | Rows |
+|---|---|
+| Aliases | of a program: the records of its `CGML_COMPONENT aliases`, in their order |
+| Parts | the instances: of a program its `CGML_COMPONENT` comments, of an architecture its driven elements, under each board its timers, ports and built-ins |
+| Platform | the modules and the built-in instances not declared, those of a project HAL too |
+| Typed in | the names of `events/` of the module reading the input |
+| Unknown | the names of the triggers nothing raises (PROG-3) with the nearest event; shown when there is one |
+
+* A row is an event or a method (`every(ms)`, its result after `->`), told apart by the icon; the tooltip has
+  the description and the C signature. A name in use is bold, the others gray; an empty group is not
+  shown.
+* A use of an event is a trigger, of a method a behaviour, a guard or a code comment that calls it. An
+  event with aliases shows them instead of a number, then the uses under its own name if any.
+* The filter takes the rows whose name, part, alias or description has the text, in any case.
+* The machine is that of the selected element, else the first. A program without a described
+  platform has its aliases and *Used*, the names of its triggers: nothing is gray or unknown.
+* The *Execution context* of the metainformation stays: it has the types, the pins and the values.
+
+**The gestures of a program.** A click takes no focus from a text being edited on the canvas; the
+filter, as any other field, ends the edit.
+
+| Gesture | On an event or an alias | On a method |
+|---|---|---|
+| a double click, Enter; a text is edited | the name at its cursor | `timer.every()` at its cursor, the cursor between the parentheses |
+| the same; a transition is selected | its trigger; the guard and the action stay | nothing, the status bar tells why |
+| the same; a state is selected | a new internal transition of the state | nothing, the status bar tells why |
+| the same; another or no element | nothing, the status bar tells what to select | the same |
+| Show Uses | the find bar with the name, *Match case* and *Whole words* on; of an event with aliases all its names | the same, `timer.every` |
+| Add Alias... | the dialog with the event; of an unknown name with the name | – |
+| Change to `TIME_TICK_1S` | of an unknown name with a nearest one: in its triggers | – |
+| Rename (F2), Change Event..., Delete (Del) | of an alias | – |
+
+Selecting a transition makes the row of its trigger current. An inspection tab has the list and Show Uses only.
+
+```
+┌ Add Alias ────────────────────────────────┐
+│ Name   [MEASURE                  ]        │   a reason it cannot be added under the fields,
+│ Event  [timer.ELAPSED           v]        │   while typing; Add greyed
+│ [x] Use it in the 4 triggers of the event │   greyed without one
+│                        [Cancel]  [Add]    │
+└───────────────────────────────────────────┘
+```
+
+**The aliases** are a component of the program, open as the constants (hsm-to-c
+`docs/SPECIFICATION.md`, Aliases): `CGML_COMPONENT aliases`, `type/ aliases`, `START/ ok.CLICK`.
+
+* The first alias adds the comment under the last component, the last one deleted removes it.
+* Rename changes the name in the triggers too, Delete puts the event back into them, Change Event...
+  leaves them as they are; each is one undo step.
+* An alias is a C identifier that names one event, not another alias; it is no event of a module of the platform,
+  no name of `events/` and no reserved one (`ANY`, `UNKNOWN`). Several aliases may name one event.
+* Everything that reads a trigger takes the event for its alias: the uses, the checks, the sync (an
+  instance only an alias in use names is used).
+* The architecture stores no alias and the sync changes none: a renamed element leaves the alias on the old
+  name, PROG-5 tells it, Change Event... sets it.
+
+**An architecture** has the same dock, read-only: what its boards and devices offer to the programs
+they run.
+
+* The uses and the aliases are those of the programs of `run/`, each with its name; a program open in a tab is read as
+  edited, the others as saved. The implicit view has its own program.
+* Selecting a block or a part of a board makes its group current, a click on a group selects its
+  block.
+* A double click on a name in use opens the program with the find bar on it; of several programs a menu asks
+  which. A timer added on the board is listed at once, in the program after the sync.
+
+| Verb | Does |
+|---|---|
+| `insert-event <name>` | the double click: the trigger of the selected transition, a new internal transition of the selected state |
+| `new-alias <name> <event> [uses=no]` | Add Alias...; `uses=no` leaves the triggers |
+| `rename-alias <name> <new name>`, `set-alias <name> <event>`, `delete-alias <name>` | Rename, Change Event..., Delete |
+
+`--dump-context` (`== context`) adds the aliases, the names of `events/` and, where there are any, the uses:
+
+```
+alias START ok.CLICK uses=1
+instance ok button pin="7"
+  event ok.CLICK aliases=START
+  event ok.LONG
+module clock
+  event TIME_TICK_1S uses=1
+module serial input-events
+  typed STOP uses=1
+unknown TIMER_TICK_1S uses=1 nearest=TIME_TICK_1S
+```
+
+Implementation: `ProgramInterface` (`program_interface.h`) is a value without a GUI, `ProgramCode` counts the
+uses beside the first element it keeps, `ProgramEdit` (`program_edit.h`) makes the edits of the dock and of the
+verbs, the comment of the aliases through the code of the sync.
+
 ## The project services
 
 **ProjectModel** (`project_model.h`). The project of a file is the nearest `CYBERIADA.md` up
@@ -1025,7 +1157,7 @@ instances of the platform, then the instances with their type, title, values, ev
 * Of a program (`ofProgram`): the instances are the `CGML_COMPONENT` comments of the machine whose
   `type/` is a driver.
 * A built-in instance the program declares again keeps the values of the platform and gets those of
-  the program; `type/ constants` is the open component of hsm-to-c, no instance.
+  the program; `type/ constants` and `type/ aliases` are the open components of hsm-to-c, no instances.
 * Of an architecture (`ofArchitecture`): its driven elements — those whose type has a driver — with
   the pin numbers of their nets, and the timers of its boards (`BoardPart`, `board_parts.h`: the
   records `<id>.type/` of a board and those beside them), the parts of the `software` drivers.
@@ -1065,12 +1197,14 @@ findings `{rule, severity, file, element, line, column, message}`.
 | `graphml-read` | error | a linked diagram that cannot be read |
 | CGML-FA-* | error | the rules of an automaton (`check_fa()`), the only ones of its program |
 | PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the parts and the events are not checked; an architecture of systems, with no board and no device, needs none |
-| PROG-2 | error | a `CGML_COMPONENT` whose `type/` is neither a module nor a driver of the platform nor `constants` |
+| PROG-2 | error | a `CGML_COMPONENT` whose `type/` is neither a module nor a driver of the platform nor `constants` nor `aliases` |
 | PROG-3 | error | an event nothing raises: `<id>.<EVENT>` of an unknown instance or not of its driver; a plain event that is no signal of a module (of the platform or the project HAL) and that no `events/` of a module with `inputEvents` lists (`CGML_COMPONENT serial`, `events/ START STOP`); the message names the nearest event of the program of a close spelling (`TIMER_TICK_1S`: `TIME_TICK_1S?`), as hsm-to-c (D37) |
 | PROG-4 | warning | a program out of sync with the architecture that runs it: an instance missing (an information when the program does not use it), of another type or value, a setting of a built-in of another value, an instance the architecture has not, a timer, a port or a used built-in its board has not; the row of Sync Configuration... tells the two values |
+| PROG-5 | error | an alias that is no C identifier, is an event of the platform, of `events/` or a reserved name, is given twice, names another alias, several events or an event nothing raises (the nearest named); a trigger with it has no PROG-3 of its own |
+| PROG-5 | warning | an alias no trigger uses |
 | DATA-1..15 | of the rule | the rules of a data description and of the records ([DATA.md](DATA.md), Checks); DATA-10 and DATA-11 are reported in the program |
 
-* Without a description of the platform ARCH-11..14, `arch-board`, PROG-2..4 are left out.
+* Without a description of the platform ARCH-11..14, `arch-board`, PROG-2..4 and the events of PROG-5 are left out.
 * DATA-15 is told where a record is seen, not by F7 (DATA.md). PROG-4, DATA-10 and DATA-11 need a project: F7
   in a program compares it with the architectures and the data of its project, F7 in a data description
   tells the programs that differ from it.
@@ -1282,7 +1416,8 @@ DATA-9 reads the pages by it too, so the checks, the dialog and the mark of the 
 | `project record --simulator <scenario>`, `project import-record <file> [--build <rev>]`, `--dump-record`, `project records`, `plot` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
 | `--dump-platforms` | the platforms of the active tab's file: the folders, the descriptions with the project HAL, the findings |
-| `--dump-context` | the execution context of the active program (of every machine) or architecture |
+| `--dump-context` | the execution context of the active program (of every machine) or architecture; the names in use, the aliases (The interface of a program) |
+| `insert-event`, `new-alias`, `rename-alias`, `set-alias`, `delete-alias` | the edits of the Interface dock (The interface of a program) |
 | `--dump-elements` | the element library of the active tab's file: the folders, the definitions, the shadowed files, the findings |
 
 `--dump-project` writes the project of the active tab's file, the paths relative to its folder,
@@ -1339,6 +1474,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 8c | the timers of a board, synced both ways (`EDIT-ARCH-32`, `EDIT-PROJ-15`, The timers of a board); done | 4, 6, 7c |
 | 8d | the components of a board, gray until added (The components of a board, `EDIT-ARCH-32..34`): 8d1 the port drivers of hsm-to-c (`digital-in`, `digital-out`, `analog-in`, `pwm-out`) with their tests, the devices over the ports (hsm-to-c D40); 8d2 the built-ins and the timers on the board, their sync and checks; 8d3 the ports on the pins; done | 8c |
 | 8e | the Devices and the Circuit view (The two views, `EDIT-ARCH-35..37`); done | 8d |
+| 8f | the Interface dock and the aliases (The interface of a program, `EDIT-PROJ-16..18`): 8f1 `CGML_COMPONENT aliases` in hsm-to-c (D41); 8f2 the aliases in the context, PROG-5, the verbs, the dump; 8f3 the dock of a program; 8f4 of an architecture; specified | 6, 7c, 8c |
 
 Proposed, each to be designed before it is planned:
 
