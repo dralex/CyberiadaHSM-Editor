@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -561,7 +561,7 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
   ports as one step; Cancel places nothing. The document is saved first: the reference is relative
   to its file. A batch places the block, its file given by `set-architecture`.
 * File > New > Architecture... asks for the platform (a list, another one may be typed; may be
-  empty) and the board (the boards of the library, or none), the two lists as in New Project
+  empty) and the board (the one of the platform, or none), the two lists as in New Project
   (PlatformCatalog).
 * The Properties edit the id (Rename), the title, the parameters by their definition (a choice
   list; a number with its unit; a text), Run of a board, Architecture, a level's name, kind and
@@ -818,7 +818,14 @@ PlatformCatalog                              PlatformDescription (a value)
  Board:    [(none)                         v]   follows the platform chosen
 ```
 
+| Platform | Boards listed |
+|---|---|
+| described, with a board (`ArduinoUno`) | `(none)`, its board, chosen |
+| described, without a board (`LinuxConsole`) | `(none)` |
+| empty, or typed and not described | `(none)`, all the boards of the library; the one chosen stays |
+
 * A board chosen while the platform is empty chooses the platform that names it, when one alone does.
+* A board of another platform is still placed by More... of the toolbar; F7 tells it (`arch-board`).
 * No platform described: a line under the list says so; the plugins bring them (PLUGIN-API.md).
 * The program gets the `platformLanguage/` and `.gitignore` the `ignore` of the description.
 
