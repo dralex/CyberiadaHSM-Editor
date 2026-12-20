@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.146 (2026-12-20), the Interface dock and the aliases implemented (`EDIT-PROJ-16..18`, stage 8f): a note at the pointer in place of the status bar, a double click of a read-only tab shows the uses; the Panels toolbar (`EDIT-UI-9`) marked open, never built; 0.145 (2026-12-20), the Interface dock, the events and the methods of a program with its aliases, specified (`EDIT-PROJ-16..18`, stage 8f, its place in `EDIT-UI-6`, `EDIT-UI-9`); 0.144 (2026-12-20), new text scrolls a plugin output to its tail (`EDIT-PLUG-17`); 0.143 (2026-12-20), the Devices and the Circuit view of an architecture implemented (`EDIT-ARCH-35..37`, stage 8e), Delete of an item of the tree the view hides; 0.142 (2026-12-20), the components of a board and the ports on its pins implemented (`EDIT-ARCH-32..34`, `EDIT-PROJ-15`, stage 8d); 0.141 (2026-12-20), the Devices and the Circuit view of an architecture (`EDIT-ARCH-35..37`), a port and a device on one pin a warning (`EDIT-ARCH-34`), stage 8e; 0.140 (2026-12-20), a junction of two wires removed by a double click, the icon of a junction (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.139 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-33`, `34`, `EDIT-PROJ-15`); 0.138 (2026-12-20), the boards of New Project and New Architecture limited to the one of the platform chosen (`EDIT-PROJ-4`, `EDIT-ARCH-1`); 0.137 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`, with `EDIT-PROJ-7`, `13` and `EDIT-ARCH-17`); 0.136 (2026-12-20), the same specified; 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
+**Document version:** 0.147 (2026-12-20), the names of the programs specified (`EDIT-DATA-17`, `EDIT-PROJ-19`, stage 8g): the rows In the programs of the table bound by one cell, the constants of the data written before an action of a platform plugin and kept in the program, PROG-6 of a name declared nowhere, DATA-2 of a lowercase constant, the fixes of the findings in the Diagnostics; 0.146 (2026-12-20), the Interface dock and the aliases implemented (`EDIT-PROJ-16..18`, stage 8f): a note at the pointer in place of the status bar, a double click of a read-only tab shows the uses; the Panels toolbar (`EDIT-UI-9`) marked open, never built; 0.145 (2026-12-20), the Interface dock, the events and the methods of a program with its aliases, specified (`EDIT-PROJ-16..18`, stage 8f, its place in `EDIT-UI-6`, `EDIT-UI-9`); 0.144 (2026-12-20), new text scrolls a plugin output to its tail (`EDIT-PLUG-17`); 0.143 (2026-12-20), the Devices and the Circuit view of an architecture implemented (`EDIT-ARCH-35..37`, stage 8e), Delete of an item of the tree the view hides; 0.142 (2026-12-20), the components of a board and the ports on its pins implemented (`EDIT-ARCH-32..34`, `EDIT-PROJ-15`, stage 8d); 0.141 (2026-12-20), the Devices and the Circuit view of an architecture (`EDIT-ARCH-35..37`), a port and a device on one pin a warning (`EDIT-ARCH-34`), stage 8e; 0.140 (2026-12-20), a junction of two wires removed by a double click, the icon of a junction (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.139 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-33`, `34`, `EDIT-PROJ-15`); 0.138 (2026-12-20), the boards of New Project and New Architecture limited to the one of the platform chosen (`EDIT-PROJ-4`, `EDIT-ARCH-1`); 0.137 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`, with `EDIT-PROJ-7`, `13` and `EDIT-ARCH-17`); 0.136 (2026-12-20), the same specified; 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
 in two rows, the plugin ones in the second (`EDIT-UI-11`, `EDIT-PLUG-6`), the Zoom toolbar always whole, in an
 architecture too (`EDIT-TOOL-7`); 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
 metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
@@ -2739,7 +2739,8 @@ Record Measurements... (7e), Records (7f).
   a platform without a description, or of another language than the program's, is told
   once (PROG-1) and no part and no event is checked. A program of the project is compared with its
   architectures (PROG-4) and data descriptions (DATA-10, DATA-11), its timers with those of the
-  board (`EDIT-PROJ-15`). *ARCH.md; design*
+  board (`EDIT-PROJ-15`); a name of its code that nothing declares is a warning (PROG-6, 0.147).
+  *ARCH.md; design*
 - `EDIT-PROJ-14` MUST [A]: the value of a driver parameter that follows from the wiring (`wiring`
   of the platform: `activeHigh` of a button, `activeLow` of an LED) is computed from the pins and
   the supplies its ports are on, the parts in series passed, and synced as the pin number; the
@@ -2785,6 +2786,16 @@ Record Measurements... (7e), Records (7f).
   block makes its group current, a click on a group selects the block; a double click on a name in use opens
   the program with the find bar on it, a menu asks which of several. The architecture stores no alias.
   *ARCH.md; design*
+- `EDIT-PROJ-19` MUST [A]: a constant of a data description of the project that a program of C uses is the
+  data's (DATA.md, The names of the programs). Before each action of a plugin that brings platforms on the
+  program (before the save of a `save` action, after `EDIT-PLUG-34`) the editor writes its line into
+  `CGML_COMPONENT constants` as one undo step, the component made when missing, and the output of the plugin
+  tells each line; a read-only tab is left as it is and noted. An edit of the component that changes or removes
+  such a line keeps the data's, with a note at the pointer of where the value is changed. The Diagnostics give a
+  finding its fix by its context menu: DATA-10 *Write the Constants* (the lines of its program), DATA-11 of a
+  name not declared *Declare in Global Initialization*, PROG-6 *Describe in the Data* (the table of the
+  project's data description at the row of the name). The batch verb `project write-constants` writes them
+  in the active program. *DATA.md, ARCH.md; design*
 
 ### 4.23 The architecture mode — ARCH
 
@@ -3018,7 +3029,7 @@ is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemen
 `EDIT-DATA-2` (stage 8), `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 (stage 8b).
 
 - `EDIT-DATA-1` MUST [A]: Document > Check (F7) of a tab of a data description, its JSON or its
-  table, runs DATA-1..14 and 16..19 on the text as edited; the findings go to the Diagnostics with their
+  table, runs DATA-1..14 and 16..19 on the text as edited (DATA-2 of a lowercase constant a warning, 0.147); the findings go to the Diagnostics with their
   lines, the programs out of sync with their files (`EDIT-PROJ-6`), a row goes to the line or to the
   cell, and the cells with findings are marked until the next edit. A text with a JSON error
   (`EDIT-MODE-26`) has this one finding. Outside a project, and for a description the project does not
@@ -3113,6 +3124,13 @@ is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemen
   `derived`), the value of a variable is closed. The text proposes the kind, the value and the unit: a number
   after the symbol a constant, a law of the symbol a variable; `\pi` is never offered. A row without a kind or a
   unit cannot be ticked, a row completed by hand gets its tick. *DATA.md; design*
+- `EDIT-DATA-17` MUST [A]: the table ends with the grey group *In the programs*: a row per name that the
+  programs of the project have and no data description has (a line of `constants`, a variable declared
+  outside the functions, a column printed, a name of PROG-6), with its programs and the role, the type, the
+  value, the unit and the quantity proposed. Its cell Kind (`→ k`) lists the proposed quantity, the
+  quantities, the new symbols of the ontology and `new <id>`; a choice writes the code entry, a new quantity
+  and the value of a literal as one undo step, and the row goes under its quantity. The batch verb
+  `describe-name <name> [<quantity> | new:<id>]` does the same. *DATA.md; design*
 
 ## 5. Coverage
 

@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.42 (2026-12-20), the Interface dock of a program and of an architecture implemented (stage 8f, `EDIT-PROJ-16..18`): a note at the pointer tells why nothing is inserted (no status bar), a method without arguments leaves the cursor after the parentheses, a double click of a read-only tab shows the uses; 0.41 (2026-12-20), the interface of a program and of an architecture, the aliases of the events specified (stage 8f, `EDIT-PROJ-16..18`, PROG-5); 0.40 (2026-12-20), the Devices and the Circuit view implemented (stage 8e, `EDIT-ARCH-35..37`): the hidden contacts exactly, the lines of two devices joined without a board, Delete of a hidden item; 0.39 (2026-12-20), the components of a board and the ports on its pins implemented (stage 8d, `EDIT-ARCH-32..34`, `EDIT-PROJ-15`): the timers added by a double click, the settings of a built-in in the sync; 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.43 (2026-12-20), the names of the programs (stage 8g): PROG-6 of a name declared nowhere, ProgramNames, the constants of the data written before an action of a platform plugin and kept in the program, the fixes of the findings; 0.42 (2026-12-20), the Interface dock of a program and of an architecture implemented (stage 8f, `EDIT-PROJ-16..18`): a note at the pointer tells why nothing is inserted (no status bar), a method without arguments leaves the cursor after the parentheses, a double click of a read-only tab shows the uses; 0.41 (2026-12-20), the interface of a program and of an architecture, the aliases of the events specified (stage 8f, `EDIT-PROJ-16..18`, PROG-5); 0.40 (2026-12-20), the Devices and the Circuit view implemented (stage 8e, `EDIT-ARCH-35..37`): the hidden contacts exactly, the lines of two devices joined without a board, Delete of a hidden item; 0.39 (2026-12-20), the components of a board and the ports on its pins implemented (stage 8d, `EDIT-ARCH-32..34`, `EDIT-PROJ-15`): the timers added by a double click, the settings of a built-in in the sync; 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -1214,9 +1214,12 @@ findings `{rule, severity, file, element, line, column, message}`.
 | PROG-4 | warning | a program out of sync with the architecture that runs it: an instance missing (an information when the program does not use it), of another type or value, a setting of a built-in of another value, an instance the architecture has not, a timer, a port or a used built-in its board has not; the row of Sync Configuration... tells the two values |
 | PROG-5 | error | an alias that is no C identifier, is an event of the platform, of `events/` or a reserved name, is given twice, names another alias, several events or an event nothing raises (the nearest named); a trigger with it has no PROG-3 of its own |
 | PROG-5 | warning | an alias no trigger uses |
+| PROG-6 | warning | a name the code uses that nothing declares: no word of the language, no declaration of the program (a variable, a parameter, a type, a constant of an enum, a macro, a label), no line of `constants`, no code name of a data description of its project, no module, instance or alias, no name the platform gives (`names` of its description, hsm-to-c); a name called (`f(`) and a member (`a.b`, `a->b`) are left to the compiler; the nearest known name is told; the fix *Describe in the Data* |
 | DATA-1..15 | of the rule | the rules of a data description and of the records ([DATA.md](DATA.md), Checks); DATA-10 and DATA-11 are reported in the program |
 
-* Without a description of the platform ARCH-11..14, `arch-board`, PROG-2..4 and the events of PROG-5 are left out.
+* Without a description of the platform ARCH-11..14, `arch-board`, PROG-2..4, PROG-6 and the events of PROG-5 are left out.
+* PROG-6 is a warning: the headers of the platform are not read, the compiler has the last word. It is told in a
+  program of C.
 * DATA-15 is told where a record is seen, not by F7 (DATA.md). PROG-4, DATA-10 and DATA-11 need a project: F7
   in a program compares it with the architectures and the data of its project, F7 in a data description
   tells the programs that differ from it.
@@ -1258,6 +1261,22 @@ value of its quantity; the rules of the format are its own (DATA-1..3, 13).
    │    └─► DataStoresModel ─► DataPropertiesView        ─┘
    ◄─ replaceRanges(ranges, label) ◄─ JsonEdit ◄─ DataEdit: the edits by name and their refusals,
       one undo step                                         of the cells and of the batch verbs
+```
+
+**ProgramNames** (`program_names.h`). The names of the programs of a project that no data
+description has, without a GUI: the lines of `constants`, the variables of C declared outside the
+functions, the columns printed, the names declared nowhere (PROG-6); each with what is proposed for it
+(DATA.md, The names of the programs). `ProgramCode` gives the names; the known ones are its
+declarations, the words of the language, the context of the program and the `names` of its platform.
+
+```
+ ProjectFiles ─► the programs ─► ProgramCode: used, declared, constants, columns, known
+      │                                   │
+      ├─► the data descriptions ──────────┼─► ProgramNames ─┬─► the rows In the programs (DataTableModel)
+      ├─► OntologySymbols: the new symbols┘   + proposals   ├─► PROG-6 (ProjectChecks)
+      └─► SyncEngine: the rows DATA-10 ─┬─► Sync Configuration..., F7 *Write the Constants*
+                                        └─► before a platform plugin: writeConstants(), one undo step
+ CyberiadaSMModel::updateCommentBody ◄─ the guard of the window: the lines of the data kept, a note
 ```
 
 * `DataEdit` (`data_edit.h`) knows the rules of the format (a kind without a value, a renamed id), `JsonEdit`
@@ -1487,6 +1506,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 8d | the components of a board, gray until added (The components of a board, `EDIT-ARCH-32..34`): 8d1 the port drivers of hsm-to-c (`digital-in`, `digital-out`, `analog-in`, `pwm-out`) with their tests, the devices over the ports (hsm-to-c D40); 8d2 the built-ins and the timers on the board, their sync and checks; 8d3 the ports on the pins; done | 8c |
 | 8e | the Devices and the Circuit view (The two views, `EDIT-ARCH-35..37`); done | 8d |
 | 8f | the Interface dock and the aliases (The interface of a program, `EDIT-PROJ-16..18`): 8f1 `CGML_COMPONENT aliases` in hsm-to-c (D41); 8f2 the aliases in the context, PROG-5, the verbs, the dump; 8f3 the dock of a program; 8f4 of an architecture; done | 6, 7c, 8c |
+| 8g | the names of the programs (DATA.md, `EDIT-DATA-17`, `EDIT-PROJ-19`): 8g1 `names` of the platforms in hsm-to-c; 8g2 the known names of `ProgramCode`, PROG-6, DATA-2 of the case, `ProgramNames`, the constants written and kept, the verbs, the dumps; 8g3 the rows In the programs of the table; 8g4 the constants before a platform plugin, the fixes of the findings | 7c, 7d, 8b |
 
 Proposed, each to be designed before it is planned:
 

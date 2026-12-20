@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+**Document version:** 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
 session protocol 2 (`line`); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
@@ -600,11 +600,17 @@ hsm-to-c/plugin.json
 
 * Each folder named holds a folder per platform with its `platform.json`; the format is the one of
   hsm-to-c (`docs/SPECIFICATION.md`, The Platform). The editor reads `id`, `language`, `board`,
-  `components`, `drivers`, `instances`, `inputEvents` and `ignore`, and skips the others.
+  `components`, `drivers`, `instances`, `inputEvents`, `ignore` and `names` (the identifiers the
+  code of a program may use, `CYB_*` a prefix), and skips the others.
 * The folders lie in the plugin directory; a missing one or one outside it is a warning.
 * The first description of a platform wins, in the order of the search path. The platforms count
   as the languages do: while the plugin is enabled, read at start, on Rescan and after a switch.
 * A plugin with `platforms` may have no action. An editor before the platforms ignores the field.
+* Before each action of a plugin with `platforms` on a program of a project, the editor writes the
+  constants of the data the program uses into its `CGML_COMPONENT constants`, as one undo step after
+  the metainformation (see Metainformation) and before the save of a `save` action: `${input}` and
+  `${document}` carry them. The output of the plugin tells each line written
+  (`EDIT-PROJ-19`, `docs/DATA.md`, The names of the programs).
 
 ## Exit codes, errors, cancel
 

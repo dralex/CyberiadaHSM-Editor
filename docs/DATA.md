@@ -1,6 +1,6 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.9 (2026-12-18), the update of the data from the ontology implemented (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.8 (2026-12-18), the same specified; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
+**Document version:** 0.10 (2026-12-20), the names of the programs (stage 8g): a described constant is the data's, written into the programs before an action of a platform plugin and kept there; the names the programs have and the data has not listed in the table, bound to a quantity by one cell; the constants in upper case (DATA-2); the fixes of DATA-10 and DATA-11; 0.9 (2026-12-18), the update of the data from the ontology implemented (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.8 (2026-12-18), the same specified; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
 of the records, the intervals, the batch verb `plot`; 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
 DATA-15 implemented (stage 7e): the lines of a device exact, the scale of a column, the import; 0.4
 (2026-12-17), the table, the Properties and the batch verbs implemented (stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
@@ -123,10 +123,13 @@ the nearest integer for an integer type, with the C suffix of the type:
 The sizes of the types are the platform's (hsm-to-c `platform.json`): `int` has 16 bits on
 the Arduino Uno and 32 bits on the micro:bit.
 
-* **Constants go in.** The sync writes each constant as a line of the open
+* **Constants go in.** The editor writes each constant as a line of the open
   `CGML_COMPONENT constants` (hsm-to-c: a `#define` in `cyb_config.h`) of every program of the
-  project that uses its name in its texts. A constant of an `observed` or `derived` quantity
-  is an error: there is no value to write.
+  project that uses its name in its texts (The names of the programs). A constant of an
+  `observed` or `derived` quantity is an error: there is no value to write.
+* **Constants are in upper case** (`SAMPLE_MS`): a constant is a macro of C, and a lowercase
+  one would replace each identifier of its name in the generated code (`pin` that of
+  `in15.pin`). Another case is a warning (DATA-2).
 * **Variables come out.** The author declares a variable in the program (`long k_uv =
   K_UV_DEFAULT;`); the registry says what it holds, for the checks now and for the logging,
   the traces and the simulation of the data screen later.
@@ -135,8 +138,67 @@ the Arduino Uno and 32 bits on the micro:bit.
 * **Columns are recorded.** A column is a name the program prints in the header of a table
   (`hal_println("# t_ms;N;U_mV")`); its entry gives the quantity and the unit of the values,
   copied into the header of every record. The editor proposes the entries from the names
-  `<symbol>_<unit>` (`U_mV`: `U` in `mV`).
+  `<symbol>_<unit>` (`U_mV`: `U` in `mV`, The names of the programs).
 * Only scalars; arrays (`PERIODS`) stay with the author.
+
+## The names of the programs
+
+The author writes the code; the editor finds the names in it. Each name has one owner.
+
+```
+ program code ──► the names: used, declared, the lines of CGML_COMPONENT constants, the columns
+                     │                          + the data descriptions + the platform (names, modules, instances)
+     ┌───────────────┼──────────────────────────────┬────────────────────────────────────┐
+ described in a data description          written in the program only          used, declared nowhere
+ the DATA owns it: a constant's line      the PROGRAM owns it: a grey row      PROG-6 at the code (ARCH.md),
+ is written into the program, kept        In the programs of the table,        a grey row too
+ there as the data has it                 bound to a quantity by one cell
+```
+
+**A described constant** is a code entry `constant` of a quantity with a value; a program that
+uses its name gets its line.
+
+* **When.** Before each action of a plugin that brings platforms (`platforms` of `plugin.json`:
+  the check, the build, the run, the export of hsm-to-c) on a program of C in a project, as one
+  undo step; the output of the plugin tells each line written. Sync Configuration... writes them
+  too, and F7 tells a program behind (DATA-10) with the fix *Write the Constants*.
+* **Kept.** The line is the data's. An edit of the component that changes or removes it keeps the
+  data's line, and a note at the pointer tells where the value is changed (`SAMPLE_MS is of
+  data.json: T = 10 ms`); the tooltip of the component lists such lines. The other lines of the
+  component stay the author's.
+* A constant the data cannot write (no value, DATA-5; out of its type, DATA-7; two values) is left
+  as the program has it.
+
+**In the programs.** The table of a data description ends with a grey group of the names that the
+programs of the project have and no data description of the project has:
+
+| Name | Proposed role | Proposed type | Value |
+|---|---|---|---|
+| a line of `constants` | `constant` | of the suffix of its literal: `10U` unsigned, `4883L` long, `4.88f` float, `4.88` double, `10` int | the literal |
+| a variable of C the program declares outside the functions, a scalar | `variable` | of the declaration | – |
+| a column the program prints (`# t_ms;N;U_mV`) | `column` | – | – |
+| a name declared nowhere (PROG-6) | `constant` in upper case, else `variable` | `long` | – |
+
+* **The unit and the scale** come from the parts of the name after the first `_`, from the last: a
+  unit of the format matched without case, the one with more lowercase letters first (`MS` ms,
+  `UV` uV, `MV` mV), or `X<number>`, a scale (`DIV_X1000`).
+* **The quantity** proposed is the one whose id or symbol is the first part of the name without
+  case (`K_UV_DEFAULT`, `k_uv`: `k`); else a symbol the ontology introduces that no quantity has
+  (Update Data...); else a new quantity named by the first part.
+* **Binding.** The cell Kind of the row shows `→ k`, grey. Its list has the proposed quantity
+  first, the quantities of the description, the new symbols of the ontology (`T (ontology)`) and
+  `new <id>`. A choice writes, as one undo step of the table:
+  * the code entry with the role and the type proposed; its unit and scale when they differ from
+    the quantity's and from 1;
+  * a new quantity: as Update Data... adds it for a symbol of the ontology, else with the unit
+    proposed and the kind `given` for a constant, `observed` for a variable or a column;
+  * of a constant, the value of the literal (`quantityValue`) when the quantity has none and takes
+    one: `given`, `measured`, `method` without `from`.
+  From then on the data owns the value; a literal it gives another is written over.
+* The column Programs shows the programs that have the name; a click opens one at the element.
+* **Variables** stay the author's: DATA-11 of a name not declared has the fix *Declare in Global
+  Initialization*, which adds `<type> <name>;` to the formal comment `Global Initialization` of the
+  machine (hsm-to-c), made when the machine has none.
 
 ## Records
 
@@ -311,6 +373,8 @@ one document.
 * A value that cannot be taken (an id in use, a text for a number) keeps the cell open with the
   reason; a click elsewhere leaves the cell as it was.
 * The cells with findings are marked by Check until the next edit, the message in the tooltip.
+* The table ends with the grey group *In the programs*: the names the programs have and the data
+  has not, each bound to a quantity by its cell Kind (The names of the programs).
 
 **The text stays the author's.** An edit of the table changes only the characters of its value,
 as one undo step. A new member goes after the last one of its object, written as its neighbours
@@ -347,12 +411,13 @@ that name it. A store removed keeps its records on the disk.
 | `new-quantity <id>`, `rename-quantity <id> <new id>` | |
 | `set-quantity <id> <field> [<value>]` | a field of the format (`tex`, `kind`, `range` ...), `value` as its cell takes it; without a value the field is removed |
 | `new-code <name> <quantity> <role> [<type>]`, `rename-code <name> <new name>`, `set-code <name> <field> [<value>]` | |
+| `describe-name <name> [<quantity> \| new:<id>]` | binds a row of *In the programs* as its cell Kind does: to the quantity, to a new one, else to the one proposed |
 | `new-store <id> <driver> <path>`, `rename-store <id> <new id>`, `set-store <id> <field> <value>`, `default-store <id>` | |
 | `delete-quantity <id>`, `delete-code <name>`, `delete-store <id>` | |
 | `project update-data [dry-run] [<quantity>...]` | Update Data...: prints the rows (`== data from the ontology`, or `none`): `[x] <file> <quantity> <change>: <now> -> <new> (<section>)`, `[ ]` not ticked, `[-]` one that cannot be applied, with its reason, `[ ] new <symbol>: <id> <kind> <value> <unit> (<section>)`; without `dry-run` applies the ticked changes, or those of the quantities named |
 | `project add-quantity <symbol> [kind=<kind>] [unit=<unit>] [value=<value>] [id=<id>] [title="..."] [to=<file>]` | adds one of the new quantities with what the text proposes, to the first data description or to the file |
 | `undo`, `redo` | of the active tab, one step |
-| `--dump` of a table tab | `== data`: the rows as shown, the greyed texts in brackets, the programs of each code name with their state; `== properties`: the format and the stores |
+| `--dump` of a table tab | `== data`: the rows as shown, the greyed texts in brackets, the programs of each code name with their state, then the rows of *In the programs*; `== properties`: the format and the stores |
 
 ## The data from the ontology
 
@@ -531,7 +596,7 @@ until the next edit.
 | Rule | Severity | Finding |
 |---|---|---|
 | DATA-1 | error | the JSON; the schema: the format, a missing required field, a field of another JSON type, an unknown kind, a role, a type or a storage; a code entry of no quantity of the file; a `value` of an `observed` or `derived` quantity; a `from` of a quantity that is not `given`, or together with `value`; an unknown field is a warning |
-| DATA-2 | error | an id or a code name that is not a formal name; a quantity id, a symbol or a code name used twice in the project |
+| DATA-2 | error | an id or a code name that is not a formal name; a quantity id, a symbol or a code name used twice in the project; a warning: a constant whose code name has a lowercase letter |
 | DATA-3 | error | an unknown unit; a code unit of another dimension than its quantity's; a `from` parameter of another dimension |
 | DATA-4 | error | `from` naming an element or a parameter no architecture of the project has; a short `from` whose element several of them have; a file that is not an architecture of the project |
 | DATA-5 | error | a constant of a quantity without a value |
@@ -539,8 +604,8 @@ until the next edit.
 | DATA-7 | warning | an overflow: a constant's literal, or a variable over its quantity's `range`, out of its type on the platform |
 | DATA-8 | warning | a rounding: the literal differs from the value by more than its `uncertainty` |
 | DATA-9 | warning | a missing `source` file; a missing `ontology` file or anchor; the symbol absent from that section |
-| DATA-10 | warning | a program out of sync: a constant it uses missing or of another value |
-| DATA-11 | warning | a variable the programs do not declare with its type (the text `long k_uv` in a C program) |
+| DATA-10 | warning | a program out of sync: a constant it uses missing or of another value; the fix *Write the Constants* |
+| DATA-11 | warning | a variable the programs do not declare with its type (the text `long k_uv` in a C program); of one not declared, the fix *Declare in Global Initialization* |
 | DATA-12 | info | a constant no program uses |
 | DATA-13 | error | a store with an unknown driver or a missing `path` |
 | DATA-14 | warning | a `record:` source naming no record of its store, or a store the description has not |
