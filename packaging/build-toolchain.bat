@@ -12,9 +12,9 @@ rem
 rem Order: libhtreegeom -> libcyberiadaml -> libcyberiadamlpp -> (libcyberiadamlpp-py
 rem        + cyberiadaml-py + the python packages) -> QtPropertyBrowser
 rem        -> CyberiadaHSM-Editor
-rem The python packages are hsm-dispatcher, hsm-to-python, cybersphere-hsm-maker and
-rem fa-dispatcher (cybersphere-agents and lapki-compiler-plugin are not in the Windows
-rem release); they and cyberiadaml-py
+rem The python packages are hsm-dispatcher, hsm-to-python, hsm-to-c (with the wheel of
+rem hsm-dispatcher-c), cybersphere-hsm-maker and fa-dispatcher (cybersphere-agents and
+rem lapki-compiler-plugin are not in the Windows release); they and cyberiadaml-py
 rem are .zip + pip wheel; on Windows the
 rem packages read the diagrams with the pure-Python cyberiadaml-py, which pip
 rem installs with them, so they need no binary module. The python binding is an
@@ -225,6 +225,8 @@ if "%PYTHON%"=="1" (
   call :build_pydeb hsm-dispatcher-py     %BRANCH% || exit /b 1
   call :build_pydeb cybersphere-hsm-maker %BRANCH% || exit /b 1
   call :build_pydeb hsm-to-python         %BRANCH% || exit /b 1
+  call :build_pydeb hsm-dispatcher-c      %BRANCH% wheel || exit /b 1
+  call :build_pydeb hsm-to-c              %BRANCH% || exit /b 1
   call :build_pydeb fa-dispatcher-py      %BRANCH% || exit /b 1
 )
 if "%EDITOR%"=="0" goto editor_done
@@ -346,8 +348,28 @@ for %%F in ("%VCPKG_INST%\bin\*.dll") do (
 rem the editor does not embed python: drop the python runtime pulled in by pybind11
 del /Q "%STAGE%\python*.dll" >nul 2>&1
 
+rem the element library, the system folder next to the exe (ELEMENTS.md)
+xcopy /E /I /Y /Q "%DIR%\elements" "%STAGE%\share\cyberiada-pro\elements" >nul || ( echo error: the element library is not copied from %DIR%\elements & exit /b 1 )
+
+rem the docs, the copyright and the licences of the bundled parts, as in the MinGW zip;
+rem PLATFORM-TOOLS.txt: what to install for the platforms of hsm-to-c
+copy /Y "%DIR%\README.md" "%STAGE%\" >nul
+copy /Y "%DIR%\LICENSE" "%STAGE%\" >nul
+copy /Y "%DIR%\debian-copyright" "%STAGE%\COPYRIGHT" >nul
+for %%L in (md4c jkqtmathtext jkqtplotter xits) do mkdir "%STAGE%\licenses\%%L"
+copy /Y "%DIR%\3rdparty\md4c\LICENSE.md" "%STAGE%\licenses\md4c\" >nul
+copy /Y "%DIR%\3rdparty\jkqtmathtext\LICENSE" "%STAGE%\licenses\jkqtmathtext\" >nul
+copy /Y "%DIR%\3rdparty\jkqtplotter\LICENSE" "%STAGE%\licenses\jkqtplotter\" >nul
+copy /Y "%DIR%\3rdparty\jkqtmathtext\jkqtmathtext\resources\xits\OFL.txt" "%STAGE%\licenses\xits\" >nul
+if exist "%SOURCES%\hsm-to-c\docs\INSTALL.md" copy /Y "%SOURCES%\hsm-to-c\docs\INSTALL.md" "%STAGE%\PLATFORM-TOOLS.txt" >nul
+
+rem the version of the zip name: project(CyberiadaPro VERSION x.y.z ...)
+set "VERSION="
+for /f "tokens=3" %%V in ('findstr /b /c:"project(CyberiadaPro VERSION " "%DIR%\CMakeLists.txt"') do set "VERSION=%%V"
+if not defined VERSION ( echo error: cannot read the editor version from %DIR%\CMakeLists.txt & exit /b 1 )
+
 rem zip the folder (fonts and icons are compiled into Qt resources)
-powershell -NoProfile -Command "Compress-Archive -Force -Path '%STAGE%' -DestinationPath '%OUT%\cyberiada-pro-1.0.0-win64.zip'" || exit /b 1
+powershell -NoProfile -Command "Compress-Archive -Force -Path '%STAGE%' -DestinationPath '%OUT%\cyberiada-pro-%VERSION%-win64.zip'" || exit /b 1
 exit /b 0
 
 rem ---------------------------------------------------------------------------
@@ -427,18 +449,20 @@ powershell -NoProfile -Command "Compress-Archive -Force -Path '%PYSTAGE%' -Desti
 exit /b 0
 
 rem ---------------------------------------------------------------------------
-rem :build_pydeb  name  branch
+rem :build_pydeb  name  branch  [wheel]
 rem a distribution-independent python package (cyberiadaml-py, hsm-dispatcher,
-rem hsm-to-python, cybersphere-hsm-maker, fa-dispatcher-py):
+rem hsm-to-python, hsm-to-c, cybersphere-hsm-maker, fa-dispatcher-py):
 rem LANGUAGES NONE, nothing to compile. Produces a .zip (its files, incl. the editor
 rem plugin under share/cyberiada-pro/plugins/<id>) and a pip wheel (console-script .exe
 rem shims + the plugin data-files). The wheel of cyberiadaml-py needs Python 3.8.1+, and
 rem pip fetches its build backend (poetry-core). Tests run on the Linux tier (they need
-rem the binding + pytest); here we only produce the Windows artifacts.
+rem the binding + pytest); here we only produce the Windows artifacts. "wheel": only the
+rem wheel (hsm-dispatcher-c, C sources: its CMake build is a test).
 rem ---------------------------------------------------------------------------
 :build_pydeb
 set "REPO=%~1"
 set "REPO_BRANCH=%~2"
+set "ONLY_WHEEL=%~3"
 set "DIR=%SOURCES%\%REPO%"
 echo.
 echo == %REPO%
@@ -450,6 +474,7 @@ if "%PULL%"=="1" (
   git -C "%DIR%" pull --quiet --ff-only origin %REPO_BRANCH% || exit /b 1
 )
 
+if /I "%ONLY_WHEEL%"=="wheel" goto pydeb_wheel
 set "BDIR=%DIR%\build-win"
 cmake -S "%DIR%" -B "%BDIR%" -DCMAKE_INSTALL_PREFIX="%PREFIX_CM%" || exit /b 1
 pushd "%BDIR%"
@@ -457,6 +482,7 @@ cpack -G ZIP || ( popd & exit /b 1 )
 popd
 copy /Y "%BDIR%\*.zip" "%OUT%\" >nul
 
+:pydeb_wheel
 rem the arch-independent pip wheel (needs python + pip on PATH)
 python -m pip wheel --no-deps --wheel-dir "%OUT%" "%DIR%" || exit /b 1
 exit /b 0
