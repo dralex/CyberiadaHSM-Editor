@@ -1,0 +1,5 @@
+# a double click on a junction (EDIT-ARCH-10): of three wires nothing changes; its third wire gone,
+# the two others are joined into one
+double-click 300 -225
+delete n0-ledRed:anode
+double-click 300 -225

@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -338,6 +338,8 @@ the blocks are opened by their icons.
 * The architecture icon marks the architectures everywhere the program icon marks the machines:
   the root of the tree; its page (`document-new-arch`) is File > New > Architecture... and its button
   on the main toolbar (`EDIT-UI-10`).
+* A junction has its own icon in the tree and the Properties (`images/junction.svg`): the dot over its
+  wires, as on the button of its tool.
 
 ## Input
 
@@ -347,6 +349,7 @@ the blocks are opened by their icons.
 | the Wire tool: press on a port or a junction, clicks for the bends, a click on a port, a junction or a wire | a connection; a click on the block it starts from is no bend; each segment is horizontal or vertical (the longer axis of the move); ending on a wire makes a junction there; Esc cancels; a port of a kind that cannot be wired (ARCH-10) refuses the end, the reason in the tooltip |
 | the Junction tool, a click on a wire | places a junction there and breaks the wire into two connections meeting at it |
 | drag a junction | moves it; its wires re-route their end segments |
+| a double click on a junction | of two wires: removed, the two joined into one; of fewer or more nothing changes, the reason in the tooltip |
 | drag an element | moves it with its ports; the wires keep their ends and re-route their end segments to stay orthogonal; dropped into a level band it becomes its child, out of the bands the root's |
 | drag a comment | as an element, into or out of a band |
 | drag a level by its title | moves the band with its content |

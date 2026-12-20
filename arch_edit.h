@@ -120,6 +120,8 @@ public:
     bool newLevel(const QString& kind, const QString& time, double top, double height, const QString& name,
                   QString* error, QString* created = nullptr);
     bool remove(const QString& id, QString* error);
+    // the junction of two wires removed, the two joined into one; of fewer or more it is refused
+    bool joinWires(const QString& junction, QString* error, QString* joined = nullptr);
 
     // a readable board of the library, or none (an empty type); the reason in error, else
     static bool isBoard(const QString& type, QString* error);

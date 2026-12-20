@@ -717,6 +717,23 @@ bool CyberiadaSMEditorScene::archMove(QGraphicsSceneMouseEvent* event)
     return false;
 }
 
+bool CyberiadaSMEditorScene::archDoubleClick(QGraphicsSceneMouseEvent* event)
+{
+    if (!layoutOfArch || currentTool != ToolType::Select || readOnly()) return false;
+    const QPointF p = event->scenePos();
+    for (QGraphicsItem* item : items(p)) {
+        ArchJunctionItem* junction = dynamic_cast<ArchJunctionItem*>(item);
+        if (!junction) continue;
+        // the items are made again: the junction is gone after the edit
+        const QString id = QString::fromStdString(junction->getElement()->get_id());
+        QString error, wire;
+        if (ArchEditor(model, ArchElementItem::metrics()).joinWires(id, &error, &wire)) archSelect(QStringList() << wire);
+        else archDrag.refused = error;
+        return true;
+    }
+    return false;
+}
+
 bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
 {
     if (!layoutOfArch) return false;
@@ -730,6 +747,10 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
         QPointF delta = archOnGrid(p - drag.press, mods);
         archDrag = ArchDrag();
         archDropPreview();
+        if (!drag.refused.isEmpty()) {
+            archRefused(drag.refused, p);
+            return true;
+        }
         // a press and release in place only selects, on a link icon opens its file
         bool moved = drag.moved || QLineF(p, drag.press).length() >= QApplication::startDragDistance();
         if (drag.kind == ArchDrag::WireEnd) {

@@ -1408,7 +1408,8 @@ void CyberiadaSMEditorScene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* eve
         GestureLog::instance().logGesture("double-click " + logPoint(event->scenePos()) +
                                           logMods(event->modifiers()));
     }
-    QGraphicsScene::mouseDoubleClickEvent(event);
+    if (event->button() == Qt::LeftButton && archDoubleClick(event)) event->accept();
+    else QGraphicsScene::mouseDoubleClickEvent(event);
     if (event->button() == Qt::LeftButton) {
         GestureLog::instance().leaveGesture();
     }

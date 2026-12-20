@@ -270,6 +270,8 @@ private:
     bool  archPress(QGraphicsSceneMouseEvent* event);
     bool  archMove(QGraphicsSceneMouseEvent* event);
     bool  archRelease(QGraphicsSceneMouseEvent* event);
+    // on a junction: its two wires joined into one (EDIT-ARCH-10)
+    bool  archDoubleClick(QGraphicsSceneMouseEvent* event);
     // Esc: the gesture in progress dropped; true when there was one
     bool  archCancel();
     void  archRefused(const QString& reason, const QPointF& at);
@@ -314,6 +316,8 @@ private:
         QString link;
         // the board of the + under the press: a release in place adds a timer (EDIT-ARCH-32)
         QString addsPart;
+        // why a double click was refused: shown at its release, which hides a tooltip
+        QString refused;
     } archDrag;
     struct ArchWireDraw {
         bool active = false;

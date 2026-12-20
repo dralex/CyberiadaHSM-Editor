@@ -182,7 +182,7 @@ CyberiadaSMModel::CyberiadaSMModel(QObject *parent):
 	icons[Cyberiada::elementArchitecture] = QIcon(":/Icons/images/arch-root.png");
 	icons[Cyberiada::elementArchElement] = icons[Cyberiada::elementSimpleState];
 	icons[Cyberiada::elementPort] = icons[Cyberiada::elementEntryPoint];
-	icons[Cyberiada::elementJunction] = icons[Cyberiada::elementChoice];
+	icons[Cyberiada::elementJunction] = QIcon(":/Icons/images/junction.png");
 	icons[Cyberiada::elementLevel] = icons[Cyberiada::elementCompositeState];
 	icons[Cyberiada::elementConnection] = icons[Cyberiada::elementTransition];
 	// the greyed SM icon marks a state machine with no geometry, not drawn on the

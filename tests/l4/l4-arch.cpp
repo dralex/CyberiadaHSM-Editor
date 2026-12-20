@@ -25,8 +25,10 @@
 #include <QDir>
 #include <QTemporaryDir>
 #include <QGraphicsSceneMouseEvent>
+#include <QGraphicsView>
 #include <QPainter>
 #include <QSignalSpy>
+#include <QToolTip>
 #include "cyberiadasm_model.h"
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_editor_arch_items.h"
@@ -93,6 +95,8 @@ private slots:
 	void test_rewire();
 	void test_wire_handles();
 	void test_drag_preview();
+	void test_junction_double_click();
+	void test_junction_icon();
 	void test_grid();
 	void test_resize();
 	void test_resize_zones();
@@ -1058,6 +1062,91 @@ void TestArch::test_drag_preview()
 	for (double zoom : zooms) QVERIFY(share(a, b, zoom) > dashes);
 	mouse(&canvas, QEvent::GraphicsSceneMouseRelease, press);
 	settings.overrideSnapMode(mode);
+}
+
+// EDIT-ARCH-10: a double click removes a junction of two wires alone, joining them
+void TestArch::test_junction_double_click()
+{
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument("diagrams/arch-min.graphml"));
+	canvas.loadScene();
+	auto doubleClick = [&canvas](const QPointF& at) {
+		mouse(&canvas, QEvent::GraphicsSceneMousePress, at);
+		mouse(&canvas, QEvent::GraphicsSceneMouseRelease, at);
+		mouse(&canvas, QEvent::GraphicsSceneMouseDoubleClick, at);
+		mouse(&canvas, QEvent::GraphicsSceneMouseRelease, at);
+	};
+	auto wires = [&edited]() { return edited.rootDocument()->find_elements_by_type(Cyberiada::elementConnection).size(); };
+	auto wire = [&edited](const char* id) { return static_cast<const Cyberiada::Connection*>(edited.idToElement(id)); };
+	QSignalSpy refused(&canvas, &CyberiadaSMEditorScene::archEditRefused);
+	// of four wires: refused with its reason, seen after the button is up, nothing changed
+	const size_t before = wires();
+	QGraphicsView window(&canvas);
+	window.resize(700, 500);
+	window.show();
+	QVERIFY(QTest::qWaitForWindowExposed(&window));
+	const QPoint j1 = window.mapFromScene(canvas.archLayout()->junction("j1"));
+	QTest::mouseClick(window.viewport(), Qt::LeftButton, Qt::NoModifier, j1);
+	QMouseEvent second(QEvent::MouseButtonDblClick, j1, window.viewport()->mapToGlobal(j1), Qt::LeftButton,
+	                   Qt::LeftButton, Qt::NoModifier);
+	QApplication::sendEvent(window.viewport(), &second);
+	QTest::mouseRelease(window.viewport(), Qt::LeftButton, Qt::NoModifier, j1);
+	QCOMPARE(refused.count(), 1);
+	QVERIFY(QToolTip::isVisible());
+	QCOMPARE(QToolTip::text(), refused.first().first().toString());
+	QToolTip::hideText();
+	QCOMPARE(refused.first().first().toString(), QString("only a junction of two wires is joined into one, 'j1' has 4"));
+	QVERIFY(edited.idToElement("j1"));
+	QCOMPARE(wires(), before);
+	QCOMPARE(edited.undoStack()->count(), 0);
+	// a wire broken in two and joined again: one undo step, the first wire kept and selected
+	ArchEditor editor(&edited, ArchElementItem::metrics());
+	QString error, made;
+	const QPolygonF route = canvas.archLayout()->wire("w6")->route;
+	const QPointF at = (route[0] + route[1]) / 2;
+	const std::string target = wire("w6")->target_element_id();
+	QVERIFY(editor.newJunction(at, &error, &made));
+	QCOMPARE(wires(), before + 1);
+	// another tool and a read-only document leave it
+	canvas.setCurrentTool(ToolType::Pan);
+	doubleClick(at);
+	canvas.setCurrentTool(ToolType::Select);
+	edited.setReadOnlyFlag(true);
+	doubleClick(at);
+	edited.setReadOnlyFlag(false);
+	QVERIFY(edited.idToElement(made));
+	doubleClick(at);
+	QCOMPARE(refused.count(), 1);
+	QVERIFY(!edited.idToElement(made));
+	QCOMPARE(wires(), before);
+	QCOMPARE(wire("w6")->source_element_id(), std::string("R2:2"));
+	QCOMPARE(wire("w6")->target_element_id(), target);
+	QCOMPARE(canvas.selectedItems(), QList<QGraphicsItem*>() << canvas.getMap().value("w6"));
+	QCOMPARE(edited.undoStack()->count(), 2);
+	edited.undoStack()->undo();
+	QVERIFY(edited.idToElement(made));
+	// one wire left at it: not removed, and no other element or wire is joined
+	QVERIFY(editor.remove("w6", &error));
+	QVERIFY(!editor.joinWires(made, &error));
+	QCOMPARE(error, QString("only a junction of two wires is joined into one, '%1' has 1").arg(made));
+	QVERIFY(!editor.joinWires("R1", &error) && !editor.joinWires("w1", &error));
+	QCOMPARE(error, QString("no junction 'w1'"));
+}
+
+// EDIT-ARCH-21: a junction has an icon of its own in the tree and in the Properties
+void TestArch::test_junction_icon()
+{
+	const QSize size(16, 16);
+	auto image = [this, size](Cyberiada::ElementType type) { return model->getElementIcon(type).pixmap(size).toImage(); };
+	const QImage junction = image(Cyberiada::elementJunction);
+	QVERIFY(!junction.isNull());
+	QVERIFY(junction != image(Cyberiada::elementChoice));
+	// the dot in the middle, nothing above it
+	QVERIFY(qAlpha(junction.pixel(junction.rect().center())) > 200);
+	QCOMPARE(qAlpha(junction.pixel(junction.width() / 2, 0)), 0);
+	const QModelIndex index = model->elementToIndex(model->idToElement("j1"));
+	QCOMPARE(model->data(index, Qt::DecorationRole).value<QIcon>().pixmap(size).toImage(), junction);
 }
 
 // EDIT-ARCH-23: what is dropped with snap on lies on the grid and is drawn there

@@ -1,0 +1,73 @@
+== document
+LocalDocument: {Document: {id: '', name: 'Светофор', geometry format: qt, meta: {name: 'Светофор', cyberiadaEditorView: '1.4641 -1067 -712', geometry: 'full'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Светофор
+
+cyberiadaEditorView/ 1.4641 -1067 -712
+
+geometry/ full'}, Element: {id: 'board', name: 'board', records: {'type': 'arduino-uno-r3', 'run': 'semaphore.graphml'}, geometry: (-10.6095; 29.9999; 428.781; 186.406), elements: {Port: {id: 'board:GND', name: 'GND', geometry: (148.424; 93.2032)}, Port: {id: 'board:D2', name: 'D2'}, Port: {id: 'board:D3', name: 'D3', geometry: (-100.049; -93.203)}, Port: {id: 'board:D4', name: 'D4', geometry: (-71.4634; -93.203)}}}, Element: {id: 'led_green', name: 'led_green', records: {'type': 'led', 'color': 'green'}, geometry: (-240; -310; 151.063; 80), elements: {Port: {id: 'led_green:cathode', name: 'cathode', geometry: (75.531; 12.5)}, Port: {id: 'led_green:anode', name: 'anode', geometry: (-75.5315; 12.5)}}}, Element: {id: 'led_yellow', name: 'led_yellow', records: {'type': 'led', 'color': 'yellow'}, geometry: (-14.9998; -310; 151.063; 80), elements: {Port: {id: 'led_yellow:cathode', name: 'cathode', geometry: (75.531; 12.5)}, Port: {id: 'led_yellow:anode', name: 'anode', geometry: (-75.5315; 10)}}}, Element: {id: 'led_red', name: 'led_red', records: {'type': 'led', 'color': 'red'}, geometry: (210; -310; 151.063; 80), elements: {Port: {id: 'led_red:cathode', name: 'cathode', geometry: (-75.5315; 12.5)}, Port: {id: 'led_red:anode', name: 'anode', geometry: (75.531; 12.5)}}}, Junction: {id: 'n1', geometry: (75; -225)}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor', 'R': '100 Ohm'}, geometry: (-240; -160; 120; 80), elements: {Port: {id: 'R1:1', name: '1', geometry: (-60; 12.5)}, Port: {id: 'R1:2', name: '2'}}}, Element: {id: 'R2', name: 'R2', records: {'type': 'resistor', 'R': '100 Ohm'}, geometry: (-40; -160; 120; 80), elements: {Port: {id: 'R2:1', name: '1', geometry: (-60; 12.5)}, Port: {id: 'R2:2', name: '2', geometry: (60; 12.5)}}}, Element: {id: 'R3', name: 'R3', records: {'type': 'resistor', 'R': '100 Ohm'}, geometry: (210; -160; 120; 80), elements: {Port: {id: 'R3:1', name: '1', geometry: (-60; 12.5)}, Port: {id: 'R3:2', name: '2', geometry: (60; 12.5)}}}, Connection: {id: 'board:GND-ledRed:cathode', source: 'board:GND', target: 'n1', sp: (0; 0), tp: (0; 0), polyline: [ (0; 45), (162.185; 45), (162.185; -348.203) ]}, Connection: {id: 'n1-ledYellow:cathode', source: 'n1', target: 'led_yellow:cathode', sp: (0; 0), tp: (0; 0), polyline: [ (0; 0), (0; -47.5) ]}, Connection: {id: 'n1-ledGreen:cathode', source: 'n1', target: 'led_green:cathode', sp: (0; 0), tp: (0; 0), polyline: [ (-225; 0), (-225; -72.5) ]}, Connection: {id: 'R1:1-ledGreen:anode', source: 'R1:1', target: 'led_green:anode', sp: (0; 0), tp: (0; 0), polyline: [ (-25; 0), (-25; -150) ]}, Connection: {id: 'R2:1-ledYellow:anode', source: 'R2:1', target: 'led_yellow:anode', sp: (0; 0), tp: (0; 0), polyline: [ (0; -152.5) ]}, Connection: {id: 'ledRed:cathode-R3:1', source: 'led_red:cathode', target: 'R3:1', sp: (0; 0), tp: (0; 0), polyline: [ (-25; 0), (-25; 150) ]}, Connection: {id: 'board:D2-R1:2', source: 'board:D2', target: 'R1:2'}, Connection: {id: 'R2:2-board:D3', source: 'R2:2', target: 'board:D3', sp: (0; 0), tp: (0; 0), polyline: [ (12; 0), (12; 47.5), (-120.049; 47.5) ]}, Connection: {id: 'R3:2-board:D4', source: 'R3:2', target: 'board:D4', sp: (0; 0), tp: (0; 0), polyline: [ (-70; 0) ]}}}}, bounding rect: (-14.9998; -100; 601.063; 500)}, file: 'diagrams/arch-semaphore.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'board', pos: (-10.61; 30.00), rect: (-218.89; -97.70; 437.78; 195.41)}
+      Link: {program: 'semaphore.graphml', icon: (-168.23; 10.95)}
+      Port (virtual): {name: 'USB', pos: (-214.39; 0.00)}
+      Port (virtual): {name: 'D0', pos: (-185.81; -93.20)}
+      Port (virtual): {name: 'D1', pos: (-157.22; -93.20)}
+      Port (virtual): {name: 'D5', pos: (-42.88; -93.20)}
+      Port (virtual): {name: 'D6', pos: (-14.29; -93.20)}
+      Port (virtual): {name: 'D7', pos: (14.29; -93.20)}
+      Port (virtual): {name: 'D8', pos: (42.88; -93.20)}
+      Port (virtual): {name: 'D9', pos: (71.46; -93.20)}
+      Port (virtual): {name: 'D10', pos: (100.05; -93.20)}
+      Port (virtual): {name: 'D11', pos: (128.63; -93.20)}
+      Port (virtual): {name: 'D12', pos: (157.22; -93.20)}
+      Port (virtual): {name: 'D13', pos: (185.81; -93.20)}
+      Port (virtual): {name: 'A0', pos: (-181.41; 93.20)}
+      Port (virtual): {name: 'A1', pos: (-148.42; 93.20)}
+      Port (virtual): {name: 'A2', pos: (-115.44; 93.20)}
+      Port (virtual): {name: 'A3', pos: (-82.46; 93.20)}
+      Port (virtual): {name: 'A4', pos: (-49.47; 93.20)}
+      Port (virtual): {name: 'A5', pos: (-16.49; 93.20)}
+      Port (virtual): {name: 'IOREF', pos: (16.49; 93.20)}
+      Port (virtual): {name: 'RESET', pos: (49.47; 93.20)}
+      Port (virtual): {name: '3V3', pos: (82.46; 93.20)}
+      Port (virtual): {name: '5V', pos: (115.44; 93.20)}
+      Port (virtual): {name: 'VIN', pos: (181.41; 93.20)}
+      Port: {id: 'board:GND', pos: (148.42; 93.20), rect: (-8.50; -27.66; 17.00; 31.66)}
+      Port: {id: 'board:D2', pos: (-128.63; -93.20), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'board:D3', pos: (-100.05; -93.20), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'board:D4', pos: (-71.46; -93.20), rect: (-8.50; -4.00; 17.00; 24.44)}
+    Element: {id: 'led_green', pos: (-240.00; -310.00), rect: (-80.03; -44.50; 160.06; 89.00)}
+      Port: {id: 'led_green:cathode', pos: (75.53; 12.50), rect: (-56.53; -4.00; 60.53; 25.00)}
+      Port: {id: 'led_green:anode', pos: (-75.53; 12.50), rect: (-4.00; -4.00; 46.09; 25.00)}
+    Element: {id: 'led_yellow', pos: (-15.00; -310.00), rect: (-80.03; -44.50; 160.06; 89.00)}
+      Port: {id: 'led_yellow:cathode', pos: (75.53; 12.50), rect: (-56.53; -4.00; 60.53; 25.00)}
+      Port: {id: 'led_yellow:anode', pos: (-75.53; 10.00), rect: (-4.00; -4.00; 46.09; 25.00)}
+    Element: {id: 'led_red', pos: (210.00; -310.00), rect: (-80.03; -44.50; 160.06; 89.00)}
+      Port: {id: 'led_red:cathode', pos: (-75.53; 12.50), rect: (-4.00; -4.00; 60.53; 25.00)}
+      Port: {id: 'led_red:anode', pos: (75.53; 12.50), rect: (-42.09; -4.00; 46.09; 25.00)}
+    Junction: {id: 'n1', pos: (75.00; -225.00), rect: (-4.50; -4.50; 9.00; 9.00)}
+    Element: {id: 'R1', pos: (-240.00; -160.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port: {id: 'R1:1', pos: (-60.00; 12.50), rect: (-4.00; -4.00; 17.22; 25.00)}
+      Port: {id: 'R1:2', pos: (60.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
+    Element: {id: 'R2', pos: (-40.00; -160.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port: {id: 'R2:1', pos: (-60.00; 12.50), rect: (-4.00; -4.00; 17.22; 25.00)}
+      Port: {id: 'R2:2', pos: (60.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
+    Element: {id: 'R3', pos: (210.00; -160.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port: {id: 'R3:1', pos: (-60.00; 12.50), rect: (-4.00; -4.00; 17.22; 25.00)}
+      Port: {id: 'R3:2', pos: (60.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
+    Connection: {id: 'board:GND-ledRed:cathode', pos: (0.00; 0.00), rect: (67.00; -233.00; 241.00; 409.20)}
+      Route: {points: [(137.81; 123.20), (137.81; 168.20), (300.00; 168.20), (300.00; -225.00), (75.00; -225.00)], stored, net: 'board.GND'}
+    Connection: {id: 'n1-ledYellow:cathode', pos: (0.00; 0.00), rect: (52.53; -305.50; 30.47; 88.50)}
+      Route: {points: [(75.00; -225.00), (75.00; -297.50), (60.53; -297.50)], stored, net: 'board.GND'}
+    Connection: {id: 'n1-ledGreen:cathode', pos: (0.00; 0.00), rect: (-172.47; -305.50; 255.47; 88.50)}
+      Route: {points: [(75.00; -225.00), (-150.00; -225.00), (-150.00; -297.50), (-164.47; -297.50)], stored, net: 'board.GND'}
+    Connection: {id: 'R1:1-ledGreen:anode', pos: (0.00; 0.00), rect: (-333.00; -305.50; 41.00; 166.00)}
+      Route: {points: [(-300.00; -147.50), (-325.00; -147.50), (-325.00; -297.50), (-315.53; -297.50)], stored, net: 'led_green.anode'}
+    Connection: {id: 'R2:1-ledYellow:anode', pos: (0.00; 0.00), rect: (-108.00; -308.00; 25.47; 168.50)}
+      Route: {points: [(-100.00; -147.50), (-100.00; -300.00), (-90.53; -300.00)], stored, net: 'led_yellow.anode'}
+    Connection: {id: 'ledRed:cathode-R3:1', pos: (0.00; 0.00), rect: (101.47; -305.50; 56.53; 166.00)}
+      Route: {points: [(134.47; -297.50), (109.47; -297.50), (109.47; -147.50), (150.00; -147.50)], stored, net: 'led_red.cathode'}
+    Connection: {id: 'board:D2-R1:2', pos: (0.00; 0.00), rect: (-188.00; -155.50; 56.76; 100.30)}
+      Route: {points: [(-139.24; -63.20), (-139.24; -147.50), (-180.00; -147.50)], drawn, net: 'board.D2'}
+    Connection: {id: 'R2:2-board:D3', pos: (0.00; 0.00), rect: (-118.66; -155.50; 158.66; 100.30)}
+      Route: {points: [(20.00; -147.50), (32.00; -147.50), (32.00; -100.00), (-110.66; -100.00), (-110.66; -63.20)], stored, net: 'board.D3'}
+    Connection: {id: 'R3:2-board:D4', pos: (0.00; 0.00), rect: (-90.07; -155.50; 368.07; 100.30)}
+      Route: {points: [(270.00; -147.50), (-82.07; -147.50), (-82.07; -63.20)], stored, net: 'board.D4'}

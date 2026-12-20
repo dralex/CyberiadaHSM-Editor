@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 67.733333 67.733333">
+<!-- the junction of an architecture: a dot over the wires meeting at it, as on the canvas -->
+<path d="M4 33.866667H63.733333M33.866667 33.866667V63.733333" stroke="#000000" stroke-width="5" fill="none"/>
+<circle cx="33.866667" cy="33.866667" r="12.5"/>
+</svg>

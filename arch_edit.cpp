@@ -46,6 +46,8 @@ static const double WIRE_REACH = 4;
 static const double EDIT_EPSILON = 0.01;
 // the pushes of a snapped item followed: the neighbours stored, then the texts under them
 static const int GRID_PASSES = 8;
+// the wires of a junction joined into one when it goes
+static const int JOINED_WIRES = 2;
 // a level drawn on an empty canvas
 static const double LEVEL_MIN_WIDTH = 600;
 static const QChar PORT_SEPARATOR = '.';
@@ -1675,7 +1677,7 @@ bool ArchEditor::remove(const QString& id, QString* error)
         return change("delete", [&]() {
             QList<SubjectRef> subjects = captureSubjects();
             QStringList others;
-            if (wires.size() == 2) {
+            if (wires.size() == JOINED_WIRES) {
                 // joined into one: the first keeps its id and runs on along the second
                 Cyberiada::Connection* first = wires[0];
                 Cyberiada::Connection* second = wires[1];
@@ -1755,4 +1757,32 @@ bool ArchEditor::remove(const QString& id, QString* error)
         *error = "'" + id + "' is not deleted";
         return false;
     }
+}
+
+bool ArchEditor::joinWires(const QString& junction, QString* error, QString* joined)
+{
+    if (!editable(error)) return false;
+    const Cyberiada::Element* element = find(junction);
+    if (!element || element->get_type() != Cyberiada::elementJunction) {
+        *error = "no junction '" + junction + "'";
+        return false;
+    }
+    const QList<Cyberiada::Connection*> wires = connectionsAt(junction);
+    if (wires.size() != JOINED_WIRES) {
+        *error = QString("only a junction of two wires is joined into one, '%1' has %2").arg(junction).arg(wires.size());
+        return false;
+    }
+    auto other = [&junction](const Cyberiada::Connection* wire) {
+        const QString source = str(wire->source_element_id());
+        return source == junction ? str(wire->target_element_id()) : source;
+    };
+    if (other(wires[0]) == other(wires[1])) {
+        *error = "the two wires of '" + junction + "' go to the same end";
+        return false;
+    }
+    // remove() keeps the first one
+    const QString first = str(wires[0]->get_id());
+    if (!remove(junction, error)) return false;
+    if (joined) *joined = first;
+    return true;
 }
