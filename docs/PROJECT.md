@@ -1,6 +1,6 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.20 (2026-12-19), a timer part is of the program only; 0.19 (2026-12-19), an event nothing raises is an error, the events typed in listed in `events/`; 0.18 (2026-12-18), Update Data... from the ontology and the bar of the Project dock implemented (stage 8b); 0.17 (2026-12-18), the button of a new project on the main toolbar; 0.16 (2026-12-18), the platforms of New Project with their boards, `(none)`, a board choosing its platform; 0.15 (2026-12-17), the frames of the formalised quantities implemented (stage 8); 0.14 (2026-12-17), the frames of the formalised quantities in detail (stage 8); 0.13 (2026-12-17), Records with the plots implemented (stage 7f); 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
+**Document version:** 0.21 (2026-12-20), the timers of a board, synced both ways, specified (stage 8c); 0.20 (2026-12-19), a timer part is of the program only; 0.19 (2026-12-19), an event nothing raises is an error, the events typed in listed in `events/`; 0.18 (2026-12-18), Update Data... from the ontology and the bar of the Project dock implemented (stage 8b); 0.17 (2026-12-18), the button of a new project on the main toolbar; 0.16 (2026-12-18), the platforms of New Project with their boards, `(none)`, a board choosing its platform; 0.15 (2026-12-17), the frames of the formalised quantities implemented (stage 8); 0.14 (2026-12-17), the frames of the formalised quantities in detail (stage 8); 0.13 (2026-12-17), Records with the plots implemented (stage 7f); 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
 table of `data.json`, the records with their plots, the active level of a part taken from its
 wiring; 0.8 (2026-12-16), the checks, the implicit view and Create Architecture
 implemented (stage 6); 0.7 (2026-12-16), they are specified in detail; 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
@@ -108,7 +108,7 @@ node, a device, a robot, a simulator). A library compiled into a program is not 
 the Arduino HAL stays hidden and comes from the chosen platform.
 
 The "platform" in this context should not be confused with other entities. The
-**platform** itself is a board, its built-ins (timer, serial) and the part types it drives
+**platform** itself is a board, its built-ins (clock, serial) and the part types it drives
 (`button`, `led`, `pin`) - see PNST 984 "target platform" with its language, the platform
 description (hsm-to-c `platform.json`). The **target system** is the board with named,
 wired parts: the box, the instrument (PNST 1044 `target`), the architecture. And **what a
@@ -212,6 +212,9 @@ derived quantity is computed by the programs.
   pin). The driver says which wiring means what; what it does not say stays the author's.
 * A calibration parameter is a synced default constant plus the author's variable (the
   program may change k until a restart; a persistent storage replaces the initializer later).
+* A timer belongs to the board of the architecture and its period to the data or the program. It has
+  no wiring, so the sync takes it both ways: from the board to the program and from the program to the
+  board (stage 8c, [ARCH.md](ARCH.md), The timers of a board).
 * Only scalars are synced; arrays stay with the author.
 * The sync target is the platform's: hsm-to-c reads `CGML_COMPONENT` (its built-in open
   `constants` component gives `#define`s in `cyb_config.h`); a ROS platform would get a

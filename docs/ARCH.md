@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.33 (2026-12-20), the timers of a board, synced both ways, specified (stage 8c); 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -627,6 +627,87 @@ program, else after the last entry, with the name of the architecture as its tex
 `CYBERIADA.md` open in a tab takes it there as one undo step, saved when the tab had no other
 edits. A link that cannot be added (a read-only tab) is told, the architecture stays.
 
+## The timers of a board
+
+Specified, stage 8c. Until it is done a timer is declared in the program only, left out of the
+implicit view, the sync and PROG-4.
+
+The architecture is the configuration of the system: the parts, the settings of the board and its
+timers. `CGML_COMPONENT` binds them to a program.
+
+```
+ DATA             ARCHITECTURE                              PROGRAM
+ T = 10 ms        the board: which timers there are         when they run
+   │              blink.type/ timer             ◄────────►  CGML_COMPONENT blink       type/ timer
+   │              blink.name/ LED blinking        sync      entry/ blink.start(SAMPLE_MS);
+   │
+   └─────────────────────────────────────────────────────►  CGML_COMPONENT constants   SAMPLE_MS/ 10U
+```
+
+The period is no parameter of the architecture: it is a constant of the data or a value the program
+computes, and one timer may run with several.
+
+```
+ ┌ uno · Arduino Uno R3 ──────────────────┐
+ │ [LED] [USB serial] [ADC]               │   the internal hardware
+ │ [◷ timer] [◷ blink] [+]                │   the timers
+ │ [▣ run instrument.graphml]             │
+ └────────────────────────────────────────┘
+```
+
+* The row shows the `software` drivers the platform has (`timer`), not one fixed type: another
+  one needs no change here. Without timers there is no row and the board is drawn as before.
+* `+` ends the row, or the one of the hardware when there are no timers. It is drawn on a selected
+  or hovered board of an editable tab whose platform has a `software` driver, never in an export; it
+  takes no room. With several types it opens their list.
+
+| Gesture | Effect |
+|---|---|
+| a click on `+` | a timer, its id proposed from the type (`timer1`) and open for editing |
+| a click on a timer | selects it; the Properties show ID, Title and *In the programs* with its events and methods |
+| F2, a double click on a timer | renames it: a formal name, unique among the elements and the timers, no name of a module or a built-in instance |
+| Delete, a timer selected | removes its records |
+
+| Operation | Verb |
+|---|---|
+| a new timer | `new-part <board> <type> <id>` |
+| rename, title, delete | `rename-element <board>.<id> <new id>`, `set-title <board>.<id> [<text>]`, `delete <board>.<id>` |
+
+* Stored in the body of the board, in their order: `<id>.type/ <type>`, then `<id>.name/`,
+  `<id>.description/` and the parameters of the driver (ARCH-extension 4.4). The libraries read and
+  write them as any record of a board.
+* The implicit view draws the timers of its program, Create Architecture... writes them.
+* `ExecutionContext` of an architecture has them, beside its driven elements.
+
+The sync goes both ways for a timer alone: it has no wiring, so its declaration in the program is
+all the architecture needs. A button of the program says nothing of its other contact.
+
+| In the architecture | In the program | Row | Ticked |
+|---|---|---|---|
+| `blink` | – | the program: `blink` *(new)* | when the program uses the name |
+| – | `blink` | the board: `blink` *(new)* | when the program uses the name |
+| `blink`, another title | `blink` | the program: `name` | yes |
+| `blink` | `timer`, each missing on the other side, no other such pair of the type | the program: `timer` *(renamed)* `blink` | as of a part |
+
+```
+┌ Sync Configuration ──────────────────────────────────────────────────────────────────────┐
+│   File                     Component  Parameter  Now  New    Source                      │
+│ ☑ instrument.graphml       blink      (new)      –    timer  uno.blink                   │
+│ ☑ instrument-arch.graphml  count      (new)      –    timer  declared in instrument.gr...│
+│ ☐ instrument-arch.graphml  old        (new)      –    timer  declared in ..., not used   │
+└──────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+* The first column is the file a row changes; the dock marks that file *out of sync*. An edit of the
+  architecture is one undo step in its tab, unsaved, as of a program.
+* The sync removes no timer on either side: one deleted on the board while the program uses it
+  is offered to the board again; an unused one stays without a tick.
+* The architecture of a row is the one whose board runs the program; of several each has its row. A
+  program no architecture runs has none.
+* No tick and the reason: a read-only file, a name an element of the architecture has.
+* Checks: ARCH-11 a type that is no `software` driver of the platform; ARCH-14 the names; PROG-4 a
+  timer of one side only, an information when the program does not use it.
+
 ## The project services
 
 **ProjectModel** (`project_model.h`). The project of a file is the nearest `CYBERIADA.md` up
@@ -1055,6 +1136,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 7f | the Records tab; JKQtPlotter, the plots; done | 7e |
 | 8 | QuantitySymbols, the frames of the formalised quantities (`EDIT-DATA-2`, `docs/MARKDOWN.md`); done | 7b |
 | 8b | OntologySymbols, Update Data... (`EDIT-DATA-15`, `16`), DATA-16 to DATA-19, the bar and the mark of the Project dock; done | 7d, 8 |
+| 8c | the timers of a board, synced both ways (`EDIT-ARCH-32`, `EDIT-PROJ-15`, The timers of a board); `software` of hsm-to-c reworded; specified | 4, 6, 7c |
 
 Proposed, each to be designed before it is planned:
 
