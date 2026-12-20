@@ -39,6 +39,7 @@
 #include "element_library.h"
 #include "document_mode.h"
 #include "settings_manager.h"
+#include "fontmanager.h"
 
 // a point read back from a stored parent-relative rect can carry a sub-pixel frame remainder,
 // stable across a save-reopen but below the thousandth the geometry is drawn to; compare to it
@@ -139,6 +140,9 @@ QString TestArch::row(const QString& name)
 
 void TestArch::initTestCase()
 {
+	// measure the geometry in the bundled font the editor draws with, so the
+	// metrics are the same on every machine (not the system Courier fallback)
+	FontManager::instance().loadBundledFont();
 	ElementLibrary::instance().setCustomPath(QStringList() << "../elements");
 	model = new CyberiadaSMModel(this);
 	scene = new CyberiadaSMEditorScene(model, this);
