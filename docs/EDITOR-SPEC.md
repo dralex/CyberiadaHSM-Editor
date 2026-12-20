@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.136 (2026-12-20), the timers of a board, synced both ways, specified (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`); 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
+**Document version:** 0.137 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`, with `EDIT-PROJ-7`, `13` and `EDIT-ARCH-17`); 0.136 (2026-12-20), the same specified; 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
 in two rows, the plugin ones in the second (`EDIT-UI-11`, `EDIT-PLUG-6`), the Zoom toolbar always whole, in an
 architecture too (`EDIT-TOOL-7`); 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
 metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
@@ -2684,10 +2684,11 @@ Record Measurements... (7e), Records (7f).
   architecture (PROG-4); a file open in a tab is checked as edited; the findings go to the Diagnostics with a File column, a
   row opening the file at its element or line, and mark the entries of the dock until the next
   check or a change of the project. *PROJECT.md, ARCH.md; design*
-- `EDIT-PROJ-7` MUST [A]: Sync Configuration... shows the rows program, component, parameter,
+- `EDIT-PROJ-7` MUST [A]: Sync Configuration... shows the rows file, component, parameter,
   now, new and source of every change the architecture and the data make to the programs —
-  the part instances, the built-in settings, the constants — or says there is none; Apply
-  edits each program with the ticked rows as one undo step in its tab, opened when needed and left
+  the part instances, the built-in settings, the constants — and of the timers the boards lack
+  (`EDIT-PROJ-15`), or says there is none; Apply
+  edits each file with the ticked rows as one undo step in its tab, opened when needed and left
   unsaved; a renamed element renames its instance only. An instance the program lacks is ticked
   when its texts use the name; one the architecture lacks is never removed; the lines of an instance
   the sync does not compute stay. A row that cannot be applied has no tick and tells the reason.
@@ -2731,8 +2732,8 @@ Record Measurements... (7e), Records (7f).
   `events/` of a module with `inputEvents` lists, the nearest event named (PROG-3, an error, 0.130);
   a platform without a description, or of another language than the program's, is told
   once (PROG-1) and no part and no event is checked. A program of the project is compared with its
-  architectures (PROG-4) and data descriptions (DATA-10, DATA-11); an instance of a `software`
-  driver (a timer) is no part of an architecture, PROG-4 does not miss it. *ARCH.md; design*
+  architectures (PROG-4) and data descriptions (DATA-10, DATA-11), its timers with those of the
+  board (`EDIT-PROJ-15`). *ARCH.md; design*
 - `EDIT-PROJ-14` MUST [A]: the value of a driver parameter that follows from the wiring (`wiring`
   of the platform: `activeHigh` of a button, `activeLow` of an LED) is computed from the pins and
   the supplies its ports are on, the parts in series passed, and synced as the pin number; the
@@ -2744,9 +2745,8 @@ Record Measurements... (7e), Records (7f).
   ticked when the program uses its name; a differing title follows the architecture; nothing is
   removed on either side. A row names the file it changes, which the dock marks *out of sync*; the
   architecture is edited as a program is, one undo step in its tab, unsaved. The implicit view and Create
-  Architecture... take the timers of the program, PROG-4 tells a timer of one side only: the
-  exceptions of `EDIT-PROJ-3` and `EDIT-PROJ-13` for a `software` part end with it. Specified in 0.136,
-  stage 8c. *ARCH.md; design*
+  Architecture... take the timers of the program, PROG-4 tells a timer of one side only. Stage 8c.
+  *ARCH.md; design*
 
 ### 4.23 The architecture mode — ARCH
 
@@ -2850,7 +2850,7 @@ last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage
   refusing a file that exists, links it in `CYBERIADA.md` (an option, on; greyed outside a
   project) and opens it in the place of the view. *PROJECT.md; design*
 - `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture [<platform> [<board type>]]`,
-  `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `new-wire`,
+  `new-element`, `new-part`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `new-wire`,
   `rewire`, `route`, `new-junction`, `move-port` and `new-level`, with `move`, `delete` and the comment verbs of
   HSM (`docs/ARCH.md`, Editing) act as the tools, a refusal exiting 4; the dump lists the
   elements, the ports (stored or virtual), the junctions, the connections and the levels, and
@@ -2939,7 +2939,7 @@ last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage
   Delete removes it, each one undo step, as the verb `new-part` and those of the elements do. The
   timers are records of the board (`blink.type/ timer`); an id is a formal name unique in the document
   and no name of a module or of a built-in instance. `+` is never exported; a board without timers is
-  drawn as before. Specified in 0.136, stage 8c. *ARCH-extension 4.4, ARCH.md; design*
+  drawn as before. Stage 8c. *ARCH-extension 4.4, ARCH.md; design*
 
 ### 4.24 Data and records — DATA
 

@@ -36,7 +36,7 @@ class QTreeWidget;
 class SyncDialog: public QDialog {
 Q_OBJECT
 public:
-    enum Column { columnProgram = 0, columnComponent, columnParameter, columnNow, columnNew, columnSource, columnCount };
+    enum Column { columnFile = 0, columnComponent, columnParameter, columnNow, columnNew, columnSource, columnCount };
 
     explicit SyncDialog(const QList<SyncRow>& rows, QWidget* parent = nullptr);
 

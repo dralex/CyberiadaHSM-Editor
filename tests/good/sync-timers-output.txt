@@ -1,0 +1,42 @@
+== sync
+[x] lamp.graphml blink name: Old title -> Blinking (uno.blink.name)
+[x] lamp.graphml pause (new): - -> countdown (uno.pause)
+[ ] lamp.graphml idle (new): - -> countdown (uno.idle, not used by the program)
+[x] fan.graphml delay (renamed): delay -> wait (uno.wait, the only one missing)
+[x] lamp-arch.graphml count (new): - -> countdown (declared in lamp.graphml)
+[ ] lamp-arch.graphml spare (new): - -> countdown (declared in lamp.graphml, not used)
+[-] lamp-arch.graphml R1 (new): - -> countdown (the architecture has an element 'R1')
+[ ] bench-arch.graphml spare (new): - -> countdown (declared in lamp.graphml, not used)
+[x] bench-arch.graphml R1 (new): - -> countdown (declared in lamp.graphml)
+== sync
+[x] lamp.graphml blink name: Old title -> Blinking (uno.blink.name)
+[x] lamp.graphml pause (new): - -> countdown (uno.pause)
+[ ] lamp.graphml idle (new): - -> countdown (uno.idle, not used by the program)
+[x] fan.graphml delay (renamed): delay -> wait (uno.wait, the only one missing)
+[x] lamp-arch.graphml count (new): - -> countdown (declared in lamp.graphml)
+[ ] lamp-arch.graphml spare (new): - -> countdown (declared in lamp.graphml, not used)
+[-] lamp-arch.graphml R1 (new): - -> countdown (the architecture has an element 'R1')
+[ ] bench-arch.graphml spare (new): - -> countdown (declared in lamp.graphml, not used)
+[x] bench-arch.graphml R1 (new): - -> countdown (declared in lamp.graphml)
+== sync
+[ ] lamp.graphml spare (renamed): spare -> idle (uno.idle, the only one missing)
+[-] lamp-arch.graphml R1 (new): - -> countdown (the architecture has an element 'R1')
+[x] bench-arch.graphml pause (new): - -> countdown (declared in lamp.graphml)
+== check
+lamp.graphml: [c3] info PROG-4 the part spare is named idle in lamp-arch.graphml
+lamp.graphml: [c4] warning PROG-4 the board uno of lamp-arch.graphml has no part R1 (countdown): the architecture has an element 'R1'
+lamp.graphml: [n0] warning PROG-4 the board bench of bench-arch.graphml has no part pause (countdown)
+== project
+project timers "The timers"
+architecture lamp-arch.graphml 3:3 "The lamp"
+  description "it runs lamp.graphml"
+architecture bench-arch.graphml 4:3 "The bench"
+  description "it runs lamp.graphml too"
+architecture fan-arch.graphml 5:3 "The fan"
+  description "it runs fan.graphml"
+program lamp.graphml 6:3 "The lamp program"
+  description "a timer of every kind"
+program fan.graphml 7:3 "The fan program"
+  description "a timer of another name"
+sync lamp-arch.graphml 1
+sync bench-arch.graphml 1

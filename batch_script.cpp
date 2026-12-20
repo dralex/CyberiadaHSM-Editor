@@ -177,6 +177,13 @@ static bool runArchCommand(CyberiadaSMModel* model, const QStringList& tokens, b
 		}
 		return editor.newElement(tokens.at(1), tokens.at(2), point ? &at : nullptr, error);
 	}
+	if (cmd == "new-part") {
+		BoardPart part;
+		if (tokens.size() != 4) { *error = "new-part requires <board> <type> <id>"; return false; }
+		part.type = tokens.at(2);
+		part.id = tokens.at(3);
+		return editor.newPart(tokens.at(1), part, error);
+	}
 	if (cmd == "rename-element") {
 		if (tokens.size() != 3) { *error = "rename-element requires <id> <new id>"; return false; }
 		return editor.renameElement(tokens.at(1), tokens.at(2), error);

@@ -76,6 +76,8 @@ protected:
     const ArchLayout* layout() const;
     const ArchNets* nets() const;
     bool inHighlightedNet(int itemNet) const;
+    // selected as a whole: of a board with a timer selected the timer is (EDIT-ARCH-32)
+    bool selectedItself() const;
     // the colour of the lines: the selection, the run mark, the element colour, black
     QColor lineColor() const;
     // at the absolute point of the layout, mapped into the parent item
@@ -123,6 +125,12 @@ public:
     // the board areas (docs/ARCH.md, Drawing), in the item coordinates
     QList<QRectF> internalRects() const;
     QRectF runRect() const;
+    // the timers of a board in their order (EDIT-ARCH-32), the one under the point, empty for none
+    QList<QRectF> partRects() const;
+    QString partAt(const QPointF& pos) const;
+    // the + of a new timer after the last one, else after the internal hardware; null for a block
+    // that gets none
+    QRectF addPartRect() const;
     static void paintLinkIcon(QPainter* painter, const ArchLink& link);
 
 protected:
@@ -140,6 +148,10 @@ private:
     // the width they take at the right end of the band
     static double linksWidth(const ArchElementPlace& place);
     static QSizeF runSize(const QString& file);
+    static QSizeF partSize(const QString& id);
+    // the top of a row of a board: the hardware, the timers, the program
+    enum BoardRow { InternalRow, PartRow, RunRow };
+    double rowTop(const ArchElementPlace& place, BoardRow row) const;
     // a device's block between the name columns of its sides of several ports
     static QRectF contentRect(const ArchElementPlace& place);
     // the parameter lines fit under the title band, else they go under the block
@@ -153,6 +165,8 @@ private:
     static double boardLabelSpace(const ArchElementPlace& place, const QString& side);
     void paintSymbol(QPainter* painter, const QColor& color) const;
     void paintBoard(QPainter* painter, const QColor& color) const;
+    void paintParts(QPainter* painter, const QColor& color) const;
+    void paintAddPart(QPainter* painter) const;
     void paintTitle(QPainter* painter, const QRectF& band, const QColor& color) const;
     QString elementId;
 };

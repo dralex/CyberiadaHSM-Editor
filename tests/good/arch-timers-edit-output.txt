@@ -1,0 +1,44 @@
+== document
+LocalDocument: {Document: {id: '', name: 'The lamp', geometry format: qt, meta: {name: 'The lamp', platform: 'ArduinoUno'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The lamp
+
+platform/ ArduinoUno'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'lamp.graphml', 'blink.type': 'countdown', 'wait.type': 'countdown', 'beat.type': 'countdown', 'beat.name': 'Every beat', 'beat.description': 'the seconds of the lamp', 'countdown2.type': 'countdown'}, geometry: (200.5; 130; 401; 260)}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor', 'R': '220 Ohm'}, geometry: (470; 30; 100; 60)}, Element: {id: 'countdown1', name: 'countdown1', records: {'type': 'button'}, geometry: (60; 324; 120; 80)}}}}, bounding rect: (260; 182; 520; 364)}, file: 'projects/timers/lamp-arch.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'uno', pos: (200.50; 130.00), rect: (-205.00; -134.50; 410.00; 269.00)}
+      Link: {program: 'lamp.graphml', icon: (-154.34; 7.16)}
+      Timer: {id: 'blink', pos: (-128.28; -25.84)}
+      Timer: {id: 'wait', pos: (-47.97; -25.84)}
+      Timer: {id: 'beat', pos: (27.53; -25.84)}
+      Timer: {id: 'countdown2', pos: (131.91; -25.84)}
+      Port (virtual): {name: 'USB', pos: (-200.50; 0.00)}
+      Port (virtual): {name: 'D0', pos: (-173.77; -130.00)}
+      Port (virtual): {name: 'D1', pos: (-147.03; -130.00)}
+      Port (virtual): {name: 'D2', pos: (-120.30; -130.00)}
+      Port (virtual): {name: 'D3', pos: (-93.57; -130.00)}
+      Port (virtual): {name: 'D4', pos: (-66.83; -130.00)}
+      Port (virtual): {name: 'D5', pos: (-40.10; -130.00)}
+      Port (virtual): {name: 'D6', pos: (-13.37; -130.00)}
+      Port (virtual): {name: 'D7', pos: (13.37; -130.00)}
+      Port (virtual): {name: 'D8', pos: (40.10; -130.00)}
+      Port (virtual): {name: 'D9', pos: (66.83; -130.00)}
+      Port (virtual): {name: 'D10', pos: (93.57; -130.00)}
+      Port (virtual): {name: 'D11', pos: (120.30; -130.00)}
+      Port (virtual): {name: 'D12', pos: (147.03; -130.00)}
+      Port (virtual): {name: 'D13', pos: (173.77; -130.00)}
+      Port (virtual): {name: 'A0', pos: (-169.65; 130.00)}
+      Port (virtual): {name: 'A1', pos: (-138.81; 130.00)}
+      Port (virtual): {name: 'A2', pos: (-107.96; 130.00)}
+      Port (virtual): {name: 'A3', pos: (-77.12; 130.00)}
+      Port (virtual): {name: 'A4', pos: (-46.27; 130.00)}
+      Port (virtual): {name: 'A5', pos: (-15.42; 130.00)}
+      Port (virtual): {name: 'IOREF', pos: (15.42; 130.00)}
+      Port (virtual): {name: 'RESET', pos: (46.27; 130.00)}
+      Port (virtual): {name: '3V3', pos: (77.12; 130.00)}
+      Port (virtual): {name: '5V', pos: (107.96; 130.00)}
+      Port (virtual): {name: 'GND', pos: (138.81; 130.00)}
+      Port (virtual): {name: 'VIN', pos: (169.65; 130.00)}
+    Element: {id: 'R1', pos: (470.00; 30.00), rect: (-54.50; -35.00; 109.00; 86.50)}
+      Port (virtual): {name: '1', pos: (-50.00; 12.50)}
+      Port (virtual): {name: '2', pos: (50.00; 12.50)}
+    Element: {id: 'countdown1', pos: (60.00; 324.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Port (virtual): {name: '1', pos: (-60.00; 12.50)}
+      Port (virtual): {name: '2', pos: (60.00; 12.50)}

@@ -1,0 +1,11 @@
+# the edit of an architecture is one undo step of its tab
+project sync
+open projects/timers/bench-arch.graphml
+undo
+open projects/timers/lamp-arch.graphml
+undo
+open projects/timers/fan.graphml
+undo
+open projects/timers/lamp.graphml
+undo
+project sync dry-run

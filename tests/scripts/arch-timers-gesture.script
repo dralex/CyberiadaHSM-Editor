@@ -1,0 +1,11 @@
+# + adds a timer of the proposed id and selects it, Delete removes it and leaves the board; a click
+# selects a timer, a drag of one moves its board (EDIT-ARCH-32)
+click 282 104
+click 282 104
+delete-selected
+click 72 104
+delete-selected
+click 100 70
+press 60 104
+drag 60 150
+release 60 154

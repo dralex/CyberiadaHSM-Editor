@@ -39,6 +39,7 @@
 class ArchLayout;
 class ArchNets;
 struct ArchElementPlace;
+struct BoardPart;
 
 typedef QList<QPair<QString, QString>> NamedValues;
 
@@ -94,7 +95,7 @@ struct ContextInstance {
     NamedValues       values;
     // of an architecture: where a value comes from, uno.D4
     QHash<QString, QString> sources;
-    // the comment or the element; empty for a built-in not declared
+    // the comment, the element or the board of a timer; empty for a built-in not declared
     QString           element;
 };
 
@@ -129,6 +130,8 @@ public:
     // what the programs see of a driven element; its type has a driver
     static ContextInstance instanceOf(const PlatformComponent& driver, const ArchElementPlace& place,
                                       const BoardPins& pins);
+    // of a timer of the board
+    static ContextInstance instanceOf(const PlatformComponent& driver, const QString& board, const BoardPart& part);
 
     // the built-ins of the platform, then the instances in the order of the document
     // a copy (shared data): the context is often a temporary

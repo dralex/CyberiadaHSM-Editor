@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.33 (2026-12-20), the timers of a board, synced both ways, specified (stage 8c); 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -594,7 +594,8 @@ The tools (the left toolbar of `arch`, instead of the HSM ones):
 | a parameter given by the wiring (`activeLow/ 1`) | the pin on the port of its value: the cathode of the LED (The active level) |
 | the other parameters of the driver (`stableMs/ 50`) | left in the program |
 | the parameters of a module or of a built-in instance (`serial`, `baud/ 9600`) | a setting of the board (`serial.baud/ 9600`) |
-| `constants`, the modules of the project HAL, an instance of a `software` driver (a timer), `events/` of a module that types them in (`serial`) | nothing |
+| an instance of a `software` driver (a timer) | a timer of the board (The timers of a board) |
+| `constants`, the modules of the project HAL, `events/` of a module that types them in (`serial`) | nothing |
 
   The power, the ground and the resistors are the author's to add.
 * What cannot be drawn is named, never dropped in silence: a component of a type the platform or
@@ -629,9 +630,6 @@ edits. A link that cannot be added (a read-only tab) is told, the architecture s
 
 ## The timers of a board
 
-Specified, stage 8c. Until it is done a timer is declared in the program only, left out of the
-implicit view, the sync and PROG-4.
-
 The architecture is the configuration of the system: the parts, the settings of the board and its
 timers. `CGML_COMPONENT` binds them to a program.
 
@@ -659,12 +657,14 @@ computes, and one timer may run with several.
   one needs no change here. Without timers there is no row and the board is drawn as before.
 * `+` ends the row, or the one of the hardware when there are no timers. It is drawn on a selected
   or hovered board of an editable tab whose platform has a `software` driver, never in an export; it
-  takes no room. With several types it opens their list.
+  takes no room: over the end of a row as wide as the board. With several types it opens their list.
+* A board is never smaller than its texts: a new or renamed timer, and `run/`, grow a block with a
+  stored size, its top left corner kept.
 
 | Gesture | Effect |
 |---|---|
-| a click on `+` | a timer, its id proposed from the type (`timer1`) and open for editing |
-| a click on a timer | selects it; the Properties show ID, Title and *In the programs* with its events and methods |
+| a click on `+` | asks for the id, the one proposed from the type (`timer1`) open for editing, then makes the timer and selects it |
+| a click on a timer | selects it in the place of its board; the Properties show ID, Title, Description, the parameters of the driver and *In the Programs* with its events and methods. A drag of it moves the board |
 | F2, a double click on a timer | renames it: a formal name, unique among the elements and the timers, no name of a module or a built-in instance |
 | Delete, a timer selected | removes its records |
 
@@ -687,7 +687,7 @@ all the architecture needs. A button of the program says nothing of its other co
 | `blink` | – | the program: `blink` *(new)* | when the program uses the name |
 | – | `blink` | the board: `blink` *(new)* | when the program uses the name |
 | `blink`, another title | `blink` | the program: `name` | yes |
-| `blink` | `timer`, each missing on the other side, no other such pair of the type | the program: `timer` *(renamed)* `blink` | as of a part |
+| `blink` | `timer`, each missing on the other side, no other such pair of the type | the program: `timer` *(renamed)* `blink` | when the program uses one of the names |
 
 ```
 ┌ Sync Configuration ──────────────────────────────────────────────────────────────────────┐
@@ -704,6 +704,7 @@ all the architecture needs. A button of the program says nothing of its other co
   is offered to the board again; an unused one stays without a tick.
 * The architecture of a row is the one whose board runs the program; of several each has its row. A
   program no architecture runs has none.
+* A timer the program gets from one of them is offered to the others by the next sync.
 * No tick and the reason: a read-only file, a name an element of the architecture has.
 * Checks: ARCH-11 a type that is no `software` driver of the platform; ARCH-14 the names; PROG-4 a
   timer of one side only, an information when the program does not use it.
@@ -831,8 +832,8 @@ instances of the platform, then the instances with their type, title, values, ev
 * A built-in instance the program declares again keeps the values of the platform and gets those of
   the program; `type/ constants` is the open component of hsm-to-c, no instance.
 * Of an architecture (`ofArchitecture`): its driven elements — those whose type has a driver — with
-  the pin numbers of their nets. A `software` driver (the timer of hsm-to-c) has no element: its
-  instances are of the programs only.
+  the pin numbers of their nets, and the timers of its boards (`BoardPart`, `board_parts.h`: the
+  records `<id>.type/` of a board and those beside them), the parts of the `software` drivers.
 * The pin of a port is the one of its net, else the one behind the parts in series
   (`BoardPins::of`, ELEMENTS.md): the checks, the Properties and later the sync use the same one.
 * It is computed when asked, never stored. The Properties show it, the checks test the events of the
@@ -855,10 +856,10 @@ findings `{rule, severity, file, element, line, column, message}`.
 | ARCH-9 | error | an unknown or unreadable type; a port or a parameter not of the definition; a value of another unit, out of the choices or the range; a required parameter not set |
 | `element-*`, `platform-json` | of the rule | the findings of a definition (ELEMENTS.md, Reading a definition), of a platform description or a project HAL used, with its file, once a file |
 | ARCH-10 | error | a connection or a net of kinds that may not be wired |
-| ARCH-11 | error | a `device` without a driver on the platform; a setting `<component>.<parameter>/` of an element that is no board, or naming no parameter of a module or of a built-in instance, or out of its values |
+| ARCH-11 | error | a `device` without a driver on the platform; a setting `<component>.<parameter>/` of an element that is no board, or naming no parameter of a module, of a built-in instance or of a timer, or out of its values; a timer of a type that is no `software` driver of the platform |
 | ARCH-12 | error | a port a driver parameter names, or with `requires`, that has not exactly one numbered board pin, in its net or behind the parts in series (none is allowed for a parameter that may be left out), or a pin without the capability; of several ports a parameter names (the anode and the cathode of an LED) one is enough |
 | ARCH-13 | error | a board pin of two driven elements whose ports are not all `shared`, through the parts in series too |
-| ARCH-14 | error | a driven element named as a module or a built-in instance |
+| ARCH-14 | error | a driven element or a timer named as a module or a built-in instance; a timer named as an element or as a timer of another board |
 | ARCH-15 | error | a connection of two levels that are not neighbours; a `system` in a level of another kind than the `level/` of its diagram |
 | ARCH-16 | error | `architecture/` missing, unreadable, of another kind or in a cycle; a `system` without it; a stored port the architecture has not |
 | `arch-board` | warning | a board that is not the one of the platform |
@@ -870,7 +871,7 @@ findings `{rule, severity, file, element, line, column, message}`.
 | PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the parts and the events are not checked; an architecture of systems, with no board and no device, needs none |
 | PROG-2 | error | a `CGML_COMPONENT` whose `type/` is neither a module nor a driver of the platform nor `constants` |
 | PROG-3 | error | an event nothing raises: `<id>.<EVENT>` of an unknown instance or not of its driver; a plain event that is no signal of a module (of the platform or the project HAL) and that no `events/` of a module with `inputEvents` lists (`CGML_COMPONENT serial`, `events/ START STOP`); the message names the nearest event of the program of a close spelling (`TIMER_TICK_1S`: `TIME_TICK_1S?`), as hsm-to-c (D37) |
-| PROG-4 | warning | a program out of sync with the architecture that runs it: an instance missing (an information when the program does not use it), of another type or value, a setting of a built-in of another value, an instance the architecture has not (a `software` one apart); the row of Sync Configuration... tells the two values |
+| PROG-4 | warning | a program out of sync with the architecture that runs it: an instance missing (an information when the program does not use it), of another type or value, a setting of a built-in of another value, an instance the architecture has not, a timer its board has not; the row of Sync Configuration... tells the two values |
 | DATA-1..15 | of the rule | the rules of a data description and of the records ([DATA.md](DATA.md), Checks); DATA-10 and DATA-11 are reported in the program |
 
 * Without a description of the platform ARCH-11..14, `arch-board`, PROG-2..4 are left out.
@@ -933,17 +934,19 @@ value of its quantity; the rules of the format are its own (DATA-1..3, 13).
   `json` of a data description, `record` and `records`, the panel of the diagrams elsewhere.
 
 **SyncEngine** (`sync_engine.h`). Compares the programs with what runs them, without a GUI, and
-gives the rows `{program, component, parameter, now, new, source}`.
+gives the rows `{program, component, parameter, now, new, source}`; a row of a timer its board lacks has
+the architecture and the board, `file()` is the one it changes.
 
 ```
  the elements of the architecture with run/ of the program ─► CGML_COMPONENT ledRed   type/ name/ pin/
  the settings of its board (serial.baud/ 9600) ─────────────► CGML_COMPONENT serial   baud/
  the constants of the data the program uses ────────────────► CGML_COMPONENT constants K_UV_DEFAULT/
+ the timers of its board (blink.type/ timer) ◄──────────────► CGML_COMPONENT blink    type/ name/
 ```
 
 ```
 ┌ Sync Configuration ───────────────────────────────────────────────────────────────────────┐
-│   Program             Component  Parameter     Now     New     Source                     │
+│   File                Component  Parameter     Now     New     Source                     │
 │ ☑ instrument.graphml  buttonA    pin           2       4       uno.D4                     │
 │ ☑                     ledRun     activeLow     –       1       ledRun.cathode is on uno.D6│
 │ ☑                     constants  K_UV_DEFAULT  4880L   4883L   k = 4.883 mV               │
@@ -953,7 +956,7 @@ gives the rows `{program, component, parameter, now, new, source}`.
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-* Apply edits each program as one undo step in its tab, opened when needed and left unsaved. Only
+* Apply edits each file as one undo step in its tab, opened when needed and left unsaved. Only
   the ticked rows are applied; a row that cannot be (a read-only program, two architectures of
   one program with other values) has no tick and tells why.
 * The parameters compared are the ones the engine computes: the pin numbers, the active level, the
@@ -961,7 +964,7 @@ gives the rows `{program, component, parameter, now, new, source}`.
   stay. A value equal to the default of the driver is written only over another one.
 * An instance the program lacks is a row *(new)*, ticked when its texts or its triggers use the name;
   its comment is put under the last component. An instance the architecture lacks is told by PROG-4,
-  never removed.
+  never removed; a timer is offered to the board (The timers of a board).
 * A renamed element renames its instance: an instance the architecture lacks and an element the
   program lacks, of one type on the same pins, are one row *(renamed)*. The uses in the texts of the
   program are left to the author and found by the checks.
@@ -1077,8 +1080,8 @@ DATA-9 reads the pages by it too, so the checks, the dialog and the mark of the 
 | `project new <dir> [title="..."] [platform=<id>] [board=<type>] [without=<part>,...]` | New Project...; the parts `architecture`, `program`, `data`, `ontology`, `git`, `gitignore`; the values are quoted as those of a plugin |
 | `project architecture` | Project > Architecture: the architecture that runs the active program, its implicit view, or the first entry |
 | `project create-architecture [<file>] [link=no]` | Create Architecture... of the active program or view; the file by default `<program>-arch.graphml` beside it |
-| `new-architecture`, `new-element`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `rewire`, `route`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
-| `project sync [dry-run]` | prints the rows (`== sync`, or `none`), one a line: `[x] <program> <component> <parameter>: <now> -> <new> (<source>)`, `[ ]` not ticked, `[-]` one that cannot be applied with its reason; without `dry-run` applies the ticked ones |
+| `new-architecture`, `new-element`, `new-part`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `rewire`, `route`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
+| `project sync [dry-run]` | prints the rows (`== sync`, or `none`), one a line: `[x] <file> <component> <parameter>: <now> -> <new> (<source>)`, `[ ]` not ticked, `[-]` one that cannot be applied with its reason; without `dry-run` applies the ticked ones |
 | `open-table`, `new-quantity`, `set-quantity`, ... | the edits of a data description (DATA.md, The batch verbs of the data) |
 | `project record --simulator <scenario>`, `project import-record <file> [--build <rev>]`, `--dump-record`, `project records`, `plot` | the records (DATA.md) |
 | `--element-path <dirs>`, `--platform-path <dirs>` | the search paths |
@@ -1101,7 +1104,7 @@ finding PROJ-2 error 9:3 file not found: data.json
 The dump of an architecture tab lists the elements, the stored ports, the junctions, the
 connections and the levels in `== document` (the library's dump) and their items in `== scene`
 as the HSM ones (`Element`, `Port`, `Junction`, `Connection`, `Level`), each element followed by
-its link icons (`Link: {program|architecture, icon}`), its architecture (`Reference: {state, name,
+its link icons (`Link: {program|architecture, icon}`), its timers (`Timer: {id, pos}`), its architecture (`Reference: {state, name,
 level, ports}`, the ports as `<name>: <kind> <side>`) and its virtual ports
 (`Port (virtual): {name, pos}`), and each connection by its drawn route, its
 net and its branch dots (`branches`, when it has any).
@@ -1136,7 +1139,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 7f | the Records tab; JKQtPlotter, the plots; done | 7e |
 | 8 | QuantitySymbols, the frames of the formalised quantities (`EDIT-DATA-2`, `docs/MARKDOWN.md`); done | 7b |
 | 8b | OntologySymbols, Update Data... (`EDIT-DATA-15`, `16`), DATA-16 to DATA-19, the bar and the mark of the Project dock; done | 7d, 8 |
-| 8c | the timers of a board, synced both ways (`EDIT-ARCH-32`, `EDIT-PROJ-15`, The timers of a board); `software` of hsm-to-c reworded; specified | 4, 6, 7c |
+| 8c | the timers of a board, synced both ways (`EDIT-ARCH-32`, `EDIT-PROJ-15`, The timers of a board); done | 4, 6, 7c |
 
 Proposed, each to be designed before it is planned:
 

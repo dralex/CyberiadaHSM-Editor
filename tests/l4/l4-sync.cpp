@@ -28,6 +28,7 @@
 #include <QDockWidget>
 #include <QFile>
 #include <QFileInfo>
+#include <QInputDialog>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTemporaryDir>
@@ -37,6 +38,7 @@
 #include "arch_edit.h"
 #include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_document.h"
+#include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_model.h"
 #include "dialogs/sync_dialog.h"
 #include "element_library.h"
@@ -47,6 +49,7 @@
 #include "sync_engine.h"
 
 static const char* const SYNC = "projects/sync/";
+static const char* const TIMERS = "projects/timers/";
 static const char* const MARK = "out of sync";
 // the marks come after a pause in the edits
 static const int MARK_TIMEOUT_MS = 10000;
@@ -69,10 +72,12 @@ private slots:
 	void test_nothing();
 	void test_marks();
 	void test_marks_hidden();
+	void test_timers();
+	void test_new_timer();
 
 private:
 	// a copy of the project
-	QString makeProject(const QString& name);
+	QString makeProject(const QString& name, const QString& source = SYNC);
 	static bool open(CyberiadaSMEditorWindow& window, const QString& file);
 	// "component parameter now>next", of the program
 	static QStringList rows(CyberiadaSMEditorWindow& window, const QString& program);
@@ -97,12 +102,12 @@ void TestSync::init()
 	qApp->setProperty("batchMode", true);
 }
 
-QString TestSync::makeProject(const QString& name)
+QString TestSync::makeProject(const QString& name, const QString& source)
 {
 	QDir folder(home.path());
 	if (!folder.mkdir(name)) return QString();
 	const QDir target(folder.filePath(name));
-	for (const QFileInfo& file: QDir(SYNC).entryInfoList(QDir::Files)) {
+	for (const QFileInfo& file: QDir(source).entryInfoList(QDir::Files)) {
 		QFile::copy(file.filePath(), target.filePath(file.fileName()));
 		QFile::setPermissions(target.filePath(file.fileName()), QFile::ReadOwner | QFile::WriteOwner);
 	}
@@ -268,12 +273,12 @@ void TestSync::test_dialog()
 	QStringList unticked, refused, programs;
 	for (int i = 0; i < table->topLevelItemCount(); i++) {
 		QTreeWidgetItem* item = table->topLevelItem(i);
-		if (!item->text(SyncDialog::columnProgram).isEmpty()) programs << item->text(SyncDialog::columnProgram);
+		if (!item->text(SyncDialog::columnFile).isEmpty()) programs << item->text(SyncDialog::columnFile);
 		if (!(item->flags() & Qt::ItemIsUserCheckable)) {
 			refused << item->text(SyncDialog::columnComponent);
-			QVERIFY(item->data(SyncDialog::columnProgram, Qt::CheckStateRole).isNull());
+			QVERIFY(item->data(SyncDialog::columnFile, Qt::CheckStateRole).isNull());
 			QVERIFY(item->text(SyncDialog::columnSource).contains("field-arch.graphml gives 19200"));
-		} else if (item->checkState(SyncDialog::columnProgram) == Qt::Unchecked) {
+		} else if (item->checkState(SyncDialog::columnFile) == Qt::Unchecked) {
 			unticked << item->text(SyncDialog::columnComponent);
 		}
 	}
@@ -285,7 +290,7 @@ void TestSync::test_dialog()
 	QVERIFY(apply->isEnabled());
 	for (int i = 0; i < table->topLevelItemCount(); i++) {
 		if (table->topLevelItem(i)->flags() & Qt::ItemIsUserCheckable) {
-			table->topLevelItem(i)->setCheckState(SyncDialog::columnProgram, Qt::Unchecked);
+			table->topLevelItem(i)->setCheckState(SyncDialog::columnFile, Qt::Unchecked);
 		}
 	}
 	QVERIFY(dialog.chosen().isEmpty() && !apply->isEnabled());
@@ -385,5 +390,96 @@ void TestSync::test_marks_hidden()
 }
 
 #include "l4_runner.h"
+// EDIT-PROJ-15: the timers both ways, an architecture edited as one undo step, its entry marked
+void TestSync::test_timers()
+{
+	qApp->setProperty("batchMode", false);
+	const QString folder = makeProject("timers", TIMERS);
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(open(window, folder + "/lamp.graphml"));
+	QCOMPARE(rows(window, "lamp.graphml"), QStringList() << "blink name Old title>Blinking" << "pause (new) >countdown"
+	                                                     << "idle (new) >countdown");
+	QCOMPARE(rows(window, "fan.graphml"), QStringList() << "delay (renamed) delay>wait");
+	QTRY_COMPARE_WITH_TIMEOUT(marker(window, "The bench"), QString(MARK), MARK_TIMEOUT_MS);
+	QString tip;
+	marker(window, "The bench", &tip);
+	QVERIFY2(tip.contains("the board bench of bench-arch.graphml has no part R1 (countdown)"), qPrintable(tip));
+	QCOMPARE(marker(window, "The fan program"), QString(MARK));
+
+	QList<SyncRow> own;
+	for (const SyncRow& r: window.syncRows()) {
+		if (r.label != "lamp-arch.graphml") continue;
+		QCOMPARE(r.file(), folder + "/lamp-arch.graphml");
+		QCOMPARE(r.ticked(), r.component == "count");
+		if (r.problem.isEmpty()) own << r;
+	}
+	// an unused one is added when it is asked for
+	QCOMPARE(own.size(), 2);
+	QString error;
+	QVERIFY2(window.applySync(own, &error), qPrintable(error));
+	QCOMPARE(QFileInfo(window.currentTab()->filePath()).fileName(), QString("lamp-arch.graphml"));
+	QCOMPARE(window.currentTab()->undoStack()->count(), 1);
+	QVERIFY(window.currentTab()->hasEdits());
+	const Cyberiada::ArchElement* uno = static_cast<const Cyberiada::ArchElement*>(window.getModel()->idToElement("uno"));
+	QCOMPARE(QString::fromStdString(uno->get_record("count.name")), QString("Counting"));
+	QCOMPARE(QString::fromStdString(uno->get_record("count.description")), QString("the seconds"));
+	// the line of the author stays in the program
+	QVERIFY(uno->has_record("spare.type") && !uno->has_record("count.note"));
+	QCOMPARE(rows(window, "lamp-arch.graphml"), QStringList() << "R1 (new) >countdown");
+
+	// a read-only architecture keeps its rows without a tick
+	window.currentTab()->undoStack()->undo();
+	window.getModel()->setReadOnlyFlag(true);
+	int refused = 0;
+	for (const SyncRow& r: window.syncRows()) {
+		if (r.label != "lamp-arch.graphml" || r.component != "count") continue;
+		QCOMPARE(r.problem, QString("the architecture is read-only"));
+		refused++;
+	}
+	QCOMPARE(refused, 1);
+}
+
+// EDIT-ARCH-32: + asks for the id, the proposed one open for editing; Delete leaves the board
+void TestSync::test_new_timer()
+{
+	qApp->setProperty("batchMode", false);
+	const QString folder = makeProject("new-timer", TIMERS);
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(open(window, folder + "/lamp-arch.graphml"));
+	CyberiadaSMEditorScene* scene = window.getScene();
+	const Cyberiada::ArchElement* uno = static_cast<const Cyberiada::ArchElement*>(window.getModel()->idToElement("uno"));
+	QString proposed;
+	answer<QInputDialog>([&proposed](QInputDialog* dialog) {
+		proposed = dialog->textValue();
+		dialog->setTextValue("beat");
+		dialog->accept();
+	});
+	emit scene->archPartRequested("uno");
+	QTRY_COMPARE(scene->selectedArchPart(), QString("uno.beat"));
+	QCOMPARE(proposed, QString("countdown1"));
+	// a rename by F2 or a double click
+	answer<QInputDialog>([&proposed](QInputDialog* dialog) {
+		proposed = dialog->textValue();
+		dialog->setTextValue("tick");
+		dialog->accept();
+	});
+	scene->requestArchRename("uno.beat");
+	QTRY_COMPARE(scene->selectedArchPart(), QString("uno.tick"));
+	QCOMPARE(proposed, QString("beat"));
+	window.actionDeleteElement->trigger();
+	uno = static_cast<const Cyberiada::ArchElement*>(window.getModel()->idToElement("uno"));
+	QVERIFY(uno && !uno->has_record("tick.type") && uno->has_record("blink.type"));
+	QCOMPARE(scene->selectedArchPart(), QString());
+	QCOMPARE(scene->selectedIds(), QStringList() << "uno");
+	QCOMPARE(window.currentTab()->undoStack()->count(), 3);
+	// cancelled: nothing
+	answer<QInputDialog>([](QInputDialog* dialog) { dialog->reject(); });
+	emit scene->archPartRequested("uno");
+	QTest::qWait(2 * DIALOG_DELAY_MS);
+	QCOMPARE(window.currentTab()->undoStack()->count(), 3);
+}
+
 L4_TEST_MAIN("sync", TestSync)
 #include "l4-sync.moc"

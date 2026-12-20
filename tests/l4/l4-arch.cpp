@@ -37,6 +37,7 @@
 #include "arch_layout.h"
 #include "arch_router.h"
 #include "element_library.h"
+#include "platform_catalog.h"
 #include "document_mode.h"
 #include "settings_manager.h"
 #include "fontmanager.h"
@@ -104,6 +105,9 @@ private slots:
 	void test_references();
 	void test_reference_edits();
 	void test_reference_changed();
+	void test_timers();
+	void test_timer_gestures();
+	void test_timer_properties();
 
 private:
 	QGraphicsItem* item(const char* id);
@@ -150,6 +154,7 @@ void TestArch::initTestCase()
 	// metrics are the same on every machine (not the system Courier fallback)
 	FontManager::instance().loadBundledFont();
 	ElementLibrary::instance().setCustomPath(QStringList() << "../elements");
+	PlatformCatalog::instance().setCustomPath(QStringList() << "platforms/good");
 	model = new CyberiadaSMModel(this);
 	scene = new CyberiadaSMEditorScene(model, this);
 	view = new CyberiadaSMPropertiesWidget();
@@ -1704,5 +1709,177 @@ void TestArch::test_reference_changed()
 }
 
 #include "l4_runner.h"
+static const char* const LAMP = "projects/timers/lamp-arch.graphml";
+
+// EDIT-ARCH-32: the row of the timers between the hardware and the program, the board grown for it
+void TestArch::test_timers()
+{
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument(LAMP));
+	canvas.loadScene();
+	auto board = [&canvas]() { return dynamic_cast<ArchElementItem*>(canvas.getMap().value("uno")); };
+	auto ids = [&canvas]() {
+		QStringList list;
+		for (const BoardPart& part : canvas.archLayout()->element("uno")->parts) list << part.id;
+		return list;
+	};
+	QCOMPARE(ids(), QStringList() << "blink" << "pause" << "idle");
+	const QList<QRectF> chips = board()->partRects();
+	QCOMPARE(chips.size(), 3);
+	QVERIFY(chips[0].top() > board()->internalRects().first().bottom());
+	QVERIFY(chips[0].bottom() < board()->runRect().top());
+	QVERIFY(chips[0].right() < chips[1].left() && chips[1].right() < chips[2].left());
+	QCOMPARE(board()->partAt(chips[1].center()), QString("pause"));
+	QCOMPARE(board()->partAt(board()->runRect().center()), QString());
+
+	ArchEditor editor(&edited, ArchElementItem::metrics());
+	QString error;
+	BoardPart part;
+	part.type = "countdown";
+	part.id = "the_longest_name_of_a_timer";
+	part.title = "Long";
+	const QRectF before = canvas.archLayout()->sceneRect("uno");
+	QVERIFY2(editor.newPart("uno", part, &error), qPrintable(error));
+	const QRectF after = canvas.archLayout()->sceneRect("uno");
+	QVERIFY(after.width() > before.width() && after.topLeft() == before.topLeft());
+	QVERIFY(board()->partRects().last().right() < board()->mapFromScene(after.bottomRight()).x());
+	// the records of a timer stay together, the title after the type
+	const std::vector<Cyberiada::Record> records =
+		static_cast<const Cyberiada::ArchElement*>(edited.idToElement("uno"))->get_records();
+	QVERIFY(editor.setTitle("uno.pause", "A pause", &error));
+	QStringList names;
+	for (const Cyberiada::Record& r : static_cast<const Cyberiada::ArchElement*>(edited.idToElement("uno"))->get_records()) {
+		names << QString::fromStdString(r.name);
+	}
+	QCOMPARE(names.size(), int(records.size()) + 1);
+	QCOMPARE(names.indexOf("pause.name"), names.indexOf("pause.type") + 1);
+	// the free name counts the timers and the elements
+	QCOMPARE(editor.proposedId("countdown"), QString("countdown1"));
+	part.id = "countdown1";
+	QVERIFY(editor.newPart("uno", part, &error));
+	QCOMPARE(editor.proposedId("countdown"), QString("countdown2"));
+	// a board without timers is drawn as before
+	for (const QString& id : ids()) QVERIFY(editor.remove("uno." + id, &error));
+	QVERIFY(board()->partRects().isEmpty());
+	QVERIFY(board()->runRect().top() < chips[0].bottom());
+}
+
+// EDIT-ARCH-32: the + and the selection of a timer, kept over an edit, gone with another one
+void TestArch::test_timer_gestures()
+{
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument(LAMP));
+	canvas.loadScene();
+	auto board = [&canvas]() { return dynamic_cast<ArchElementItem*>(canvas.getMap().value("uno")); };
+	auto click = [&canvas](const QPointF& at) {
+		mouse(&canvas, QEvent::GraphicsSceneMousePress, at);
+		mouse(&canvas, QEvent::GraphicsSceneMouseRelease, at);
+	};
+	auto chip = [&](int i) { return board()->mapToScene(board()->partRects().at(i).center()); };
+	auto plus = [&]() { return board()->mapToScene(board()->addPartRect().center()); };
+	QSignalSpy asked(&canvas, &CyberiadaSMEditorScene::archPartRequested);
+	QSignalSpy renamed(&canvas, &CyberiadaSMEditorScene::archRenameRequested);
+	QCOMPARE(canvas.archPartTypes(), QStringList() << "countdown");
+
+	click(chip(1));
+	QCOMPARE(canvas.selectedArchPart(), QString("uno.pause"));
+	QCOMPARE(canvas.selectedIds(), QStringList() << "uno");
+	QKeyEvent f2(QEvent::KeyPress, Qt::Key_F2, Qt::NoModifier);
+	QApplication::sendEvent(&canvas, &f2);
+	QCOMPARE(renamed.value(0).value(0).toString(), QString("uno.pause"));
+	// the board itself again, then another element
+	click(board()->mapToScene(QPointF(0, board()->runRect().bottom() + 20)));
+	QCOMPARE(canvas.selectedArchPart(), QString());
+	QCOMPARE(canvas.selectedIds(), QStringList() << "uno");
+	click(chip(0));
+	canvas.archSelect(QStringList() << "R1");
+	QCOMPARE(canvas.selectedArchPart(), QString());
+	// kept over an edit and its undo, gone with the timer
+	canvas.archSelect(QStringList() << "uno.idle");
+	QCOMPARE(canvas.selectedArchPart(), QString("uno.idle"));
+	ArchEditor editor(&edited, ArchElementItem::metrics());
+	QString error;
+	QVERIFY(editor.setTitle("uno.idle", "Idle", &error));
+	QCOMPARE(canvas.selectedArchPart(), QString("uno.idle"));
+	QVERIFY(editor.remove("uno.idle", &error));
+	QCOMPARE(canvas.selectedArchPart(), QString());
+	QCOMPARE(canvas.selectedIds(), QStringList() << "uno");
+
+	// outside a batch the window asks for the id: the document waits
+	const int edits = edited.undoStack()->count();
+	const QVariant batch = qApp->property("batchMode");
+	qApp->setProperty("batchMode", false);
+	click(plus());
+	qApp->setProperty("batchMode", batch);
+	QCOMPARE(asked.count(), 1);
+	QCOMPARE(asked.first().first().toString(), QString("uno"));
+	QCOMPARE(edited.undoStack()->count(), edits);
+	// a press on it that leaves does nothing
+	drag(&canvas, plus(), plus() + QPointF(200, 200));
+	QCOMPARE(edited.undoStack()->count(), edits);
+	// not in a read-only tab, with another tool, in an export, of a platform without timers
+	QVERIFY(canvas.archAddsParts());
+	canvas.setCurrentTool(ToolType::ArchWire);
+	QVERIFY(!canvas.archAddsParts());
+	canvas.setCurrentTool(ToolType::Select);
+	canvas.setCheckMarksShown(false);
+	QVERIFY(!canvas.archAddsParts());
+	canvas.setCheckMarksShown(true);
+	edited.setReadOnlyFlag(true);
+	QVERIFY(!canvas.archAddsParts());
+	click(chip(0));
+	QCOMPARE(canvas.selectedArchPart(), QString("uno.blink"));
+	edited.setReadOnlyFlag(false);
+	edited.updateMetainformation(edited.documentIndex(), "platform", "Unknown");
+	QVERIFY(canvas.archPartTypes().isEmpty() && !canvas.archAddsParts());
+}
+
+// EDIT-ARCH-32: the Properties of the selected timer, its rows off those of the board
+void TestArch::test_timer_properties()
+{
+	CyberiadaSMModel edited(this);
+	CyberiadaSMEditorScene canvas(&edited);
+	QVERIFY(edited.loadDocument(LAMP));
+	canvas.loadScene();
+	view->setModel(&edited);
+	view->setScene(&canvas);
+	auto show = [&](const QString& id) {
+		canvas.archSelect(QStringList() << id);
+		view->slotElementSelected(edited.elementToIndex(edited.idToElement("uno")));
+	};
+	show("uno");
+	QCOMPARE(row("blink.type"), QString("(no row blink.type)"));
+	QCOMPARE(row("ID"), QString("uno"));
+	show("uno.blink");
+	QCOMPARE(row("ID"), QString("blink"));
+	QCOMPARE(row("Title"), QString("Blinking"));
+	QCOMPARE(row("Element Type"), QString("countdown"));
+	QCOMPARE(row("Board"), QString("uno"));
+	QCOMPARE(row("blink.ELAPSED"), QString("event"));
+	QVERIFY(!property("Element Type")->isEnabled());
+	view->commitArchEdit(property("Title"), "The lamp blinks");
+	QCoreApplication::processEvents();
+	show("uno.blink");
+	view->commitArchEdit(property("Description"), "half a second");
+	QCoreApplication::processEvents();
+	show("uno.blink");
+	view->commitArchEdit(property("ID"), "flash");
+	QCoreApplication::processEvents();
+	QCOMPARE(canvas.selectedArchPart(), QString("uno.flash"));
+	const Cyberiada::ArchElement* uno = static_cast<const Cyberiada::ArchElement*>(edited.idToElement("uno"));
+	QCOMPARE(QString::fromStdString(uno->get_record("flash.name")), QString("The lamp blinks"));
+	QCOMPARE(QString::fromStdString(uno->get_record("flash.description")), QString("half a second"));
+	QCOMPARE(edited.undoStack()->count(), 3);
+	// a refusal: the reason, nothing changed
+	show("uno.flash");
+	view->commitArchEdit(property("ID"), "R1");
+	QCoreApplication::processEvents();
+	QCOMPARE(view->lastArchError(), QString("the architecture has an element 'R1'"));
+	QCOMPARE(edited.undoStack()->count(), 3);
+	view->detachModel();
+}
+
 L4_TEST_MAIN("arch", TestArch)
 #include "l4-arch.moc"

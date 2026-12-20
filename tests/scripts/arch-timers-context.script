@@ -1,0 +1,4 @@
+# the context of the program has the timers of its board (EDIT-ARCH-32)
+new-part uno countdown beat
+set-title uno.beat Every beat
+delete uno.idle

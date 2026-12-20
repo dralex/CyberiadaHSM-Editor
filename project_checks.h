@@ -96,6 +96,7 @@ private:
     void                junctions(const Cyberiada::Document* document, const ArchLayout& layout);
     // the stored bends that take a wire through a block
     void                wires(const ArchLayout& layout);
+    void                timers(const PlatformDescription& platform, const ArchLayout& layout);
     void                boardSettings(const PlatformDescription& platform, const ArchElementPlace& place);
     void                drivenElements(const PlatformDescription& platform, const ArchLayout& layout,
                                        const ArchNets& nets);

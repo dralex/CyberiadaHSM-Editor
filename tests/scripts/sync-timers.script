@@ -1,0 +1,6 @@
+# the timers both ways (EDIT-PROJ-15): the program gets those of its architecture, the board those of
+# the program; what is left; nothing removed
+project sync dry-run
+project sync
+project sync dry-run
+project check

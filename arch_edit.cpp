@@ -36,6 +36,7 @@
 #include "cyberiada_constants.h"
 #include "cyberiadasm_model.h"
 #include "element_library.h"
+#include "execution_context.h"
 #include "si_units.h"
 #include "timing_log.h"
 
@@ -163,6 +164,44 @@ Cyberiada::Element* ArchEditor::find(const QString& id) const
     return id.isEmpty() || !document() ? nullptr : document()->find_element_by_id(toStd(id));
 }
 
+bool ArchEditor::taken(const QString& id) const
+{
+    return find(id) || !partBoard(document(), id).isEmpty();
+}
+
+QString ArchEditor::partBoard(const Cyberiada::Document* document, const QString& id)
+{
+    for (const Cyberiada::Element* e : document->find_elements_by_type(Cyberiada::elementArchElement)) {
+        if (BoardPart::find(BoardPart::of(static_cast<const Cyberiada::ArchElement*>(e)), id)) return str(e->get_id());
+    }
+    return QString();
+}
+
+bool ArchEditor::partOf(const QString& path, QString* board, QString* id) const
+{
+    if (!BoardPart::split(path, board, id)) return false;
+    const Cyberiada::Element* element = find(*board);
+    return element && element->get_type() == Cyberiada::elementArchElement &&
+        BoardPart::find(BoardPart::of(static_cast<const Cyberiada::ArchElement*>(element)), *id);
+}
+
+QString ArchEditor::partProblem(const Cyberiada::Document* document, const PlatformDescription& platform,
+                                const QString& id)
+{
+    if (!formalName(id)) {
+        return QCoreApplication::translate("ArchEditor", "the name '%1' is not a formal name").arg(id);
+    }
+    if (platform.module(id) || platform.instance(id)) {
+        return QCoreApplication::translate("ArchEditor", "'%1' is a component of the platform %2").arg(id, platform.id);
+    }
+    if (document->find_element_by_id(toStd(id))) {
+        return QCoreApplication::translate("ArchEditor", "the architecture has an element '%1'").arg(id);
+    }
+    const QString board = partBoard(document, id);
+    return board.isEmpty() ? QString()
+        : QCoreApplication::translate("ArchEditor", "the board %1 has a timer '%2'").arg(board, id);
+}
+
 Cyberiada::ArchElement* ArchEditor::archElement(const QString& id, QString* error) const
 {
     Cyberiada::Element* element = find(id);
@@ -237,7 +276,7 @@ QString ArchEditor::proposedId(const QString& type) const
     if (base.isEmpty() || base.at(0).isDigit()) base.prepend('_');
     for (int n = 1;; n++) {
         QString id = base + QString::number(n);
-        if (!find(id)) return id;
+        if (!taken(id)) return id;
     }
 }
 
@@ -626,7 +665,7 @@ bool ArchEditor::newElement(const QString& type, const QString& id, const QPoint
         *error = "the id '" + name + "' is not a formal name";
         return false;
     }
-    if (find(name)) {
+    if (taken(name)) {
         *error = "the id '" + name + "' is taken";
         return false;
     }
@@ -666,9 +705,61 @@ bool ArchEditor::newElement(const QString& type, const QString& id, const QPoint
     return ok;
 }
 
+bool ArchEditor::newPart(const QString& board, const BoardPart& part, QString* error,
+                         const PlatformDescription* platform)
+{
+    if (!editable(error)) return false;
+    Cyberiada::ArchElement* element = archElement(board, error);
+    if (!element) return false;
+    const ElementDefinition* definition = ElementLibrary::instance().definition(str(element->get_element_type()));
+    if (!definition || !definition->readable || definition->kind != KIND_BOARD) {
+        *error = "'" + board + "' is not a board";
+        return false;
+    }
+    const PlatformDescription own = platform ? *platform
+                                             : ExecutionContext::platformOf(document(), model->baseFile());
+    if (!own.readable) {
+        *error = "the platform of the architecture has no description";
+        return false;
+    }
+    const PlatformComponent* driver = own.driver(part.type);
+    if (!driver || !driver->software) {
+        *error = "the platform " + own.id + " has no timer type '" + part.type + "'";
+        return false;
+    }
+    *error = partProblem(document(), own, part.id);
+    if (!error->isEmpty()) return false;
+    const ArchLayout before(document(), metrics);
+    return change("new timer", [&]() {
+        BoardPart::set(element, part.id, CYBERIADA_ARCH_RECORD_TYPE, part.type);
+        if (!part.title.isEmpty()) BoardPart::set(element, part.id, CYBERIADA_ARCH_RECORD_NAME, part.title);
+        if (!part.description.isEmpty()) {
+            BoardPart::set(element, part.id, CYBERIADA_ARCH_RECORD_DESCRIPTION, part.description);
+        }
+        for (const QPair<QString, QString>& value : part.values) {
+            BoardPart::set(element, part.id, value.first, value.second);
+        }
+        growToTexts(before, element);
+        return true;
+    }, error);
+}
+
 bool ArchEditor::renameElement(const QString& id, const QString& newId, QString* error)
 {
     if (!editable(error)) return false;
+    QString board, part;
+    if (partOf(id, &board, &part)) {
+        if (newId == part) return true;
+        *error = partProblem(document(), ExecutionContext::platformOf(document(), model->baseFile()), newId);
+        if (!error->isEmpty()) return false;
+        const ArchLayout before(document(), metrics);
+        Cyberiada::ArchElement* owner = archElement(board, error);
+        return change("rename", [&]() {
+            BoardPart::rename(owner, part, newId);
+            growToTexts(before, owner);
+            return true;
+        }, error);
+    }
     Cyberiada::ArchElement* element = archElement(id, error);
     if (!element) return false;
     if (newId == id) return true;
@@ -676,7 +767,7 @@ bool ArchEditor::renameElement(const QString& id, const QString& newId, QString*
         *error = "the id '" + newId + "' is not a formal name";
         return false;
     }
-    if (find(newId)) {
+    if (taken(newId)) {
         *error = "the id '" + newId + "' is taken";
         return false;
     }
@@ -742,11 +833,17 @@ bool ArchEditor::setTitle(const QString& id, const QString& title, QString* erro
         }
         return change("title", [&]() { element->set_name(toStd(title)); return true; }, error);
     }
-    Cyberiada::ArchElement* e = archElement(id, error);
+    QString board, part;
+    const bool timer = partOf(id, &board, &part);
+    Cyberiada::ArchElement* e = archElement(timer ? board : id, error);
     if (!e) return false;
     return change("title", [&]() {
+        const std::string record = timer ? toStd(BoardPart::path(part, CYBERIADA_ARCH_RECORD_NAME))
+                                         : CYBERIADA_ARCH_RECORD_NAME;
         if (title.isEmpty()) {
-            if (e->has_record(CYBERIADA_ARCH_RECORD_NAME)) e->remove_record(CYBERIADA_ARCH_RECORD_NAME);
+            if (e->has_record(record)) e->remove_record(record);
+        } else if (timer) {
+            BoardPart::set(e, part, CYBERIADA_ARCH_RECORD_NAME, title);
         } else {
             e->set_record(CYBERIADA_ARCH_RECORD_NAME, toStd(title));
         }
@@ -784,6 +881,8 @@ bool ArchEditor::setParameter(const QString& id, const QString& name, const QStr
         *error = "a level has its kind (level) and time";
         return false;
     }
+    QString board, part;
+    if (partOf(id, &board, &part)) return setParameter(board, BoardPart::path(part, name), value, error);
     Cyberiada::ArchElement* element = archElement(id, error);
     if (!element) return false;
     if (reservedRecord(name)) {
@@ -807,6 +906,10 @@ bool ArchEditor::setParameter(const QString& id, const QString& name, const QStr
         }
         if (!formalName(name.left(dot)) || !formalName(name.mid(dot + 1))) {
             *error = "'" + name + "' is not <component>.<parameter>";
+            return false;
+        }
+        if (name.mid(dot + 1) == CYBERIADA_ARCH_RECORD_TYPE || name.mid(dot + 1) == CYBERIADA_ARCH_RECORD_NAME) {
+            *error = "'" + name + "' is no setting: a timer is made by new-part, named by set-title";
             return false;
         }
     } else {
@@ -838,6 +941,7 @@ bool ArchEditor::setParameter(const QString& id, const QString& name, const QStr
     if (removes && !element->has_record(record)) return true;
     return change("parameter", [&]() {
         if (removes) element->remove_record(record);
+        else if (dot >= 0) BoardPart::set(element, name.left(dot), name.mid(dot + 1), text);
         else element->set_record(record, toStd(text));
         return true;
     }, error);
@@ -855,9 +959,11 @@ bool ArchEditor::setRun(const QString& id, const QString& file, QString* error)
     }
     QString path = file.trimmed();
     if (path.isEmpty() && !element->has_record(CYBERIADA_ARCH_RECORD_RUN)) return true;
+    const ArchLayout before(document(), metrics);
     return change("run", [&]() {
         if (path.isEmpty()) element->remove_record(CYBERIADA_ARCH_RECORD_RUN);
         else element->set_record(CYBERIADA_ARCH_RECORD_RUN, toStd(path));
+        growToTexts(before, element);
         return true;
     }, error);
 }
@@ -1070,36 +1176,58 @@ bool ArchEditor::resize(const QString& id, const QRectF& rect, QString* error)
     const QRectF from = place ? centred(place->center, place->size) : note->rect();
     const QRectF to(rect.topLeft(), layout.fit(id, rect.size()));
     if (to == from) return true;
-    Cyberiada::Element* element = find(id);
+    return change("resize", [&]() {
+        resizeTo(layout, find(id), from, to);
+        return true;
+    }, error);
+}
+
+void ArchEditor::resizeTo(const ArchLayout& before, Cyberiada::Element* element, const QRectF& from,
+                          const QRectF& to) const
+{
+    const QString id = str(element->get_id());
+    const ArchElementPlace* place = before.element(id);
+    const ArchCommentPlace* note = before.comment(id);
     auto apply = [&]() {
         if (note) {
             static_cast<Cyberiada::Comment*>(element)->update_geometry(rectOf(to.center(), to.size()));
         } else if (element->get_type() == Cyberiada::elementLevel) {
             Cyberiada::Level* level = static_cast<Cyberiada::Level*>(element);
-            holdContent(layout, level, to.center() - from.center());
+            holdContent(before, level, to.center() - from.center());
             level->update_geometry(rectOf(to.center(), to.size()));
         } else {
             Cyberiada::ArchElement* block = static_cast<Cyberiada::ArchElement*>(element);
-            storeDrawn(layout, block);
-            resizePorts(layout, block, to.size());
+            storeDrawn(before, block);
+            resizePorts(before, block, to.size());
             block->update_geometry(rectOf(to.center(), to.size()));
         }
-        growBand(layout, element);
+        growBand(before, element);
     };
-    return change("resize", [&]() {
+    apply();
+    // a neighbour drawn larger than its stored rect would push it
+    const ArchLayout resized(document(), metrics);
+    const QPointF parent = place ? place->scene - place->center : note->scene - note->center;
+    if (QLineF(resized.sceneRect(id).center(), to.center() + parent).length() > EDIT_EPSILON) {
+        storePlaces(before, id);
         apply();
-        // a neighbour drawn larger than its stored rect would push it
-        const ArchLayout resized(document(), metrics);
-        const QPointF parent = place ? place->scene - place->center : note->scene - note->center;
-        if (QLineF(resized.sceneRect(id).center(), to.center() + parent).length() > EDIT_EPSILON) {
-            storePlaces(layout, id);
-            apply();
-        }
-        if (element->get_type() == Cyberiada::elementArchElement) {
-            keepBends(layout, static_cast<Cyberiada::ArchElement*>(element));
-        }
-        return true;
-    }, error);
+    }
+    if (element->get_type() == Cyberiada::elementArchElement) {
+        keepBends(before, static_cast<Cyberiada::ArchElement*>(element));
+    }
+}
+
+void ArchEditor::growToTexts(const ArchLayout& before, Cyberiada::ArchElement* board) const
+{
+    const QString id = str(board->get_id());
+    const ArchElementPlace* place = before.element(id);
+    if (!place) return;
+    QSizeF least = ArchLayout(document(), metrics).fit(id, place->size);
+    if (least == place->size) return;
+    // whole units: the widths of the texts differ a little between the systems
+    if (least.width() > place->size.width()) least.setWidth(std::ceil(least.width()));
+    if (least.height() > place->size.height()) least.setHeight(std::ceil(least.height()));
+    const QRectF from = centred(place->center, place->size);
+    resizeTo(before, board, from, QRectF(from.topLeft(), least));
 }
 
 bool ArchEditor::bakeGeometry(QString* error)
@@ -1498,6 +1626,14 @@ bool ArchEditor::newLevel(const QString& kind, const QString& time, double top, 
 bool ArchEditor::remove(const QString& id, QString* error)
 {
     if (!editable(error)) return false;
+    QString board, part;
+    if (partOf(id, &board, &part)) {
+        Cyberiada::ArchElement* owner = archElement(board, error);
+        return change("delete", [&]() {
+            BoardPart::remove(owner, part);
+            return true;
+        }, error);
+    }
     Cyberiada::Element* element = find(id);
     if (!element) {
         *error = "no element '" + id + "'";

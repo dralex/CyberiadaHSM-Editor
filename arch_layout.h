@@ -38,6 +38,7 @@
 #include <cyberiada/cyberiadamlpp.h>
 
 #include "arch_reference.h"
+#include "board_parts.h"
 #include "element_library.h"
 
 class QSvgRenderer;
@@ -64,7 +65,7 @@ struct ArchMetrics {
     // the text drawn outside a block (its parameter lines), relative to its centre; null
     // when there is none
     std::function<QRectF(const ArchElementPlace&)> outside;
-    // the least size of a board: its pin names, title, internal parts and run chip
+    // the least size of a board: its pin names, title, internal parts, timers and run chip
     std::function<QSizeF(const ArchElementPlace&)> board;
     // the title of a level at its top left, with its padding
     std::function<QSizeF(const ArchElementPlace&)> levelTitle;
@@ -110,6 +111,8 @@ struct ArchElementPlace {
     QString title;
     // the document of its architecture/; a system takes its ports from it
     ArchReference reference;
+    // the timers of a board
+    QList<BoardPart> parts;
     QList<ArchPortPlace> ports;
     QSharedPointer<QSvgRenderer> symbol;
     // wide enough for the names of its lone side ports beside the symbol
@@ -118,6 +121,7 @@ struct ArchElementPlace {
     bool mirrored = false;
     // described by another architecture
     bool system() const;
+    bool board() const;
     // the title band: the id and the title, of an unknown element its type
     QString caption() const;
     // power and ground: their symbol alone, no title band

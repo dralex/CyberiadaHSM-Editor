@@ -197,6 +197,13 @@ static void dumpArchPlaces(CyberiadaSMEditorScene* scene, const Cyberiada::Eleme
 			   << QString("icon: (%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y())).toStdString()
 			   << "}" << std::endl;
 		}
+		const QList<QRectF> chips = item ? item->partRects() : QList<QRectF>();
+		for (int i = 0; i < chips.size(); i++) {
+			const QPointF p = chips.at(i).center();
+			os << indent << "Timer: {id: '" << place->parts.at(i).id.toStdString() << "', "
+			   << QString("pos: (%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y())).toStdString()
+			   << "}" << std::endl;
+		}
 		const ArchReference& reference = place->reference;
 		if (reference.state != ArchReference::None || place->system()) {
 			QStringList ports;

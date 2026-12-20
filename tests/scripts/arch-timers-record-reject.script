@@ -1,0 +1,2 @@
+# the type of a timer is no setting of the board
+set-param uno beat.type countdown

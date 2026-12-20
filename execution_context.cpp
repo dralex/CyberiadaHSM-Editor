@@ -339,6 +339,23 @@ ContextInstance ExecutionContext::instanceOf(const PlatformComponent& driver, co
     return instance;
 }
 
+ContextInstance ExecutionContext::instanceOf(const PlatformComponent& driver, const QString& board,
+                                             const BoardPart& part)
+{
+    ContextInstance instance;
+    instance.id = part.id;
+    instance.element = board;
+    instance.type = driver.name;
+    instance.title = part.title;
+    instance.driver = driver;
+    for (const QPair<QString, QString>& value : part.values) {
+        if (!driver.parameter(value.first)) continue;
+        instance.values << value;
+        instance.sources.insert(value.first, BoardPart::path(BoardPart::path(board, part.id), value.first));
+    }
+    return instance;
+}
+
 ExecutionContext ExecutionContext::ofArchitecture(const PlatformDescription& platform, const ArchLayout& layout,
                                                   const ArchNets& nets)
 {
@@ -349,6 +366,10 @@ ExecutionContext ExecutionContext::ofArchitecture(const PlatformDescription& pla
         const Cyberiada::ArchElement* element = static_cast<const Cyberiada::ArchElement*>(place.element);
         const PlatformComponent* driver = platform.driver(str(element->get_element_type()));
         if (driver) context.add(instanceOf(*driver, place, pins));
+        for (const BoardPart& part : place.parts) {
+            const PlatformComponent* software = platform.driver(part.type);
+            if (software && software->software) context.add(instanceOf(*software, str(element->get_id()), part));
+        }
     }
     return context;
 }

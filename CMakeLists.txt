@@ -210,6 +210,7 @@ add_library(CyberiadaEditorCore STATIC
   project_maker.h project_maker.cpp
   project_view.h project_view.cpp
   arch_reference.h arch_reference.cpp
+  board_parts.h board_parts.cpp
   project_files.h project_files.cpp
   sync_engine.h sync_engine.cpp
   record.h record.cpp

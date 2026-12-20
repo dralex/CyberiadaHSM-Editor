@@ -306,6 +306,14 @@ bool CyberiadaSMEditorWindow::archDeleteSelected(QString* error)
         *error = "not an architecture";
         return false;
     }
+    const QString timer = scene()->selectedArchPart();
+    if (!timer.isEmpty()) {
+        QString board, part;
+        BoardPart::split(timer, &board, &part);
+        if (!ArchEditor(model(), ArchElementItem::metrics()).remove(timer, error)) return false;
+        scene()->archSelect(QStringList() << board);
+        return true;
+    }
     QStringList ids = scene()->selectedIds();
     // the selected comment links, the last one of a comment first: the indices before it stay
     QList<QPair<int, QString>> links;
@@ -357,10 +365,12 @@ void CyberiadaSMEditorWindow::slotArchRename(const QString& id)
     if (qApp->property("batchMode").toBool()) return;
     if (!current || !model()->isArchitecture() || model()->readOnly()) return;
     Cyberiada::Element* element = model()->idToElement(id);
-    if (!element) return;
-    bool level = element->get_type() == Cyberiada::elementLevel;
+    QString board, part;
+    const bool timer = !element && ArchEditor(model(), ArchElementItem::metrics()).partOf(id, &board, &part);
+    if (!element && !timer) return;
+    bool level = element && element->get_type() == Cyberiada::elementLevel;
     QString title = level ? tr("Rename Level") : tr("Rename");
-    QString value = level ? QString::fromStdString(element->get_name()) : id;
+    QString value = level ? QString::fromStdString(element->get_name()) : timer ? part : id;
     for (;;) {
         bool ok = false;
         QString text = QInputDialog::getText(this, title, level ? tr("Name:") : tr("Id:"), QLineEdit::Normal,
@@ -369,12 +379,43 @@ void CyberiadaSMEditorWindow::slotArchRename(const QString& id)
         ArchEditor editor(model(), ArchElementItem::metrics());
         QString error;
         if (level ? editor.setTitle(id, text, &error) : editor.renameElement(id, text, &error)) {
-            scene()->archSelect(QStringList() << (level ? id : text));
+            scene()->archSelect(QStringList() << (level ? id : timer ? BoardPart::path(board, text) : text));
             return;
         }
         // asked again with the reason (EDIT-ARCH-13)
         QMessageBox::warning(this, title, error);
         value = text;
+    }
+}
+
+void CyberiadaSMEditorWindow::slotArchNewPart(const QString& board)
+{
+    if (!current || !model()->isArchitecture() || model()->readOnly()) return;
+    commitPendingEdit();
+    const QStringList types = scene()->archPartTypes();
+    if (types.isEmpty()) return;
+    BoardPart timer;
+    timer.type = types.first();
+    if (types.size() > 1) {
+        QMenu menu;
+        for (const QString& type : types) menu.addAction(type);
+        const QAction* chosen = menu.exec(QCursor::pos());
+        if (!chosen) return;
+        timer.type = types.at(menu.actions().indexOf(const_cast<QAction*>(chosen)));
+    }
+    ArchEditor editor(model(), ArchElementItem::metrics());
+    timer.id = editor.proposedId(timer.type);
+    for (;;) {
+        bool ok = false;
+        timer.id = QInputDialog::getText(this, tr("New Timer"), tr("Id:"), QLineEdit::Normal, timer.id, &ok).trimmed();
+        if (!ok) return;
+        QString error;
+        if (editor.newPart(board, timer, &error)) {
+            scene()->archSelect(QStringList() << BoardPart::path(board, timer.id));
+            return;
+        }
+        // asked again with the reason, as of a rename
+        QMessageBox::warning(this, tr("New Timer"), error);
     }
 }
 

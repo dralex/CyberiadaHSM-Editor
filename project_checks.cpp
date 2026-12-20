@@ -316,6 +316,7 @@ void ProjectChecks::architecture(const Cyberiada::Document* document)
     for (const ArchElementPlace& place : layout.elements()) {
         if (isElement(place)) boardSettings(description, place);
     }
+    timers(description, layout);
     drivenElements(description, layout, nets);
 }
 
@@ -578,35 +579,68 @@ void ProjectChecks::wires(const ArchLayout& layout)
     }
 }
 
+void ProjectChecks::timers(const PlatformDescription& platform, const ArchLayout& layout)
+{
+    QMap<QString, QString> boards;
+    for (const ArchElementPlace& place : layout.elements()) {
+        const QString id = str(place.element->get_id());
+        for (const BoardPart& part : place.parts) {
+            const PlatformComponent* driver = platform.driver(part.type);
+            if (!driver || !driver->software) {
+                report("ARCH-11", SEVERITY_ERROR, id,
+                       tr("%1: the platform %2 has no timer type '%3'").arg(part.id, platform.id, part.type));
+            }
+            const QString other = boards.value(part.id);
+            boards.insert(part.id, id);
+            // a name that is not formal is ARCH-7 of the library
+            if (platform.module(part.id) || platform.instance(part.id)) {
+                report("ARCH-14", SEVERITY_ERROR, id,
+                       tr("the name '%1' is of a component of the platform %2").arg(part.id, platform.id));
+            } else if (layout.element(part.id)) {
+                report("ARCH-14", SEVERITY_ERROR, id, tr("the name '%1' of a timer is of an element too").arg(part.id));
+            } else if (!other.isEmpty()) {
+                report("ARCH-14", SEVERITY_ERROR, id,
+                       tr("the name '%1' of a timer is of one on the board %2 too").arg(part.id, other));
+            }
+        }
+    }
+}
+
 void ProjectChecks::boardSettings(const PlatformDescription& platform, const ArchElementPlace& place)
 {
     const QString id = str(place.element->get_id());
-    const bool board = place.known && place.definition.kind == ELEMENT_KIND_BOARD;
+    const bool board = place.board();
     if (board && !platform.board.isEmpty() && place.definition.id != platform.board) {
         report("arch-board", SEVERITY_WARNING, id,
                tr("the board of the platform %1 is %2").arg(platform.id, platform.board));
     }
     for (const Cyberiada::Record& record : archElement(place)->get_records()) {
         const QString name = str(record.name), value = str(record.value).trimmed();
-        const int dot = name.indexOf('.');
-        if (dot < 0 || !place.known) continue;
+        QString component, field;
+        if (!BoardPart::split(name, &component, &field) || !place.known) continue;
         if (!board) {
             report("ARCH-11", SEVERITY_ERROR, id, tr("%1: only a board has settings of the platform").arg(name));
             continue;
         }
-        const QString component = name.left(dot);
         const PlatformComponent* found = platform.module(component);
+        if (const BoardPart* part = BoardPart::find(place.parts, component)) {
+            // its type and its name are told by timers()
+            if (field == CYBERIADA_ARCH_RECORD_TYPE || field == CYBERIADA_ARCH_RECORD_NAME ||
+                field == CYBERIADA_ARCH_RECORD_DESCRIPTION) continue;
+            found = platform.driver(part->type);
+            if (!found || !found->software) continue;
+        }
         if (!found) {
             const PlatformInstance* instance = platform.instance(component);
             found = instance ? platform.driver(instance->type) : nullptr;
         }
-        const PlatformParameter* parameter = found ? found->parameter(name.mid(dot + 1)) : nullptr;
+        const PlatformParameter* parameter = found ? found->parameter(field) : nullptr;
         if (!found) {
             report("ARCH-11", SEVERITY_ERROR, id,
                    tr("%1: the platform %2 has no component '%3'").arg(name, platform.id, component));
         } else if (!parameter) {
             report("ARCH-11", SEVERITY_ERROR, id,
-                   tr("%1: the component '%2' has no parameter '%3'").arg(name, component, name.mid(dot + 1)));
+                   tr("%1: the component '%2' has no parameter '%3'").arg(name, component, field));
         } else if (!parameter->choices.isEmpty() && !parameter->choices.contains(value)) {
             report("ARCH-11", SEVERITY_ERROR, id,
                    tr("%1: '%2' is not one of: %3").arg(name, value, parameter->choices.join(", ")));

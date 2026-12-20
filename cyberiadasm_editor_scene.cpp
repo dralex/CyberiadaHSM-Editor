@@ -168,6 +168,7 @@ void CyberiadaSMEditorScene::slotModelAboutToBeReset()
         CyberiadaSMEditorAbstractItem* cItem = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
         if (cItem) selectedBeforeReset.append(cItem->getId());
     }
+    partBeforeReset = archPart;
     // the document is freed before modelReset: drop the grab and the focus now,
     // while the items read live elements, without committing an unfinished edit
     discardingEdits = true;
@@ -235,6 +236,13 @@ void CyberiadaSMEditorScene::slotModelReset()
         if (item) item->setSelected(true);
     }
     selectedBeforeReset.clear();
+    if (!partBeforeReset.isEmpty() && archPart.isEmpty()) {
+        QString board, part;
+        BoardPart::split(partBeforeReset, &board, &part);
+        const ArchElementPlace* place = layoutOfArch ? layoutOfArch->element(board) : nullptr;
+        if (place && BoardPart::find(place->parts, part) && selectedIds() == QStringList(board)) setArchPart(partBeforeReset);
+    }
+    partBeforeReset.clear();
     // an empty document leaves no text to join the scene
     noteTextsChanged();
 }
@@ -260,6 +268,11 @@ void CyberiadaSMEditorScene::reset()
 
 void CyberiadaSMEditorScene::slotSelectionChanged() {
     updateArchHighlight();
+    // a timer is selected with its board alone (EDIT-ARCH-32)
+    QString board, part;
+    if (!archPart.isEmpty() && (!BoardPart::split(archPart, &board, &part) || selectedIds() != QStringList(board))) {
+        setArchPart(QString());
+    }
     if (selectedItems().size() > 0) {
         QGraphicsItem* currItem = nullptr;
         for (QGraphicsItem *item : selectedItems()) {
@@ -301,6 +314,9 @@ void CyberiadaSMEditorScene::slotElementSelected(const QModelIndex& index)
             CyberiadaSMEditorSubjectItem* link = dynamic_cast<CyberiadaSMEditorSubjectItem*>(item);
             if (link && link->getComment() == element) return;
         }
+
+        // of the board of the selected timer too; another element ends that selection
+        if (archPartOf(QString::fromStdString(element_id)).isEmpty()) setArchPart(QString());
 
         blockSignals(true);
         clearSelection();
@@ -522,6 +538,7 @@ void CyberiadaSMEditorScene::refreshLoops(const Cyberiada::ID& stateId)
 void CyberiadaSMEditorScene::slotModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
 {
     noteModified(topLeft);
+    archPartTypesKnown = false;
     // a metainformation edit may change the language and the document type
     updateTextLanguages();
     updateFAMode();
@@ -1078,6 +1095,8 @@ void CyberiadaSMEditorScene::loadScene(bool fit)
     layoutOfArch.reset();
     netsOfArch.reset();
     highlightedArchNet = -1;
+    archPart.clear();
+    archPartTypesKnown = false;
     if (model->isArchitecture()) {
         // the definitions of the file's project first (EDIT-PROJ-8)
         ElementLibrary::instance().setProjectFolder(projectRoot(model->baseFile()));

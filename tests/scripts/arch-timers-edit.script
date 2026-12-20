@@ -1,0 +1,10 @@
+# the timers of a board (EDIT-ARCH-32): made, renamed, titled and deleted by <board>.<id>, their
+# records kept together; the board grows to show them
+new-part uno countdown beat
+set-title uno.beat Every beat
+set-param uno.beat description the seconds of the lamp
+rename-element uno.pause wait
+set-title uno.blink
+delete uno.idle
+new-element button countdown1
+new-part uno countdown countdown2

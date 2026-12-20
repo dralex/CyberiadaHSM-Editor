@@ -751,6 +751,7 @@ add_check_test(faults projects/faults/CYBERIADA.md)
 add_check_test(clean projects/box/CYBERIADA.md)
 add_check_test(arch projects/faults/parts-arch.graphml)
 add_check_test(series projects/series/circuit-arch.graphml)
+add_check_test(timers projects/timers/faulty-arch.graphml)
 # the stored bends of a wire go through two blocks
 add_check_test(wire diagrams/arch-semaphore.graphml)
 add_check_test(program projects/faults/events.graphml)
@@ -806,6 +807,9 @@ add_sync_test(dry projects/sync/CYBERIADA.md)
 add_sync_test(apply projects/sync/logger.graphml DUMP)
 add_sync_test(undo projects/sync/box.graphml)
 add_sync_test(edited projects/sync/box-arch.graphml)
+# the timers of a board, both ways (EDIT-PROJ-15)
+add_sync_test(timers projects/timers/CYBERIADA.md)
+add_sync_test(timers-undo projects/timers/CYBERIADA.md)
 add_sync_test(read-only projects/sync/CYBERIADA.md)
 add_sync_test(argument-reject projects/sync/CYBERIADA.md)
 add_sync_test(outside-reject diagrams/hierarchy.graphml)
@@ -1020,6 +1024,49 @@ function(add_arch_reject_test case)
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
 endfunction()
+
+# the timers of a board (EDIT-ARCH-32), of a project whose platform has them: the edits with the
+# execution context, all undone, the gestures, the drawing; the refusals
+function(add_arch_timers_test name good)
+  cmake_parse_arguments(TIMERS "IMAGE;CONTEXT" "" "" ${ARGN})
+  set(_script -DSCRIPT=scripts/arch-timers-${name}.script)
+  if(name MATCHES "reject$")
+    set(_result -DEXPECTED=4)
+  elseif(TIMERS_IMAGE)
+    set(_result -DEXPECTED=0 -DIMAGE_OUT=${CMAKE_CURRENT_BINARY_DIR}/arch-timers-${name}.png
+                -DIMAGE_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/${good})
+  else()
+    set(_result -DEXPECTED=0 -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/arch-timers-${name}.out
+                -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/${good})
+    if(TIMERS_CONTEXT)
+      list(APPEND _result -DDUMP_CONTEXT=1)
+    endif()
+  endif()
+  add_test(NAME arch-timers-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=projects/timers/lamp-arch.graphml
+      -DELEMENT_PATH=../elements
+      -DPLATFORM_PATH=platforms/good
+      ${_script}
+      ${_result}
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(arch-timers-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_arch_timers_test(read arch-timers-output.txt)
+add_arch_timers_test(edit arch-timers-edit-output.txt)
+add_arch_timers_test(undo arch-timers-output.txt)
+add_arch_timers_test(gesture arch-timers-gesture-output.txt)
+add_arch_timers_test(context arch-timers-context-output.txt CONTEXT)
+# the board selected: no + in an export
+add_arch_timers_test(render arch-timers-render.png IMAGE)
+foreach(case type taken element module builtin formal board id record)
+  add_arch_timers_test(${case}-reject none)
+endforeach()
 
 foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard
         rewire rewire-itself route delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire

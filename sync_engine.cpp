@@ -24,6 +24,7 @@
 #include <algorithm>
 
 #include "sync_engine.h"
+#include "arch_edit.h"
 #include "arch_layout.h"
 #include "cyberiada_constants.h"
 #include "cyberiadasm_model.h"
@@ -101,6 +102,11 @@ QString SyncRow::message() const
         return now.isEmpty() ? tr("%1 is not among the constants, %2 gives %3").arg(parameter, origin, next)
                              : tr("%1/ %2 is out of sync, %3 gives %4").arg(parameter, now, origin, next);
     }
+    if (!architecture.isEmpty()) {
+        const QString text = tr("the board %1 of %2 has no part %3 (%4)").arg(board, label, component, type);
+        if (!problem.isEmpty()) return text + ": " + problem;
+        return used ? text : tr("%1, the program does not use it").arg(text);
+    }
     switch (kind) {
     case newInstance:
         return used ? tr("the program has no part %1 (%2) of %3").arg(component, type, origin)
@@ -121,6 +127,32 @@ SyncEngine::SyncEngine(ProjectFiles& files): files(files)
 {
     for (const QString& file : files.architectures()) architecture(file);
     for (const ProjectProgram& p : files.programs()) program(p);
+    const QStringList order = files.architectures();
+    std::stable_sort(m_boardRows.begin(), m_boardRows.end(), [&order](const SyncRow& a, const SyncRow& b) {
+        return order.indexOf(a.architecture) < order.indexOf(b.architecture);
+    });
+    m_rows << m_boardRows;
+}
+
+SyncEngine::WantedComponent SyncEngine::wantedInstance(const ContextInstance& instance, const QString& origin,
+                                                       const QString& path)
+{
+    WantedComponent c;
+    c.id = instance.id;
+    c.type = instance.type;
+    c.origin = origin;
+    if (!instance.title.isEmpty()) {
+        c.values << Wanted{ CYBERIADA_ARCH_RECORD_NAME, instance.title, path + "." + CYBERIADA_ARCH_RECORD_NAME,
+                            origin, QString() };
+    }
+    for (const QPair<QString, QString>& value : instance.values) {
+        c.values << Wanted{ value.first, value.second.trimmed(), instance.sources.value(value.first), origin, QString() };
+    }
+    for (const PlatformParameter& parameter : instance.driver.parameters) {
+        if (parameter.hasDefault) c.defaults.insert(parameter.name, parameter.defaultValue);
+        if (!parameter.ports.isEmpty()) c.pins << parameter.name;
+    }
+    return c;
 }
 
 void SyncEngine::architecture(const QString& file)
@@ -148,7 +180,25 @@ void SyncEngine::architecture(const QString& file)
         runs.insert(str(board->get_id()), path);
         WantedProgram& wanted = wantedPrograms[path];
         if (!wanted.platform.readable) wanted.platform = platform;
-        if (!place.known || place.definition.kind != ELEMENT_KIND_BOARD) continue;
+        if (!place.board()) continue;
+
+        const QString id = str(board->get_id());
+        auto runner = std::find_if(wanted.runners.begin(), wanted.runners.end(),
+                                   [&file](const Runner& r) { return r.file == file; });
+        if (runner == wanted.runners.end()) {
+            wanted.runners << Runner{ file, id, QStringList() };
+            runner = wanted.runners.end() - 1;
+        }
+        for (const BoardPart& part : place.parts) {
+            runner->timers << part.id;
+            const PlatformComponent* driver = platform.driver(part.type);
+            // ARCH-11, ARCH-14
+            if (!driver || !driver->software || platform.module(part.id) || platform.instance(part.id)) continue;
+            WantedComponent c = wantedInstance(ExecutionContext::instanceOf(*driver, id, part), origin,
+                                               BoardPart::path(id, part.id));
+            c.path = BoardPart::path(id, part.id);
+            want(&wanted, c);
+        }
 
         // the settings of the built-ins: serial.baud/ 9600
         for (const Cyberiada::Record& record : board->get_records()) {
@@ -188,22 +238,8 @@ void SyncEngine::architecture(const QString& file)
         if (board.isEmpty() && runs.size() == 1) board = runs.begin().key();
         if (!runs.contains(board)) continue;
 
-        const ContextInstance instance = ExecutionContext::instanceOf(*driver, place, pins);
-        WantedComponent c;
-        c.id = id;
-        c.type = instance.type;
-        c.origin = origin;
-        if (!instance.title.isEmpty()) {
-            c.values << Wanted{ CYBERIADA_ARCH_RECORD_NAME, instance.title, id + "." + CYBERIADA_ARCH_RECORD_NAME, origin, QString() };
-        }
-        for (const QPair<QString, QString>& value : instance.values) {
-            c.values << Wanted{ value.first, value.second.trimmed(), instance.sources.value(value.first), origin, QString() };
-        }
-        for (const PlatformParameter& parameter : driver->parameters) {
-            if (parameter.hasDefault) c.defaults.insert(parameter.name, parameter.defaultValue);
-            if (!parameter.ports.isEmpty()) c.pins << parameter.name;
-        }
-        want(&wantedPrograms[runs.value(board)], c);
+        want(&wantedPrograms[runs.value(board)],
+             wantedInstance(ExecutionContext::instanceOf(*driver, place, pins), origin, id));
     }
 }
 
@@ -282,16 +318,38 @@ void SyncEngine::instances(const ProjectProgram& program, const WantedProgram& w
         return c == found.end() ? nullptr : &*c;
     };
     // the parts of the program the architecture has not
-    QList<const Component*> extra;
+    QList<const Component*> extra, software;
     for (const Component& c : found) {
         // a module of the name of a driver comes first, as in hsmc
         if (wanted.platform.module(c.type) || !wanted.platform.driver(c.type) || wanted.platform.instance(c.id)) continue;
-        // a timer has no element
-        if (wanted.platform.driver(c.type)->software) continue;
-        const bool known = std::any_of(wanted.components.begin(), wanted.components.end(),
-                                       [&c](const WantedComponent& w) { return w.id == c.id; });
-        if (!known) extra << &c;
+        auto known = std::find_if(wanted.components.begin(), wanted.components.end(),
+                                  [&c](const WantedComponent& w) { return w.id == c.id; });
+        const bool timer = wanted.platform.driver(c.type)->software;
+        // a timer may be of one architecture alone; of the name of an element it is of another type
+        if (timer && (known == wanted.components.end() || !known->path.isEmpty())) software << &c;
+        else if (known == wanted.components.end()) extra << &c;
     }
+    // the only timer of its type missing on each side is one renamed
+    auto pair = [&](const WantedComponent& w) -> const Component* {
+        const Component* old = nullptr;
+        int missing = 0, unknown = 0;
+        for (const WantedComponent& other : wanted.components) {
+            if (!other.path.isEmpty() && other.type == w.type && !component(other.id)) missing++;
+        }
+        for (const Component* c : software) {
+            const bool known = std::any_of(wanted.components.begin(), wanted.components.end(),
+                                           [&c](const WantedComponent& other) { return other.id == c->id; });
+            if (c->type != w.type || known) continue;
+            unknown++;
+            old = c;
+        }
+        return missing == 1 && unknown == 1 ? old : nullptr;
+    };
+    auto uses = [&program](const QString& id) {
+        return std::any_of(program.machines.begin(), program.machines.end(),
+                           [&id](const ProgramCode& m) { return m.usesPart(id); });
+    };
+    QList<const Component*> paired;
     for (const WantedComponent& w : wanted.components) {
         row.component = w.id;
         row.type = w.type;
@@ -314,15 +372,21 @@ void SyncEngine::instances(const ProjectProgram& program, const WantedProgram& w
             }
             return same > 0;
         });
-        if (renamed != extra.end()) {
-            const Component* old = *renamed;
-            extra.erase(renamed);
+        const Component* old = renamed != extra.end() ? *renamed : w.path.isEmpty() ? nullptr : pair(w);
+        if (old) {
+            extra.removeAll(old);
+            paired << old;
             SyncRow r = row;
             r.kind = SyncRow::renamedInstance;
             r.component = r.now = old->id;
             r.next = w.id;
             r.element = r.place = old->element;
             r.source = tr("the element %1 on the same pins").arg(w.id);
+            if (!w.path.isEmpty()) {
+                // the pins tell a part, only the code a timer
+                r.used = uses(w.id) || uses(old->id);
+                r.source = tr("%1, the only one missing").arg(w.path);
+            }
             m_rows << r;
             row.component = old->id;
             values(w, old, row);
@@ -331,9 +395,9 @@ void SyncEngine::instances(const ProjectProgram& program, const WantedProgram& w
         SyncRow r = row;
         r.kind = SyncRow::newInstance;
         r.next = w.type;
-        r.used = std::any_of(program.machines.begin(), program.machines.end(),
-                             [&w](const ProgramCode& m) { return m.usesPart(w.id); });
-        r.source = r.used ? tr("the element %1").arg(w.id) : tr("the element %1, not used by the program").arg(w.id);
+        r.used = uses(w.id);
+        const QString source = w.path.isEmpty() ? tr("the element %1").arg(w.id) : w.path;
+        r.source = r.used ? source : tr("%1, not used by the program").arg(source);
         for (const Wanted& value : w.values) {
             if (r.problem.isEmpty()) r.problem = value.problem;
             auto usual = w.defaults.find(value.name);
@@ -342,6 +406,43 @@ void SyncEngine::instances(const ProjectProgram& program, const WantedProgram& w
         m_rows << r;
     }
     for (const Component* c : extra) m_extras << SyncExtra{ program.file, c->element, c->id, c->type };
+    for (const Component* c : paired) software.removeAll(c);
+    timers(program, wanted, software);
+}
+
+void SyncEngine::timers(const ProjectProgram& program, const WantedProgram& wanted,
+                        const QList<const Component*>& found)
+{
+    for (const Runner& runner : wanted.runners) {
+        QString error;
+        const Cyberiada::Document* document = files.document(runner.file, &error);
+        for (const Component* c : found) {
+            if (runner.timers.contains(c->id)) continue;
+            SyncRow r;
+            r.kind = SyncRow::newInstance;
+            r.rule = RULE_ARCHITECTURE;
+            r.program = program.file;
+            r.architecture = runner.file;
+            r.board = runner.board;
+            r.label = files.label(runner.file);
+            r.machine = c->machine;
+            r.element = r.place = c->element;
+            r.component = c->id;
+            r.type = r.next = c->type;
+            r.origin = program.label;
+            r.used = std::any_of(program.machines.begin(), program.machines.end(),
+                                 [c](const ProgramCode& m) { return m.usesPart(c->id); });
+            r.source = r.used ? tr("declared in %1").arg(program.label) : tr("declared in %1, not used").arg(program.label);
+            r.problem = ArchEditor::partProblem(document, wanted.platform, c->id);
+            // the lines of the author stay in the program
+            const PlatformComponent* driver = wanted.platform.driver(c->type);
+            for (const QPair<QString, QString>& value : c->values) {
+                if (value.first == CYBERIADA_ARCH_RECORD_NAME || value.first == CYBERIADA_ARCH_RECORD_DESCRIPTION ||
+                    driver->parameter(value.first)) r.values << value;
+            }
+            m_boardRows << r;
+        }
+    }
 }
 
 void SyncEngine::values(const WantedComponent& wanted, const Component* found, SyncRow row)
@@ -354,7 +455,7 @@ void SyncEngine::values(const WantedComponent& wanted, const Component* found, S
             r.parameter = TYPE_PARAMETER;
             r.now = found->type;
             r.next = wanted.problem.isEmpty() ? wanted.type : QString();
-            r.source = tr("the element %1").arg(wanted.id);
+            r.source = wanted.path.isEmpty() ? tr("the element %1").arg(wanted.id) : wanted.path;
             m_rows << r;
         }
     }
@@ -429,11 +530,35 @@ void SyncEngine::constants(const ProjectProgram& program, const QStringList& mac
 
 // ---------------------------------------------------------------------------- the change
 
-bool SyncEngine::apply(CyberiadaSMModel* model, const QList<SyncRow>& rows)
+static bool addTimers(ArchEditor* editor, const QList<SyncRow>& rows)
+{
+    bool done = true;
+    for (const SyncRow& r : rows) {
+        BoardPart part;
+        part.id = r.component;
+        part.type = r.type;
+        for (const QPair<QString, QString>& value : r.values) {
+            if (value.first == CYBERIADA_ARCH_RECORD_NAME) part.title = value.second;
+            else if (value.first == CYBERIADA_ARCH_RECORD_DESCRIPTION) part.description = value.second;
+            else part.values << value;
+        }
+        QString error;
+        done = editor->newPart(r.board, part, &error) && done;
+    }
+    return done;
+}
+
+bool SyncEngine::apply(CyberiadaSMModel* model, const ArchMetrics& metrics, const QList<SyncRow>& rows)
 {
     if (rows.isEmpty() || model->readOnly()) return false;
     bool done = true;
     model->beginUndoStep(tr("sync configuration"));
+    if (model->isArchitecture()) {
+        ArchEditor editor(model, metrics);
+        done = addTimers(&editor, rows);
+        model->endUndoStep();
+        return done;
+    }
     // a comment once, with all its lines
     struct Change {
         QString machine, element, component, type;

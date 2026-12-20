@@ -101,7 +101,7 @@ struct PlatformComponent {
     bool                     project = false;
     // dispatches the events typed in by their names, those of events/ of its declaration
     bool                     inputEvents = false;
-    // a driver of no element (a timer): of the programs only, out of the architectures
+    // a driver of no element: its instances are parts of the board (a timer)
     bool                     software = false;
     QString                  description;
     // in the order of the file

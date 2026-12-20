@@ -49,14 +49,14 @@ SyncDialog::SyncDialog(const QList<SyncRow>& rows, QWidget* parent): QDialog(par
     m_table->setRootIsDecorated(false);
     m_table->setUniformRowHeights(true);
     m_table->setAllColumnsShowFocus(true);
-    m_table->setHeaderLabels(QStringList() << tr("Program") << tr("Component") << tr("Parameter") << tr("Now")
+    m_table->setHeaderLabels(QStringList() << tr("File") << tr("Component") << tr("Parameter") << tr("Now")
                                            << tr("New") << tr("Source"));
-    QString program;
+    QString file;
     for (const SyncRow& r : m_rows) {
         QTreeWidgetItem* item = new QTreeWidgetItem(m_table);
-        // the program once, above its rows
-        if (r.program != program) item->setText(columnProgram, r.label);
-        program = r.program;
+        // the file once, above its rows
+        if (r.file() != file) item->setText(columnFile, r.label);
+        file = r.file();
         item->setText(columnComponent, r.component);
         item->setText(columnParameter, r.parameterText());
         item->setText(columnNow, r.now.isEmpty() ? NO_VALUE : r.now);
@@ -64,13 +64,13 @@ SyncDialog::SyncDialog(const QList<SyncRow>& rows, QWidget* parent): QDialog(par
         item->setText(columnSource, r.problem.isEmpty() ? r.source : r.problem);
         if (r.problem.isEmpty()) {
             item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
-            item->setCheckState(columnProgram, r.ticked() ? Qt::Checked : Qt::Unchecked);
+            item->setCheckState(columnFile, r.ticked() ? Qt::Checked : Qt::Unchecked);
         } else {
             item->setFlags(item->flags() & ~Qt::ItemIsUserCheckable);
-            item->setIcon(columnProgram, style()->standardIcon(QStyle::SP_MessageBoxWarning));
+            item->setIcon(columnFile, style()->standardIcon(QStyle::SP_MessageBoxWarning));
         }
         QStringList tip;
-        tip << QDir::toNativeSeparators(r.program) << r.message() << tr("From %1").arg(r.origin);
+        tip << QDir::toNativeSeparators(r.file()) << r.message() << tr("From %1").arg(r.origin);
         if (!r.source.isEmpty()) tip << r.source;
         for (const QPair<QString, QString>& value : r.values) tip << value.first + "/ " + value.second;
         for (int c = 0; c < columnCount; c++) item->setToolTip(c, tip.join('\n'));
@@ -110,7 +110,7 @@ QList<SyncRow> SyncDialog::chosen() const
 {
     QList<SyncRow> rows;
     for (int i = 0; i < m_rows.size(); i++) {
-        if (m_rows.at(i).problem.isEmpty() && m_table->topLevelItem(i)->checkState(columnProgram) == Qt::Checked) {
+        if (m_rows.at(i).problem.isEmpty() && m_table->topLevelItem(i)->checkState(columnFile) == Qt::Checked) {
             rows << m_rows.at(i);
         }
     }

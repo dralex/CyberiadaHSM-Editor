@@ -27,6 +27,7 @@
 #include <QTimer>
 
 #include "smeditor_window.h"
+#include "cyberiadasm_editor_arch_items.h"
 #include "data_description.h"
 #include "data_document.h"
 #include "dialogs/data_update_dialog.h"
@@ -48,8 +49,9 @@ QList<SyncRow> CyberiadaSMEditorWindow::syncRows() const
     files.read(project());
     QList<SyncRow> rows = SyncEngine(files).rows();
     for (SyncRow& r : rows) {
-        const CyberiadaSMEditorDocument* tab = findDocument(r.program, false);
-        if (tab && tab->model()->readOnly() && r.problem.isEmpty()) r.problem = tr("the program is read-only");
+        const CyberiadaSMEditorDocument* tab = findDocument(r.file(), false);
+        if (!tab || !tab->model()->readOnly() || !r.problem.isEmpty()) continue;
+        r.problem = r.architecture.isEmpty() ? tr("the program is read-only") : tr("the architecture is read-only");
     }
     return rows;
 }
@@ -59,21 +61,21 @@ bool CyberiadaSMEditorWindow::applySync(const QList<SyncRow>& rows, QString* err
     commitPendingEdit();
     QPointer<EditorDocument> before(active);
     QList<CyberiadaSMEditorDocument*> changed;
-    QStringList problems, programs;
+    QStringList problems, files;
     for (const SyncRow& r : rows) {
-        if (!programs.contains(r.program)) programs << r.program;
+        if (!files.contains(r.file())) files << r.file();
     }
-    for (const QString& program : programs) {
+    for (const QString& file : files) {
         QList<SyncRow> own;
         for (const SyncRow& r : rows) {
-            if (r.program == program && r.problem.isEmpty()) own << r;
+            if (r.file() == file && r.problem.isEmpty()) own << r;
         }
         QString problem;
         if (own.isEmpty()) continue;
-        if (!openFile(program, &problem) || !current) {
-            problems << tr("Cannot open %1:\n%2").arg(program, problem);
-        } else if (!SyncEngine::apply(current->model(), own)) {
-            problems << tr("%1 was not changed as shown").arg(program);
+        if (!openFile(file, &problem) || !current) {
+            problems << tr("Cannot open %1:\n%2").arg(file, problem);
+        } else if (!SyncEngine::apply(current->model(), ArchElementItem::metrics(), own)) {
+            problems << tr("%1 was not changed as shown").arg(file);
         } else {
             changed << current;
         }
@@ -193,11 +195,11 @@ void CyberiadaSMEditorWindow::updateSyncMarks()
     updateQuantities();
     if (!projectDock->isVisible()) return;
     TimedStep step("sync marks");
-    QHash<QString, QStringList> programs;
+    QHash<QString, QStringList> changed;
     for (const SyncRow& r : syncRows()) {
-        if (r.used) programs[r.program] << r.message();
+        if (r.used) changed[r.file()] << r.message();
     }
-    m_projectView->setOutOfSync(programs);
+    m_projectView->setOutOfSync(changed);
     QHash<QString, QStringList> descriptions;
     QStringList added;
     for (const OntologyRow& r : ontologyRows()) {

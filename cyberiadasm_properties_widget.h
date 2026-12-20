@@ -34,6 +34,7 @@
 #include "cyberiadasm_model.h"
 
 class CyberiadaSMEditorScene;
+struct BoardPart;
 struct ArchElementPlace;
 class MultilineEditorFactory;
 struct CodeLanguage;
@@ -114,6 +115,12 @@ private:
                                            const QString& value);
     // the rect row of an element, a level or a comment: the centre and the size
     void                     setArchRect(const QRectF& rect);
+    // what the rows of archEdits are of: the element, else the selected timer of it, <board>.<id>
+    QString                  archRowsOf;
+    // the selected timer of the element, its rows instead of those of the board
+    bool                     addSelectedPart();
+    // the rows of a timer (EDIT-ARCH-32)
+    void                     addPartProperties(const BoardPart& part, const QString& board);
     // the drawn rect of an element or a level (EDIT-ARCH-28)
     void                     addArchRect(const ArchElementPlace& place);
     void                     finishArchEdit(bool ok, const QString& id, const QString& error);

@@ -1,0 +1,11 @@
+# every edit of a timer is one undo step: undone, the document is the one read (EDIT-ARCH-32)
+new-part uno countdown beat
+set-title uno.beat Every beat
+rename-element uno.beat wait
+delete uno.blink
+click 282 104
+undo
+undo
+undo
+undo
+undo

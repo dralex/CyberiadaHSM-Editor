@@ -35,6 +35,7 @@
 #include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_comment_item.h"
 #include "dotsignal.h"
+#include "execution_context.h"
 #include "settings_manager.h"
 
 // the band of a level drawn by the Level tool: a smaller drag places nothing
@@ -154,6 +155,51 @@ QString CyberiadaSMEditorScene::archLinkAt(const QPointF& point) const
         return element && element->linkAt(element->mapFromScene(point), &link) ? link.file : QString();
     }
     return QString();
+}
+
+QString CyberiadaSMEditorScene::archPartOf(const QString& board) const
+{
+    QString owner, id;
+    return BoardPart::split(archPart, &owner, &id) && owner == board ? id : QString();
+}
+
+QStringList CyberiadaSMEditorScene::archPartTypes() const
+{
+    if (!archPartTypesKnown && model && model->isArchitecture()) {
+        archPartTypesKnown = true;
+        archPartTypesRead.clear();
+        const PlatformDescription platform = ExecutionContext::platformOf(model->rootDocument(), model->baseFile());
+        for (const PlatformComponent& driver : platform.drivers) {
+            if (platform.readable && driver.software) archPartTypesRead << driver.name;
+        }
+    }
+    return archPartTypesRead;
+}
+
+bool CyberiadaSMEditorScene::archAddsParts() const
+{
+    return layoutOfArch && checkMarksOn && !readOnly() && currentTool == ToolType::Select && !archPartTypes().isEmpty();
+}
+
+QString CyberiadaSMEditorScene::archAddPartAt(const QPointF& point) const
+{
+    if (!archAddsParts()) return QString();
+    for (QGraphicsItem* item : items(point)) {
+        CyberiadaSMEditorAbstractItem* ci = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
+        if (!ci || !ci->getElement()) continue;
+        const ArchElementItem* element = dynamic_cast<const ArchElementItem*>(item);
+        return element && element->addPartRect().contains(element->mapFromScene(point))
+            ? QString::fromStdString(ci->getElement()->get_id()) : QString();
+    }
+    return QString();
+}
+
+void CyberiadaSMEditorScene::setArchPart(const QString& path)
+{
+    if (path == archPart) return;
+    archPart = path;
+    update();
+    emit archPartSelected();
 }
 
 int CyberiadaSMEditorScene::archResizeSides(const QString& id, const QPointF& point) const
@@ -430,8 +476,18 @@ bool CyberiadaSMEditorScene::refreshArchReferences()
 void CyberiadaSMEditorScene::archSelect(const QStringList& ids)
 {
     clearSelection();
+    QString board, part;
     for (const QString& id : ids) {
-        if (QGraphicsItem* item = elementIdToItemMap.value(id.toStdString())) item->setSelected(true);
+        QGraphicsItem* item = elementIdToItemMap.value(id.toStdString());
+        // an id of an element may have a dot, a timer's path always has one
+        if (!item && layoutOfArch && BoardPart::split(id, &board, &part)) {
+            const ArchElementPlace* place = layoutOfArch->element(board);
+            if (!place || !BoardPart::find(place->parts, part)) continue;
+            if ((item = elementIdToItemMap.value(board.toStdString()))) item->setSelected(true);
+            if (ids.size() == 1) setArchPart(id);
+            continue;
+        }
+        if (item) item->setSelected(true);
     }
 }
 
@@ -506,6 +562,7 @@ void CyberiadaSMEditorScene::archRelayout()
         CyberiadaSMEditorAbstractItem* ci = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
         if (ci && ci->getElement()) selected << QString::fromStdString(ci->getElement()->get_id());
     }
+    if (!archPart.isEmpty()) selected = QStringList() << archPart;
     loadScene(false);
     archSelect(selected);
 }
@@ -524,8 +581,16 @@ bool CyberiadaSMEditorScene::archPress(QGraphicsSceneMouseEvent* event)
             archDrag.id = rewired;
             return true;
         }
+        archDrag.addsPart = event->button() == Qt::LeftButton ? archAddPartAt(p) : QString();
+        if (!archDrag.addsPart.isEmpty()) return true;
         // the selection as usual; the drag is applied on release
         QGraphicsScene::mousePressEvent(event);
+        // a timer of the board alone selected (EDIT-ARCH-32)
+        const QList<QGraphicsItem*> selected = selectedItems();
+        ArchElementItem* board = selected.size() == 1 ? dynamic_cast<ArchElementItem*>(selected.first()) : nullptr;
+        const QString part = board && items(p).value(0) == board ? board->partAt(board->mapFromScene(p)) : QString();
+        setArchPart(part.isEmpty() ? QString()
+                                   : BoardPart::path(QString::fromStdString(board->getElement()->get_id()), part));
         // a handle of a comment link drags itself, not what lies under it (EDIT-ARCH-25)
         if (dynamic_cast<DotSignal*>(mouseGrabberItem())) return true;
         const ArchLayout* layout = layoutOfArch.data();
@@ -687,6 +752,23 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
             else archRefused(error, p);
             return true;
         }
+        if (!drag.addsPart.isEmpty()) {
+            if (moved) return true;
+            if (!qApp->property("batchMode").toBool()) {
+                emit archPartRequested(drag.addsPart);
+                return true;
+            }
+            // a batch takes the first type and its proposed id
+            BoardPart part;
+            part.type = archPartTypes().value(0);
+            part.id = editor.proposedId(part.type);
+            if (editor.newPart(drag.addsPart, part, &error)) {
+                archSelect(QStringList() << BoardPart::path(drag.addsPart, part.id));
+            } else {
+                archRefused(error, p);
+            }
+            return true;
+        }
         if (!moved && !drag.link.isEmpty()) {
             requestOpenFile(drag.link);
             return true;
@@ -826,7 +908,8 @@ void CyberiadaSMEditorScene::keyPressEvent(QKeyEvent* event)
         selectedItems().size() == 1) {
         ArchItem* item = dynamic_cast<ArchItem*>(selectedItems().first());
         if (item && (dynamic_cast<ArchElementItem*>(item) || dynamic_cast<ArchLevelItem*>(item))) {
-            emit archRenameRequested(QString::fromStdString(item->getElement()->get_id()));
+            emit archRenameRequested(archPart.isEmpty() ? QString::fromStdString(item->getElement()->get_id())
+                                                        : archPart);
             event->accept();
             return;
         }

@@ -160,6 +160,11 @@ QString ArchElementPlace::caption() const
     return text.isEmpty() ? id : id + QString::fromUtf8(CAPTION_SEPARATOR) + text;
 }
 
+bool ArchElementPlace::board() const
+{
+    return known && definition.kind == "board";
+}
+
 bool ArchElementPlace::symbolOnly() const
 {
     return known && definition.kind == "virtual" && (definition.id == "power" || definition.id == "ground");
@@ -325,6 +330,7 @@ void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection,
                 definition = library.definition(QString::fromStdString(element->get_element_type()));
                 if (definition) place.definition = *definition;
                 place.known = definition && definition->readable;
+                if (place.board()) place.parts = BoardPart::of(element);
                 place.title = QString::fromStdString(element->get_title());
                 if (element->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
                     place.reference = ArchReferences::instance().reference(

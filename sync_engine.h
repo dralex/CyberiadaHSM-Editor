@@ -33,8 +33,10 @@
 #include "project_files.h"
 
 class CyberiadaSMModel;
+struct ArchMetrics;
 
-// a change of a program: the row of Sync Configuration... and the finding PROG-4 or DATA-10
+// a change of a program or, of a timer, of its board: the row of Sync Configuration... and the
+// finding PROG-4 or DATA-10
 struct SyncRow {
     Q_DECLARE_TR_FUNCTIONS(SyncRow)
 public:
@@ -47,8 +49,13 @@ public:
     Kind        kind = valueChange;
     // the rule of the finding
     QString     rule;
-    // absolute, and relative to the folder of the project
+    // absolute
     QString     program;
+    // the architecture a timer of the program goes to, absolute, and its board; empty of a change
+    // of the program
+    QString     architecture;
+    QString     board;
+    // the file changed, relative to the folder of the project
     QString     label;
     // the machine a new comment goes to
     QString     machine;
@@ -63,7 +70,7 @@ public:
     // empty for none
     QString     now;
     QString     next;
-    // in words, and the architecture or the data file it is in
+    // in words, and the file it is in
     QString     source;
     QString     origin;
     // the lines of a new instance but its type
@@ -73,6 +80,8 @@ public:
     // why the row cannot be applied, empty when it can
     QString     problem;
 
+    // the one the row changes
+    const QString& file() const { return architecture.isEmpty() ? program : architecture; }
     bool        ticked() const { return used && problem.isEmpty(); }
     // the column Parameter: the name, (new) or (renamed)
     QString     parameterText() const;
@@ -98,8 +107,8 @@ public:
     const QList<SyncRow>&   rows() const { return m_rows; }
     const QList<SyncExtra>& extras() const { return m_extras; }
 
-    // the rows of one program as one undo step of its model
-    static bool             apply(CyberiadaSMModel* model, const QList<SyncRow>& rows);
+    // the rows of one file as one undo step of its model
+    static bool             apply(CyberiadaSMModel* model, const ArchMetrics& metrics, const QList<SyncRow>& rows);
 
 private:
     // a value the project gives
@@ -117,6 +126,8 @@ private:
         QString                 type;
         QString                 origin;
         QString                 problem;
+        // of a timer: uno.blink
+        QString                 path;
         // a part, else the settings of a built-in
         bool                    instance = true;
         QList<Wanted>           values;
@@ -125,9 +136,16 @@ private:
         // the parameters that are pins
         QStringList             pins;
     };
+    // an architecture that runs the program, its first board that does and the timers there
+    struct Runner {
+        QString                 file;
+        QString                 board;
+        QStringList             timers;
+    };
     struct WantedProgram {
         PlatformDescription     platform;
         QList<WantedComponent>  components;
+        QList<Runner>           runners;
     };
     // a component comment of a program
     struct Component: public ProgramComponent {
@@ -135,16 +153,22 @@ private:
     };
 
     void                    architecture(const QString& file);
+    static WantedComponent  wantedInstance(const ContextInstance& instance, const QString& origin, const QString& path);
     void                    want(WantedProgram* program, const WantedComponent& component);
     void                    program(const ProjectProgram& program);
     void                    instances(const ProjectProgram& program, const WantedProgram& wanted,
                                       const QList<Component>& found, SyncRow row);
+    // the timers of the program its architectures have not
+    void                    timers(const ProjectProgram& program, const WantedProgram& wanted,
+                                   const QList<const Component*>& found);
     void                    values(const WantedComponent& wanted, const Component* found, SyncRow row);
     void                    constants(const ProjectProgram& program, const QStringList& machines, SyncRow row);
 
     ProjectFiles&           files;
     QHash<QString, WantedProgram> wantedPrograms;
     QList<SyncRow>          m_rows;
+    // of the architectures, after those of the programs
+    QList<SyncRow>          m_boardRows;
     QList<SyncExtra>        m_extras;
 };
 

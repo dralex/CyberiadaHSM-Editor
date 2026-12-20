@@ -79,11 +79,12 @@ private:
               const Cyberiada::StateMachine* machine);
     void readPart(const PlatformDescription& platform, const ElementDefinition& board,
                   const PlatformComponent& driver, const ProgramComponent& component);
-    void fill(ArchEditor* editor, const QString& board);
+    void fill(ArchEditor* editor, const QString& board, const PlatformDescription& platform);
     // the parts in rows and columns round the board, each at the side of its first pin
     void place(CyberiadaSMModel* model, const ArchMetrics& metrics, ArchEditor* editor, const QString& board);
 
     QList<Part>    parts;
+    QList<BoardPart> timers;
     // <component>.<parameter> of the modules and the built-in instances
     NamedValues    settings;
     QList<Missing> m_missing;

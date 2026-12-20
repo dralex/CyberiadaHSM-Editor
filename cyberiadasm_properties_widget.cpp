@@ -309,7 +309,7 @@ void CyberiadaSMPropertiesWidget::commitArchEdit(QtProperty* property, const QSt
     archEdits[property].value = text;
     ArchEdit::Kind kind = e->kind;
     QString name = e->name;
-    QString id = QString::fromStdString(element->get_id());
+    QString id = archRowsOf;
     // posted: the edit resets the model, which removes the editor that asked
     QMetaObject::invokeMethod(this, [this, kind, id, name, text]() { applyArchEdit(kind, id, name, text); },
                               Qt::QueuedConnection);
@@ -347,8 +347,27 @@ void CyberiadaSMPropertiesWidget::applyArchEdit(ArchEdit::Kind kind, const QStri
         slotElementSelected(model->documentIndex());
         return;
     }
-    // a renamed element is selected by its new id
-    finishArchEdit(ok, kind == ArchEdit::Id ? value.trimmed() : id, error);
+    // a renamed element, a timer on its board, is selected by its new id
+    QString selected = id;
+    if (kind == ArchEdit::Id) {
+        QString board, part;
+        selected = model->idToElement(id) || !BoardPart::split(id, &board, &part)
+            ? value.trimmed() : BoardPart::path(board, value.trimmed());
+    }
+    finishArchEdit(ok, ok ? selected : id, error);
+}
+
+bool CyberiadaSMPropertiesWidget::addSelectedPart()
+{
+    const QString board = QString::fromStdString(element->get_id());
+    archRowsOf = board;
+    const ArchLayout* layout = scene ? scene->archLayout() : nullptr;
+    const ArchElementPlace* place = layout ? layout->element(board) : nullptr;
+    const BoardPart* part = place ? BoardPart::find(place->parts, scene->archPartOf(board)) : nullptr;
+    if (!part) return false;
+    archRowsOf = BoardPart::path(board, part->id);
+    addPartProperties(*part, board);
+    return true;
 }
 
 void CyberiadaSMPropertiesWidget::setArchRect(const QRectF& rect)
@@ -996,6 +1015,11 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 
     updating = true;
 
+	if (model->isArchitecture() && addSelectedPart()) {
+		updating = false;
+		return;
+	}
+
 	Cyberiada::ElementType type = element->get_type();
 
 	QtProperty* element_group_prop = constructProperty(propGroupElement);
@@ -1414,6 +1438,46 @@ void CyberiadaSMPropertiesWidget::addArchRect(const ArchElementPlace& place)
 	for (QtProperty* size : rows.mid(2)) size->setEnabled(!place.symbolOnly());
 }
 
+void CyberiadaSMPropertiesWidget::addPartProperties(const BoardPart& part, const QString& board)
+{
+	QtProperty* group = constructProperty(propArchGroup, tr("Timer", "Property name"));
+	auto text = [&](QtProperty* owner, const QString& label, const QString& value, ArchEdit::Kind kind,
+	                const QString& name) {
+		QtProperty* p = archRow(owner, label, value);
+		p->setEnabled(true);
+		archEdits.insert(p, ArchEdit{ kind, name, value, QStringList() });
+	};
+	text(group, tr("ID", "Property name"), part.id, ArchEdit::Id, QString());
+	text(group, tr("Title", "Property name"), part.title, ArchEdit::Title, QString());
+	archRow(group, tr("Element Type", "Property name"), part.type);
+	archRow(group, tr("Board", "Property name"), board);
+	text(group, tr("Description", "Property name"), part.description, ArchEdit::Parameter,
+	     CYBERIADA_ARCH_RECORD_DESCRIPTION);
+	addProperty(group);
+	const PlatformDescription platform = ExecutionContext::platformOf(model->rootDocument(), model->baseFile());
+	const PlatformComponent* driver = platform.readable ? platform.driver(part.type) : nullptr;
+	// the stored values, then the parameters of the driver that have none
+	NamedValues values = part.values;
+	if (driver) {
+		for (const PlatformParameter& parameter : driver->parameters) {
+			const bool stored = std::any_of(values.begin(), values.end(), [&parameter](const QPair<QString, QString>& v) {
+				return v.first == parameter.name;
+			});
+			if (!stored) values << qMakePair(parameter.name, QString());
+		}
+	}
+	if (!values.isEmpty()) {
+		QtProperty* parameters = constructProperty(propArchGroup, tr("Parameters", "Property name"));
+		for (const QPair<QString, QString>& v : values) text(parameters, v.first, v.second, ArchEdit::Parameter, v.first);
+		addProperty(parameters);
+	}
+	if (driver) {
+		QtProperty* programs = constructProperty(propArchGroup, tr("In the Programs", "Property name"));
+		addInstanceRow(programs, ExecutionContext::instanceOf(*driver, board, part));
+		addProperty(programs);
+	}
+}
+
 void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 {
 	const ArchLayout* layout = scene ? scene->archLayout() : nullptr;
@@ -1518,6 +1582,9 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 		for (const Cyberiada::Record& record : arch->get_records()) {
 			QString name = QString::fromStdString(record.name);
 			if (listed.contains(name)) continue;
+			// a timer has its own rows
+			QString part, field;
+			if (place && BoardPart::split(name, &part, &field) && BoardPart::find(place->parts, part)) continue;
 			text(parameters, name, QString::fromStdString(record.value), ArchEdit::Parameter, name);
 		}
 		if (!parameters->subProperties().isEmpty()) addProperty(parameters);
@@ -1607,6 +1674,9 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 
 void CyberiadaSMPropertiesWidget::updateElement()
 {
+    // a timer's rows are made again after each edit
+    if (model->isArchitecture() && archRowsOf != QString::fromStdString(element->get_id()) &&
+        element->get_type() == Cyberiada::elementArchElement) return;
     updating = true;
 
     Cyberiada::ElementType type = element->get_type();

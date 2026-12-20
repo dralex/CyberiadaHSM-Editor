@@ -24,7 +24,9 @@ geometry/ short</data>
 
 run/ box.graphml
 
-timer.tickMs/ 50</data>
+timer.tickMs/ 50
+
+blink.type/ countdown</data>
       <data key="dGeometry"><rect x="0" y="0" width="300" height="240"/></data>
       <graph id="uno:">
         <node id="uno:D7"><data key="dVertex">port</data><data key="dName">D7</data></node>

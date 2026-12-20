@@ -35,6 +35,7 @@
 #include "arch_layout.h"
 
 class CyberiadaSMModel;
+struct PlatformDescription;
 
 // an end of a new wire: a port of an element, a junction, or a point on a drawn wire
 struct ArchWireEnd {
@@ -59,6 +60,17 @@ public:
     bool newElement(const QString& type, const QString& id, const QPointF* at, QString* error,
                     QString* created = nullptr, const QString& architecture = QString(),
                     double grid = 0);
+    // a timer on the board, its block grown to show it (EDIT-ARCH-32); platform: of a document whose
+    // file does not tell it
+    bool newPart(const QString& board, const BoardPart& part, QString* error,
+                 const PlatformDescription* platform = nullptr);
+    // <board>.<id> names a timer the document has; rename, title, parameter and delete take it too
+    bool partOf(const QString& path, QString* board, QString* id) const;
+    // why no timer may get the name, empty when one may
+    static QString partProblem(const Cyberiada::Document* document, const PlatformDescription& platform,
+                               const QString& id);
+    // the board the timer of the name is on, empty for none
+    static QString partBoard(const Cyberiada::Document* document, const QString& id);
     bool renameElement(const QString& id, const QString& newId, QString* error);
     // the stored ports of the elements by their new names, one undo step: the document they are
     // of has renamed them
@@ -155,6 +167,8 @@ private:
     Cyberiada::Document* document() const;
     Cyberiada::Architecture* architecture() const;
     Cyberiada::Element* find(const QString& id) const;
+    // an element, a timer or another node has the name
+    bool taken(const QString& id) const;
     Cyberiada::ArchElement* archElement(const QString& id, QString* error) const;
     bool editable(QString* error) const;
     // the file of an architecture/ as it is stored: relative to the document
@@ -172,6 +186,11 @@ private:
     // a port end of a wire with stored bends gets its drawn point: the bends are relative to
     // it, and a file keeps the bends of an edge only between placed ends
     void pinPort(const ArchLayout& layout, const QString& end) const;
+    // the item of the rect drawn at the new one, its ports, its content and the bends of its wires
+    // after it; in an edit
+    void resizeTo(const ArchLayout& before, Cyberiada::Element* element, const QRectF& from, const QRectF& to) const;
+    // a board no smaller than its texts need, its top left corner kept; in an edit
+    void growToTexts(const ArchLayout& before, Cyberiada::ArchElement* board) const;
     // the stored ports of a block resized from its drawn size
     void resizePorts(const ArchLayout& layout, Cyberiada::ArchElement* element, const QSizeF& to) const;
     // the stored bends of the wires of a resized block where they were drawn

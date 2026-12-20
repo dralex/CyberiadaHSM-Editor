@@ -1,0 +1,21 @@
+== context
+platform ArduinoUno C
+module timer
+  event TIME_TICK
+  event TIMER_ELAPSED
+  method hal_timer_start(unsigned long ms)
+module serial input-events
+  method serial.print(const char * s)
+builtin led13 led pin="13"
+  method led13.on()
+  method led13.off()
+  method led13.set(int value)
+instance blink countdown "Blinking"
+  event blink.ELAPSED
+  method blink.start(unsigned long ms)
+instance pause countdown
+  event pause.ELAPSED
+  method pause.start(unsigned long ms)
+instance beat countdown "Every beat"
+  event beat.ELAPSED
+  method beat.start(unsigned long ms)

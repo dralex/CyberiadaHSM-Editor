@@ -61,6 +61,12 @@ static const double SYMBOL_INSET_PARTS = 8;
 static const double BOARD_GAP = 6;
 static const double BOARD_PADDING = 4;
 static const double LABEL_GAP = 2;
+// the clock of a timer: the hands in parts of its radius, the stroke
+static const double CLOCK_MINUTE = 0.7;
+static const double CLOCK_HOUR = 0.5;
+static const double CLOCK_WIDTH = 1.2;
+// the arms of the + in parts of the half of its square
+static const double ADD_ARM = 0.5;
 // the design size of the symbols (ELEMENTS.md): a block keeps it under its parameter lines
 static const double SYMBOL_READABLE = 24;
 // of the side of a symbol: the blank above and below its drawing
@@ -107,7 +113,13 @@ static QFont portFont()
 
 static bool isBoard(const ArchElementPlace& place)
 {
-    return place.known && place.definition.kind == "board";
+    return place.board();
+}
+
+// a chip of a board: the hardware, a timer
+static double chipHeight()
+{
+    return QFontMetricsF(textFont()).height() + 2 * BOARD_PADDING;
 }
 
 static const Cyberiada::ArchElement* archElement(const ArchElementPlace& place)
@@ -195,9 +207,16 @@ bool ArchItem::inHighlightedNet(int itemNet) const
     return s && itemNet >= 0 && s->archHighlightNet() == itemNet;
 }
 
+bool ArchItem::selectedItself() const
+{
+    if (!isSelected()) return false;
+    CyberiadaSMEditorScene* s = archScene();
+    return !s || s->archPartOf(QString::fromStdString(element->get_id())).isEmpty();
+}
+
 QColor ArchItem::lineColor() const
 {
-    if (isSelected()) return SettingsManager::instance().getSelectionColor();
+    if (selectedItself()) return SettingsManager::instance().getSelectionColor();
     if (runMarkColor().isValid()) return runMarkColor();
     if (Cyberiada::element_has_color(element)) {
         QColor color(QString::fromStdString(Cyberiada::element_get_color(element)));
@@ -541,7 +560,6 @@ QSizeF ArchElementItem::boardMinimum(const ArchElementPlace& place)
     double width = title.horizontalAdvance(place.caption()) +
                    linksWidth(place);
     double height = title.height();
-    const double chip = text.height() + 2 * BOARD_PADDING;
     ElementLibrary& library = ElementLibrary::instance();
     double row = 0;
     for (const ElementInternal& internal : place.definition.internal) {
@@ -552,7 +570,13 @@ QSizeF ArchElementItem::boardMinimum(const ArchElementPlace& place)
     }
     if (!place.definition.internal.isEmpty()) {
         width = qMax(width, row);
-        height += BOARD_GAP + chip;
+        height += BOARD_GAP + chipHeight();
+    }
+    if (!place.parts.isEmpty()) {
+        double parts = -BOARD_GAP;
+        for (const BoardPart& part : place.parts) parts += BOARD_GAP + partSize(part.id).width();
+        width = qMax(width, parts);
+        height += BOARD_GAP + chipHeight();
     }
     std::string run = archElement(place)->get_run();
     if (!run.empty()) {
@@ -564,17 +588,25 @@ QSizeF ArchElementItem::boardMinimum(const ArchElementPlace& place)
                   height + 2 * BOARD_PADDING + boardLabelSpace(place, "top") + boardLabelSpace(place, "bottom"));
 }
 
-// the title line, then the internal blocks in a row, then the run chip
+// the title line, then the rows that have something
+double ArchElementItem::rowTop(const ArchElementPlace& place, BoardRow row) const
+{
+    double y = boardInner().top() + QFontMetricsF(titleFont()).height() + BOARD_GAP;
+    if (row > InternalRow && !place.definition.internal.isEmpty()) y += chipHeight() + BOARD_GAP;
+    if (row > PartRow && !place.parts.isEmpty()) y += chipHeight() + BOARD_GAP;
+    return y;
+}
+
 QList<QRectF> ArchElementItem::internalRects() const
 {
     QList<QRectF> rects;
     const ArchElementPlace* p = place();
     if (!p || !isBoard(*p)) return rects;
     QRectF inner = boardInner();
-    QFontMetricsF title(titleFont()), text(textFont());
+    QFontMetricsF text(textFont());
     double x = inner.left();
-    double y = inner.top() + title.height() + BOARD_GAP;
-    double h = text.height() + 2 * BOARD_PADDING;
+    double y = rowTop(*p, InternalRow);
+    double h = chipHeight();
     ElementLibrary& library = ElementLibrary::instance();
     for (const ElementInternal& internal : p->definition.internal) {
         QString name = library.text(p->definition, internal.title.isEmpty() ? internal.name : internal.title);
@@ -583,6 +615,49 @@ QList<QRectF> ArchElementItem::internalRects() const
         x += w + BOARD_GAP;
     }
     return rects;
+}
+
+// the clock and the id
+QSizeF ArchElementItem::partSize(const QString& id)
+{
+    QFontMetricsF text(textFont());
+    return QSizeF(text.height() + LINK_GAP + text.horizontalAdvance(id) + 2 * BOARD_PADDING, chipHeight());
+}
+
+QList<QRectF> ArchElementItem::partRects() const
+{
+    QList<QRectF> rects;
+    const ArchElementPlace* p = place();
+    if (!p) return rects;
+    QPointF at(boardInner().left(), rowTop(*p, PartRow));
+    for (const BoardPart& part : p->parts) {
+        rects << QRectF(at, partSize(part.id));
+        at.rx() += rects.last().width() + BOARD_GAP;
+    }
+    return rects;
+}
+
+QString ArchElementItem::partAt(const QPointF& pos) const
+{
+    const ArchElementPlace* p = place();
+    const QList<QRectF> rects = partRects();
+    for (int i = 0; i < rects.size(); i++) {
+        if (rects[i].contains(pos)) return p->parts[i].id;
+    }
+    return QString();
+}
+
+QRectF ArchElementItem::addPartRect() const
+{
+    const ArchElementPlace* p = place();
+    if (!p || !isBoard(*p)) return QRectF();
+    const QRectF inner = boardInner();
+    const QList<QRectF> row = p->parts.isEmpty() ? internalRects() : partRects();
+    const double side = chipHeight();
+    // it takes no room: over the end of a row as wide as the board
+    double x = row.isEmpty() ? inner.left() : row.last().right() + BOARD_GAP;
+    x = qMax(inner.left(), qMin(x, inner.right() - side));
+    return QRectF(x, row.isEmpty() ? rowTop(*p, PartRow) : row.last().top(), side, side);
 }
 
 // the program icon and the name of its file
@@ -598,12 +673,7 @@ QRectF ArchElementItem::runRect() const
     const ArchElementPlace* p = place();
     const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
     if (!p || !isBoard(*p) || arch->get_run().empty()) return QRectF();
-    QRectF inner = boardInner();
-    QFontMetricsF title(titleFont()), text(textFont());
-    double h = text.height() + 2 * BOARD_PADDING;
-    double y = inner.top() + title.height() + BOARD_GAP;
-    if (!p->definition.internal.isEmpty()) y += h + BOARD_GAP;
-    return QRectF(QPointF(inner.left(), y), runSize(QString::fromStdString(arch->get_run())));
+    return QRectF(QPointF(boardInner().left(), rowTop(*p, RunRow)), runSize(QString::fromStdString(arch->get_run())));
 }
 
 QString ArchElementItem::fileAt(const QPointF& pos) const
@@ -611,8 +681,8 @@ QString ArchElementItem::fileAt(const QPointF& pos) const
     const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
     ArchLink link;
     if (linkAt(pos, &link)) return link.file;
-    // the title band renames
-    if (titleRect().contains(pos)) return QString();
+    // the title band and a timer rename
+    if (titleRect().contains(pos) || !partAt(pos).isEmpty()) return QString();
     if (arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
         return QString::fromStdString(arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE));
     }
@@ -770,6 +840,7 @@ void ArchElementItem::paintBoard(QPainter* painter, const QColor& color) const
                               library.text(p->definition, internal.title.isEmpty() ? internal.name : internal.title));
         }
     }
+    paintParts(painter, color);
     QRectF run = runRect();
     if (!run.isNull()) {
         painter->setPen(QPen(color, 1));
@@ -782,7 +853,50 @@ void ArchElementItem::paintBoard(QPainter* painter, const QColor& color) const
     }
 }
 
-void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget*)
+void ArchElementItem::paintParts(QPainter* painter, const QColor& color) const
+{
+    const ArchElementPlace* p = place();
+    const CyberiadaSMEditorScene* s = archScene();
+    const QString selected = s ? s->archPartOf(elementId) : QString();
+    const SettingsManager& settings = SettingsManager::instance();
+    const QList<QRectF> rects = partRects();
+    const double side = QFontMetricsF(textFont()).height();
+    painter->setFont(textFont());
+    for (int i = 0; i < rects.size(); i++) {
+        const QRectF& chip = rects[i];
+        const bool own = p->parts[i].id == selected;
+        const QColor line = own ? settings.getSelectionColor() : color;
+        painter->setPen(QPen(line, own ? settings.getSelectionBorderWidth() : 1));
+        painter->setBrush(INTERNAL_FILL);
+        painter->drawRoundedRect(chip, BOARD_PADDING, BOARD_PADDING);
+        const QPointF centre(chip.left() + BOARD_PADDING + side / 2, chip.center().y());
+        const double radius = (side - CLOCK_WIDTH) / 2;
+        painter->setPen(QPen(line, CLOCK_WIDTH, Qt::SolidLine, Qt::RoundCap));
+        painter->setBrush(Qt::white);
+        painter->drawEllipse(centre, radius, radius);
+        painter->drawLine(centre, centre - QPointF(0, radius * CLOCK_MINUTE));
+        painter->drawLine(centre, centre + QPointF(radius * CLOCK_HOUR, 0));
+        if (showText()) {
+            painter->drawText(chip.adjusted(BOARD_PADDING + side + LINK_GAP, 0, 0, 0), Qt::AlignLeft | Qt::AlignVCenter,
+                              p->parts[i].id);
+        }
+    }
+}
+
+void ArchElementItem::paintAddPart(QPainter* painter) const
+{
+    const QRectF square = addPartRect();
+    const double arm = square.width() / 2 * ADD_ARM;
+    const QColor color = SettingsManager::instance().getSelectionColor();
+    painter->setPen(QPen(color, 1));
+    painter->setBrush(Qt::white);
+    painter->drawRoundedRect(square, BOARD_PADDING, BOARD_PADDING);
+    painter->setPen(QPen(color, CLOCK_WIDTH, Qt::SolidLine, Qt::RoundCap));
+    painter->drawLine(square.center() - QPointF(arm, 0), square.center() + QPointF(arm, 0));
+    painter->drawLine(square.center() - QPointF(0, arm), square.center() + QPointF(0, arm));
+}
+
+void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget*)
 {
     const ArchElementPlace* p = place();
     if (!p) return;
@@ -806,7 +920,7 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
             painter->drawRect(r);
         }
     } else {
-        QPen border(color, isSelected() ? settings.getSelectionBorderWidth() : 1,
+        QPen border(color, selectedItself() ? settings.getSelectionBorderWidth() : 1,
                     p->known ? Qt::SolidLine : Qt::DashLine);
         painter->setPen(border);
         painter->setBrush(Qt::white);
@@ -850,9 +964,12 @@ void ArchElementItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, 
                                 ArchPortItem::style(*p, port));
     }
     const CyberiadaSMEditorScene* s = archScene();
+    if (s && isBoard(*p) && (isSelected() || (option->state & QStyle::State_MouseOver)) && s->archAddsParts()) {
+        paintAddPart(painter);
+    }
     if (s && s->checkMarked(elementId)) {
         // within the block: the selection keeps its border
-        const double inset = CHECK_WIDTH / 2 + (isSelected() ? settings.getSelectionBorderWidth() : 0);
+        const double inset = CHECK_WIDTH / 2 + (selectedItself() ? settings.getSelectionBorderWidth() : 0);
         painter->setPen(QPen(CHECK_COLOR, CHECK_WIDTH));
         painter->setBrush(Qt::NoBrush);
         painter->drawRect(r.adjusted(inset, inset, -inset, -inset));
@@ -879,8 +996,17 @@ void ArchElementItem::hoverMoveEvent(QGraphicsSceneHoverEvent* event)
         tip = (link.kind == ArchLink::Program ? tr("Open the program %1") : tr("Open the architecture %1")).arg(link.file);
         if (!link.reason.isEmpty()) tip += "\n" + link.reason;
         setCursor(Qt::PointingHandCursor);
+    } else if (tip.isEmpty() && s && s->getCurrentTool() == ToolType::Select && s->archAddsParts() &&
+               addPartRect().contains(event->pos())) {
+        tip = tr("New timer");
+        setCursor(Qt::PointingHandCursor);
     } else {
         applyZoneCursor(this, isSelected() ? dragZone(event->pos()) : 0);
+    }
+    const BoardPart* part = p && tip.isEmpty() ? BoardPart::find(p->parts, partAt(event->pos())) : nullptr;
+    if (part) {
+        tip = part->title.isEmpty() ? part->id : part->id + QString::fromUtf8(TITLE_SEPARATOR) + part->title;
+        tip += "\n" + part->type;
     }
     // the element's own tip otherwise
     if (!tip.isEmpty()) setToolTip(tip);
@@ -903,7 +1029,13 @@ void ArchElementItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event)
         event->accept();
         return;
     }
-    // the title band renames (EDIT-ARCH-13)
+    // a timer and the title band rename (EDIT-ARCH-13, EDIT-ARCH-32)
+    const QString part = partAt(event->pos());
+    if (s && !part.isEmpty()) {
+        s->requestArchRename(BoardPart::path(elementId, part));
+        event->accept();
+        return;
+    }
     if (s && titleRect().contains(event->pos())) {
         s->requestArchRename(elementId);
         event->accept();

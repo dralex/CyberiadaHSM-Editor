@@ -105,8 +105,16 @@ public:
     QString archToolElementType() const { return archElementType; }
     // a wire is being drawn by the Wire tool (EDIT-ARCH-8)
     bool archWiring() const { return archWire.active; }
-    // the items of the ids selected, the others not
+    // the items of the ids selected, the others not; <board>.<id>: a timer
     void archSelect(const QStringList& ids);
+    // the selected timer, <board>.<id>; empty for none
+    QString selectedArchPart() const { return archPart; }
+    // the id of the one of the board
+    QString archPartOf(const QString& board) const;
+    // the types of the timers the platform has
+    QStringList archPartTypes() const;
+    // the + of a board is there: the tab is edited, the platform has timers, no export
+    bool archAddsParts() const;
     // drawn again when an architecture it refers to changed on the disk (EDIT-ARCH-19)
     bool refreshArchReferences();
     // the drawn comment links of a comment in the subject order (EDIT-EDGE-6/17-20)
@@ -218,7 +226,11 @@ signals:
     void  openFileRequested(const QString& path);
     // an edit of an architecture refused: the reason (shown at the cursor too)
     void  archEditRefused(const QString& reason);
+    // of an element or a level; of a timer <board>.<id>
     void  archRenameRequested(const QString& id);
+    // the + of the board was clicked: the window asks for the type and the id (EDIT-ARCH-32)
+    void  archPartRequested(const QString& board);
+    void  archPartSelected();
     // the System tool placed an element of the type: the window asks for its file (EDIT-ARCH-19);
     // grid: the step the gesture snaps to, 0 for none
     void  archSystemRequested(const QString& type, const QPointF& point, double grid);
@@ -300,6 +312,8 @@ private:
         bool moved = false;
         // the file of the link icon under the press: a release in place opens it
         QString link;
+        // the board of the + under the press: a release in place adds a timer (EDIT-ARCH-32)
+        QString addsPart;
     } archDrag;
     struct ArchWireDraw {
         bool active = false;
@@ -310,6 +324,15 @@ private:
     bool archBanding = false;
     QPointF archBandStart;
     QString archElementType;
+    // the selected timer, <board>.<id>: its board is the selected item (EDIT-ARCH-32)
+    QString archPart;
+    QString partBeforeReset;
+    // the types of the timers of the platform, read when asked after a change of the document
+    mutable QStringList archPartTypesRead;
+    mutable bool archPartTypesKnown = false;
+    void setArchPart(const QString& path);
+    // the board of the + at the point, empty for none
+    QString archAddPartAt(const QPointF& point) const;
     QGraphicsPathItem* archPreview = nullptr;
     // the highlighting follows the platformLanguage and markupLanguage parameters
     void updateTextLanguages();

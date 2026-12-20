@@ -131,6 +131,7 @@ bool ImplicitArchitecture::make(CyberiadaSMModel* model, const ArchMetrics& metr
                                 QString* error)
 {
     parts.clear();
+    timers.clear();
     settings.clear();
     m_missing.clear();
     // the parts of the project are in its library
@@ -152,12 +153,15 @@ bool ImplicitArchitecture::make(CyberiadaSMModel* model, const ArchMetrics& metr
     // the names of the parts are the program's, the board takes a free one
     QSet<QString> taken;
     for (const Part& part : parts) taken.insert(part.id);
+    for (const BoardPart& timer : timers) taken.insert(timer.id);
     QString boardId = ARCH_BOARD_ID;
     for (int n = ARCH_BOARD_FIRST_NUMBER; taken.contains(boardId); n++) boardId = ARCH_BOARD_ID + QString::number(n);
     const QPointF centre;
     if (!editor.newElement(board.id, boardId, &centre, error)) return false;
     if (!run.isEmpty() && !editor.setRun(boardId, run, error)) return false;
-    fill(&editor, boardId);
+    fill(&editor, boardId, platform);
+    // grown to its texts: in the middle again
+    if (!editor.move(boardId, centre, nullptr, error)) return false;
     place(model, metrics, &editor, boardId);
     for (const Part& part : parts) {
         for (const QPair<QString, QString>& wire : part.wires) {
@@ -190,8 +194,16 @@ void ImplicitArchitecture::read(const PlatformDescription& platform, const Eleme
                 settings << qMakePair(c.id + "." + value.first, value.second);
             }
         } else if (driver && driver->software) {
-            // a timer: no element to draw
-            continue;
+            // a timer: the board has it
+            BoardPart timer;
+            timer.id = c.id;
+            timer.type = c.type;
+            for (const QPair<QString, QString>& value : c.values) {
+                if (value.first == CYBERIADA_ARCH_RECORD_NAME) timer.title = value.second;
+                else if (value.first == CYBERIADA_ARCH_RECORD_DESCRIPTION) timer.description = value.second;
+                else if (driver->parameter(value.first)) timer.values << value;
+            }
+            timers << timer;
         } else if (driver) {
             readPart(platform, board, *driver, c);
         } else {
@@ -249,13 +261,16 @@ void ImplicitArchitecture::readPart(const PlatformDescription& platform, const E
     parts << part;
 }
 
-void ImplicitArchitecture::fill(ArchEditor* editor, const QString& board)
+void ImplicitArchitecture::fill(ArchEditor* editor, const QString& board, const PlatformDescription& platform)
 {
     QString reason;
     for (const QPair<QString, QString>& setting : settings) {
         if (!editor->setParameter(board, setting.first, setting.second, &reason)) {
             m_missing << Missing{ setting.first, reason };
         }
+    }
+    for (const BoardPart& timer : timers) {
+        if (!editor->newPart(board, timer, &reason, &platform)) m_missing << Missing{ timer.id, reason };
     }
     for (int i = 0; i < parts.size();) {
         const Part& part = parts.at(i);

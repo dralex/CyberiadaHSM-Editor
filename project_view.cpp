@@ -206,8 +206,7 @@ void ProjectView::fill()
             QStringList problems = m_project.messages(i) + m_findings.value(e.file);
             const bool findings = !problems.isEmpty();
             const bool data = e.role == ProjectRole::data;
-            const QStringList changes = data ? m_ontologyChanged.value(e.file)
-                                             : e.role == ProjectRole::program ? m_outOfSync.value(e.file) : QStringList();
+            const QStringList changes = data ? m_ontologyChanged.value(e.file) : m_outOfSync.value(e.file);
             // the last check has told some of them
             for (const QString& change : changes) {
                 if (!problems.contains(change)) problems << change;
