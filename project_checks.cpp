@@ -37,11 +37,14 @@
 #include "execution_context.h"
 #include "project_model.h"
 #include "project_root.h"
+#include "program_names.h"
+#include "code_highlighter.h"
 
 namespace {
 
 const char* const SEVERITY_ERROR = "error";
 const char* const SEVERITY_WARNING = "warning";
+const char* const LANGUAGE_C = "c";
 const char* const SEVERITY_INFO = "info";
 
 const char* const KIND_JUNCTION = "junction";
@@ -785,6 +788,29 @@ void ProjectChecks::program(const Cyberiada::Document* document)
                                     : tr("the platform %1 has no component type '%2'").arg(platform.id, c.type));
         }
         events(platform, machine);
+        const CodeLanguage* language =
+            CodeStyle::instance().find(str(document->meta().get_string(METAINFORMATION_KEY_PLATFORM_LANGUAGE)));
+        if (language && language->id == LANGUAGE_C) names(platform, machine, language);
+    }
+}
+
+void ProjectChecks::names(const PlatformDescription& platform, const Cyberiada::StateMachine* machine,
+                          const CodeLanguage* language)
+{
+    const ProgramCode code(machine, language);
+    const QSet<QString> data = ProgramNames::dataNames(files.dataFiles());
+    QStringList known = code.declaredNames().values() + code.componentIds() + data.values();
+    const ProgramComponent* lines = code.constants();
+    for (int i = 0; lines && i < lines->values.size(); i++) known << lines->values.at(i).first;
+    const QSet<QString> scripts = ProgramNames::scriptNames(code, file, files);
+    known += scripts.values();
+    known.sort();
+    for (const QString& name : ProgramNames::lost(code, platform, data + scripts)) {
+        QString message = tr("%1 is declared nowhere: not in the program, the data or the platform %2").arg(name, platform.id);
+        const QString nearest = ProgramEvents::nearestOf(name, known);
+        if (!nearest.isEmpty()) message += "; " + nearest + "?";
+        report("PROG-6", SEVERITY_WARNING, code.element(name), message);
+        findings.last().subject = name;
     }
 }
 

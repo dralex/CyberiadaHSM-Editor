@@ -358,6 +358,11 @@ QString ExecutionContext::withoutValue(const QString& body, const QString& name)
     return body;
 }
 
+NamedValues ExecutionContext::valuesOf(const QString& body)
+{
+    return bodyValues(body);
+}
+
 QString ExecutionContext::withValue(const QString& body, const QString& name, const QString& value)
 {
     const QString line = name + "/ " + value;

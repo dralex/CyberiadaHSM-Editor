@@ -1,0 +1,14 @@
+{
+  "format": "Cyberiada-Data-0.1",
+  "quantities": {
+    "k": {"title": "The step", "tex": "k", "unit": "mV", "kind": "measured", "value": 4.883,
+          "ontology": "docs/ontology.md#the-scale"},
+    "T": {"title": "The period", "tex": "T", "unit": "ms", "kind": "method", "value": 10},
+    "U": {"title": "The voltage", "tex": "U", "unit": "V", "kind": "observed"}
+  },
+  "code": {
+    "K_UV_DEFAULT": {"quantity": "k", "role": "constant", "type": "long", "unit": "uV"},
+    "SAMPLE_MS": {"quantity": "T", "role": "constant", "type": "unsigned"},
+    "u_mv": {"quantity": "U", "role": "variable", "type": "long", "unit": "mV"}
+  }
+}

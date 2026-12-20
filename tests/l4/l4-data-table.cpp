@@ -87,6 +87,7 @@ private slots:
 	void test_remove();
 	void test_copy();
 	void test_programs();
+	void test_names();
 	void test_findings();
 	void test_properties();
 	void test_stores();
@@ -655,7 +656,8 @@ void TestDataTable::test_new_rows()
 	QVERIFY(open(o, "new"));
 	DataView* view = o.table->view();
 	const Table* model = o.table->table();
-	view->showCell(model->index(model->rowCount() - 1, Table::columnId));
+	// the group In the programs comes after it
+	view->showCell(model->rowOf(Table::rowNewQuantity, QString()));
 	QTest::keyClick(view, Qt::Key_Return);
 	QLineEdit* line = qobject_cast<QLineEdit*>(view->openEditor());
 	QVERIFY(line);
@@ -666,7 +668,7 @@ void TestDataTable::test_new_rows()
 	QCOMPARE(view->currentIndex(), quantity(o.table, "U", Table::columnSymbol));
 	QVERIFY(view->openEditor());
 	QTest::keyClick(view->openEditor(), Qt::Key_Escape);
-	QCOMPARE(model->rowCount(), 4);
+	QCOMPARE(model->rowOf(Table::rowNewQuantity, QString()).row(), 3);
 	QCOMPARE(o.table->undoStack()->count(), 1);
 	// a code name of it
 	const QModelIndex u = quantity(o.table, "U");
@@ -679,7 +681,7 @@ void TestDataTable::test_new_rows()
 	QCOMPARE(view->currentIndex(), code(o.table, "U", "u_mv"));
 	QCOMPARE(o.table->undoStack()->count(), 2);
 	// Esc in the row of a new one makes nothing
-	view->showCell(model->index(model->rowCount() - 1, Table::columnId));
+	view->showCell(model->rowOf(Table::rowNewQuantity, QString()));
 	QTest::keyClick(view, Qt::Key_X);
 	QTest::keyClick(view->openEditor(), Qt::Key_Escape);
 	QCOMPARE(o.table->undoStack()->count(), 2);
@@ -764,14 +766,54 @@ void TestDataTable::test_programs()
 	QVERIFY(element);
 	QCOMPARE(QString::fromStdString(element->get_id()), programs.first().element);
 
-	// an edit of the program shows in the table
+	// the line is the data's: an edit of the program keeps it, with a note (EDIT-PROJ-19)
 	Cyberiada::Element* constants = o.window.getModel()->idToElement(programs.first().element);
 	const QString body = QString::fromStdString(static_cast<Cyberiada::Comment*>(constants)->get_body());
 	QVERIFY(body.contains("1500L"));
-	o.window.getModel()->updateCommentBody(selected, QString(body).replace("1500L", "1700L"));
+	QSignalSpy kept(o.window.getModel(), &CyberiadaSMModel::linesKept);
+	o.window.getModel()->updateCommentBody(selected, QString(body).replace("1500L", "1700L") + "\n\nOWN/ 1");
+	QCOMPARE(kept.count(), 1);
+	QCOMPARE(kept.first().at(1).toStringList(), QStringList() << "WAIT_MS/ 1500L");
+	const QString now = QString::fromStdString(static_cast<Cyberiada::Comment*>(constants)->get_body());
+	QVERIFY(now.contains("WAIT_MS/ 1500L") && now.contains("OWN/ 1"));
+	// an edit of the program shows in the table
+	o.window.setCurrentDocument(o.table);
+	o.table->table()->setData(quantity(o.table, "t_wait", Table::columnValue), "1.7");
+	QVERIFY(o.window.openFile(programs.first().file));
+	o.window.getModel()->updateCommentBody(selected, now);
 	o.window.setCurrentDocument(o.table);
 	QTRY_VERIFY_WITH_TIMEOUT(code(o.table, "t_wait", "WAIT_MS", Table::columnPrograms).data(DataTreeModel::ProgramsRole)
-	                         .value<DataPrograms>().first().now == "1700L", MARK_TIMEOUT_MS);
+	                         .value<DataPrograms>().first().outOfSync, MARK_TIMEOUT_MS);
+	QCOMPARE(dialogs, 0);
+}
+
+// EDIT-DATA-17: the names of the programs, grey, bound by their Kind cell
+void TestDataTable::test_names()
+{
+	Opened o;
+	QVERIFY(open(o, "names"));
+	DataTableModel* model = o.table->table();
+	const QModelIndex group = model->rowOf(Table::rowNames, "#programs");
+	QVERIFY(group.isValid());
+	const QModelIndex n = model->rowOf(Table::rowProgramName, "n", group);
+	QVERIFY(n.isValid());
+	const QModelIndex kind = n.sibling(n.row(), Table::columnKind);
+	QCOMPARE(cell(kind), QString("\u2192 new n"));
+	QVERIFY(kind.flags() & Qt::ItemIsEditable);
+	QVERIFY(!(n.sibling(n.row(), Table::columnTitle).flags() & Qt::ItemIsEditable));
+	QVERIFY(!model->setData(n.sibling(n.row(), Table::columnTitle), "int"));
+	const DataPrograms places = n.sibling(n.row(), Table::columnPrograms).data(DataTreeModel::ProgramsRole).value<DataPrograms>();
+	QCOMPARE(places.size(), 2);
+	// declared nowhere: no type of the program
+	QCOMPARE(places.first().text(), QString("box.graphml: n"));
+	// bound to a quantity of the data: a code name of it, one undo step
+	QVERIFY(model->setData(kind, "t_wait"));
+	QVERIFY(code(o.table, "t_wait", "n").isValid());
+	QCOMPARE(cell(code(o.table, "t_wait", "n", Table::columnSymbol)), QString("variable"));
+	QVERIFY(!model->rowOf(Table::rowProgramName, "n", model->rowOf(Table::rowNames, "#programs")).isValid());
+	action(o, "actionUndo")->trigger();
+	QVERIFY(!code(o.table, "t_wait", "n").isValid());
+	QVERIFY(model->rowOf(Table::rowProgramName, "n", model->rowOf(Table::rowNames, "#programs")).isValid());
 	QCOMPARE(dialogs, 0);
 }
 

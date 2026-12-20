@@ -42,6 +42,11 @@ n_max | n_m | The most ticks | 8 | 1 | method
     [logger.graphml: LIMIT 8]
   (+ new code name)
 (+ new quantity)
+(In the programs)
+  (n) | (variable) | (long) |  |  | → new n
+    choices: new n, t_wait, n_max
+    [box.graphml: n]
+    [logger.graphml: n]
 == properties
 Format | Cyberiada-Data-0.1
 Stores

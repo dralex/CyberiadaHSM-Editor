@@ -25,6 +25,19 @@ U | U_{in} |  | 1.65 | mV | given
   u_x10 | variable | int |  | (mV) | ×10
   (+ new code name)
 (+ new quantity)
+(In the programs)
+  (WAIT_MS) | (constant) | (long) | (1500L) | (ms) | → new WAIT
+    choices: new WAIT, t_wait, n_lim, U
+    [box.graphml: WAIT_MS 1500L]
+    [logger.graphml: WAIT_MS 1500L]
+  (n) | (variable) | (long) |  |  | → new n
+    choices: new n, t_wait, n_lim, U
+    [box.graphml: n]
+    [logger.graphml: n]
+  (LIMIT) | (constant) | (long) |  |  | → new LIMIT
+    choices: new LIMIT, t_wait, n_lim, U
+    [box.graphml: LIMIT]
+    [logger.graphml: LIMIT]
 == properties
 Format | Cyberiada-Data-0.1
 Stores

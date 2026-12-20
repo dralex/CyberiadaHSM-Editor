@@ -1,6 +1,6 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.10 (2026-12-20), the names of the programs (stage 8g): a described constant is the data's, written into the programs before an action of a platform plugin and kept there; the names the programs have and the data has not listed in the table, bound to a quantity by one cell; the constants in upper case (DATA-2); the fixes of DATA-10 and DATA-11; 0.9 (2026-12-18), the update of the data from the ontology implemented (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.8 (2026-12-18), the same specified; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
+**Document version:** 0.11 (2026-12-21), the names of the programs implemented: the variables of the formal comments only, the fixes named by their name; 0.10 (2026-12-20), the names of the programs (stage 8g): a described constant is the data's, written into the programs before an action of a platform plugin and kept there; the names the programs have and the data has not listed in the table, bound to a quantity by one cell; the constants in upper case (DATA-2); the fixes of DATA-10 and DATA-11; 0.9 (2026-12-18), the update of the data from the ontology implemented (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.8 (2026-12-18), the same specified; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
 of the records, the intervals, the batch verb `plot`; 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
 DATA-15 implemented (stage 7e): the lines of a device exact, the scale of a column, the import; 0.4
 (2026-12-17), the table, the Properties and the batch verbs implemented (stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
@@ -175,7 +175,7 @@ programs of the project have and no data description of the project has:
 | Name | Proposed role | Proposed type | Value |
 |---|---|---|---|
 | a line of `constants` | `constant` | of the suffix of its literal: `10U` unsigned, `4883L` long, `4.88f` float, `4.88` double, `10` int | the literal |
-| a variable of C the program declares outside the functions, a scalar | `variable` | of the declaration | – |
+| a variable of C the program declares outside the functions (in a formal comment: an action is the body of a function), a scalar | `variable` | of the declaration | – |
 | a column the program prints (`# t_ms;N;U_mV`) | `column` | – | – |
 | a name declared nowhere (PROG-6) | `constant` in upper case, else `variable` | `long` | – |
 
@@ -196,7 +196,7 @@ programs of the project have and no data description of the project has:
     one: `given`, `measured`, `method` without `from`.
   From then on the data owns the value; a literal it gives another is written over.
 * The column Programs shows the programs that have the name; a click opens one at the element.
-* **Variables** stay the author's: DATA-11 of a name not declared has the fix *Declare in Global
+* **Variables** stay the author's: DATA-11 of a name not declared has the fix *Declare `<name>` in Global
   Initialization*, which adds `<type> <name>;` to the formal comment `Global Initialization` of the
   machine (hsm-to-c), made when the machine has none.
 
@@ -605,7 +605,7 @@ until the next edit.
 | DATA-8 | warning | a rounding: the literal differs from the value by more than its `uncertainty` |
 | DATA-9 | warning | a missing `source` file; a missing `ontology` file or anchor; the symbol absent from that section |
 | DATA-10 | warning | a program out of sync: a constant it uses missing or of another value; the fix *Write the Constants* |
-| DATA-11 | warning | a variable the programs do not declare with its type (the text `long k_uv` in a C program); of one not declared, the fix *Declare in Global Initialization* |
+| DATA-11 | warning | a variable the programs do not declare with its type (the text `long k_uv` in a C program); of one not declared, the fix *Declare `<name>` in Global Initialization* |
 | DATA-12 | info | a constant no program uses |
 | DATA-13 | error | a store with an unknown driver or a missing `path` |
 | DATA-14 | warning | a `record:` source naming no record of its store, or a store the description has not |

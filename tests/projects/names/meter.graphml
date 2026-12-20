@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="graph" attr.name="name" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dStateMachine" for="graph" attr.name="stateMachine" attr.type="string"/>
+  <key id="dGeometry" for="graph" attr.name="geometry"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <key id="dGeometry" for="edge" attr.name="geometry"/>
+  <key id="dSourcePoint" for="edge" attr.name="sourcePoint"/>
+  <key id="dTargetPoint" for="edge" attr.name="targetPoint"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <graph id="G0" edgedefault="directed">
+    <data key="dStateMachine"/>
+    <data key="dName">The meter</data>
+    <data key="dGeometry">
+      <rect x="0" y="0" width="660" height="300"/>
+    </data>
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">standardVersion/ 1.0
+
+name/ The meter
+
+platform/ ArduinoUno
+
+platformLanguage/ C
+</data>
+    </node>
+    <node id="cconst">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT constants</data>
+      <data key="dData">type/ constants
+
+K_UV_DEFAULT/ 4000L
+
+PIN_IN/ 14
+
+M_X1000/ 3200L</data>
+    </node>
+    <node id="cscripts">
+      <data key="dNote">formal</data>
+      <data key="dName">Init Scripts</data>
+      <data key="dData">util.h</data>
+    </node>
+    <node id="cinit">
+      <data key="dNote">formal</data>
+      <data key="dName">Global Initialization</data>
+      <data key="dData">#include &lt;stdio.h&gt;
+#define LIMIT 10
+#define TWICE(v) \
+    ((v) * 2)
+enum Mode { MODE_IDLE, MODE_RUN };
+typedef struct { int a; } pair_t;
+struct place { int x, y; };
+pair_t last;
+struct place here;
+long k_uv = K_UV_DEFAULT;
+unsigned long elapsed_ms = 0;
+static int (*handler)(int);
+int twice(int v) { int r = TWICE(v); return r; }</data>
+    </node>
+    <node id="init">
+      <data key="dVertex">initial</data>
+      <data key="dGeometry">
+        <point x="60" y="40"/>
+      </data>
+    </node>
+    <node id="idle">
+      <data key="dName">Idle</data>
+      <data key="dData">entry/
+long s = 0;
+for (int i = 0; i &lt; LIMIT; i++) s += i;
+if (s &gt; UTIL_MAX + util_count) goto done;
+done: elapsed_ms = s * SAMPLE_MS;
+u_mv = k_uv * PIN_IN / M_X1000;
+last.a = MODE_RUN;
+here.x = CYB_REF_DEFAULT;
+x_total = SAMPLE_M;
+handler = twice;
+raise_event(DONE_SIG);</data>
+      <data key="dGeometry">
+        <rect x="30" y="90" width="300" height="180"/>
+      </data>
+    </node>
+    <edge id="t0" source="init" target="idle"/>
+  </graph>
+</graphml>

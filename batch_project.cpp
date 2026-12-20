@@ -30,6 +30,7 @@
 #include "batch_plugin.h"
 #include "batch_project.h"
 #include "batch_session.h"
+#include "cyberiadasm_editor_document.h"
 #include "ontology_symbols.h"
 #include "plugin_runner.h"
 #include "project_files.h"
@@ -326,6 +327,22 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 		if (items.size() != 2) { *error = "project architecture takes no argument"; return false; }
 		return win->openArchitecture(error);
 	}
+	if (verb == "write-constants") {
+		if (items.size() != 2) { *error = "project write-constants takes no argument"; return false; }
+		CyberiadaSMEditorDocument* doc = win->currentDocument();
+		if (!doc || doc->isImplicit() || doc->filePath().isEmpty()) {
+			*error = "project write-constants needs a saved program";
+			return false;
+		}
+		const QList<PluginMetaNote> notes = win->writeConstants(doc);
+		printf("== constants\n");
+		if (notes.isEmpty()) printf("none\n");
+		for (const PluginMetaNote& n : notes) {
+			printf("%s %s/ %s (%s)\n", n.kind == PluginMetaNote::constantWritten ? "written" : "not written, read-only",
+				   qPrintable(n.key), qPrintable(n.value), qPrintable(n.declared));
+		}
+		return true;
+	}
 	if (verb == "create-architecture") {
 		QString file;
 		bool link = true;
@@ -339,6 +356,7 @@ bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* 
 		if (!notice.isEmpty()) fprintf(stderr, "%s\n", qPrintable(notice));
 		return true;
 	}
-	*error = "project needs open, new, check, update-data, add-quantity, sync, record, import-record, records, architecture or create-architecture";
+	*error = "project needs open, new, check, update-data, add-quantity, sync, write-constants, record, import-record, records, "
+			 "architecture or create-architecture";
 	return false;
 }

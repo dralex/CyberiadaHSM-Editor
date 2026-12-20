@@ -1,0 +1,6 @@
+== check
+[idle] warning PROG-6 x_total is declared nowhere: not in the program, the data or the platform ArduinoUno
+[idle] warning PROG-6 SAMPLE_M is declared nowhere: not in the program, the data or the platform ArduinoUno; SAMPLE_MS?
+[cconst] warning DATA-10 K_UV_DEFAULT/ 4000L is out of sync, data.json gives 4883L
+[cconst] warning DATA-10 SAMPLE_MS is not among the constants, data.json gives 10U
+[idle] warning DATA-11 u_mv is not declared, data.json has it as long

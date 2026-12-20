@@ -21,12 +21,16 @@
  *
  * ----------------------------------------------------------------------------- */
 
+#include <algorithm>
+
 #include <QStringList>
 #include <QUndoStack>
 
 #include "batch_data.h"
 #include "batch_plugin.h"
+#include "data_context.h"
 #include "data_description.h"
+#include "data_edit.h"
 #include "smeditor_window.h"
 
 namespace {
@@ -52,6 +56,7 @@ const DataVerb VERBS[] = {
 	{ "rename-code",     2, 2,   "<name> <new name>" },
 	{ "set-code",        2, ANY, "<name> <field> [<value>]" },
 	{ "delete-code",     1, 1,   "<name>" },
+	{ "describe-name",   1, 2,   "<name> [<quantity> | new:<id>]" },
 	{ "new-store",       3, 3,   "<id> <driver> <path>" },
 	{ "rename-store",    2, 2,   "<id> <new id>" },
 	{ "set-store",       3, 3,   "<id> <field> <value>" },
@@ -125,5 +130,19 @@ bool runDataVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* err
 	}
 	if (cmd == "open-table") return win->openAsTable(error);
 	if (cmd == "open-text") return win->openAsText(error);
+	if (cmd == "describe-name") {
+		const DataContext context = win->dataContext(text->data()->model(), text->filePath());
+		const auto name = std::find_if(context.names.begin(), context.names.end(),
+									   [&items](const ProgramName& n) { return n.name == items.at(0); });
+		if (name == context.names.end()) {
+			*error = items.at(0) + " is no name of the programs that no data description has";
+			return false;
+		}
+		const ProgramName described = *name;
+		const QString choice = items.value(1);
+		return text->data()->edit([&](DataEdit& e) {
+			return ProgramNames::describe(e, described, choice, context.added, context.file);
+		}, cmd, error);
+	}
 	return text->data()->edit([&cmd, &items](DataEdit& e) { return change(e, cmd, items); }, cmd, error);
 }

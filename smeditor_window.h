@@ -159,6 +159,8 @@ public:
     DataDocument*           tableOf(const TextDocument* text) const;
     // the table of the text, opened when there is none, and its text tab: made active
     DataDocument*           showTable(TextDocument* text);
+    // what the project says of a description, the file, as its table shows it
+    DataContext             dataContext(const DataModel& model, const QString& file) const;
     void                    showText(TextDocument* text);
     // a data description opens as its table, a file that is none as its text
     bool                    openTable(const QString& path, QString* error);
@@ -272,6 +274,15 @@ public:
     QList<SyncRow>          syncRows() const;
     // the rows written into the tabs of their programs, opened when needed and left unsaved
     bool                    applySync(const QList<SyncRow>& rows, QString* error);
+    // the constants of the data the program uses written into it as one undo step (EDIT-PROJ-19)
+    QList<PluginMetaNote>   writeConstants(EditorDocument* doc);
+    // the fix of a finding (EDIT-PROJ-19): DATA-10 writes the constants of the program, the file, DATA-11 declares the
+    // name in its Global Initialization, PROG-6 shows the name in the table of the data
+    bool                    fixFinding(const QString& rule, const QString& subject, const QString& file,
+                                       const QString& elementId, QString* error);
+    // a new body of a component comment of the program with the lines the data gives kept
+    QString                 keptBody(const CyberiadaSMEditorDocument* doc, const Cyberiada::Comment* comment,
+                                     const QString& body, QStringList* kept) const;
     // what Update Data... changes in the data descriptions of the project (EDIT-DATA-15); the
     // notice: a description cannot be read
     QList<OntologyRow>      ontologyRows(QString* notice = nullptr) const;

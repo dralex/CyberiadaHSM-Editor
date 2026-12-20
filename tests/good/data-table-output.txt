@@ -135,6 +135,10 @@ R_out | R_g |  | 10000 ← R2.R | Ohm | given
   ontology |  | (–)
   (+ new code name)
 (+ new quantity)
+(In the programs)
+  (r2) | (variable) | (long) |  |  | → R2
+    choices: R2, k, N, U_in, R1, d, T, S, L, W, R_two, R_no, R_arc, R_in, R_par, R_set, A, V2, R_out, T0 (ontology), x_Tq (ontology), new r2
+    [meter.graphml: r2 long]
 == properties
 Format | Cyberiada-Data-0.1
 Stores

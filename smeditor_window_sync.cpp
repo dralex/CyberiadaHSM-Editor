@@ -21,6 +21,8 @@
  *
  * ----------------------------------------------------------------------------- */
 
+#include <algorithm>
+
 #include <QCoreApplication>
 #include <QDockWidget>
 #include <QMessageBox>
@@ -30,10 +32,14 @@
 #include "cyberiadasm_editor_arch_items.h"
 #include "data_description.h"
 #include "data_document.h"
+#include "execution_context.h"
 #include "dialogs/data_update_dialog.h"
 #include "dialogs/sync_dialog.h"
 #include "ontology_symbols.h"
 #include "project_files.h"
+#include "project_model.h"
+#include "project_root.h"
+#include "program_edit.h"
 #include "project_view.h"
 #include "sync_engine.h"
 #include "text_document.h"
@@ -41,6 +47,13 @@
 
 // the marks of the dock wait for the typing to pause
 static const int SYNC_DELAY_MS = 500;
+// the first line of a component comment
+static const char* const TYPE_PARAMETER = "type";
+// the findings with a fix (EDIT-PROJ-19)
+static const char* const RULE_NOWHERE = "PROG-6";
+static const char* const RULE_UNDECLARED = "DATA-11";
+// the comment of the global code of a program (hsmd conventions)
+static const char* const SECTION_INIT = "Global Initialization";
 
 QList<SyncRow> CyberiadaSMEditorWindow::syncRows() const
 {
@@ -86,6 +99,122 @@ bool CyberiadaSMEditorWindow::applySync(const QList<SyncRow>& rows, QString* err
     else if (!changed.isEmpty()) setCurrentDocument(changed.first());
     if (!problems.isEmpty() && error) *error = problems.join('\n');
     return problems.isEmpty();
+}
+
+QList<PluginMetaNote> CyberiadaSMEditorWindow::writeConstants(EditorDocument* doc)
+{
+    QList<PluginMetaNote> notes;
+    CyberiadaSMEditorDocument* program = qobject_cast<CyberiadaSMEditorDocument*>(doc);
+    if (!program || program->isImplicit() || program->filePath().isEmpty()) return notes;
+    commitPendingEdit();
+    // the project of the program, whatever tab is active
+    const QString file = ProjectFiles::clean(program->filePath()), root = projectRoot(file);
+    const ProjectModel model = root.isEmpty() ? ProjectModel() : ProjectModel::read(root);
+    if (!model.isValid()) return notes;
+    ProjectFiles files = projectFiles();
+    files.read(model);
+    QList<SyncRow> own;
+    const QList<SyncRow> rows = SyncEngine(files).rows();
+    for (const SyncRow& r : rows) {
+        if (r.rule == SyncEngine::RULE_CONSTANTS && ProjectFiles::clean(r.program) == file && r.problem.isEmpty()) own << r;
+    }
+    const bool written = !own.isEmpty() && !program->model()->readOnly() &&
+                         SyncEngine::apply(program->model(), ArchElementItem::metrics(), own);
+    for (const SyncRow& r : own) {
+        PluginMetaNote note;
+        note.kind = written ? PluginMetaNote::constantWritten : PluginMetaNote::constantSkipped;
+        note.key = r.parameter;
+        note.value = r.next;
+        note.declared = r.source;
+        notes << note;
+    }
+    return notes;
+}
+
+QString CyberiadaSMEditorWindow::keptBody(const CyberiadaSMEditorDocument* doc, const Cyberiada::Comment* comment,
+                                          const QString& body, QStringList* kept) const
+{
+    const NamedValues before = ExecutionContext::valuesOf(QString::fromStdString(comment->get_body()));
+    const bool constants = std::any_of(before.begin(), before.end(), [](const QPair<QString, QString>& v) {
+        return v.first == TYPE_PARAMETER && ExecutionContext::isConstants(v.second);
+    });
+    if (!constants || doc->isImplicit() || doc->filePath().isEmpty()) return body;
+    const QString file = ProjectFiles::clean(doc->filePath()), root = projectRoot(file);
+    const ProjectModel model = root.isEmpty() ? ProjectModel() : ProjectModel::read(root);
+    if (!model.isValid()) return body;
+    ProjectFiles files = projectFiles();
+    files.read(model);
+    const SyncEngine engine(files);
+    const NamedValues after = ExecutionContext::valuesOf(body);
+    auto valueOf = [](const NamedValues& values, const QString& name, QString* value) {
+        for (const QPair<QString, QString>& v : values) {
+            if (v.first != name) continue;
+            *value = v.second;
+            return true;
+        }
+        return false;
+    };
+    QString result = body;
+    for (const SyncRow& r : engine.constantLines()) {
+        if (!r.problem.isEmpty() || r.next.isEmpty() || r.element != QString::fromStdString(comment->get_id()) ||
+            ProjectFiles::clean(r.program) != file) continue;
+        // a line the edit leaves as it is stays, out of sync too
+        QString was, now;
+        const bool had = valueOf(before, r.parameter, &was), has = valueOf(after, r.parameter, &now);
+        if ((has && now == r.next) || (had == has && now == was)) continue;
+        result = ExecutionContext::withValue(result, r.parameter, r.next);
+        *kept << r.parameter + "/ " + r.next;
+    }
+    return result;
+}
+
+bool CyberiadaSMEditorWindow::fixFinding(const QString& rule, const QString& subject, const QString& file,
+                                         const QString& elementId, QString* error)
+{
+    commitPendingEdit();
+    const QString root = file.isEmpty() ? QString() : projectRoot(file);
+    const ProjectModel model = root.isEmpty() ? ProjectModel() : ProjectModel::read(root);
+    if (rule == RULE_NOWHERE) {
+        const QList<ProjectEntry> data = model.entries(ProjectRole::data);
+        const auto entry = std::find_if(data.begin(), data.end(), [](const ProjectEntry& e) { return !e.missing; });
+        if (entry == data.end()) {
+            *error = tr("The project has no data description");
+            return false;
+        }
+        if (!openTable(entry->file, error)) return false;
+        if (currentData() && currentData()->showName(subject)) return true;
+        *error = tr("The data has no row of %1").arg(subject);
+        return false;
+    }
+    if (!openFile(file, error)) return false;
+    if (!current || current->model()->readOnly()) {
+        *error = tr("The program cannot be changed");
+        return false;
+    }
+    if (rule == SyncEngine::RULE_CONSTANTS) {
+        const QList<PluginMetaNote> notes = writeConstants(current);
+        if (notes.isEmpty()) *error = tr("The program has the constants of the data");
+        return !notes.isEmpty();
+    }
+    // the type of the code name of the data
+    ProjectFiles files = projectFiles();
+    files.readData(model);
+    QString type;
+    for (const ProjectDataFile& d : files.dataFiles()) {
+        const DataCode* code = d.model.codeName(subject);
+        if (code && type.isEmpty()) type = code->type;
+    }
+    if (rule != RULE_UNDECLARED || type.isEmpty()) {
+        *error = tr("The finding has no fix");
+        return false;
+    }
+    CyberiadaSMModel* program = current->model();
+    const Cyberiada::Element* element = elementId.isEmpty() ? nullptr : program->idToElement(elementId);
+    program->beginUndoStep(tr("Declare %1").arg(subject));
+    const bool done = ProgramEdit::appendToSection(program, ProgramEdit::machineOf(program, element), SECTION_INIT,
+                                                   type + " " + subject + ";");
+    program->endUndoStep();
+    return done;
 }
 
 void CyberiadaSMEditorWindow::slotSyncConfiguration()

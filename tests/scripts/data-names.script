@@ -1,0 +1,7 @@
+# EDIT-DATA-17: the names of the programs bound by the proposal, a quantity, a new one; undone
+open-table
+describe-name PIN_IN
+describe-name M_X1000
+describe-name x_total new:total
+describe-name elapsed_ms T
+undo

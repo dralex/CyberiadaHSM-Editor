@@ -1,0 +1,69 @@
+== tabs
+count: 2
+0 data.json* json
+1 data.json* data active
+== data
+file: data.json
+modified: yes
+error: none
+k | k | The step | 4.883 | mV | measured
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-scale
+  K_UV_DEFAULT | constant | long | 4883L | uV
+    [meter.graphml: K_UV_DEFAULT 4000L, out of sync: 4883L here]
+  (+ new code name)
+T | T | The period | 10 | ms | method
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  SAMPLE_MS | constant | unsigned | 10U | (ms)
+    [meter.graphml: SAMPLE_MS –, out of sync: 10U here]
+  (+ new code name)
+U | U | The voltage |  | V | observed
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  u_mv | variable | long |  | mV
+    [meter.graphml: u_mv]
+  (+ new code name)
+PIN | PIN |  | 14 | 1 | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  PIN_IN | constant | int | 14 | (1)
+    [meter.graphml: PIN_IN 14]
+  (+ new code name)
+m | m |  | 3.2 | 1 | given
+  range |  | (–)
+  source |  | (–)
+  ontology |  | docs/ontology.md#the-divider
+  M_X1000 | constant | long | 3200L | (1) | ×1000
+    [meter.graphml: M_X1000 3200L]
+  (+ new code name)
+total | total |  |  | 1 | observed
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  x_total | variable | long |  | (1)
+    [meter.graphml: x_total]
+  (+ new code name)
+(+ new quantity)
+(In the programs)
+  (k_uv) | (variable) | (long) |  | (uV) | → k
+    choices: k, T, U, PIN, m, total, new k_uv
+    [meter.graphml: k_uv long]
+  (elapsed_ms) | (variable) | (unsigned long) |  | (ms) | → new elapsed
+    choices: new elapsed, k, T, U, PIN, m, total
+    [meter.graphml: elapsed_ms unsigned long]
+  (SAMPLE_M) | (constant) | (long) |  | (m) | → new SAMPLE
+    choices: new SAMPLE, k, T, U, PIN, m, total
+    [meter.graphml: SAMPLE_M]
+== properties
+Format | Cyberiada-Data-0.1
+Stores
+  local | (default)
+    Driver | csv
+    Path | data
+    Records | 0
+  (+ new store)

@@ -64,6 +64,8 @@ public:
     Raised                  source(const QString& event) const;
     // the event of the closest spelling, empty when none is close
     QString                 nearest(const QString& event) const;
+    // the nearest of the names to a misspelt one, empty for none near enough
+    static QString          nearestOf(const QString& name, const QStringList& names);
     // why the name cannot be an alias, empty when it can; another: the alias it replaces
     QString                 aliasProblem(const QString& name, const QString& another = QString()) const;
     // the names of a value of an alias: one is right

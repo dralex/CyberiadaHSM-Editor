@@ -1,0 +1,11 @@
+== plugin
+action: builder:build
+result: log
+constant: written K_UV_DEFAULT/ 4883L
+constant: written SAMPLE_MS/ 10U
+state: done
+exit: 0
+stdout:
+  built
+== diagnostics
+count: 0

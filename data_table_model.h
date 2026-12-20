@@ -41,7 +41,7 @@ public:
         columnPrograms,
         columnCount_
     };
-    enum RowKind { rowQuantity, rowField, rowCode, rowNewCode, rowNewQuantity };
+    enum RowKind { rowQuantity, rowField, rowCode, rowNewCode, rowNewQuantity, rowNames, rowProgramName };
 
     explicit DataTableModel(DataDescription* description, QObject* parent = nullptr);
 
@@ -69,6 +69,8 @@ private:
     DataRow     fieldRow(const DataQuantity& quantity, const char* field, const QString& text, const QStringList& choices,
                          DataCell::Editor editor) const;
     DataRow     codeRow(const DataCode& code) const;
+    // a name of the programs no description has (EDIT-DATA-17)
+    DataRow     nameRow(const ProgramName& name) const;
     // the programs of the code name, or of all those of the quantity
     DataPrograms programs(const DataRow& row) const;
 

@@ -1,0 +1,69 @@
+== constants
+written K_UV_DEFAULT/ 4883L (k = 4.883 mV)
+written SAMPLE_MS/ 10U (T = 10 ms)
+== constants
+none
+kept: K_UV_DEFAULT/ 4883L, SAMPLE_MS/ 10U
+== check
+meter.graphml: [idle] warning PROG-6 x_total is declared nowhere: not in the program, the data or the platform ArduinoUno
+meter.graphml: [idle] warning PROG-6 SAMPLE_M is declared nowhere: not in the program, the data or the platform ArduinoUno; SAMPLE_MS?
+meter.graphml: [idle] warning DATA-11 u_mv is not declared, data.json has it as long
+data.json:7:5: [] info DATA-17 U: the ontology has it in docs/ontology.md#the-scale
+docs/ontology.md:7:11: [] info DATA-16 no quantity for m
+== constants
+written K_UV_DEFAULT/ 4883L (k = 4.883 mV)
+written SAMPLE_MS/ 10U (T = 10 ms)
+== tabs
+count: 1
+0 meter.graphml* hsm active
+== project
+project names "The names of a program"
+ontology docs/ontology.md 3:3 "The scale"
+  description "the divider $m$"
+program meter.graphml 4:3 "The meter"
+  description "every kind of name"
+data data.json 5:3 "The values"
+== document
+LocalDocument: {Document: {id: '', name: 'The meter', geometry format: qt, meta: {standard version: '1.0', name: 'The meter', platform: 'ArduinoUno', platformLanguage: 'C', regionGeometry: 'stored'}, elements: {State Machine: {id: 'G0', name: 'The meter', geometry: (330; 150; 660; 300), elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'standardVersion/ 1.0
+
+name/ The meter
+
+platform/ ArduinoUno
+
+platformLanguage/ C
+
+regionGeometry/ stored'}, Formal Comment: {id: 'cconst', name: 'CGML_COMPONENT constants', body: 'type/ constants
+
+K_UV_DEFAULT/ 4883L
+
+PIN_IN/ 14
+
+M_X1000/ 3200L
+
+SAMPLE_MS/ 10U'}, Formal Comment: {id: 'cscripts', name: 'Init Scripts', body: 'util.h'}, Formal Comment: {id: 'cinit', name: 'Global Initialization', body: '#include <stdio.h>
+#define LIMIT 10
+#define TWICE(v) \
+    ((v) * 2)
+enum Mode { MODE_IDLE, MODE_RUN };
+typedef struct { int a; } pair_t;
+struct place { int x, y; };
+pair_t last;
+struct place here;
+long k_uv = K_UV_DEFAULT;
+unsigned long elapsed_ms = 0;
+static int (*handler)(int);
+int twice(int v) { int r = TWICE(v); return r; }'}, Initial: {id: 'init', geometry: (-270; -110)}, Simple State: {id: 'idle', name: 'Idle', actions: {a {entry, behavior: 'long s = 0;
+for (int i = 0; i < LIMIT; i++) s += i;
+if (s > UTIL_MAX + util_count) goto done;
+done: elapsed_ms = s * SAMPLE_MS;
+u_mv = k_uv * PIN_IN / M_X1000;
+last.a = MODE_RUN;
+here.x = CYB_REF_DEFAULT;
+x_total = SAMPLE_M;
+handler = twice;
+raise_event(DONE_SIG);'}}, geometry: (-150; 30; 300; 180)}, Transition: {id: 't0', type: loc, source: 'init', target: 'idle'}}}}, bounding rect: (330; 150; 660; 300)}, file: 'projects/names/meter.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-1.0'}
+== scene
+  State Machine: {id: 'G0', pos: (330.00; 150.00), rect: (-330.00; -150.00; 660.00; 300.00)}
+    Initial: {id: 'init', pos: (-270.00; -110.00), rect: (-10.00; -10.00; 20.00; 20.00)}
+    Simple State: {id: 'idle', pos: (-150.00; 30.00), rect: (-150.00; -90.00; 300.00; 180.00)}
+    Transition: {id: 't0', pos: (0.00; 0.00), rect: (56.51; 37.59; 56.35; 62.41)}

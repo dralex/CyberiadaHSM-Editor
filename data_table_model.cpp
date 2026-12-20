@@ -25,6 +25,7 @@
 
 #include "data_table_model.h"
 #include "data_description.h"
+#include "data_edit.h"
 #include "si_units.h"
 
 namespace {
@@ -34,6 +35,9 @@ const char* const EMPTY = "\xe2\x80\x93";
 const char* const PLUS_MINUS = " \xc2\xb1 ";
 const char* const FROM_ARROW = " \xe2\x86\x90 ";
 const char* const TIMES = "\xc3\x97";
+const char* const TO_ARROW = "\xe2\x86\x92 ";
+// the key of the group of the names of the programs, no name of a quantity
+const char* const NAMES_KEY = "#programs";
 
 // the field of the format a column of a row holds
 const char* const QUANTITY_FIELDS[DataTableModel::columnCount_] = { "", "tex", "title", "value", "unit", "kind", "" };
@@ -99,6 +103,22 @@ DataPrograms DataTableModel::programs(const DataRow& row) const
 {
     if (row.kind == rowCode) return m_context.programs.value(row.key);
     DataPrograms all;
+    if (row.kind == rowProgramName) {
+        for (const ProgramName& n : m_context.names) {
+            for (int i = 0; n.name == row.key && i < n.places.size(); i++) {
+                DataProgram p;
+                p.file = n.places.at(i).file;
+                p.label = n.places.at(i).label;
+                p.name = n.name;
+                p.element = n.places.at(i).element;
+                p.column = n.source == ProgramName::column;
+                // what the program has: none of a name declared nowhere
+                p.now = n.source == ProgramName::constantLine ? n.literal : n.source == ProgramName::variable ? n.type : QString();
+                all << p;
+            }
+        }
+        return all;
+    }
     if (row.kind != rowQuantity) return all;
     for (const DataCode& c : description()->model().code()) {
         if (c.quantity == row.key) all << m_context.programs.value(c.name);
@@ -137,7 +157,40 @@ void DataTableModel::rebuild()
         add.cells[columnId].grey = true;
         rows << add;
     }
+    if (!m_context.names.isEmpty()) {
+        DataRow group;
+        group.kind = rowNames;
+        group.key = NAMES_KEY;
+        group.cells.resize(columnCount_);
+        group.cells[columnId] = DataCell(tr("In the programs"));
+        group.cells[columnId].grey = true;
+        for (const ProgramName& n : m_context.names) group.children << nameRow(n);
+        rows << group;
+    }
     setRows(rows);
+}
+
+DataRow DataTableModel::nameRow(const ProgramName& n) const
+{
+    DataRow row;
+    row.kind = rowProgramName;
+    row.key = n.name;
+    row.cells.resize(columnCount_);
+    row.cells[columnId] = DataCell(n.name);
+    row.cells[columnSymbol] = DataCell(n.role);
+    row.cells[columnTitle] = DataCell(n.type);
+    row.cells[columnValue] = DataCell(n.literal);
+    QString unit = n.unit;
+    if (n.scale != 1) unit += (unit.isEmpty() ? QString() : QString(" ")) + utf8(TIMES) + DataEdit::numberText(n.scale);
+    row.cells[columnUnit] = DataCell(unit);
+    for (DataCell& c : row.cells) c.grey = true;
+    // the quantity it goes to: a choice binds it
+    DataCell& kind = row.cells[columnKind];
+    kind = DataCell(utf8(TO_ARROW) + ProgramName::choiceText(n.quantity, n.proposal));
+    kind.edit = n.choices.value(0);
+    kind.choices = n.choices;
+    kind.editor = description()->isEditable() ? DataCell::list : DataCell::none;
+    return row;
 }
 
 DataRow DataTableModel::quantityRow(const DataQuantity& q) const
@@ -296,6 +349,19 @@ bool DataTableModel::edit(const DataRow& row, const DataRow* parent, int column,
         const QString quantity = parent->key;
         label = tr("edit quantity");
         change = [quantity, key, value](DataEdit& e) { return e.setQuantity(quantity, key, value); };
+        break;
+    }
+    case rowNames:
+        return false;
+    case rowProgramName: {
+        const auto name = std::find_if(m_context.names.begin(), m_context.names.end(),
+                                       [&key](const ProgramName& n) { return n.name == key; });
+        if (column != columnKind || name == m_context.names.end()) return false;
+        const ProgramName described = *name;
+        const QList<OntologyRow> added = m_context.added;
+        const QString file = m_context.file;
+        label = tr("describe name");
+        change = [described, value, added, file](DataEdit& e) { return ProgramNames::describe(e, described, value, added, file); };
         break;
     }
     default:

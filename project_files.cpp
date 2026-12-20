@@ -218,6 +218,7 @@ void ProjectFiles::addProgram(const Cyberiada::Document* doc, const QString& pat
     if (platform.readable) {
         p.platform = platform.id;
         p.types = platform.types;
+        p.description = platform;
     }
     for (const Cyberiada::StateMachine* machine : doc->get_state_machines()) {
         p.machines << ProgramCode(machine, language);

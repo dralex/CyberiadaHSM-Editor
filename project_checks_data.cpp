@@ -330,6 +330,7 @@ void ProjectChecks::programData(const QString& path)
                 if (!declared) {
                     report(RULE_VARIABLE, SEVERITY_WARNING, machine.element(code.name),
                            tr("%1 is not declared, %2 has it as %3").arg(code.name, d.label, type.name));
+                    findings.last().subject = code.name;
                 } else if (declared->type != type.name) {
                     report(RULE_VARIABLE, SEVERITY_WARNING, declared->element,
                            tr("%1 is declared as %2, %3 has it as %4").arg(code.name, declared->type, d.label, type.name));

@@ -142,6 +142,8 @@ public:
     static NamedValues aliases(const Cyberiada::ElementCollection* machine);
     // the body of a component with the value of a parameter; the other text stays as written
     static QString withValue(const QString& body, const QString& name, const QString& value);
+    // the name/ value lines of a body of a component, the type too
+    static NamedValues valuesOf(const QString& body);
     // the same with a parameter of another name, the value kept, and without the parameter
     static QString withName(const QString& body, const QString& name, const QString& newName);
     static QString withoutValue(const QString& body, const QString& name);

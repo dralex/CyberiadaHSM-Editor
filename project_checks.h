@@ -42,6 +42,7 @@
 class ArchLayout;
 class ArchNets;
 class ProjectModel;
+struct CodeLanguage;
 struct ArchElementPlace;
 
 struct CheckFinding {
@@ -56,6 +57,8 @@ struct CheckFinding {
     int     line = 0;
     int     column = 0;
     QString message;
+    // the name a fix takes: of DATA-11 and PROG-6
+    QString subject;
 
     // what an element is outlined for
     bool    serious() const { return severity != "info"; }
@@ -108,6 +111,9 @@ private:
     void                drivenElements(const PlatformDescription& platform, const ArchLayout& layout,
                                        const ArchNets& nets);
     void                events(const PlatformDescription& platform, const Cyberiada::StateMachine* machine);
+    // PROG-6 of a program of C
+    void                names(const PlatformDescription& platform, const Cyberiada::StateMachine* machine,
+                              const CodeLanguage* language);
     void                aliases(const ProgramEvents& events, const Cyberiada::StateMachine* machine, bool described);
 
     // the entries of the project and what the sync would change in its programs

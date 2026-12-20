@@ -32,6 +32,8 @@
 #include <QStringList>
 
 #include "data_model.h"
+#include "ontology_symbols.h"
+#include "program_names.h"
 #include "project_files.h"
 
 class ProjectModel;
@@ -76,6 +78,12 @@ public:
     QStringList                         headings;
     // record:<id> of the default store, record:<store>/<id> of the others
     QStringList                         records;
+    // of the description, absolute
+    QString                             file;
+    // the names of the programs no description has (EDIT-DATA-17)
+    QList<ProgramName>                  names;
+    // the new symbols of the ontology a name may take
+    QList<OntologyRow>                  added;
 
     // the ids of the records of a store, the newest last; the folder of the description, empty for
     // one without a file

@@ -37,6 +37,7 @@
 #include "cyberiadamlpp.h"
 
 #include "data_model.h"
+#include "platform_catalog.h"
 #include "program_code.h"
 
 class ProjectModel;
@@ -57,6 +58,8 @@ struct ProjectProgram {
     QString            platform;
     // the bits of the types of C
     QMap<QString, int> types;
+    // of the platform, not readable without one
+    PlatformDescription description;
     bool               inC = false;
     // in the order of the document
     QList<ProgramCode> machines;

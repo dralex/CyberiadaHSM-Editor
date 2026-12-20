@@ -466,7 +466,14 @@ static void dumpDataRows(const DataTreeModel* model, const QModelIndex& parent, 
 		}
 		while (!cells.isEmpty() && cells.last().isEmpty()) cells.removeLast();
 		os << (indent + cells.join(" | ")).toStdString() << std::endl;
-		if (model->row(row)->kind == DataTableModel::rowCode && qobject_cast<const DataTableModel*>(model)) {
+		const int kind = model->row(row)->kind;
+		if ((kind == DataTableModel::rowCode || kind == DataTableModel::rowProgramName) &&
+			qobject_cast<const DataTableModel*>(model)) {
+			if (kind == DataTableModel::rowProgramName) {
+				const DataCell& cell = model->row(row)->cells.at(DataTableModel::columnKind);
+				os << (indent + QString(DATA_DUMP_INDENT, ' ') + "choices: " + cell.choices.join(", ")).toStdString()
+				   << std::endl;
+			}
 			const QModelIndex programs = row.sibling(i, DataTableModel::columnPrograms);
 			for (const DataProgram& p : programs.data(DataTreeModel::ProgramsRole).value<DataPrograms>()) {
 				os << (indent + QString(DATA_DUMP_INDENT, ' ') + "[" + p.text() + "]").toStdString() << std::endl;
@@ -787,8 +794,14 @@ void dumpPluginRun(const PluginEntry& plugin, const PluginAction& action,
 	static const char* const states[] = { "done", "failed", "cancelled" };
 	os << "action: " << plugin.descriptor.id.toStdString() << ":" << action.id.toStdString() << std::endl;
 	os << "result: " << action.resultId().toStdString() << std::endl;
-	static const char* const metaKinds[] = { "set", "kept", "skipped" };
+	static const char* const metaKinds[] = { "set", "kept", "skipped", "written", "not written" };
 	for (const PluginMetaNote& note: result.metaNotes) {
+		const bool constant = note.kind == PluginMetaNote::constantWritten || note.kind == PluginMetaNote::constantSkipped;
+		if (constant) {
+			os << "constant: " << metaKinds[note.kind] << " " << note.key.toStdString() << "/ " << note.value.toStdString()
+			   << std::endl;
+			continue;
+		}
 		os << "meta: " << metaKinds[note.kind] << " " << note.key.toStdString();
 		if (note.kind != PluginMetaNote::metaSkipped) os << " " << note.value.toStdString();
 		os << std::endl;

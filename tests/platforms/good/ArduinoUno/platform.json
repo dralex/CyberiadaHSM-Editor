@@ -288,5 +288,6 @@
     "build/",
     "arduino/"
   ],
+  "names": ["CYB_*", "cyb_*", "Cyb*", "hal_*", "*_SIG"],
   "types": {"int": 16, "long": 32}
 }

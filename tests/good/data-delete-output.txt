@@ -15,6 +15,15 @@ t_wait | t_w | The time of a wait | 2.5 | s | method
     [logger.graphml: WAIT_MS –, out of sync: 2500L here]
   (+ new code name)
 (+ new quantity)
+(In the programs)
+  (n) | (variable) | (long) |  |  | → new n
+    choices: new n, t_wait
+    [box.graphml: n]
+    [logger.graphml: n]
+  (LIMIT) | (constant) | (long) |  |  | → new LIMIT
+    choices: new LIMIT, t_wait
+    [box.graphml: LIMIT]
+    [logger.graphml: LIMIT]
 == properties
 Format | Cyberiada-Data-0.1
 Stores

@@ -253,6 +253,10 @@ public:
                                                         double w, double h,
                                                         const Cyberiada::Point& preferred) const;
 	bool                                updateCommentBody(const QModelIndex& index, const QString& body);
+	// the body a component comment keeps of a new one: the lines a data description owns (EDIT-PROJ-19), the
+	// kept ones told as name/ value
+	typedef std::function<QString(const Cyberiada::Comment* comment, const QString& body, QStringList* kept)> BodyKeeper;
+	void                                setBodyKeeper(const BodyKeeper& keeper) { m_bodyKeeper = keeper; }
     bool                                updateMetainformation(const QModelIndex& index, const QString& parameter, const QString& new_value);
     // drop a free-form metainformation parameter (the fixed ones cannot be removed)
     bool                                removeMetainformation(const QModelIndex& index, const QString& parameter);
@@ -437,6 +441,7 @@ private:
 	// the greyed SM icon for a state machine not drawn on the scene (EDIT-STRUCT-11)
 	QIcon                              	grayedSMIcon;
 	QMap<Cyberiada::ElementType, QIcon> icons;
+	BodyKeeper                          m_bodyKeeper;
 
 signals:
 	void                                inspectedChanged(bool on);
@@ -444,6 +449,8 @@ signals:
 	void                                documentTypeChanged();
 	// readOnlyDocument() changed
 	void                                readOnlyChanged(bool on);
+	// an edit of the comment changed or removed lines its keeper kept: name/ value
+	void                                linesKept(const QModelIndex& index, const QStringList& lines);
 };
 
 #endif

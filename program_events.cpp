@@ -104,9 +104,14 @@ ProgramEvents::Raised ProgramEvents::source(const QString& event) const
 
 QString ProgramEvents::nearest(const QString& event) const
 {
+    return nearestOf(event, m_names);
+}
+
+QString ProgramEvents::nearestOf(const QString& event, const QStringList& names)
+{
     QString best;
     double bestLikeness = NEAREST_RATIO;
-    for (const QString& name : m_names) {
+    for (const QString& name : names) {
         const int longest = std::max(event.size(), name.size());
         const double likeness = longest ? 1.0 - double(editDistance(event, name)) / longest : 0.0;
         if (likeness >= bestLikeness && (best.isEmpty() || likeness > bestLikeness)) {

@@ -98,5 +98,6 @@
       }
     }
   },
+  "names": ["CYB_*", "cyb_*", "Cyb*", "hal_*", "*_SIG"],
   "types": {"int": 32, "long": 64}
 }

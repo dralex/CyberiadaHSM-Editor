@@ -46,6 +46,8 @@ const char* const SECTION_DRIVERS = "drivers";
 
 // the digits a number of a description keeps as text
 const int NUMBER_PRECISION = 15;
+// a name of `names` that ends a prefix or starts a suffix
+const QChar NAME_PATTERN('*');
 
 // a default or a listed value as the diagrams write it
 QString valueText(const QJsonValue& value)
@@ -250,6 +252,15 @@ const PlatformComponent* PlatformDescription::component(const QString& id) const
     return builtin ? driver(builtin->type) : nullptr;
 }
 
+bool PlatformDescription::givesName(const QString& name) const
+{
+    for (const QString& n : names) {
+        if (n == name || (n.endsWith(NAME_PATTERN) && name.startsWith(n.left(n.size() - 1))) ||
+            (n.startsWith(NAME_PATTERN) && name.endsWith(n.mid(1)))) return true;
+    }
+    return false;
+}
+
 bool PlatformDescription::onBoard(const QString& id) const
 {
     return std::any_of(builtins.begin(), builtins.end(),
@@ -444,5 +455,6 @@ PlatformDescription PlatformCatalog::read(const PlatformFolder& folder, const QS
         if (i.value().isDouble()) d.types.insert(i.key(), i.value().toInt());
     }
     d.ignore = root.contains("ignore") ? strings(root.value("ignore")) : QStringList(PLATFORM_IGNORE_DEFAULT);
+    d.names = strings(root.value("names"));
     return d;
 }

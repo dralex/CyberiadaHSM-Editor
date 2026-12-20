@@ -54,6 +54,11 @@
 // the name a saved output gets: <plugin id><suffix>
 #define OUTPUT_FILE_SUFFIX   "-output.txt"
 
+// the findings with a fix (EDIT-PROJ-19): out of sync, not declared, declared nowhere
+static const char* const RULE_CONSTANTS = "DATA-10";
+static const char* const RULE_UNDECLARED = "DATA-11";
+static const char* const RULE_NOWHERE = "PROG-6";
+
 enum DiagnosticColumn {
     columnSeverity = 0,
     columnRule,
@@ -124,6 +129,8 @@ PluginDock::PluginDock(QWidget* parent):
     diagnosticsList->setColumnHidden(columnFile, true);
     diagnosticsList->setRootIsDecorated(false);
     diagnosticsList->header()->setStretchLastSection(true);
+    diagnosticsList->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(diagnosticsList, &QTreeWidget::customContextMenuRequested, this, &PluginDock::slotDiagnosticMenu);
     tabWidget->addTab(diagnosticsList, tr("Diagnostics"));
     // the output tabs close, the Diagnostics stays
     tabWidget->setTabsClosable(true);
@@ -334,6 +341,12 @@ void PluginDock::runStarted(PluginRunner* run, EditorDocument* doc)
             append(id, tr("%1 is kept as %2; the plugin declares %3").arg(note.key, note.value, note.declared),
                    false);
             break;
+        case PluginMetaNote::constantWritten:
+            append(id, tr("%1/ %2 is written: %3").arg(note.key, note.value, note.declared), false);
+            break;
+        case PluginMetaNote::constantSkipped:
+            append(id, tr("%1/ %2 is not written: the program is read-only").arg(note.key, note.value), false);
+            break;
         default:
             append(id, tr("%1 is not set: the document has no state machine or is read-only").arg(note.key),
                    false);
@@ -440,6 +453,29 @@ void PluginDock::runFinished(PluginRunner* run, EditorDocument* doc)
     showDiagnostics(r.diagnostics, doc);
 }
 
+QString PluginDock::fixText(const QString& rule, const QString& subject)
+{
+    if (rule == RULE_CONSTANTS) return tr("Write the Constants");
+    if (subject.isEmpty()) return QString();
+    if (rule == RULE_UNDECLARED) return tr("Declare %1 in Global Initialization").arg(subject);
+    if (rule == RULE_NOWHERE) return tr("Describe %1 in the Data").arg(subject);
+    return QString();
+}
+
+void PluginDock::slotDiagnosticMenu(const QPoint& pos)
+{
+    QTreeWidgetItem* item = diagnosticsList->itemAt(pos);
+    if (!item) return;
+    const QString rule = item->text(columnRule), subject = item->data(columnRule, Qt::UserRole).toString();
+    const QString text = fixText(rule, subject);
+    if (text.isEmpty()) return;
+    QMenu menu(this);
+    QAction* fix = menu.addAction(text);
+    if (menu.exec(diagnosticsList->viewport()->mapToGlobal(pos)) != fix) return;
+    emit fixRequested(rule, subject, item->data(columnRule, Qt::UserRole + 1).toString(),
+                      item->data(columnMessage, Qt::UserRole).toString());
+}
+
 void PluginDock::showDiagnostics(const QList<PluginDiagnostic>& diagnostics, EditorDocument* doc,
                                  const QString& folder)
 {
@@ -469,6 +505,10 @@ void PluginDock::showDiagnostics(const QList<PluginDiagnostic>& diagnostics, Edi
         }
         item->setText(columnMessage, d.message);
         if (d.linked) item->setData(columnElement, Qt::UserRole, d.element);
+        // what a fix takes: the name, the file and the element as written
+        item->setData(columnRule, Qt::UserRole, d.subject);
+        item->setData(columnRule, Qt::UserRole + 1, d.file.isEmpty() && doc ? doc->filePath() : d.file);
+        item->setData(columnMessage, Qt::UserRole, d.element);
     }
     diagnosticsList->setColumnHidden(columnFile, !files);
     if (files) diagnosticsList->resizeColumnToContents(columnFile);

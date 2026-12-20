@@ -58,6 +58,7 @@ schema.json:13:4: [] error DATA-1 d5: not an object
 schema.json:14:4: [] error DATA-2 quantities: 'a' is there twice
 schema.json:16:4: [] error DATA-2 the code name 'K_UV' is in values.json too
 schema.json:17:4: [] error DATA-2 the code name 'c-1' is not a name of letters, digits and _
+schema.json:18:4: [] warning DATA-2 the constant 'c1' is not in upper case: it is a macro of C that replaces each identifier of its name
 schema.json:18:26: [] error DATA-1 c1: no quantity 'none'
 schema.json:18:62: [] error DATA-1 c1: unknown type 'word'
 schema.json:19:39: [] error DATA-1 c2: the role 'number' is not one of: constant, variable, column

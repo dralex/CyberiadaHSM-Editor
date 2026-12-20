@@ -1874,10 +1874,14 @@ bool CyberiadaSMModel::updateCommentBody(const QModelIndex& index, const QString
 		element->get_type() != Cyberiada::elementFormalComment) return false;
 	// the document meta comment (CGML_META) is not editable
 	if (root && element == root->get_meta_element()) return false;
-	static_cast<Cyberiada::Comment*>(element)->set_body(body.toStdString());
-	GestureLog::instance().logAction("update-comment " + qid(element) + " " + logEsc(body));
+	Cyberiada::Comment* comment = static_cast<Cyberiada::Comment*>(element);
+	QStringList kept;
+	const QString text = m_bodyKeeper && isComponentComment(element) ? m_bodyKeeper(comment, body, &kept) : body;
+	comment->set_body(text.toStdString());
+	GestureLog::instance().logAction("update-comment " + qid(element) + " " + logEsc(text));
 	emit dataChanged(index, index);
 	reconcileFragments();
+	if (!kept.isEmpty()) emit linesKept(index, kept);
 	return true;
 }
 

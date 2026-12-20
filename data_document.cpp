@@ -168,6 +168,22 @@ void DataDocument::readContext()
     m_table->setContext(m_reader(m_data->model(), filePath()));
 }
 
+bool DataDocument::showName(const QString& name)
+{
+    if (m_contextOld) readContext();
+    for (int i = 0; i < m_table->rowCount(); i++) {
+        const QModelIndex group = m_table->index(i, 0);
+        if (m_table->row(group)->kind != DataTableModel::rowNames) continue;
+        for (int j = 0; j < m_table->rowCount(group); j++) {
+            const QModelIndex cell = m_table->index(j, DataTableModel::columnKind, group);
+            if (m_table->row(cell)->key != name) continue;
+            m_view->showCell(cell);
+            return true;
+        }
+    }
+    return false;
+}
+
 void DataDocument::refresh()
 {
     m_data->refresh();

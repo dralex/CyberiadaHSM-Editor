@@ -32,6 +32,7 @@
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QRadioButton>
@@ -45,10 +46,15 @@
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_model.h"
 #include "dialogs/new_port_dialog.h"
+#include "data_document.h"
+#include "data_table_model.h"
+#include "data_view.h"
 #include "dialogs/sync_dialog.h"
 #include "element_library.h"
 #include "execution_context.h"
 #include "platform_catalog.h"
+#include "plugin_dock.h"
+#include "plugin_runner.h"
 #include "project_view.h"
 #include "smeditor_window.h"
 #include "sync_engine.h"
@@ -56,6 +62,7 @@
 static const char* const SYNC = "projects/sync/";
 static const char* const TIMERS = "projects/timers/";
 static const char* const PORTS = "projects/ports/";
+static const char* const NAMES = "projects/names/";
 static const char* const MARK = "out of sync";
 // the marks come after a pause in the edits
 static const int MARK_TIMEOUT_MS = 10000;
@@ -81,6 +88,8 @@ private slots:
 	void test_timers();
 	void test_new_timer();
 	void test_new_port();
+	void test_fixes();
+	void test_fix_menu();
 
 private:
 	// a copy of the project
@@ -543,6 +552,82 @@ void TestSync::test_new_port()
 	QCOMPARE(undo->count(), 3);
 	QVERIFY(window.archDeleteSelected(&error));
 	QVERIFY(uno() && !uno()->has_record("motor.type") && window.getModel()->idToElement("w1"));
+}
+
+// EDIT-PROJ-19: the fixes of the findings of the names of a program
+void TestSync::test_fixes()
+{
+	QCOMPARE(PluginDock::fixText("DATA-10", QString()), QString("Write the Constants"));
+	QCOMPARE(PluginDock::fixText("DATA-11", "u_mv"), QString("Declare u_mv in Global Initialization"));
+	QCOMPARE(PluginDock::fixText("PROG-6", "x_total"), QString("Describe x_total in the Data"));
+	QVERIFY(PluginDock::fixText("PROG-3", "x").isEmpty() && PluginDock::fixText("PROG-6", QString()).isEmpty());
+	const QString folder = makeProject("fixes", NAMES);
+	const QString file = folder + "/meter.graphml";
+	CyberiadaSMEditorWindow window;
+	QVERIFY(open(window, file));
+	QStringList subjects;
+	for (const PluginDiagnostic& d : window.checkDiagram()) subjects << d.rule + " " + d.subject;
+	QVERIFY(subjects.contains("PROG-6 x_total") && subjects.contains("PROG-6 SAMPLE_M") && subjects.contains("DATA-11 u_mv"));
+	QVERIFY(subjects.contains("DATA-10 "));
+	QString error;
+	// the type of the data, one undo step
+	const int steps = window.currentTab()->undoStack()->count();
+	QVERIFY2(window.fixFinding("DATA-11", "u_mv", file, "idle", &error), qPrintable(error));
+	QVERIFY(body(window, "cinit").endsWith("int twice(int v) { int r = TWICE(v); return r; }\nlong u_mv;"));
+	QCOMPARE(window.currentTab()->undoStack()->count(), steps + 1);
+	// the lines of the program, then nothing to write
+	QVERIFY2(window.fixFinding("DATA-10", QString(), file, "cconst", &error), qPrintable(error));
+	QVERIFY(body(window, "cconst").contains("K_UV_DEFAULT/ 4883L") && body(window, "cconst").contains("SAMPLE_MS/ 10U"));
+	QVERIFY(!window.fixFinding("DATA-10", QString(), file, "cconst", &error));
+	subjects.clear();
+	for (const PluginDiagnostic& d : window.checkDiagram()) subjects << d.rule + " " + d.subject;
+	QVERIFY(!subjects.contains("DATA-11 u_mv") && !subjects.contains("DATA-10 "));
+	// a program without the comment gets one
+	QVERIFY(window.getModel()->deleteElement(window.getModel()->elementToIndex(window.getModel()->idToElement("cinit"))));
+	QVERIFY2(window.fixFinding("DATA-11", "u_mv", file, "idle", &error), qPrintable(error));
+	bool made = false;
+	for (const Cyberiada::Element* e : window.getModel()->rootDocument()->get_state_machines().front()->get_children()) {
+		made = made || (e->get_name() == "Global Initialization" &&
+		                static_cast<const Cyberiada::Comment*>(e)->get_body() == "long u_mv;");
+	}
+	QVERIFY(made);
+	// the table of the data at the row of the name
+	QVERIFY2(window.fixFinding("PROG-6", "x_total", file, "idle", &error), qPrintable(error));
+	DataDocument* table = window.currentData();
+	QVERIFY(table);
+	const QModelIndex current = table->view()->currentIndex();
+	QCOMPARE(table->table()->row(current)->key, QString("x_total"));
+	QCOMPARE(current.column(), int(DataTableModel::columnKind));
+	QVERIFY(!window.fixFinding("PROG-6", "nothing", file, "idle", &error));
+}
+
+// the menu of a finding with a fix asks the window for it
+void TestSync::test_fix_menu()
+{
+	const QString folder = makeProject("menu", NAMES);
+	CyberiadaSMEditorWindow window;
+	QVERIFY(open(window, folder + "/meter.graphml"));
+	window.checkDiagram();
+	QTreeWidget* list = window.pluginDock()->findChild<QTreeWidget*>();
+	QVERIFY(list);
+	QTreeWidgetItem* item = nullptr;
+	for (int i = 0; i < list->topLevelItemCount() && !item; i++) {
+		if (list->topLevelItem(i)->text(1) == "PROG-6") item = list->topLevelItem(i);
+	}
+	QVERIFY(item);
+	QSignalSpy fix(window.pluginDock(), &PluginDock::fixRequested);
+	QTimer::singleShot(DIALOG_DELAY_MS, qApp, []() {
+		QMenu* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+		if (!menu) return;
+		menu->setActiveAction(menu->actions().value(0));
+		QTest::keyClick(menu, Qt::Key_Return);
+	});
+	const QPoint at = list->visualItemRect(item).center();
+	emit list->customContextMenuRequested(at);
+	QTRY_COMPARE(fix.count(), 1);
+	QCOMPARE(fix.first().at(0).toString(), QString("PROG-6"));
+	QCOMPARE(fix.first().at(1).toString(), QString("x_total"));
+	QCOMPARE(QFileInfo(fix.first().at(2).toString()).fileName(), QString("meter.graphml"));
 }
 
 L4_TEST_MAIN("sync", TestSync)

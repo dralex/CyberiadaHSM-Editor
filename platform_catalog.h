@@ -155,6 +155,8 @@ struct PlatformDescription {
     QMap<QString, int>             types;
     // the lines of .gitignore
     QStringList                    ignore;
+    // the identifiers of the HAL the code may use: names, prefix*, *suffix
+    QStringList                    names;
     // the file of the project HAL added, absolute; empty for none
     QString                        hal;
     QList<PlatformFinding>         findings;
@@ -171,6 +173,8 @@ struct PlatformDescription {
     const PlatformComponent* component(const QString& id) const;
     // the hardware of the board gives the component
     bool onBoard(const QString& id) const;
+    // the HAL gives the identifier: one of names
+    bool givesName(const QString& name) const;
     // the pin of the board of the number the programs use; empty for none
     QString pinOf(const ElementDefinition& board, int number) const;
     // the number of a pin, -1 for none

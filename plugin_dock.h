@@ -83,6 +83,9 @@ public:
     // the findings of the file describe it as it was
     void          fileEdited(const QString& file);
 
+    // the text of the fix of a finding, empty for none
+    static QString fixText(const QString& rule, const QString& subject);
+
 signals:
     void          diagnosticActivated(EditorDocument* doc, const QString& elementId);
     // a finding that names its file: the element, or the line
@@ -91,6 +94,8 @@ signals:
     void          lineActivated(EditorDocument* doc, int line, int column);
     // a file a files result lists, by its absolute path
     void          fileActivated(const QString& path);
+    // the fix of a finding chosen in its menu (EDIT-PROJ-19): the file it is of, absolute
+    void          fixRequested(const QString& rule, const QString& subject, const QString& file, const QString& elementId);
 
 private slots:
     void          slotTick();
@@ -98,6 +103,7 @@ private slots:
     void          slotDocumentChanged();
     void          slotTabCloseRequested(int index);
     void          slotTabMenu(const QPoint& pos);
+    void          slotDiagnosticMenu(const QPoint& pos);
 
 private:
     struct Row {

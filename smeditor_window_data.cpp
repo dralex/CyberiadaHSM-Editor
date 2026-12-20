@@ -113,15 +113,20 @@ DataDocument* CyberiadaSMEditorWindow::tableOf(const TextDocument* text) const
     return nullptr;
 }
 
+DataContext CyberiadaSMEditorWindow::dataContext(const DataModel& model, const QString& file) const
+{
+    TimedStep step("data context");
+    // its own project, whatever tab is active
+    const QString root = file.isEmpty() ? QString() : projectRoot(file);
+    return DataContext::read(projectFiles(), root.isEmpty() ? ProjectModel() : ProjectModel::read(root), model, file);
+}
+
 DataDocument* CyberiadaSMEditorWindow::showTable(TextDocument* text)
 {
     DataDocument* table = tableOf(text);
     if (!table) {
         table = new DataDocument(text, [this](const DataModel& model, const QString& file) {
-            TimedStep step("data context");
-            // its own project, whatever tab is active
-            const QString root = file.isEmpty() ? QString() : projectRoot(file);
-            return DataContext::read(projectFiles(), root.isEmpty() ? ProjectModel() : ProjectModel::read(root), model, file);
+            return dataContext(model, file);
         }, this);
         connect(table, &DataDocument::viewChanged, this, [this, table]() { if (table == active) updateDataActions(); });
         connect(table, &DataDocument::showErrorRequested, this, [this, table]() { showDataError(table); }, Qt::QueuedConnection);

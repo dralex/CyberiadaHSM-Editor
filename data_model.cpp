@@ -486,6 +486,11 @@ void DataModel::code(const JsonNode& node)
         c.quantity.clear();
     }
     choice(node, "role", c.name, true, ROLES, &c.role);
+    // a macro of C: a lowercase one replaces the identifiers of its name in the generated code
+    if (c.isConstant() && c.name != c.name.toUpper()) {
+        report(RULE_NAME, SEVERITY_WARNING, node.keyBegin, tr("the constant '%1' is not in upper case: it is a macro of C "
+                                                              "that replaces each identifier of its name").arg(c.name));
+    }
     if (string(node, "type", c.name, c.isConstant() || c.isVariable(), &c.type) && !DataType::read(c.type).isValid()) {
         report(RULE_SCHEMA, SEVERITY_ERROR, c.place("type"), tr("%1: unknown type '%2'").arg(c.name, c.type));
         c.type.clear();

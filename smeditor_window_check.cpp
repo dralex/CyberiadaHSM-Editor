@@ -81,6 +81,7 @@ static PluginDiagnostic diagnostic(const CheckFinding& f)
     d.column = f.column;
     d.message = f.message;
     d.file = f.file;
+    d.subject = f.subject;
     return d;
 }
 

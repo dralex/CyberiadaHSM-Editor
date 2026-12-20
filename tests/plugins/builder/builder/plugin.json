@@ -1,0 +1,20 @@
+{
+  "api": 1,
+  "id": "builder",
+  "name": "Builder",
+  "version": "0.1.0",
+  "description": "a platform tool: its action gets the constants of the data written first",
+  "platforms": ["platforms"],
+  "actions": [
+    {
+      "id": "build",
+      "label": "Build",
+      "result": "log",
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "print",
+        "built"
+      ]
+    }
+  ]
+}

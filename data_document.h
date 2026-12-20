@@ -90,6 +90,9 @@ public:
 
     // the cell of the place in the text current and in view; false when no row has it
     bool             showPlace(int line, int column);
+    // the cell Kind of the name in the group In the programs current and in view; false when the group
+    // has no such name
+    bool             showName(const QString& name);
     // the place in the text of the current cell, of its entry without one; false for none
     bool             currentPlace(int* line, int* column) const;
     // the cells of the findings marked until the next edit (EDIT-DATA-1)

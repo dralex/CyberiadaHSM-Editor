@@ -68,6 +68,8 @@ const QString* valueOf(const NamedValues& values, const QString& name)
 
 } // namespace
 
+const char* const SyncEngine::RULE_CONSTANTS = RULE_DATA;
+
 // ---------------------------------------------------------------------------- a row
 
 QString SyncRow::parameterText() const
@@ -577,6 +579,7 @@ void SyncEngine::constants(const ProjectProgram& program, const QStringList& mac
             }
         }
     }
+    m_constantLines += m_rows.mid(first);
     m_rows.erase(std::remove_if(m_rows.begin() + first, m_rows.end(), [](const SyncRow& r) {
         return r.problem.isEmpty() && r.now == r.next;
     }), m_rows.end());

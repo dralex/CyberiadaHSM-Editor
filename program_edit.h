@@ -60,6 +60,12 @@ public:
 
     // a comment of a new component, the last one of the machine
     static bool newComponent(CyberiadaSMModel* model, const Cyberiada::ID& machine, const QString& id, const QString& body);
+    // a formal comment of the title, the last one of the machine
+    static bool newFormalComment(CyberiadaSMModel* model, const Cyberiada::ID& machine, const QString& title,
+                                 const QString& body);
+    // the line appended to the formal comment of the title of the machine, made when missing
+    static bool appendToSection(CyberiadaSMModel* model, const Cyberiada::ID& machine, const QString& title,
+                                const QString& line);
     // the title of the comment of a component
     static QString componentTitle(const QString& id);
 

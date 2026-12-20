@@ -115,11 +115,34 @@ QString ProgramEdit::componentTitle(const QString& id)
 
 bool ProgramEdit::newComponent(CyberiadaSMModel* model, const Cyberiada::ID& machine, const QString& id, const QString& body)
 {
+    return newFormalComment(model, machine, componentTitle(id), body);
+}
+
+bool ProgramEdit::newFormalComment(CyberiadaSMModel* model, const Cyberiada::ID& machine, const QString& title,
+                                   const QString& body)
+{
     Cyberiada::Element* element = model->idToElement(str(machine));
     if (!element || element->get_type() != Cyberiada::elementSM) return false;
     Cyberiada::StateMachine* parent = static_cast<Cyberiada::StateMachine*>(element);
     Cyberiada::Comment* comment = model->newFormalComment(parent, body.toStdString(), nextPlace(parent));
-    return comment && model->updateTitle(model->elementToIndex(comment), componentTitle(id));
+    return comment && model->updateTitle(model->elementToIndex(comment), title);
+}
+
+bool ProgramEdit::appendToSection(CyberiadaSMModel* model, const Cyberiada::ID& machine, const QString& title,
+                                  const QString& line)
+{
+    Cyberiada::Element* element = model->idToElement(str(machine));
+    if (!element || element->get_type() != Cyberiada::elementSM) return false;
+    for (Cyberiada::Element* e : static_cast<Cyberiada::StateMachine*>(element)->get_children()) {
+        // the names of the hsmd conventions: the case does not matter
+        if (e->get_type() != Cyberiada::elementFormalComment || str(e->get_name()).trimmed().compare(title, Qt::CaseInsensitive)) {
+            continue;
+        }
+        QString body = str(static_cast<Cyberiada::Comment*>(e)->get_body());
+        while (!body.isEmpty() && body.at(body.size() - 1).isSpace()) body.chop(1);
+        return model->updateCommentBody(model->elementToIndex(e), body.isEmpty() ? line : body + "\n" + line);
+    }
+    return newFormalComment(model, machine, title, line);
 }
 
 Cyberiada::StateMachine* ProgramEdit::stateMachine() const

@@ -266,6 +266,11 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
     connect(pluginDockWidget, &PluginDock::lineActivated, this, &CyberiadaSMEditorWindow::slotLineActivated);
     connect(pluginDockWidget, &PluginDock::fileActivated, this, &CyberiadaSMEditorWindow::slotFileActivated);
     connect(pluginDockWidget, &PluginDock::findingActivated, this, &CyberiadaSMEditorWindow::slotFindingActivated);
+    connect(pluginDockWidget, &PluginDock::fixRequested, this,
+            [this](const QString& rule, const QString& subject, const QString& file, const QString& element) {
+                QString error;
+                if (!fixFinding(rule, subject, file, element, &error)) QMessageBox::warning(this, tr("Fix"), error);
+            }, Qt::QueuedConnection);
     connect(&SettingsManager::instance(), &SettingsManager::pluginsChanged,
             this, &CyberiadaSMEditorWindow::slotPluginSettingsChanged);
     connect(&SettingsManager::instance(), &SettingsManager::pluginSwitchesChanged,
@@ -387,6 +392,16 @@ void CyberiadaSMEditorWindow::addTab(EditorDocument* doc)
                 }
             });
     connect(doc->undoStack(), &QUndoStack::indexChanged, links, [this, doc]() { findingsEdited(doc); });
+    if (CyberiadaSMEditorDocument* program = qobject_cast<CyberiadaSMEditorDocument*>(doc)) {
+        // the lines of the constants of the data stay (EDIT-PROJ-19)
+        program->model()->setBodyKeeper([this, program](const Cyberiada::Comment* c, const QString& body, QStringList* kept) {
+            return keptBody(program, c, body, kept);
+        });
+        connect(program->model(), &CyberiadaSMModel::linesKept, links, [this](const QModelIndex&, const QStringList& lines) {
+            if (qApp->property("batchMode").toBool()) printf("kept: %s\n", qPrintable(lines.join(", ")));
+            else QToolTip::showText(QCursor::pos(), tr("The data gives these lines, they stay: %1").arg(lines.join(", ")), this);
+        });
+    }
     connect(doc, &EditorDocument::findResultChanged, links,
             [this, doc](int current, int total, bool more) {
                 if (doc == active) m_findBar->setResult(current, total, more);
@@ -5302,6 +5317,7 @@ PluginRunner* CyberiadaSMEditorWindow::runPlugin(const QString& pluginId, const 
         return nullptr;
     }
     QList<PluginMetaNote> metaNotes = fillPluginMeta(doc, *action);
+    if (!entry->descriptor.platforms.isEmpty()) metaNotes += writeConstants(doc);
     QString saveError;
     if (action->needsSavedDocument() && !savePluginDocument(doc, &saveError)) {
         if (error) *error = saveError;

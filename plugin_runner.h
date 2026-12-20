@@ -70,6 +70,8 @@ struct PluginDiagnostic {
     bool linked = true;
     // absolute, of a finding of another file than the document's (EDIT-PROJ-6); a plugin gives none
     QString file;
+    // the name a fix of the finding takes (EDIT-PROJ-19); a plugin gives none
+    QString subject;
 };
 
 // what became of a metainformation key the action declares (EDIT-PLUG-34)
@@ -77,13 +79,17 @@ struct PluginMetaNote {
     enum Kind {
         metaSet = 0,
         metaKept,
-        metaSkipped
+        metaSkipped,
+        // a line of the constants of the data, written or left in a read-only program (EDIT-PROJ-19)
+        constantWritten,
+        constantSkipped
     };
 
     Kind kind = metaSet;
     QString key;
-    // set: the declared value; kept: the present one
+    // set: the declared value; kept: the present one; a constant: its literal
     QString value;
+    // kept: the declared value; a constant: its source, k = 4.883 mV
     QString declared;
 };
 

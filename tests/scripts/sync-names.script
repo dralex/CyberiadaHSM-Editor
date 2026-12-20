@@ -1,0 +1,9 @@
+# EDIT-PROJ-19: the constants of the data written into the program, once; an edit keeps them and
+# leaves the author's line; undone, written again
+project write-constants
+project write-constants
+update-comment cconst type/ constants\n\nK_UV_DEFAULT/ 1L\n\nPIN_IN/ 15\n\nM_X1000/ 3200L
+project check
+undo
+undo
+project write-constants

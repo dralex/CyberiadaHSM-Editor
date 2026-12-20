@@ -25,7 +25,9 @@
 #define PROGRAM_CODE_H
 
 #include <QHash>
+#include <QSet>
 #include <QString>
+#include <QStringList>
 
 #include "cyberiadamlpp.h"
 
@@ -75,12 +77,35 @@ public:
     const NamedValues&     aliases() const { return aliasNames; }
     // the component of the constants, nullptr without one
     const ProgramComponent* constants() const { return hasConstants ? &constantLines : nullptr; }
+    // the variables declared outside the functions, in the formal comments, in the order of the document
+    const QStringList&     globals() const { return globalNames; }
+    // the names printed as the columns of a table, in the order of the document
+    const QStringList&     columnNames() const { return columnOrder; }
+    // the names the code uses as values, neither called nor members, that it declares nowhere: no
+    // word of the language, no variable, parameter, type, constant of an enum, macro or label, no
+    // line of the constants; each once in the order of the document (PROG-6). Read in C only
+    const QStringList&     undeclared() const { return undeclaredNames; }
+    // the names the code declares, of any kind
+    const QSet<QString>&   declaredNames() const { return known; }
+    // the ids of the CGML_COMPONENT comments
+    const QStringList&     componentIds() const { return components; }
+    // the files of the Init Scripts comment as written, relative to the diagram
+    const QStringList&     scripts() const { return scriptFiles; }
+    // the names a text of C declares: a file of the scripts
+    static QSet<QString>   declaredIn(const QString& text, const CodeLanguage* language);
+    const CodeLanguage*    codeLanguage() const { return language; }
 
 private:
+    explicit ProgramCode(const CodeLanguage* language): language(language) { }
     void                   collect(const Cyberiada::ElementCollection* parent);
     void                   add(const QString& text, const Cyberiada::Element* element);
+    // global: a formal comment, the code outside the functions
+    void                   scan(const QString& text, const QString& id, bool global);
     void                   declarations(const QString& code, const QString& element);
     void                   tableHeader(const QString& string, const QString& element);
+    // the names the code declares and those it uses as values
+    void                   knownNames(const QString& code);
+    void                   macros(const QString& directive);
 
     const CodeLanguage*         language;
     QHash<QString, QString>     names;
@@ -97,6 +122,14 @@ private:
     QHash<QString, Declaration> local;
     bool                        hasConstants = false;
     ProgramComponent            constantLines;
+    QStringList                 globalNames;
+    QStringList                 components;
+    QStringList                 scriptFiles;
+    QStringList                 columnOrder;
+    // of the code in C: what it declares, the names used as values with their first elements
+    QSet<QString>               known;
+    QStringList                 plainNames;
+    QStringList                 undeclaredNames;
 };
 
 #endif

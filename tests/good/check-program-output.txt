@@ -6,3 +6,4 @@
 [t3] error PROG-3 DONE: nothing of the platform ArduinoUno raises the event; one typed in is listed in events/ of serial
 [t5] error PROG-3 ALARM: nothing of the platform ArduinoUno raises the event; one typed in is listed in events/ of serial
 [t6] error PROG-3 led13.ON: the part 'led13' (led) has no event 'ON'
+[t5] warning PROG-6 x is declared nowhere: not in the program, the data or the platform ArduinoUno

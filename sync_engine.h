@@ -104,9 +104,14 @@ class SyncEngine {
 public:
     explicit SyncEngine(ProjectFiles& files);
 
+    // the rule of a line of the constants of the data
+    static const char* const RULE_CONSTANTS;
+
     // in the order of the programs of the project
     const QList<SyncRow>&   rows() const { return m_rows; }
     const QList<SyncExtra>& extras() const { return m_extras; }
+    // every line of the constants of the data the programs use, those in force too
+    const QList<SyncRow>&   constantLines() const { return m_constantLines; }
 
     // the rows of one file as one undo step of its model
     static bool             apply(CyberiadaSMModel* model, const ArchMetrics& metrics, const QList<SyncRow>& rows);
@@ -172,6 +177,7 @@ private:
     ProjectFiles&           files;
     QHash<QString, WantedProgram> wantedPrograms;
     QList<SyncRow>          m_rows;
+    QList<SyncRow>          m_constantLines;
     // of the architectures, after those of the programs
     QList<SyncRow>          m_boardRows;
     QList<SyncExtra>        m_extras;

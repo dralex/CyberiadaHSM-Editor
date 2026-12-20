@@ -146,6 +146,7 @@ DataContext DataContext::read(ProjectFiles files, const ProjectModel& project, c
 {
     DataContext context;
     const QString file = ProjectFiles::clean(path);
+    context.file = file;
     files.read(project);
     bool linked = false;
     for (const ProjectDataFile& d : files.dataFiles()) linked = linked || d.file == file;
@@ -175,5 +176,9 @@ DataContext DataContext::read(ProjectFiles files, const ProjectModel& project, c
         const QString ontology = folder.relativeFilePath(e.file);
         for (const MarkdownHeading& h : markdownHeadings(files.text(e.file))) context.headings << ontology + '#' + h.anchor;
     }
+    for (const OntologyRow& r : OntologySymbols(files).rows(files.dataFiles())) {
+        if (r.change == OntologyRow::added && r.problem.isEmpty()) context.added << r;
+    }
+    context.names = ProgramNames(files, file, context.added).names();
     return context;
 }
