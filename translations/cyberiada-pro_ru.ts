@@ -3062,7 +3062,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+14"/>
         <source>Not set</source>
         <comment>Transition order</comment>
-        <translation>Не задано</translation>
+        <translation>Не задан</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3080,7 +3080,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+2"/>
         <source>Not set</source>
         <comment>Geometry declaration</comment>
-        <translation>Не задано</translation>
+        <translation>Не задана</translation>
     </message>
     <message>
         <location line="+1"/>
