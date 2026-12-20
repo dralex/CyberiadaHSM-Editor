@@ -45,10 +45,12 @@ import subprocess
 import sys
 import tempfile
 
-PLUGINS = ('hsm-to-python', 'hsm-maker', 'fa-dispatcher')
-MODULES = ('cyberiadaml_py.cml', 'pydantic', 'hsmd', 'gencode', 'hsm_maker', 'fad')
-DISTRIBUTIONS = ('cyberiadaml-py', 'pydantic', 'pydantic-core', 'hsm-dispatcher-py',
-                 'hsm-to-python', 'cybersphere-hsm-maker', 'fa-dispatcher-py')
+PLUGINS = ('hsm-to-python', 'hsm-to-c', 'hsm-maker', 'fa-dispatcher')
+MODULES = ('cyberiadaml_py.cml', 'pydantic', 'hsmd', 'gencode', 'hsmc.cli', 'serial', 'hsm_maker',
+           'fad')
+DISTRIBUTIONS = ('cyberiadaml-py', 'pydantic', 'pydantic-core', 'pyserial', 'hsm-dispatcher-py',
+                 'hsm-dispatcher-c', 'hsm-to-python', 'hsm-to-c', 'cybersphere-hsm-maker',
+                 'fa-dispatcher-py')
 TIMEOUT = 120
 
 TEXTS = {
@@ -345,6 +347,10 @@ def main(argv=None):
                 check_run(check, args.editor, env,
                           os.path.join(args.samples, 'code_layout.graphml'),
                           'hsm-to-python:check', ('state: done',), work)
+                # the C program is written without a compiler
+                check_run(check, args.editor, env,
+                          os.path.join(args.samples, 'basic.graphml'),
+                          'hsm-to-c:generate', ('state: done',), work)
                 check_run(check, args.editor, env,
                           os.path.join(args.samples, 'lift.graphml'),
                           'hsm-maker:notation', ('state: done', 'machine Lift'), work)

@@ -305,6 +305,46 @@ with open(os.path.join(d, 'cyberiada-toolchain.pth'), 'w') as f:
     if [ -n "$orig_branch" ]; then git -C "$dir" checkout --quiet "$orig_branch"; fi
 }
 
+# the release branch of $repo in $dir, the former one kept for restore_branch
+pull_branch() {
+    orig_branch=""
+    if [ "$PULL" -eq 1 ]; then
+        echo "Pulling $repo..."
+        [ -z "$(git -C "$dir" status --porcelain --untracked-files=no)" ] \
+            || die "$repo has uncommitted changes; commit them or use --no-pull"
+        orig_branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD)
+        git -C "$dir" fetch --quiet origin
+        git -C "$dir" checkout --quiet "$BRANCH"
+        git -C "$dir" pull --quiet --ff-only origin "$BRANCH"
+    fi
+}
+restore_branch() {
+    if [ -n "$orig_branch" ]; then git -C "$dir" checkout --quiet "$orig_branch"; fi
+}
+
+# the pip wheel of $repo into the wheel dir; setuptools builds in the tree it is given
+# (build/, *.egg-info): a copy keeps the sources clean
+make_wheel() {
+    echo "Building the wheel for $repo..."
+    mkdir -p "$WHEEL_DIR"
+    wsrc=$(mktemp -d)
+    copy_tree "$dir" "$wsrc/src"
+    python3 -m pip wheel --no-build-isolation --no-deps --wheel-dir "$WHEEL_DIR" "$wsrc/src" >/dev/null
+    rm -rf "$wsrc"
+}
+
+# only the wheel of a repo (with --wheel-dir): hsm-dispatcher-c, whose .deb is a library one
+build_wheel() {
+    if [ -z "$WHEEL_DIR" ]; then return 0; fi
+    repo="$1"
+    dir="$SOURCES/$repo"
+    [ -d "$dir" ] || die "repository not found: $dir"
+    say "$repo (the wheel)"
+    pull_branch
+    make_wheel
+    restore_branch
+}
+
 # build one of the python packages (python3-cyberiadaml, python3-hsm-dispatcher,
 # python3-fa-dispatcher, python3-hsm-to-python, python3-hsm-to-c,
 # python3-cybersphere-hsm-maker, python3-cybersphere-agents,
@@ -324,29 +364,20 @@ build_pydeb() {
     [ -d "$dir" ] || die "repository not found: $dir"
     say "$repo"
 
-    orig_branch=""
-    if [ "$PULL" -eq 1 ]; then
-        echo "Pulling $repo..."
-        [ -z "$(git -C "$dir" status --porcelain --untracked-files=no)" ] \
-            || die "$repo has uncommitted changes; commit them or use --no-pull"
-        orig_branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD)
-        git -C "$dir" fetch --quiet origin
-        git -C "$dir" checkout --quiet "$BRANCH"
-        git -C "$dir" pull --quiet --ff-only origin "$BRANCH"
-    fi
+    pull_branch
 
     floor=$(sed -n -e 's/^requires-python *= *">= *\([0-9.]*\)".*/\1/p' \
                    -e 's/^python *= *">= *\([0-9.]*\).*/\1/p' "$dir/pyproject.toml" | head -n 1)
     have=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
     if [ -n "$floor" ] && ! python3 -c "import sys; sys.exit(sys.version_info[:2] < tuple(map(int, '$floor'.split('.'))))"; then
         echo "note: skipping $repo (requires python >= $floor, this python is $have)"
-        if [ -n "$orig_branch" ]; then git -C "$dir" checkout --quiet "$orig_branch"; fi
+        restore_branch
         return 0
     fi
     # its Depends python3-pydantic (>= 2.6) is neither testable nor installable here
     if [ "$guard" = pydantic2 ] && ! python3 -c "import pydantic, sys; sys.exit(tuple(map(int, pydantic.VERSION.split('.')[:2])) < (2, 6))" 2>/dev/null; then
         echo "note: skipping $repo (requires pydantic >= 2.6, this python has $(python3 -c 'import pydantic; print(pydantic.VERSION)' 2>/dev/null || echo none))"
-        if [ -n "$orig_branch" ]; then git -C "$dir" checkout --quiet "$orig_branch"; fi
+        restore_branch
         return 0
     fi
 
@@ -399,16 +430,10 @@ build_pydeb() {
         mkdir -p "$WHEEL_DIR"
         ( cd "$bdir" && cpack -G ZIP >/dev/null )
         cp "$bdir"/*.zip "$WHEEL_DIR"/
-        echo "Building the wheel for $repo..."
-        # setuptools builds in the tree it is given (build/, *.egg-info): a copy
-        # keeps the sources clean
-        wsrc=$(mktemp -d)
-        copy_tree "$dir" "$wsrc/src"
-        python3 -m pip wheel --no-build-isolation --no-deps --wheel-dir "$WHEEL_DIR" "$wsrc/src" >/dev/null
-        rm -rf "$wsrc"
+        make_wheel
     fi
 
-    if [ -n "$orig_branch" ]; then git -C "$dir" checkout --quiet "$orig_branch"; fi
+    restore_branch
 }
 
 # the distro-independent libraries: built once (see --libs-only); their .deb
@@ -427,7 +452,8 @@ fi
 # need only CyberiadaML; hsm-to-python, hsm-to-c and the agents also need the
 # dispatcher's hsmd (on PYTHONPATH via the source); hsm-to-c takes the C dispatcher
 # sources from hsm-dispatcher-c beside it and builds and runs the box of hsm-box when
-# it is there; the lapki-compiler plugin (the Lapki writer) needs the binding itself
+# it is there, its wheel from the wheel of them; the lapki-compiler plugin (the Lapki
+# writer) needs the binding itself
 PY_USERBASE=""                # the test user site holding the binding (see build_python)
 build_pyapps() {
     build_pydeb cyberiadaml-py pydantic2
@@ -435,6 +461,7 @@ build_pyapps() {
     build_pydeb fa-dispatcher-py
     build_pydeb cybersphere-hsm-maker
     build_pydeb hsm-to-python
+    build_wheel hsm-dispatcher-c
     build_pydeb hsm-to-c
     build_pydeb cybersphere-agents pydantic
     build_pydeb lapki-compiler-plugin

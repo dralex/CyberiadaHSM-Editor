@@ -77,8 +77,9 @@ See [`linux-docker/README.md`](linux-docker/README.md) for details.
 ## Windows — `build-toolchain.bat` (MSVC + vcpkg)
 
 Produces one `.zip` per library and one **self-contained** editor `.zip` that
-bundles Qt (via `windeployqt`) and every toolchain DLL next to the executable, and
-`cybparser.exe` of libcyberiadaml (the textconv driver of git) beside it.
+bundles Qt (via `windeployqt`) and every toolchain DLL next to the executable,
+`cybparser.exe` of libcyberiadaml (the textconv driver of git) beside it, the element
+library and the licences.
 Requires Visual Studio, CMake, Git, vcpkg (`VCPKG_ROOT`), and a Qt 5 install.
 
     set VCPKG_ROOT=C:\vcpkg
@@ -118,7 +119,7 @@ the pure-Python `cyberiadaml-py`. A binding for another Python, without the edit
 ### The python tools on Windows
 
 The python packages of the Windows release (`hsm-dispatcher-py`, `hsm-to-python`,
-`cybersphere-hsm-maker`, `fa-dispatcher-py`;
+`hsm-to-c` with the C sources of `hsm-dispatcher-c`, `cybersphere-hsm-maker`, `fa-dispatcher-py`;
 `cybersphere-agents` and `lapki-compiler-plugin`, whose Lapki writer is the binding's, are
 not in it) read the diagrams with
 `cyberiadaml-py`, the pure-Python
@@ -128,16 +129,23 @@ Python 3.10+ pip takes the current pydantic, which needs Windows 10; on an older
 Python pip leaves `cyberiadaml-py` out (the installer brings a pydantic for Windows 7,
 below). Their wheels are built by this script or, the same files, on
 Linux in `dist/pyapps/`; pip takes `cyberiadaml-py` and the dispatcher from that
-folder and `pydantic` from PyPI:
+folder, `pydantic` and `pyserial` (the monitor of hsm-to-c) from PyPI:
 
-    py -3 -m pip install --find-links dist\pyapps hsm-to-python cybersphere-hsm-maker fa-dispatcher-py
+    py -3 -m pip install --find-links dist\pyapps hsm-to-python hsm-to-c cybersphere-hsm-maker fa-dispatcher-py pyserial
     hsm-run --install-editor-plugin
     hsm-maker --install-editor-plugin
     fa-run --install-editor-plugin
+    py -3 -m hsmc plugin
 
 The plugins then appear in CyberiadaPro (either Windows build). The binding `.zip` is
 optional: it is faster and reads the legacy yEd diagrams too, for the Python it was
 built against. The Windows installer (below) does all of this for the users.
+
+The C programs of hsm-to-c need the compilers of their platforms (Arduino Uno, the
+micro:bit, the console), which no package here brings: its
+[`docs/INSTALL.md`](https://github.com/dralex/hsm-to-c/blob/main/docs/INSTALL.md) tells what to
+install on Ubuntu, Windows and macOS. The zips and the installer carry it as
+`PLATFORM-TOOLS.txt`, the `.dmg` in `plugins/`.
 
 ## Windows without Windows — `build-windows-docker.sh` (Docker + MinGW)
 
@@ -179,12 +187,13 @@ The installer:
    built before; the build checks its import table. Python 3.8 is the last one for
    Windows 7. The Pythons are found in the PEP 514 registry; the bundled ones are the
    python.org installers of `windows-installer/python.txt`, installed for all users;
-3. installs the python plugins hsm-to-python, hsm-maker and fa-dispatcher (not
+3. installs the python plugins hsm-to-python, hsm-to-c, hsm-maker and fa-dispatcher (not
    cybersphere-agents, nor lapki-compiler; git is the editor's own)
    into that Python from the bundled wheels, offline: the plugin packages, the
-   pure-Python `cyberiadaml-py` and the pinned pydantic wheels of that Windows. Then
+   pure-Python `cyberiadaml-py`, the pinned pydantic wheels of that Windows and pyserial. Then
    it binds the plugins of the editor folder to that Python for every user
-   (`--install-editor-plugin`);
+   (`--install-editor-plugin`, `hsmc plugin`) and puts what to install for the C platforms,
+   `PLATFORM-TOOLS.txt`, into the Start menu;
 4. checks that the editor runs them and that `cybparser.exe` lists a diagram of a
    non-ASCII name (`windows-installer/check-plugins.py`), and shows the result: every
    failure with what to check. The check runs again from the
@@ -206,7 +215,7 @@ The build takes the editor zip made before (`--editor-zip` picks another one); n
 Windows machine takes part. It runs in the Linux builder image of the newest release
 (`--release`) and needs network access for the pinned wheels and the Python
 installers (cached in `dist/cache`), all checked against their SHA-256. The
-uninstaller removes the editor and its python packages; Python and pydantic stay.
+uninstaller removes the editor and its python packages; Python, pydantic and pyserial stay.
 
 ## macOS — `build-macos.sh` (on the Mac)
 
@@ -223,10 +232,10 @@ CMake and the official Qt 5.15.2 both by pip, the sibling repos; no Homebrew.
 
 It builds the libraries (with their tests), the editor as a `.app` that `macdeployqt`
 makes self-contained, and the pip wheels of the python plugins (hsm-to-python,
-hsm-maker, fa-dispatcher, with `cyberiadaml-py` and the dispatcher, as on Windows).
+hsm-to-c, hsm-maker, fa-dispatcher, with `cyberiadaml-py` and the dispatchers, as on Windows).
 It checks that the `.app` loads nothing from outside itself, starts, and finds the
-plugins the wheels install, then puts the app, a link to `Applications` and
+plugins the wheels install, and that hsm-to-c builds a console program, then puts the app, a link to `Applications` and
 `plugins/` (the wheels and [`INSTALL-PLUGINS.txt`](macos/INSTALL-PLUGINS.txt): `pip
-install --user`, then `--install-editor-plugin`) into the `.dmg`. The build is for
+install --user`, then `--install-editor-plugin`, `hsmc plugin`; `PLATFORM-TOOLS.txt`) into the `.dmg`. The build is for
 the Mac's own architecture (an x86_64 app also runs on Apple Silicon under Rosetta 2)
 and unsigned: other Macs open the app with right-click, Open the first time.

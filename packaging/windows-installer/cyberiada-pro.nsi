@@ -2,7 +2,7 @@
 ; CyberiadaPro, the Cyberiada State Machine Editor
 ;
 ; The Windows installer: the editor, Python 3 when no suitable one is found, the
-; python plugins (hsm-to-python, hsm-maker, git, fa-dispatcher) and a check that the
+; python plugins (hsm-to-python, hsm-to-c, hsm-maker, fa-dispatcher) and a check that the
 ; editor runs them.
 ; The plugins run on the pure-Python cyberiadaml-py everywhere: Windows 10 and newer
 ; with Python 3.10-3.14 and the current pydantic, Windows 7 SP1, 8, 8.1 with Python 3.8
@@ -11,7 +11,7 @@
 ; packaging/build-windows-installer.sh:
 ;
 ;   makensis -DVERSION=1.0.0 -DSTAGE=<the unpacked editor zip> -DWHEELS=<our wheels>
-;            -DWHEELS_PY310=<pydantic of 3.10-3.14> -DWHEELS_PY38=<pydantic of 3.8>
+;            -DWHEELS_PY310=<pydantic of 3.10-3.14, pyserial> -DWHEELS_PY38=<the same of 3.8>
 ;            -DTOOLS=<check-plugins.py, samples/>
 ;            -DPYTHON_INSTALLER=<python.org exe> -DPYTHON_VERSION=3.13.16
 ;            -DLEGACY_PYTHON_INSTALLER=<python.org exe> -DLEGACY_PYTHON_VERSION=3.8.10
@@ -47,15 +47,16 @@ RequestExecutionLevel admin
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CyberiadaPro"
 !define PLUGINS_DIR "share\cyberiada-pro\plugins"
 !define PROGID "CyberiadaPro.graphml"
-; what pip installs (the dispatcher, cyberiadaml-py and pydantic come with them)
-!define PIP_PACKAGES "hsm-to-python cybersphere-hsm-maker fa-dispatcher-py"
+; what pip installs (the dispatchers, cyberiadaml-py and pydantic come with them;
+; pyserial is for the monitor of hsm-to-c)
+!define PIP_PACKAGES "hsm-to-python hsm-to-c cybersphere-hsm-maker fa-dispatcher-py pyserial"
 ; on Windows 7-8.1 cyberiadaml-py by name: the plugins leave it out of their
 ; dependencies on a Windows Python below 3.10 (pip would fetch a pydantic-core that
 ; needs Windows 10), the bundled pydantic of Python 3.8 loads there
-!define LEGACY_PIP_PACKAGES "hsm-to-python cybersphere-hsm-maker fa-dispatcher-py cyberiadaml-py"
-; what the uninstaller removes (pydantic may serve other programs: it stays); the git
-; plugin of the releases before git came into the editor goes too
-!define OUR_PACKAGES "hsm-to-python cybersphere-hsm-maker cybersphere-git-plugin fa-dispatcher-py hsm-dispatcher-py cyberiadaml-py"
+!define LEGACY_PIP_PACKAGES "${PIP_PACKAGES} cyberiadaml-py"
+; what the uninstaller removes (pydantic and pyserial may serve other programs: they
+; stay); the git plugin of the releases before git came into the editor goes too
+!define OUR_PACKAGES "hsm-to-python hsm-to-c hsm-dispatcher-c cybersphere-hsm-maker cybersphere-git-plugin fa-dispatcher-py hsm-dispatcher-py cyberiadaml-py"
 
 Name "CyberiadaPro ${VERSION}"
 OutFile "${OUTFILE}"
@@ -128,8 +129,8 @@ LangString SecEditorDesc ${LANG_ENGLISH} "The state machine editor."
 LangString SecEditorDesc ${LANG_RUSSIAN} "Редактор машин состояний."
 LangString SecToolsName ${LANG_ENGLISH} "Python plugins"
 LangString SecToolsName ${LANG_RUSSIAN} "Модули на Python"
-LangString SecToolsDesc ${LANG_ENGLISH} "hsm-to-python (the Python program of a diagram), hsm-maker (diagrams drawn from a description), git (stage, commit and compare a diagram with its revisions; needs Git for Windows) and fa-dispatcher (finite automata on a tape); installs Python $WantVersion when no Python $WantRange (64-bit) is found."
-LangString SecToolsDesc ${LANG_RUSSIAN} "hsm-to-python (программа на Python по диаграмме), hsm-maker (диаграммы по описанию), git (индекс, коммиты и сравнение диаграммы с её ревизиями; нужен Git для Windows) и fa-dispatcher (конечные автоматы на ленте); устанавливает Python $WantVersion, если не найден Python $WantRange (64-бит)."
+LangString SecToolsDesc ${LANG_ENGLISH} "hsm-to-python (the Python program of a diagram), hsm-to-c (its C program for Arduino Uno, micro:bit and the console; the compilers are installed separately), hsm-maker (diagrams drawn from a description) and fa-dispatcher (finite automata on a tape); installs Python $WantVersion when no Python $WantRange (64-bit) is found."
+LangString SecToolsDesc ${LANG_RUSSIAN} "hsm-to-python (программа на Python по диаграмме), hsm-to-c (программа на C для Arduino Uno, micro:bit и консоли; компиляторы устанавливаются отдельно), hsm-maker (диаграммы по описанию) и fa-dispatcher (конечные автоматы на ленте); устанавливает Python $WantVersion, если не найден Python $WantRange (64-бит)."
 LangString SecAssocName ${LANG_ENGLISH} "Open .graphml files with CyberiadaPro"
 LangString SecAssocName ${LANG_RUSSIAN} "Открывать файлы .graphml в CyberiadaPro"
 LangString SecAssocDesc ${LANG_ENGLISH} "Makes CyberiadaPro the program of the .graphml files."
@@ -178,6 +179,8 @@ LangString CheckLog ${LANG_ENGLISH} "The full log: $INSTDIR\logs\check.log. The 
 LangString CheckLog ${LANG_RUSSIAN} "Полный журнал: $INSTDIR\logs\check.log. Проверку можно повторить из меню Пуск: CyberiadaPro, Проверка модулей."
 LangString CheckShortcut ${LANG_ENGLISH} "Check plugins"
 LangString CheckShortcut ${LANG_RUSSIAN} "Проверка модулей"
+LangString ToolsShortcut ${LANG_ENGLISH} "Compilers for the C platforms"
+LangString ToolsShortcut ${LANG_RUSSIAN} "Компиляторы для платформ C"
 
 LangString PythonKept ${LANG_ENGLISH} "Python stays installed; remove it in Settings, Apps if no other program needs it."
 LangString PythonKept ${LANG_RUSSIAN} "Python остаётся установленным; удалите его в Параметрах, Приложения, если он не нужен другим программам."
@@ -269,6 +272,12 @@ Section "$(SecToolsName)" SecTools
   ${If} $0 != 0
     StrCpy $Problems "$Problems$(PinFailed)$\r$\n"
   ${EndIf}
+  StrCpy $1 "hsm-to-c"
+  nsExec::ExecToLog '"$PythonExe" -m hsmc plugin "$INSTDIR\${PLUGINS_DIR}"'
+  Pop $0
+  ${If} $0 != 0
+    StrCpy $Problems "$Problems$(PinFailed)$\r$\n"
+  ${EndIf}
   StrCpy $1 "hsm-maker"
   nsExec::ExecToLog '"$PythonExe" -m hsm_maker --install-editor-plugin "$INSTDIR\${PLUGINS_DIR}"'
   Pop $0
@@ -289,6 +298,8 @@ Section "$(SecToolsName)" SecTools
   CreateShortcut "$SMPROGRAMS\CyberiadaPro\$(CheckShortcut).lnk" "$PythonExe" \
       '"$INSTDIR\tools\check-plugins.py" --editor "$INSTDIR\CyberiadaPro.exe" --language $LangCode --pause' \
       "$INSTDIR\cyberiada-pro.ico"
+  ; what to install for the platforms of hsm-to-c (its docs/INSTALL.md)
+  CreateShortcut "$SMPROGRAMS\CyberiadaPro\$(ToolsShortcut).lnk" "$INSTDIR\PLATFORM-TOOLS.txt"
 
   DetailPrint "$(Checking)"
   SetOutPath "$PLUGINSDIR"

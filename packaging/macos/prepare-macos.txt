@@ -40,8 +40,8 @@ Command Line Tools. Run the commands in Terminal.
        libhtreegeom  libcyberiadaml  libcyberiadamlpp  QtPropertyBrowser
        CyberiadaHSM-Editor
        and for the python plugins (or build with --no-plugins):
-       cyberiadaml-py  hsm-dispatcher-py  hsm-to-python  cybersphere-hsm-maker
-       fa-dispatcher-py
+       cyberiadaml-py  hsm-dispatcher-py  hsm-dispatcher-c  hsm-to-python  hsm-to-c
+       cybersphere-hsm-maker  fa-dispatcher-py
 
    on the release branch (main; master for QtPropertyBrowser).
 
@@ -61,7 +61,8 @@ From CyberiadaHSM-Editor:
     PATH="$(python3 -m site --user-base)/bin:$PATH" cmake --version | head -1
     ls ~/Qt/5.15.2/clang_64/bin/macdeployqt
     ls -d ../libhtreegeom ../libcyberiadaml ../libcyberiadamlpp ../QtPropertyBrowser \
-          ../cyberiadaml-py ../hsm-dispatcher-py ../hsm-to-python \
+          ../cyberiadaml-py ../hsm-dispatcher-py ../hsm-dispatcher-c \
+          ../hsm-to-python ../hsm-to-c \
           ../cybersphere-hsm-maker ../fa-dispatcher-py
 
 
@@ -80,4 +81,5 @@ On the users' Macs
 The editor needs macOS 10.14 or newer and nothing else; an x86_64 build runs on
 Apple Silicon under Rosetta 2. It is unsigned: open it with right-click -> Open
 the first time. The plugins need Python 3.8.1 or newer with pip (the .dmg's
-plugins/INSTALL-PLUGINS.txt).
+plugins/INSTALL-PLUGINS.txt); the compilers of the C programs are listed in
+plugins/PLATFORM-TOOLS.txt.

@@ -78,7 +78,7 @@ the host user so nothing in the mounted tree becomes root-owned.
   - the `cyberiada-pro` `.deb`, whose `Depends` name that release's Qt5/libxml2;
   - on 26.04, the libxml2-linked libraries rebuilt for its libxml2.
 - `dist/pyapps/`: the `.zip` and the pip wheels of `cyberiadaml-py` and the python
-  packages (one build, on the newest release, serves every platform; on Windows
+  packages, the wheel of the C sources `hsm-dispatcher-c` (one build, on the newest release, serves every platform; on Windows
   the packages need no binary module, see `../README.md`).
 
 Inspect one with `dpkg-deb -I dist/ubuntu-22.04/cyberiada-pro*.deb`.

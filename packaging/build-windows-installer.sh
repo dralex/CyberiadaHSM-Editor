@@ -93,7 +93,9 @@ pull_repo() {
 
 pull_repo cyberiadaml-py
 pull_repo hsm-dispatcher-py
+pull_repo hsm-dispatcher-c
 pull_repo hsm-to-python
+pull_repo hsm-to-c
 pull_repo cybersphere-hsm-maker
 pull_repo fa-dispatcher-py
 

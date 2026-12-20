@@ -54,6 +54,8 @@ The most interesting plugins are:
 
 * ![HSM Diagram Maker](https://github.com/dralex/cybersphere-hsm-maker): generating HSM diagrams using LLM;
 * ![HSM Python](https://github.com/dralex/hsm-to-python): running HSM diagrams with Python code;
+* [HSM C](https://github.com/dralex/hsm-to-c): C programs of HSM diagrams for Arduino Uno, the BBC micro:bit and
+  the console; [what its platforms need](https://github.com/dralex/hsm-to-c/blob/main/docs/INSTALL.md) on Ubuntu, Windows and macOS;
 * ![Finite Automata](https://github.com/kruzhok-team/fa-dispatcher-py/): running FA diagrams;
 * ![HSM-ROS2 Node Generator](https://github.com/kruzhok-team/hsm_robot_ros_generator): generating and checking HSM-based ROS2 code; 
 * ![HSM-ROS2 Turtle](https://github.com/dralex/turtle_driver): running ROS2 turtle controlled by a HSM diagram;

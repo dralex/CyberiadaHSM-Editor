@@ -2,7 +2,7 @@
 # -----------------------------------------------------------------------------
 # Make the CyberiadaPro Windows installer from the editor zip built before (run by
 # ../build-windows-installer.sh in the Linux builder image, as the invoking user):
-# the wheels of the python plugins, the pinned pydantic wheels for Windows 10+
+# the wheels of the python plugins, the pinned pydantic and pyserial wheels for Windows 10+
 # (requirements-windows.txt) and for the Python 3.8 of Windows 7-8.1
 # (requirements-windows-py38.txt, its core checked to load there), the python.org
 # installers (python.txt), the plugin check with its samples, the icon, then
@@ -30,10 +30,10 @@ HERE="$SRC/CyberiadaHSM-Editor/packaging/windows-installer"
 PYTHONS="3.10 3.11 3.12 3.13 3.14"
 # the python packages of the Windows release (not cybersphere-agents, nor
 # lapki-compiler-plugin: its Lapki writer is the binding's)
-REPOS="cyberiadaml-py hsm-dispatcher-py hsm-to-python cybersphere-hsm-maker
-       fa-dispatcher-py"
+REPOS="cyberiadaml-py hsm-dispatcher-py hsm-dispatcher-c hsm-to-python hsm-to-c
+       cybersphere-hsm-maker fa-dispatcher-py"
 # the editor plugins the installer pins (keep in sync with cyberiada-pro.nsi)
-PLUGINS="hsm-to-python hsm-maker fa-dispatcher"
+PLUGINS="hsm-to-python hsm-to-c hsm-maker fa-dispatcher"
 
 say() { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 die() { printf '\033[1;31merror: %s\033[0m\n' "$*" >&2; exit 1; }
@@ -86,6 +86,8 @@ stage="$WORK/stage/CyberiadaPro"
 [ -f "$stage/LICENSE" ] || die "the zip has no CyberiadaPro/LICENSE (the license page): $ZIP"
 [ -f "$stage/cybparser.exe" ] || die "the zip has no CyberiadaPro/cybparser.exe (built before" \
     "it was bundled; rebuild the zip with build-windows-docker.sh): $ZIP"
+[ -f "$stage/PLATFORM-TOOLS.txt" ] || die "the zip has no CyberiadaPro/PLATFORM-TOOLS.txt (built" \
+    "without hsm-to-c beside the editor; rebuild the zip with build-windows-docker.sh): $ZIP"
 if [ ! -f "$stage/platforms/qoffscreen.dll" ]; then
     echo "note: the zip has no platforms/qoffscreen.dll (built before it was bundled):"
     echo "      the plugin check of the installer shows the editor window briefly"
@@ -111,7 +113,7 @@ for repo in $REPOS; do
         --wheel-dir "$WORK/wheels" "$WORK/src/$repo"
 done
 
-say "the pinned pydantic wheels for Windows 10+ (Python $PYTHONS)"
+say "the pinned third-party wheels for Windows 10+ (Python $PYTHONS)"
 for v in $PYTHONS; do
     python3 -m pip download --quiet --disable-pip-version-check --only-binary=:all: \
         --platform win_amd64 --implementation cp --python-version "$v" --require-hashes \
@@ -119,7 +121,7 @@ for v in $PYTHONS; do
 done
 ls -1 "$WORK/wheels" "$WORK/wheels-py310"
 
-say "the pinned pydantic wheels for Windows 7-8.1 (Python 3.8)"
+say "the pinned third-party wheels for Windows 7-8.1 (Python 3.8)"
 python3 -m pip download --quiet --disable-pip-version-check --only-binary=:all: \
     --platform win_amd64 --implementation cp --python-version 3.8 --require-hashes \
     -r "$HERE/requirements-windows-py38.txt" -d "$WORK/wheels-py38"
@@ -198,6 +200,7 @@ fetch_python "legacy."
 say "the plugin check and its samples"
 cp "$HERE/check-plugins.py" "$WORK/tools/"
 cp "$SRC/hsm-to-python/test/graphs/code_layout.graphml" \
+   "$SRC/hsm-to-c/test/graphs/basic.graphml" \
    "$SRC/cybersphere-hsm-maker/tests/good/lift.graphml" \
    "$SRC/fa-dispatcher-py/examples/morse-decoder.graphml" \
    "$SRC/fa-dispatcher-py/examples/morse-decoder.tests" "$WORK/tools/samples/"

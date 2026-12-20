@@ -221,13 +221,26 @@ pack_editor() {
 
     plugdir="$stage/share/cyberiada-pro/plugins"
     for spec in "hsm-to-python:hsm-to-python" "cybersphere-hsm-maker:hsm-maker" \
-                "fa-dispatcher-py:fa-dispatcher"; do
+                "fa-dispatcher-py:fa-dispatcher" "hsm-to-c:hsm-to-c"; do
         prepo=${spec%%:*}; pid=${spec##*:}
         if [ -d "$SRC/$prepo/editor-plugin" ]; then
             mkdir -p "$plugdir/$pid"
             cp -a "$SRC/$prepo/editor-plugin/." "$plugdir/$pid/"
+        else
+            echo "note: no $prepo beside the editor: the zip goes without the plugin $pid"
         fi
     done
+    if [ -d "$SRC/hsm-to-c" ]; then
+        # the descriptions of the platforms, for the projects of the editor
+        for p in "$SRC"/hsm-to-c/platforms/*/platform.json; do
+            pdir="$plugdir/hsm-to-c/platforms/$(basename "$(dirname "$p")")"
+            mkdir -p "$pdir"
+            cp "$p" "$pdir/"
+        done
+        # what to install for them, a text of Notepad: UTF-8 with the mark, CRLF
+        { printf '\357\273\277'; sed 's/$/\r/' "$SRC/hsm-to-c/docs/INSTALL.md"; } \
+            > "$stage/PLATFORM-TOOLS.txt"
+    fi
 
     # the version of the zip names, read as build-windows-installer.sh reads it
     ver=$(sed -n 's/^project(CyberiadaPro VERSION \([0-9.]*\).*/\1/p' \

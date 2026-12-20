@@ -1,5 +1,5 @@
 # The third-party wheels of the Windows 10+ path of the installer: pydantic 2 and its
-# dependencies for cyberiadaml-py, pinned with the hashes of every wheel (pydantic-core
+# dependencies for cyberiadaml-py, pyserial for the monitor of hsm-to-c, pinned with the hashes of every wheel (pydantic-core
 # has one per CPython, 3.10-3.14 win_amd64). make-installer.sh downloads them with
 # pip download --only-binary=:all: --platform win_amd64 --require-hashes; the
 # Windows 7-8.1 path takes requirements-windows-py38.txt.
@@ -14,6 +14,8 @@ pydantic-core==2.46.4 \
     --hash=sha256:e9c26f834c65f5752f3f06cb08cb86a913ceb7274d0db6e267808a708b46bc89 \
     --hash=sha256:6b3ace8194b0e5204818c92802dcdca7fc6d88aabbb799d7c795540d9cd6d292 \
     --hash=sha256:811ff8e9c313ab425368bcbb36e5c4ebd7108c2bbf4e4089cfbb0b01eff63fac
+pyserial==3.5 \
+    --hash=sha256:c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0
 typing-extensions==4.16.0 \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
 typing-inspection==0.4.4 \

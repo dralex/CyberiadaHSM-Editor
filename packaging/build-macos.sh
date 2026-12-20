@@ -13,7 +13,7 @@
 #   CyberiadaPro-<version>-macos-<arch>.dmg
 #     CyberiadaPro.app   the editor
 #     Applications       drag the app onto it to install
-#     plugins/           the plugin wheels and INSTALL-PLUGINS.txt
+#     plugins/           the plugin wheels, INSTALL-PLUGINS.txt and PLATFORM-TOOLS.txt
 #
 # What the Mac needs first (the Command Line Tools, CMake and Qt 5, no Homebrew)
 # is in packaging/macos/prepare-macos.txt. The wheels are built online: pip fetches
@@ -25,7 +25,8 @@
 #
 # Order: libhtreegeom -> libcyberiadaml -> libcyberiadamlpp -> QtPropertyBrowser
 #        -> CyberiadaHSM-Editor; the plugin wheels: cyberiadaml-py,
-#        hsm-dispatcher-py, hsm-to-python, cybersphere-hsm-maker, fa-dispatcher-py
+#        hsm-dispatcher-py, hsm-dispatcher-c, hsm-to-python, hsm-to-c,
+#        cybersphere-hsm-maker, fa-dispatcher-py
 #
 # Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
 #
@@ -49,11 +50,13 @@ PLUGINS=1
 JOBS=$(sysctl -n hw.ncpu 2>/dev/null || echo 2)
 
 # the python plugins of the release (as on Windows): the repos of their wheels,
-# the packages a user installs, their commands and plugin ids
-PLUGIN_REPOS="cyberiadaml-py hsm-dispatcher-py hsm-to-python cybersphere-hsm-maker fa-dispatcher-py"
-PLUGIN_PACKAGES="hsm-to-python cybersphere-hsm-maker fa-dispatcher-py"
+# the packages a user installs, the commands that add their plugins (hsm-to-c:
+# python -m hsmc plugin) and the plugin ids
+PLUGIN_REPOS="cyberiadaml-py hsm-dispatcher-py hsm-dispatcher-c hsm-to-python hsm-to-c
+              cybersphere-hsm-maker fa-dispatcher-py"
+PLUGIN_PACKAGES="hsm-to-python hsm-to-c cybersphere-hsm-maker fa-dispatcher-py"
 PLUGIN_COMMANDS="hsm-run hsm-maker fa-run"
-PLUGIN_IDS="hsm-to-python hsm-maker fa-dispatcher"
+PLUGIN_IDS="hsm-to-python hsm-to-c hsm-maker fa-dispatcher"
 
 usage() {
     cat <<EOF
@@ -233,6 +236,14 @@ if [ "$TEST" -eq 1 ]; then
         for cmd in $PLUGIN_COMMANDS; do
             "$chk/venv/bin/$cmd" --install-editor-plugin "$chk/plugins" >/dev/null
         done
+        "$chk/venv/bin/python" -m hsmc plugin "$chk/plugins" >/dev/null
+        # the C program of a diagram from the wheels alone, built by the Command Line Tools
+        "$chk/venv/bin/python" -m hsmc build --platform LinuxConsole --out "$chk/basic" \
+            --run --input "$SOURCES/hsm-to-c/test/graphs/basic.in" \
+            "$SOURCES/hsm-to-c/test/graphs/basic.graphml" >"$chk/basic.txt" \
+            || die "hsm-to-c did not build a program (see above)"
+        cmp -s "$chk/basic.txt" "$SOURCES/hsm-to-c/test/graphs/basic.txt" \
+            || die "the program of hsm-to-c prints another trace: $chk/basic.txt"
         expect="$PLUGIN_IDS"
     fi
     "$app/Contents/MacOS/CyberiadaPro" --batch --list-plugins --plugin-path "$chk/plugins" \
@@ -254,6 +265,8 @@ ln -s /Applications "$stage/Applications"
 if [ "$PLUGINS" -eq 1 ]; then
     mkdir "$stage/plugins"
     cp "$wheels"/*.whl "$here/macos/INSTALL-PLUGINS.txt" "$stage/plugins/"
+    # what to install for the platforms of hsm-to-c
+    cp "$SOURCES/hsm-to-c/docs/INSTALL.md" "$stage/plugins/PLATFORM-TOOLS.txt"
 fi
 rm -f "$DMG"
 hdiutil create -quiet -volname "CyberiadaPro" -srcfolder "$stage" -format UDZO "$DMG"
