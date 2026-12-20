@@ -39,6 +39,68 @@
     </message>
 </context>
 <context>
+    <name>AliasDialog</name>
+    <message>
+        <location filename="../dialogs/alias_dialog.cpp" line="+42"/>
+        <source>Add Alias</source>
+        <translation type="unfinished">Добавление псевдонима</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Rename Alias</source>
+        <translation type="unfinished">Переименование псевдонима</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Change Event</source>
+        <translation type="unfinished">Изменение события</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Name:</source>
+        <translation type="unfinished">Имя:</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Event:</source>
+        <translation type="unfinished">Событие:</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Add</source>
+        <translation type="unfinished">Добавить</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Rename</source>
+        <translation type="unfinished">Переименовать</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Change</source>
+        <translation type="unfinished">Изменить</translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <source>No trigger has the event</source>
+        <translation type="unfinished">Нет триггеров с этим событием</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Use it in the trigger of the event</source>
+        <translation type="unfinished">Использовать в триггере события</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Use it in the %n triggers of the event</source>
+        <translation type="unfinished">
+            <numerusform>Использовать в %n триггере события</numerusform>
+            <numerusform>Использовать в %n триггерах события</numerusform>
+            <numerusform>Использовать в %n триггерах события</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ArchEditor</name>
     <message>
         <location filename="../arch_edit.cpp" line="+215"/>
@@ -584,8 +646,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">«%1» не является платой библиотеки элементов</translation>
     </message>
     <message>
-        <location line="+213"/>
-        <location filename="../smeditor_window_implicit.cpp" line="+165"/>
+        <location line="+222"/>
+        <location filename="../smeditor_window_implicit.cpp" line="+178"/>
         <location filename="../smeditor_window_project.cpp" line="+130"/>
         <source>Architecture</source>
         <translation>Архитектура</translation>
@@ -614,7 +676,7 @@ Ctrl+клик мыши — открыть</translation>
 </translation>
     </message>
     <message>
-        <location line="+484"/>
+        <location line="+485"/>
         <source>no upstream</source>
         <translation>нет вышестоящей ветки</translation>
     </message>
@@ -709,7 +771,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">у вкладки записей нет другого режима</translation>
     </message>
     <message>
-        <location line="+1044"/>
+        <location line="+1046"/>
         <source>Undo</source>
         <translation>Отменить</translation>
     </message>
@@ -755,7 +817,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Выполняются плагины. Остановить их и выйти?</translation>
     </message>
     <message>
-        <location line="+283"/>
+        <location line="+309"/>
         <source>Load State Machine</source>
         <translation>Загрузка машины состояний</translation>
     </message>
@@ -833,8 +895,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>нет документа</translation>
     </message>
     <message>
-        <location line="-2018"/>
-        <location line="+2028"/>
+        <location line="-2046"/>
+        <location line="+2056"/>
         <source>a plugin is running on the document</source>
         <translation>для документа выполняется плагин</translation>
     </message>
@@ -843,8 +905,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="vanished">в режиме инспектора документ доступен только для чтения</translation>
     </message>
     <message>
-        <location line="-1994"/>
-        <location line="+2031"/>
+        <location line="-2022"/>
+        <location line="+2059"/>
         <location filename="../smeditor_window_implicit.cpp" line="-32"/>
         <source>the document cannot be encoded</source>
         <translation>не удалось сериализовать документ</translation>
@@ -877,7 +939,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Плагин: %1</translation>
     </message>
     <message>
-        <location line="-2475"/>
+        <location line="-2503"/>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
@@ -887,20 +949,20 @@ Ctrl+клик мыши — открыть</translation>
         <translation>режим %1 недоступен</translation>
     </message>
     <message>
-        <location line="+2044"/>
+        <location line="+2072"/>
         <source>the inspection tab is read-only</source>
         <translation>вкладка инспекции доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-2023"/>
-        <location line="+2024"/>
+        <location line="-2051"/>
+        <location line="+2052"/>
         <location filename="../smeditor_window_arch.cpp" line="+653"/>
         <location filename="../smeditor_window_implicit.cpp" line="+119"/>
         <source>the tab is read-only</source>
         <translation>вкладка доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-3193"/>
+        <location line="-3221"/>
         <source>History</source>
         <translation>История</translation>
     </message>
@@ -1541,14 +1603,14 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <location line="+5"/>
-        <location line="+2243"/>
+        <location line="+2271"/>
         <location line="+7"/>
         <location filename="../smeditor_window_arch.cpp" line="-31"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location line="-2236"/>
+        <location line="-2264"/>
         <source>Compare with a Revision</source>
         <translation>Сравнение с ревизией</translation>
     </message>
@@ -1614,12 +1676,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Автомат не нарушает ни одного правила EXT-FA.</translation>
     </message>
     <message>
-        <location filename="../smeditor_window.cpp" line="+929"/>
+        <location filename="../smeditor_window.cpp" line="+931"/>
         <source>%1: not an element of a finite automaton</source>
         <translation>%1: не элемент конечного автомата</translation>
     </message>
     <message>
-        <location line="+505"/>
+        <location line="+531"/>
         <location line="+27"/>
         <location line="+7"/>
         <source>Save Text</source>
@@ -1636,21 +1698,21 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 (*%2)</translation>
     </message>
     <message>
-        <location line="-690"/>
+        <location line="-718"/>
         <location line="+55"/>
-        <location line="+635"/>
+        <location line="+663"/>
         <location filename="../smeditor_window_arch.cpp" line="+136"/>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
     <message>
-        <location line="-2840"/>
+        <location line="-2868"/>
         <location line="+1225"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location line="+1263"/>
+        <location line="+1268"/>
         <source>Element</source>
         <translation>Элемент</translation>
     </message>
@@ -1660,7 +1722,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Изменение</translation>
     </message>
     <message>
-        <location line="-1164"/>
+        <location line="-1169"/>
         <source>a diff tab is opened by Document &gt; Compare with...</source>
         <translation>вкладку сравнения открывает «Документ &gt; Сравнить с...»</translation>
     </message>
@@ -1953,12 +2015,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Граф CyberiadaML (*.graphml)</translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+103"/>
         <source>%1: not an element of an architecture</source>
         <translation>%1: не элемент архитектуры</translation>
     </message>
     <message>
-        <location line="+190"/>
+        <location line="+193"/>
         <source>Changes</source>
         <translation>Изменения</translation>
     </message>
@@ -1968,7 +2030,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Оглавление</translation>
     </message>
     <message>
-        <location line="+118"/>
+        <location line="+136"/>
         <source>The image &quot;%1&quot; is no longer in the text</source>
         <translation>Изображения «%1» больше нет в тексте</translation>
     </message>
@@ -1978,7 +2040,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Заголовка «%1» больше нет в тексте</translation>
     </message>
     <message>
-        <location line="+263"/>
+        <location line="+268"/>
         <source>Save the diagram first: the metadata records its saved file</source>
         <translation>Сначала сохраните диаграмму: метаданные указывают на сохранённый файл</translation>
     </message>
@@ -2092,12 +2154,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить журнал...</translation>
     </message>
     <message>
-        <location line="-3890"/>
+        <location line="-3918"/>
         <location line="+239"/>
         <location line="+918"/>
-        <location line="+3014"/>
+        <location line="+3042"/>
         <location filename="../smeditor_window_check.cpp" line="+14"/>
         <location filename="../smeditor_window_data.cpp" line="+217"/>
+        <location filename="../smeditor_window_interface.cpp" line="+192"/>
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
@@ -2107,8 +2170,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-4827"/>
-        <location line="+4828"/>
+        <location line="-4855"/>
+        <location line="+4856"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -2609,6 +2672,26 @@ Ctrl+клик мыши — открыть</translation>
         <location line="-15"/>
         <source>The project has no program.</source>
         <translation type="unfinished">В проекте нет программы.</translation>
+    </message>
+    <message>
+        <location filename="../smeditor_window_interface.cpp" line="-140"/>
+        <source>Interface</source>
+        <translation type="unfinished">Интерфейс</translation>
+    </message>
+    <message>
+        <location line="+91"/>
+        <source>a method is inserted into a text that is being edited</source>
+        <translation type="unfinished">метод вставляется в редактируемый текст</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>no program uses %1</source>
+        <translation type="unfinished">ни одна программа не использует %1</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <source>%1 is not in use</source>
+        <translation type="unfinished">%1 не используется</translation>
     </message>
 </context>
 <context>
@@ -4466,7 +4549,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>DocumentMode</name>
     <message>
-        <location filename="../document_mode.cpp" line="+49"/>
+        <location filename="../document_mode.cpp" line="+51"/>
         <source>inspection</source>
         <translation>инспекция</translation>
     </message>
@@ -4579,7 +4662,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>EditableTextItem</name>
     <message>
-        <location filename="../editable_text_item.cpp" line="+215"/>
+        <location filename="../editable_text_item.cpp" line="+229"/>
         <source>Copy</source>
         <translation>Копировать</translation>
     </message>
@@ -4809,7 +4892,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>FindBar</name>
     <message>
-        <location filename="../find_bar.cpp" line="+41"/>
+        <location filename="../find_bar.cpp" line="+42"/>
         <source>Find:</source>
         <translation>Найти:</translation>
     </message>
@@ -4844,7 +4927,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Закрыть</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+58"/>
         <source>No matches</source>
         <translation>Нет совпадений</translation>
     </message>
@@ -5497,6 +5580,104 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+3"/>
         <source>No such file.</source>
         <translation>Нет такого файла.</translation>
+    </message>
+</context>
+<context>
+    <name>InterfaceView</name>
+    <message>
+        <location filename="../interface_view.cpp" line="+53"/>
+        <source>Aliases</source>
+        <translation type="unfinished">Псевдонимы</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Parts</source>
+        <translation type="unfinished">Части</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Platform</source>
+        <translation type="unfinished">Платформа</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Typed in</source>
+        <translation type="unfinished">Вводимые</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Unknown</source>
+        <translation type="unfinished">Неизвестные</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Used</source>
+        <translation type="unfinished">Используемые</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Filter</source>
+        <translation type="unfinished">Фильтр</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Show Uses</source>
+        <translation type="unfinished">Показать использование</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add Alias...</source>
+        <translation type="unfinished">Добавить псевдоним...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Rename...</source>
+        <translation type="unfinished">Переименовать...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Change Event...</source>
+        <translation type="unfinished">Изменить событие...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Delete</source>
+        <translation type="unfinished">Удалить</translation>
+    </message>
+    <message>
+        <location line="+102"/>
+        <source>Change to %1</source>
+        <translation type="unfinished">Заменить на %1</translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>1 use</source>
+        <translation type="unfinished">1 использование</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n uses</source>
+        <translation type="unfinished">
+            <numerusform>%n использование</numerusform>
+            <numerusform>%n использования</numerusform>
+            <numerusform>%n использований</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>as %1</source>
+        <translation type="unfinished">как %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 in %2</source>
+        <comment>START in instrument</comment>
+        <translation type="unfinished">%1 в %2</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>runs %1</source>
+        <translation type="unfinished">выполняет %1</translation>
     </message>
 </context>
 <context>
@@ -7991,7 +8172,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">файл не читается как диаграмма</translation>
     </message>
     <message>
-        <location line="+123"/>
+        <location line="+137"/>
         <source>%1: %2 is not an architecture of the project</source>
         <translation type="unfinished">%1: %2 не архитектура проекта</translation>
     </message>
