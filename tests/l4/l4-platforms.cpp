@@ -22,6 +22,7 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QtTest>
+#include <QAbstractItemView>
 #include <QComboBox>
 #include <QDir>
 #include <QFile>
@@ -281,33 +282,70 @@ void TestPlatforms::test_dialog_lists()
 	QCOMPARE(texts, QStringList() << QString::fromUtf8("ArduinoUno · Arduino Uno R3") << QString::fromUtf8("Console · no board")
 			 << QString::fromUtf8("MicrobitV1 · BBC micro:bit v1"));
 	QCOMPARE(ids, QStringList() << "ArduinoUno" << "Console" << "MicrobitV1");
-	// the board follows the platform, chosen or typed
+	// the board follows the platform, chosen or typed, and is the only one listed
+	auto boards = [&dialog]() {
+		QStringList listed;
+		for (int i = 0; i < dialog.boards()->count(); i++) listed << dialog.boards()->itemData(i).toString();
+		return listed;
+	};
+	const QStringList all = QStringList() << "" << "arduino-uno-r3" << "bbc-microbit-v1";
+	QCOMPARE(boards(), all);
 	dialog.platforms()->setCurrentIndex(0);
 	QCOMPARE(dialog.project().platform, QString("ArduinoUno"));
 	QCOMPARE(dialog.project().board, QString("arduino-uno-r3"));
+	QCOMPARE(boards(), QStringList() << "" << "arduino-uno-r3");
+	QCOMPARE(dialog.boards()->currentText(), QString("Arduino Uno R3"));
+	QVERIFY(!dialog.boards()->itemIcon(1).isNull());
+	QVERIFY(dialog.grab().save(QT_TESTCASE_BUILDDIR "/tests/new-project-board.png"));
+	// (none) stays to choose: an architecture without the board
+	dialog.boards()->setCurrentIndex(0);
+	QCOMPARE(dialog.project().platform, QString("ArduinoUno"));
+	QCOMPARE(dialog.project().board, QString());
 	dialog.platforms()->setEditText("MicrobitV1");
 	QCOMPARE(dialog.project().board, QString("bbc-microbit-v1"));
+	QCOMPARE(boards(), QStringList() << "" << "bbc-microbit-v1");
 	dialog.platforms()->setEditText("Console");
 	QCOMPARE(dialog.project().board, QString());
-	// another one leaves the board as chosen
+	QCOMPARE(boards(), QStringList() << "");
+	// another one leaves the board as chosen, among all of them
 	dialog.platforms()->setCurrentIndex(0);
 	dialog.platforms()->setEditText("My Board");
 	QCOMPARE(dialog.project().platform, QString("My Board"));
 	QCOMPARE(dialog.project().board, QString("arduino-uno-r3"));
+	QCOMPARE(boards(), all);
 	// a typed platform keeps the board free
 	dialog.boards()->setCurrentIndex(dialog.boards()->findData("bbc-microbit-v1"));
 	QCOMPARE(dialog.project().platform, QString("My Board"));
-	// a board chosen with no platform: the one platform naming it, also the entry shown before
+	// the field cleared: the board stays and chooses no platform again
+	dialog.platforms()->setEditText("MicrobitV1");
 	dialog.platforms()->setEditText(QString());
+	QCOMPARE(dialog.project().platform, QString());
+	QCOMPARE(dialog.project().board, QString("bbc-microbit-v1"));
+	QCOMPARE(boards(), all);
+	// a board chosen with no platform: the one platform naming it, also the entry shown before
 	dialog.boards()->setCurrentIndex(dialog.boards()->findData("arduino-uno-r3"));
 	QCOMPARE(dialog.project().platform, QString("ArduinoUno"));
 	QCOMPARE(dialog.platforms()->currentText(), QString::fromUtf8("ArduinoUno · Arduino Uno R3"));
+	QCOMPARE(boards(), QStringList() << "" << "arduino-uno-r3");
+	QCOMPARE(dialog.project().board, QString("arduino-uno-r3"));
 	dialog.platforms()->setEditText(QString());
 	dialog.boards()->setCurrentIndex(0);
 	QCOMPARE(dialog.project().platform, QString());
 	dialog.boards()->setCurrentIndex(dialog.boards()->findData("bbc-microbit-v1"));
 	QCOMPARE(dialog.project().platform, QString("MicrobitV1"));
 	QVERIFY(dialog.grab().save(QT_TESTCASE_BUILDDIR "/tests/new-project-platforms.png"));
+	// the same by the keys in the popup, the list filled again while it tells the choice
+	dialog.platforms()->setEditText(QString());
+	dialog.boards()->setCurrentIndex(0);
+	dialog.show();
+	dialog.boards()->showPopup();
+	QTest::keyClick(dialog.boards()->view(), Qt::Key_Down);
+	QTest::keyClick(dialog.boards()->view(), Qt::Key_Down);
+	QTest::keyClick(dialog.boards()->view(), Qt::Key_Return);
+	QCOMPARE(dialog.project().platform, QString("MicrobitV1"));
+	QCOMPARE(dialog.project().board, QString("bbc-microbit-v1"));
+	QCOMPARE(boards(), QStringList() << "" << "bbc-microbit-v1");
+	dialog.hide();
 	// none described: an empty list and the line under it
 	PlatformCatalog::instance().setCustomPath(QStringList() << "platforms/none");
 	NewProjectDialog empty(QDir::tempPath());

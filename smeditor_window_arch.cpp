@@ -36,6 +36,7 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QSharedPointer>
+#include <QSignalBlocker>
 #include <QSvgRenderer>
 #include <QToolButton>
 #include <QUndoStack>
@@ -503,10 +504,25 @@ bool CyberiadaSMEditorWindow::addPlatformItems(QComboBox* platforms, QComboBox* 
     platforms->lineEdit()->setPlaceholderText(tr("(none)"));
     platforms->setCurrentIndex(-1);
     platforms->clearEditText();
-    connect(platforms, &QComboBox::currentTextChanged, boards, [platforms, boards]() {
+    struct Board {
+        QIcon   icon;
+        QString title, id;
+    };
+    QList<Board> all;
+    for (int i = 0; i < boards->count(); i++) {
+        all << Board{ boards->itemIcon(i), boards->itemText(i), boards->itemData(i).toString() };
+    }
+    connect(platforms, &QComboBox::currentTextChanged, boards, [platforms, boards, all]() {
         const PlatformDescription* p = PlatformCatalog::instance().platform(NewProjectDialog::platform(platforms));
-        int board = p ? boards->findData(p->board) : -1;
-        if (board >= 0) boards->setCurrentIndex(board);
+        const QString chosen = p ? p->board : boards->currentData().toString();
+        // a list filled again chooses no platform
+        const QSignalBlocker blocker(boards);
+        boards->clear();
+        for (const Board& board : all) {
+            if (!p || board.id.isEmpty() || board.id == p->board) boards->addItem(board.icon, board.title, board.id);
+        }
+        // (none) when the library has not the board
+        boards->setCurrentIndex(qMax(0, boards->findData(chosen)));
     });
     connect(boards, QOverload<int>::of(&QComboBox::currentIndexChanged), platforms, [platforms, boards]() {
         const QString board = boards->currentData().toString();
