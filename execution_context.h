@@ -72,6 +72,15 @@ public:
     // built-ins the board uses (led13)
     static QStringList users(const ArchLayout& layout, const ArchNets& nets, const PlatformDescription& platform,
                              const QString& board, const QString& pin);
+    // the nets a port of any element is joined with through the parts in series, its own first, up
+    // to a pin or a supply; a pin asked itself goes on to the parts behind it. The parts passed to each
+    struct Joined {
+        int         net;
+        QStringList through;
+    };
+    QList<Joined>   joined(const QString& element, const QString& port) const;
+    // the numbered pins of a net
+    QList<BoardPin> pinsOf(int net) const { return pins.value(net); }
     // the first row that holds, nullptr when the wiring tells no value; why, in words
     const PlatformWiring* wiring(const ArchElementPlace& place, const PlatformParameter& parameter,
                                  QString* reason) const;
@@ -83,8 +92,8 @@ private:
 
     const ArchNets& nets;
     QHash<int, QList<BoardPin>> pins;
-    // a net to the nets behind its series parts
-    QHash<int, QList<int>> behind;
+    // a net to the nets behind its series parts, with those parts
+    QHash<int, QList<QPair<int, QString>>> behind;
 };
 
 // a part the program uses by its name: keyOk, led13

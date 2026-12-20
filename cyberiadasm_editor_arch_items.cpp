@@ -44,6 +44,8 @@ static const double PORT_FONT_SCALE = 0.8;
 static const double JUNCTION_RADIUS = 3.5;
 static const double WIRE_WIDTH = 1.5;
 static const double WIRE_HIT_WIDTH = 6;
+// thinner than a wire: it stands for the ones of the circuit
+static const double NET_LINK_WIDTH = 0.8;
 // the half side of the handle at the end of a selected wire, as of a transition's points
 static const double HANDLE_HALF = 4;
 static const QColor HANDLE_COLOR(Qt::green);
@@ -525,6 +527,7 @@ QRectF ArchElementItem::outside(const ArchElementPlace& place)
 
 bool ArchElementItem::portDrawn(const ArchPortPlace& port) const
 {
+    if (port.hidden) return false;
     const ArchElementPlace* p = place();
     if (!p || !isBoard(*p) || !SettingsManager::instance().getCompactPins()) return true;
     const ArchNets* n = nets();
@@ -818,7 +821,7 @@ void ArchElementItem::paintSymbol(QPainter* painter, const QColor& color) const
     for (const ArchPortPlace& port : p->ports) count[port.side]++;
     painter->setPen(QPen(color, 1));
     for (const ArchPortPlace& port : p->ports) {
-        if (count.value(port.side) != 1) continue;
+        if (count.value(port.side) != 1 || port.hidden) continue;
         QPointF to = port.pos, from;
         if (port.side == "left") from = QPointF(square.left(), square.center().y());
         else if (port.side == "right") from = QPointF(square.right(), square.center().y());
@@ -1417,6 +1420,40 @@ void ArchWireItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWi
         const QPointF half(HANDLE_HALF, HANDLE_HALF);
         for (const QPointF& end : { p->route.first(), p->route.last() }) painter->drawRect(QRectF(end - half, end + half));
     }
+}
+
+/* -----------------------------------------------------------------------------
+ * Link
+ * ----------------------------------------------------------------------------- */
+
+ArchNetLinkItem::ArchNetLinkItem(const ArchNetLink& netLink, const ArchNets& netsOfArch): link(netLink)
+{
+    nets << netsOfArch.portNet(link.from.element, link.from.port) << netsOfArch.portNet(link.to.element, link.to.port);
+    bounds = link.route.boundingRect().adjusted(-WIRE_HIT_WIDTH, -WIRE_HIT_WIDTH, WIRE_HIT_WIDTH, WIRE_HIT_WIDTH);
+    QString tip = link.from.text() + QString::fromUtf8(" — ") + link.to.text();
+    if (!link.through.isEmpty()) tip += "\n" + ArchItem::tr("through %1").arg(link.through.join(", "));
+    setToolTip(tip);
+}
+
+QPainterPath ArchNetLinkItem::shape() const
+{
+    QPainterPathStroker stroker;
+    stroker.setWidth(WIRE_HIT_WIDTH);
+    QPainterPath line;
+    if (link.route.size() > 1) line.addPolygon(link.route);
+    return stroker.createStroke(line);
+}
+
+void ArchNetLinkItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget*)
+{
+    const CyberiadaSMEditorScene* s = dynamic_cast<CyberiadaSMEditorScene*>(scene());
+    const bool highlighted = s && s->archHighlightNet() >= 0 && nets.contains(s->archHighlightNet());
+    const QColor color = highlighted ? SettingsManager::instance().getSelectionColor() : QColor(Qt::black);
+    painter->setPen(QPen(color, NET_LINK_WIDTH));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawPolyline(link.route);
+    painter->setBrush(color);
+    for (const QPointF& branch : link.branches) painter->drawEllipse(branch, JUNCTION_RADIUS, JUNCTION_RADIUS);
 }
 
 /* -----------------------------------------------------------------------------

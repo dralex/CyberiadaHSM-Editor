@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.39 (2026-12-20), the components of a board and the ports on its pins implemented (stage 8d, `EDIT-ARCH-32..34`, `EDIT-PROJ-15`): the timers added by a double click, the settings of a built-in in the sync; 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.40 (2026-12-20), the Devices and the Circuit view implemented (stage 8e, `EDIT-ARCH-35..37`): the hidden contacts exactly, the lines of two devices joined without a board, Delete of a hidden item; 0.39 (2026-12-20), the components of a board and the ports on its pins implemented (stage 8d, `EDIT-ARCH-32..34`, `EDIT-PROJ-15`): the timers added by a double click, the settings of a built-in in the sync; 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -820,7 +820,7 @@ The sync of The timers of a board, for the three kinds:
 
 ## The two views
 
-Specified, stage 8e. A program uses parts of two levels, the circuit is under them:
+A program uses parts of two levels, the circuit is under them (stage 8e):
 
 ```
  DEVICES   [lamp: led]   [ok: button]   [display]        lamp.on()   ok.CLICK        a device of the architecture
@@ -842,14 +842,28 @@ One document, one canvas, two views of it:
 |---|---|---|
 | boards with their components, devices, the named `pin`, systems, boundary ports, data devices (`pc`), levels, comments | yes | yes |
 | the circuit: the `passive` elements of electrical ports alone (resistor, potentiometer, socket, battery), `power`, `ground` | - | yes |
-| ports | those of signals: no `power`, no `ground`, none on a net of a supply, no free contact without `requires` (the cathode) | all |
+| ports | those of signals (below) | all |
 | wires | those of the nets without the circuit; a **link** for the others | all |
 | tools | Select, Pan, Zoom, Wire, Level, Comment, the boards and the devices | those and Junction, Power, Ground, the circuit elements |
 
 * View > Devices View and View > Circuit View switch the tab. The view is of the tab, not of the file: a file
   opens in Devices, in the batch in Circuit. An export draws the view of its tab.
 * A block has one place and one size in both. An edit in one view is an edit of the document.
-* A finding on a hidden item opens the Circuit view at it. The tree lists every element.
+* A finding on a hidden item opens the Circuit view at it. The tree lists every element: one hidden shows its
+  Properties when it is selected there and is deleted by Delete, the view stays.
+* The batch refuses the tool of an element the view has not: `tool junction`, `tool element resistor`.
+
+**The contacts.** The Devices view hides a contact of a device:
+
+| Contact | Example |
+|---|---|
+| on a net of a supply, behind a resistor too | the cathode on `GND`, `VCC` of a display on `5V` |
+| `power` or `ground` without a wire | `VCC` of a display not wired yet |
+| without a line and without `requires`, beside one with `requires` | the cathode of an LED not wired yet |
+
+A contact with a wire to a pin of the board stays, a power one too: a sounder powered by `D10` is switched by
+the program. The pins of the board that have a number stay, its supply pins are hidden. A boundary port on a
+net of a supply is hidden as the supply is.
 
 **The lines.** A net is drawn by its own wires when it has no element of the circuit, the same in both views
 with the same stored bends. A net through the circuit has no wire from the device to the pin, so the
@@ -863,12 +877,13 @@ Devices view draws a link:
 
 * The contacts of a link are those of the net the sync finds a pin by (`BoardPins`): through the parts in
   series, never through a supply. Every visible contact is linked to the pin of the board, of a net
-  without one to its first contact.
+  without one to its first contact: two devices joined through a resistor have a link too. The links of one
+  pin meet with a dot.
 * A link is routed by the editor round the visible blocks, after the wires, as a wire without stored bends.
   Nothing of it is stored: the file has no field for it. Reusing the wires with the resistor taken out
   puts the lines of two pins on each other.
 * A link is thin and not edited: no handles, no Delete. Its tooltip names what it passes (`through R1`); a
-  double click opens the Circuit view at it.
+  double click opens the Circuit view with those parts selected, with its wire when there are none.
 * While a block is placed, dragged or resized in the Devices view the hidden blocks are dim outlines, so
   nothing lands on them unseen.
 * The wires of both views are routed round the blocks their view shows; a wire without stored bends may
@@ -1323,7 +1338,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 8b | OntologySymbols, Update Data... (`EDIT-DATA-15`, `16`), DATA-16 to DATA-19, the bar and the mark of the Project dock; done | 7d, 8 |
 | 8c | the timers of a board, synced both ways (`EDIT-ARCH-32`, `EDIT-PROJ-15`, The timers of a board); done | 4, 6, 7c |
 | 8d | the components of a board, gray until added (The components of a board, `EDIT-ARCH-32..34`): 8d1 the port drivers of hsm-to-c (`digital-in`, `digital-out`, `analog-in`, `pwm-out`) with their tests, the devices over the ports (hsm-to-c D40); 8d2 the built-ins and the timers on the board, their sync and checks; 8d3 the ports on the pins; done | 8c |
-| 8e | the Devices and the Circuit view (The two views, `EDIT-ARCH-35..37`); specified | 8d |
+| 8e | the Devices and the Circuit view (The two views, `EDIT-ARCH-35..37`); done | 8d |
 
 Proposed, each to be designed before it is planned:
 

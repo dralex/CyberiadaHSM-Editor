@@ -152,7 +152,7 @@ static bool parseActionText(const QString& text, bool transition, Cyberiada::Act
 
 // the verbs of an architecture (docs/ARCH.md, Editing): the edits through ArchEditor; the
 // comments, the metainformation and undo as in HSM (handled false); the rest refused
-static bool runArchCommand(CyberiadaSMModel* model, const QStringList& tokens, bool* handled, QString* error)
+static bool runArchCommand(CyberiadaSMModel* model, ArchView view, const QStringList& tokens, bool* handled, QString* error)
 {
 	static const QStringList passed = { "undo", "redo", "new-comment", "update-comment", "update-meta",
 										 "set-color", "new-subject", "delete-subject", "subject-points",
@@ -163,7 +163,7 @@ static bool runArchCommand(CyberiadaSMModel* model, const QStringList& tokens, b
 		(tokens.at(1) == CYBERIADA_ARCH_RECORD_LEVEL || tokens.at(1) == CYBERIADA_ARCH_RECORD_TIME);
 	*handled = mark || !passed.contains(cmd);
 	if (!*handled) return false;
-	ArchEditor editor(model, ArchElementItem::metrics());
+	ArchEditor editor(model, ArchElementItem::metrics(), view);
 	double v[4];
 	if (mark) return editor.setMark(tokens.at(1), restOfLine(tokens, 2), error);
 	if (cmd == "new-element") {
@@ -958,6 +958,10 @@ static bool runGesture(CyberiadaSMEditorScene* scene, const QStringList& tokens,
 		QMap<QString, ToolType>::const_iterator it = tools.find(tokens.at(1));
 		if (it == tools.end()) { *error = "unknown tool '" + tokens.at(1) + "'"; return false; }
 		// the toolbar of an FA or an architecture tab has no such tool (EDIT-MODE-7)
+		if (!scene->hasTool(it.value()) && it.value() == ToolType::ArchJunction && scene->toolMode() == MODE_ARCH) {
+			*error = "the tool junction is not in the Devices view";
+			return false;
+		}
 		if (!scene->hasTool(it.value())) {
 			*error = "the tool " + tokens.at(1) + " is not in the " +
 				(scene->toolMode() == MODE_FA ? QString("FA") : scene->toolMode()) + " mode";
@@ -966,6 +970,10 @@ static bool runGesture(CyberiadaSMEditorScene* scene, const QStringList& tokens,
 		if (element) {
 			if (!ElementLibrary::instance().definition(tokens.at(2))) {
 				*error = "no element type '" + tokens.at(2) + "' in the library";
+				return false;
+			}
+			if (!scene->hasArchElement(tokens.at(2))) {
+				*error = "the element " + tokens.at(2) + " is not in the Devices view";
 				return false;
 			}
 			scene->setArchElementType(tokens.at(2));
@@ -1831,6 +1839,17 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 				ok = runSettingVerb(tokens, &message);
 			} else if (isGesture(cmd)) {
 				ok = runGesture(scene, tokens, &gesture, &message);
+			} else if (cmd == "view") {
+				// the view of the tab, as View > Devices View and Circuit View (EDIT-ARCH-35)
+				const QString name = tokens.value(1);
+				if (!model->isArchitecture()) {
+					message = "view is a verb of an architecture";
+				} else if (tokens.size() != 2 || (name != "devices" && name != "circuit")) {
+					message = "view requires devices or circuit";
+				} else {
+					scene->setArchView(name == "devices" ? ArchView::Devices : ArchView::Circuit);
+					ok = true;
+				}
 			} else if (cmd == "delete-selected") {
 				if (scene->selectedItems().isEmpty()) {
 					message = "nothing is selected";
@@ -1868,7 +1887,7 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 			} else {
 				// an architecture takes its own verbs first (docs/ARCH.md, Editing)
 				bool handled = false;
-				if (model->isArchitecture()) ok = runArchCommand(model, tokens, &handled, &message);
+				if (model->isArchitecture()) ok = runArchCommand(model, scene->archView(), tokens, &handled, &message);
 				if (!handled) ok = runCommand(model, tokens, &message);
 			}
 			if (!ok && message.isEmpty()) {

@@ -80,6 +80,7 @@
 #define ELEMENT_I18N_FOLDER     "i18n"
 #define ELEMENT_KIND_BOARD      "board"
 #define ELEMENT_KIND_DEVICE     "device"
+#define PORT_KIND_PIN           "pin"
 // the port kinds whose nets a signal does not pass
 #define PORT_KIND_POWER         "power"
 #define PORT_KIND_GROUND        "ground"

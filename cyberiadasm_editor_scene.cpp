@@ -685,6 +685,8 @@ void CyberiadaSMEditorScene::addSubjectLinks(Cyberiada::Element* element)
         const std::vector<Cyberiada::CommentSubject>& subjects = comment->get_subjects();
         for (size_t i = 0; i < subjects.size(); i++) {
             if (!CyberiadaSMEditorSubjectItem::drawable(comment, subjects[i], elementIdToItemMap)) continue;
+            // to a part of the circuit in the Devices view
+            if (layoutOfArch && layoutOfArch->hidden(QString::fromStdString(subjects[i].get_element()->get_id()))) continue;
             CyberiadaSMEditorSubjectItem* link =
                 new CyberiadaSMEditorSubjectItem(model, comment, int(i), elementIdToItemMap);
             link->setZValue(SUBJECT_LINK_Z);
@@ -914,6 +916,7 @@ void CyberiadaSMEditorScene::addArchItems(QGraphicsItem* parent, Cyberiada::Elem
             elementIdToItemMap.insert(child->get_id(), item);
             addSceneItem(item);
             applyItemZ(item, child->get_type());
+            item->setVisible(!place->hidden);
             if (child->get_type() == Cyberiada::elementLevel) {
                 addArchItems(item, static_cast<Cyberiada::ElementCollection*>(child));
                 continue;
@@ -923,6 +926,7 @@ void CyberiadaSMEditorScene::addArchItems(QGraphicsItem* parent, Cyberiada::Elem
                 Cyberiada::Element* element = const_cast<Cyberiada::Port*>(port.port);
                 QGraphicsItem* portItem = new ArchPortItem(model, element, item, *place, port, netsOfArch.data());
                 elementIdToItemMap.insert(element->get_id(), portItem);
+                portItem->setVisible(!port.hidden);
             }
             continue;
         }
@@ -942,6 +946,7 @@ void CyberiadaSMEditorScene::addArchItems(QGraphicsItem* parent, Cyberiada::Elem
         elementIdToItemMap.insert(child->get_id(), item);
         addSceneItem(item);
         applyItemZ(item, child->get_type());
+        item->setVisible(!layoutOfArch->hidden(id));
         // hit by a click before its first paint (a batch run paints never)
         if (ArchWireItem* wire = dynamic_cast<ArchWireItem*>(item)) wire->updateBounds();
     }
@@ -973,7 +978,7 @@ void CyberiadaSMEditorScene::updateArchHighlight()
     if (net == highlightedArchNet) return;
     highlightedArchNet = net;
     for (QGraphicsItem* item : items()) {
-        if (dynamic_cast<ArchItem*>(item)) item->update();
+        if (dynamic_cast<ArchItem*>(item) || dynamic_cast<ArchNetLinkItem*>(item)) item->update();
     }
 }
 
@@ -1057,7 +1062,8 @@ void CyberiadaSMEditorScene::updateTextLanguages()
 
 bool CyberiadaSMEditorScene::hasTool(ToolType tool) const
 {
-    return modeHasTool(toolMode(), tool);
+    return modeHasTool(toolMode(), tool) &&
+        !(tool == ToolType::ArchJunction && viewOfArch == ArchView::Devices && toolMode() == MODE_ARCH);
 }
 
 QString CyberiadaSMEditorScene::toolMode() const
@@ -1094,6 +1100,7 @@ void CyberiadaSMEditorScene::loadScene(bool fit)
     if (QGraphicsItem* focus = focusItem()) focus->clearFocus();
     archDropPreview();
     clear();
+    archOutlines = nullptr;
 
     MY_ASSERT(elementIdToItemMap.isEmpty());
     MY_ASSERT(items().isEmpty());
@@ -1105,9 +1112,15 @@ void CyberiadaSMEditorScene::loadScene(bool fit)
     if (model->isArchitecture()) {
         // the definitions of the file's project first (EDIT-PROJ-8)
         ElementLibrary::instance().setProjectFolder(projectRoot(model->baseFile()));
-        layoutOfArch.reset(new ArchLayout(model->rootDocument(), ArchElementItem::metrics()));
+        layoutOfArch.reset(new ArchLayout(model->rootDocument(), ArchElementItem::metrics(), false, viewOfArch));
         netsOfArch.reset(new ArchNets(model->rootDocument(), *layoutOfArch));
         addArchItems(NULL, model->rootDocument()->get_architecture());
+        for (const ArchNetLink& link : layoutOfArch->links()) {
+            ArchNetLinkItem* item = new ArchNetLinkItem(link, *netsOfArch);
+            addItem(item);
+            applyItemZ(item, Cyberiada::elementConnection);
+        }
+        archUpdateOutlines();
     }
 
     // every state machine of the document is drawn, in the shared global
@@ -1201,6 +1214,7 @@ void CyberiadaSMEditorScene::refreshToolDecorations()
     }
     // the link handles show under the selection tool only
     for (CyberiadaSMEditorSubjectItem* link : subjectItems) link->refreshDots();
+    archUpdateOutlines();
 }
 
 // the session log coordinates and the keyboard modifiers, in the batch script

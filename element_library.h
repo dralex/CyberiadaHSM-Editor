@@ -125,6 +125,9 @@ struct ElementDefinition {
     const ElementParameter* parameter(const QString& name) const;
     // the label of a port of the definition, else the name itself
     QString portLabel(const QString& name) const;
+    // of the circuit, under the devices and the ports: a passive element of electrical ports alone,
+    // a supply (docs/ARCH.md, The two views)
+    bool circuit() const;
 };
 
 // a definition file on the search path

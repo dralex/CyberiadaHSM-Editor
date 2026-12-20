@@ -53,7 +53,8 @@ struct ArchWireEnd {
 // given to move is relative to the parent, as the Qt geometry of the document
 class ArchEditor {
 public:
-    ArchEditor(CyberiadaSMModel* model, const ArchMetrics& metrics);
+    // view: the one whose drawn wires the points and the segments given are on
+    ArchEditor(CyberiadaSMModel* model, const ArchMetrics& metrics, ArchView view = ArchView::Circuit);
 
     // at null: under the drawn items; created: the id made; architecture: the file of a system;
     // grid: the step of the grid it is brought on (onGrid), 0 for none
@@ -243,6 +244,7 @@ private:
 
     CyberiadaSMModel* model;
     ArchMetrics metrics;
+    ArchView view;
 };
 
 #endif

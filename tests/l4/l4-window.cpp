@@ -71,6 +71,7 @@ private slots:
 	void test_dock_titles_bold();
 	void test_dock_sizes_on_switch();
 	void test_arch_tools();
+	void test_arch_views();
 	void test_arch_systems();
 
 private:
@@ -884,6 +885,8 @@ void TestWindow::test_arch_tools()
 	QAction* board = window->findChild<QAction*>("actionArchElement-arduino-uno-r3");
 	QAction* more = window->findChild<QAction*>("actionArchMore");
 	QVERIFY(wire && led && board && more);
+	// the whole circuit: a tab opens in the Devices view (test_arch_views)
+	window->findChild<QAction*>("actionCircuitView")->trigger();
 	QVERIFY(wire->isVisible() && wire->isEnabled() && led->isVisible() && led->isEnabled() && more->isVisible());
 	QVERIFY(!window->actionNewState->isVisible() && !window->actionNewTransition->isVisible());
 	QVERIFY(!window->actionNewFormalComment->isVisible());
@@ -923,6 +926,7 @@ void TestWindow::test_arch_tools()
 	QVERIFY(!window->actionRouteAgain->isEnabled());
 	QVERIFY(window->openFile("diagrams/arch-semaphore.graphml"));
 	EditorDocument* lights = window->currentTab();
+	window->findChild<QAction*>("actionCircuitView")->trigger();
 	window->getScene()->archSelect(QStringList() << "R1");
 	QVERIFY(!window->actionRouteAgain->isEnabled());
 	window->getScene()->archSelect(QStringList() << "R3:2-board:D4");
@@ -958,6 +962,70 @@ void TestWindow::test_arch_tools()
 	QVERIFY(placed && placed->get_type() == Cyberiada::elementArchElement);
 	window->setCurrentDocument(first);
 	QVERIFY(window->closeDocument(created, true));
+}
+
+// EDIT-ARCH-35..37: the view of a tab, its actions and tools, an item it does not draw
+void TestWindow::test_arch_views()
+{
+	ElementLibrary::instance().setCustomPath(QStringList() << "../elements");
+	EditorDocument* first = window->currentTab();
+	QAction* devices = window->findChild<QAction*>("actionDevicesView");
+	QAction* circuit = window->findChild<QAction*>("actionCircuitView");
+	QAction* junction = window->findChild<QAction*>("actionArchJunction");
+	QVERIFY(devices && circuit && junction);
+	QVERIFY(window->menuView->actions().contains(devices) && window->menuView->actions().contains(circuit));
+	QVERIFY(!devices->isEnabled() && !circuit->isEnabled());
+	// a file opens in Devices with its tools; More... lists the types of the view
+	QVERIFY(window->openFile("diagrams/arch-views.graphml"));
+	EditorDocument* views = window->currentTab();
+	QAction* led = window->findChild<QAction*>("actionArchElement-led");
+	QAction* resistor = window->findChild<QAction*>("actionArchElement-resistor");
+	QVERIFY(led && resistor);
+	CyberiadaSMEditorScene* scene = window->getScene();
+	QCOMPARE(scene->archView(), ArchView::Devices);
+	QVERIFY(devices->isEnabled() && circuit->isEnabled() && devices->isChecked() && !circuit->isChecked());
+	QVERIFY(led->isVisible() && !resistor->isVisible() && !junction->isVisible());
+	QMenu* more = window->findChild<QAction*>("actionArchMore")->menu();
+	auto listed = [more](const QString& id) {
+		QMetaObject::invokeMethod(more, "aboutToShow");
+		for (QAction* a : more->actions()) if (a->data().toString() == id) return a->isVisible();
+		return false;
+	};
+	QVERIFY(listed("button") && !listed("ground"));
+	circuit->trigger();
+	QCOMPARE(scene->archView(), ArchView::Circuit);
+	QVERIFY(circuit->isChecked() && resistor->isVisible() && junction->isVisible() && listed("ground"));
+	// the view is of the tab
+	QVERIFY(window->openFile("diagrams/arch-semaphore.graphml"));
+	EditorDocument* lights = window->currentTab();
+	QVERIFY(devices->isChecked() && !junction->isVisible());
+	window->setCurrentDocument(views);
+	QVERIFY(circuit->isChecked() && junction->isVisible());
+	QVERIFY(window->closeDocument(lights, true));
+	// a hidden element of the tree: its Properties, the view as it was; Delete takes it
+	window->setCurrentDocument(views);
+	devices->trigger();
+	CyberiadaSMModel* document = window->getModel();
+	window->SMView->setCurrentIndex(document->elementToIndex(document->idToElement("R1")));
+	QCoreApplication::processEvents();
+	QCOMPARE(scene->archView(), ArchView::Devices);
+	QCOMPARE(window->SMView->currentIndex(), document->elementToIndex(document->idToElement("R1")));
+	window->actionDeleteElement->trigger();
+	QVERIFY(!document->idToElement("R1"));
+	QCOMPARE(document->undoStack()->count(), 1);
+	document->undoStack()->undo();
+	// a finding on one opens the Circuit view at it, on a drawn one does not
+	devices->trigger();
+	window->slotDiagnosticActivated(views, "lamp");
+	QCOMPARE(scene->archView(), ArchView::Devices);
+	QCOMPARE(scene->selectedIds(), QStringList() << "lamp");
+	window->slotDiagnosticActivated(views, "R4");
+	QCOMPARE(scene->archView(), ArchView::Circuit);
+	QCOMPARE(scene->selectedIds(), QStringList() << "R4");
+	QVERIFY(circuit->isChecked());
+	window->setCurrentDocument(first);
+	QVERIFY(!devices->isEnabled() && !circuit->isEnabled());
+	QVERIFY(window->closeDocument(views, true));
 }
 
 #include "l4-window.moc"

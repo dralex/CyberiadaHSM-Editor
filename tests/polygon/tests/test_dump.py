@@ -116,6 +116,18 @@ class DumpTest(unittest.TestCase):
         timers = load("arch-timers").scene_items()["uno"].parts
         self.assertIn(("Timer", "blink"), timers)
 
+    def test_arch_devices_view(self):
+        dump = load("arch-views-devices")
+        links = {link.start: link for link in dump.net_links}
+        self.assertEqual((links["lamp.anode"].end, links["lamp.anode"].through), ("uno.D5", ["R1"]))
+        self.assertEqual(links["in15.1"].through, [])
+        self.assertGreaterEqual(len(links["red.anode"].route), 2)
+        # the circuit is of the document alone
+        self.assertIn("lamp", dump.scene_items())
+        self.assertNotIn("R1", dump.scene_items())
+        self.assertIsNotNone(dump.document.find("R1"))
+        self.assertEqual(load("arch-views").net_links, [])
+
     def test_text_tab(self):
         # a text tab dumps its own == text: fields and lines, no canvas text items
         text = (GOOD / "plugin-lang-open-output.txt").read_text()

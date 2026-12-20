@@ -46,6 +46,9 @@ class QSvgRenderer;
 
 struct ArchElementPlace;
 
+// the whole circuit, or the devices and what joins them (docs/ARCH.md, The two views)
+enum class ArchView { Circuit, Devices };
+
 // the sizes of the drawn texts (the items' fonts): a block is drawn no smaller than they
 // need (docs/ARCH.md, Drawing); the default ones size nothing
 struct ArchMetrics {
@@ -88,6 +91,8 @@ struct ArchPortPlace {
     QString side;
     // a board pin: the ids of the ports on it, one but for a mistake
     QStringList uses;
+    // not of the view: a supply, a contact of a device that carries no signal
+    bool hidden = false;
 
     // the name as drawn (A4 / SDA · temp); the name identifies the port
     QString label() const;
@@ -123,6 +128,8 @@ struct ArchElementPlace {
     bool names = true;
     // drawn mirrored left to right: its wires are shorter so (no port point in the file)
     bool mirrored = false;
+    // a part of the circuit in the Devices view: placed as ever, not shown
+    bool hidden = false;
     // described by another architecture
     bool system() const;
     bool board() const;
@@ -161,6 +168,28 @@ struct ArchWirePlace {
     bool dataLink = false;
     // absolute: where the routes of its net branch on this one, each drawn once
     QList<QPointF> branches;
+    // not of the view: it has no route
+    bool hidden = false;
+};
+
+// the Devices view joins two contacts of a net that runs through the circuit by one line, routed
+// as a wire of no stored bends and stored nowhere (EDIT-ARCH-36)
+struct ArchNetLink {
+    // an element and its port
+    struct Contact {
+        QString element;
+        QString port;
+        QString text() const { return element + "." + port; }
+    };
+    Contact from;
+    Contact to;
+    // the ids of the parts in series on its way
+    QStringList through;
+    // a wire of the circuit it stands for
+    QString wire;
+    QPolygonF route;
+    // as of a wire
+    QList<QPointF> branches;
 };
 
 // the file as it is, what it leaves out placed for the display only; the definitions
@@ -172,8 +201,9 @@ public:
     // fitToText: grow a block with stored geometry to its texts (for a bake or an edit that
     // persists the drawn size); by default a stored block keeps its stored size, the texts
     // fit into it, so a font change moves nothing (as the HSM screen stores its geometry)
+    // view: what is shown; a block has one place and one size in both
     explicit ArchLayout(const Cyberiada::Document* document, const ArchMetrics& metrics = ArchMetrics(),
-                        bool fitToText = false);
+                        bool fitToText = false, ArchView view = ArchView::Circuit);
 
     // the platform of the document, not readable when it has no description
     const PlatformDescription& platform() const { return own; }
@@ -209,6 +239,10 @@ public:
     // the junction ids in the document order
     const QStringList& junctionIds() const { return junctionOrder; }
     const QList<ArchWirePlace>& wires() const { return routes; }
+    // of the Devices view
+    const QList<ArchNetLink>& links() const { return netLinks; }
+    // an element, a junction, a wire or a stored port that is not of the view
+    bool hidden(const QString& id) const;
     const ArchCommentPlace* comment(const QString& id) const;
     const ArchWirePlace* wire(const QString& id) const;
 
@@ -231,6 +265,8 @@ private:
     // the part of the left and the right side above the ports: the title band when the rest
     // holds them
     double portsTop(const ArchElementPlace& place, const QSizeF& size) const;
+    // what the Devices view hides, its links with their ends
+    void placeDevices(const Cyberiada::Document* document);
     void placeWires(const Cyberiada::Architecture* architecture);
     // a two-sided element of no stored port point faces its wires
     void orient(const Cyberiada::Architecture* architecture);
@@ -256,7 +292,11 @@ private:
     // the route with the bends its own blocks cover taken out of them
     QPolygonF uncovered(const QPolygonF& route, const QString& source, const QString& target) const;
     // the dots where the routes of a net branch
-    void placeBranches(const QList<int>& nets);
+    struct Line {
+        const QPolygonF* route;
+        QList<QPointF>* branches;
+    };
+    void placeBranches(const QHash<int, QList<Line>>& nets);
 
     // the file the references are relative to
     QString file;
@@ -272,6 +312,9 @@ private:
     QStringList junctionOrder;
     QList<ArchWirePlace> routes;
     QHash<QString, int> routeIndex;
+    QList<ArchNetLink> netLinks;
+    QSet<QString> hiddenWires;
+    QSet<QString> hiddenJunctions;
     // the wires go round the comments too
     QList<ArchCommentPlace> notes;
     QHash<QString, int> noteIndex;

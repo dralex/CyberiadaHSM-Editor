@@ -228,7 +228,7 @@ static void dumpArchPlaces(CyberiadaSMEditorScene* scene, const Cyberiada::Eleme
 			os << "}" << std::endl;
 		}
 		for (const ArchPortPlace& port : place->ports) {
-			if (port.port) continue;
+			if (port.port || port.hidden) continue;
 			os << indent << "Port (virtual): {name: '" << port.name.toStdString() << "', "
 			   << QString("pos: (%1; %2)").arg(sceneNumber(port.pos.x()), sceneNumber(port.pos.y())).toStdString()
 			   << "}" << std::endl;
@@ -258,6 +258,8 @@ static void dumpSceneElement(CyberiadaSMEditorScene* scene, Cyberiada::Element* 
 {
 	Cyberiada::ID id = element->get_id();
 	QGraphicsItem* item = scene->getMap().value(id, NULL);
+	// the view of an architecture leaves it out (EDIT-ARCH-35)
+	if (scene->archLayout() && scene->archLayout()->hidden(QString::fromStdString(id))) return;
 	if (item && element->get_type() != Cyberiada::elementRoot) {
 		QPointF p = item->pos();
 		QRectF r = item->boundingRect();
@@ -289,6 +291,14 @@ static void dumpSceneElement(CyberiadaSMEditorScene* scene, Cyberiada::Element* 
 		for (Cyberiada::ElementList::const_iterator i = children.begin(); i != children.end(); i++) {
 			dumpSceneElement(scene, *i, depth + 1, os);
 		}
+	}
+	if (element->get_type() != Cyberiada::elementArchitecture || !scene->archLayout()) return;
+	for (const ArchNetLink& link : scene->archLayout()->links()) {
+		QStringList points;
+		for (const QPointF& p : link.route) points << QString("(%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y()));
+		os << std::string(size_t(depth + 1) * 2, ' ') << "Link: {from: '" << link.from.text().toStdString() << "', to: '"
+		   << link.to.text().toStdString() << "', through: '" << link.through.join(", ").toStdString() << "', points: ["
+		   << points.join(", ").toStdString() << "]}" << std::endl;
 	}
 }
 

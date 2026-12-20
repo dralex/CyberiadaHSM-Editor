@@ -1,0 +1,6 @@
+# a double click on a link opens the Circuit view with the part it passes selected; a wire drawn in
+# the Devices view ends on a drawn one there
+view devices
+new-wire spare.anode 700,155.5
+double-click 400 52
+delete-selected

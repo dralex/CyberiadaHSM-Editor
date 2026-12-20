@@ -84,6 +84,11 @@ public:
     // an architecture: the drawn geometry and the nets (docs/ARCH.md), null otherwise
     const ArchLayout* archLayout() const { return layoutOfArch.data(); }
     const ArchNets* archNets() const { return netsOfArch.data(); }
+    // the view of the tab, not of the file (EDIT-ARCH-35)
+    ArchView archView() const { return viewOfArch; }
+    void setArchView(ArchView view);
+    // the Circuit view for an item the Devices one hides (EDIT-ARCH-37)
+    void archReveal(const QString& id);
     // the sides of the block, the level or the comment a press at the scene point drags (the
     // CornerFlags bits): the right, the bottom, both at their corner (EDIT-ARCH-28)
     int archResizeSides(const QString& id, const QPointF& point) const;
@@ -180,6 +185,8 @@ public:
     // the document offers the creation tool: an FA one has a subset (EDIT-MODE-7), an
     // architecture none in stage 3 (docs/ARCH.md)
     bool  hasTool(ToolType tool) const;
+    // the view places an element of the type: the Devices one none of the circuit (EDIT-ARCH-35)
+    bool  hasArchElement(const QString& type) const;
     // the mode whose toolbar the document has (document_mode.h)
     QString toolMode() const;
     // the elements a plugin session marks, apart from the selection (EDIT-PLUG-40);
@@ -232,6 +239,7 @@ signals:
     void  openFileRequested(const QString& path);
     // an edit of an architecture refused: the reason (shown at the cursor too)
     void  archEditRefused(const QString& reason);
+    void  archViewChanged();
     // of an element or a level; of a part <board>.<id>
     void  archRenameRequested(const QString& id);
     // a gray part was double clicked: a built-in component, a port on the pin, none of them for a
@@ -343,6 +351,10 @@ private:
     ArchElementItem* archBoardAt(const QPointF& point, ArchBoardBlock* block) const;
     void archPartGesture(const QString& board, const ArchBoardBlock& block);
     QGraphicsPathItem* archPreview = nullptr;
+    // the blocks the view hides, dim while a block is placed, dragged or resized (EDIT-ARCH-37)
+    QGraphicsPathItem* archOutlines = nullptr;
+    void archUpdateOutlines();
+    ArchView viewOfArch = ArchView::Circuit;
     // the highlighting follows the platformLanguage and markupLanguage parameters
     void updateTextLanguages();
     void  addItemsRecursively(QGraphicsItem* parent, Cyberiada::ElementCollection* element);

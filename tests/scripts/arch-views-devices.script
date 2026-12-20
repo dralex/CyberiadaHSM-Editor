@@ -1,0 +1,3 @@
+# the devices with what joins them: no resistor, supply nor the contacts on one; a link for a net
+# through the circuit, to the pin or between two devices; a direct wire with its bends (EDIT-ARCH-36)
+view devices

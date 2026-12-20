@@ -57,7 +57,6 @@ static const char* const PORT_ID_SEPARATOR = ":";
 static const char* const FORMAL_NAME = "\\A[A-Za-z_][A-Za-z0-9_]*\\z";
 static const char* const NUMBER = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
 static const char* const KIND_JUNCTION = "junction";
-static const char* const KIND_PIN = "pin";
 // a boundary port off any net: it takes the kind of what it is wired to
 static const char* const KIND_ANY = "any";
 static const char* const KIND_BOARD = "board";
@@ -146,8 +145,8 @@ bool ArchWireEnd::parse(const QString& text, ArchWireEnd* end)
     return !end->element.isEmpty() && !end->port.isEmpty();
 }
 
-ArchEditor::ArchEditor(CyberiadaSMModel* model, const ArchMetrics& metrics):
-    model(model), metrics(metrics)
+ArchEditor::ArchEditor(CyberiadaSMModel* model, const ArchMetrics& metrics, ArchView view):
+    model(model), metrics(metrics), view(view)
 {
 }
 
@@ -403,10 +402,10 @@ bool ArchEditor::wirable(const QString& a, const QString& b, const QString& volt
     if (a.isEmpty() || b.isEmpty()) return true;
     if (a == KIND_ANY || b == KIND_ANY) return true;
     auto electrical = [](const QString& kind) {
-        return kind == KIND_PIN || kind == PORT_KIND_POWER || kind == PORT_KIND_GROUND || kind == KIND_JUNCTION;
+        return kind == PORT_KIND_PIN || kind == PORT_KIND_POWER || kind == PORT_KIND_GROUND || kind == KIND_JUNCTION;
     };
     if (a == KIND_JUNCTION || b == KIND_JUNCTION) return electrical(a) && electrical(b);
-    if (a == KIND_PIN || b == KIND_PIN) return electrical(a) && electrical(b);
+    if (a == PORT_KIND_PIN || b == PORT_KIND_PIN) return electrical(a) && electrical(b);
     if (a == PORT_KIND_POWER && b == PORT_KIND_POWER) {
         double va = 0, vb = 0;
         QString text;
@@ -1408,7 +1407,7 @@ bool ArchEditor::moveSegment(const QString& wire, int segment, const QPointF& of
         *error = "no wire '" + wire + "'";
         return false;
     }
-    ArchLayout layout(document(), metrics);
+    ArchLayout layout(document(), metrics, false, view);
     const ArchWirePlace* place = layout.wire(wire);
     if (!place) {
         *error = "the wire '" + wire + "' is not drawn";
@@ -1506,7 +1505,7 @@ Cyberiada::Element* ArchEditor::endElement(const ArchWireEnd& end, const End& re
 {
     if (end.atPoint) {
         // the layout of the document as changed so far: a first split moved the wires
-        ArchLayout now(document(), metrics);
+        ArchLayout now(document(), metrics, false, view);
         QPointF on;
         QString wire = wireAt(now, end.point, &on);
         return wire.isEmpty() ? nullptr : splitWire(now, wire, on);
@@ -1524,7 +1523,7 @@ bool ArchEditor::rewire(const QString& wire, bool source, const ArchWireEnd& end
         return false;
     }
     Cyberiada::Connection* connection = static_cast<Cyberiada::Connection*>(element);
-    ArchLayout layout(document(), metrics);
+    ArchLayout layout(document(), metrics, false, view);
     if (end.atPoint && wireAt(layout, end.point) == wire) {
         *error = "a wire does not end on itself";
         return false;
@@ -1576,7 +1575,7 @@ bool ArchEditor::routeAgain(const QStringList& wires, QString* error)
 bool ArchEditor::newWire(const ArchWireEnd& from, const ArchWireEnd& to, const QPolygonF& via, QString* error)
 {
     if (!editable(error)) return false;
-    ArchLayout layout(document(), metrics);
+    ArchLayout layout(document(), metrics, false, view);
     End a, b;
     if (!resolve(layout, from, &a, error) || !resolve(layout, to, &b, error)) return false;
     if (from.atPoint && to.atPoint && QLineF(a.point, b.point).length() < EDIT_EPSILON) {
@@ -1640,7 +1639,7 @@ bool ArchEditor::newComment(const QPointF& at, const QString& body, QString* err
 bool ArchEditor::newJunction(const QPointF& at, QString* error, QString* created)
 {
     if (!editable(error)) return false;
-    ArchLayout layout(document(), metrics);
+    ArchLayout layout(document(), metrics, false, view);
     QPointF on;
     QString wire = wireAt(layout, at, &on);
     if (wire.isEmpty()) {

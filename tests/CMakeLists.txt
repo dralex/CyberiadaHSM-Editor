@@ -1084,6 +1084,19 @@ foreach(case twice unknown pin no-pin capability taken builtin-rename type)
   add_arch_parts_test(ports ${case}-reject ${_glow} none)
 endforeach()
 add_arch_parts_test(ports limit-reject projects/ports/pad-arch.graphml none)
+# the two views of an architecture (EDIT-ARCH-35..37): the Circuit one of a script, the same after
+# the Devices one; what the Devices view draws and its gestures; the refusals
+set(_views diagrams/arch-views.graphml)
+add_arch_parts_test(views read ${_views} arch-views-output.txt)
+add_arch_parts_test(views circuit ${_views} arch-views-output.txt)
+add_arch_parts_test(views devices ${_views} arch-views-devices-output.txt)
+add_arch_parts_test(views gesture ${_views} arch-views-gesture-output.txt)
+add_arch_parts_test(views reveal ${_views} arch-views-reveal-output.txt)
+add_arch_parts_test(views render ${_views} arch-views-render.png IMAGE)
+foreach(case name junction element)
+  add_arch_parts_test(views ${case}-reject ${_views} none)
+endforeach()
+add_arch_parts_test(views hsm-reject diagrams/geometry.graphml none)
 
 foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard
         rewire rewire-itself route delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire

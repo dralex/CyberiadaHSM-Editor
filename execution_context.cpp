@@ -99,8 +99,8 @@ BoardPins::BoardPins(const ArchLayout& layout, const ArchNets& nets, const Platf
             const QString part = str(place.element->get_id());
             const int a = nets.portNet(part, series.first()), b = nets.portNet(part, series.last());
             if (a >= 0 && b >= 0 && a != b) {
-                behind[a] << b;
-                behind[b] << a;
+                behind[a] << qMakePair(b, part);
+                behind[b] << qMakePair(a, part);
             }
         }
         if (place.definition.kind != ELEMENT_KIND_BOARD) continue;
@@ -133,8 +133,29 @@ QList<int> BoardPins::reached(const ArchElementPlace& place, const QString& port
         const int net = found.at(i);
         // a pin ends the way: what is behind it is of its own
         if (pins.contains(net) || isSupply(nets.kind(net))) continue;
-        for (int next : behind.value(net)) {
-            if (!found.contains(next)) found << next;
+        for (const QPair<int, QString>& next : behind.value(net)) {
+            if (!found.contains(next.first)) found << next.first;
+        }
+    }
+    return found;
+}
+
+QList<BoardPins::Joined> BoardPins::joined(const QString& element, const QString& port) const
+{
+    QList<Joined> found;
+    const int start = nets.portNet(element, port);
+    if (start < 0) return found;
+    bool pin = false;
+    for (const BoardPin& p : pins.value(start)) pin |= p.element == element && p.port == port;
+    QSet<int> seen = { start };
+    found << Joined{ start, QStringList() };
+    for (int i = 0; i < found.size(); i++) {
+        const Joined at = found.at(i);
+        if (isSupply(nets.kind(at.net)) || (pins.contains(at.net) && !(pin && i == 0))) continue;
+        for (const QPair<int, QString>& next : behind.value(at.net)) {
+            if (seen.contains(next.first)) continue;
+            seen.insert(next.first);
+            found << Joined{ next.first, at.through + QStringList(next.second) };
         }
     }
     return found;

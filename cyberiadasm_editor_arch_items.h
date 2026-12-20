@@ -249,6 +249,25 @@ private:
     QRectF labelRect() const;
 };
 
+// a line of the Devices view through the circuit: no element, not selected and not edited, its
+// tooltip names what it passes (EDIT-ARCH-36)
+class ArchNetLinkItem: public QGraphicsItem {
+public:
+    ArchNetLinkItem(const ArchNetLink& link, const ArchNets& nets);
+
+    int type() const override { return CyberiadaSMEditorAbstractItem::ArchNetLinkType; }
+    QRectF boundingRect() const override { return bounds; }
+    QPainterPath shape() const override;
+    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
+    const ArchNetLink& place() const { return link; }
+
+private:
+    ArchNetLink link;
+    // of its two ends
+    QList<int> nets;
+    QRectF bounds;
+};
+
 class ArchLevelItem: public ArchItem {
     Q_OBJECT
 public:

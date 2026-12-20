@@ -61,7 +61,7 @@ static const char* const CAPTION_SEPARATOR = " · ";
 static const char* const USES_SEPARATOR = ", ";
 static const char* const KIND_ANY = "any";
 // what a net is, the first one found
-static const char* const NET_KINDS[] = { "usb", "serial", PORT_KIND_GROUND, PORT_KIND_POWER, "pin" };
+static const char* const NET_KINDS[] = { "usb", "serial", PORT_KIND_GROUND, PORT_KIND_POWER, PORT_KIND_PIN };
 // of a power symbol
 static const char* const VOLTAGE_PARAMETER = "voltage";
 
@@ -221,7 +221,7 @@ bool ArchElementPlace::has(const QString& part) const
         (board() && numbered(definition, part));
 }
 
-ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& textMetrics, bool fit):
+ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& textMetrics, bool fit, ArchView view):
     metrics(textMetrics), fitToText(fit)
 {
     const Cyberiada::Architecture* architecture = document ? document->get_architecture() : nullptr;
@@ -247,6 +247,7 @@ ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& t
         junctions.insert(id, (anchor.first < 0 ? QPointF() : places[anchor.first].scene) + anchor.second);
     }
     orient(architecture);
+    if (view == ArchView::Devices) placeDevices(document);
     placeWires(architecture);
 }
 
@@ -817,6 +818,125 @@ QList<double> ArchLayout::joinLines(const QString& wire, int segment) const
     return lines;
 }
 
+static bool isSupply(const QString& kind)
+{
+    return kind == PORT_KIND_POWER || kind == PORT_KIND_GROUND;
+}
+
+void ArchLayout::placeDevices(const Cyberiada::Document* document)
+{
+    const ArchNets nets(document, *this);
+    const BoardPins pins(*this, nets, own);
+    const std::vector<const Cyberiada::Connection*> connections = document->get_architecture()->get_connections();
+    auto idOf = [](const Cyberiada::Element* element) { return QString::fromStdString(element->get_id()); };
+    // a net of a supply; a device powered by a pin of the board is on none: the program switches it
+    QSet<int> supplies;
+    for (const ArchElementPlace& place : places) {
+        for (const ArchPortPlace& port : place.ports) {
+            const int net = nets.portNet(idOf(place.element), port.name);
+            if (!isSupply(nets.kind(net))) continue;
+            const bool source = isSupply(port.definition.kind) && place.definition.kind != ELEMENT_KIND_DEVICE;
+            if (source || pins.pinsOf(net).isEmpty()) supplies.insert(net);
+        }
+    }
+    // the nets of the circuit: the supplies and those of its elements
+    QSet<int> circuit = supplies;
+    for (ArchElementPlace& place : places) {
+        place.hidden = place.known && place.definition.circuit();
+        for (const ArchPortPlace& port : place.ports) {
+            if (place.hidden) circuit.insert(nets.portNet(idOf(place.element), port.name));
+        }
+        // a supply from outside of the diagram
+        if (place.known && place.definition.id == ELEMENT_BOUNDARY && !place.ports.isEmpty()) {
+            place.hidden = supplies.contains(nets.portNet(idOf(place.element), place.ports.first().name));
+        }
+    }
+    QHash<int, QString> wireOf;
+    for (const Cyberiada::Connection* connection : connections) {
+        const QString id = idOf(connection);
+        const int net = nets.connectionNet(id);
+        if (!circuit.contains(net)) continue;
+        hiddenWires.insert(id);
+        if (!wireOf.contains(net)) wireOf.insert(net, id);
+    }
+    for (const QString& id : junctionOrder) {
+        if (circuit.contains(nets.junctionNet(id))) hiddenJunctions.insert(id);
+    }
+    // the contacts of the shown elements on those nets, joined by links: to the pin of a board, of a
+    // net without one to its first contact
+    QHash<int, ArchNetLink::Contact> first;
+    QSet<QString> linked, joinedPins;
+    auto link = [&](const ArchNetLink::Contact& from, const ArchNetLink::Contact& to, const BoardPins::Joined& by) {
+        ArchNetLink made;
+        made.from = from;
+        made.to = to;
+        made.through = by.through;
+        made.wire = wireOf.value(nets.portNet(from.element, from.port));
+        netLinks << made;
+        linked << from.text() << to.text();
+    };
+    for (const ArchElementPlace& place : places) {
+        if (place.hidden || place.element->get_type() != Cyberiada::elementArchElement) continue;
+        for (const ArchPortPlace& port : place.ports) {
+            const ArchNetLink::Contact contact = { idOf(place.element), port.name };
+            const int net = nets.portNet(contact.element, contact.port);
+            if (!circuit.contains(net) || supplies.contains(net) || !nets.wired(contact.element, contact.port)) continue;
+            const QList<BoardPins::Joined> joined = pins.joined(contact.element, contact.port);
+            bool pin = false, found = false;
+            for (const BoardPin& p : pins.pinsOf(net)) pin |= p.element == contact.element && p.port == contact.port;
+            for (const BoardPins::Joined& by : joined) {
+                for (const BoardPin& p : pins.pinsOf(by.net)) {
+                    const ArchNetLink::Contact to = { p.element, p.port };
+                    // two pins are joined once
+                    if (to.text() == contact.text() || (pin && joinedPins.contains(to.text() + contact.text()))) continue;
+                    if (pin) joinedPins << contact.text() + to.text();
+                    link(contact, to, by);
+                    found = true;
+                }
+            }
+            if (pin || found || !pins.supply(place, port.name).isEmpty()) continue;
+            // the parts up to the net of that contact, not to the nearest one it reaches
+            const ArchNetLink::Contact hub = first.value(net);
+            for (const BoardPins::Joined& by : joined) {
+                if (found || hub.element.isEmpty() || by.net != nets.portNet(hub.element, hub.port)) continue;
+                link(contact, hub, by);
+                found = true;
+            }
+            for (const BoardPins::Joined& by : joined) {
+                if (!found && !supplies.contains(by.net)) first.insert(by.net, contact);
+            }
+        }
+    }
+    // a contact with no signal is not shown: of a supply, or with nothing on it beside one that asks
+    // for a pin (the cathode beside the anode)
+    for (ArchElementPlace& place : places) {
+        const QString id = idOf(place.element);
+        const bool asks = std::any_of(place.ports.begin(), place.ports.end(), [](const ArchPortPlace& port) {
+            return !port.definition.requires.isEmpty();
+        });
+        for (ArchPortPlace& port : place.ports) {
+            if (!port.known) continue;
+            const bool supply = isSupply(port.definition.kind);
+            if (place.hidden || place.board()) {
+                port.hidden = place.hidden || supply;
+                continue;
+            }
+            const int net = nets.portNet(id, port.name);
+            const bool drawn = nets.wired(id, port.name) && (!circuit.contains(net) || linked.contains(id + "." + port.name));
+            port.hidden = !drawn && (supply || supplies.contains(net) || !pins.supply(place, port.name).isEmpty() ||
+                                     (asks && port.definition.requires.isEmpty()));
+        }
+    }
+}
+
+bool ArchLayout::hidden(const QString& id) const
+{
+    if (hiddenWires.contains(id) || hiddenJunctions.contains(id)) return true;
+    if (const ArchElementPlace* place = element(id)) return place->hidden;
+    const ArchPortPlace* port = storedPort(id);
+    return port && port->hidden;
+}
+
 void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
 {
     QList<QRectF> blocks;
@@ -828,6 +948,7 @@ void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
             if (!title.isEmpty()) blocks.append(QRectF(band.topLeft(), title));
             continue;
         }
+        if (place.hidden) continue;
         // the text apart: its union with the block would cover the ports beside it
         blocks.append(centredRect(place.scene, place.size));
         QRectF text = metrics.outside ? metrics.outside(place) : QRectF();
@@ -857,7 +978,8 @@ void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
         QString source = QString::fromStdString(connection->source_element_id());
         QString target = QString::fromStdString(connection->target_element_id());
         QPointF from, to;
-        if (endPoint(source, &from) && endPoint(target, &to)) {
+        wire.hidden = hiddenWires.contains(QString::fromStdString(connection->get_id()));
+        if (!wire.hidden && endPoint(source, &from) && endPoint(target, &to)) {
             if (connection->has_polyline()) {
                 // relative to the source, as a transition's (docs/ARCH.md, Opening and the nets)
                 wire.route.append(from);
@@ -885,31 +1007,43 @@ void ArchLayout::placeWires(const Cyberiada::Architecture* architecture)
         routeIndex.insert(QString::fromStdString(connection->get_id()), routes.size());
         routes.append(wire);
     }
+    // the links after the wires; those to one contact are of one net
+    QStringList ends;
+    for (const ArchNetLink& link : netLinks) {
+        auto end = [this](const ArchNetLink::Contact& contact) {
+            const ArchPortPlace* at = port(contact.element, contact.port);
+            return ArchRouteEnd{ element(contact.element)->scene + at->pos, ArchRouter::outward(at->side) };
+        };
+        if (!ends.contains(link.to.text())) ends << link.to.text();
+        drawn.append(ArchRouteWire{ end(link.from), end(link.to), int(connections.size()) + ends.indexOf(link.to.text()) });
+    }
     const QList<QPolygonF> routed = ArchRouter::routes(blocks, drawn);
     for (int i = 0; i < routed.size(); i++) {
-        QPolygonF& route = routes[drawnAt[i]].route;
+        const int link = i - drawnAt.size();
+        QPolygonF& route = link < 0 ? routes[drawnAt[i]].route : netLinks[link].route;
         route = routed[i];
         if (route.size() >= 2) continue;
         // no way round: one bend, as across the side of the source
         const ArchRouteWire& wire = drawn[i];
         route = ArchRouter::orthogonal(QPolygonF() << wire.from.point << wire.to.point, wire.to.out);
     }
-    QList<int> nets;
-    for (int i = 0; i < int(connections.size()); i++) nets.append(root(i));
+    QHash<int, QList<Line>> nets;
+    for (int i = 0; i < int(connections.size()); i++) nets[root(i)].append({ &routes[i].route, &routes[i].branches });
+    for (ArchNetLink& link : netLinks) {
+        nets[int(connections.size()) + ends.indexOf(link.to.text())].append({ &link.route, &link.branches });
+    }
     placeBranches(nets);
 }
 
-void ArchLayout::placeBranches(const QList<int>& nets)
+void ArchLayout::placeBranches(const QHash<int, QList<Line>>& nets)
 {
-    QHash<int, QList<int>> members;
-    for (int i = 0; i < routes.size(); i++) members[nets[i]].append(i);
-    for (const QList<int>& wires : members) {
+    for (const QList<Line>& wires : nets) {
         if (wires.size() < 2) continue;
         // the ways a net's routes leave the point: right, left, down, up
         auto ways = [&](const QPointF& p) {
             bool way[] = { false, false, false, false };
-            for (int w : wires) {
-                const QPolygonF& route = routes[w].route;
+            for (const Line& w : wires) {
+                const QPolygonF& route = *w.route;
                 for (int k = 1; k < route.size(); k++) {
                     const QPointF& a = route[k - 1];
                     const QPointF& b = route[k];
@@ -931,8 +1065,8 @@ void ArchLayout::placeBranches(const QList<int>& nets)
             return count;
         };
         QList<QPointF> done;
-        for (int w : wires) {
-            const QPolygonF& route = routes[w].route;
+        for (const Line& w : wires) {
+            const QPolygonF& route = *w.route;
             // the ends are ports and junctions, drawn with their dots
             for (int k = 1; k + 1 < route.size(); k++) {
                 const QPointF& p = route[k];
@@ -940,7 +1074,7 @@ void ArchLayout::placeBranches(const QList<int>& nets)
                 for (const QPointF& q : done) seen |= QLineF(p, q).length() < PLACE_EPSILON;
                 if (seen || ways(p) < 3) continue;
                 done.append(p);
-                routes[w].branches.append(p);
+                w.branches->append(p);
             }
         }
     }

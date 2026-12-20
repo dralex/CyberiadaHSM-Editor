@@ -1,0 +1,19 @@
+# the gestures on what the Devices view draws: a block moved, its link after it; a wire from a free
+# contact to a pin; the segments of a wire with bends and of a routed one; an element placed
+view devices
+press 59 11
+drag 59 31
+release 59 31
+tool wire
+click 1024 572
+click 590 220
+tool select
+press 500 120
+drag 500 140
+release 500 140
+press 640 155
+drag 640 135
+release 640 135
+tool element button
+click 900 760
+tool select

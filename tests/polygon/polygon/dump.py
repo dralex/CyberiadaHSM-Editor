@@ -407,6 +407,10 @@ ROUTE_LINE = re.compile(r"^( *)Route: \{points: \[([^\]]*)\](?:, [^}]*)?\}$")
 # their pins (a board of a described platform, EDIT-ARCH-32..34)
 BOARD_PART_LINE = re.compile(
     r"^( *)(Component|Timer|New Timer|Port \(board\)): \{(?:id: '(.*?)')?.*\}$")
+# a computed line of the Devices view, between two contacts through the parts of the circuit
+# (EDIT-ARCH-36): of no element
+NET_LINK_LINE = re.compile(
+    r"^ *Link: \{from: '(.*?)', to: '(.*?)', through: '(.*?)', points: \[([^\]]*)\]\}$")
 # a sub-architecture block's reference summary (its name/level/ports, or {none})
 REFERENCE_LINE = re.compile(r"^( *)Reference: \{(.*)\}$")
 POINT_RE = re.compile(r"\(([^;]+); ([^)]+)\)")
@@ -426,6 +430,14 @@ class SubjectLink:
     fragment: str = None
     # (x1, y, x2) per underlined line
     underline: list = field(default_factory=list)
+
+
+@dataclass
+class NetLink:
+    start: str         # element.port
+    end: str
+    through: list      # the ids of the parts in series
+    route: list
 
 
 @dataclass
@@ -483,12 +495,24 @@ class SceneItem:
             yield from child.walk()
 
 
+def parse_net_links(text):
+    """The computed lines of the Devices view, after the items."""
+    links = []
+    for line in text.splitlines():
+        match = NET_LINK_LINE.match(line)
+        if match:
+            start, end, through, points = match.groups()
+            links.append(NetLink(start=start, end=end, through=[p for p in through.split(", ") if p],
+                                 route=[(float(a), float(b)) for a, b in POINT_RE.findall(points)]))
+    return links
+
+
 def parse_scene(text):
     """The `== scene` section: the item tree with absolute geometry."""
     roots = []
     stack = []
     for line in text.splitlines():
-        if not line.strip():
+        if not line.strip() or NET_LINK_LINE.match(line):
             continue
         link = SUBJECT_LINE.match(line)
         if link:
@@ -1102,6 +1126,7 @@ def compare(a_text, b_text, ignore=()):
 class Dump:
     document: Document = None
     scene: list = field(default_factory=list)
+    net_links: list = field(default_factory=list)
     stack: Stack = None
     texts: list = field(default_factory=list)
     # the document text-tab (EDIT-MODE-13..16) when the == text section carries
@@ -1354,6 +1379,7 @@ def parse_dump(text):
         dump.document = parse_document(parts["document"])
     if "scene" in parts:
         dump.scene = parse_scene(parts["scene"])
+        dump.net_links = parse_net_links(parts["scene"])
     if "stack" in parts:
         dump.stack = parse_stack(parts["stack"])
     if "text" in parts:

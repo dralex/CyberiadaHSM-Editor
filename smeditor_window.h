@@ -967,6 +967,8 @@ private:
     QAction* actionArchJunction = nullptr;
     QAction* actionArchLevel = nullptr;
     QAction* actionArchMore = nullptr;
+    QAction* actionDevicesView = nullptr;
+    QAction* actionCircuitView = nullptr;
     QAction* actionNewArchitecture = nullptr;
     QMenu* archMoreMenu = nullptr;
     QLineEdit* archMoreSearch = nullptr;

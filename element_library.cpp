@@ -50,6 +50,7 @@ const char* const BOARD_KIND = "board";
 const char* const PASSIVE_KIND = "passive";
 const char* const SYSTEM_KIND = "system";
 const char* const PIN_KIND = "pin";
+const char* const VIRTUAL_KIND = "virtual";
 
 const char* const KINDS[] = {"board", "device", "passive", "virtual", "system"};
 const char* const PORT_KINDS[] = {"pin", "power", "ground", "usb", "serial", "any"};
@@ -185,6 +186,16 @@ public:
 QString ElementPort::label() const
 {
     return alias.isEmpty() ? name : name + ALIAS_SEPARATOR + alias;
+}
+
+bool ElementDefinition::circuit() const
+{
+    if (ports.isEmpty()) return false;
+    auto supply = [](const ElementPort& port) { return port.kind == PORT_KIND_POWER || port.kind == PORT_KIND_GROUND; };
+    if (kind == VIRTUAL_KIND) return std::all_of(ports.begin(), ports.end(), supply);
+    return kind == PASSIVE_KIND && std::all_of(ports.begin(), ports.end(), [&supply](const ElementPort& port) {
+        return port.kind == PIN_KIND || supply(port);
+    });
 }
 
 const ElementPort* ElementDefinition::port(const QString& name) const
