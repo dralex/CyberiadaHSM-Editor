@@ -352,7 +352,14 @@ if(DEFINED DUMP_GOOD)
   endif()
 endif()
 if(DEFINED IMAGE_GOOD)
-  execute_process(COMMAND ${BATCH_BIN} --compare ${IMAGE_OUT} ${IMAGE_GOOD}
+  # a render compares at a small area tolerance: the glyph rasteriser of the
+  # host FreeType nudges a few edge pixels, so an exact match is not portable
+  # across machines (the geometry is pinned by the bundled font). a real
+  # regression still moves far more than this fraction. override with MAX_DIFF.
+  if(NOT DEFINED MAX_DIFF)
+    set(MAX_DIFF 0.0005)
+  endif()
+  execute_process(COMMAND ${BATCH_BIN} --compare ${IMAGE_OUT} ${IMAGE_GOOD} --max-diff ${MAX_DIFF}
     RESULT_VARIABLE imgdiff)
   if(NOT imgdiff EQUAL 0)
     message(FATAL_ERROR "image ${IMAGE_OUT} differs from the good file ${IMAGE_GOOD}")
