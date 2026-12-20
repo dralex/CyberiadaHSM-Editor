@@ -134,8 +134,17 @@ public:
     static QList<ProgramComponent> components(const Cyberiada::ElementCollection* machine);
     // the component type open to any constant of the program
     static bool isConstants(const QString& type);
+    // the component of the names the author gives the events: START/ ok.CLICK (hsm-to-c D41)
+    static bool isAliases(const QString& type);
+    // the records of a component that are no values of it: type, priority, shared
+    static bool isServiceRecord(const QString& name);
+    // the aliases of a machine with their events, in the order of the document
+    static NamedValues aliases(const Cyberiada::ElementCollection* machine);
     // the body of a component with the value of a parameter; the other text stays as written
     static QString withValue(const QString& body, const QString& name, const QString& value);
+    // the same with a parameter of another name, the value kept, and without the parameter
+    static QString withName(const QString& body, const QString& name, const QString& newName);
+    static QString withoutValue(const QString& body, const QString& name);
 
     static ExecutionContext ofProgram(const PlatformDescription& platform,
                                       const Cyberiada::ElementCollection* machine);

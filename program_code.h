@@ -63,6 +63,16 @@ public:
     // the id of the first element that prints the name in the header of a table: "# t_ms;N"; null
     // for none
     QString                columnElement(const QString& name) const { return columns.value(name); }
+    // the event of a trigger: without its parameters, of an alias the event it names
+    static QString         eventName(const QString& trigger);
+    QString                event(const QString& trigger) const;
+    // the names of the triggers as written, each once, in the order of the document
+    const QStringList&     triggerNames() const { return triggers; }
+    // the elements of the triggers of the name as written, one for each trigger
+    QStringList            triggerElements(const QString& name) const { return triggered.value(name); }
+    // the elements that call a method (timer.every) or a function, one for each text that does
+    QStringList            callElements(const QString& name) const { return called.value(name); }
+    const NamedValues&     aliases() const { return aliasNames; }
     // the component of the constants, nullptr without one
     const ProgramComponent* constants() const { return hasConstants ? &constantLines : nullptr; }
 
@@ -75,9 +85,13 @@ private:
     const CodeLanguage*         language;
     QHash<QString, QString>     names;
     QHash<QString, QString>     columns;
-    // of the triggers, with the first element; those of no part as a whole
+    // of the events of the triggers, with the first element; those of no part as a whole
     QHash<QString, QString>     parts;
     QHash<QString, QString>     events;
+    QStringList                 triggers;
+    QHash<QString, QStringList> triggered;
+    QHash<QString, QStringList> called;
+    NamedValues                 aliasNames;
     QHash<QString, Declaration> declared;
     // the names declared in a function, hidden by one of the program
     QHash<QString, Declaration> local;

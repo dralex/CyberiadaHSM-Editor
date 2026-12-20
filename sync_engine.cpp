@@ -26,8 +26,8 @@
 #include "sync_engine.h"
 #include "arch_edit.h"
 #include "arch_layout.h"
-#include "cyberiada_constants.h"
 #include "cyberiadasm_model.h"
+#include "program_edit.h"
 #include "project_root.h"
 #include "si_units.h"
 
@@ -64,25 +64,6 @@ const QString* valueOf(const NamedValues& values, const QString& name)
         if (value.first == name) return &value.second;
     }
     return nullptr;
-}
-
-// the title of the comment of a component
-QString commentTitle(const QString& id)
-{
-    return QString(CYBERIADA_COMPONENT_NODE_TITLE) + " " + id;
-}
-
-// under the last component of the machine; none when its components have no geometry
-Cyberiada::Rect nextPlace(const Cyberiada::StateMachine* machine)
-{
-    Cyberiada::Rect place;
-    for (const Cyberiada::Element* e : machine->get_children()) {
-        if (!CyberiadaSMModel::isComponentComment(e)) continue;
-        const Cyberiada::Comment* comment = static_cast<const Cyberiada::Comment*>(e);
-        if (comment->has_geometry()) place = comment->get_geometry_rect();
-    }
-    if (place.valid) place.y += place.height + GRID_SPACING_DEFAULT;
-    return place;
 }
 
 } // namespace
@@ -671,18 +652,11 @@ bool SyncEngine::apply(CyberiadaSMModel* model, const ArchMetrics& metrics, cons
         if (element) {
             if (!change.values.isEmpty()) done = model->updateCommentBody(model->elementToIndex(element), body) && done;
             if (!change.name.isEmpty()) {
-                done = model->updateTitle(model->elementToIndex(element), commentTitle(change.name)) && done;
+                done = model->updateTitle(model->elementToIndex(element), ProgramEdit::componentTitle(change.name)) && done;
             }
             continue;
         }
-        Cyberiada::Element* machine = model->idToElement(change.machine);
-        if (!machine || machine->get_type() != Cyberiada::elementSM) {
-            done = false;
-            continue;
-        }
-        Cyberiada::StateMachine* parent = static_cast<Cyberiada::StateMachine*>(machine);
-        Cyberiada::Comment* comment = model->newFormalComment(parent, body.toStdString(), nextPlace(parent));
-        done = comment && model->updateTitle(model->elementToIndex(comment), commentTitle(change.component)) && done;
+        done = ProgramEdit::newComponent(model, change.machine.toStdString(), change.component, body) && done;
     }
     model->endUndoStep();
     return done;

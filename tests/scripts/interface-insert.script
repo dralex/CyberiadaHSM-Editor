@@ -1,0 +1,6 @@
+# the event of the dock (EDIT-PROJ-16): the trigger of the selected transition, its guard and action
+# kept; an internal transition of the selected state; an alias as any other name
+click 300 320
+insert-event ok.LONG
+click 260 190
+insert-event START

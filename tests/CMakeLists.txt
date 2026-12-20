@@ -651,8 +651,11 @@ add_elements_test(elements-project elements/project/CYBERIADA.md ../elements)
 # file, the broken ones with their findings (EDIT-PROJ-10, EDIT-PLUG-67); what the active program or
 # architecture sees (EDIT-PROJ-13)
 function(add_platforms_test name input)
-  cmake_parse_arguments(P "CONTEXT" "" "PATHS;PLUGINS" ${ARGN})
+  cmake_parse_arguments(P "CONTEXT" "SCRIPT" "PATHS;PLUGINS" ${ARGN})
   set(_vars)
+  if(P_SCRIPT)
+    list(APPEND _vars -DSCRIPT=${P_SCRIPT})
+  endif()
   if(P_PATHS)
     string(REPLACE ";" "|" _paths "${P_PATHS}")
     list(APPEND _vars "-DPLATFORM_PATH=${_paths}")
@@ -721,6 +724,46 @@ add_project_test(check projects/findings/CYBERIADA.md)
 add_project_test(program projects/findings/box.graphml)
 add_project_test(none diagrams/hierarchy.graphml)
 
+# the events and the methods of a program, the aliases and their edits (EDIT-PROJ-16..18); the uses
+# in --dump-context
+set(_instrument projects/interface/instrument.graphml)
+add_platforms_test(interface-context ${_instrument} CONTEXT PATHS platforms/good)
+add_platforms_test(interface-aliases ${_instrument} CONTEXT PATHS platforms/good
+                   SCRIPT scripts/interface-edit.script)
+function(add_interface_test name input good)
+  if(name MATCHES "reject$")
+    set(_result -DEXPECTED=4)
+  else()
+    set(_result -DEXPECTED=0 -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/interface-${name}.out
+                -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/${good})
+  endif()
+  set(_script)
+  if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/interface-${name}.script)
+    set(_script -DSCRIPT=scripts/interface-${name}.script)
+  endif()
+  add_test(NAME interface-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${input}
+      -DELEMENT_PATH=../elements
+      -DPLATFORM_PATH=platforms/good
+      ${_script}
+      ${_result}
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(interface-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+add_interface_test(read ${_instrument} interface-output.txt)
+add_interface_test(edit ${_instrument} interface-edit-output.txt)
+add_interface_test(insert ${_instrument} interface-insert-output.txt)
+add_interface_test(undo ${_instrument} interface-output.txt)
+add_interface_test(remove projects/interface/logger.graphml interface-remove-output.txt)
+foreach(case identifier reserved module listed twice alias event rename unknown none method)
+  add_interface_test(${case}-reject ${_instrument} none)
+endforeach()
+
 # F7 and Check Project (EDIT-PROJ-6, EDIT-PROJ-13, EDIT-ARCH-15, EDIT-MODE-9): a case per rule in
 # projects/faults/, nothing in projects/box/; an edited tab; refused without a platform or a project
 function(add_check_test name input)
@@ -757,6 +800,8 @@ add_check_test(ports projects/ports/faulty-arch.graphml)
 add_check_test(wire diagrams/arch-semaphore.graphml)
 add_check_test(program projects/faults/events.graphml)
 add_check_test(typed projects/faults/typed.graphml)
+add_check_test(aliases projects/faults/aliases.graphml)
+add_check_test(interface projects/interface/CYBERIADA.md)
 add_check_test(automaton projects/faults/automaton.graphml)
 add_check_test(edited projects/box/box-arch.graphml)
 add_check_test(unsaved diagrams/hierarchy.graphml)
@@ -2315,7 +2360,7 @@ function(_cyb_test_area name out)
     set(area git)
   elseif(tok MATCHES "^(plugin|plugins)$")
     set(area plugin)
-  elseif(tok MATCHES "^(project|elements|platforms|context)$")
+  elseif(tok MATCHES "^(project|elements|platforms|context|interface)$")
     set(area project)
   elseif(tok MATCHES "^(check|checks)$")
     set(area check)

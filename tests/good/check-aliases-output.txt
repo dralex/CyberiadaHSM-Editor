@@ -1,0 +1,13 @@
+== check
+[c3] error PROG-5 '1ST' is not a C identifier
+[c3] error PROG-5 the name 'ANY' is reserved
+[c3] error PROG-5 'TIME_TICK' is an event of timer
+[c3] error PROG-5 'STOP' is listed in events/ of serial
+[c3] error PROG-5 the alias 'BOTH' names one event
+[c3] error PROG-5 'AGAIN' is the alias of an alias, 'GO'
+[c3] error PROG-5 the alias 'LATE' of TIMER_ELAPSE: nothing of the platform ArduinoUno raises the event: TIMER_ELAPSED?; one typed in is listed in events/ of serial
+[c3] error PROG-5 the alias 'PUSHED' of ok.PUSH: the part 'ok' (button) has no event 'PUSH'
+[c3] error PROG-5 the alias 'LOST' of key.CLICK: the program has no part 'key'
+[c4] error PROG-5 the alias 'GO' is given twice
+[c4] warning PROG-5 no trigger uses the alias 'UNUSED'
+[idle] error PROG-3 ok.PRESS: the part 'ok' (button) has no event 'PRESS'

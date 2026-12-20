@@ -44,6 +44,7 @@
 #include "data_table_model.h"
 #include "code_editor.h"
 #include "code_highlighter.h"
+#include "program_events.h"
 #include "markdown_importer.h"
 #include "markdown_objects.h"
 #include "markdown_outline_model.h"
@@ -61,6 +62,7 @@
 #include "settings_manager.h"
 #include "element_library.h"
 #include "execution_context.h"
+#include "program_interface.h"
 #include "platform_catalog.h"
 #include "project_model.h"
 #include "project_root.h"
@@ -958,16 +960,37 @@ void dumpElements(EditorDocument* doc, std::ostream& os)
 	}
 }
 
-static void dumpComponent(const PlatformComponent& c, const QString& indent, const QString& owner, std::ostream& os)
+// aliases=START uses=2 of a name in the programs; of an architecture each with its program, aliases=lamp:START
+static QString usesText(const QList<ProgramInterface>& programs, const QString& name)
+{
+	QStringList aliases, counts;
+	int own = 0;
+	for (const ProgramInterface& program: programs) {
+		const InterfaceRow* row = program.row(name);
+		if (!row) continue;
+		for (const InterfaceUse& use: row->uses) {
+			const QString prefix = use.program.isEmpty() ? QString() : use.program + ":";
+			for (const QString& alias: use.aliases) aliases << prefix + alias;
+			if (prefix.isEmpty()) own += use.elements.size();
+			else if (!use.elements.isEmpty()) counts << prefix + QString::number(use.elements.size());
+		}
+	}
+	if (own) counts << QString::number(own);
+	return (aliases.isEmpty() ? QString() : " aliases=" + aliases.join(",")) +
+		(counts.isEmpty() ? QString() : " uses=" + counts.join(","));
+}
+
+static void dumpComponent(const PlatformComponent& c, const QString& indent, const QString& owner, std::ostream& os,
+						  const QList<ProgramInterface>& programs = QList<ProgramInterface>())
 {
 	for (const PlatformEvent& e: c.events) {
-		os << QString(indent + "event " + owner + e.name).toStdString() << std::endl;
+		os << QString(indent + "event " + owner + e.name + usesText(programs, owner + e.name)).toStdString() << std::endl;
 	}
 	for (const PlatformMethod& m: c.methods) {
 		const QString prefix = owner.isEmpty() && m.object ? c.name + "." : owner;
 		QString row = indent + "method " + prefix + m.signature();
 		if (!m.returns.isEmpty()) row += " -> " + m.returns;
-		os << row.toStdString() << std::endl;
+		os << QString(row + usesText(programs, prefix + m.name)).toStdString() << std::endl;
 	}
 }
 
@@ -1054,13 +1077,28 @@ void dumpPlatforms(EditorDocument* doc, std::ostream& os)
 	}
 }
 
-static void dumpInstances(const ExecutionContext& context, std::ostream& os)
+static void dumpInstances(const ExecutionContext& context, const QList<ProgramInterface>& programs, std::ostream& os)
 {
 	for (const ContextInstance& i: context.instances()) {
 		QString row = QString(i.builtin ? "builtin " : "instance ") + i.id + " " + i.type;
 		if (!i.title.isEmpty()) row += " " + quotedText(i.title);
 		os << QString(row + valuesText(i.values)).toStdString() << std::endl;
-		dumpComponent(i.driver, "  ", i.id + ".", os);
+		dumpComponent(i.driver, "  ", i.id + ".", os, programs);
+	}
+}
+
+// the rows of a group: the aliases with their events, the unknown names with the nearest ones
+static void dumpRows(const ProgramInterface& program, InterfaceGroup::Kind kind, const QString& head, const QString& event,
+					 std::ostream& os)
+{
+	for (const InterfaceGroup& group: program.groups()) {
+		if (group.kind != kind) continue;
+		for (const InterfaceRow& row: group.rows) {
+			QString text = head + row.name;
+			if (!row.event.isEmpty()) text += event + row.event;
+			for (const InterfaceUse& use: row.uses) text += " uses=" + QString::number(use.elements.size());
+			os << text.toStdString() << std::endl;
+		}
 	}
 }
 
@@ -1070,27 +1108,47 @@ void dumpContext(EditorDocument* doc, std::ostream& os)
 	const Cyberiada::LocalDocument* document = diagram ? diagram->model()->rootDocument() : nullptr;
 	const PlatformDescription platform = document ?
 		ExecutionContext::platformOf(document, diagram->baseFile()) : PlatformDescription();
-	if (!platform.readable) {
-		os << "(none)" << std::endl;
-		return;
+	if (!platform.readable) os << "(none)" << std::endl;
+	if (!document) return;
+	const bool architecture = document->is_architecture();
+	if (architecture && !platform.readable) return;
+	const Cyberiada::ConstStateMachineList machines = architecture ? Cyberiada::ConstStateMachineList()
+																   : document->get_state_machines();
+	const CodeLanguage* language = CodeStyle::instance().find(
+		QString::fromStdString(document->meta().get_string(METAINFORMATION_KEY_PLATFORM_LANGUAGE)));
+	QList<ProgramInterface> programs;
+	for (const Cyberiada::StateMachine* machine: machines) {
+		programs << ProgramInterface::ofProgram(platform, machine, language);
 	}
-	os << QString("platform " + platform.id + " " + platform.language).toStdString() << std::endl;
-	for (const PlatformComponent& module: platform.modules) {
-		os << QString("module " + module.name + (module.inputEvents ? " input-events" : "")).toStdString() << std::endl;
-		dumpComponent(module, "  ", QString(), os);
+	if (platform.readable) {
+		os << QString("platform " + platform.id + " " + platform.language).toStdString() << std::endl;
+		QStringList typed;
+		for (const Cyberiada::StateMachine* machine: machines) typed += ProgramEvents(platform, machine).typed();
+		typed.removeDuplicates();
+		for (const PlatformComponent& module: platform.modules) {
+			os << QString("module " + module.name + (module.inputEvents ? " input-events" : "")).toStdString() << std::endl;
+			dumpComponent(module, "  ", QString(), os, programs);
+			if (!module.inputEvents) continue;
+			for (const QString& name: typed) {
+				os << QString("  typed " + name + usesText(programs, name)).toStdString() << std::endl;
+			}
+		}
 	}
-	if (document->is_architecture()) {
+	if (architecture) {
 		const ArchLayout* layout = diagram->scene()->archLayout();
 		const ArchNets* nets = diagram->scene()->archNets();
-		if (layout && nets) dumpInstances(ExecutionContext::ofArchitecture(platform, *layout, *nets), os);
+		if (layout && nets) dumpInstances(ExecutionContext::ofArchitecture(platform, *layout, *nets), programs, os);
 		return;
 	}
-	const Cyberiada::ConstStateMachineList machines = document->get_state_machines();
+	int i = 0;
 	for (const Cyberiada::StateMachine* machine: machines) {
+		const QList<ProgramInterface> program = programs.mid(i++, 1);
 		if (machines.size() > 1) {
 			os << "machine " << machine->get_id() << " "
 			   << quotedText(QString::fromStdString(machine->get_name())).toStdString() << std::endl;
 		}
-		dumpInstances(ExecutionContext::ofProgram(platform, machine), os);
+		dumpRows(program.first(), InterfaceGroup::Aliases, "alias ", " ", os);
+		if (platform.readable) dumpInstances(ExecutionContext::ofProgram(platform, machine), program, os);
+		dumpRows(program.first(), InterfaceGroup::Unknown, "unknown ", " nearest=", os);
 	}
 }

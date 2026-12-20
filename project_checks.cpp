@@ -47,18 +47,12 @@ const char* const SEVERITY_INFO = "info";
 const char* const KIND_JUNCTION = "junction";
 // a junction joins at least
 const int         JUNCTION_WIRES = 2;
-// the triggers of any event and of an event of no handler (PNST 1044)
-const char* const EVENT_ANY = "ANY";
-const char* const EVENT_UNKNOWN = "UNKNOWN";
 const char* const FILE_RULE = "graphml-read";
 const char* const PLATFORM_RULE = "platform-json";
 // a program and its architecture
 const char* const RULE_SYNC = "PROG-4";
-// the record of a module listing the events typed in, its separators (hsm-to-c D37)
-const char* const RECORD_EVENTS = "events";
-const char* const EVENT_SEPARATORS = "[\\s,]+";
-// the least likeness of the nearest event to a misspelt one
-const double      NEAREST_RATIO = 0.8;
+// the names the author gives the events
+const char* const RULE_ALIAS = "PROG-5";
 
 inline QString str(const std::string& s)
 {
@@ -87,39 +81,6 @@ QString pinsText(const QList<BoardPin>& pins)
     QStringList texts;
     for (const BoardPin& pin : pins) texts << pin.text();
     return texts.join(", ");
-}
-
-// the edit distance of two names
-int editDistance(const QString& a, const QString& b)
-{
-    QVector<int> row(b.size() + 1);
-    for (int j = 0; j <= b.size(); j++) row[j] = j;
-    for (int i = 1; i <= a.size(); i++) {
-        int diagonal = row[0];
-        row[0] = i;
-        for (int j = 1; j <= b.size(); j++) {
-            const int above = row[j];
-            row[j] = std::min({row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] == b[j - 1] ? 0 : 1)});
-            diagonal = above;
-        }
-    }
-    return row[b.size()];
-}
-
-// the known event of the closest spelling, empty when none is close
-QString nearestEvent(const QString& event, const QStringList& known)
-{
-    QString best;
-    double bestLikeness = NEAREST_RATIO;
-    for (const QString& name : known) {
-        const int longest = std::max(event.size(), name.size());
-        const double likeness = longest ? 1.0 - double(editDistance(event, name)) / longest : 0.0;
-        if (likeness >= bestLikeness && (best.isEmpty() || likeness > bestLikeness)) {
-            best = name;
-            bestLikeness = likeness;
-        }
-    }
-    return best;
 }
 
 // the triggers of a machine with their elements
@@ -810,10 +771,15 @@ void ProjectChecks::program(const Cyberiada::Document* document)
         return;
     }
     const PlatformDescription platform = ExecutionContext::platformOf(document, file);
-    if (!described(platform, document)) return;
+    const bool known = described(platform, document);
     for (const Cyberiada::StateMachine* machine : document->get_state_machines()) {
+        if (!known) {
+            aliases(ProgramEvents(PlatformDescription(), machine), machine, false);
+            continue;
+        }
         for (const ProgramComponent& c : ExecutionContext::components(machine)) {
-            if (platform.module(c.type) || platform.driver(c.type) || ExecutionContext::isConstants(c.type)) continue;
+            if (platform.module(c.type) || platform.driver(c.type) || ExecutionContext::isConstants(c.type) ||
+                ExecutionContext::isAliases(c.type)) continue;
             report("PROG-2", SEVERITY_ERROR, c.element,
                    c.type.isEmpty() ? tr("the component '%1' has no type/").arg(c.id)
                                     : tr("the platform %1 has no component type '%2'").arg(platform.id, c.type));
@@ -822,59 +788,76 @@ void ProjectChecks::program(const Cyberiada::Document* document)
     }
 }
 
+QString ProjectChecks::eventProblem(const ProgramEvents& events, const QString& event)
+{
+    const QString id = event.section('.', 0, 0), name = event.section('.', 1);
+    switch (events.source(event)) {
+    case ProgramEvents::raised:
+        break;
+    case ProgramEvents::noPart:
+        return tr("%1: the program has no part '%2'").arg(event, id);
+    case ProgramEvents::noEvent:
+        return tr("%1: the part '%2' (%3) has no event '%4'").arg(event, id, events.context().instance(id)->type, name);
+    case ProgramEvents::nobody: {
+        QString message = tr("%1: nothing of the platform %2 raises the event").arg(event, events.context().platform().id);
+        const QString nearest = events.nearest(event);
+        if (!nearest.isEmpty()) message += ": " + nearest + "?";
+        if (!events.readers().isEmpty()) {
+            message += "; " + tr("one typed in is listed in events/ of %1").arg(events.readers().join(", "));
+        }
+        return message;
+    }
+    }
+    return QString();
+}
+
 void ProjectChecks::events(const PlatformDescription& platform, const Cyberiada::StateMachine* machine)
 {
-    const ExecutionContext context = ExecutionContext::ofProgram(platform, machine);
+    const ProgramEvents known(platform, machine);
+    aliases(known, machine, true);
+    QStringList names;
+    for (const QPair<QString, QString>& alias : known.aliases()) names << alias.first;
     Uses uses;
     uses.collect(machine);
-    // the events typed in: events/ of a module reading them (hsm-to-c D37)
-    QStringList readers, typed, known;
-    for (const PlatformComponent& m : platform.modules) {
-        if (m.inputEvents) readers << m.name;
-        for (const PlatformEvent& e : m.events) known << e.name;
-    }
-    const QRegularExpression separators(EVENT_SEPARATORS);
-    for (const ProgramComponent& c : ExecutionContext::components(machine)) {
-        if (!readers.contains(c.type)) continue;
-        for (const auto& value : c.values) {
-            if (value.first != RECORD_EVENTS) continue;
-            // split without the flag: Qt 5.12 has no Qt::SkipEmptyParts, 5.15 deprecates the other
-            for (const QString& name : value.second.split(separators)) {
-                if (!name.isEmpty()) typed << name;
-            }
-        }
-    }
-    for (const ContextInstance& i : context.instances()) {
-        for (const PlatformEvent& e : i.driver.events) known << i.id + '.' + e.name;
-    }
-    known += typed;
     for (const auto& trigger : uses.triggers) {
-        // the parameters of the event are its own matter
-        const QString event = trigger.first.section('(', 0, 0).trimmed();
-        if (event.isEmpty() || event == EVENT_ANY || event == EVENT_UNKNOWN) continue;
-        const int dot = event.indexOf('.');
-        if (dot >= 0) {
-            const QString id = event.left(dot), name = event.mid(dot + 1);
-            const ContextInstance* instance = context.instance(id);
-            if (!instance) {
-                report("PROG-3", SEVERITY_ERROR, trigger.second, tr("%1: the program has no part '%2'").arg(event, id));
-            } else if (!instance->driver.raises(name)) {
-                report("PROG-3", SEVERITY_ERROR, trigger.second,
-                       tr("%1: the part '%2' (%3) has no event '%4'").arg(event, id, instance->type, name));
+        // the parameters of the event are its own matter, an alias is told by its own rule
+        const QString event = ProgramCode::eventName(trigger.first);
+        if (ProgramEvents::isSpecial(event) || names.contains(event)) continue;
+        const QString problem = eventProblem(known, event);
+        if (!problem.isEmpty()) report("PROG-3", SEVERITY_ERROR, trigger.second, problem);
+    }
+}
+
+// the names of the events the author gives; described: the events of the platform are known
+void ProjectChecks::aliases(const ProgramEvents& events, const Cyberiada::StateMachine* machine, bool described)
+{
+    const NamedValues all = events.aliases();
+    if (all.isEmpty()) return;
+    QStringList names, used, seen;
+    for (const QPair<QString, QString>& alias : all) names << alias.first;
+    Uses uses;
+    uses.collect(machine);
+    for (const auto& trigger : uses.triggers) used << ProgramCode::eventName(trigger.first);
+    for (const ProgramComponent& c : ExecutionContext::components(machine)) {
+        if (!ExecutionContext::isAliases(c.type)) continue;
+        for (const QPair<QString, QString>& alias : c.values) {
+            const QString& name = alias.first;
+            if (ExecutionContext::isServiceRecord(name)) continue;
+            const QStringList named = ProgramEvents::eventsOf(alias.second);
+            QString problem = events.aliasProblem(name, name);
+            if (problem.isEmpty() && seen.contains(name)) problem = tr("the alias '%1' is given twice").arg(name);
+            else if (problem.isEmpty() && named.size() != 1) problem = tr("the alias '%1' names one event").arg(name);
+            else if (problem.isEmpty() && names.contains(named.first())) {
+                problem = tr("'%1' is the alias of an alias, '%2'").arg(name, named.first());
+            } else if (problem.isEmpty() && described) {
+                problem = eventProblem(events, named.first());
+                if (!problem.isEmpty()) problem = tr("the alias '%1' of %2").arg(name, problem);
             }
-            continue;
-        }
-        const bool raised = typed.contains(event) ||
-            std::any_of(platform.modules.begin(), platform.modules.end(),
-                        [&event](const PlatformComponent& m) { return m.raises(event); });
-        if (!raised) {
-            QString message = tr("%1: nothing of the platform %2 raises the event").arg(event, platform.id);
-            const QString nearest = nearestEvent(event, known);
-            if (!nearest.isEmpty()) message += ": " + nearest + "?";
-            if (!readers.isEmpty()) {
-                message += "; " + tr("one typed in is listed in events/ of %1").arg(readers.join(", "));
+            if (!problem.isEmpty()) report(RULE_ALIAS, SEVERITY_ERROR, c.element, problem);
+            else if (!used.contains(name)) {
+                report(RULE_ALIAS, SEVERITY_WARNING, c.element, tr("no trigger uses the alias '%1'").arg(name));
             }
-            report("PROG-3", SEVERITY_ERROR, trigger.second, message);
+            seen << name;
         }
     }
 }

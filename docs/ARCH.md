@@ -1011,18 +1011,19 @@ they run.
 | `new-alias <name> <event> [uses=no]` | Add Alias...; `uses=no` leaves the triggers |
 | `rename-alias <name> <new name>`, `set-alias <name> <event>`, `delete-alias <name>` | Rename, Change Event..., Delete |
 
-`--dump-context` (`== context`) adds the aliases, the names of `events/` and, where there are any, the uses:
+`--dump-context` (`== context`) adds the aliases, the names of `events/`, the unknown ones and, where there are
+any, the uses; without a described platform `(none)` and the aliases:
 
 ```
-alias START ok.CLICK uses=1
-instance ok button pin="7"
-  event ok.CLICK aliases=START
-  event ok.LONG
 module clock
   event TIME_TICK_1S uses=1
 module serial input-events
   typed STOP uses=1
-unknown TIMER_TICK_1S uses=1 nearest=TIME_TICK_1S
+alias START ok.CLICK uses=1
+instance ok button pin="7"
+  event ok.CLICK aliases=START
+  event ok.LONG
+unknown TIMER_TICK_1S nearest=TIME_TICK_1S uses=1
 ```
 
 Implementation: `ProgramInterface` (`program_interface.h`) is a value without a GUI, `ProgramCode` counts the

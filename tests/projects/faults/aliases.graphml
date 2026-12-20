@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="graph" attr.name="name" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dStateMachine" for="graph" attr.name="stateMachine" attr.type="string"/>
+  <key id="dGeometry" for="graph" attr.name="geometry"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <key id="dGeometry" for="edge" attr.name="geometry"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <graph id="G0" edgedefault="directed">
+    <data key="dStateMachine"/>
+    <data key="dName">Aliases</data>
+    <data key="dGeometry">
+      <rect x="0" y="0" width="760" height="420"/>
+    </data>
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">standardVersion/ 1.0
+
+name/ The aliases
+
+platform/ ArduinoUno
+
+platformLanguage/ C
+</data>
+    </node>
+    <node id="c1">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT ok</data>
+      <data key="dData">type/ button
+
+pin/ 7</data>
+      <data key="dGeometry"><rect x="20" y="20" width="180" height="70"/></data>
+    </node>
+    <node id="c2">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT serial</data>
+      <data key="dData">type/ serial
+
+events/ STOP</data>
+      <data key="dGeometry"><rect x="20" y="110" width="180" height="70"/></data>
+    </node>
+    <node id="c3">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT aliases</data>
+      <data key="dData">type/ aliases
+
+GO/ ok.CLICK
+
+1ST/ ok.CLICK
+
+ANY/ ok.CLICK
+
+TIME_TICK/ ok.CLICK
+
+STOP/ ok.CLICK
+
+BOTH/ ok.CLICK ok.LONG
+
+AGAIN/ GO
+
+LATE/ TIMER_ELAPSE
+
+PUSHED/ ok.PUSH
+
+LOST/ key.CLICK</data>
+      <data key="dGeometry"><rect x="20" y="200" width="180" height="70"/></data>
+    </node>
+    <node id="c4">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_COMPONENT others</data>
+      <data key="dData">type/ aliases
+
+GO/ ok.LONG
+
+UNUSED/ ok.UP</data>
+      <data key="dGeometry"><rect x="20" y="290" width="180" height="70"/></data>
+    </node>
+    <node id="init">
+      <data key="dVertex">initial</data>
+      <data key="dGeometry"><point x="260" y="40"/></data>
+    </node>
+    <node id="idle">
+      <data key="dName">Idle</data>
+      <data key="dData">LATE/
+
+PUSHED/
+
+ok.PRESS/</data>
+      <data key="dGeometry"><rect x="240" y="90" width="260" height="160"/></data>
+    </node>
+    <edge id="t0" source="init" target="idle"/>
+    <edge id="t1" source="idle" target="idle">
+      <data key="dData">GO/</data>
+    </edge>
+  </graph>
+</graphml>

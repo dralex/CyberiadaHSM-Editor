@@ -35,6 +35,9 @@ namespace {
 const char* const TYPE_PARAMETER = "type";
 const char* const TITLE_PARAMETER = "name";
 const char* const CONSTANTS_TYPE = "constants";
+const char* const ALIASES_TYPE = "aliases";
+// the records of hsmd a component may have beside its own
+const char* const SERVICE_RECORDS[] = { TYPE_PARAMETER, "priority", "shared" };
 
 inline QString str(const std::string& s)
 {
@@ -46,6 +49,37 @@ const QRegularExpression& blankLine()
 {
     static const QRegularExpression blank("\\r?\\n[ \\t]*\\r?\\n");
     return blank;
+}
+
+// a record of a body: its block, the line breaks around it aside
+struct BodyRecord {
+    QString name;
+    int     first = 0;
+    int     last = 0;
+    // of the block, before the blank line
+    int     end = 0;
+};
+
+QList<BodyRecord> bodyRecords(const QString& body)
+{
+    QList<BodyRecord> records;
+    for (int begin = 0; begin <= body.size();) {
+        const QRegularExpressionMatch blank = blankLine().match(body, begin);
+        const int end = blank.hasMatch() ? blank.capturedStart() : body.size();
+        BodyRecord r;
+        const QString block = body.mid(begin, end - begin);
+        const int slash = block.indexOf('/');
+        r.name = slash < 0 ? QString() : block.left(slash).trimmed();
+        r.first = begin;
+        r.last = end;
+        while (r.first < r.last && body.at(r.first).isSpace()) r.first++;
+        while (r.last > r.first && body.at(r.last - 1).isSpace()) r.last--;
+        r.end = end;
+        records << r;
+        if (!blank.hasMatch()) break;
+        begin = blank.capturedEnd();
+    }
+    return records;
 }
 
 NamedValues bodyValues(const QString& body)
@@ -280,27 +314,59 @@ bool ExecutionContext::isConstants(const QString& type)
     return type == CONSTANTS_TYPE;
 }
 
+bool ExecutionContext::isAliases(const QString& type)
+{
+    return type == ALIASES_TYPE;
+}
+
+bool ExecutionContext::isServiceRecord(const QString& name)
+{
+    return std::any_of(std::begin(SERVICE_RECORDS), std::end(SERVICE_RECORDS),
+                       [&name](const char* record) { return name == record; });
+}
+
+NamedValues ExecutionContext::aliases(const Cyberiada::ElementCollection* machine)
+{
+    NamedValues list;
+    for (const ProgramComponent& c : components(machine)) {
+        if (!isAliases(c.type)) continue;
+        for (const QPair<QString, QString>& value : c.values) {
+            if (!isServiceRecord(value.first)) list << value;
+        }
+    }
+    return list;
+}
+
+QString ExecutionContext::withName(const QString& body, const QString& name, const QString& newName)
+{
+    for (const BodyRecord& r : bodyRecords(body)) {
+        if (r.name == name) return body.left(r.first) + newName + body.mid(body.indexOf('/', r.first));
+    }
+    return body;
+}
+
+QString ExecutionContext::withoutValue(const QString& body, const QString& name)
+{
+    const QList<BodyRecord> records = bodyRecords(body);
+    for (int i = 0; i < records.size(); i++) {
+        const BodyRecord& r = records.at(i);
+        if (r.name != name) continue;
+        // the last one goes with the blank line before it
+        if (i > 0 && i == records.size() - 1) return body.left(records.at(i - 1).last) + body.mid(r.last);
+        return body.left(r.first) + body.mid(i == records.size() - 1 ? r.last : records.at(i + 1).first);
+    }
+    return body;
+}
+
 QString ExecutionContext::withValue(const QString& body, const QString& name, const QString& value)
 {
     const QString line = name + "/ " + value;
     // where a new line goes: the title after the type, another one to the end
     int after = -1;
-    for (int begin = 0; begin <= body.size();) {
-        const QRegularExpressionMatch blank = blankLine().match(body, begin);
-        const int end = blank.hasMatch() ? blank.capturedStart() : body.size();
-        const QString block = body.mid(begin, end - begin);
-        const int slash = block.indexOf('/');
-        const QString found = slash < 0 ? QString() : block.left(slash).trimmed();
-        if (found == name) {
-            // the line breaks around the block stay
-            int first = begin, last = end;
-            while (first < last && body.at(first).isSpace()) first++;
-            while (last > first && body.at(last - 1).isSpace()) last--;
-            return body.left(first) + line + body.mid(last);
-        }
-        if (found == TYPE_PARAMETER && name == TITLE_PARAMETER) after = end;
-        if (!blank.hasMatch()) break;
-        begin = blank.capturedEnd();
+    for (const BodyRecord& r : bodyRecords(body)) {
+        // the line breaks around the block stay
+        if (r.name == name) return body.left(r.first) + line + body.mid(r.last);
+        if (r.name == TYPE_PARAMETER && name == TITLE_PARAMETER) after = r.end;
     }
     if (body.trimmed().isEmpty()) return line;
     if (after < 0) {

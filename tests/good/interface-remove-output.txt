@@ -1,0 +1,18 @@
+== document
+LocalDocument: {Document: {id: '', name: 'The logger', geometry format: qt, meta: {standard version: '1.0', name: 'The logger', platform: 'ArduinoUno', platformLanguage: 'C', regionGeometry: 'stored'}, elements: {State Machine: {id: 'G0', name: 'Logger', geometry: (380; 210; 760; 420), elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'standardVersion/ 1.0
+
+name/ The logger
+
+platform/ ArduinoUno
+
+platformLanguage/ C
+
+regionGeometry/ stored'}, Formal Comment: {id: 'c1', name: 'CGML_COMPONENT pulse', body: 'type/ countdown', geometry: (-270; -155; 180; 70)}, Initial: {id: 'init', geometry: (-120; -170)}, Simple State: {id: 'on', name: 'On', actions: {a {entry, behavior: 'pulse.start(100);'}, a {trigger: 'pulse.ELAPSED', behavior: 'pulse.start(100);'}, a {trigger: 'EVERY', behavior: 'hal_timer_start(1);'}}, geometry: (-10; -20; 260; 200)}, Formal Comment: {id: 'n0', name: 'CGML_COMPONENT aliases', body: 'type/ aliases
+
+EVERY/ TIME_TICK', geometry: (-270; -60; 180; 70)}, Transition: {id: 't0', type: loc, source: 'init', target: 'on'}}}}, bounding rect: (380; 210; 760; 420)}, file: 'projects/interface/logger.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-1.0'}
+== scene
+  State Machine: {id: 'G0', pos: (380.00; 210.00), rect: (-380.00; -210.00; 760.00; 420.00)}
+    Initial: {id: 'init', pos: (-120.00; -170.00), rect: (-10.00; -10.00; 20.00; 20.00)}
+    Simple State: {id: 'on', pos: (-10.00; -20.00), rect: (-130.00; -100.00; 260.00; 200.00)}
+    Formal Comment: {id: 'n0', pos: (-270.00; -60.00), rect: (-90.00; -35.00; 180.00; 70.00)}
+    Transition: {id: 't0', pos: (0.00; 0.00), rect: (255.91; 38.06; 50.75; 61.94)}

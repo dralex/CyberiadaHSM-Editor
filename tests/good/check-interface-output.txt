@@ -1,0 +1,4 @@
+== check
+instrument.graphml: [c5] warning PROG-5 no trigger uses the alias 'SPARE'
+instrument.graphml: [busy] error PROG-3 TIMER_ELAPSE: nothing of the platform ArduinoUno raises the event: TIMER_ELAPSED?; one typed in is listed in events/ of serial
+instrument.graphml: [c4] info PROG-4 the board uno of bench-arch.graphml has no part serial (serial), the program does not use it

@@ -118,6 +118,8 @@ public:
                                                      const QString& new_trigger = QString(),
                                                      const QString& new_guard = QString(),
                                                      const QString& new_behaviour = QString());
+	// the trigger alone, the rest of the action as it is
+	bool                                updateTrigger(const QModelIndex& index, int action_index, const QString& new_trigger);
 	bool                                newAction(const QModelIndex& index,
                                                   Cyberiada::ActionType type,
 												  const QString& trigger = QString(),

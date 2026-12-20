@@ -1056,6 +1056,36 @@ bool CyberiadaSMModel::updateAction(const QModelIndex& index,
 	return true;
 }
 
+bool CyberiadaSMModel::updateTrigger(const QModelIndex& index, int action_index, const QString& new_trigger)
+{
+	if (machineReadOnly()) return false;
+	Cyberiada::Element* element = indexToElement(index);
+	if (!element || new_trigger.isEmpty() || !validEventName(new_trigger)) return false;
+	UndoScope scope(this, tr("action"));
+	Cyberiada::Action* action = nullptr;
+	if (element->get_type() == Cyberiada::elementSimpleState || element->get_type() == Cyberiada::elementCompositeState) {
+		std::vector<Cyberiada::Action>& actions = static_cast<Cyberiada::State*>(element)->get_actions();
+		if (action_index < 0 || (size_t)action_index >= actions.size()) return false;
+		action = &actions[action_index];
+		if (action->get_type() != Cyberiada::actionTransition) return false;
+	} else if (element->get_type() == Cyberiada::elementTransition) {
+		Cyberiada::Transition* trans = static_cast<Cyberiada::Transition*>(element);
+		const Cyberiada::Element* src = idToElement(trans->source_element_id().c_str());
+		// an edge of a choice and of an initial vertex has no trigger
+		if (src && (src->get_type() == Cyberiada::elementChoice || src->get_type() == Cyberiada::elementInitial)) return false;
+		action_index = 0;
+		action = &trans->get_action();
+	} else {
+		return false;
+	}
+	action->update(new_trigger.toStdString(), action->get_guard(), action->get_behavior(), action->get_propagation());
+	GestureLog::instance().logAction("update-action " + qid(element) + " " +
+									 QString::number(action_index) + " " + logEsc(logActionText(*action)));
+	emit dataChanged(index, index);
+	reconcileFragments();
+	return true;
+}
+
 bool CyberiadaSMModel::newAction(const QModelIndex& index, Cyberiada::ActionType type, const QString& trigger, const QString& guard,
 								 const QString& behaviour)
 {

@@ -201,6 +201,9 @@ add_library(CyberiadaEditorCore STATIC
   data_document.h data_document.cpp
   data_properties_view.h data_properties_view.cpp
   program_code.h program_code.cpp
+  program_events.h program_events.cpp
+  program_edit.h program_edit.cpp
+  program_interface.h program_interface.cpp
   element_library.h element_library.cpp
   platform_catalog.h platform_catalog.cpp
   execution_context.h execution_context.cpp

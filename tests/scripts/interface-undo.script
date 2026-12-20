@@ -1,0 +1,16 @@
+# every edit is one undo step: undone, the document is the one read (EDIT-PROJ-17)
+new-alias LATE TIME_TICK
+rename-alias START GO
+set-alias SPARE ok.DOWN
+delete-alias MEASURE
+click 300 320
+insert-event ok.LONG
+click 260 190
+insert-event RESET
+undo
+undo
+undo
+undo
+undo
+undo
+click 700 40

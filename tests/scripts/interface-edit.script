@@ -1,0 +1,8 @@
+# the aliases of the program (EDIT-PROJ-17): a new one takes the triggers of its event, uses=no leaves
+# them, a rename changes them, a deleted one gives the event back; another event leaves them
+new-alias RELEASED ok.UP
+new-alias LATE TIME_TICK
+new-alias HALT STOP uses=no
+rename-alias START GO
+set-alias SPARE ok.DOWN
+delete-alias MEASURE

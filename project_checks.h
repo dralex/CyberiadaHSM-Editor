@@ -35,6 +35,7 @@
 
 #include "ontology_symbols.h"
 #include "platform_catalog.h"
+#include "program_events.h"
 #include "project_files.h"
 #include "sync_engine.h"
 
@@ -79,6 +80,9 @@ public:
     // architectures run, each file once
     QList<CheckFinding> checkProject(const ProjectModel& project);
 
+    // what is wrong with an event nothing raises, empty for a right one
+    static QString      eventProblem(const ProgramEvents& events, const QString& event);
+
 private:
     void                report(const QString& rule, const char* severity, const QString& element,
                                const QString& message);
@@ -104,6 +108,7 @@ private:
     void                drivenElements(const PlatformDescription& platform, const ArchLayout& layout,
                                        const ArchNets& nets);
     void                events(const PlatformDescription& platform, const Cyberiada::StateMachine* machine);
+    void                aliases(const ProgramEvents& events, const Cyberiada::StateMachine* machine, bool described);
 
     // the entries of the project and what the sync would change in its programs
     void                readProject(const ProjectModel& project);

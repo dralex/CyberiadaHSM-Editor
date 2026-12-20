@@ -35,6 +35,8 @@ const char* const LANGUAGE_C = "c";
 
 // a name, not a member of another one
 const char* const NAME = "(?<![\\w.])(?<!->)[A-Za-z_]\\w*";
+// what is called: a function or a method of an object
+const char* const CALL = "(?<![\\w.])(?<!->)([A-Za-z_]\\w*)(?:\\s*\\.\\s*([A-Za-z_]\\w*))?\\s*\\(";
 // the words of a C declaration before its names
 const char* const SPECIFIERS = "(?:(?:static|extern|const|volatile|register|signed|unsigned|long|short|int|char|float|"
                                "double|bool|u?int(?:8|16|32|64)_t)\\b\\s*)+";
@@ -74,7 +76,8 @@ void blank(QString* text, int start, int length)
 
 } // namespace
 
-ProgramCode::ProgramCode(const Cyberiada::StateMachine* machine, const CodeLanguage* language): language(language)
+ProgramCode::ProgramCode(const Cyberiada::StateMachine* machine, const CodeLanguage* language):
+    language(language), aliasNames(ExecutionContext::aliases(machine))
 {
     for (const ProgramComponent& c : ExecutionContext::components(machine)) {
         if (hasConstants || !ExecutionContext::isConstants(c.type)) continue;
@@ -82,6 +85,20 @@ ProgramCode::ProgramCode(const Cyberiada::StateMachine* machine, const CodeLangu
         constantLines = c;
     }
     collect(machine);
+}
+
+QString ProgramCode::eventName(const QString& trigger)
+{
+    return trigger.section('(', 0, 0).trimmed();
+}
+
+QString ProgramCode::event(const QString& trigger) const
+{
+    const QString name = eventName(trigger);
+    for (const QPair<QString, QString>& alias : aliasNames) {
+        if (alias.first == name) return alias.second;
+    }
+    return name;
 }
 
 QString ProgramCode::componentElement(const PlatformDescription& platform, const QString& id) const
@@ -109,8 +126,12 @@ const ProgramCode::Declaration* ProgramCode::declaration(const QString& name) co
 void ProgramCode::collect(const Cyberiada::ElementCollection* parent)
 {
     auto action = [this](const Cyberiada::Action& a, const Cyberiada::Element* e) {
-        const QString trigger = str(a.get_trigger()).trimmed();
+        const QString name = eventName(str(a.get_trigger())), trigger = event(name);
         const QString part = trigger.section('.', 0, 0);
+        if (!name.isEmpty()) {
+            if (!triggered.contains(name)) triggers << name;
+            triggered[name] << str(e->get_id());
+        }
         if (trigger.contains('.') && !parts.contains(part)) parts.insert(part, str(e->get_id()));
         else if (!trigger.contains('.') && !events.contains(trigger)) events.insert(trigger, str(e->get_id()));
         add(str(a.get_guard()), e);
@@ -158,6 +179,14 @@ void ProgramCode::add(const QString& text, const Cyberiada::Element* element)
         const QString found = it.next().captured();
         if (!names.contains(found)) names.insert(found, id);
     }
+    static const QRegularExpression call(CALL);
+    QStringList calls;
+    for (it = call.globalMatch(code); it.hasNext();) {
+        const QRegularExpressionMatch m = it.next();
+        const QString found = m.captured(2).isEmpty() ? m.captured(1) : m.captured(1) + "." + m.captured(2);
+        if (!calls.contains(found)) calls << found;
+    }
+    for (const QString& found : calls) called[found] << id;
     if (language && language->id == LANGUAGE_C) declarations(statements, id);
 }
 

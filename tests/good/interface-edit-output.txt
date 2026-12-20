@@ -1,0 +1,40 @@
+== document
+LocalDocument: {Document: {id: '', name: 'The instrument', geometry format: qt, meta: {standard version: '1.0', name: 'The instrument', platform: 'ArduinoUno', platformLanguage: 'C', regionGeometry: 'stored'}, elements: {State Machine: {id: 'G0', name: 'Instrument', geometry: (380; 360; 760; 720), elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'standardVersion/ 1.0
+
+name/ The instrument
+
+platform/ ArduinoUno
+
+platformLanguage/ C
+
+regionGeometry/ stored'}, Formal Comment: {id: 'c1', name: 'CGML_COMPONENT ok', body: 'type/ button
+
+name/ The OK button
+
+pin/ 7', geometry: (-270; -305; 180; 70)}, Formal Comment: {id: 'c2', name: 'CGML_COMPONENT lamp', body: 'type/ led
+
+pin/ 2', geometry: (-270; -215; 180; 70)}, Formal Comment: {id: 'c3', name: 'CGML_COMPONENT blink', body: 'type/ countdown', geometry: (-270; -125; 180; 70)}, Formal Comment: {id: 'c4', name: 'CGML_COMPONENT serial', body: 'type/ serial
+
+events/ STOP, RESET', geometry: (-270; -35; 180; 70)}, Formal Comment: {id: 'c5', name: 'CGML_COMPONENT aliases', body: 'type/ aliases
+
+GO/ ok.CLICK
+
+SPARE/ ok.DOWN
+
+RELEASED/ ok.UP
+
+LATE/ TIME_TICK
+
+HALT/ STOP', geometry: (-270; 55; 180; 70)}, Initial: {id: 'init', geometry: (-120; -320)}, Simple State: {id: 'idle', name: 'Idle', actions: {a {entry, behavior: 'lamp.off();'}}, geometry: (-10; -210; 260; 120)}, Simple State: {id: 'busy', name: 'Busy', actions: {a {entry, behavior: 'lamp.on();
+blink.start(500);'}, a {trigger: 'blink.ELAPSED', behavior: 'lamp.on();
+blink.start(500);'}, a {trigger: 'TIMER_ELAPSE', behavior: 'hal_timer_start(100);'}, a {trigger: 'LATE', behavior: '// lamp.off() later
+hal_print("tick");'}}, geometry: (-10; 205; 260; 270)}, Transition: {id: 't0', type: loc, source: 'init', target: 'idle'}, Transition: {id: 't1', type: loc, source: 'idle', target: 'busy', action: {trigger: 'GO', guard: 'ok.pressed()', behavior: 'hal_timer_start(100);'}, sp: (-70; 60), tp: (-70; -135), label: (0; 100)}, Transition: {id: 't2', type: loc, source: 'busy', target: 'idle', action: {trigger: 'STOP'}, sp: (0; -135), tp: (0; 60), label: (0; -255)}, Transition: {id: 't3', type: loc, source: 'busy', target: 'idle', action: {trigger: 'blink.ELAPSED(now)'}, sp: (70; -135), tp: (70; 60), label: (0; -195)}}}}, bounding rect: (380; 360; 760; 720)}, file: 'projects/interface/instrument.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-1.0'}
+== scene
+  State Machine: {id: 'G0', pos: (380.00; 360.00), rect: (-380.00; -360.00; 760.00; 720.00)}
+    Initial: {id: 'init', pos: (-120.00; -320.00), rect: (-10.00; -10.00; 20.00; 20.00)}
+    Simple State: {id: 'idle', pos: (-10.00; -210.00), rect: (-130.00; -60.00; 260.00; 120.00)}
+    Simple State: {id: 'busy', pos: (-10.00; 205.00), rect: (-130.00; -135.00; 260.00; 270.00)}
+    Transition: {id: 't0', pos: (0.00; 0.00), rect: (257.07; 37.07; 62.93; 62.93)}
+    Transition: {id: 't1', pos: (0.00; 0.00), rect: (290.00; 200.00; 20.00; 240.00)}
+    Transition: {id: 't2', pos: (0.00; 0.00), rect: (360.00; 200.00; 20.00; 240.00)}
+    Transition: {id: 't3', pos: (0.00; 0.00), rect: (430.00; 200.00; 20.00; 240.00)}

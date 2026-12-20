@@ -1,0 +1,31 @@
+== context
+platform ArduinoUno C
+module timer
+  event TIME_TICK uses=1
+  event TIMER_ELAPSED
+  method hal_timer_start(unsigned long ms) uses=2
+module serial input-events
+  method serial.print(const char * s)
+  typed STOP uses=1
+  typed RESET
+alias START ok.CLICK uses=1
+alias MEASURE blink.ELAPSED uses=1
+alias SPARE ok.LONG
+builtin led13 led pin="13"
+  method led13.on()
+  method led13.off()
+  method led13.set(int value)
+instance ok button "The OK button" pin="7"
+  event ok.DOWN
+  event ok.UP
+  event ok.CLICK aliases=START
+  event ok.LONG aliases=SPARE
+  method ok.pressed() -> int uses=1
+instance lamp led pin="2"
+  method lamp.on() uses=2
+  method lamp.off() uses=1
+  method lamp.set(int value)
+instance blink countdown
+  event blink.ELAPSED aliases=MEASURE uses=1
+  method blink.start(unsigned long ms) uses=2
+unknown TIMER_ELAPSE nearest=TIMER_ELAPSED uses=1

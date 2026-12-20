@@ -36,6 +36,8 @@
 #include <QTextCursor>
 
 #include "batch_script.h"
+#include "execution_context.h"
+#include "program_edit.h"
 #include "batch_git.h"
 #include "batch_data.h"
 #include "batch_project.h"
@@ -1025,6 +1027,44 @@ static bool runGesture(CyberiadaSMEditorScene* scene, const QStringList& tokens,
 	return true;
 }
 
+// the edits of the Interface dock (EDIT-PROJ-16, EDIT-PROJ-17): the events and the aliases of the machine
+// of the selected element, else of the first one
+static bool isProgramVerb(const QString& cmd)
+{
+	return cmd == "insert-event" || cmd == "new-alias" || cmd == "rename-alias" || cmd == "set-alias" ||
+		cmd == "delete-alias";
+}
+
+static bool runProgramVerb(CyberiadaSMEditorWindow* win, const QStringList& tokens, QString* error)
+{
+	const QString& cmd = tokens.first();
+	CyberiadaSMModel* model = win->getModel();
+	if (model->isArchitecture() || model->isFA()) {
+		*error = "'" + cmd + "' is a verb of a state machine";
+		return false;
+	}
+	const QStringList selected = win->getScene()->selectedIds();
+	Cyberiada::Element* element = selected.size() == 1 ? model->idToElement(selected.first()) : nullptr;
+	const PlatformDescription platform = ExecutionContext::platformOf(model->rootDocument(), win->currentTab()->baseFile());
+	ProgramEdit edit(model, platform, ProgramEdit::machineOf(model, element));
+	if (cmd == "insert-event" || cmd == "delete-alias") {
+		if (tokens.size() != 2) { *error = cmd + " requires a name"; return false; }
+		return cmd == "insert-event" ? edit.insertEvent(element, tokens.at(1), error)
+									 : edit.deleteAlias(tokens.at(1), error);
+	}
+	if (cmd == "new-alias") {
+		const bool leave = tokens.value(3) == "uses=no";
+		if (tokens.size() != (leave ? 4 : 3)) { *error = "new-alias requires <name> <event> [uses=no]"; return false; }
+		return edit.newAlias(tokens.at(1), tokens.at(2), !leave, error);
+	}
+	if (tokens.size() != 3) {
+		*error = cmd + (cmd == "set-alias" ? " requires <name> <event>" : " requires <name> <new name>");
+		return false;
+	}
+	return cmd == "set-alias" ? edit.setAlias(tokens.at(1), tokens.at(2), error)
+							  : edit.renameAlias(tokens.at(1), tokens.at(2), error);
+}
+
 // the run settings (EDIT-TOOL-14, EDIT-TEXT-14): snap on|off, grid <n> and
 // render-markdown on|off, never persisted
 static bool isSettingVerb(const QString& cmd)
@@ -1860,6 +1900,8 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 					win->actionDeleteElement->trigger();
 					ok = true;
 				}
+			} else if (isProgramVerb(cmd)) {
+				ok = runProgramVerb(win, tokens, &message);
 			} else if ((cmd == "copy" || cmd == "cut" || cmd == "paste") && model->isArchitecture()) {
 				message = "'" + cmd + "' is not a verb of an architecture";
 			} else if (cmd == "copy" || cmd == "cut") {

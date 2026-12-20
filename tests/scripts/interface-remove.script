@@ -1,0 +1,5 @@
+# the last alias takes its comment with it, the next one makes it again under the last component
+delete-alias TICK
+undo
+redo
+new-alias EVERY TIME_TICK

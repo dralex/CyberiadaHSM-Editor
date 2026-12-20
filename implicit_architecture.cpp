@@ -176,7 +176,7 @@ void ImplicitArchitecture::read(const PlatformDescription& platform, const Eleme
                                 const Cyberiada::StateMachine* machine)
 {
     for (const ProgramComponent& c : ExecutionContext::components(machine)) {
-        if (ExecutionContext::isConstants(c.type)) continue;
+        if (ExecutionContext::isConstants(c.type) || ExecutionContext::isAliases(c.type)) continue;
         const PlatformComponent* module = platform.module(c.type);
         const PlatformComponent* driver = module ? nullptr : platform.driver(c.type);
         if (module ? module->project : false) continue;
