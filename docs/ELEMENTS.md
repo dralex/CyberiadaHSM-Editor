@@ -1,6 +1,6 @@
 # The Element Library — Format
 
-**Document version:** 0.9 (2026-12-20), the hardware of a board added to a system, the ports on its pins (stage 8d); 0.8 (2026-12-18), the `alias` of a port: a second name drawn after its own
+**Document version:** 0.10 (2026-12-20), the elements of the circuit (stage 8e); 0.9 (2026-12-20), the hardware of a board added to a system, the ports on its pins (stage 8d); 0.8 (2026-12-18), the `alias` of a port: a second name drawn after its own
 (`A4 / SDA`); 0.7 (2026-12-17), the pin on any of the ports a driver names, the supply
 behind a resistor; 0.6 (2026-12-16), the field `series`: a resistor between a device and its pin;
 0.5 (2026-12-15), the kind `system`, the `boundary` element and the port
@@ -92,6 +92,11 @@ The kinds:
 | `passive` | never driven: a resistor, a socket, a battery, a computer | nothing |
 | `virtual` | no hardware, a part of the drawing: the named `pin`, `power`, `ground`, `boundary` | the named `pin` is an instance; `power` and `ground` join nets |
 | `system` | a system described by another architecture (`architecture/`); its ports are the boundary ports of that document, so its definition has none | nothing: its programs are in its own architecture |
+
+**The circuit.** The `passive` elements whose ports are all `pin`, `power` or `ground` (a resistor, a
+potentiometer, a socket, a battery), `power` and `ground` are the circuit: the Devices view of the
+editor hides them (ARCH.md, The two views). A computer (`usb`) is none of it. The kind and the ports tell
+this, there is no field; a logic part with a program of its own needs a kind of its own later.
 
 ## Ports
 

@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -783,9 +783,11 @@ rule is one for the built-ins, the timers and the pins, as the unused pins are g
   the driver. A use over the `limit` of the driver (3 outputs of the micro:bit) is listed and disabled
   with the reason.
 * The name of the port follows the one of its pin (`A1 · in15`, `A4 / SDA · temp`); the board grows for it.
-* The wires go to the pin: a socket, a divider, a motor driver. A pin with a wire to a `device`, a pin with
-  a port and a pin of an added built-in (`led13` on D13, `serial` on D0 and D1) get no other port: the
-  dialog tells who has it. The wires of a pin stay when its port is removed.
+* The wires go to the pin: a socket, a divider, a motor driver. The wires of a pin stay when its port is
+  removed.
+* A pin has one port at most. A pin of a `device` or of an added built-in (`led13` on D13, `serial` on D0
+  and D1) may have a port too, a program mixes the levels so (`lamp.on()`, `glow.write(300)`): the dialog
+  tells who uses the pin, F7 warns (ARCH-13).
 * The `pin` element stays, with its instance of the driver `pin`: no document is converted.
 
 | Operation | Verb |
@@ -810,8 +812,72 @@ The sync of The timers of a board, for the three kinds:
 * No tick and the reason: a number no pin of the board has, a pin in use.
 * The implicit view adds the built-ins the program declares or uses, its timers and its ports.
 * Checks: ARCH-11 the type of a built-in and of a port; ARCH-12 a port on no pin of the board or on one
-  without the capability; ARCH-13 a pin of a port or of an added built-in used by another part, the
-  pins of a shared bus apart; ARCH-14 the names; more ports than the `limit` (ARCH-11).
+  without the capability; ARCH-13 a pin of two ports an error, of a port and a device or an added built-in
+  a warning, the pins of a shared bus apart; ARCH-14 the names; more ports than the `limit` (ARCH-11).
+
+## The two views
+
+Specified, stage 8e. A program uses parts of two levels, the circuit is under them:
+
+```
+ DEVICES   [lamp: led]   [ok: button]   [display]        lamp.on()   ok.CLICK        a device of the architecture
+ PORTS     D9 · heater   A1 · in15                       heater.write(512)           a pin of the board
+ circuit   resistors, sockets, batteries, supplies       no call: they give values   (activeLow, the pin behind R1)
+```
+
+One document, one canvas, two views of it:
+
+```
+ Devices (a tab opens in it)                  Circuit
+ ┌ lamp · LED ┐          ┌ uno ──────┐        ┌ lamp · LED ┐   ┌ R1 ┐   ┌ uno ──────┐
+ │            ●──────────● D5        │        │      anode ●───●    ●───● D5        │
+ └────────────┘          │ A1 · in15 │        │    cathode ●─┐ └────┘   │ A1 · in15 │
+                         └───────────┘        └────────────┘ ⏚          └───────────┘
+```
+
+| | Devices | Circuit |
+|---|---|---|
+| boards with their components, devices, the named `pin`, systems, boundary ports, data devices (`pc`), levels, comments | yes | yes |
+| the circuit: the `passive` elements of electrical ports alone (resistor, potentiometer, socket, battery), `power`, `ground` | - | yes |
+| ports | those of signals: no `power`, no `ground`, none on a net of a supply, no free contact without `requires` (the cathode) | all |
+| wires | those of the nets without the circuit; a **link** for the others | all |
+| tools | Select, Pan, Zoom, Wire, Level, Comment, the boards and the devices | those and Junction, Power, Ground, the circuit elements |
+
+* View > Devices View and View > Circuit View switch the tab. The view is of the tab, not of the file: a file
+  opens in Devices, in the batch in Circuit. An export draws the view of its tab.
+* A block has one place and one size in both. An edit in one view is an edit of the document.
+* A finding on a hidden item opens the Circuit view at it. The tree lists every element.
+
+**The lines.** A net is drawn by its own wires when it has no element of the circuit, the same in both views
+with the same stored bends. A net through the circuit has no wire from the device to the pin, so the
+Devices view draws a link:
+
+```
+ wires of the file    lamp.anode ── R1.1   R1.2 ── j1 ── uno.D5   j1 ── C1.1
+ the net              { lamp.anode, uno.D5 } behind R1, j1 and C1
+ the link             lamp.anode ────────────────────────── uno.D5
+```
+
+* The contacts of a link are those of the net the sync finds a pin by (`BoardPins`): through the parts in
+  series, never through a supply. Every visible contact is linked to the pin of the board, of a net
+  without one to its first contact.
+* A link is routed by the editor round the visible blocks, after the wires, as a wire without stored bends.
+  Nothing of it is stored: the file has no field for it. Reusing the wires with the resistor taken out
+  puts the lines of two pins on each other.
+* A link is thin and not edited: no handles, no Delete. Its tooltip names what it passes (`through R1`); a
+  double click opens the Circuit view at it.
+* While a block is placed, dragged or resized in the Devices view the hidden blocks are dim outlines, so
+  nothing lands on them unseen.
+* The wires of both views are routed round the blocks their view shows; a wire without stored bends may
+  take another way in each.
+
+| Verb | Does |
+|---|---|
+| `view devices`, `view circuit` | the view of the tab; the dump of the scene then lists the items shown, a link as `Link: {from, to, through, points}` |
+
+Implementation: `ArchLayout` takes the view, places every block as ever, marks the hidden places and ports
+(`hidden`) and gives the links beside the wires; the items of hidden places are made and not shown, so
+the selection, the undo and the edits stay one code.
 
 ## The project services
 
@@ -1251,7 +1317,8 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 8 | QuantitySymbols, the frames of the formalised quantities (`EDIT-DATA-2`, `docs/MARKDOWN.md`); done | 7b |
 | 8b | OntologySymbols, Update Data... (`EDIT-DATA-15`, `16`), DATA-16 to DATA-19, the bar and the mark of the Project dock; done | 7d, 8 |
 | 8c | the timers of a board, synced both ways (`EDIT-ARCH-32`, `EDIT-PROJ-15`, The timers of a board); done | 4, 6, 7c |
-| 8d | the components of a board, gray until added (The components of a board, `EDIT-ARCH-32..34`): 8d1 the port drivers of hsm-to-c (`digital-in`, `digital-out`, `analog-in`, `pwm-out`) with their tests; 8d2 the built-ins and the timers on the board, their sync and checks; 8d3 the ports on the pins; specified | 8c |
+| 8d | the components of a board, gray until added (The components of a board, `EDIT-ARCH-32..34`): 8d1 the port drivers of hsm-to-c (`digital-in`, `digital-out`, `analog-in`, `pwm-out`) with their tests, the devices over the ports (hsm-to-c D40); 8d2 the built-ins and the timers on the board, their sync and checks; 8d3 the ports on the pins; specified | 8c |
+| 8e | the Devices and the Circuit view (The two views, `EDIT-ARCH-35..37`); specified | 8d |
 
 Proposed, each to be designed before it is planned:
 
@@ -1260,6 +1327,9 @@ Proposed, each to be designed before it is planned:
 | 9 | the calibration from the recordings: the mean of a series or the fit of `U = k N + b` computed from a record, `k` and `b` with their uncertainties accepted into `data.json`, written to the programs by the sync | in the Records tab or in the table |
 | 10 | the simulation from the wiring: 1.5 V set on a socket, followed through the wires and the divider to the input of the converter, the scenario of the simulator written from it | which parts the editor can calculate |
 | 11 | the values of an instrument: two equal instruments with their own calibrations; the values that outlive a restart (a storage module of hsm-to-c) | where the values of an instrument are stored |
+
+After them: the devices over PWM (a motor, a servo, a dimmed LED, a relay, a water sensor); the logic
+diagrams of the circuit (gates, triggers), a block of the Circuit view with its own diagram.
 
 Later, when they are needed: the sqlite and cybersphere stores, the records of states and events, ROS
 on the architecture screen (after the decision whether ROS stays behind the HAL).

@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.140 (2026-12-20), a junction of two wires removed by a double click, the icon of a junction (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.139 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-33`, `34`, `EDIT-PROJ-15`); 0.138 (2026-12-20), the boards of New Project and New Architecture limited to the one of the platform chosen (`EDIT-PROJ-4`, `EDIT-ARCH-1`); 0.137 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`, with `EDIT-PROJ-7`, `13` and `EDIT-ARCH-17`); 0.136 (2026-12-20), the same specified; 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
+**Document version:** 0.141 (2026-12-20), the Devices and the Circuit view of an architecture (`EDIT-ARCH-35..37`), a port and a device on one pin a warning (`EDIT-ARCH-34`), stage 8e; 0.140 (2026-12-20), a junction of two wires removed by a double click, the icon of a junction (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.139 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-33`, `34`, `EDIT-PROJ-15`); 0.138 (2026-12-20), the boards of New Project and New Architecture limited to the one of the platform chosen (`EDIT-PROJ-4`, `EDIT-ARCH-1`); 0.137 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`, with `EDIT-PROJ-7`, `13` and `EDIT-ARCH-17`); 0.136 (2026-12-20), the same specified; 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
 in two rows, the plugin ones in the second (`EDIT-UI-11`, `EDIT-PLUG-6`), the Zoom toolbar always whole, in an
 architecture too (`EDIT-TOOL-7`); 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
 metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
@@ -2954,12 +2954,26 @@ last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage
   the board (`serial.type/ serial`); a setting without it tells the same. Specified in 0.139, stage 8d.
   *ARCH-extension 4.4, ARCH.md; design*
 - `EDIT-ARCH-34` MUST [A]: a double click on a numbered pin opens New Port: the id and the use, of those
-  the capabilities of the pin allow (digital input, digital output, analog input, PWM output); a pin in use
-  tells by what. The port is named on its pin (`A1 · in15`) and stored in the board
+  the capabilities of the pin allow (digital input, digital output, analog input, PWM output); a pin has one
+  port at most, of a pin a device uses the dialog tells by what. The port is named on its pin (`A1 · in15`) and stored in the board
   (`in15.type/ analog-in`, `in15.pin/ A1`); its Properties change the use, the pin and the parameters, and show
   the settings common to its kind (the period of the PWM of the micro:bit). A use over the limit of
   the platform is disabled with the reason. The verb is `new-part <board> <type> <id> <pin>`. Specified in
   0.139, stage 8d. *ARCH-extension 4.4, 4.6, ARCH.md; design*
+- `EDIT-ARCH-35` MUST [A]: an architecture has two views of one canvas, View > Devices View and View >
+  Circuit View. Devices hides the circuit: the `passive` elements of electrical ports alone, the supplies,
+  their wires, and the contacts of the devices that carry no signal. A block has one place and one size in
+  both, an edit in either is one of the document. The view is of the tab and not stored: a file opens in
+  Devices, in the batch in Circuit (the verb `view devices|circuit`); an export draws the view of the tab.
+  The element tools are those of the view. Stage 8e. *ARCH.md, ELEMENTS.md; design*
+- `EDIT-ARCH-36` MUST [A]: in the Devices view a net without elements of the circuit is drawn by its own
+  wires with their stored bends, the same as in the Circuit view; a net through the circuit by links, each
+  from a visible contact to the pin of the board, routed round the visible blocks as a wire without bends. A
+  link is not stored and not edited; its tooltip names the elements it passes, a double click opens the
+  Circuit view at it. Stage 8e. *ARCH.md; design*
+- `EDIT-ARCH-37` MUST [A]: a block placed, dragged or resized in the Devices view shows the hidden blocks as
+  dim outlines until the end of the gesture; a finding on a hidden item opens the Circuit view at it.
+  Stage 8e. *ARCH.md; design*
 
 ### 4.24 Data and records — DATA
 
