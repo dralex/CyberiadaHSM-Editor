@@ -12,10 +12,10 @@ builtin led13 led pin="13"
   method led13.set(int value)
 instance blink countdown "Blinking"
   event blink.ELAPSED
-  method blink.start(unsigned long ms)
+  method blink.start(unsigned long ms) uses=lamp:1
 instance pause countdown
   event pause.ELAPSED
-  method pause.start(unsigned long ms)
+  method pause.start(unsigned long ms) uses=lamp:1
 instance beat countdown "Every beat"
   event beat.ELAPSED
   method beat.start(unsigned long ms)

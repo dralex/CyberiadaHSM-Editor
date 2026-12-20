@@ -1754,6 +1754,7 @@ add_executable(l4
   l4/l4-highlight.cpp
   l4/l4-implicit.cpp
   l4/l4-indent.cpp
+  l4/l4-interface.cpp
   l4/l4-json.cpp
   l4/l4-keys.cpp
   l4/l4-language.cpp
@@ -1832,6 +1833,7 @@ add_l4_test(platforms)
 add_l4_test(checks)
 add_l4_test(sync)
 add_l4_test(implicit)
+add_l4_test(interface)
 add_l4_test(arch)
 add_l4_test(project)
 

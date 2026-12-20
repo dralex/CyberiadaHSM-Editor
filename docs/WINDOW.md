@@ -1,6 +1,6 @@
 # The Editor Window — Documents and Tabs
 
-**Document version:** 0.40 (2026-12-18) — the toolbars at the top in two rows (`EDIT-UI-11`); 0.39 (2026-12-17) — the tab of the records (`EDIT-DATA-7`); 0.38 (2026-12-17) — the tab of a record (`EDIT-DATA-6`); 0.37 (2026-12-17) — two tabs of one document, a data description and its
+**Document version:** 0.41 (2026-12-20) — the Interface dock, a tab of the structure tree (`EDIT-PROJ-16`); 0.40 (2026-12-18) — the toolbars at the top in two rows (`EDIT-UI-11`); 0.39 (2026-12-17) — the tab of the records (`EDIT-DATA-7`); 0.38 (2026-12-17) — the tab of a record (`EDIT-DATA-6`); 0.37 (2026-12-17) — two tabs of one document, a data description and its
 table (`EDIT-DATA-9`); 0.36 (2026-12-15) — the Project dock and menu (`EDIT-PROJ-2/3`); 0.35
 (2026-12-13) — the disk bar of a tab without edits and the tab
 mark (`EDIT-DOC-14/15/20`); 0.34 (2026-11-30) — the Repository dock's folder, branch and actions
@@ -54,8 +54,9 @@ CyberiadaSMEditorWindow (QMainWindow)                                   GLOBAL
  | central widget (QVBoxLayout)              | right dock area (EDIT-UI-6)
  |  +--------------------------------------+ | +---------------------------------+
  |  | documentTabs : QTabBar  hidden < 2   | | | treeDock "Structure tree"  [_][x]|
- |  | [ a.graphml ][ a.graphml [FA]* ]     | | |   SMView                        |
- |  |                                      | | |                                 |
+ |  | [ a.graphml ][ a.graphml [FA]* ]     | | |   SMView; tabified with         |
+ |  |                                      | | | interfaceDock "Interface": the  |
+ |  |                                      | | |   InterfaceView (EDIT-PROJ-16)  |
  |  +--------------------------------------+ | +---------------------------------+
  |  | documentStack : QStackedWidget       | | | propertiesDock "Properties"[_][x]|
  |  |   page i = documents[i]->page()      | | |   propertiesWidget              |
@@ -79,7 +80,7 @@ CyberiadaSMEditorWindow (QMainWindow)                                   GLOBAL
  |                                           | |   tabs [Files|History]; every   |
  |                                           | |   tab, git in use               |
  |                                           | +---------------------------------+
- |  View > Structure tree / Properties / Changes / Outline / Project / Repository: the
+ |  View > Structure tree / Interface / Properties / Changes / Outline / Project / Repository: the
  |  docks' toggle actions, kept in the settings; applyDocks shows the docks of
  |  ModeTraits::docks as chosen, greys the others; the Project dock in every tab whose file is
  |  in a project, the Repository dock in every tab while git is in use
@@ -176,7 +177,7 @@ setCurrentDocument(doc)
 | Toolbars | global | two rows at the top, the plugins and Panels in the second (`EDIT-UI-11`); Main and Panels always, a Panels button only for a dock of the tab (`EDIT-UI-9`); Diagram in a diagram or a diff tab, Elements in a diagram tab, Text in a text tab, none of the three in a text diff tab; the entries of a hidden one greyed in the menus; one the user closed stays closed (`EDIT-MD-1`) |
 | Document > Language, code highlighting | document | the checked entry is the active document's `platformLanguage`; each tab is highlighted by its own (`EDIT-TEXT-9`); the list of unknown values met is global |
 | Document > Markup, comment markup | document | the checked entry is the active document's `markupLanguage` (`EDIT-TEXT-12`); the list of unknown values met is global |
-| Structure tree, properties panel, changes, outline | shared docks | content re-targeted on a switch; shown in the tabs that have them as View chose, the choice kept (`EDIT-UI-6`): a diagram the tree and the properties, a (text) diff the changes, a Markdown tab the outline, another text tab none |
+| Structure tree, interface, properties panel, changes, outline | shared docks | content re-targeted on a switch; shown in the tabs that have them as View chose, the choice kept (`EDIT-UI-6`): a diagram the tree and the properties, a (text) diff the changes, a Markdown tab the outline, another text tab none |
 | Outline model | document | owned by a Markdown tab, read from its text at most once a second while the dock shows it, out of date otherwise (`EDIT-MD-14`) |
 | Window title and `[*]` | document | the active one with its platform (`EDIT-DOC-19`) and its mode marker (`EDIT-MODE-2`); the tab text carries the marker and `*` when modified; an unsaved document is `[document name]` or `untitled` (`EDIT-DOC-10`) |
 | Saved viewport (zoom/pan in the document) | document | restored on the tab's first activation |

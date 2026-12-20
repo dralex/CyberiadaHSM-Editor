@@ -53,7 +53,8 @@ enum ModeDock {
     modeDockTree       = 1,
     modeDockProperties = 2,
     modeDockChanges    = 4,
-    modeDockOutline    = 8
+    modeDockOutline    = 8,
+    modeDockInterface  = 16
 };
 
 struct ModeTraits {

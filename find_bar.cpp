@@ -25,6 +25,7 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
+#include <QSignalBlocker>
 #include <QStyle>
 #include <QToolButton>
 
@@ -103,6 +104,19 @@ void FindBar::start(const QString& seed)
     if (!seed.isEmpty()) m_field->setText(seed);
     m_field->selectAll();
     m_field->setFocus();
+}
+
+void FindBar::start(const FindQuery& query)
+{
+    {
+        const QSignalBlocker field(m_field), match(m_case), words(m_words), regexp(m_regexp);
+        m_field->setText(query.text);
+        m_case->setChecked(query.matchCase);
+        m_words->setChecked(query.wholeWords);
+        m_regexp->setChecked(query.regexp);
+    }
+    start(QString());
+    emitQuery();
 }
 
 void FindBar::setResult(int current, int total, bool more)

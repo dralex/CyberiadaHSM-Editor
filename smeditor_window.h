@@ -36,6 +36,7 @@
 #include "text_document.h"
 #include "data_document.h"
 #include "diff_document.h"
+#include "interface_view.h"
 #include "project_model.h"
 #include "repository_service.h"
 #include "text_diff_document.h"
@@ -72,6 +73,7 @@ class ProjectFiles;
 class ProjectService;
 class ProjectView;
 struct OntologyRow;
+struct ProjectProgram;
 struct SyncRow;
 class HistoryView;
 class MergeDialog;
@@ -417,6 +419,14 @@ public:
     QAction*                actionOutline = nullptr;
     QDockWidget*            outlineDock = nullptr;
     MarkdownOutlineView*    outlineView() const { return m_outlineView; }
+    // View > Interface: the events and the methods of a program or an architecture (EDIT-PROJ-16)
+    QAction*                actionInterface = nullptr;
+    QDockWidget*            interfaceDock = nullptr;
+    InterfaceView*          interfaceView() const { return m_interfaceView; }
+    // why the last double click of the list did nothing, empty after one that did
+    QString                 interfaceMessage() const { return m_interfaceMessage; }
+    // the programs the active architecture runs, as edited in their tabs; none for another tab
+    QList<ProjectProgram>   runPrograms() const;
     // the last note of a row whose heading or image is gone, empty after a row shown (EDIT-MD-16)
     QString                 outlineMessage() const { return m_outlineMessage; }
 
@@ -454,6 +464,8 @@ private:
     void                    followOutlineCursor();
     // a row made current or entered: its place shown after the event (EDIT-MD-15/16)
     void                    showOutlineRow(const QModelIndex& index, bool focus);
+    // a note at the pointer over the list, else under its current row
+    void                    showNoteAt(QAbstractItemView* view, const QString& text);
     void                    openOutlineDiagram(const QModelIndex& index);
     void                    openOutlineImage(const QModelIndex& index);
     // on load: expand the tree fully and widen the right panel to fit its content
@@ -738,6 +750,31 @@ private:
     void                    updateDiskWatch();
     void                    slotDiskChanged(const QString& path);
     void                    slotDiskPending();
+    // the Interface dock (smeditor_window_interface.cpp): its list is made again after an edit, a
+    // change of the selection or of the tab, while it is in front
+    InterfaceView*          m_interfaceView = nullptr;
+    QString                 m_interfaceMessage;
+    bool                    m_interfaceShown = false;
+    // of the tree and the Interface tabbed, the one in front before a tab switch hid them
+    bool                    m_interfaceFront = false;
+    bool                    m_interfacePending = false;
+    // the row of the selected transition or block is made current
+    bool                    m_interfaceFollows = false;
+    void                    createInterfaceDock();
+    void                    scheduleInterface(bool selection = false);
+    void                    updateInterface();
+    void                    slotInterfaceRequest(InterfaceView::Request request, const InterfaceRow& row);
+    void                    insertInterfaceName(const InterfaceRow& row);
+    // the find bar with the names
+    void                    showUses(const QStringList& names);
+    // in the program of an architecture that uses the name, asked for of several
+    void                    showProgramUses(const InterfaceRow& row);
+    // kind: AliasDialog::Kind
+    bool                    askAlias(int kind, const InterfaceRow& row, const PlatformDescription& platform,
+                                     const Cyberiada::ID& machine);
+    void                    showInterfaceNote(const QString& text);
+    // the first one of the canvas, null for none
+    Cyberiada::Element*     selectedElement() const;
     // the Project dock and menu (smeditor_window_project.cpp)
     ProjectService*         m_projectService = nullptr;
     ProjectView*            m_projectView = nullptr;

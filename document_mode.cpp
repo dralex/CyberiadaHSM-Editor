@@ -42,14 +42,16 @@ const char* const MODE_MARKDOWN = "markdown";
 const char* const LANGUAGE_JSON = "json";
 
 static const int DIAGRAM_DOCKS = modeDockTree | modeDockProperties;
+// an automaton has no platform (EDIT-PROJ-16)
+static const int PROGRAM_DOCKS = DIAGRAM_DOCKS | modeDockInterface;
 
 static const ModeTraits modes[] = {
     // id               marker                                     readOnly stored faTools text docks
-    { MODE_HSM,        "",                                           false, false, false, false, DIAGRAM_DOCKS },
-    { MODE_INSPECTION, QT_TRANSLATE_NOOP("DocumentMode", "inspection"), true, true, false, false, DIAGRAM_DOCKS },
+    { MODE_HSM,        "",                                           false, false, false, false, PROGRAM_DOCKS },
+    { MODE_INSPECTION, QT_TRANSLATE_NOOP("DocumentMode", "inspection"), true, true, false, false, PROGRAM_DOCKS },
     { MODE_FA,         QT_TRANSLATE_NOOP("DocumentMode", "FA"),     false, false, true, false, DIAGRAM_DOCKS },
     // edited through the architecture verbs (docs/ARCH.md, Editing)
-    { MODE_ARCH,       QT_TRANSLATE_NOOP("DocumentMode", "arch"),   false, true, false, false, DIAGRAM_DOCKS },
+    { MODE_ARCH,       QT_TRANSLATE_NOOP("DocumentMode", "arch"),   false, true, false, false, PROGRAM_DOCKS },
     { MODE_DATA,       QT_TRANSLATE_NOOP("DocumentMode", "table"),  false, false, false, false, modeDockProperties },
     { MODE_RECORD,     QT_TRANSLATE_NOOP("DocumentMode", "record"), true, false, false, false, modeDockProperties },
     { MODE_RECORDS,    QT_TRANSLATE_NOOP("DocumentMode", "records"), true, false, false, false, modeDockProperties },

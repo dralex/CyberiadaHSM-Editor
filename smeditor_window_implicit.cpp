@@ -79,6 +79,19 @@ CyberiadaSMEditorWindow::ActiveProgram CyberiadaSMEditorWindow::activeProgram() 
     return program;
 }
 
+QList<ProjectProgram> CyberiadaSMEditorWindow::runPrograms() const
+{
+    if (!current || !model()->isArchitecture()) return QList<ProjectProgram>();
+    ProjectFiles files = projectFiles();
+    if (current->isImplicit()) {
+        const ActiveProgram program = activeProgram();
+        files.addProgram(program.document, program.file);
+    } else {
+        files.readRuns(model()->rootDocument(), ProjectFiles::clean(current->filePath()));
+    }
+    return files.programs();
+}
+
 void CyberiadaSMEditorWindow::updateArchitectureActions()
 {
     if (!m_projectMenu) return;

@@ -175,40 +175,54 @@ void ProjectFiles::readData(const ProjectModel& project)
     m_ontologies = entriesOf(project, ProjectRole::ontology);
 }
 
+// the programs the elements of the architecture run that are there
+static void addRuns(const Cyberiada::Document* architecture, const QString& file, QStringList* paths)
+{
+    if (!architecture || !architecture->is_architecture()) return;
+    for (const Cyberiada::Element* element :
+             architecture->get_architecture()->find_elements_by_type(Cyberiada::elementArchElement)) {
+        const QString run = str(static_cast<const Cyberiada::ArchElement*>(element)->get_run());
+        const QString target = run.isEmpty() ? run : ProjectFiles::beside(file, run);
+        if (QFileInfo(target).isFile() && !paths->contains(target)) *paths << target;
+    }
+}
+
 void ProjectFiles::read(const ProjectModel& project)
 {
     readData(project);
     QStringList paths = entriesOf(project, ProjectRole::program);
     QString error;
-    for (const QString& path : m_architectures) {
-        const Cyberiada::Document* doc = document(path, &error);
-        if (!doc || !doc->is_architecture()) continue;
-        for (const Cyberiada::Element* element : doc->get_architecture()->find_elements_by_type(Cyberiada::elementArchElement)) {
-            const QString run = str(static_cast<const Cyberiada::ArchElement*>(element)->get_run());
-            const QString target = run.isEmpty() ? run : beside(path, run);
-            if (QFileInfo(target).isFile() && !paths.contains(target)) paths << target;
-        }
+    for (const QString& path : m_architectures) addRuns(document(path, &error), path, &paths);
+    for (const QString& path : paths) addProgram(document(path, &error), path);
+}
+
+void ProjectFiles::readRuns(const Cyberiada::Document* architecture, const QString& file)
+{
+    clear();
+    QStringList paths;
+    QString error;
+    addRuns(architecture, file, &paths);
+    for (const QString& path : paths) addProgram(document(path, &error), path);
+}
+
+void ProjectFiles::addProgram(const Cyberiada::Document* doc, const QString& path)
+{
+    if (!doc || doc->is_architecture() || doc->is_fa()) return;
+    ProjectProgram p;
+    p.file = path;
+    p.label = label(path);
+    const CodeLanguage* language =
+        CodeStyle::instance().find(str(doc->meta().get_string(METAINFORMATION_KEY_PLATFORM_LANGUAGE)));
+    p.inC = language && language->id == LANGUAGE_C;
+    const PlatformDescription platform = ExecutionContext::platformOf(doc, path);
+    if (platform.readable) {
+        p.platform = platform.id;
+        p.types = platform.types;
     }
-    for (const QString& path : paths) {
-        const Cyberiada::Document* doc = document(path, &error);
-        // an automaton has no code
-        if (!doc || doc->is_architecture() || doc->is_fa()) continue;
-        ProjectProgram p;
-        p.file = path;
-        p.label = label(path);
-        const CodeLanguage* language =
-            CodeStyle::instance().find(str(doc->meta().get_string(METAINFORMATION_KEY_PLATFORM_LANGUAGE)));
-        p.inC = language && language->id == LANGUAGE_C;
-        const PlatformDescription platform = ExecutionContext::platformOf(doc, path);
-        if (platform.readable) {
-            p.platform = platform.id;
-            p.types = platform.types;
-        }
-        for (const Cyberiada::StateMachine* machine : doc->get_state_machines()) {
-            p.machines << ProgramCode(machine, language);
-        }
-        m_programs << p;
+    for (const Cyberiada::StateMachine* machine : doc->get_state_machines()) {
+        p.machines << ProgramCode(machine, language);
     }
+    m_programs << p;
 }
 
 ProjectFiles::Value ProjectFiles::value(const QString& description, const DataQuantity& quantity)

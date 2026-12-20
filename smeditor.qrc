@@ -75,6 +75,9 @@
         <file>images/repository-changed.png</file>
         <file>images/repository-untracked.png</file>
         <file>images/repository-ignored.png</file>
+        <file>images/interface-event.png</file>
+        <file>images/interface-method.png</file>
+        <file>images/interface-alias.png</file>
         <file>images/git-stage.png</file>
         <file>images/git-unstage.png</file>
         <file>images/git-commit.png</file>

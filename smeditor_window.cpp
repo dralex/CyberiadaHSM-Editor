@@ -296,6 +296,7 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
     connect(undoGroup, &QUndoGroup::cleanChanged, this, &CyberiadaSMEditorWindow::slotCleanChanged);
     // the when tokens follow every edit, undo and redo (EDIT-PLUG-52)
     connect(undoGroup, &QUndoGroup::indexChanged, this, &CyberiadaSMEditorWindow::updatePluginActions);
+    connect(undoGroup, &QUndoGroup::indexChanged, this, [this]() { scheduleInterface(); });
     actionUndo->setEnabled(false);
     actionRedo->setEnabled(false);
     initGitMenu();
@@ -420,7 +421,11 @@ CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::newDocument()
     addTab(doc);
     // the per-document signals reach the window from the active document only
     connect(doc->scene(), &QGraphicsScene::selectionChanged, this,
-            [this, doc]() { if (doc == current) updateEditActions(); });
+            [this, doc]() {
+        if (doc != current) return;
+        updateEditActions();
+        scheduleInterface(true);
+    });
     // Save is there for the text being typed (EDIT-IO-7): an edit began, or ended
     // with the focus
     connect(doc->scene(), &CyberiadaSMEditorScene::textEditChanged, this,
@@ -443,7 +448,11 @@ CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::newDocument()
             },
             Qt::QueuedConnection);
     connect(doc->scene(), &CyberiadaSMEditorScene::archPartSelected, this,
-            [this, doc]() { if (doc == current) propertiesWidget->scheduleRebuild(); });
+            [this, doc]() {
+        if (doc != current) return;
+        propertiesWidget->scheduleRebuild();
+        scheduleInterface(true);
+    });
     connect(doc, &CyberiadaSMEditorDocument::boundariesRenamed, this,
             [this, doc](const QHash<QString, QString>& names) { renameOuterPorts(doc->filePath(), names); });
     connect(doc->scene(), &CyberiadaSMEditorScene::archViewChanged, this,
@@ -761,6 +770,7 @@ void CyberiadaSMEditorWindow::setCurrentDocument(EditorDocument* tab)
     updateImplicitBar();
     updateRepositoryDock();
     updateProject();
+    scheduleInterface(true);
     // its files may have changed since the tab was left
     RecordDocument* record = currentRecord();
     if (record && !record->isRecording()) updateRecordChanges(record);
@@ -3947,6 +3957,8 @@ bool CyberiadaSMEditorWindow::canDelete() const
 void CyberiadaSMEditorWindow::updateEditActions()
 {
     if (!active) return;   // the documents are gone (destructor)
+    // a click on the list leaves the text being edited its focus (EDIT-PROJ-17)
+    m_interfaceView->setTextEdited(current && scene()->textEdited());
     updateFindActions();
     updateTerminalAction();
     updateMarkdownActions();
@@ -4155,6 +4167,7 @@ void CyberiadaSMEditorWindow::slotModelReset()
     SMView->setRootIndex(model()->rootIndex());
     expandAndWidenTree();
     updateEditActions();   // a loaded/reset document refreshes the file actions
+    scheduleInterface();
 }
 
 void CyberiadaSMEditorWindow::expandAndWidenTree()
@@ -4168,7 +4181,9 @@ void CyberiadaSMEditorWindow::expandAndWidenTree()
     int contents = static_cast<QAbstractItemView*>(SMView)->sizeHintForColumn(0);
     int treeWidth = contents + 2 * SMView->frameWidth() +
                     SMView->verticalScrollBar()->sizeHint().width() + 8;
-    int width = treeDock->width();
+    // a dock behind its tab keeps the width it had in front
+    const bool behind = m_interfaceShown && tabifiedDockWidgets(treeDock).contains(interfaceDock);
+    int width = (behind ? interfaceDock : treeDock)->width();
     int right = qMin(treeWidth, width + centralWidget()->width() - 100);
     if (right > width) {
         resizeDocks(QList<QDockWidget*>() << treeDock, QList<int>() << right, Qt::Horizontal);
@@ -4213,6 +4228,7 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     outlineDock->setWidget(m_outlineView);
     addDockWidget(Qt::RightDockWidgetArea, outlineDock);
     resizeDocks(QList<QDockWidget*>() << outlineDock, QList<int>() << PANE_DOCK_WIDTH, Qt::Horizontal);
+    createInterfaceDock();
     createProjectDock();
     createRepositoryDock();
 
@@ -4225,6 +4241,7 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     actionOutline = outlineDock->toggleViewAction();
     actionOutline->setObjectName("actionOutlinePane");
     menuView->insertAction(actionTransitionText, actionStructureTree);
+    menuView->insertAction(actionTransitionText, actionInterface);
     menuView->insertAction(actionTransitionText, actionProperties);
     menuView->insertAction(actionTransitionText, actionChanges);
     menuView->insertAction(actionTransitionText, actionOutline);
@@ -4234,6 +4251,7 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     menuView->insertSeparator(actionTransitionText);
     connect(actionClosePanel, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotClosePanel);
     treeDock->installEventFilter(this);
+    interfaceDock->installEventFilter(this);
     propertiesDock->installEventFilter(this);
     changesDock->installEventFilter(this);
     outlineDock->installEventFilter(this);
@@ -4241,12 +4259,17 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     repositoryDock->installEventFilter(this);
     // the choice changes by a View entry or a close button only, never by a tab switch
     connect(actionStructureTree, &QAction::triggered, &sm, &SettingsManager::setShowStructureTree);
+    connect(actionInterface, &QAction::triggered, &sm, &SettingsManager::setShowInterface);
+    // a dock shown by its entry comes to the front of its tabs (EDIT-UI-6)
+    connect(actionStructureTree, &QAction::triggered, this, [this](bool on) { if (on) treeDock->raise(); });
+    connect(actionInterface, &QAction::triggered, this, [this](bool on) { if (on) interfaceDock->raise(); });
     connect(actionProperties, &QAction::triggered, &sm, &SettingsManager::setShowProperties);
     connect(actionChanges, &QAction::triggered, &sm, &SettingsManager::setShowChanges);
     connect(actionOutline, &QAction::triggered, &sm, &SettingsManager::setShowOutline);
     connect(actionProject, &QAction::triggered, &sm, &SettingsManager::setShowProject);
     connect(actionRepository, &QAction::triggered, &sm, &SettingsManager::setShowRepository);
     connect(&sm, &SettingsManager::structureTreeChanged, this, &CyberiadaSMEditorWindow::applyDocks);
+    connect(&sm, &SettingsManager::interfaceChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     connect(&sm, &SettingsManager::propertiesChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     connect(&sm, &SettingsManager::changesChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     connect(&sm, &SettingsManager::outlineChanged, this, &CyberiadaSMEditorWindow::applyDocks);
@@ -4259,7 +4282,7 @@ void CyberiadaSMEditorWindow::applyDocks()
 {
     const SettingsManager& sm = SettingsManager::instance();
     // before the first tab: the docks of a diagram
-    int docks = active ? modeTraits(active->mode()).docks : modeDockTree | modeDockProperties;
+    int docks = active ? modeTraits(active->mode()).docks : modeTraits(MODE_HSM).docks;
     updateDataProperties();
     if (m_dataProperties && m_dataProperties->description()) docks |= modeDockProperties;
     const struct {
@@ -4269,14 +4292,27 @@ void CyberiadaSMEditorWindow::applyDocks()
         bool chosen;
     } rows[] = {
         { treeDock,       actionStructureTree, modeDockTree,       sm.getShowStructureTree() },
+        { interfaceDock,  actionInterface,     modeDockInterface,  sm.getShowInterface() },
         { propertiesDock, actionProperties,    modeDockProperties, sm.getShowProperties() },
         { changesDock,    actionChanges,       modeDockChanges,    sm.getShowChanges() },
         { outlineDock,    actionOutline,       modeDockOutline,    sm.getShowOutline() }
     };
+    // the tab in front of the tree and the Interface is kept: Qt shows the first one again; a
+    // hidden dock is no tab
+    auto tabbed = [this]() {
+        return !treeDock->isHidden() && !interfaceDock->isHidden() && tabifiedDockWidgets(treeDock).contains(interfaceDock);
+    };
+    const bool wasTabbed = tabbed();
+    if (wasTabbed) m_interfaceFront = m_interfaceShown;
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); i++) {
         bool has = (docks & rows[i].flag) != 0;
         rows[i].entry->setEnabled(has);
         rows[i].dock->setVisible(has && rows[i].chosen);
+    }
+    if (!wasTabbed && tabbed()) {
+        (m_interfaceFront ? interfaceDock : treeDock)->raise();
+        // the raise lays the group out in the place it had when hidden: the whole area again
+        layout()->invalidate();
     }
     // the project dock is in every tab whose file is in a project (EDIT-PROJ-2)
     actionProject->setEnabled(project().isValid());
@@ -4328,12 +4364,16 @@ void CyberiadaSMEditorWindow::showOutlineRow(const QModelIndex& index, bool focu
         m_outlineMessage = named.isImage() ? tr("The image \"%1\" is no longer in the text").arg(named.target)
                                            : tr("The heading \"%1\" is no longer in the text").arg(named.title);
         followOutlineCursor();
-        // at the pointer over the tree, else under the current row
-        QWidget* area = m_outlineView->viewport();
-        QPoint at = area->mapFromGlobal(QCursor::pos());
-        if (!area->rect().contains(at)) at = m_outlineView->visualRect(m_outlineView->currentIndex()).bottomLeft();
-        QToolTip::showText(area->mapToGlobal(at), m_outlineMessage, m_outlineView);
+        showNoteAt(m_outlineView, m_outlineMessage);
     }, Qt::QueuedConnection);
+}
+
+void CyberiadaSMEditorWindow::showNoteAt(QAbstractItemView* view, const QString& text)
+{
+    QWidget* area = view->viewport();
+    QPoint at = area->mapFromGlobal(QCursor::pos());
+    if (!area->rect().contains(at)) at = view->visualRect(view->currentIndex()).bottomLeft();
+    QToolTip::showText(area->mapToGlobal(at), text, view);
 }
 
 void CyberiadaSMEditorWindow::openOutlineDiagram(const QModelIndex& index)
@@ -4362,6 +4402,7 @@ bool CyberiadaSMEditorWindow::eventFilter(QObject* watched, QEvent* event)
     }
     if (event->type() == QEvent::Close) {
         if (watched == treeDock) SettingsManager::instance().setShowStructureTree(false);
+        if (watched == interfaceDock) SettingsManager::instance().setShowInterface(false);
         if (watched == propertiesDock) SettingsManager::instance().setShowProperties(false);
         if (watched == changesDock) SettingsManager::instance().setShowChanges(false);
         if (watched == outlineDock) SettingsManager::instance().setShowOutline(false);

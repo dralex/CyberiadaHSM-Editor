@@ -910,6 +910,7 @@ void TestPlugins::test_output_tabs()
 void TestPlugins::test_output_follows_tail()
 {
     CyberiadaSMEditorWindow win;
+    win.resize(1200, 1000);
     win.show();
     QVERIFY(win.openDocument("diagrams/hierarchy.graphml"));
     PluginDock* dock = win.pluginDock();
@@ -922,6 +923,8 @@ void TestPlugins::test_output_follows_tail()
     QScrollBar* scroll = text->verticalScrollBar();
     QTRY_VERIFY(text->isVisible() && scroll->maximum() > 0);
     QTRY_COMPARE(scroll->value(), scroll->maximum());
+    // room to shrink: the docks at the right leave a short window the dock at its least height
+    QVERIFY(dock->height() > dock->minimumSizeHint().height());
     int shown = scroll->maximum();
     win.resizeDocks(QList<QDockWidget*>() << dock, QList<int>() << dock->height() / 2, Qt::Vertical);
     QTRY_VERIFY(scroll->maximum() > shown);

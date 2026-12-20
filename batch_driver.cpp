@@ -170,7 +170,7 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 	}
 	if (options.dumpContext) {
 		std::cout << "== context" << std::endl;
-		dumpContext(win.currentTab(), std::cout);
+		dumpContext(win.currentTab(), win.runPrograms(), std::cout);
 	}
 	if (options.dumpProject) {
 		std::cout << "== project" << std::endl;

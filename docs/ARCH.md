@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.41 (2026-12-20), the interface of a program and of an architecture, the aliases of the events specified (stage 8f, `EDIT-PROJ-16..18`, PROG-5); 0.40 (2026-12-20), the Devices and the Circuit view implemented (stage 8e, `EDIT-ARCH-35..37`): the hidden contacts exactly, the lines of two devices joined without a board, Delete of a hidden item; 0.39 (2026-12-20), the components of a board and the ports on its pins implemented (stage 8d, `EDIT-ARCH-32..34`, `EDIT-PROJ-15`): the timers added by a double click, the settings of a built-in in the sync; 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.42 (2026-12-20), the Interface dock of a program and of an architecture implemented (stage 8f, `EDIT-PROJ-16..18`): a note at the pointer tells why nothing is inserted (no status bar), a method without arguments leaves the cursor after the parentheses, a double click of a read-only tab shows the uses; 0.41 (2026-12-20), the interface of a program and of an architecture, the aliases of the events specified (stage 8f, `EDIT-PROJ-16..18`, PROG-5); 0.40 (2026-12-20), the Devices and the Circuit view implemented (stage 8e, `EDIT-ARCH-35..37`): the hidden contacts exactly, the lines of two devices joined without a board, Delete of a hidden item; 0.39 (2026-12-20), the components of a board and the ports on its pins implemented (stage 8d, `EDIT-ARCH-32..34`, `EDIT-PROJ-15`): the timers added by a double click, the settings of a built-in in the sync; 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -923,12 +923,12 @@ under it.
 │     MEASURE  → timer.ELAPSED       4 uses │  │     ok.LONG                                 │
 │ v Parts                                   │  │ v uno        runs instrument, logger        │
 │   v ok       button                       │  │   v timer    timer                          │
-│       ok.CLICK                  as START  │  │       timer.ELAPSED   MEASURE in instrument │
-│       ok.LONG                       gray  │  │                       TICK in logger        │
-│       ok.pressed() -> int                 │  │       timer.every(ms)     2 in instrument   │
-│   v timer    timer                        │  │ v Platform   ArduinoUno                     │
-│       timer.ELAPSED           as MEASURE  │  │   v clock                                   │
-│       timer.every(ms)              2 uses │  │       TIME_TICK_1S        1 in logger       │
+│       ok.CLICK                  as START  │  │       timer.ELAPSED   MEASURE in instrumen… │
+│       ok.LONG                       gray  │  │       timer.every(ms)     2 in instrument   │
+│       ok.pressed() -> int                 │  │ v Platform   ArduinoUno                     │
+│   v timer    timer                        │  │   v clock                                   │
+│       timer.ELAPSED           as MEASURE  │  │       TIME_TICK_1S        1 in logger       │
+│       timer.every(ms)              2 uses │  │                                             │
 │ v Platform   ArduinoUno                   │  │                                             │
 │   v clock                                 │  │                                             │
 │       TIME_TICK_1S                  1 use │  │                                             │
@@ -952,26 +952,33 @@ under it.
   shown.
 * A use of an event is a trigger, of a method a behaviour, a guard or a code comment that calls it. An
   event with aliases shows them instead of a number, then the uses under its own name if any.
-* The filter takes the rows whose name, part, alias or description has the text, in any case.
+* The filter takes the rows whose name, part, alias or description has the text, in any case; a part or a
+  module whose name or type has it shows all its rows. A filter opens every group; without it a group
+  keeps the state the author left it in.
+* The names are never cut: a narrow dock scrolls, and the uses are in the tooltip too.
 * The machine is that of the selected element, else the first. A program without a described
   platform has its aliases and *Used*, the names of its triggers: nothing is gray or unknown.
 * The *Execution context* of the metainformation stays: it has the types, the pins and the values.
+* View > Interface shows it, behind the tree at first; the tab in front is kept when another tab has no
+  dock and comes back. The dock is filled only while it is in view, after the edits of an event loop.
 
 **The gestures of a program.** A click takes no focus from a text being edited on the canvas; the
 filter, as any other field, ends the edit.
 
 | Gesture | On an event or an alias | On a method |
 |---|---|---|
-| a double click, Enter; a text is edited | the name at its cursor | `timer.every()` at its cursor, the cursor between the parentheses |
-| the same; a transition is selected | its trigger; the guard and the action stay | nothing, the status bar tells why |
-| the same; a state is selected | a new internal transition of the state | nothing, the status bar tells why |
-| the same; another or no element | nothing, the status bar tells what to select | the same |
+| a double click, Enter; a text is edited | the name at its cursor, in place of the selected text | `timer.every()` at its cursor, the cursor between the parentheses, after them without arguments |
+| the same; a transition is selected | its trigger; the guard and the action stay | nothing, a note tells why |
+| the same; a state is selected | a new internal transition of the state | nothing, a note tells why |
+| the same; another or no element | nothing, a note tells what to select | the same |
 | Show Uses | the find bar with the name, *Match case* and *Whole words* on; of an event with aliases all its names | the same, `timer.every` |
 | Add Alias... | the dialog with the event; of an unknown name with the name | – |
 | Change to `TIME_TICK_1S` | of an unknown name with a nearest one: in its triggers | – |
 | Rename (F2), Change Event..., Delete (Del) | of an alias | – |
 
-Selecting a transition makes the row of its trigger current. An inspection tab has the list and Show Uses only.
+The window has no status bar: a note is a tooltip at the pointer, as in the outline. Selecting a transition
+makes the row of its trigger current. An inspection tab has the list and Show Uses only; there a double click
+and Enter show the uses.
 
 ```
 ┌ Add Alias ────────────────────────────────┐
@@ -1003,7 +1010,9 @@ they run.
 * Selecting a block or a part of a board makes its group current, a click on a group selects its
   block.
 * A double click on a name in use opens the program with the find bar on it; of several programs a menu asks
-  which. A timer added on the board is listed at once, in the program after the sync.
+  which, of none a note tells it. A timer added on the board is listed at once, in the program after the sync.
+* `--dump-context` of an architecture prints the uses and the aliases of each program
+  (`event TIME_TICK uses=instrument:1,logger:1`, `aliases=instrument:MEASURE`).
 
 | Verb | Does |
 |---|---|
@@ -1028,7 +1037,9 @@ unknown TIMER_TICK_1S nearest=TIME_TICK_1S uses=1
 
 Implementation: `ProgramInterface` (`program_interface.h`) is a value without a GUI, `ProgramCode` counts the
 uses beside the first element it keeps, `ProgramEdit` (`program_edit.h`) makes the edits of the dock and of the
-verbs, the comment of the aliases through the code of the sync.
+verbs, the comment of the aliases through the code of the sync. `InterfaceView` (`interface_view.h`) draws the
+rows and asks for the edits; the window (`smeditor_window_interface.cpp`) makes them, `AliasDialog`
+(`dialogs/alias_dialog.h`) asks for an alias. `ProjectFiles::readRuns` gives the programs of an architecture.
 
 ## The project services
 
@@ -1475,7 +1486,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 8c | the timers of a board, synced both ways (`EDIT-ARCH-32`, `EDIT-PROJ-15`, The timers of a board); done | 4, 6, 7c |
 | 8d | the components of a board, gray until added (The components of a board, `EDIT-ARCH-32..34`): 8d1 the port drivers of hsm-to-c (`digital-in`, `digital-out`, `analog-in`, `pwm-out`) with their tests, the devices over the ports (hsm-to-c D40); 8d2 the built-ins and the timers on the board, their sync and checks; 8d3 the ports on the pins; done | 8c |
 | 8e | the Devices and the Circuit view (The two views, `EDIT-ARCH-35..37`); done | 8d |
-| 8f | the Interface dock and the aliases (The interface of a program, `EDIT-PROJ-16..18`): 8f1 `CGML_COMPONENT aliases` in hsm-to-c (D41); 8f2 the aliases in the context, PROG-5, the verbs, the dump; 8f3 the dock of a program; 8f4 of an architecture; specified | 6, 7c, 8c |
+| 8f | the Interface dock and the aliases (The interface of a program, `EDIT-PROJ-16..18`): 8f1 `CGML_COMPONENT aliases` in hsm-to-c (D41); 8f2 the aliases in the context, PROG-5, the verbs, the dump; 8f3 the dock of a program; 8f4 of an architecture; done | 6, 7c, 8c |
 
 Proposed, each to be designed before it is planned:
 

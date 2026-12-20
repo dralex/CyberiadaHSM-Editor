@@ -46,6 +46,9 @@ public:
     // the outline dock of a Markdown tab, shown by default (EDIT-MD-13)
     bool getShowOutline() const { return showOutline; }
     void setShowOutline(bool value);
+    // the events and the methods of a diagram tab (EDIT-PROJ-16)
+    bool getShowInterface() const { return showInterface; }
+    void setShowInterface(bool value);
 
     bool getShowTransitionText() const { return showTransitionText; }
     void setShowTransitionText(bool value);
@@ -281,6 +284,7 @@ signals:
     void propertiesChanged(bool);
     void changesChanged(bool);
     void outlineChanged(bool);
+    void interfaceChanged(bool);
     void projectDockChanged(bool);
     void repositoryChanged(bool);
     void serviceObjectsChanged(bool);
@@ -336,6 +340,7 @@ private:
     bool showProperties;
     bool showChanges;
     bool showOutline;
+    bool showInterface = true;
     bool showServiceObjects;
     bool showComponentComments;
     bool compactPins = false;

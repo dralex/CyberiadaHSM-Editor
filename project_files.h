@@ -102,6 +102,10 @@ public:
     void                       read(const ProjectModel& project);
     // its data descriptions, architectures and ontology pages alone: enough for value()
     void                       readData(const ProjectModel& project);
+    // the programs an architecture runs alone, outside a project too; file: its own
+    void                       readRuns(const Cyberiada::Document* architecture, const QString& file);
+    // one more program; an automaton has no code
+    void                       addProgram(const Cyberiada::Document* document, const QString& file);
     void                       clear();
     bool                       isValid() const { return valid; }
     const QStringList&         architectures() const { return m_architectures; }

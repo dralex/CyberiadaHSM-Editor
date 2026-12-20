@@ -1186,8 +1186,9 @@ void TestRepository::test_docks_right()
 	QVERIFY(QTest::qWaitForWindowExposed(&window));
 	QCOMPARE(window.dockWidgetArea(window.repositoryDock), Qt::RightDockWidgetArea);
 	// one dock apart from the structure tree, the tabs Files and History under its title and
-	// the work tree line (EDIT-UI-6, EDIT-GIT-3/15, 0.81)
-	QVERIFY(window.tabifiedDockWidgets(window.treeDock).isEmpty());
+	// the work tree line (EDIT-UI-6, EDIT-GIT-3/15, 0.81); the tree's only tab is the Interface
+	// (EDIT-PROJ-16)
+	QCOMPARE(window.tabifiedDockWidgets(window.treeDock), QList<QDockWidget*>() << window.interfaceDock);
 	QVERIFY(window.tabifiedDockWidgets(window.repositoryDock).isEmpty());
 	RepositoryView* view = window.repositoryView();
 	QCOMPARE(view->tabs()->count(), 2);

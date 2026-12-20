@@ -1102,7 +1102,7 @@ static void dumpRows(const ProgramInterface& program, InterfaceGroup::Kind kind,
 	}
 }
 
-void dumpContext(EditorDocument* doc, std::ostream& os)
+void dumpContext(EditorDocument* doc, const QList<ProjectProgram>& runs, std::ostream& os)
 {
 	CyberiadaSMEditorDocument* diagram = qobject_cast<CyberiadaSMEditorDocument*>(doc);
 	const Cyberiada::LocalDocument* document = diagram ? diagram->model()->rootDocument() : nullptr;
@@ -1120,6 +1120,9 @@ void dumpContext(EditorDocument* doc, std::ostream& os)
 	for (const Cyberiada::StateMachine* machine: machines) {
 		programs << ProgramInterface::ofProgram(platform, machine, language);
 	}
+	const ArchLayout* layout = architecture ? diagram->scene()->archLayout() : nullptr;
+	const ArchNets* nets = architecture ? diagram->scene()->archNets() : nullptr;
+	if (layout && nets) programs << ProgramInterface::ofArchitecture(platform, *layout, *nets, runs);
 	if (platform.readable) {
 		os << QString("platform " + platform.id + " " + platform.language).toStdString() << std::endl;
 		QStringList typed;
@@ -1135,8 +1138,6 @@ void dumpContext(EditorDocument* doc, std::ostream& os)
 		}
 	}
 	if (architecture) {
-		const ArchLayout* layout = diagram->scene()->archLayout();
-		const ArchNets* nets = diagram->scene()->archNets();
 		if (layout && nets) dumpInstances(ExecutionContext::ofArchitecture(platform, *layout, *nets), programs, os);
 		return;
 	}

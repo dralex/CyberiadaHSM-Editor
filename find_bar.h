@@ -43,6 +43,8 @@ public:
     FindQuery    query() const;
     // shown with the focus in the field, all of it selected; a seed replaces the text
     void         start(const QString& seed);
+    // the same with the whole query, sent once
+    void         start(const FindQuery& query);
     // the counter: current from 0, -1 without one; more: past FIND_MATCH_LIMIT
     void         setResult(int current, int total, bool more);
     // a tab that cannot search greys the bar (EDIT-FIND-9)

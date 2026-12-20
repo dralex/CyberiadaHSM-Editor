@@ -82,6 +82,8 @@ public:
     void setTextMargin(double newTextMargin);
     // enter edit mode programmatically (a double click on the owner, say)
     void startEditing();
+    // a name of a list typed at the cursor of the edit, the cursor then back characters before its end
+    void insertName(const QString& name, int back = 0);
     bool isEditing() const { return isEdit; }
     // a name and a text for people take the typed replacements, code none (EDIT-AUTO-2/3)
     AutoreplaceKind autoreplaceKind() const;

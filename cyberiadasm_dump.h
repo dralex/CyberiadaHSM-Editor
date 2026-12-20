@@ -69,6 +69,7 @@ void dumpQuantities(TextDocument* doc, std::ostream& os);
 
 class EditorDocument;
 class ProjectModel;
+struct ProjectProgram;
 struct SyncRow;
 // the element library of the tab's file (EDIT-PROJ-11): the folders of the search path, then
 // every definition by the id with its ports, parameters, headers, internal hardware, findings
@@ -78,8 +79,9 @@ void dumpElements(EditorDocument* doc, std::ostream& os);
 // file (EDIT-PROJ-10)
 void dumpPlatforms(EditorDocument* doc, std::ostream& os);
 // --dump-context: the platform, then its modules and the instances of every machine or of the
-// architecture; (none) for another tab or a platform without a description (EDIT-PROJ-13)
-void dumpContext(EditorDocument* doc, std::ostream& os);
+// architecture; (none) for another tab or a platform without a description (EDIT-PROJ-13);
+// programs: those the architecture runs, whose uses it tells (EDIT-PROJ-18)
+void dumpContext(EditorDocument* doc, const QList<ProjectProgram>& programs, std::ostream& os);
 // --dump-project: the entries and the findings of the project, none for an invalid one (EDIT-PROJ-9)
 // sync: the rows of Sync Configuration...
 void dumpProject(const ProjectModel& project, const QList<SyncRow>& sync, std::ostream& os);

@@ -7,19 +7,19 @@ module timer
 module serial input-events
   method serial.print(const char * s)
 builtin led13 led pin="13" activeLow="1"
-  method led13.on()
-  method led13.off()
+  method led13.on() uses=glow:1
+  method led13.off() uses=glow:3
   method led13.set(int value)
 instance in15 analog-in "The 15 V socket" pin="15"
-  method in15.read() -> int
+  method in15.read() -> int uses=glow:1
 instance heat pwm-out pin="9"
   method heat.write(int value)
 instance door digital-in pin="2" pull="CYB_PULL_UP"
-  event door.RISE
+  event door.RISE uses=glow:1
   event door.FALL
   method door.read() -> int
 instance glow pwm-out pin="5"
-  method glow.write(int value)
+  method glow.write(int value) uses=glow:1
 instance lamp led pin="5" activeLow="0"
   method lamp.on()
   method lamp.off()

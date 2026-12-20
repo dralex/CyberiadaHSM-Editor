@@ -174,6 +174,20 @@ bool EditableTextItem::sceneEvent(QEvent* event)
     return QGraphicsTextItem::sceneEvent(event);
 }
 
+void EditableTextItem::insertName(const QString& name, int back)
+{
+    if (!isEdit) return;
+    QTextCursor cursor = textCursor();
+    // the keyword of an action stays
+    const int from = qMax(cursor.selectionStart(), protectedLength());
+    const int to = qMax(cursor.selectionEnd(), from);
+    cursor.setPosition(from);
+    cursor.setPosition(to, QTextCursor::KeepAnchor);
+    cursor.insertText(name);
+    cursor.movePosition(QTextCursor::PreviousCharacter, QTextCursor::MoveAnchor, back);
+    setTextCursor(cursor);
+}
+
 void EditableTextItem::cancelEditing()
 {
     CyberiadaSMEditorScene* sc = dynamic_cast<CyberiadaSMEditorScene*>(scene());

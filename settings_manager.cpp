@@ -119,6 +119,7 @@ void SettingsManager::load() {
     showProperties = s.value("display/showProperties", true).toBool();
     showChanges = s.value("display/showChanges", true).toBool();
     showOutline = s.value("display/showOutline", true).toBool();
+    showInterface = s.value("display/showInterface", true).toBool();
     showServiceObjects = s.value("display/showServiceObjects", false).toBool();
     showComponentComments = s.value("display/showComponentComments", false).toBool();
     compactPins = s.value("display/compactPins", false).toBool();
@@ -239,6 +240,7 @@ void SettingsManager::loadDefaults()
     setShowProperties(true);
     setShowChanges(true);
     setShowOutline(true);
+    setShowInterface(true);
     setShowProject(true);
     setShowRepository(true);
     setShowServiceObjects(false);
@@ -650,6 +652,14 @@ void SettingsManager::setShowOutline(bool value) {
         showOutline = value;
         QSettings().setValue("display/showOutline", value);
         emit outlineChanged(value);
+    }
+}
+
+void SettingsManager::setShowInterface(bool value) {
+    if (showInterface != value) {
+        showInterface = value;
+        QSettings().setValue("display/showInterface", value);
+        emit interfaceChanged(value);
     }
 }
 

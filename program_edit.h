@@ -53,6 +53,8 @@ public:
     bool setAlias(const QString& name, const QString& event, QString* error);
     // its triggers get the event back
     bool deleteAlias(const QString& name, QString* error);
+    // why the event cannot be named by the alias, empty when it can
+    QString eventProblem(const QString& event, const QString& alias) const;
     // in the triggers
     bool replaceEvent(const QString& event, const QString& newEvent, QString* error);
 
@@ -66,8 +68,6 @@ private:
     // the comment of the aliases with the record of the name, nullptr for none; any: without it
     Cyberiada::Comment*      aliasComment(const QString& name, bool any = false) const;
     QString                  eventOf(const QString& alias) const;
-    // why the event cannot be named by an alias, empty when it can
-    QString                  eventProblem(const QString& event, const QString& alias) const;
     bool                     editable(QString* error) const;
     bool                     updateBody(Cyberiada::Comment* comment, const QString& body);
     bool                     replaceTriggers(const QString& event, const QString& newEvent);

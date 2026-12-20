@@ -1,9 +1,9 @@
 == context
 platform ArduinoUno C
 module timer
-  event TIME_TICK
-  event TIMER_ELAPSED
-  method hal_timer_start(unsigned long ms)
+  event TIME_TICK uses=box:1
+  event TIMER_ELAPSED uses=box:1
+  method hal_timer_start(unsigned long ms) uses=box:1
 module serial input-events
   method serial.print(const char * s)
 builtin led13 led pin="13"
@@ -19,7 +19,7 @@ instance red button pin="5" activeHigh="1"
 instance ok button "The OK button" pin="7" activeHigh="0"
   event ok.DOWN
   event ok.UP
-  event ok.CLICK
+  event ok.CLICK uses=box:1
   event ok.LONG
   method ok.pressed() -> int
 instance left button pin="9" activeHigh="0"
@@ -29,8 +29,8 @@ instance left button pin="9" activeHigh="0"
   event left.LONG
   method left.pressed() -> int
 instance lamp led pin="6" activeLow="1"
-  method lamp.on()
-  method lamp.off()
+  method lamp.on() uses=box:1
+  method lamp.off() uses=box:1
   method lamp.set(int value)
 instance display lcd1602-i2c address="0x27"
   method display.print(int row, const char * text)
@@ -43,12 +43,12 @@ instance spare led pin="3" activeLow="0"
   method spare.off()
   method spare.set(int value)
 instance green led "The green light" pin="2" activeLow="0"
-  method green.on()
-  method green.off()
+  method green.on() uses=box:1
+  method green.off() uses=box:1
   method green.set(int value)
 instance pump button pin="8"
   event pump.DOWN
   event pump.UP
-  event pump.CLICK
+  event pump.CLICK uses=box:1
   event pump.LONG
   method pump.pressed() -> int
