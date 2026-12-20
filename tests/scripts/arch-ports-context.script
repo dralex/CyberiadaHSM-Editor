@@ -1,0 +1,3 @@
+# what a program sees of the board: the built-ins with their settings, the ports by the numbers
+new-part uno led13
+set-param uno.led13 activeLow 1

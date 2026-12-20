@@ -22,6 +22,8 @@
  * ----------------------------------------------------------------------------- */
 
 
+#include <algorithm>
+
 #include <QRegularExpression>
 
 #include "execution_context.h"
@@ -102,11 +104,10 @@ BoardPins::BoardPins(const ArchLayout& layout, const ArchNets& nets, const Platf
             }
         }
         if (place.definition.kind != ELEMENT_KIND_BOARD) continue;
-        const bool own = place.definition.id == platform.board;
         const QString id = str(place.element->get_id());
         for (const ArchPortPlace& port : place.ports) {
             BoardPin pin;
-            pin.number = own ? platform.pins.value(port.name, port.definition.number) : port.definition.number;
+            pin.number = platform.pinNumber(place.definition, port.name);
             if (pin.number < 0) continue;
             pin.element = id;
             pin.port = port.name;
@@ -170,6 +171,33 @@ QString BoardPins::supply(const ArchElementPlace& place, const QString& port) co
         kind = other;
     }
     return kind;
+}
+
+QStringList BoardPins::users(const ArchLayout& layout, const ArchNets& nets, const PlatformDescription& platform,
+                             const QString& board, const QString& pin)
+{
+    QStringList found;
+    const BoardPins pins(layout, nets, platform);
+    for (const ArchElementPlace& place : layout.elements()) {
+        const QString id = str(place.element->get_id());
+        if (id == board) {
+            for (const BoardHardware& hardware : place.hardware) {
+                if (hardware.used && hardware.ports.contains(pin)) found << hardware.id;
+            }
+            continue;
+        }
+        if (place.element->get_type() != Cyberiada::elementArchElement || !platform.driver(place.definition.id)) continue;
+        for (const ArchPortPlace& port : place.ports) {
+            const QList<BoardPin> on = pins.of(place, port.name);
+            const bool here = std::any_of(on.begin(), on.end(), [&board, &pin](const BoardPin& p) {
+                return p.element == board && p.port == pin;
+            });
+            if (!here) continue;
+            found << id + "." + port.name;
+            break;
+        }
+    }
+    return found;
 }
 
 const PlatformWiring* BoardPins::wiring(const ArchElementPlace& place, const PlatformParameter& parameter,
@@ -284,6 +312,7 @@ void ExecutionContext::add(const ContextInstance& instance)
         if (part.builtin && part.type == instance.type && part.element.isEmpty()) {
             part.title = instance.title;
             part.values += instance.values;
+            for (auto i = instance.sources.begin(); i != instance.sources.end(); ++i) part.sources.insert(i.key(), i.value());
             part.element = instance.element;
         }
         return;
@@ -339,19 +368,28 @@ ContextInstance ExecutionContext::instanceOf(const PlatformComponent& driver, co
     return instance;
 }
 
-ContextInstance ExecutionContext::instanceOf(const PlatformComponent& driver, const QString& board,
-                                             const BoardPart& part)
+ContextInstance ExecutionContext::instanceOf(const PlatformDescription& platform, const PlatformComponent& driver,
+                                             const ArchElementPlace& board, const BoardPart& part)
 {
+    const PlatformParameter* pin = driver.pin();
     ContextInstance instance;
     instance.id = part.id;
-    instance.element = board;
+    instance.element = str(board.element->get_id());
     instance.type = driver.name;
     instance.title = part.title;
     instance.driver = driver;
     for (const QPair<QString, QString>& value : part.values) {
         if (!driver.parameter(value.first)) continue;
+        if (pin && pin->name == value.first) {
+            // none: ARCH-12
+            const int number = platform.pinNumber(board.definition, value.second);
+            if (number < 0) continue;
+            instance.values << qMakePair(value.first, QString::number(number));
+            instance.sources.insert(value.first, BoardPart::path(instance.element, value.second));
+            continue;
+        }
         instance.values << value;
-        instance.sources.insert(value.first, BoardPart::path(BoardPart::path(board, part.id), value.first));
+        instance.sources.insert(value.first, BoardPart::path(BoardPart::path(instance.element, part.id), value.first));
     }
     return instance;
 }
@@ -367,8 +405,11 @@ ExecutionContext ExecutionContext::ofArchitecture(const PlatformDescription& pla
         const PlatformComponent* driver = platform.driver(str(element->get_element_type()));
         if (driver) context.add(instanceOf(*driver, place, pins));
         for (const BoardPart& part : place.parts) {
-            const PlatformComponent* software = platform.driver(part.type);
-            if (software && software->software) context.add(instanceOf(*software, str(element->get_id()), part));
+            const PlatformComponent* own = part.kind == BoardPart::Builtin ? nullptr : platform.driver(part.type);
+            if (own && own->software) context.add(instanceOf(platform, *own, place, part));
+            const PlatformInstance* builtin = part.kind == BoardPart::Builtin ? platform.instance(part.id) : nullptr;
+            const PlatformComponent* hardware = builtin ? platform.driver(builtin->type) : nullptr;
+            if (hardware) context.add(instanceOf(platform, *hardware, place, part));
         }
     }
     return context;

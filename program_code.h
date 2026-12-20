@@ -55,6 +55,9 @@ public:
     bool                   usesPart(const QString& id) const { return uses(id) || parts.contains(id); }
     // where it does first, empty for nowhere
     QString                partElement(const QString& id) const { return uses(id) ? element(id) : parts.value(id); }
+    // where a built-in of the platform is used: by its name or, of a module, by one of its functions
+    // or events; empty for nowhere
+    QString                componentElement(const PlatformDescription& platform, const QString& id) const;
     // nullptr for a name the code declares not; read in a program of C
     const Declaration*     declaration(const QString& name) const;
     // the id of the first element that prints the name in the header of a table: "# t_ms;N"; null
@@ -72,8 +75,9 @@ private:
     const CodeLanguage*         language;
     QHash<QString, QString>     names;
     QHash<QString, QString>     columns;
-    // of the triggers, with the first element
+    // of the triggers, with the first element; those of no part as a whole
     QHash<QString, QString>     parts;
+    QHash<QString, QString>     events;
     QHash<QString, Declaration> declared;
     // the names declared in a function, hidden by one of the program
     QHash<QString, Declaration> local;

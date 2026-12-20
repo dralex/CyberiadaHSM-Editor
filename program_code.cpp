@@ -84,6 +84,20 @@ ProgramCode::ProgramCode(const Cyberiada::StateMachine* machine, const CodeLangu
     collect(machine);
 }
 
+QString ProgramCode::componentElement(const PlatformDescription& platform, const QString& id) const
+{
+    if (usesPart(id)) return partElement(id);
+    const PlatformComponent* module = platform.module(id);
+    for (const PlatformMethod& method : module ? module->methods : QList<PlatformMethod>()) {
+        // one with a call is of the object: serial.print()
+        if (!method.object && uses(method.name)) return element(method.name);
+    }
+    for (const PlatformEvent& event : module ? module->events : QList<PlatformEvent>()) {
+        if (events.contains(event.name)) return events.value(event.name);
+    }
+    return QString();
+}
+
 const ProgramCode::Declaration* ProgramCode::declaration(const QString& name) const
 {
     auto found = declared.find(name);
@@ -98,6 +112,7 @@ void ProgramCode::collect(const Cyberiada::ElementCollection* parent)
         const QString trigger = str(a.get_trigger()).trimmed();
         const QString part = trigger.section('.', 0, 0);
         if (trigger.contains('.') && !parts.contains(part)) parts.insert(part, str(e->get_id()));
+        else if (!trigger.contains('.') && !events.contains(trigger)) events.insert(trigger, str(e->get_id()));
         add(str(a.get_guard()), e);
         add(str(a.get_behavior()), e);
     };

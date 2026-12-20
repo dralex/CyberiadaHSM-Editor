@@ -3,12 +3,12 @@
 [uno] error ARCH-11 blink.period: the component 'blink' has no parameter 'period'
 [uno] error ARCH-11 alone.name: the platform ArduinoUno has no component 'alone'
 [R1] error ARCH-11 tick.type: only a board has settings of the platform
-[uno] error ARCH-11 beat: the platform ArduinoUno has no timer type 'tmer'
-[uno] error ARCH-11 lamp: the platform ArduinoUno has no timer type 'led'
+[uno] error ARCH-11 beat: the platform ArduinoUno has no timer and no port of the type 'tmer'
+[uno] error ARCH-11 lamp: the platform ArduinoUno has no timer and no port of the type 'led'
 [uno] error ARCH-14 the name 'serial' is of a component of the platform ArduinoUno
 [uno] error ARCH-14 the name 'led13' is of a component of the platform ArduinoUno
-[uno] error ARCH-14 the name 'R1' of a timer is of an element too
-[second] error ARCH-14 the name 'blink' of a timer is of one on the board uno too
+[uno] error ARCH-14 the name 'R1' of a part is of an element too
+[second] error ARCH-14 the name 'blink' of a part is of one on the board uno too
 == check
 lamp.graphml: [c1] warning PROG-4 blink: name/ Old title is out of sync, lamp-arch.graphml gives Blinking
 lamp.graphml: [on] warning PROG-4 the program has no part pause (countdown) of lamp-arch.graphml

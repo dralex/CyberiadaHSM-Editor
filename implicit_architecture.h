@@ -84,8 +84,9 @@ private:
     void place(CyberiadaSMModel* model, const ArchMetrics& metrics, ArchEditor* editor, const QString& board);
 
     QList<Part>    parts;
-    QList<BoardPart> timers;
-    // <component>.<parameter> of the modules and the built-in instances
+    // the built-ins, the timers and the ports of the board
+    QList<BoardPart> boardParts;
+    // <component>.<parameter> of the modules the board does not draw
     NamedValues    settings;
     QList<Missing> m_missing;
 };

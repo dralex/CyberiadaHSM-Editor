@@ -40,6 +40,7 @@
 #include "arch_reference.h"
 #include "board_parts.h"
 #include "element_library.h"
+#include "platform_catalog.h"
 
 class QSvgRenderer;
 
@@ -85,9 +86,11 @@ struct ArchPortPlace {
     QPointF pos;
     // left, right, top or bottom: the side it is on
     QString side;
+    // a board pin: the ids of the ports on it, one but for a mistake
+    QStringList uses;
 
-    // the name as drawn (A4 / SDA); the name identifies the port
-    QString label() const { return known ? definition.label() : name; }
+    // the name as drawn (A4 / SDA · temp); the name identifies the port
+    QString label() const;
 };
 
 // an element or a level: the centres as the Qt geometry (relative to the parent's centre)
@@ -111,8 +114,9 @@ struct ArchElementPlace {
     QString title;
     // the document of its architecture/; a system takes its ports from it
     ArchReference reference;
-    // the timers of a board
+    // of a board: the built-ins it uses, its timers and ports, and its hardware blocks
     QList<BoardPart> parts;
+    QList<BoardHardware> hardware;
     QList<ArchPortPlace> ports;
     QSharedPointer<QSvgRenderer> symbol;
     // wide enough for the names of its lone side ports beside the symbol
@@ -126,6 +130,12 @@ struct ArchElementPlace {
     QString caption() const;
     // power and ground: their symbol alone, no title band
     bool symbolOnly() const;
+    // the parts drawn in the row of the timers: those and what fits nowhere else
+    QList<BoardPart> timers() const;
+    // a pin as drawn, with the ports on it
+    QString pinLabel(const QString& pin) const;
+    // something of the board to select: a part, a component, a pin
+    bool has(const QString& part) const;
 };
 
 // a comment: drawn down to the end of its text, its top as the file's
@@ -165,6 +175,8 @@ public:
     explicit ArchLayout(const Cyberiada::Document* document, const ArchMetrics& metrics = ArchMetrics(),
                         bool fitToText = false);
 
+    // the platform of the document, not readable when it has no description
+    const PlatformDescription& platform() const { return own; }
     // the elements and the levels in the document order
     const QList<ArchElementPlace>& elements() const { return places; }
     const ArchElementPlace* element(const QString& id) const;
@@ -248,6 +260,7 @@ private:
 
     // the file the references are relative to
     QString file;
+    PlatformDescription own;
     QList<ArchElementPlace> places;
     QHash<QString, int> placeIndex;
     // the level of each place, note and junction: -1 at the root

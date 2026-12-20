@@ -24,13 +24,17 @@
 #include <functional>
 
 #include <QtTest>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QDockWidget>
 #include <QFile>
 #include <QFileInfo>
 #include <QInputDialog>
+#include <QLabel>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QTemporaryDir>
 #include <QTreeWidget>
 #include <QUndoStack>
@@ -40,6 +44,7 @@
 #include "cyberiadasm_editor_document.h"
 #include "cyberiadasm_editor_scene.h"
 #include "cyberiadasm_model.h"
+#include "dialogs/new_port_dialog.h"
 #include "dialogs/sync_dialog.h"
 #include "element_library.h"
 #include "execution_context.h"
@@ -50,6 +55,7 @@
 
 static const char* const SYNC = "projects/sync/";
 static const char* const TIMERS = "projects/timers/";
+static const char* const PORTS = "projects/ports/";
 static const char* const MARK = "out of sync";
 // the marks come after a pause in the edits
 static const int MARK_TIMEOUT_MS = 10000;
@@ -74,6 +80,7 @@ private slots:
 	void test_marks_hidden();
 	void test_timers();
 	void test_new_timer();
+	void test_new_port();
 
 private:
 	// a copy of the project
@@ -456,7 +463,7 @@ void TestSync::test_new_timer()
 		dialog->setTextValue("beat");
 		dialog->accept();
 	});
-	emit scene->archPartRequested("uno");
+	emit scene->archPartRequested("uno", QString(), QString());
 	QTRY_COMPARE(scene->selectedArchPart(), QString("uno.beat"));
 	QCOMPARE(proposed, QString("countdown1"));
 	// a rename by F2 or a double click
@@ -476,9 +483,66 @@ void TestSync::test_new_timer()
 	QCOMPARE(window.currentTab()->undoStack()->count(), 3);
 	// cancelled: nothing
 	answer<QInputDialog>([](QInputDialog* dialog) { dialog->reject(); });
-	emit scene->archPartRequested("uno");
+	emit scene->archPartRequested("uno", QString(), QString());
 	QTest::qWait(2 * DIALOG_DELAY_MS);
 	QCOMPARE(window.currentTab()->undoStack()->count(), 3);
+}
+
+// EDIT-ARCH-33, EDIT-ARCH-34: a component added at once, New Port with the uses of the pin and what
+// it is used by; a gray one is not deleted with its board, one of the platform not renamed
+void TestSync::test_new_port()
+{
+	qApp->setProperty("batchMode", false);
+	const QString folder = makeProject("new-port", PORTS);
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(open(window, folder + "/glow-arch.graphml"));
+	CyberiadaSMEditorScene* scene = window.getScene();
+	auto uno = [&window]() { return static_cast<const Cyberiada::ArchElement*>(window.getModel()->idToElement("uno")); };
+	QUndoStack* undo = window.currentTab()->undoStack();
+	scene->archSelect(QStringList() << "uno.led13");
+	QString error;
+	QVERIFY(!window.archDeleteSelected(&error));
+	QVERIFY(uno());
+	emit scene->archPartRequested("uno", "led13", QString());
+	QTRY_COMPARE(undo->count(), 1);
+	QVERIFY(uno()->has_record("led13.type"));
+	QCOMPARE(scene->selectedArchPart(), QString("uno.led13"));
+	// no dialog: the next one is New Port
+	scene->requestArchRename("uno.led13");
+
+	QString note, proposed, refused;
+	QStringList uses;
+	answer<NewPortDialog>([&](NewPortDialog* dialog) {
+		proposed = dialog->id();
+		note = dialog->findChild<QLabel*>("portNote")->text();
+		for (QRadioButton* button : dialog->findChildren<QRadioButton*>()) {
+			uses << button->objectName();
+			if (button->objectName() == "pwm-out") button->setChecked(true);
+		}
+		const QPushButton* cancel = dialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Cancel);
+		QPushButton* add = nullptr;
+		for (QPushButton* button : dialog->findChildren<QPushButton*>()) if (button != cancel) add = button;
+		QLineEdit* id = dialog->findChild<QLineEdit*>("portId");
+		id->setText("lamp");
+		add->click();
+		refused = dialog->errorText();
+		id->setText("motor");
+		add->click();
+	});
+	ArchEditor editor(window.getModel(), ArchElementItem::metrics());
+	QVERIFY(editor.remove("uno.glow", &error));
+	emit scene->archPartRequested("uno", QString(), "D5");
+	QTRY_COMPARE(scene->selectedArchPart(), QString("uno.motor"));
+	QCOMPARE(proposed, QString("d5"));
+	QCOMPARE(uses, QStringList() << "digital-in" << "pwm-out");
+	QVERIFY(note.contains("lamp.anode"));
+	QVERIFY(!refused.isEmpty());
+	QCOMPARE(QString::fromStdString(uno()->get_record("motor.type")), QString("pwm-out"));
+	QCOMPARE(QString::fromStdString(uno()->get_record("motor.pin")), QString("D5"));
+	QCOMPARE(undo->count(), 3);
+	QVERIFY(window.archDeleteSelected(&error));
+	QVERIFY(uno() && !uno()->has_record("motor.type") && window.getModel()->idToElement("w1"));
 }
 
 L4_TEST_MAIN("sync", TestSync)

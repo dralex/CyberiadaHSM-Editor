@@ -197,12 +197,22 @@ static void dumpArchPlaces(CyberiadaSMEditorScene* scene, const Cyberiada::Eleme
 			   << QString("icon: (%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y())).toStdString()
 			   << "}" << std::endl;
 		}
-		const QList<QRectF> chips = item ? item->partRects() : QList<QRectF>();
-		for (int i = 0; i < chips.size(); i++) {
-			const QPointF p = chips.at(i).center();
-			os << indent << "Timer: {id: '" << place->parts.at(i).id.toStdString() << "', "
-			   << QString("pos: (%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y())).toStdString()
-			   << "}" << std::endl;
+		for (const ArchBoardBlock& block : item ? item->boardBlocks() : QList<ArchBoardBlock>()) {
+			const QPointF p = block.rect.center();
+			const std::string pos = QString("pos: (%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y())).toStdString();
+			if (block.kind == ArchBoardBlock::NewTimer) {
+				os << indent << "New Timer: {" << pos << "}" << std::endl;
+				continue;
+			}
+			// hardware of no component is no part
+			if (block.id.isEmpty()) continue;
+			os << indent << (block.kind == ArchBoardBlock::Hardware ? "Component" : "Timer") << ": {id: '"
+			   << block.id.toStdString() << "', " << (block.used ? "" : "free, ") << pos << "}" << std::endl;
+		}
+		for (const BoardPart& part : place->parts) {
+			if (part.kind != BoardPart::Port) continue;
+			os << indent << "Port (board): {id: '" << part.id.toStdString() << "', " << part.type.toStdString() << ", pin: '"
+			   << part.pin().toStdString() << "'}" << std::endl;
 		}
 		const ArchReference& reference = place->reference;
 		if (reference.state != ArchReference::None || place->system()) {
@@ -968,6 +978,7 @@ static void dumpParameters(const PlatformComponent& c, std::ostream& os)
 			row += "=" + w.value;
 		}
 		if (p.shared) row += " shared";
+		if (!p.capability.isEmpty()) row += " capability " + p.capability;
 		os << row.toStdString() << std::endl;
 	}
 }
@@ -979,6 +990,8 @@ static void dumpComponents(const QString& kind, const QList<PlatformComponent>& 
 		if (c.project) row += " project";
 		if (c.inputEvents) row += " input-events";
 		if (c.software) row += " software";
+		if (c.limit) row += " limit " + QString::number(c.limit);
+		for (const QString& setting: c.settings) row += " setting " + setting;
 		os << row.toStdString() << std::endl;
 		dumpParameters(c, os);
 		dumpComponent(c, "    ", QString(), os);

@@ -26,7 +26,10 @@
 #include <QTemporaryDir>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsView>
+#include <QLabel>
+#include <QLineEdit>
 #include <QPainter>
+#include <QPushButton>
 #include <QSignalSpy>
 #include <QToolTip>
 #include "cyberiadasm_model.h"
@@ -35,6 +38,7 @@
 #include "cyberiadasm_editor_comment_item.h"
 #include "cyberiadasm_editor_subject_item.h"
 #include "cyberiadasm_properties_widget.h"
+#include "dialogs/new_port_dialog.h"
 #include "arch_edit.h"
 #include "arch_layout.h"
 #include "arch_router.h"
@@ -112,6 +116,11 @@ private slots:
 	void test_timers();
 	void test_timer_gestures();
 	void test_timer_properties();
+	void test_components();
+	void test_port_gestures();
+	void test_port_properties();
+	void test_port_dialog();
+	void test_platform_changed();
 
 private:
 	QGraphicsItem* item(const char* id);
@@ -1800,6 +1809,22 @@ void TestArch::test_reference_changed()
 #include "l4_runner.h"
 static const char* const LAMP = "projects/timers/lamp-arch.graphml";
 
+// the drawn blocks of the kind, in their order
+static QList<ArchBoardBlock> blocksOf(const ArchElementItem* board, ArchBoardBlock::Kind kind)
+{
+	QList<ArchBoardBlock> found;
+	for (const ArchBoardBlock& block : board->boardBlocks()) if (block.kind == kind) found << block;
+	return found;
+}
+
+static void doubleClick(CyberiadaSMEditorScene* scene, const QPointF& at)
+{
+	mouse(scene, QEvent::GraphicsSceneMousePress, at);
+	mouse(scene, QEvent::GraphicsSceneMouseRelease, at);
+	mouse(scene, QEvent::GraphicsSceneMouseDoubleClick, at);
+	mouse(scene, QEvent::GraphicsSceneMouseRelease, at);
+}
+
 // EDIT-ARCH-32: the row of the timers between the hardware and the program, the board grown for it
 void TestArch::test_timers()
 {
@@ -1814,13 +1839,18 @@ void TestArch::test_timers()
 		return list;
 	};
 	QCOMPARE(ids(), QStringList() << "blink" << "pause" << "idle");
-	const QList<QRectF> chips = board()->partRects();
+	auto timers = [&board]() {
+		QList<QRectF> rects;
+		for (const ArchBoardBlock& block : blocksOf(board(), ArchBoardBlock::Timer)) rects << block.rect;
+		return rects;
+	};
+	const QList<QRectF> chips = timers();
 	QCOMPARE(chips.size(), 3);
-	QVERIFY(chips[0].top() > board()->internalRects().first().bottom());
+	QVERIFY(chips[0].top() > blocksOf(board(), ArchBoardBlock::Hardware).first().rect.bottom());
 	QVERIFY(chips[0].bottom() < board()->runRect().top());
 	QVERIFY(chips[0].right() < chips[1].left() && chips[1].right() < chips[2].left());
-	QCOMPARE(board()->partAt(chips[1].center()), QString("pause"));
-	QCOMPARE(board()->partAt(board()->runRect().center()), QString());
+	QCOMPARE(board()->blockAt(chips[1].center()).id, QString("pause"));
+	QVERIFY(board()->blockAt(board()->runRect().center()).kind == ArchBoardBlock::None);
 
 	ArchEditor editor(&edited, ArchElementItem::metrics());
 	QString error;
@@ -1832,7 +1862,7 @@ void TestArch::test_timers()
 	QVERIFY2(editor.newPart("uno", part, &error), qPrintable(error));
 	const QRectF after = canvas.archLayout()->sceneRect("uno");
 	QVERIFY(after.width() > before.width() && after.topLeft() == before.topLeft());
-	QVERIFY(board()->partRects().last().right() < board()->mapFromScene(after.bottomRight()).x());
+	QVERIFY(timers().last().right() < board()->mapFromScene(after.bottomRight()).x());
 	// the records of a timer stay together, the title after the type
 	const std::vector<Cyberiada::Record> records =
 		static_cast<const Cyberiada::ArchElement*>(edited.idToElement("uno"))->get_records();
@@ -1850,7 +1880,7 @@ void TestArch::test_timers()
 	QCOMPARE(editor.proposedId("countdown"), QString("countdown2"));
 	// a board without timers is drawn as before
 	for (const QString& id : ids()) QVERIFY(editor.remove("uno." + id, &error));
-	QVERIFY(board()->partRects().isEmpty());
+	QVERIFY(timers().isEmpty());
 	QVERIFY(board()->runRect().top() < chips[0].bottom());
 }
 
@@ -1866,8 +1896,8 @@ void TestArch::test_timer_gestures()
 		mouse(&canvas, QEvent::GraphicsSceneMousePress, at);
 		mouse(&canvas, QEvent::GraphicsSceneMouseRelease, at);
 	};
-	auto chip = [&](int i) { return board()->mapToScene(board()->partRects().at(i).center()); };
-	auto plus = [&]() { return board()->mapToScene(board()->addPartRect().center()); };
+	auto chip = [&](int i) { return board()->mapToScene(blocksOf(board(), ArchBoardBlock::Timer).at(i).rect.center()); };
+	auto plus = [&]() { return board()->mapToScene(blocksOf(board(), ArchBoardBlock::NewTimer).first().rect.center()); };
 	QSignalSpy asked(&canvas, &CyberiadaSMEditorScene::archPartRequested);
 	QSignalSpy renamed(&canvas, &CyberiadaSMEditorScene::archRenameRequested);
 	QCOMPARE(canvas.archPartTypes(), QStringList() << "countdown");
@@ -1896,17 +1926,24 @@ void TestArch::test_timer_gestures()
 	QCOMPARE(canvas.selectedArchPart(), QString());
 	QCOMPARE(canvas.selectedIds(), QStringList() << "uno");
 
-	// outside a batch the window asks for the id: the document waits
+	// a click on the + selects the board alone, a double click adds; outside a batch the window asks
+	// for the id: the document waits
 	const int edits = edited.undoStack()->count();
 	const QVariant batch = qApp->property("batchMode");
 	qApp->setProperty("batchMode", false);
 	click(plus());
+	QCOMPARE(asked.count(), 0);
+	QCOMPARE(canvas.selectedIds(), QStringList() << "uno");
+	QCOMPARE(canvas.selectedArchPart(), QString());
+	doubleClick(&canvas, plus());
 	qApp->setProperty("batchMode", batch);
 	QCOMPARE(asked.count(), 1);
-	QCOMPARE(asked.first().first().toString(), QString("uno"));
-	QCOMPARE(edited.undoStack()->count(), edits);
-	// a press on it that leaves does nothing
-	drag(&canvas, plus(), plus() + QPointF(200, 200));
+	QCOMPARE(asked.first().value(0).toString(), QString("uno"));
+	QCOMPARE(asked.first().value(1).toString() + asked.first().value(2).toString(), QString());
+	// a double click on a timer renames it
+	renamed.clear();
+	doubleClick(&canvas, chip(0));
+	QCOMPARE(renamed.value(0).value(0).toString(), QString("uno.blink"));
 	QCOMPARE(edited.undoStack()->count(), edits);
 	// not in a read-only tab, with another tool, in an export, of a platform without timers
 	QVERIFY(canvas.archAddsParts());
@@ -1922,6 +1959,7 @@ void TestArch::test_timer_gestures()
 	QCOMPARE(canvas.selectedArchPart(), QString("uno.blink"));
 	edited.setReadOnlyFlag(false);
 	edited.updateMetainformation(edited.documentIndex(), "platform", "Unknown");
+	QCoreApplication::processEvents();
 	QVERIFY(canvas.archPartTypes().isEmpty() && !canvas.archAddsParts());
 }
 
@@ -1968,6 +2006,251 @@ void TestArch::test_timer_properties()
 	QCOMPARE(view->lastArchError(), QString("the architecture has an element 'R1'"));
 	QCOMPARE(edited.undoStack()->count(), 3);
 	view->detachModel();
+}
+
+static const char* const GLOW = "projects/ports/glow-arch.graphml";
+
+// EDIT-ARCH-33: the hardware blocks, gray until the system uses them
+void TestArch::test_components()
+{
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument(GLOW));
+	canvas.loadScene();
+	auto board = [&canvas]() { return dynamic_cast<ArchElementItem*>(canvas.getMap().value("uno")); };
+	auto hardware = [&board](const QString& id) {
+		for (const ArchBoardBlock& block : blocksOf(board(), ArchBoardBlock::Hardware)) if (block.id == id) return block;
+		return ArchBoardBlock();
+	};
+	// the LED is free: its title; the serial port has the name of the programs; the ADC is of no
+	// component: neither
+	QCOMPARE(blocksOf(board(), ArchBoardBlock::Hardware).size(), 3);
+	QVERIFY(!hardware("led13").used && hardware("led13").adds);
+	QCOMPARE(hardware("led13").text, QString("LED"));
+	QVERIFY(hardware("serial").used && !hardware("serial").adds);
+	QCOMPARE(hardware("serial").text, QString("serial"));
+	QVERIFY(!hardware(QString()).used && !hardware(QString()).adds);
+	// a click selects a gray one too
+	const QPointF led = board()->mapToScene(hardware("led13").rect.center());
+	mouse(&canvas, QEvent::GraphicsSceneMousePress, led);
+	mouse(&canvas, QEvent::GraphicsSceneMouseRelease, led);
+	QCOMPARE(canvas.selectedArchPart(), QString("uno.led13"));
+	QCOMPARE(edited.undoStack()->count(), 0);
+	// outside a batch the window is told the component
+	QSignalSpy asked(&canvas, &CyberiadaSMEditorScene::archPartRequested);
+	QSignalSpy renamed(&canvas, &CyberiadaSMEditorScene::archRenameRequested);
+	const QVariant batch = qApp->property("batchMode");
+	qApp->setProperty("batchMode", false);
+	doubleClick(&canvas, led);
+	qApp->setProperty("batchMode", batch);
+	QCOMPARE(asked.value(0), QVariantList() << "uno" << "led13" << QString());
+	// the batch adds at once, one undo step; the block stays selected
+	qApp->setProperty("batchMode", true);
+	doubleClick(&canvas, led);
+	qApp->setProperty("batchMode", batch);
+	QCOMPARE(edited.undoStack()->count(), 1);
+	QVERIFY(hardware("led13").used);
+	QCOMPARE(hardware("led13").text, QString("led13"));
+	QCOMPARE(canvas.selectedArchPart(), QString("uno.led13"));
+	// an added one has the name of the platform: no rename
+	doubleClick(&canvas, board()->mapToScene(hardware("led13").rect.center()));
+	QCOMPARE(renamed.count(), 0);
+	QCOMPARE(edited.undoStack()->count(), 1);
+	ArchEditor editor(&edited, ArchElementItem::metrics());
+	QString error;
+	QVERIFY(editor.remove("uno.serial", &error));
+	QVERIFY(!hardware("serial").used);
+	const Cyberiada::ArchElement* uno = static_cast<const Cyberiada::ArchElement*>(edited.idToElement("uno"));
+	QVERIFY(!uno->has_record("serial.baud"));
+	// a setting alone uses it, as the files before the records of the use
+	QVERIFY(editor.setParameter("uno", "led13.activeLow", "1", &error));
+	QVERIFY(hardware("led13").used);
+}
+
+// EDIT-ARCH-34: a port is selected, renamed and added by its pin, a wired one too
+void TestArch::test_port_gestures()
+{
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument(GLOW));
+	canvas.loadScene();
+	auto board = [&canvas]() { return dynamic_cast<ArchElementItem*>(canvas.getMap().value("uno")); };
+	auto pin = [&](const char* name) {
+		return board()->mapToScene(canvas.archLayout()->port("uno", name)->pos);
+	};
+	auto click = [&canvas](const QPointF& at) {
+		mouse(&canvas, QEvent::GraphicsSceneMousePress, at);
+		mouse(&canvas, QEvent::GraphicsSceneMouseRelease, at);
+	};
+	QSignalSpy asked(&canvas, &CyberiadaSMEditorScene::archPartRequested);
+	QSignalSpy renamed(&canvas, &CyberiadaSMEditorScene::archRenameRequested);
+	click(pin("D9"));
+	QCOMPARE(canvas.selectedArchPart(), QString("uno.heat"));
+	// D5 is stored for its wire: its port still comes first
+	click(pin("D5"));
+	QCOMPARE(canvas.selectedArchPart(), QString("uno.glow"));
+	QCOMPARE(canvas.selectedIds(), QStringList() << "uno");
+	// a free pin is selected by its name
+	click(pin("A2"));
+	QCOMPARE(canvas.selectedArchPart(), QString("uno.A2"));
+	const QVariant batch = qApp->property("batchMode");
+	qApp->setProperty("batchMode", false);
+	doubleClick(&canvas, pin("A2"));
+	QCOMPARE(asked.value(0), QVariantList() << "uno" << QString() << "A2");
+	doubleClick(&canvas, pin("D5"));
+	QCOMPARE(renamed.value(0).value(0).toString(), QString("uno.glow"));
+	// a pin without a number takes no port
+	doubleClick(&canvas, pin("GND"));
+	qApp->setProperty("batchMode", batch);
+	QCOMPARE(asked.count(), 1);
+	// the pin shows the name of its port, the board has room for it
+	const ArchPortPlace* a1 = canvas.archLayout()->port("uno", "A1");
+	QCOMPARE(a1->uses, QStringList() << "in15");
+	QVERIFY(a1->label().startsWith("A1") && a1->label().endsWith("in15"));
+	// the wire stays when the port is removed
+	ArchEditor editor(&edited, ArchElementItem::metrics());
+	QString error;
+	canvas.archSelect(QStringList() << "uno.glow");
+	QVERIFY(editor.remove("uno.glow", &error));
+	QVERIFY(edited.idToElement("w1"));
+	QVERIFY(canvas.archLayout()->port("uno", "D5")->uses.isEmpty());
+	QCOMPARE(canvas.selectedArchPart(), QString());
+}
+
+// EDIT-ARCH-33, EDIT-ARCH-34: the Properties of a component, of a port and of a free pin
+void TestArch::test_port_properties()
+{
+	CyberiadaSMModel edited(this);
+	CyberiadaSMEditorScene canvas(&edited);
+	QVERIFY(edited.loadDocument(GLOW));
+	canvas.loadScene();
+	view->setModel(&edited);
+	view->setScene(&canvas);
+	const char* board = "uno";
+	auto show = [&](const QString& id) {
+		canvas.archSelect(QStringList() << id);
+		view->slotElementSelected(edited.elementToIndex(edited.idToElement(board)));
+	};
+	auto record = [&](const char* name) {
+		const Cyberiada::ArchElement* e = static_cast<const Cyberiada::ArchElement*>(edited.idToElement(board));
+		return e->has_record(name) ? QString::fromStdString(e->get_record(name)) : QString("-");
+	};
+	auto commit = [&](const char* name, const QString& value) {
+		view->commitArchEdit(property(name), value);
+		QCoreApplication::processEvents();
+	};
+	// the settings of a drawn component are its own rows, not those of the board
+	show("uno");
+	QCOMPARE(row("serial.baud"), QString("(no row serial.baud)"));
+	show("uno.serial");
+	QVERIFY(!property("ID")->isEnabled());
+	QCOMPARE(row("ID"), QString("serial"));
+	QCOMPARE(row("baud"), QString("9600"));
+	commit("baud", "115200");
+	QCOMPARE(record("serial.baud"), QString("115200"));
+	// a gray one: told, not edited
+	show("uno.led13");
+	QCOMPARE(row("Element Type"), QString("led"));
+	QCOMPARE(row("Title"), QString("(no row Title)"));
+	QCOMPARE(row("led13.on()"), QString("method"));
+	QVERIFY(!property("activeLow (default)")->isEnabled());
+
+	// a port: the use by what the pin can do, the pins by the use, without the taken ones
+	show("uno.in15");
+	QCOMPARE(row("ID"), QString("in15"));
+	QCOMPARE(row("Use"), QString("analog input"));
+	QCOMPARE(row("Pin"), QString("A1"));
+	QCOMPARE(row("in15.read()"), QString("method, returns int"));
+	commit("Pin", "A0");
+	QCOMPARE(record("in15.pin"), QString("A0"));
+	show("uno.in15");
+	commit("Use", "digital-in");
+	QCOMPARE(record("in15.type"), QString("digital-in"));
+	QCOMPARE(record("in15.name"), QString("The 15 V socket"));
+	show("uno.in15");
+	QCOMPARE(row("pull (default)"), QString("default: CYB_PULL_NONE"));
+	commit("pull (default)", "CYB_PULL_UP");
+	QCOMPARE(record("in15.pull"), QString("CYB_PULL_UP"));
+	// the parameters of another use are gone with it
+	show("uno.in15");
+	commit("Use", "analog-in");
+	QCOMPARE(record("in15.pull"), QString("-"));
+	QCOMPARE(record("in15.pin"), QString("A0"));
+	show("uno.in15");
+	commit("Pin", "D2");
+	QCOMPARE(record("in15.pin"), QString("A0"));
+	QVERIFY(!view->lastArchError().isEmpty());
+
+	// a free pin: what it is
+	show("uno.A3");
+	QCOMPARE(row("ID"), QString("A3"));
+	QCOMPARE(row("Number"), QString("17"));
+	QVERIFY(row("Capabilities").contains("analog"));
+
+	// the period every PWM output of the micro:bit shares is a setting of its board
+	board = "bit";
+	QVERIFY(edited.loadDocument("projects/ports/pad-arch.graphml"));
+	canvas.loadScene();
+	show("bit.fan");
+	QCOMPARE(row("pwmPeriodUs (default)"), QString("20000"));
+	commit("pwmPeriodUs (default)", "2000");
+	QCOMPARE(record("pins.pwmPeriodUs"), QString("2000"));
+	show("bit.pump");
+	QCOMPARE(row("pwmPeriodUs"), QString("2000"));
+	view->detachModel();
+}
+
+// EDIT-ARCH-34: New Port: the uses the pin allows, a refusal told in the dialog
+void TestArch::test_port_dialog()
+{
+	QList<PortUse> uses;
+	uses << PortUse{ "digital-in", "digital input", "a level", "taken" } << PortUse{ "pwm-out", "PWM output", "a wave", QString() };
+	QStringList asked;
+	NewPortDialog dialog("D9", "d9", uses, "The pin is of lamp.anode too", [&asked](const QString& id, const QString& use, QString* error) {
+		asked << id + " " + use;
+		*error = id == "d9" ? "the name is taken" : QString();
+		return error->isEmpty();
+	});
+	QCOMPARE(dialog.id(), QString("d9"));
+	// the first one that can be; the other disabled
+	QCOMPARE(dialog.use(), QString("pwm-out"));
+	QVERIFY(!dialog.findChild<QAbstractButton*>("digital-in")->isEnabled());
+	QCOMPARE(dialog.findChild<QLabel*>("portNote")->text(), QString("The pin is of lamp.anode too"));
+	QPushButton* add = nullptr;
+	for (QPushButton* button : dialog.findChildren<QPushButton*>()) if (button->text() == "Add") add = button;
+	QVERIFY(add && add->isEnabled());
+	add->click();
+	QCOMPARE(dialog.errorText(), QString("the name is taken"));
+	QCOMPARE(dialog.result(), int(QDialog::Rejected));
+	QLineEdit* id = dialog.findChild<QLineEdit*>("portId");
+	id->clear();
+	QVERIFY(!add->isEnabled());
+	id->setText(" motor ");
+	add->click();
+	QCOMPARE(dialog.result(), int(QDialog::Accepted));
+	QCOMPARE(asked, QStringList() << "d9 pwm-out" << "motor pwm-out");
+}
+
+// EDIT-ARCH-33: another platform has another board and other components
+void TestArch::test_platform_changed()
+{
+	CyberiadaSMModel edited(nullptr);
+	CyberiadaSMEditorScene canvas(&edited, nullptr);
+	QVERIFY(edited.loadDocument(GLOW));
+	canvas.loadScene();
+	auto components = [&canvas]() {
+		QStringList ids;
+		for (const BoardHardware& h : canvas.archLayout()->element("uno")->hardware) ids << h.id;
+		return ids;
+	};
+	QCOMPARE(components(), QStringList() << "led13" << "serial" << QString());
+	edited.updateMetainformation(edited.documentIndex(), "platform", "MicrobitV1");
+	QCoreApplication::processEvents();
+	QCOMPARE(components(), QStringList() << QString() << QString() << QString());
+	QCOMPARE(canvas.archPartTypes(), QStringList());
+	edited.undoStack()->undo();
+	QCoreApplication::processEvents();
+	QCOMPARE(components().first(), QString("led13"));
 }
 
 L4_TEST_MAIN("arch", TestArch)

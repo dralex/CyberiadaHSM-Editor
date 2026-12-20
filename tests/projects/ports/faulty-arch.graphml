@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-Architecture-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <graph id="G" edgedefault="directed">
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">name/ The faults
+
+platform/ MicrobitV1</data>
+    </node>
+    <node id="bit">
+      <data key="dName">bit</data>
+      <data key="dData">type/ bbc-microbit-v1
+
+buttonA.type/ led
+
+fan.type/ pwm-out
+
+fan.pin/ P1
+
+pump.type/ analog-in
+
+pump.pin/ P1
+
+one.type/ pwm-out
+
+one.pin/ P2
+
+two.type/ pwm-out
+
+two.pin/ P8
+
+loose.type/ digital-in
+
+lost.type/ digital-in
+
+lost.pin/ P77
+
+level.type/ analog-in
+
+level.pin/ P5
+
+pins.pwmPeriodUs/ 1000
+
+heat.type/ pmw-out
+
+heat.pin/ P13</data>
+      <data key="dGeometry"><rect x="0" y="0" width="620" height="300"/></data>
+    </node>
+    <node id="key">
+      <data key="dName">key</data>
+      <data key="dData">type/ button</data>
+      <data key="dGeometry"><rect x="0" y="-240" width="120" height="80"/></data>
+    </node>
+  </graph>
+</graphml>

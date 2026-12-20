@@ -165,33 +165,40 @@ QString CyberiadaSMEditorScene::archPartOf(const QString& board) const
 
 QStringList CyberiadaSMEditorScene::archPartTypes() const
 {
-    if (!archPartTypesKnown && model && model->isArchitecture()) {
-        archPartTypesKnown = true;
-        archPartTypesRead.clear();
-        const PlatformDescription platform = ExecutionContext::platformOf(model->rootDocument(), model->baseFile());
-        for (const PlatformComponent& driver : platform.drivers) {
-            if (platform.readable && driver.software) archPartTypesRead << driver.name;
-        }
+    QStringList types;
+    if (!layoutOfArch || !layoutOfArch->platform().readable) return types;
+    for (const PlatformComponent& driver : layoutOfArch->platform().drivers) {
+        if (driver.software && !driver.pin()) types << driver.name;
     }
-    return archPartTypesRead;
+    return types;
 }
 
 bool CyberiadaSMEditorScene::archAddsParts() const
 {
-    return layoutOfArch && checkMarksOn && !readOnly() && currentTool == ToolType::Select && !archPartTypes().isEmpty();
+    return layoutOfArch && checkMarksOn && !readOnly() && currentTool == ToolType::Select &&
+        layoutOfArch->platform().readable;
 }
 
-QString CyberiadaSMEditorScene::archAddPartAt(const QPointF& point) const
+bool CyberiadaSMEditorScene::archAddsPorts() const
 {
-    if (!archAddsParts()) return QString();
+    if (!archAddsParts()) return false;
+    const QList<PlatformComponent>& drivers = layoutOfArch->platform().drivers;
+    return std::any_of(drivers.begin(), drivers.end(), [](const PlatformComponent& driver) { return driver.pin(); });
+}
+
+ArchElementItem* CyberiadaSMEditorScene::archBoardAt(const QPointF& point, ArchBoardBlock* block) const
+{
     for (QGraphicsItem* item : items(point)) {
         CyberiadaSMEditorAbstractItem* ci = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
         if (!ci || !ci->getElement()) continue;
-        const ArchElementItem* element = dynamic_cast<const ArchElementItem*>(item);
-        return element && element->addPartRect().contains(element->mapFromScene(point))
-            ? QString::fromStdString(ci->getElement()->get_id()) : QString();
+        // a wired pin is an item of its own over its board
+        ArchElementItem* board = dynamic_cast<ArchElementItem*>(
+            dynamic_cast<ArchPortItem*>(item) ? item->parentItem() : item);
+        if (!board) return nullptr;
+        *block = board->blockAt(board->mapFromScene(point));
+        return board;
     }
-    return QString();
+    return nullptr;
 }
 
 void CyberiadaSMEditorScene::setArchPart(const QString& path)
@@ -482,7 +489,7 @@ void CyberiadaSMEditorScene::archSelect(const QStringList& ids)
         // an id of an element may have a dot, a timer's path always has one
         if (!item && layoutOfArch && BoardPart::split(id, &board, &part)) {
             const ArchElementPlace* place = layoutOfArch->element(board);
-            if (!place || !BoardPart::find(place->parts, part)) continue;
+            if (!place || !place->has(part)) continue;
             if ((item = elementIdToItemMap.value(board.toStdString()))) item->setSelected(true);
             if (ids.size() == 1) setArchPart(id);
             continue;
@@ -581,16 +588,22 @@ bool CyberiadaSMEditorScene::archPress(QGraphicsSceneMouseEvent* event)
             archDrag.id = rewired;
             return true;
         }
-        archDrag.addsPart = event->button() == Qt::LeftButton ? archAddPartAt(p) : QString();
-        if (!archDrag.addsPart.isEmpty()) return true;
         // the selection as usual; the drag is applied on release
         QGraphicsScene::mousePressEvent(event);
-        // a timer of the board alone selected (EDIT-ARCH-32)
-        const QList<QGraphicsItem*> selected = selectedItems();
-        ArchElementItem* board = selected.size() == 1 ? dynamic_cast<ArchElementItem*>(selected.first()) : nullptr;
-        const QString part = board && items(p).value(0) == board ? board->partAt(board->mapFromScene(p)) : QString();
-        setArchPart(part.isEmpty() ? QString()
-                                   : BoardPart::path(QString::fromStdString(board->getElement()->get_id()), part));
+        // a part of the board alone selected, a port by its pin (EDIT-ARCH-33); a free pin that is
+        // stored is an item of its own
+        ArchBoardBlock block;
+        ArchElementItem* board = archBoardAt(p, &block);
+        const QString id = board ? QString::fromStdString(board->getElement()->get_id()) : QString();
+        const QStringList selected = selectedIds();
+        const Cyberiada::Element* pressed = selected.size() == 1 ? model->idToElement(selected.first()) : nullptr;
+        const bool onPort = block.kind == ArchBoardBlock::Port && pressed &&
+            pressed->get_type() == Cyberiada::elementPort && pressed->get_parent() == board->getElement();
+        if (onPort) {
+            archSelect(QStringList() << id);
+            archDrag.part = BoardPart::path(id, block.id);
+        }
+        setArchPart(!block.id.isEmpty() && (onPort || selected == QStringList(id)) ? BoardPart::path(id, block.id) : QString());
         // a handle of a comment link drags itself, not what lies under it (EDIT-ARCH-25)
         if (dynamic_cast<DotSignal*>(mouseGrabberItem())) return true;
         const ArchLayout* layout = layoutOfArch.data();
@@ -721,6 +734,12 @@ bool CyberiadaSMEditorScene::archDoubleClick(QGraphicsSceneMouseEvent* event)
 {
     if (!layoutOfArch || currentTool != ToolType::Select || readOnly()) return false;
     const QPointF p = event->scenePos();
+    ArchBoardBlock block;
+    ArchElementItem* board = archBoardAt(p, &block);
+    if (block.adds || block.kind == ArchBoardBlock::Timer || block.kind == ArchBoardBlock::Port) {
+        archPartGesture(QString::fromStdString(board->getElement()->get_id()), block);
+        return true;
+    }
     for (QGraphicsItem* item : items(p)) {
         ArchJunctionItem* junction = dynamic_cast<ArchJunctionItem*>(item);
         if (!junction) continue;
@@ -732,6 +751,44 @@ bool CyberiadaSMEditorScene::archDoubleClick(QGraphicsSceneMouseEvent* event)
         return true;
     }
     return false;
+}
+
+// a gray block is added, a bold one renamed (EDIT-ARCH-33, EDIT-ARCH-34)
+void CyberiadaSMEditorScene::archPartGesture(const QString& board, const ArchBoardBlock& block)
+{
+    if (!block.adds) {
+        requestArchRename(BoardPart::path(board, block.id));
+        return;
+    }
+    const bool hardware = block.kind == ArchBoardBlock::Hardware;
+    const QString pin = block.kind == ArchBoardBlock::Pin ? block.id : QString();
+    if (!qApp->property("batchMode").toBool()) {
+        emit archPartRequested(board, hardware ? block.id : QString(), pin);
+        return;
+    }
+    // a batch takes the first type and its proposed id
+    ArchEditor editor(model, ArchElementItem::metrics());
+    BoardPart part;
+    if (hardware) {
+        part.type = block.id;
+    } else if (pin.isEmpty()) {
+        part.type = archPartTypes().value(0);
+        part.id = editor.proposedId(part.type);
+    } else {
+        for (const PlatformComponent& driver : layoutOfArch->platform().drivers) {
+            if (!driver.pin() ||
+                !ArchEditor::pinProblem(model->rootDocument(), layoutOfArch->platform(), board, driver, pin).isEmpty()) {
+                continue;
+            }
+            part.type = driver.name;
+            part.id = editor.proposedPortId(pin);
+            part.values << qMakePair(QString(BoardPart::PIN), pin);
+            break;
+        }
+    }
+    QString error;
+    if (editor.newPart(board, part, &error)) archSelect(QStringList() << BoardPart::path(board, hardware ? block.id : part.id));
+    else archDrag.refused = error;
 }
 
 bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
@@ -753,6 +810,7 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
         }
         // a press and release in place only selects, on a link icon opens its file
         bool moved = drag.moved || QLineF(p, drag.press).length() >= QApplication::startDragDistance();
+        if (!moved && !drag.part.isEmpty()) archSelect(QStringList() << drag.part);
         if (drag.kind == ArchDrag::WireEnd) {
             const ArchWirePlace* wire = layoutOfArch->wire(drag.id);
             if (!wire) return true;
@@ -771,23 +829,6 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
             }
             if (editor.rewire(drag.id, drag.source, end, &error)) archSelect(QStringList() << drag.id);
             else archRefused(error, p);
-            return true;
-        }
-        if (!drag.addsPart.isEmpty()) {
-            if (moved) return true;
-            if (!qApp->property("batchMode").toBool()) {
-                emit archPartRequested(drag.addsPart);
-                return true;
-            }
-            // a batch takes the first type and its proposed id
-            BoardPart part;
-            part.type = archPartTypes().value(0);
-            part.id = editor.proposedId(part.type);
-            if (editor.newPart(drag.addsPart, part, &error)) {
-                archSelect(QStringList() << BoardPart::path(drag.addsPart, part.id));
-            } else {
-                archRefused(error, p);
-            }
             return true;
         }
         if (!moved && !drag.link.isEmpty()) {

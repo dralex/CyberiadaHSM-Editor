@@ -1,0 +1,46 @@
+== document
+LocalDocument: {Document: {id: '', name: 'The glow', geometry format: qt, meta: {name: 'The glow', platform: 'ArduinoUno'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The glow
+
+platform/ ArduinoUno'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'glow.graphml', 'serial.type': 'serial', 'serial.baud': '9600', 'in15.type': 'analog-in', 'in15.name': 'The 15 V socket', 'in15.pin': 'A1', 'heat.type': 'pwm-out', 'heat.pin': 'D9', 'door.type': 'digital-in', 'door.pin': 'D2', 'door.pull': 'CYB_PULL_UP', 'led13.type': 'led', 'led13.name': 'On the board', 'd13.type': 'digital-in', 'd13.pin': 'D13', 'd13.pull': 'CYB_PULL_UP'}, geometry: (170; 150; 340; 260), elements: {Port: {id: 'uno:0', name: 'D5', geometry: (-36; -130)}}}, Element: {id: 'lamp', name: 'lamp', records: {'type': 'led'}, geometry: (220; -200; 120; 80), elements: {Port: {id: 'lamp:0', name: 'anode', geometry: (-60; -40)}}}, Connection: {id: 'w1', source: 'lamp:0', target: 'uno:0'}}}}, bounding rect: (170; 20; 340; 520)}, file: 'projects/ports/glow-arch.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'uno', pos: (170.00; 150.00), rect: (-174.50; -134.50; 349.00; 269.00)}
+      Link: {program: 'glow.graphml', icon: (-123.84; 17.47)}
+      Component: {id: 'led13', pos: (-109.28; -15.53)}
+      Component: {id: 'serial', pos: (-42.34; -15.53)}
+      New Timer: {pos: (96.34; -15.53)}
+      Port (board): {id: 'in15', analog-in, pin: 'A1'}
+      Port (board): {id: 'heat', pwm-out, pin: 'D9'}
+      Port (board): {id: 'door', digital-in, pin: 'D2'}
+      Port (board): {id: 'd13', digital-in, pin: 'D13'}
+      Port (virtual): {name: 'USB', pos: (-170.00; 0.00)}
+      Port (virtual): {name: 'D0', pos: (-147.33; -130.00)}
+      Port (virtual): {name: 'D1', pos: (-124.67; -130.00)}
+      Port (virtual): {name: 'D2', pos: (-102.00; -130.00)}
+      Port (virtual): {name: 'D3', pos: (-79.33; -130.00)}
+      Port (virtual): {name: 'D4', pos: (-56.67; -130.00)}
+      Port (virtual): {name: 'D6', pos: (-11.33; -130.00)}
+      Port (virtual): {name: 'D7', pos: (11.33; -130.00)}
+      Port (virtual): {name: 'D8', pos: (34.00; -130.00)}
+      Port (virtual): {name: 'D9', pos: (56.67; -130.00)}
+      Port (virtual): {name: 'D10', pos: (79.33; -130.00)}
+      Port (virtual): {name: 'D11', pos: (102.00; -130.00)}
+      Port (virtual): {name: 'D12', pos: (124.67; -130.00)}
+      Port (virtual): {name: 'D13', pos: (147.33; -130.00)}
+      Port (virtual): {name: 'A0', pos: (-143.85; 130.00)}
+      Port (virtual): {name: 'A1', pos: (-117.69; 130.00)}
+      Port (virtual): {name: 'A2', pos: (-91.54; 130.00)}
+      Port (virtual): {name: 'A3', pos: (-65.38; 130.00)}
+      Port (virtual): {name: 'A4', pos: (-39.23; 130.00)}
+      Port (virtual): {name: 'A5', pos: (-13.08; 130.00)}
+      Port (virtual): {name: 'IOREF', pos: (13.08; 130.00)}
+      Port (virtual): {name: 'RESET', pos: (39.23; 130.00)}
+      Port (virtual): {name: '3V3', pos: (65.38; 130.00)}
+      Port (virtual): {name: '5V', pos: (91.54; 130.00)}
+      Port (virtual): {name: 'GND', pos: (117.69; 130.00)}
+      Port (virtual): {name: 'VIN', pos: (143.85; 130.00)}
+      Port: {id: 'uno:0', pos: (-36.00; -130.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+    Element: {id: 'lamp', pos: (220.00; -200.00), rect: (-80.03; -44.50; 160.06; 89.00)}
+      Port (virtual): {name: 'cathode', pos: (75.53; 12.50)}
+      Port: {id: 'lamp:0', pos: (-75.53; -40.00), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Connection: {id: 'w1', pos: (0.00; 0.00), rect: (124.47; -248.00; 28.00; 276.00)}
+      Route: {points: [(144.47; -240.00), (132.47; -240.00), (132.47; 8.00), (134.00; 8.00), (134.00; 20.00)], drawn, net: 'uno.D5'}

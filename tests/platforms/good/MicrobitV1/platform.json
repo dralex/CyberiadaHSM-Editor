@@ -23,9 +23,39 @@
         }
       },
       "inputEvents": true
+    },
+    "pins": {
+      "optional": true,
+      "parameters": {"pwmPeriodUs": {"macro": "CYB_PWM_PERIOD_US", "type": "unsigned long", "default": 20000,
+                                     "description": "the period of the PWM, us"}}
     }
   },
   "drivers": {
+    "digital-in": {
+      "software": true,
+      "description": "a digital input: its level and the changes of it",
+      "parameters": {
+        "pin": {"type": [1, 2, 8, 12, 13, 14, 15, 16, 100], "capability": "digital", "description": "the pin"},
+        "pull": {"type": ["CYB_PULL_NONE", "CYB_PULL_UP"], "default": "CYB_PULL_NONE"}
+      },
+      "events": {"RISE": {"description": "low to high"}, "FALL": {}},
+      "methods": {"read": {"returns": "int", "call": "hal_pin_read(${pin})"}}
+    },
+    "analog-in": {
+      "software": true,
+      "description": "an analog input",
+      "parameters": {"pin": {"type": [1, 2, 100], "capability": "analog"}},
+      "methods": {"read": {"returns": "int", "call": "hal_pin_analog_read(${pin})"}}
+    },
+    "pwm-out": {
+      "software": true,
+      "limit": 2,
+      "settings": ["pins.pwmPeriodUs"],
+      "description": "a PWM output",
+      "parameters": {"pin": {"type": [1, 2, 8, 12, 13, 14, 15, 16, 100], "capability": "pwm"}},
+      "methods": {"write": {"parameters": [{"name": "value", "type": "int"}],
+                            "call": "hal_pin_analog_write(${pin}, value)"}}
+    },
     "button": {
       "description": "a push button",
       "parameters": {

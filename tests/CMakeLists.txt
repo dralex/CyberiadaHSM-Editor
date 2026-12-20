@@ -752,6 +752,7 @@ add_check_test(clean projects/box/CYBERIADA.md)
 add_check_test(arch projects/faults/parts-arch.graphml)
 add_check_test(series projects/series/circuit-arch.graphml)
 add_check_test(timers projects/timers/faulty-arch.graphml)
+add_check_test(ports projects/ports/faulty-arch.graphml)
 # the stored bends of a wire go through two blocks
 add_check_test(wire diagrams/arch-semaphore.graphml)
 add_check_test(program projects/faults/events.graphml)
@@ -810,6 +811,8 @@ add_sync_test(edited projects/sync/box-arch.graphml)
 # the timers of a board, both ways (EDIT-PROJ-15)
 add_sync_test(timers projects/timers/CYBERIADA.md)
 add_sync_test(timers-undo projects/timers/CYBERIADA.md)
+# the built-ins and the ports
+add_sync_test(ports projects/ports/CYBERIADA.md)
 add_sync_test(read-only projects/sync/CYBERIADA.md)
 add_sync_test(argument-reject projects/sync/CYBERIADA.md)
 add_sync_test(outside-reject diagrams/hierarchy.graphml)
@@ -904,6 +907,7 @@ add_implicit_test(view projects/implicit/game.graphml)
 add_implicit_test(runs projects/box/box.graphml)
 # an LED whose cathode is on the pin, by its activeLow/ 1 (EDIT-PROJ-14)
 add_implicit_test(low projects/implicit/low.graphml)
+add_implicit_test(ports projects/implicit/ports.graphml)
 add_implicit_test(create siren.graphml SEED projects/implicit/game.graphml)
 add_implicit_test(create-named siren.graphml SEED projects/implicit/game.graphml FOLDER inner)
 add_implicit_test(create-reject notes.graphml SEED projects/implicit/game.graphml)
@@ -1025,48 +1029,61 @@ function(add_arch_reject_test case)
     ENVIRONMENT "${L0_ENVIRONMENT}")
 endfunction()
 
-# the timers of a board (EDIT-ARCH-32), of a project whose platform has them: the edits with the
+# the parts of a board (EDIT-ARCH-32..34), of a project whose platform has them: the edits with the
 # execution context, all undone, the gestures, the drawing; the refusals
-function(add_arch_timers_test name good)
-  cmake_parse_arguments(TIMERS "IMAGE;CONTEXT" "" "" ${ARGN})
-  set(_script -DSCRIPT=scripts/arch-timers-${name}.script)
+function(add_arch_parts_test group name input good)
+  cmake_parse_arguments(PARTS "IMAGE;CONTEXT" "" "" ${ARGN})
+  set(_script -DSCRIPT=scripts/arch-${group}-${name}.script)
   if(name MATCHES "reject$")
     set(_result -DEXPECTED=4)
-  elseif(TIMERS_IMAGE)
-    set(_result -DEXPECTED=0 -DIMAGE_OUT=${CMAKE_CURRENT_BINARY_DIR}/arch-timers-${name}.png
+  elseif(PARTS_IMAGE)
+    set(_result -DEXPECTED=0 -DIMAGE_OUT=${CMAKE_CURRENT_BINARY_DIR}/arch-${group}-${name}.png
                 -DIMAGE_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/${good})
   else()
-    set(_result -DEXPECTED=0 -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/arch-timers-${name}.out
+    set(_result -DEXPECTED=0 -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/arch-${group}-${name}.out
                 -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/${good})
-    if(TIMERS_CONTEXT)
+    if(PARTS_CONTEXT)
       list(APPEND _result -DDUMP_CONTEXT=1)
     endif()
   endif()
-  add_test(NAME arch-timers-${name}
+  add_test(NAME arch-${group}-${name}
     COMMAND ${CMAKE_COMMAND}
       -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
-      -DINPUT=projects/timers/lamp-arch.graphml
+      -DINPUT=${input}
       -DELEMENT_PATH=../elements
       -DPLATFORM_PATH=platforms/good
       ${_script}
       ${_result}
       -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
       -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
-  set_tests_properties(arch-timers-${name} PROPERTIES
+  set_tests_properties(arch-${group}-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
 endfunction()
 
-add_arch_timers_test(read arch-timers-output.txt)
-add_arch_timers_test(edit arch-timers-edit-output.txt)
-add_arch_timers_test(undo arch-timers-output.txt)
-add_arch_timers_test(gesture arch-timers-gesture-output.txt)
-add_arch_timers_test(context arch-timers-context-output.txt CONTEXT)
+set(_lamp projects/timers/lamp-arch.graphml)
+add_arch_parts_test(timers read ${_lamp} arch-timers-output.txt)
+add_arch_parts_test(timers edit ${_lamp} arch-timers-edit-output.txt)
+add_arch_parts_test(timers undo ${_lamp} arch-timers-output.txt)
+add_arch_parts_test(timers gesture ${_lamp} arch-timers-gesture-output.txt)
+add_arch_parts_test(timers context ${_lamp} arch-timers-context-output.txt CONTEXT)
 # the board selected: no + in an export
-add_arch_timers_test(render arch-timers-render.png IMAGE)
+add_arch_parts_test(timers render ${_lamp} arch-timers-render.png IMAGE)
 foreach(case type taken element module builtin formal board id record)
-  add_arch_timers_test(${case}-reject none)
+  add_arch_parts_test(timers ${case}-reject ${_lamp} none)
 endforeach()
+# the built-ins and the ports of a board (EDIT-ARCH-33, EDIT-ARCH-34)
+set(_glow projects/ports/glow-arch.graphml)
+add_arch_parts_test(ports read ${_glow} arch-ports-output.txt)
+add_arch_parts_test(ports edit ${_glow} arch-ports-edit-output.txt)
+add_arch_parts_test(ports undo ${_glow} arch-ports-output.txt)
+add_arch_parts_test(ports gesture ${_glow} arch-ports-gesture-output.txt)
+add_arch_parts_test(ports context ${_glow} arch-ports-context-output.txt CONTEXT)
+add_arch_parts_test(ports render ${_glow} arch-ports-render.png IMAGE)
+foreach(case twice unknown pin no-pin capability taken builtin-rename type)
+  add_arch_parts_test(ports ${case}-reject ${_glow} none)
+endforeach()
+add_arch_parts_test(ports limit-reject projects/ports/pad-arch.graphml none)
 
 foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard
         rewire rewire-itself route delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire

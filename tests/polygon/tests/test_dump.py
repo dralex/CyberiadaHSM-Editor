@@ -106,6 +106,16 @@ class DumpTest(unittest.TestCase):
         # a plain state machine is not an arch document
         self.assertFalse(load("hierarchy").document.is_arch)
 
+    def test_arch_board_parts(self):
+        board = load("arch-ports").scene_items()["uno"]
+        self.assertIn(("Component", "serial"), board.parts)
+        self.assertIn(("Port (board)", "in15"), board.parts)
+        # the pins of the scene stay the items and the virtual ones
+        self.assertEqual([c.kind for c in board.children], ["Port"])
+        self.assertIn("D9", [name for name, _ in board.ports])
+        timers = load("arch-timers").scene_items()["uno"].parts
+        self.assertIn(("Timer", "blink"), timers)
+
     def test_text_tab(self):
         # a text tab dumps its own == text: fields and lines, no canvas text items
         text = (GOOD / "plugin-lang-open-output.txt").read_text()

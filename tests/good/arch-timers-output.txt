@@ -5,9 +5,12 @@ platform/ ArduinoUno'}, Element: {id: 'uno', name: 'uno', records: {'type': 'ard
 == scene
     Element: {id: 'uno', pos: (150.00; 130.00), rect: (-154.50; -134.50; 309.00; 269.00)}
       Link: {program: 'lamp.graphml', icon: (-103.84; 7.16)}
+      Component: {id: 'led13', free, pos: (-89.28; -58.84)}
+      Component: {id: 'serial', free, pos: (6.53; -58.84)}
       Timer: {id: 'blink', pos: (-77.78; -25.84)}
       Timer: {id: 'pause', pos: (7.34; -25.84)}
       Timer: {id: 'idle', pos: (87.66; -25.84)}
+      New Timer: {pos: (-60.41; 40.16)}
       Port (virtual): {name: 'USB', pos: (-150.00; 0.00)}
       Port (virtual): {name: 'D0', pos: (-130.00; -130.00)}
       Port (virtual): {name: 'D1', pos: (-110.00; -130.00)}

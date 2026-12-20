@@ -1,0 +1,26 @@
+== context
+platform ArduinoUno C
+module timer
+  event TIME_TICK
+  event TIMER_ELAPSED
+  method hal_timer_start(unsigned long ms)
+module serial input-events
+  method serial.print(const char * s)
+builtin led13 led pin="13" activeLow="1"
+  method led13.on()
+  method led13.off()
+  method led13.set(int value)
+instance in15 analog-in "The 15 V socket" pin="15"
+  method in15.read() -> int
+instance heat pwm-out pin="9"
+  method heat.write(int value)
+instance door digital-in pin="2" pull="CYB_PULL_UP"
+  event door.RISE
+  event door.FALL
+  method door.read() -> int
+instance glow pwm-out pin="5"
+  method glow.write(int value)
+instance lamp led pin="5" activeLow="0"
+  method lamp.on()
+  method lamp.off()
+  method lamp.set(int value)

@@ -302,6 +302,7 @@ add_library(CyberiadaEditorCore STATIC
   dialogs/new_project_dialog.h dialogs/new_project_dialog.cpp
   dialogs/create_architecture_dialog.h dialogs/create_architecture_dialog.cpp
   dialogs/sync_dialog.h dialogs/sync_dialog.cpp
+  dialogs/new_port_dialog.h dialogs/new_port_dialog.cpp
   dialogs/data_update_dialog.h dialogs/data_update_dialog.cpp
   dialogs/file_dialog.h dialogs/file_dialog.cpp
   dialogs/open_file_dialog.h dialogs/open_file_dialog.cpp dialogs/open_file_dialog.ui

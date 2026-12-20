@@ -25,11 +25,15 @@
 #ifndef PLATFORM_CATALOG_H
 #define PLATFORM_CATALOG_H
 
+#include <QDateTime>
+#include <QHash>
 #include <QList>
 #include <QMap>
 #include <QPair>
 #include <QString>
 #include <QStringList>
+
+struct ElementDefinition;
 
 // a folder of the search path, a folder per platform in it; the origin names it in the dumps
 struct PlatformFolder {
@@ -71,6 +75,8 @@ struct PlatformParameter {
     QList<PlatformWiring> wiring;
     // of a driver: several instances may have one value
     bool        shared = false;
+    // of a software driver: the value is a board pin with the capability
+    QString     capability;
     QString     description;
 
     bool required() const { return !hasDefault && !optional; }
@@ -103,6 +109,9 @@ struct PlatformComponent {
     bool                     inputEvents = false;
     // a driver of no element: its instances are parts of the board (a timer)
     bool                     software = false;
+    // the instances at most, 0 for any number; the module settings all of them share
+    int                      limit = 0;
+    QStringList              settings;
     QString                  description;
     // in the order of the file
     QList<PlatformParameter> parameters;
@@ -110,6 +119,8 @@ struct PlatformComponent {
     QList<PlatformMethod>    methods;
 
     const PlatformParameter* parameter(const QString& name) const;
+    // the board pin of a port of the board (digital-in), nullptr for a timer and for an element
+    const PlatformParameter* pin() const;
     bool raises(const QString& event) const;
 };
 
@@ -148,9 +159,22 @@ struct PlatformDescription {
     QString                        hal;
     QList<PlatformFinding>         findings;
 
+    // of one file and one project HAL
+    bool sameAs(const PlatformDescription& other) const
+    {
+        return id == other.id && readable == other.readable && file == other.file && hal == other.hal;
+    }
     const PlatformComponent* module(const QString& name) const;
     const PlatformComponent* driver(const QString& type) const;
     const PlatformInstance*  instance(const QString& id) const;
+    // a module or the driver of a built-in instance, nullptr for another name
+    const PlatformComponent* component(const QString& id) const;
+    // the hardware of the board gives the component
+    bool onBoard(const QString& id) const;
+    // the pin of the board of the number the programs use; empty for none
+    QString pinOf(const ElementDefinition& board, int number) const;
+    // the number of a pin, -1 for none
+    int pinNumber(const ElementDefinition& board, const QString& pin) const;
 };
 
 class PlatformCatalog {
@@ -185,6 +209,13 @@ private:
     QStringList                        customPath;
     QList<PlatformFolder>              pluginPath;
     QMap<QString, PlatformDescription> cache;
+    // the descriptions with a project HAL, by its file, while the file stays as it was
+    struct Project {
+        QDateTime           modified;
+        qint64              size = 0;
+        PlatformDescription description;
+    };
+    QHash<QString, Project>            projects;
 };
 
 #endif

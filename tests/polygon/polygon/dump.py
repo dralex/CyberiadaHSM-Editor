@@ -403,6 +403,10 @@ LINK_INDEX_LINE = re.compile(
     r"^( *)Link: \{index: (\d+), target: '(.*?)', "
     r"from: \(([^;]+); ([^)]+)\), to: \(([^;]+); ([^)]+)\)\}$")
 ROUTE_LINE = re.compile(r"^( *)Route: \{points: \[([^\]]*)\](?:, [^}]*)?\}$")
+# what a board gives its programs: the drawn components and timers, the + of one more, the ports by
+# their pins (a board of a described platform, EDIT-ARCH-32..34)
+BOARD_PART_LINE = re.compile(
+    r"^( *)(Component|Timer|New Timer|Port \(board\)): \{(?:id: '(.*?)')?.*\}$")
 # a sub-architecture block's reference summary (its name/level/ports, or {none})
 REFERENCE_LINE = re.compile(r"^( *)Reference: \{(.*)\}$")
 POINT_RE = re.compile(r"\(([^;]+); ([^)]+)\)")
@@ -441,6 +445,7 @@ class SceneItem:
     # named virtual pins of an element, the program link icon, and the routed
     # polyline of a connection. They carry no id/rect of their own.
     ports: list = field(default_factory=list)       # (name, (x, y)) per virtual port
+    parts: list = field(default_factory=list)       # (kind, id) per part of a board
     program: tuple = None                            # (program, (iconx, icony))
     routes: list = field(default_factory=list)       # list of point lists
     reference: str = None                            # a sub-architecture summary body
@@ -498,6 +503,13 @@ def parse_scene(text):
                                                end=(float(tx), float(ty)),
                                                fragment=None if frag is None else _unescape(frag),
                                                underline=segments))
+            continue
+        part = BOARD_PART_LINE.match(line)
+        if part:
+            indent, kind, id_ = part.groups()
+            owner = [i for i in stack if i.depth == len(indent) // 2 - 1]
+            if owner and id_:
+                owner[-1].parts.append((kind, id_))
             continue
         port = VIRTUAL_PORT_LINE.match(line)
         if port:

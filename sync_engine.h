@@ -29,13 +29,14 @@
 #include <QList>
 #include <QString>
 
+#include "element_library.h"
 #include "execution_context.h"
 #include "project_files.h"
 
 class CyberiadaSMModel;
 struct ArchMetrics;
 
-// a change of a program or, of a timer, of its board: the row of Sync Configuration... and the
+// a change of a program or, of a built-in, a timer and a port, of its board: the row of Sync Configuration... and the
 // finding PROG-4 or DATA-10
 struct SyncRow {
     Q_DECLARE_TR_FUNCTIONS(SyncRow)
@@ -51,8 +52,8 @@ public:
     QString     rule;
     // absolute
     QString     program;
-    // the architecture a timer of the program goes to, absolute, and its board; empty of a change
-    // of the program
+    // the architecture a part of the program goes to, absolute, and its board; empty of a change of
+    // the program
     QString     architecture;
     QString     board;
     // the file changed, relative to the folder of the project
@@ -126,21 +127,24 @@ private:
         QString                 type;
         QString                 origin;
         QString                 problem;
-        // of a timer: uno.blink
+        // of a timer and a port: uno.blink
         QString                 path;
-        // a part, else the settings of a built-in
+        // a part, else a built-in, in the program without a comment too
         bool                    instance = true;
+        // the board uses it, beside its settings
+        bool                    onBoard = false;
         QList<Wanted>           values;
         // a value equal to the default is written only over another one
         QHash<QString, QString> defaults;
         // the parameters that are pins
         QStringList             pins;
     };
-    // an architecture that runs the program, its first board that does and the timers there
+    // an architecture that runs the program, its first board that does and the parts there
     struct Runner {
         QString                 file;
         QString                 board;
-        QStringList             timers;
+        ElementDefinition       definition;
+        QStringList             parts;
     };
     struct WantedProgram {
         PlatformDescription     platform;
@@ -153,14 +157,15 @@ private:
     };
 
     void                    architecture(const QString& file);
+    static bool             uses(const ProjectProgram& program, const PlatformDescription& platform, const QString& id);
     static WantedComponent  wantedInstance(const ContextInstance& instance, const QString& origin, const QString& path);
     void                    want(WantedProgram* program, const WantedComponent& component);
     void                    program(const ProjectProgram& program);
     void                    instances(const ProjectProgram& program, const WantedProgram& wanted,
                                       const QList<Component>& found, SyncRow row);
-    // the timers of the program its architectures have not
-    void                    timers(const ProjectProgram& program, const WantedProgram& wanted,
-                                   const QList<const Component*>& found);
+    // the timers, the ports and the built-ins of the program its architectures have not
+    void                    boardParts(const ProjectProgram& program, const WantedProgram& wanted,
+                                       const QList<const Component*>& software, const QList<Component>& found);
     void                    values(const WantedComponent& wanted, const Component* found, SyncRow row);
     void                    constants(const ProjectProgram& program, const QStringList& machines, SyncRow row);
 

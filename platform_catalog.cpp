@@ -35,6 +35,7 @@
 
 #include "platform_catalog.h"
 #include "cyberiada_constants.h"
+#include "element_library.h"
 #include "json_text.h"
 
 namespace {
@@ -133,6 +134,7 @@ QList<PlatformParameter> readParameters(const Source& source, const QJsonObject&
             if (!w.value.isEmpty() && !(w.pin + w.power + w.ground).isEmpty()) p.wiring << w;
         }
         p.shared = o.value("shared").toBool();
+        p.capability = o.value("capability").toString();
         p.description = o.value("description").toString();
         list << p;
     }
@@ -152,6 +154,8 @@ QList<PlatformComponent> readComponents(const Source& source, const QString& sec
         c.project = project;
         c.inputEvents = o.value("inputEvents").toBool();
         c.software = o.value("software").toBool();
+        c.limit = o.value("limit").toInt();
+        c.settings = strings(o.value("settings"));
         c.description = o.value("description").toString();
         c.parameters = readParameters(source, o, path);
         const QJsonObject raised = o.value(events).toObject();
@@ -207,6 +211,14 @@ const PlatformParameter* PlatformComponent::parameter(const QString& parameter) 
     return nullptr;
 }
 
+const PlatformParameter* PlatformComponent::pin() const
+{
+    for (const PlatformParameter& p : parameters) {
+        if (software && !p.capability.isEmpty()) return &p;
+    }
+    return nullptr;
+}
+
 bool PlatformComponent::raises(const QString& event) const
 {
     return std::any_of(events.begin(), events.end(), [&event](const PlatformEvent& e) { return e.name == event; });
@@ -228,6 +240,35 @@ const PlatformInstance* PlatformDescription::instance(const QString& name) const
         if (i.id == name) return &i;
     }
     return nullptr;
+}
+
+const PlatformComponent* PlatformDescription::component(const QString& id) const
+{
+    // a module of the name of an instance comes first, as in hsmc
+    if (const PlatformComponent* found = module(id)) return found;
+    const PlatformInstance* builtin = instance(id);
+    return builtin ? driver(builtin->type) : nullptr;
+}
+
+bool PlatformDescription::onBoard(const QString& id) const
+{
+    return std::any_of(builtins.begin(), builtins.end(),
+                       [&id](const QPair<QString, QString>& b) { return b.second == id; });
+}
+
+int PlatformDescription::pinNumber(const ElementDefinition& definition, const QString& pin) const
+{
+    const ElementPort* port = definition.port(pin);
+    const int number = port ? port->number : -1;
+    return number < 0 || definition.id != board ? number : pins.value(pin, number);
+}
+
+QString PlatformDescription::pinOf(const ElementDefinition& definition, int number) const
+{
+    for (const ElementPort& port : definition.ports) {
+        if (number >= 0 && pinNumber(definition, port.name) == number) return port.name;
+    }
+    return QString();
 }
 
 PlatformCatalog& PlatformCatalog::instance()
@@ -324,6 +365,11 @@ PlatformDescription PlatformCatalog::forFile(const QString& id, const QString& f
     if (!QFileInfo(folder.filePath(PLATFORM_HAL_FOLDER)).isDir() && !folder.cdUp()) return result;
     const QFileInfo hal(folder.filePath(PLATFORM_HAL_FOLDER "/" + id + ".json"));
     if (!hal.isFile()) return result;
+    // asked by every layout of an architecture
+    const auto known = projects.constFind(hal.absoluteFilePath());
+    if (known != projects.constEnd() && known->modified == hal.lastModified() && known->size == hal.size()) {
+        return known->description;
+    }
     Source source(hal.absoluteFilePath());
     if (!source.read(&result.findings)) return result;
     const QString platform = source.object.value("platform").toString(id);
@@ -337,12 +383,17 @@ PlatformDescription PlatformCatalog::forFile(const QString& id, const QString& f
     result.hal = source.file;
     addProject(&result.modules, readComponents(source, SECTION_MODULES, "signals", true));
     addProject(&result.drivers, readComponents(source, SECTION_DRIVERS, "events", true));
+    Project& kept = projects[hal.absoluteFilePath()];
+    kept.modified = hal.lastModified();
+    kept.size = hal.size();
+    kept.description = result;
     return result;
 }
 
 void PlatformCatalog::rescan()
 {
     cache.clear();
+    projects.clear();
 }
 
 PlatformDescription PlatformCatalog::read(const PlatformFolder& folder, const QString& file)

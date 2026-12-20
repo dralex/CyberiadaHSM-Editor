@@ -1,0 +1,28 @@
+== check
+[bit] error ARCH-11 buttonA: the component of the platform MicrobitV1 is of the type 'button', not 'led'
+[bit] error ARCH-11 heat: the platform MicrobitV1 has no timer and no port of the type 'pmw-out'
+[bit] error ARCH-13 bit.P1 is used by fan and pump
+[bit] error ARCH-11 two: the platform MicrobitV1 has at most 2 of 'pwm-out'
+[bit] error ARCH-12 loose has no pin
+[bit] error ARCH-12 lost: the board bit has no pin 'P77'
+[bit] error ARCH-12 level needs a pin with analog, bit.P5 has none
+[bit] warning ARCH-13 bit.P5 is used by the port level and by buttonA
+[key] error ARCH-12 key.1 is wired to no pin of the board
+== check
+glow-arch.graphml: [uno] warning ARCH-13 uno.D5 is used by the port glow and by lamp.anode
+glow.graphml: [on] error PROG-3 door.RISE: the program has no part 'door'
+glow.graphml: [] warning PROG-4 serial has no baud/, glow-arch.graphml gives 9600
+glow.graphml: [c1] warning PROG-4 in15 has no name/, glow-arch.graphml gives The 15 V socket
+glow.graphml: [c1] warning PROG-4 in15: pin/ 14 is out of sync, glow-arch.graphml gives 15
+glow.graphml: [c2] warning PROG-4 the part warm is named heat in glow-arch.graphml
+glow.graphml: [c6] warning PROG-4 the part late is named door in glow-arch.graphml
+glow.graphml: [c6] warning PROG-4 late has no pull/, glow-arch.graphml gives CYB_PULL_UP
+glow.graphml: [on] warning PROG-4 the program has no part glow (pwm-out) of glow-arch.graphml
+glow.graphml: [] info PROG-4 the program does not use the part lamp (led) of glow-arch.graphml
+glow.graphml: [on] warning PROG-4 the board uno of glow-arch.graphml has no part led13 (led)
+glow.graphml: [c3] warning PROG-4 the board uno of glow-arch.graphml has no part level (digital-in)
+glow.graphml: [c4] warning PROG-4 the board uno of glow-arch.graphml has no part odd (digital-in): the board uno has no pin '99'
+glow.graphml: [c5] info PROG-4 the board uno of glow-arch.graphml has no part spare (digital-in), the program does not use it
+pad.graphml: [c2] warning PROG-4 pump: type/ digital-in is out of sync, pad-arch.graphml gives pwm-out
+pad.graphml: [] info PROG-4 the program does not use the part buttonA (button) of pad-arch.graphml
+pad.graphml: [c3] warning PROG-4 the board bit of pad-arch.graphml has no part third (pwm-out): the platform MicrobitV1 has at most 2 of 'pwm-out'

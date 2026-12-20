@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.39 (2026-12-20), the components of a board and the ports on its pins implemented (stage 8d, `EDIT-ARCH-32..34`, `EDIT-PROJ-15`): the timers added by a double click, the settings of a built-in in the sync; 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -651,22 +651,22 @@ computes, and one timer may run with several.
 ```
  ┌ uno · Arduino Uno R3 ──────────────────┐
  │ [LED] [USB serial] [ADC]               │   the internal hardware
- │ [◷ timer] [◷ blink] [+]                │   the timers
+ │ [◷ timer] [◷ blink] [+ timer]          │   the timers, one more by a double click
  │ [▣ run instrument.graphml]             │
  └────────────────────────────────────────┘
 ```
 
 * The row shows the `software` drivers the platform has (`timer`), not one fixed type: another
   one needs no change here. Without timers there is no row and the board is drawn as before.
-* `+` ends the row, or the one of the hardware when there are no timers. It is drawn on a selected
-  or hovered board of an editable tab whose platform has a `software` driver, never in an export; it
-  takes no room: over the end of a row as wide as the board. With several types it opens their list.
+* `+ timer` ends the row, or the one of the hardware when there are no timers; beside or under the program
+  when the row is full. It is drawn in an editable tab whose platform has such a driver, never in an
+  export, and takes no room: the board does not grow for it. With several types it opens their list.
 * A board is never smaller than its texts: a new or renamed timer, and `run/`, grow a block with a
   stored size, its top left corner kept.
 
 | Gesture | Effect |
 |---|---|
-| a click on `+` | asks for the id, the one proposed from the type (`timer1`) open for editing, then makes the timer and selects it |
+| a double click on `+ timer` | asks for the id, the one proposed from the type (`timer1`) open for editing, then makes the timer and selects it |
 | a click on a timer | selects it in the place of its board; the Properties show ID, Title, Description, the parameters of the driver and *In the Programs* with its events and methods. A drag of it moves the board |
 | F2, a double click on a timer | renames it: a formal name, unique among the elements and the timers, no name of a module or a built-in instance |
 | Delete, a timer selected | removes its records |
@@ -714,9 +714,6 @@ all the architecture needs. A button of the program says nothing of its other co
 
 ## The components of a board
 
-Specified, stage 8d. Until it is done a board adds its timers alone, by the `+` of The timers of a
-board; the hardware blocks and the pins are not selected.
-
 A board lists what it can give a program, gray; what the system uses is added to it and bold. The
 rule is one for the built-ins, the timers and the pins, as the unused pins are gray already:
 
@@ -745,7 +742,10 @@ rule is one for the built-ins, the timers and the pins, as the unused pins are g
 
 * `+` is a drawn mark, no button: the whole block takes the gestures, its tooltip says *Double click to
   add*. It is drawn in an editable tab whose platform is described, never in an export; `+ timer` is
-  not exported at all. The clickable `+` of the stage 8c is removed.
+  not exported at all.
+* In the batch a double click adds at once: a timer by its proposed id, a port of the first use that can
+  be. The dump of the scene tells the points (`Component:`, `Timer:`, `New Timer:`) and the ports
+  (`Port (board):`).
 * An added block has the name the program uses (`serial`), its title in the tooltip; a gray one the title
   of the hardware. Blocks of one component are one block (`+ Accelerometer, Compass` of `motion`).
   Hardware of no component (the ADC) is drawn plain: its pins are what a program uses.
@@ -809,7 +809,10 @@ The sync of The timers of a board, for the three kinds:
 | `in15` on A2, or of another use | `in15`, `pin/ 15` | the program: `pin`, `type` |
 | `in15` on A1 | another id of the type on the pin 15 | the program: *(renamed)* |
 
-* No tick and the reason: a number no pin of the board has, a pin in use.
+* A built-in with settings gives them as the rows `serial`, `baud` in place of *(new)*, ticked whether the program
+  uses it or not.
+* A module is used by its object (`serial.print()`), by one of its functions or by an event of it.
+* No tick and the reason: a number no pin of the board has, a pin in use, a use over the `limit`.
 * The implicit view adds the built-ins the program declares or uses, its timers and its ports.
 * Checks: ARCH-11 the type of a built-in and of a port; ARCH-12 a port on no pin of the board or on one
   without the capability; ARCH-13 a pin of two ports an error, of a port and a device or an added built-in
@@ -1033,10 +1036,11 @@ findings `{rule, severity, file, element, line, column, message}`.
 | ARCH-9 | error | an unknown or unreadable type; a port or a parameter not of the definition; a value of another unit, out of the choices or the range; a required parameter not set |
 | `element-*`, `platform-json` | of the rule | the findings of a definition (ELEMENTS.md, Reading a definition), of a platform description or a project HAL used, with its file, once a file |
 | ARCH-10 | error | a connection or a net of kinds that may not be wired |
-| ARCH-11 | error | a `device` without a driver on the platform; a setting `<component>.<parameter>/` of an element that is no board, or naming no parameter of a module, of a built-in instance or of a timer, or out of its values; a timer of a type that is no `software` driver of the platform |
-| ARCH-12 | error | a port a driver parameter names, or with `requires`, that has not exactly one numbered board pin, in its net or behind the parts in series (none is allowed for a parameter that may be left out), or a pin without the capability; of several ports a parameter names (the anode and the cathode of an LED) one is enough |
-| ARCH-13 | error | a board pin of two driven elements whose ports are not all `shared`, through the parts in series too |
-| ARCH-14 | error | a driven element or a timer named as a module or a built-in instance; a timer named as an element or as a timer of another board |
+| ARCH-11 | error | a `device` without a driver on the platform; a setting `<component>.<parameter>/` of an element that is no board, or naming no parameter of a module, of a built-in instance, of a timer or of a port, or out of its values; a timer or a port of a type that is no `software` driver of the platform; a built-in of another type than the platform's; more ports than the `limit` of their driver |
+| ARCH-12 | error | a port a driver parameter names, or with `requires`, that has not exactly one numbered board pin, in its net or behind the parts in series (none is allowed for a parameter that may be left out), or a pin without the capability; of several ports a parameter names (the anode and the cathode of an LED) one is enough; a port on no pin of its board or on one without its capability |
+| ARCH-13 | error | a board pin of two driven elements whose ports are not all `shared`, through the parts in series too; a pin of two ports; a pin of a built-in instance the board uses and of a driven element |
+| ARCH-13 | warning | a pin of a port and of a driven element or a built-in, a pin of a module the board uses and of a driven element: a program may mix them, only one of them at a time |
+| ARCH-14 | error | a driven element, a timer or a port named as a module or a built-in instance; a timer or a port named as an element or as one of another board |
 | ARCH-15 | error | a connection of two levels that are not neighbours; a `system` in a level of another kind than the `level/` of its diagram |
 | ARCH-16 | error | `architecture/` missing, unreadable, of another kind or in a cycle; a `system` without it; a stored port the architecture has not |
 | `arch-board` | warning | a board that is not the one of the platform |
@@ -1048,7 +1052,7 @@ findings `{rule, severity, file, element, line, column, message}`.
 | PROG-1 | info | the platform of the program or of the architecture has no description, or none is set: the parts and the events are not checked; an architecture of systems, with no board and no device, needs none |
 | PROG-2 | error | a `CGML_COMPONENT` whose `type/` is neither a module nor a driver of the platform nor `constants` |
 | PROG-3 | error | an event nothing raises: `<id>.<EVENT>` of an unknown instance or not of its driver; a plain event that is no signal of a module (of the platform or the project HAL) and that no `events/` of a module with `inputEvents` lists (`CGML_COMPONENT serial`, `events/ START STOP`); the message names the nearest event of the program of a close spelling (`TIMER_TICK_1S`: `TIME_TICK_1S?`), as hsm-to-c (D37) |
-| PROG-4 | warning | a program out of sync with the architecture that runs it: an instance missing (an information when the program does not use it), of another type or value, a setting of a built-in of another value, an instance the architecture has not, a timer its board has not; the row of Sync Configuration... tells the two values |
+| PROG-4 | warning | a program out of sync with the architecture that runs it: an instance missing (an information when the program does not use it), of another type or value, a setting of a built-in of another value, an instance the architecture has not, a timer, a port or a used built-in its board has not; the row of Sync Configuration... tells the two values |
 | DATA-1..15 | of the rule | the rules of a data description and of the records ([DATA.md](DATA.md), Checks); DATA-10 and DATA-11 are reported in the program |
 
 * Without a description of the platform ARCH-11..14, `arch-board`, PROG-2..4 are left out.
@@ -1281,7 +1285,8 @@ finding PROJ-2 error 9:3 file not found: data.json
 The dump of an architecture tab lists the elements, the stored ports, the junctions, the
 connections and the levels in `== document` (the library's dump) and their items in `== scene`
 as the HSM ones (`Element`, `Port`, `Junction`, `Connection`, `Level`), each element followed by
-its link icons (`Link: {program|architecture, icon}`), its timers (`Timer: {id, pos}`), its architecture (`Reference: {state, name,
+its link icons (`Link: {program|architecture, icon}`), the parts of a board
+(`Component: {id, [free,] pos}`, `Timer: {id, pos}`, `New Timer: {pos}`, `Port (board): {id, type, pin}`), its architecture (`Reference: {state, name,
 level, ports}`, the ports as `<name>: <kind> <side>`) and its virtual ports
 (`Port (virtual): {name, pos}`), and each connection by its drawn route, its
 net and its branch dots (`branches`, when it has any).
@@ -1317,7 +1322,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 8 | QuantitySymbols, the frames of the formalised quantities (`EDIT-DATA-2`, `docs/MARKDOWN.md`); done | 7b |
 | 8b | OntologySymbols, Update Data... (`EDIT-DATA-15`, `16`), DATA-16 to DATA-19, the bar and the mark of the Project dock; done | 7d, 8 |
 | 8c | the timers of a board, synced both ways (`EDIT-ARCH-32`, `EDIT-PROJ-15`, The timers of a board); done | 4, 6, 7c |
-| 8d | the components of a board, gray until added (The components of a board, `EDIT-ARCH-32..34`): 8d1 the port drivers of hsm-to-c (`digital-in`, `digital-out`, `analog-in`, `pwm-out`) with their tests, the devices over the ports (hsm-to-c D40); 8d2 the built-ins and the timers on the board, their sync and checks; 8d3 the ports on the pins; specified | 8c |
+| 8d | the components of a board, gray until added (The components of a board, `EDIT-ARCH-32..34`): 8d1 the port drivers of hsm-to-c (`digital-in`, `digital-out`, `analog-in`, `pwm-out`) with their tests, the devices over the ports (hsm-to-c D40); 8d2 the built-ins and the timers on the board, their sync and checks; 8d3 the ports on the pins; done | 8c |
 | 8e | the Devices and the Circuit view (The two views, `EDIT-ARCH-35..37`); specified | 8d |
 
 Proposed, each to be designed before it is planned:

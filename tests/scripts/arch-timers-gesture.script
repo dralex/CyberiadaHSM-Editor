@@ -1,7 +1,7 @@
-# + adds a timer of the proposed id and selects it, Delete removes it and leaves the board; a click
-# selects a timer, a drag of one moves its board (EDIT-ARCH-32)
-click 282 104
-click 282 104
+# a double click on + adds a timer of the proposed id and selects it, Delete removes it and leaves the
+# board; a click selects a timer, a drag of one moves its board (EDIT-ARCH-32, EDIT-ARCH-33)
+double-click 90 170
+double-click 324 71
 delete-selected
 click 72 104
 delete-selected

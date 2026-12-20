@@ -316,7 +316,7 @@ void ProjectChecks::architecture(const Cyberiada::Document* document)
     for (const ArchElementPlace& place : layout.elements()) {
         if (isElement(place)) boardSettings(description, place);
     }
-    timers(description, layout);
+    boardParts(description, layout, nets);
     drivenElements(description, layout, nets);
 }
 
@@ -579,16 +579,25 @@ void ProjectChecks::wires(const ArchLayout& layout)
     }
 }
 
-void ProjectChecks::timers(const PlatformDescription& platform, const ArchLayout& layout)
+void ProjectChecks::boardParts(const PlatformDescription& platform, const ArchLayout& layout, const ArchNets& nets)
 {
     QMap<QString, QString> boards;
     for (const ArchElementPlace& place : layout.elements()) {
         const QString id = str(place.element->get_id());
         for (const BoardPart& part : place.parts) {
+            if (part.kind == BoardPart::Builtin) {
+                const QString type = BoardHardware::typeOf(platform, part.id);
+                if (part.type != type) {
+                    report("ARCH-11", SEVERITY_ERROR, id,
+                           tr("%1: the component of the platform %2 is of the type '%3', not '%4'")
+                               .arg(part.id, platform.id, type, part.type));
+                }
+                continue;
+            }
             const PlatformComponent* driver = platform.driver(part.type);
             if (!driver || !driver->software) {
                 report("ARCH-11", SEVERITY_ERROR, id,
-                       tr("%1: the platform %2 has no timer type '%3'").arg(part.id, platform.id, part.type));
+                       tr("%1: the platform %2 has no timer and no port of the type '%3'").arg(part.id, platform.id, part.type));
             }
             const QString other = boards.value(part.id);
             boards.insert(part.id, id);
@@ -597,11 +606,64 @@ void ProjectChecks::timers(const PlatformDescription& platform, const ArchLayout
                 report("ARCH-14", SEVERITY_ERROR, id,
                        tr("the name '%1' is of a component of the platform %2").arg(part.id, platform.id));
             } else if (layout.element(part.id)) {
-                report("ARCH-14", SEVERITY_ERROR, id, tr("the name '%1' of a timer is of an element too").arg(part.id));
+                report("ARCH-14", SEVERITY_ERROR, id, tr("the name '%1' of a part is of an element too").arg(part.id));
             } else if (!other.isEmpty()) {
                 report("ARCH-14", SEVERITY_ERROR, id,
-                       tr("the name '%1' of a timer is of one on the board %2 too").arg(part.id, other));
+                       tr("the name '%1' of a part is of one on the board %2 too").arg(part.id, other));
             }
+        }
+        if (place.board()) boardPorts(platform, layout, nets, place);
+    }
+}
+
+// the pins of the ports and of the built-ins: ARCH-12, ARCH-13 and the limit of a driver
+void ProjectChecks::boardPorts(const PlatformDescription& platform, const ArchLayout& layout, const ArchNets& nets,
+                               const ArchElementPlace& place)
+{
+    const QString id = str(place.element->get_id());
+    QHash<QString, int> count;
+    QHash<QString, QString> taken;
+    for (const BoardPart& part : place.parts) {
+        const PlatformComponent* driver = part.kind == BoardPart::Port ? platform.driver(part.type) : nullptr;
+        const PlatformParameter* parameter = driver ? driver->pin() : nullptr;
+        if (!parameter) continue;
+        if (driver->limit && ++count[driver->name] == driver->limit + 1) {
+            report("ARCH-11", SEVERITY_ERROR, id,
+                   tr("%1: the platform %2 has at most %3 of '%4'")
+                       .arg(part.id, platform.id).arg(driver->limit).arg(driver->name));
+        }
+        const QString name = part.pin(), pin = id + "." + name;
+        if (platform.pinNumber(place.definition, name) < 0) {
+            report("ARCH-12", SEVERITY_ERROR, id,
+                   name.isEmpty() ? tr("%1 has no pin").arg(part.id)
+                                  : tr("%1: the board %2 has no pin '%3'").arg(part.id, id, name));
+            continue;
+        }
+        if (!place.definition.port(name)->capabilities.contains(parameter->capability)) {
+            report("ARCH-12", SEVERITY_ERROR, id,
+                   tr("%1 needs a pin with %2, %3 has none").arg(part.id, parameter->capability, pin));
+        }
+        if (taken.contains(name)) {
+            report("ARCH-13", SEVERITY_ERROR, id, tr("%1 is used by %2 and %3").arg(pin, taken.value(name), part.id));
+            continue;
+        }
+        taken.insert(name, part.id);
+        // a program may use the levels together, the author is told (ARCH-extension 7, ARCH-13)
+        const QStringList users = BoardPins::users(layout, nets, platform, id, name);
+        if (!users.isEmpty()) {
+            report("ARCH-13", SEVERITY_WARNING, id,
+                   tr("%1 is used by the port %2 and by %3").arg(pin, part.id, users.join(", ")));
+        }
+    }
+    for (const BoardHardware& hardware : place.hardware) {
+        for (const QString& pin : hardware.used ? hardware.ports : QStringList()) {
+            if (platform.pinNumber(place.definition, pin) < 0) continue;
+            QStringList users = BoardPins::users(layout, nets, platform, id, pin);
+            users.removeAll(hardware.id);
+            if (users.isEmpty()) continue;
+            // the pins of a module are free while the program leaves it alone
+            report("ARCH-13", platform.instance(hardware.id) ? SEVERITY_ERROR : SEVERITY_WARNING, id,
+                   tr("%1 is used by %2 and %3").arg(id + "." + pin, hardware.id, users.join(", ")));
         }
     }
 }
@@ -622,17 +684,15 @@ void ProjectChecks::boardSettings(const PlatformDescription& platform, const Arc
             report("ARCH-11", SEVERITY_ERROR, id, tr("%1: only a board has settings of the platform").arg(name));
             continue;
         }
-        const PlatformComponent* found = platform.module(component);
+        const PlatformComponent* found = platform.component(component);
         if (const BoardPart* part = BoardPart::find(place.parts, component)) {
-            // its type and its name are told by timers()
+            // its type, its name and its pin are told by boardParts()
             if (field == CYBERIADA_ARCH_RECORD_TYPE || field == CYBERIADA_ARCH_RECORD_NAME ||
                 field == CYBERIADA_ARCH_RECORD_DESCRIPTION) continue;
-            found = platform.driver(part->type);
-            if (!found || !found->software) continue;
-        }
-        if (!found) {
-            const PlatformInstance* instance = platform.instance(component);
-            found = instance ? platform.driver(instance->type) : nullptr;
+            if (part->kind != BoardPart::Builtin) {
+                found = platform.driver(part->type);
+                if (!found || !found->software || (found->pin() && found->pin()->name == field)) continue;
+            }
         }
         const PlatformParameter* parameter = found ? found->parameter(field) : nullptr;
         if (!found) {

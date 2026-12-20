@@ -1,6 +1,6 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.24 (2026-12-20), the components of a board added by the author, its ports (stage 8d, specified); 0.23 (2026-12-20), the boards of New Project limited to the one of the platform chosen; 0.22 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.21 (2026-12-20), the same specified; 0.20 (2026-12-19), a timer part is of the program only; 0.19 (2026-12-19), an event nothing raises is an error, the events typed in listed in `events/`; 0.18 (2026-12-18), Update Data... from the ontology and the bar of the Project dock implemented (stage 8b); 0.17 (2026-12-18), the button of a new project on the main toolbar; 0.16 (2026-12-18), the platforms of New Project with their boards, `(none)`, a board choosing its platform; 0.15 (2026-12-17), the frames of the formalised quantities implemented (stage 8); 0.14 (2026-12-17), the frames of the formalised quantities in detail (stage 8); 0.13 (2026-12-17), Records with the plots implemented (stage 7f); 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
+**Document version:** 0.25 (2026-12-20), the components and the ports of a board done (stage 8d); 0.24 (2026-12-20), the components of a board added by the author, its ports (stage 8d, specified); 0.23 (2026-12-20), the boards of New Project limited to the one of the platform chosen; 0.22 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.21 (2026-12-20), the same specified; 0.20 (2026-12-19), a timer part is of the program only; 0.19 (2026-12-19), an event nothing raises is an error, the events typed in listed in `events/`; 0.18 (2026-12-18), Update Data... from the ontology and the bar of the Project dock implemented (stage 8b); 0.17 (2026-12-18), the button of a new project on the main toolbar; 0.16 (2026-12-18), the platforms of New Project with their boards, `(none)`, a board choosing its platform; 0.15 (2026-12-17), the frames of the formalised quantities implemented (stage 8); 0.14 (2026-12-17), the frames of the formalised quantities in detail (stage 8); 0.13 (2026-12-17), Records with the plots implemented (stage 7f); 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
 table of `data.json`, the records with their plots, the active level of a part taken from its
 wiring; 0.8 (2026-12-16), the checks, the implicit view and Create Architecture
 implemented (stage 6); 0.7 (2026-12-16), they are specified in detail; 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
@@ -217,7 +217,7 @@ derived quantity is computed by the programs.
   board (stage 8c, [ARCH.md](ARCH.md), The timers of a board).
 * The architecture says what the system uses of its board: the built-ins, the timers, the ports of the
   pins (`in15`, an analog input on A1). Each is gray on the board until it is added, and is synced both
-  ways (stage 8d, specified).
+  ways (stage 8d).
 * Only scalars are synced; arrays stay with the author.
 * The sync target is the platform's: hsm-to-c reads `CGML_COMPONENT` (its built-in open
   `constants` component gives `#define`s in `cyb_config.h`); a ROS platform would get a
@@ -403,7 +403,7 @@ red outline on an element with findings):
 | `--dump-platforms`, `--dump-context` | the platforms found; what the active program sees |
 | `--dump-quantities` | the quantities framed in the active Markdown tab and where |
 | `project record --simulator <scenario>`, `project import-record <file>`, `project records`, `plot`, `--dump-record` | the records (DATA.md) |
-| `new-element <type> <id> [x y]`, `new-part <board> <type> <id>`, `rename-element <id> <new id>`, `set-param <element> <name> <value>` | the architecture |
+| `new-element <type> <id> [x y]`, `new-part <board> <component>`, `new-part <board> <type> <id> [<pin>]`, `rename-element <id> <new id>`, `set-param <element> <name> <value>` | the architecture |
 | `new-wire <element>.<port> <element>.<port>` | |
 | `--element-path`, `--platform-path` | the search paths |
 

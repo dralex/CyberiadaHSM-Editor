@@ -436,7 +436,10 @@ CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::newDocument()
     connect(doc->scene(), &CyberiadaSMEditorScene::archRenameRequested, this,
             [this, doc](const QString& id) { if (doc == current) slotArchRename(id); }, Qt::QueuedConnection);
     connect(doc->scene(), &CyberiadaSMEditorScene::archPartRequested, this,
-            [this, doc](const QString& board) { if (doc == current) slotArchNewPart(board); }, Qt::QueuedConnection);
+            [this, doc](const QString& board, const QString& component, const QString& pin) {
+                if (doc == current) slotArchNewPart(board, component, pin);
+            },
+            Qt::QueuedConnection);
     connect(doc->scene(), &CyberiadaSMEditorScene::archPartSelected, this,
             [this, doc]() { if (doc == current) propertiesWidget->scheduleRebuild(); });
     connect(doc, &CyberiadaSMEditorDocument::boundariesRenamed, this,

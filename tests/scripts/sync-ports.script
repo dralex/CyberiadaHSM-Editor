@@ -1,0 +1,6 @@
+# the built-ins and the ports both ways (EDIT-PROJ-15): the pin by its number in the program, by its
+# name on the board; what is left
+project sync dry-run
+project sync
+project sync dry-run
+project check

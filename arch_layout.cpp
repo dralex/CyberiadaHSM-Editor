@@ -29,6 +29,7 @@
 #include "arch_layout.h"
 #include "arch_router.h"
 #include "cyberiada_constants.h"
+#include "execution_context.h"
 #include "timing_log.h"
 
 #include <algorithm>
@@ -57,6 +58,7 @@ static const double PLACE_EPSILON = 0.01;
 
 
 static const char* const CAPTION_SEPARATOR = " · ";
+static const char* const USES_SEPARATOR = ", ";
 static const char* const KIND_ANY = "any";
 // what a net is, the first one found
 static const char* const NET_KINDS[] = { "usb", "serial", PORT_KIND_GROUND, PORT_KIND_POWER, "pin" };
@@ -170,6 +172,55 @@ bool ArchElementPlace::symbolOnly() const
     return known && definition.kind == "virtual" && (definition.id == "power" || definition.id == "ground");
 }
 
+static QString labelWith(const QString& label, const QStringList& uses)
+{
+    return uses.isEmpty() ? label : label + QString::fromUtf8(CAPTION_SEPARATOR) + uses.join(USES_SEPARATOR);
+}
+
+QString ArchPortPlace::label() const
+{
+    return labelWith(known ? definition.label() : name, uses);
+}
+
+// the ids of the ports of the board on the pin
+static QStringList usesOf(const QList<BoardPart>& parts, const QString& pin)
+{
+    QStringList uses;
+    for (const BoardPart& part : parts) {
+        if (part.kind == BoardPart::Port && part.pin() == pin) uses << part.id;
+    }
+    return uses;
+}
+
+// a pin the programs know by its number
+static bool numbered(const ElementDefinition& definition, const QString& pin)
+{
+    const ElementPort* port = definition.port(pin);
+    return port && port->number >= 0;
+}
+
+QString ArchElementPlace::pinLabel(const QString& pin) const
+{
+    return labelWith(definition.portLabel(pin), usesOf(parts, pin));
+}
+
+QList<BoardPart> ArchElementPlace::timers() const
+{
+    QList<BoardPart> row;
+    for (const BoardPart& part : parts) {
+        const bool elsewhere = part.kind == BoardPart::Port ? numbered(definition, part.pin())
+                                                            : BoardHardware::find(hardware, part.id) != nullptr;
+        if (part.kind == BoardPart::Timer || !elsewhere) row << part;
+    }
+    return row;
+}
+
+bool ArchElementPlace::has(const QString& part) const
+{
+    return BoardPart::find(parts, part) || BoardHardware::find(hardware, part) ||
+        (board() && numbered(definition, part));
+}
+
 ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& textMetrics, bool fit):
     metrics(textMetrics), fitToText(fit)
 {
@@ -182,6 +233,7 @@ ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& t
     if (const Cyberiada::LocalDocument* local = dynamic_cast<const Cyberiada::LocalDocument*>(document)) {
         file = QString::fromStdString(local->get_file_path());
     }
+    own = ExecutionContext::platformOf(document, file);
     placeCollection(architecture, -1);
     // a level before its content: the scene point is the sum down the parents
     for (int i = 0; i < places.size(); i++) {
@@ -330,7 +382,10 @@ void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection,
                 definition = library.definition(QString::fromStdString(element->get_element_type()));
                 if (definition) place.definition = *definition;
                 place.known = definition && definition->readable;
-                if (place.board()) place.parts = BoardPart::of(element);
+                if (place.board()) {
+                    place.parts = BoardPart::of(element, place.definition, own);
+                    place.hardware = BoardHardware::of(place.definition, own, place.parts);
+                }
                 place.title = QString::fromStdString(element->get_title());
                 if (element->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
                     place.reference = ArchReferences::instance().reference(
@@ -690,6 +745,9 @@ void ArchLayout::placePorts(ArchElementPlace* place)
         port.pos = borderPoint(storedPort->has_geometry() ? storedPoint(storedPort->get_geometry_point()) : QPointF(),
                                place->size, &port.side);
         place->ports.append(port);
+    }
+    if (place->board()) {
+        for (ArchPortPlace& port : place->ports) port.uses = usesOf(place->parts, port.name);
     }
     int index = placeIndex.value(QString::fromStdString(element->get_id()));
     for (int i = 0; i < place->ports.size(); i++) {

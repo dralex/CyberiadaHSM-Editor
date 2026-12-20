@@ -14,6 +14,18 @@ platform ArduinoUno C platform-path 1 platforms/good/ArduinoUno/platform.json
   driver countdown software
     event ELAPSED
     method start(unsigned long ms)
+  driver digital-in software
+    parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 capability digital
+    parameter pull choices CYB_PULL_NONE|CYB_PULL_UP default "CYB_PULL_NONE"
+    event RISE
+    event FALL
+    method read() -> int
+  driver analog-in software
+    parameter pin choices 14|15|16|17|18|19 capability analog
+    method read() -> int
+  driver pwm-out software
+    parameter pin choices 3|5|6|9|10|11 capability pwm
+    method write(int value)
   driver button
     parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port 1
     parameter longMs "unsigned long" default "1500"
@@ -66,6 +78,20 @@ platform MicrobitV1 C platform-path 1 platforms/good/MicrobitV1/platform.json
   module serial input-events
     parameter baud "unsigned long" default "115200"
     method hal_print(const char * s)
+  module pins
+    parameter pwmPeriodUs "unsigned long" default "20000"
+  driver digital-in software
+    parameter pin choices 1|2|8|12|13|14|15|16|100 capability digital
+    parameter pull choices CYB_PULL_NONE|CYB_PULL_UP default "CYB_PULL_NONE"
+    event RISE
+    event FALL
+    method read() -> int
+  driver analog-in software
+    parameter pin choices 1|2|100 capability analog
+    method read() -> int
+  driver pwm-out software limit 2 setting pins.pwmPeriodUs
+    parameter pin choices 1|2|8|12|13|14|15|16|100 capability pwm
+    method write(int value)
   driver button
     parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port 1
     parameter longMs "unsigned long" default "1500"

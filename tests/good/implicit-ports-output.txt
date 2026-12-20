@@ -1,0 +1,47 @@
+== check
+none
+== tabs
+count: 2
+0 ports.graphml hsm
+1 ports.graphml arch implicit active
+== document
+LocalDocument: {Document: {id: '', name: 'The glow', geometry format: qt, meta: {name: 'The glow', platform: 'ArduinoUno'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The glow
+
+platform/ ArduinoUno'}, Element: {id: 'board', name: 'board', records: {'type': 'arduino-uno-r3', 'run': 'ports.graphml', 'in15.type': 'analog-in', 'in15.pin': 'A0', 'warm.type': 'pwm-out', 'warm.pin': 'D9', 'level.type': 'digital-in', 'level.name': 'The water level', 'level.pin': 'D8', 'spare.type': 'digital-in', 'spare.pin': 'D7', 'late.type': 'digital-in', 'late.pin': 'D2', 'led13.type': 'led'}, geometry: (0; 0; 300; 245)}}}}, bounding rect: (0; 0; 300; 245)}, format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'board', pos: (0.00; 0.00), rect: (-154.50; -127.00; 309.00; 254.00)}
+      Link: {program: 'ports.graphml', icon: (-103.84; 32.19)}
+      Component: {id: 'led13', pos: (-89.28; -0.81)}
+      Component: {id: 'serial', free, pos: (6.53; -0.81)}
+      Port (board): {id: 'in15', analog-in, pin: 'A0'}
+      Port (board): {id: 'warm', pwm-out, pin: 'D9'}
+      Port (board): {id: 'level', digital-in, pin: 'D8'}
+      Port (board): {id: 'spare', digital-in, pin: 'D7'}
+      Port (board): {id: 'late', digital-in, pin: 'D2'}
+      Port (virtual): {name: 'USB', pos: (-150.00; 0.00)}
+      Port (virtual): {name: 'D0', pos: (-130.00; -122.50)}
+      Port (virtual): {name: 'D1', pos: (-110.00; -122.50)}
+      Port (virtual): {name: 'D2', pos: (-90.00; -122.50)}
+      Port (virtual): {name: 'D3', pos: (-70.00; -122.50)}
+      Port (virtual): {name: 'D4', pos: (-50.00; -122.50)}
+      Port (virtual): {name: 'D5', pos: (-30.00; -122.50)}
+      Port (virtual): {name: 'D6', pos: (-10.00; -122.50)}
+      Port (virtual): {name: 'D7', pos: (10.00; -122.50)}
+      Port (virtual): {name: 'D8', pos: (30.00; -122.50)}
+      Port (virtual): {name: 'D9', pos: (50.00; -122.50)}
+      Port (virtual): {name: 'D10', pos: (70.00; -122.50)}
+      Port (virtual): {name: 'D11', pos: (90.00; -122.50)}
+      Port (virtual): {name: 'D12', pos: (110.00; -122.50)}
+      Port (virtual): {name: 'D13', pos: (130.00; -122.50)}
+      Port (virtual): {name: 'A0', pos: (-126.92; 122.50)}
+      Port (virtual): {name: 'A1', pos: (-103.85; 122.50)}
+      Port (virtual): {name: 'A2', pos: (-80.77; 122.50)}
+      Port (virtual): {name: 'A3', pos: (-57.69; 122.50)}
+      Port (virtual): {name: 'A4', pos: (-34.62; 122.50)}
+      Port (virtual): {name: 'A5', pos: (-11.54; 122.50)}
+      Port (virtual): {name: 'IOREF', pos: (11.54; 122.50)}
+      Port (virtual): {name: 'RESET', pos: (34.62; 122.50)}
+      Port (virtual): {name: '3V3', pos: (57.69; 122.50)}
+      Port (virtual): {name: '5V', pos: (80.77; 122.50)}
+      Port (virtual): {name: 'GND', pos: (103.85; 122.50)}
+      Port (virtual): {name: 'VIN', pos: (126.92; 122.50)}

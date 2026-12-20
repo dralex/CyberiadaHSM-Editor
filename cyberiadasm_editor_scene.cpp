@@ -63,6 +63,7 @@
 #include "subject_fragment.h"
 #include "cyberiadasm_editor_arch_items.h"
 #include "element_library.h"
+#include "execution_context.h"
 #include "project_root.h"
 #include "timing_log.h"
 #include <functional>
@@ -240,7 +241,7 @@ void CyberiadaSMEditorScene::slotModelReset()
         QString board, part;
         BoardPart::split(partBeforeReset, &board, &part);
         const ArchElementPlace* place = layoutOfArch ? layoutOfArch->element(board) : nullptr;
-        if (place && BoardPart::find(place->parts, part) && selectedIds() == QStringList(board)) setArchPart(partBeforeReset);
+        if (place && place->has(part) && selectedIds() == QStringList(board)) setArchPart(partBeforeReset);
     }
     partBeforeReset.clear();
     // an empty document leaves no text to join the scene
@@ -538,7 +539,12 @@ void CyberiadaSMEditorScene::refreshLoops(const Cyberiada::ID& stateId)
 void CyberiadaSMEditorScene::slotModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
 {
     noteModified(topLeft);
-    archPartTypesKnown = false;
+    // another platform has other components
+    if (layoutOfArch && !archRelayoutPosted &&
+        !ExecutionContext::platformOf(model->rootDocument(), model->baseFile()).sameAs(layoutOfArch->platform())) {
+        archRelayoutPosted = true;
+        QMetaObject::invokeMethod(this, &CyberiadaSMEditorScene::archRelayout, Qt::QueuedConnection);
+    }
     // a metainformation edit may change the language and the document type
     updateTextLanguages();
     updateFAMode();
@@ -1096,7 +1102,6 @@ void CyberiadaSMEditorScene::loadScene(bool fit)
     netsOfArch.reset();
     highlightedArchNet = -1;
     archPart.clear();
-    archPartTypesKnown = false;
     if (model->isArchitecture()) {
         // the definitions of the file's project first (EDIT-PROJ-8)
         ElementLibrary::instance().setProjectFolder(projectRoot(model->baseFile()));

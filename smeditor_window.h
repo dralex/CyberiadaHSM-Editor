@@ -947,8 +947,9 @@ private:
     // the element type of an element tool, empty for another action
     QString archElementTypeOf(QAction* action) const { return archElementActions.value(action); }
     void slotArchRename(const QString& id);
-    // the + of a board: the type when there are several, then the id (EDIT-ARCH-32)
-    void slotArchNewPart(const QString& board);
+    // a gray part of a board: a component, else a port on the pin, else a timer (EDIT-ARCH-32..34)
+    void slotArchNewPart(const QString& board, const QString& component, const QString& pin);
+    void archNewPort(const QString& board, const QString& pin);
     void slotNewArchitecture();
     // the element tools of the active architecture: the board and the driven types of its
     // platform, the types it has, all of them without a described platform (EDIT-ARCH-3)

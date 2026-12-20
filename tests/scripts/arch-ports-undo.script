@@ -1,0 +1,13 @@
+# every edit of the parts undone
+new-part uno led13
+new-part uno pwm-out motor D10
+set-param uno.motor pin D11
+set-param uno.heat type digital-in
+rename-element uno.in15 in5
+delete uno.serial
+undo
+undo
+undo
+undo
+undo
+undo

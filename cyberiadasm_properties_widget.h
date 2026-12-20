@@ -36,6 +36,8 @@
 class CyberiadaSMEditorScene;
 struct BoardPart;
 struct ArchElementPlace;
+struct ArchPortPlace;
+struct PlatformParameter;
 class MultilineEditorFactory;
 struct CodeLanguage;
 struct ContextInstance;
@@ -97,9 +99,10 @@ private:
     // the free-form metainformation rows, mapped to their canonical parameter key
     QMap<QtProperty*, QString> metaStringKeys;
     struct ArchEdit {
-        enum Kind { Id, Title, Parameter, Run, Architecture, LevelName, LevelKind, LevelTime, Mark,
+        enum Kind { Id, Title, Parameter, Setting, Run, Architecture, LevelName, LevelKind, LevelTime, Mark,
                     WireSource, WireTarget } kind;
-        // the parameter; of a mark, the level of the whole diagram: level or time
+        // the parameter; of a setting of the board shown with its part, <component>.<parameter>; of a
+        // mark, the level of the whole diagram: level or time
         QString name;
         // as shown
         QString value;
@@ -120,7 +123,19 @@ private:
     // the selected timer of the element, its rows instead of those of the board
     bool                     addSelectedPart();
     // the rows of a timer (EDIT-ARCH-32)
-    void                     addPartProperties(const BoardPart& part, const QString& board);
+    // of a component of the board, a timer, a port or a free pin
+    void                     addPartProperties(const ArchElementPlace& board, const QString& part);
+    void                     addPinProperties(const ArchElementPlace& board, const QString& pin);
+    // the rows of a port of an element after its owner
+    void                     addPortRows(QtProperty* group, const ArchElementPlace& owner, const ArchPortPlace& port);
+    // a value edited as a text or in a list; values: of the entries, as the names when there are none
+    void                     archTextRow(QtProperty* group, const QString& label, const QString& value, ArchEdit::Kind kind,
+                                         const QString& name);
+    void                     archListRow(QtProperty* group, const QString& label, const QString& value, ArchEdit::Kind kind,
+                                         const QString& name, const QStringList& values, const QStringList& names);
+    // a parameter of a component: stored, the default or none
+    void                     addParameterRow(QtProperty* group, const QString& label, const PlatformParameter& parameter,
+                                             const QString* value, ArchEdit::Kind kind, const QString& name, bool edited);
     // the drawn rect of an element or a level (EDIT-ARCH-28)
     void                     addArchRect(const ArchElementPlace& place);
     void                     finishArchEdit(bool ok, const QString& id, const QString& error);

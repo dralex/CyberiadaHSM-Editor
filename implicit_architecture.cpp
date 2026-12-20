@@ -32,9 +32,11 @@
 #include "implicit_architecture.h"
 #include "arch_edit.h"
 #include "arch_router.h"
+#include "code_highlighter.h"
 #include "cyberiada_constants.h"
 #include "cyberiadasm_model.h"
 #include "document_mode.h"
+#include "program_code.h"
 #include "project_root.h"
 
 namespace {
@@ -55,15 +57,6 @@ const char* const SIDE_BOTTOM = "bottom";
 inline QString str(const std::string& s)
 {
     return QString::fromStdString(s);
-}
-
-// the pin of the number by the platform, else by the board; empty for none
-QString pinOf(const PlatformDescription& platform, const ElementDefinition& board, int number)
-{
-    for (const ElementPort& port : board.ports) {
-        if (port.number >= 0 && platform.pins.value(port.name, port.number) == number) return port.name;
-    }
-    return QString();
 }
 
 // the only pin of the capability; empty when the author has a choice
@@ -131,7 +124,7 @@ bool ImplicitArchitecture::make(CyberiadaSMModel* model, const ArchMetrics& metr
                                 QString* error)
 {
     parts.clear();
-    timers.clear();
+    boardParts.clear();
     settings.clear();
     m_missing.clear();
     // the parts of the project are in its library
@@ -153,7 +146,7 @@ bool ImplicitArchitecture::make(CyberiadaSMModel* model, const ArchMetrics& metr
     // the names of the parts are the program's, the board takes a free one
     QSet<QString> taken;
     for (const Part& part : parts) taken.insert(part.id);
-    for (const BoardPart& timer : timers) taken.insert(timer.id);
+    for (const BoardPart& part : boardParts) taken.insert(part.id);
     QString boardId = ARCH_BOARD_ID;
     for (int n = ARCH_BOARD_FIRST_NUMBER; taken.contains(boardId); n++) boardId = ARCH_BOARD_ID + QString::number(n);
     const QPointF centre;
@@ -187,29 +180,49 @@ void ImplicitArchitecture::read(const PlatformDescription& platform, const Eleme
         const PlatformComponent* module = platform.module(c.type);
         const PlatformComponent* driver = module ? nullptr : platform.driver(c.type);
         if (module ? module->project : false) continue;
-        if (module || (driver && platform.instance(c.id))) {
+        const bool builtin = module || (driver && platform.instance(c.id));
+        if (builtin && !platform.onBoard(c.id)) {
+            // not drawn by the board: clock.tickMs
             for (const QPair<QString, QString>& value : c.values) {
                 // events/ of a reader lists the events typed in: no setting
                 if (value.first == CYBERIADA_ARCH_RECORD_NAME || (module && module->inputEvents && value.first == RECORD_EVENTS)) continue;
                 settings << qMakePair(c.id + "." + value.first, value.second);
             }
-        } else if (driver && driver->software) {
-            // a timer: the board has it
-            BoardPart timer;
-            timer.id = c.id;
-            timer.type = c.type;
+        } else if (builtin || (driver && driver->software)) {
+            const PlatformComponent& component = module ? *module : *driver;
+            BoardPart part;
+            part.id = c.id;
+            part.type = c.type;
             for (const QPair<QString, QString>& value : c.values) {
-                if (value.first == CYBERIADA_ARCH_RECORD_NAME) timer.title = value.second;
-                else if (value.first == CYBERIADA_ARCH_RECORD_DESCRIPTION) timer.description = value.second;
-                else if (driver->parameter(value.first)) timer.values << value;
+                if (value.first == CYBERIADA_ARCH_RECORD_NAME) part.title = value.second;
+                else if (value.first == CYBERIADA_ARCH_RECORD_DESCRIPTION) part.description = value.second;
+                else if (component.parameter(value.first)) part.values << value;
             }
-            timers << timer;
+            // a port by the name of its pin
+            if (const PlatformParameter* pin = builtin ? nullptr : component.pin()) {
+                for (QPair<QString, QString>& value : part.values) {
+                    if (value.first != pin->name) continue;
+                    bool number = false;
+                    const QString name = platform.pinOf(board, value.second.toInt(&number, NUMBER_BASE_ANY));
+                    if (number && !name.isEmpty()) value.second = name;
+                }
+            }
+            boardParts << part;
         } else if (driver) {
             readPart(platform, board, *driver, c);
         } else {
             m_missing << Missing{ c.id, QCoreApplication::translate("ProjectChecks",
                 "the platform %1 has no component type '%2'").arg(platform.id, c.type) };
         }
+    }
+    // the built-ins the code uses without a declaration
+    const ProgramCode code(machine, CodeStyle::instance().find(platform.language));
+    for (const QPair<QString, QString>& builtin : platform.builtins) {
+        const bool known = BoardPart::find(boardParts, builtin.second);
+        BoardPart part;
+        part.id = builtin.second;
+        part.type = BoardHardware::typeOf(platform, part.id);
+        if (!known && !part.type.isEmpty() && !code.componentElement(platform, part.id).isEmpty()) boardParts << part;
     }
 }
 
@@ -249,7 +262,7 @@ void ImplicitArchitecture::readPart(const PlatformDescription& platform, const E
         const QString value = values.value(parameter.name, parameter.defaultValue);
         if (value.isEmpty()) continue;
         bool number = false;
-        const QString pin = pinOf(platform, board, value.toInt(&number, NUMBER_BASE_ANY));
+        const QString pin = platform.pinOf(board, value.toInt(&number, NUMBER_BASE_ANY));
         if (number && !pin.isEmpty()) part.wires << qMakePair(port, pin);
         else m_missing << Missing{ part.id + "." + port, tr("the board has no pin %1").arg(value) };
     }
@@ -269,8 +282,8 @@ void ImplicitArchitecture::fill(ArchEditor* editor, const QString& board, const 
             m_missing << Missing{ setting.first, reason };
         }
     }
-    for (const BoardPart& timer : timers) {
-        if (!editor->newPart(board, timer, &reason, &platform)) m_missing << Missing{ timer.id, reason };
+    for (const BoardPart& part : boardParts) {
+        if (!editor->newPart(board, part, &reason, &platform)) m_missing << Missing{ part.id, reason };
     }
     for (int i = 0; i < parts.size();) {
         const Part& part = parts.at(i);

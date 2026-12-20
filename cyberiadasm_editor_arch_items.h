@@ -40,6 +40,8 @@ struct ArchPortStyle {
     bool lead = false;
     // power and ground: the symbol says it
     bool named = true;
+    // a board pin with a port on it: its name bold
+    bool used = false;
     // in the coordinates of the drawing
     double bandBottom = -DBL_MAX;
     double blockBottom = DBL_MAX;
@@ -58,6 +60,20 @@ struct ArchLink {
     QRectF area;
     // why the architecture was not read: the icon is dimmed
     QString reason;
+};
+
+// a block of a board under its title, or a pin of it: gray until the system uses it (EDIT-ARCH-33)
+struct ArchBoardBlock {
+    enum Kind { None, Hardware, Timer, NewTimer, Pin, Port };
+    Kind    kind = None;
+    // the part: serial, blink, the port of a pin; of a free pin its name
+    QString id;
+    // drawn: the name of a used one, else of the hardware
+    QString text;
+    bool    used = false;
+    // a double click adds it
+    bool    adds = false;
+    QRectF  rect;
 };
 
 // read-only in stage 3: selectable, not movable; the scene's ArchLayout gives the geometry
@@ -112,6 +128,8 @@ public:
     QString fileAt(const QPointF& pos) const;
     // View > Compact pins hides an unwired board pin
     bool portDrawn(const ArchPortPlace& port) const;
+    // the port of the pin or the free pin is the selected part
+    bool pinSelected(const ArchPortPlace& port) const;
     // the height of the title band of a block
     static double titleBand();
     // the side of a readable symbol with its inset: the design size of the symbols, else
@@ -123,14 +141,11 @@ public:
     // the texts of the items for ArchLayout
     static ArchMetrics metrics();
     // the board areas (docs/ARCH.md, Drawing), in the item coordinates
-    QList<QRectF> internalRects() const;
     QRectF runRect() const;
-    // the timers of a board in their order (EDIT-ARCH-32), the one under the point, empty for none
-    QList<QRectF> partRects() const;
-    QString partAt(const QPointF& pos) const;
-    // the + of a new timer after the last one, else after the internal hardware; null for a block
-    // that gets none
-    QRectF addPartRect() const;
+    // the hardware, the timers and, where one may be added, the + of one more timer
+    QList<ArchBoardBlock> boardBlocks() const;
+    // what a click at the point is for: a block, a pin of the board
+    ArchBoardBlock blockAt(const QPointF& pos) const;
     static void paintLinkIcon(QPainter* painter, const ArchLink& link);
 
 protected:
@@ -148,10 +163,15 @@ private:
     // the width they take at the right end of the band
     static double linksWidth(const ArchElementPlace& place);
     static QSizeF runSize(const QString& file);
-    static QSizeF partSize(const QString& id);
+    static QSizeF blockSize(const ArchBoardBlock& block);
+    // the blocks of a row, not placed
+    static QList<ArchBoardBlock> hardwareBlocks(const ArchElementPlace& place);
+    static QList<ArchBoardBlock> timerBlocks(const ArchElementPlace& place);
     // the top of a row of a board: the hardware, the timers, the program
-    enum BoardRow { InternalRow, PartRow, RunRow };
+    enum BoardRow { HardwareRow, TimerRow, RunRow };
     double rowTop(const ArchElementPlace& place, BoardRow row) const;
+    // where a block that takes no room fits: at the end of a row, else under the last one
+    QRectF freeRect(const QSizeF& size, const QList<ArchBoardBlock>& blocks) const;
     // a device's block between the name columns of its sides of several ports
     static QRectF contentRect(const ArchElementPlace& place);
     // the parameter lines fit under the title band, else they go under the block
@@ -165,8 +185,8 @@ private:
     static double boardLabelSpace(const ArchElementPlace& place, const QString& side);
     void paintSymbol(QPainter* painter, const QColor& color) const;
     void paintBoard(QPainter* painter, const QColor& color) const;
-    void paintParts(QPainter* painter, const QColor& color) const;
-    void paintAddPart(QPainter* painter) const;
+    void paintBlock(QPainter* painter, const ArchBoardBlock& block, const QColor& color) const;
+    QString blockTip(const ArchBoardBlock& block) const;
     void paintTitle(QPainter* painter, const QRectF& band, const QColor& color) const;
     QString elementId;
 };

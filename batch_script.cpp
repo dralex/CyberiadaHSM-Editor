@@ -179,9 +179,13 @@ static bool runArchCommand(CyberiadaSMModel* model, const QStringList& tokens, b
 	}
 	if (cmd == "new-part") {
 		BoardPart part;
-		if (tokens.size() != 4) { *error = "new-part requires <board> <type> <id>"; return false; }
+		if (tokens.size() < 3 || tokens.size() > 5) {
+			*error = "new-part requires <board> <component> or <board> <type> <id> [<pin>]";
+			return false;
+		}
 		part.type = tokens.at(2);
-		part.id = tokens.at(3);
+		part.id = tokens.value(3);
+		if (tokens.size() == 5) part.values << qMakePair(QString(BoardPart::PIN), tokens.at(4));
 		return editor.newPart(tokens.at(1), part, error);
 	}
 	if (cmd == "rename-element") {

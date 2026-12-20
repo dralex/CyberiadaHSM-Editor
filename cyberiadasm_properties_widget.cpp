@@ -326,6 +326,12 @@ void CyberiadaSMPropertiesWidget::applyArchEdit(ArchEdit::Kind kind, const QStri
     case ArchEdit::Id:        ok = editor.renameElement(id, value.trimmed(), &error); break;
     case ArchEdit::Title:
     case ArchEdit::LevelName: ok = editor.setTitle(id, value.trimmed(), &error); break;
+    case ArchEdit::Setting: {
+        QString board, part;
+        BoardPart::split(id, &board, &part);
+        ok = editor.setParameter(board, name, value, &error);
+        break;
+    }
     case ArchEdit::Run:       ok = editor.setRun(id, value.trimmed(), &error); break;
     case ArchEdit::Architecture: ok = editor.setArchitecture(id, value.trimmed(), &error); break;
     case ArchEdit::Mark:      ok = editor.setMark(name, value, &error); break;
@@ -363,10 +369,10 @@ bool CyberiadaSMPropertiesWidget::addSelectedPart()
     archRowsOf = board;
     const ArchLayout* layout = scene ? scene->archLayout() : nullptr;
     const ArchElementPlace* place = layout ? layout->element(board) : nullptr;
-    const BoardPart* part = place ? BoardPart::find(place->parts, scene->archPartOf(board)) : nullptr;
-    if (!part) return false;
-    archRowsOf = BoardPart::path(board, part->id);
-    addPartProperties(*part, board);
+    const QString part = place ? scene->archPartOf(board) : QString();
+    if (part.isEmpty() || !place->has(part)) return false;
+    archRowsOf = BoardPart::path(board, part);
+    addPartProperties(*place, part);
     return true;
 }
 
@@ -1438,42 +1444,170 @@ void CyberiadaSMPropertiesWidget::addArchRect(const ArchElementPlace& place)
 	for (QtProperty* size : rows.mid(2)) size->setEnabled(!place.symbolOnly());
 }
 
-void CyberiadaSMPropertiesWidget::addPartProperties(const BoardPart& part, const QString& board)
+void CyberiadaSMPropertiesWidget::archTextRow(QtProperty* group, const QString& label, const QString& value,
+                                              ArchEdit::Kind kind, const QString& name)
 {
-	QtProperty* group = constructProperty(propArchGroup, tr("Timer", "Property name"));
-	auto text = [&](QtProperty* owner, const QString& label, const QString& value, ArchEdit::Kind kind,
-	                const QString& name) {
-		QtProperty* p = archRow(owner, label, value);
-		p->setEnabled(true);
-		archEdits.insert(p, ArchEdit{ kind, name, value, QStringList() });
-	};
-	text(group, tr("ID", "Property name"), part.id, ArchEdit::Id, QString());
-	text(group, tr("Title", "Property name"), part.title, ArchEdit::Title, QString());
-	archRow(group, tr("Element Type", "Property name"), part.type);
-	archRow(group, tr("Board", "Property name"), board);
-	text(group, tr("Description", "Property name"), part.description, ArchEdit::Parameter,
-	     CYBERIADA_ARCH_RECORD_DESCRIPTION);
-	addProperty(group);
-	const PlatformDescription platform = ExecutionContext::platformOf(model->rootDocument(), model->baseFile());
-	const PlatformComponent* driver = platform.readable ? platform.driver(part.type) : nullptr;
-	// the stored values, then the parameters of the driver that have none
-	NamedValues values = part.values;
-	if (driver) {
-		for (const PlatformParameter& parameter : driver->parameters) {
-			const bool stored = std::any_of(values.begin(), values.end(), [&parameter](const QPair<QString, QString>& v) {
-				return v.first == parameter.name;
-			});
-			if (!stored) values << qMakePair(parameter.name, QString());
+	QtProperty* p = archRow(group, label, value);
+	p->setEnabled(true);
+	archEdits.insert(p, ArchEdit{ kind, name, value, QStringList() });
+}
+
+void CyberiadaSMPropertiesWidget::archListRow(QtProperty* group, const QString& label, const QString& value,
+                                              ArchEdit::Kind kind, const QString& name, const QStringList& values,
+                                              const QStringList& names)
+{
+	QStringList choices = values, texts = names;
+	// a value of the file that is not listed stays to see
+	if (!choices.contains(value)) {
+		choices << value;
+		texts << value;
+	}
+	QtProperty* p = enumManager->addProperty(label);
+	enumManager->setEnumNames(p, texts);
+	enumManager->setValue(p, choices.indexOf(value));
+	group->addSubProperty(p);
+	archEdits.insert(p, ArchEdit{ kind, name, value, choices });
+}
+
+void CyberiadaSMPropertiesWidget::addParameterRow(QtProperty* group, const QString& label,
+                                                  const PlatformParameter& parameter, const QString* value,
+                                                  ArchEdit::Kind kind, const QString& name, bool edited)
+{
+	const bool usual = !value && parameter.hasDefault;
+	const QString text = value ? *value : parameter.defaultValue;
+	const QString shown = usual ? tr("%1 (default)").arg(label) : label;
+	if (!edited) {
+		archRow(group, shown, text)->setToolTip(parameter.description);
+	} else if (parameter.choices.isEmpty()) {
+		archTextRow(group, shown, text, kind, name);
+	} else {
+		// the first entry is none, the default then
+		QStringList names = QStringList() << (parameter.hasDefault ? tr("default: %1").arg(parameter.defaultValue) : QString());
+		archListRow(group, shown, value ? *value : QString(), kind, name,
+		            QStringList() << QString() << parameter.choices, names << parameter.choices);
+	}
+}
+
+void CyberiadaSMPropertiesWidget::addPortRows(QtProperty* group, const ArchElementPlace& owner,
+                                              const ArchPortPlace& port)
+{
+	if (port.known) {
+		archRow(group, tr("Kind", "Property name"), port.definition.kind);
+		if (!port.definition.alias.isEmpty()) archRow(group, tr("Alias", "Property name"), port.definition.alias);
+		if (port.definition.number >= 0) {
+			archRow(group, tr("Number", "Property name"), QString::number(port.definition.number));
+		}
+		if (!port.definition.capabilities.isEmpty()) {
+			archRow(group, tr("Capabilities", "Property name"), port.definition.capabilities.join(", "));
 		}
 	}
-	if (!values.isEmpty()) {
-		QtProperty* parameters = constructProperty(propArchGroup, tr("Parameters", "Property name"));
-		for (const QPair<QString, QString>& v : values) text(parameters, v.first, v.second, ArchEdit::Parameter, v.first);
-		addProperty(parameters);
+	const ArchNets* nets = scene ? scene->archNets() : nullptr;
+	const int net = nets ? nets->portNet(QString::fromStdString(owner.element->get_id()), port.name) : -1;
+	archRow(group, tr("Net", "Property name"), net >= 0 ? nets->members(net).join(", ") : QString());
+}
+
+void CyberiadaSMPropertiesWidget::addPinProperties(const ArchElementPlace& board, const QString& pin)
+{
+	for (const ArchPortPlace& port : board.ports) {
+		if (port.name != pin) continue;
+		QtProperty* group = constructProperty(propArchGroup, tr("Pin", "Property name"));
+		archRow(group, tr("ID", "Property name"), pin);
+		archRow(group, tr("Board", "Property name"), QString::fromStdString(board.element->get_id()));
+		addPortRows(group, board, port);
+		addProperty(group);
 	}
-	if (driver) {
+}
+
+void CyberiadaSMPropertiesWidget::addPartProperties(const ArchElementPlace& place, const QString& id)
+{
+	const BoardPart* part = BoardPart::find(place.parts, id);
+	const BoardHardware* hardware = BoardHardware::find(place.hardware, id);
+	if (!part && !hardware) {
+		addPinProperties(place, id);
+		return;
+	}
+	const PlatformDescription& platform = scene->archLayout()->platform();
+	const bool builtin = !part || part->kind == BoardPart::Builtin;
+	const bool port = part && part->kind == BoardPart::Port;
+	const QString type = part ? part->type : hardware->type;
+	const PlatformComponent* component = builtin ? platform.component(id) : platform.driver(type);
+	const PlatformParameter* pin = port && component ? component->pin() : nullptr;
+
+	QtProperty* group = constructProperty(propArchGroup, builtin ? tr("Component", "Property name")
+	                                      : port ? tr("Port of the Board", "Property name") : tr("Timer", "Property name"));
+	if (builtin) archRow(group, tr("ID", "Property name"), id);
+	else archTextRow(group, tr("ID", "Property name"), id, ArchEdit::Id, QString());
+	if (part) archTextRow(group, tr("Title", "Property name"), part->title, ArchEdit::Title, QString());
+	if (hardware) archRow(group, tr("Hardware", "Property name"), hardware->title);
+	if (pin) {
+		// what the pin can do and the port may do, the pins of the use that are free
+		const QString board = QString::fromStdString(place.element->get_id());
+		const Cyberiada::Document* document = model->rootDocument();
+		QStringList uses, names, pins;
+		for (const PlatformComponent& driver : platform.drivers) {
+			if (!driver.pin() ||
+			    !ArchEditor::pinProblem(document, platform, board, driver, part->pin(), id).isEmpty()) continue;
+			uses << driver.name;
+			names << BoardPart::useTitle(driver.name);
+		}
+		for (const ElementPort& p : place.definition.ports) {
+			if (ArchEditor::pinProblem(document, platform, board, *component, p.name, id).isEmpty()) pins << p.name;
+		}
+		archListRow(group, tr("Use", "Property name"), type, ArchEdit::Parameter, CYBERIADA_ARCH_RECORD_TYPE, uses, names);
+		archListRow(group, tr("Pin", "Property name"), part->pin(), ArchEdit::Parameter, BoardPart::PIN, pins, pins);
+	} else {
+		archRow(group, tr("Element Type", "Property name"), type);
+	}
+	archRow(group, tr("Board", "Property name"), QString::fromStdString(place.element->get_id()));
+	if (builtin) archRow(group, tr("Used", "Property name"), part ? tr("yes") : tr("no"));
+	if (part) {
+		archTextRow(group, tr("Description", "Property name"), part->description, ArchEdit::Parameter,
+		            CYBERIADA_ARCH_RECORD_DESCRIPTION);
+	}
+	addProperty(group);
+
+	// the values of the file, then what the component has more; the platform gives those of its own
+	// instance
+	QtProperty* parameters = constructProperty(propArchGroup, tr("Parameters", "Property name"));
+	const PlatformInstance* instance = builtin ? platform.instance(id) : nullptr;
+	for (const QPair<QString, QString>& v : part ? part->values : NamedValues()) {
+		if (pin && v.first == BoardPart::PIN) continue;
+		const PlatformParameter* parameter = component ? component->parameter(v.first) : nullptr;
+		if (parameter) addParameterRow(parameters, v.first, *parameter, &v.second, ArchEdit::Parameter, v.first, true);
+		else archTextRow(parameters, v.first, v.second, ArchEdit::Parameter, v.first);
+	}
+	for (const PlatformParameter& parameter : component ? component->parameters : QList<PlatformParameter>()) {
+		const bool given = instance && std::any_of(instance->values.begin(), instance->values.end(),
+			[&parameter](const QPair<QString, QString>& v) { return v.first == parameter.name; });
+		if (given || &parameter == pin || (part && !part->value(parameter.name).isEmpty())) continue;
+		addParameterRow(parameters, parameter.name, parameter, nullptr, ArchEdit::Parameter, parameter.name, part);
+	}
+	if (!parameters->subProperties().isEmpty()) addProperty(parameters);
+
+	// the settings of the platform every such port shares: the period of the PWM
+	QtProperty* shared = constructProperty(propArchGroup, tr("Every %1", "Property name").arg(BoardPart::useTitle(type)));
+	const Cyberiada::ArchElement* board = static_cast<const Cyberiada::ArchElement*>(place.element);
+	for (const QString& setting : port && component ? component->settings : QStringList()) {
+		QString owner, name;
+		const PlatformComponent* module = BoardPart::split(setting, &owner, &name) ? platform.component(owner) : nullptr;
+		const PlatformParameter* parameter = module ? module->parameter(name) : nullptr;
+		if (!parameter) continue;
+		const std::string record = setting.toStdString();
+		const QString value = board->has_record(record) ? QString::fromStdString(board->get_record(record)) : QString();
+		addParameterRow(shared, name, *parameter, board->has_record(record) ? &value : nullptr, ArchEdit::Setting, setting, true);
+	}
+	if (!shared->subProperties().isEmpty()) addProperty(shared);
+
+	if (component) {
 		QtProperty* programs = constructProperty(propArchGroup, tr("In the Programs", "Property name"));
-		addInstanceRow(programs, ExecutionContext::instanceOf(*driver, board, part));
+		if (builtin && platform.module(id)) {
+			QtProperty* row = archRow(programs, id, tr("module"));
+			row->setToolTip(component->description);
+			addContextRows(row, *component, QString());
+		} else {
+			const ExecutionContext context = ExecutionContext::ofArchitecture(platform, *scene->archLayout(), *scene->archNets());
+			if (const ContextInstance* i = context.instance(id)) addInstanceRow(programs, *i);
+		}
 		addProperty(programs);
 	}
 }
@@ -1582,7 +1716,7 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 		for (const Cyberiada::Record& record : arch->get_records()) {
 			QString name = QString::fromStdString(record.name);
 			if (listed.contains(name)) continue;
-			// a timer has its own rows
+			// a part has its own rows
 			QString part, field;
 			if (place && BoardPart::split(name, &part, &field) && BoardPart::find(place->parts, part)) continue;
 			text(parameters, name, QString::fromStdString(record.value), ArchEdit::Parameter, name);
@@ -1630,17 +1764,8 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 		QString name = QString::fromStdString(element->get_name());
 		const ArchPortPlace* port = layout ? layout->port(owner, name) : nullptr;
 		row(element_group, tr("Element", "Property name"), owner);
-		if (port && port->known) {
-			row(element_group, tr("Kind", "Property name"), port->definition.kind);
-			if (!port->definition.alias.isEmpty()) row(element_group, tr("Alias", "Property name"), port->definition.alias);
-			if (port->definition.number >= 0) {
-				row(element_group, tr("Number", "Property name"), QString::number(port->definition.number));
-			}
-			if (!port->definition.capabilities.isEmpty()) {
-				row(element_group, tr("Capabilities", "Property name"), port->definition.capabilities.join(", "));
-			}
-		}
-		row(element_group, tr("Net", "Property name"), netText(nets ? nets->portNet(owner, name) : -1));
+		const ArchElementPlace* place = layout ? layout->element(owner) : nullptr;
+		if (place && port) addPortRows(element_group, *place, *port);
 		break;
 	}
 	case Cyberiada::elementJunction:

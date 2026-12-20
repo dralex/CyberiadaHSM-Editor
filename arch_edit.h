@@ -60,16 +60,24 @@ public:
     bool newElement(const QString& type, const QString& id, const QPointF* at, QString* error,
                     QString* created = nullptr, const QString& architecture = QString(),
                     double grid = 0);
-    // a timer on the board, its block grown to show it (EDIT-ARCH-32); platform: of a document whose
-    // file does not tell it
+    // a timer, a port on the pin of its values or, without an id, a built-in component of the board,
+    // the block grown to show it (EDIT-ARCH-32..34); platform: of a document whose file does not tell it
     bool newPart(const QString& board, const BoardPart& part, QString* error,
                  const PlatformDescription* platform = nullptr);
-    // <board>.<id> names a timer the document has; rename, title, parameter and delete take it too
+    // <board>.<id> names a part a board uses; rename, title, parameter and delete take it too
     bool partOf(const QString& path, QString* board, QString* id) const;
-    // why no timer may get the name, empty when one may
+    // why no port of the driver may be on the pin of the board, empty when one may; except: the port
+    // that moves there
+    static QString pinProblem(const Cyberiada::Document* document, const PlatformDescription& platform,
+                              const QString& board, const PlatformComponent& driver, const QString& pin,
+                              const QString& except = QString());
+    // why there is no place for one more port of the driver, empty when there is
+    static QString limitProblem(const QList<BoardPart>& parts, const PlatformDescription& platform,
+                                const PlatformComponent& driver, const QString& except = QString());
+    // why no timer or port may get the name, empty when one may
     static QString partProblem(const Cyberiada::Document* document, const PlatformDescription& platform,
                                const QString& id);
-    // the board the timer of the name is on, empty for none
+    // the board the timer or the port of the name is on, empty for none
     static QString partBoard(const Cyberiada::Document* document, const QString& id);
     bool renameElement(const QString& id, const QString& newId, QString* error);
     // the stored ports of the elements by their new names, one undo step: the document they are
@@ -131,6 +139,8 @@ public:
                             const QString& platform, const QString& board, QString* boardId, QString* error);
     // the first free <type><n> (button1)
     QString proposedId(const QString& type) const;
+    // of a port: the name of its pin (d9), else the first free one of it
+    QString proposedPortId(const QString& pin) const;
     static bool formalName(const QString& id);
     // the wire whose drawn route passes the point within the reach, and the point on it
     static QString wireAt(const ArchLayout& layout, const QPointF& point, QPointF* on = nullptr);
@@ -172,6 +182,11 @@ private:
     // an element, a timer or another node has the name
     bool taken(const QString& id) const;
     Cyberiada::ArchElement* archElement(const QString& id, QString* error) const;
+    PlatformDescription platform() const;
+    // the parts of a board as its platform tells them
+    QList<BoardPart> partsOf(const Cyberiada::ArchElement* board) const;
+    bool setPartParameter(const QString& board, const BoardPart& part, const QString& name, const QString& value,
+                          QString* error);
     bool editable(QString* error) const;
     // the file of an architecture/ as it is stored: relative to the document
     bool referencePath(const QString& file, QString* path, QString* error) const;

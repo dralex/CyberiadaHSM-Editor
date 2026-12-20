@@ -1,0 +1,15 @@
+# the built-ins and the ports (EDIT-ARCH-33, EDIT-ARCH-34): added, named, put on another pin, of
+# another use; a setting of a component by its board and by itself; removed with their records
+new-part uno led13
+set-param uno.led13 activeLow 1
+new-part uno pwm-out motor D10
+set-title uno.motor The motor
+set-param uno.motor pin D11
+set-param uno serial.baud 115200
+set-title uno.serial Log
+rename-element uno.in15 in5
+set-param uno.in5 pin A0
+set-param uno.heat type digital-in
+set-param uno.heat pull CYB_PULL_UP
+delete uno.door
+new-part uno countdown beat

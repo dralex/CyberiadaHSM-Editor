@@ -68,6 +68,10 @@ public:
     // the supply a port is on: PORT_KIND_POWER or PORT_KIND_GROUND of its net, else of a device
     // the only one behind the parts in series; empty for none and for both
     QString         supply(const ArchElementPlace& place, const QString& port) const;
+    // what drives or takes the pin of the board: the driven elements wired to it (lamp.anode), the
+    // built-ins the board uses (led13)
+    static QStringList users(const ArchLayout& layout, const ArchNets& nets, const PlatformDescription& platform,
+                             const QString& board, const QString& pin);
     // the first row that holds, nullptr when the wiring tells no value; why, in words
     const PlatformWiring* wiring(const ArchElementPlace& place, const PlatformParameter& parameter,
                                  QString* reason) const;
@@ -95,7 +99,8 @@ struct ContextInstance {
     NamedValues       values;
     // of an architecture: where a value comes from, uno.D4
     QHash<QString, QString> sources;
-    // the comment, the element or the board of a timer; empty for a built-in not declared
+    // the comment, the element or the board of a timer, a port and a built-in; empty for a built-in
+    // not declared
     QString           element;
 };
 
@@ -130,8 +135,9 @@ public:
     // what the programs see of a driven element; its type has a driver
     static ContextInstance instanceOf(const PlatformComponent& driver, const ArchElementPlace& place,
                                       const BoardPins& pins);
-    // of a timer of the board
-    static ContextInstance instanceOf(const PlatformComponent& driver, const QString& board, const BoardPart& part);
+    // of a timer or a port of the board: the pin of a port by its number
+    static ContextInstance instanceOf(const PlatformDescription& platform, const PlatformComponent& driver,
+                                      const ArchElementPlace& board, const BoardPart& part);
 
     // the built-ins of the platform, then the instances in the order of the document
     // a copy (shared data): the context is often a temporary

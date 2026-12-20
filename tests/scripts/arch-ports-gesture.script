@@ -1,0 +1,15 @@
+# a double click on a gray component adds it, on a free pin a port with the first use the pin has and
+# its proposed id; a click selects a port by its pin, a wired one too, Delete removes it and leaves
+# the board; a drag over a component moves the board (EDIT-ARCH-33, EDIT-ARCH-34)
+double-click 61 114
+set-title uno.led13 On the board
+double-click 317 0
+set-param uno.d13 pull CYB_PULL_UP
+double-click 91 0
+click 91 0
+delete-selected
+click 134 0
+delete-selected
+press 60 170
+drag 60 190
+release 60 190

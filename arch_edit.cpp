@@ -184,7 +184,64 @@ bool ArchEditor::partOf(const QString& path, QString* board, QString* id) const
     if (!BoardPart::split(path, board, id)) return false;
     const Cyberiada::Element* element = find(*board);
     return element && element->get_type() == Cyberiada::elementArchElement &&
-        BoardPart::find(BoardPart::of(static_cast<const Cyberiada::ArchElement*>(element)), *id);
+        BoardPart::find(partsOf(static_cast<const Cyberiada::ArchElement*>(element)), *id);
+}
+
+PlatformDescription ArchEditor::platform() const
+{
+    return ExecutionContext::platformOf(document(), model->baseFile());
+}
+
+// the definition of a board, nullptr for another element
+static const ElementDefinition* boardDefinition(const Cyberiada::ArchElement* element)
+{
+    const ElementDefinition* definition = ElementLibrary::instance().definition(str(element->get_element_type()));
+    return definition && definition->readable && definition->kind == KIND_BOARD ? definition : nullptr;
+}
+
+QList<BoardPart> ArchEditor::partsOf(const Cyberiada::ArchElement* board) const
+{
+    const ElementDefinition* definition = boardDefinition(board);
+    return definition ? BoardPart::of(board, *definition, platform()) : BoardPart::of(board);
+}
+
+QString ArchEditor::limitProblem(const QList<BoardPart>& parts, const PlatformDescription& platform,
+                                 const PlatformComponent& driver, const QString& except)
+{
+    int count = 0;
+    for (const BoardPart& part : parts) {
+        if (part.type == driver.name && part.id != except) count++;
+    }
+    return !driver.limit || count < driver.limit ? QString()
+        : QCoreApplication::translate("ArchEditor", "the platform %1 has at most %2 of '%3'")
+              .arg(platform.id).arg(driver.limit).arg(driver.name);
+}
+
+QString ArchEditor::pinProblem(const Cyberiada::Document* document, const PlatformDescription& platform,
+                               const QString& board, const PlatformComponent& driver, const QString& pin,
+                               const QString& except)
+{
+    const Cyberiada::Element* element = document->find_element_by_id(toStd(board));
+    const Cyberiada::ArchElement* owner = element && element->get_type() == Cyberiada::elementArchElement
+        ? static_cast<const Cyberiada::ArchElement*>(element) : nullptr;
+    const ElementDefinition* definition = owner ? boardDefinition(owner) : nullptr;
+    const int number = definition ? platform.pinNumber(*definition, pin) : -1;
+    if (pin.isEmpty()) return QCoreApplication::translate("ArchEditor", "a port needs a pin");
+    if (number < 0) {
+        return QCoreApplication::translate("ArchEditor", "the board %1 has no pin '%2'").arg(board, pin);
+    }
+    const PlatformParameter* parameter = driver.pin();
+    if (!definition->port(pin)->capabilities.contains(parameter->capability) ||
+        (!parameter->choices.isEmpty() && !parameter->choices.contains(QString::number(number)))) {
+        return QCoreApplication::translate("ArchEditor", "the pin %1 is no %2 pin").arg(pin, parameter->capability);
+    }
+    const QList<BoardPart> parts = BoardPart::of(owner, *definition, platform);
+    for (const BoardPart& part : parts) {
+        if (part.kind == BoardPart::Port && part.id != except && part.pin() == pin) {
+            return QCoreApplication::translate("ArchEditor", "the pin %1 has the port '%2'").arg(pin, part.id);
+        }
+    }
+    return limitProblem(parts, platform, driver, except);
 }
 
 QString ArchEditor::partProblem(const Cyberiada::Document* document, const PlatformDescription& platform,
@@ -201,7 +258,7 @@ QString ArchEditor::partProblem(const Cyberiada::Document* document, const Platf
     }
     const QString board = partBoard(document, id);
     return board.isEmpty() ? QString()
-        : QCoreApplication::translate("ArchEditor", "the board %1 has a timer '%2'").arg(board, id);
+        : QCoreApplication::translate("ArchEditor", "the board %1 has a part '%2'").arg(board, id);
 }
 
 Cyberiada::ArchElement* ArchEditor::archElement(const QString& id, QString* error) const
@@ -280,6 +337,12 @@ QString ArchEditor::proposedId(const QString& type) const
         QString id = base + QString::number(n);
         if (!taken(id)) return id;
     }
+}
+
+QString ArchEditor::proposedPortId(const QString& pin) const
+{
+    const QString id = pin.toLower();
+    return formalName(id) && !taken(id) ? id : proposedId(id);
 }
 
 bool ArchEditor::reservedRecord(const QString& name)
@@ -724,22 +787,40 @@ bool ArchEditor::newPart(const QString& board, const BoardPart& part, QString* e
         *error = "the platform of the architecture has no description";
         return false;
     }
-    const PlatformComponent* driver = own.driver(part.type);
-    if (!driver || !driver->software) {
-        *error = "the platform " + own.id + " has no timer type '" + part.type + "'";
-        return false;
+    // a built-in is told by its name alone, or declared by the program with its type
+    const QString name = part.id.isEmpty() ? part.type : part.id;
+    QString type = part.type;
+    if (definition->id == own.board && own.onBoard(name) &&
+        (part.id.isEmpty() || type == BoardHardware::typeOf(own, name))) {
+        type = BoardHardware::typeOf(own, name);
+        if (element->has_record(toStd(BoardPart::path(name, CYBERIADA_ARCH_RECORD_TYPE)))) {
+            *error = "the board " + board + " has the component '" + name + "'";
+            return false;
+        }
+    } else {
+        const PlatformComponent* driver = own.driver(type);
+        if (!driver || !driver->software) {
+            *error = part.id.isEmpty() ? "the board " + board + " has no component '" + name + "'"
+                                       : "the platform " + own.id + " has no timer and no port of the type '" + type + "'";
+            return false;
+        }
+        if (part.id.isEmpty()) {
+            *error = "a " + type + " needs an id";
+            return false;
+        }
+        *error = partProblem(document(), own, name);
+        if (error->isEmpty() && driver->pin()) *error = pinProblem(document(), own, board, *driver, part.pin());
+        if (!error->isEmpty()) return false;
     }
-    *error = partProblem(document(), own, part.id);
-    if (!error->isEmpty()) return false;
     const ArchLayout before(document(), metrics);
-    return change("new timer", [&]() {
-        BoardPart::set(element, part.id, CYBERIADA_ARCH_RECORD_TYPE, part.type);
-        if (!part.title.isEmpty()) BoardPart::set(element, part.id, CYBERIADA_ARCH_RECORD_NAME, part.title);
+    return change("new part", [&]() {
+        BoardPart::set(element, name, CYBERIADA_ARCH_RECORD_TYPE, type);
+        if (!part.title.isEmpty()) BoardPart::set(element, name, CYBERIADA_ARCH_RECORD_NAME, part.title);
         if (!part.description.isEmpty()) {
-            BoardPart::set(element, part.id, CYBERIADA_ARCH_RECORD_DESCRIPTION, part.description);
+            BoardPart::set(element, name, CYBERIADA_ARCH_RECORD_DESCRIPTION, part.description);
         }
         for (const QPair<QString, QString>& value : part.values) {
-            BoardPart::set(element, part.id, value.first, value.second);
+            BoardPart::set(element, name, value.first, value.second);
         }
         growToTexts(before, element);
         return true;
@@ -752,10 +833,15 @@ bool ArchEditor::renameElement(const QString& id, const QString& newId, QString*
     QString board, part;
     if (partOf(id, &board, &part)) {
         if (newId == part) return true;
-        *error = partProblem(document(), ExecutionContext::platformOf(document(), model->baseFile()), newId);
+        Cyberiada::ArchElement* owner = archElement(board, error);
+        const QList<BoardPart> parts = partsOf(owner);
+        if (BoardPart::find(parts, part)->kind == BoardPart::Builtin) {
+            *error = "'" + part + "' is named by the platform";
+            return false;
+        }
+        *error = partProblem(document(), platform(), newId);
         if (!error->isEmpty()) return false;
         const ArchLayout before(document(), metrics);
-        Cyberiada::ArchElement* owner = archElement(board, error);
         return change("rename", [&]() {
             BoardPart::rename(owner, part, newId);
             growToTexts(before, owner);
@@ -836,15 +922,17 @@ bool ArchEditor::setTitle(const QString& id, const QString& title, QString* erro
         return change("title", [&]() { element->set_name(toStd(title)); return true; }, error);
     }
     QString board, part;
-    const bool timer = partOf(id, &board, &part);
-    Cyberiada::ArchElement* e = archElement(timer ? board : id, error);
+    const bool ofBoard = partOf(id, &board, &part);
+    Cyberiada::ArchElement* e = archElement(ofBoard ? board : id, error);
     if (!e) return false;
+    const QString type = ofBoard ? BoardPart::find(partsOf(e), part)->type : QString();
     return change("title", [&]() {
-        const std::string record = timer ? toStd(BoardPart::path(part, CYBERIADA_ARCH_RECORD_NAME))
-                                         : CYBERIADA_ARCH_RECORD_NAME;
+        const std::string record = ofBoard ? toStd(BoardPart::path(part, CYBERIADA_ARCH_RECORD_NAME))
+                                           : CYBERIADA_ARCH_RECORD_NAME;
+        if (ofBoard) BoardPart::set(e, part, CYBERIADA_ARCH_RECORD_TYPE, type);
         if (title.isEmpty()) {
             if (e->has_record(record)) e->remove_record(record);
-        } else if (timer) {
+        } else if (ofBoard) {
             BoardPart::set(e, part, CYBERIADA_ARCH_RECORD_NAME, title);
         } else {
             e->set_record(CYBERIADA_ARCH_RECORD_NAME, toStd(title));
@@ -884,7 +972,9 @@ bool ArchEditor::setParameter(const QString& id, const QString& name, const QStr
         return false;
     }
     QString board, part;
-    if (partOf(id, &board, &part)) return setParameter(board, BoardPart::path(part, name), value, error);
+    if (partOf(id, &board, &part)) {
+        return setPartParameter(board, *BoardPart::find(partsOf(archElement(board, error)), part), name, value, error);
+    }
     Cyberiada::ArchElement* element = archElement(id, error);
     if (!element) return false;
     if (reservedRecord(name)) {
@@ -898,6 +988,7 @@ bool ArchEditor::setParameter(const QString& id, const QString& name, const QStr
         return false;
     }
     QString text = value.trimmed();
+    QString componentType;
     bool removes = text.isEmpty();
     int dot = name.indexOf(PORT_SEPARATOR);
     if (dot >= 0) {
@@ -911,8 +1002,14 @@ bool ArchEditor::setParameter(const QString& id, const QString& name, const QStr
             return false;
         }
         if (name.mid(dot + 1) == CYBERIADA_ARCH_RECORD_TYPE || name.mid(dot + 1) == CYBERIADA_ARCH_RECORD_NAME) {
-            *error = "'" + name + "' is no setting: a timer is made by new-part, named by set-title";
+            *error = "'" + name + "' is no setting: a part is made by new-part, named by set-title";
             return false;
+        }
+        // the component of a file that did not declare it is declared with its setting
+        const PlatformDescription own = platform();
+        const QString component = name.left(dot);
+        if (own.readable && own.board == definition->id && own.onBoard(component) && !removes) {
+            componentType = BoardHardware::typeOf(own, component);
         }
     } else {
         const ElementParameter* parameter = definition->parameter(name);
@@ -945,6 +1042,37 @@ bool ArchEditor::setParameter(const QString& id, const QString& name, const QStr
         if (removes) element->remove_record(record);
         else if (dot >= 0) BoardPart::set(element, name.left(dot), name.mid(dot + 1), text);
         else element->set_record(record, toStd(text));
+        if (!componentType.isEmpty()) BoardPart::set(element, name.left(dot), CYBERIADA_ARCH_RECORD_TYPE, componentType);
+        return true;
+    }, error);
+}
+
+bool ArchEditor::setPartParameter(const QString& board, const BoardPart& part, const QString& name,
+                                  const QString& value, QString* error)
+{
+    const bool type = name == CYBERIADA_ARCH_RECORD_TYPE;
+    const PlatformDescription own = platform();
+    const PlatformComponent* driver = own.readable ? own.driver(type ? value.trimmed() : part.type) : nullptr;
+    const bool pin = part.kind == BoardPart::Port && name == BoardPart::PIN;
+    if (!type && !pin) return setParameter(board, BoardPart::path(part.id, name), value, error);
+    if (type && (part.kind != BoardPart::Port || !driver || !driver->pin())) {
+        *error = part.kind != BoardPart::Port ? "'" + part.id + "' has the only type"
+                                              : "the platform " + own.id + " has no port of the type '" + value.trimmed() + "'";
+        return false;
+    }
+    const QString place = pin ? value.trimmed() : part.pin();
+    if (driver) {
+        *error = pinProblem(document(), own, board, *driver, place, part.id);
+        if (!error->isEmpty()) return false;
+    }
+    Cyberiada::ArchElement* element = archElement(board, error);
+    const ArchLayout before(document(), metrics);
+    return change("parameter", [&]() {
+        BoardPart::set(element, part.id, name, value.trimmed());
+        for (const QPair<QString, QString>& old : type ? part.values : QList<QPair<QString, QString>>()) {
+            if (!driver->parameter(old.first)) element->remove_record(toStd(BoardPart::path(part.id, old.first)));
+        }
+        growToTexts(before, element);
         return true;
     }, error);
 }

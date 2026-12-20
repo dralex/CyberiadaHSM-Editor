@@ -26,6 +26,8 @@ run/ box.graphml
 
 timer.tickMs/ 50
 
+led13.type/ led
+
 blink.type/ countdown</data>
       <data key="dGeometry"><rect x="0" y="0" width="300" height="240"/></data>
       <graph id="uno:">

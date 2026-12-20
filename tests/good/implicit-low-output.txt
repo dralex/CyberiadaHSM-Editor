@@ -11,6 +11,8 @@ platform/ ArduinoUno'}, Element: {id: 'board', name: 'board', records: {'type': 
 == scene
     Element: {id: 'board', pos: (0.00; 0.00), rect: (-154.50; -98.00; 309.00; 196.00)}
       Link: {program: 'low.graphml', icon: (-103.84; 10.66)}
+      Component: {id: 'led13', free, pos: (-89.28; -22.34)}
+      Component: {id: 'serial', free, pos: (6.53; -22.34)}
       Port (virtual): {name: 'USB', pos: (-150.00; 0.00)}
       Port (virtual): {name: 'D0', pos: (-130.00; -93.50)}
       Port (virtual): {name: 'D1', pos: (-110.00; -93.50)}

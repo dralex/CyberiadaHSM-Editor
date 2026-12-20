@@ -47,6 +47,7 @@
 #include "smeditor_window.h"
 #include "arch_edit.h"
 #include "arch_reference.h"
+#include "dialogs/new_port_dialog.h"
 #include "dialogs/new_project_dialog.h"
 #include "cyberiadasm_editor_arch_items.h"
 #include "cyberiadasm_editor_scene.h"
@@ -307,11 +308,16 @@ bool CyberiadaSMEditorWindow::archDeleteSelected(QString* error)
         *error = "not an architecture";
         return false;
     }
-    const QString timer = scene()->selectedArchPart();
-    if (!timer.isEmpty()) {
+    const QString selected = scene()->selectedArchPart();
+    if (!selected.isEmpty()) {
         QString board, part;
-        BoardPart::split(timer, &board, &part);
-        if (!ArchEditor(model(), ArchElementItem::metrics()).remove(timer, error)) return false;
+        ArchEditor editor(model(), ArchElementItem::metrics());
+        if (!editor.partOf(selected, &board, &part)) {
+            // a gray one
+            *error = "the board does not use " + selected;
+            return false;
+        }
+        if (!editor.remove(selected, error)) return false;
         scene()->archSelect(QStringList() << board);
         return true;
     }
@@ -367,11 +373,14 @@ void CyberiadaSMEditorWindow::slotArchRename(const QString& id)
     if (!current || !model()->isArchitecture() || model()->readOnly()) return;
     Cyberiada::Element* element = model()->idToElement(id);
     QString board, part;
-    const bool timer = !element && ArchEditor(model(), ArchElementItem::metrics()).partOf(id, &board, &part);
-    if (!element && !timer) return;
+    const bool owned = !element && ArchEditor(model(), ArchElementItem::metrics()).partOf(id, &board, &part);
+    if (!element && !owned) return;
+    // the platform names its components
+    const ArchElementPlace* place = owned && scene()->archLayout() ? scene()->archLayout()->element(board) : nullptr;
+    if (place && BoardHardware::find(place->hardware, part)) return;
     bool level = element && element->get_type() == Cyberiada::elementLevel;
     QString title = level ? tr("Rename Level") : tr("Rename");
-    QString value = level ? QString::fromStdString(element->get_name()) : timer ? part : id;
+    QString value = level ? QString::fromStdString(element->get_name()) : owned ? part : id;
     for (;;) {
         bool ok = false;
         QString text = QInputDialog::getText(this, title, level ? tr("Name:") : tr("Id:"), QLineEdit::Normal,
@@ -380,7 +389,7 @@ void CyberiadaSMEditorWindow::slotArchRename(const QString& id)
         ArchEditor editor(model(), ArchElementItem::metrics());
         QString error;
         if (level ? editor.setTitle(id, text, &error) : editor.renameElement(id, text, &error)) {
-            scene()->archSelect(QStringList() << (level ? id : timer ? BoardPart::path(board, text) : text));
+            scene()->archSelect(QStringList() << (level ? id : owned ? BoardPart::path(board, text) : text));
             return;
         }
         // asked again with the reason (EDIT-ARCH-13)
@@ -389,35 +398,79 @@ void CyberiadaSMEditorWindow::slotArchRename(const QString& id)
     }
 }
 
-void CyberiadaSMEditorWindow::slotArchNewPart(const QString& board)
+// a gray part of a board was double clicked (EDIT-ARCH-33): a component is added at once, a port and
+// a timer are asked about
+void CyberiadaSMEditorWindow::slotArchNewPart(const QString& board, const QString& component, const QString& pin)
 {
     if (!current || !model()->isArchitecture() || model()->readOnly()) return;
     commitPendingEdit();
+    ArchEditor editor(model(), ArchElementItem::metrics());
+    if (!pin.isEmpty()) {
+        archNewPort(board, pin);
+        return;
+    }
+    BoardPart part;
+    QString error;
+    if (!component.isEmpty()) {
+        part.type = component;
+        if (editor.newPart(board, part, &error)) scene()->archSelect(QStringList() << BoardPart::path(board, component));
+        else slotArchEditRefused(error);
+        return;
+    }
     const QStringList types = scene()->archPartTypes();
     if (types.isEmpty()) return;
-    BoardPart timer;
-    timer.type = types.first();
+    part.type = types.first();
     if (types.size() > 1) {
         QMenu menu;
         for (const QString& type : types) menu.addAction(type);
         const QAction* chosen = menu.exec(QCursor::pos());
         if (!chosen) return;
-        timer.type = types.at(menu.actions().indexOf(const_cast<QAction*>(chosen)));
+        part.type = types.at(menu.actions().indexOf(const_cast<QAction*>(chosen)));
     }
-    ArchEditor editor(model(), ArchElementItem::metrics());
-    timer.id = editor.proposedId(timer.type);
+    part.id = editor.proposedId(part.type);
     for (;;) {
         bool ok = false;
-        timer.id = QInputDialog::getText(this, tr("New Timer"), tr("Id:"), QLineEdit::Normal, timer.id, &ok).trimmed();
+        part.id = QInputDialog::getText(this, tr("New Timer"), tr("Id:"), QLineEdit::Normal, part.id, &ok).trimmed();
         if (!ok) return;
-        QString error;
-        if (editor.newPart(board, timer, &error)) {
-            scene()->archSelect(QStringList() << BoardPart::path(board, timer.id));
+        if (editor.newPart(board, part, &error)) {
+            scene()->archSelect(QStringList() << BoardPart::path(board, part.id));
             return;
         }
         // asked again with the reason, as of a rename
         QMessageBox::warning(this, tr("New Timer"), error);
     }
+}
+
+void CyberiadaSMEditorWindow::archNewPort(const QString& board, const QString& pin)
+{
+    const ArchLayout* layout = scene()->archLayout();
+    const ArchElementPlace* place = layout->element(board);
+    if (!place) return;
+    const PlatformDescription platform = layout->platform();
+    QList<PortUse> uses;
+    for (const PlatformComponent& driver : platform.drivers) {
+        // what the pin cannot do at all is not listed
+        if (!driver.pin() || !place->definition.port(pin)->capabilities.contains(driver.pin()->capability)) continue;
+        uses << PortUse{ driver.name, BoardPart::useTitle(driver.name), driver.description,
+                         ArchEditor::pinProblem(model()->rootDocument(), platform, board, driver, pin) };
+    }
+    if (uses.isEmpty()) {
+        slotArchEditRefused(tr("the platform %1 has no port for the pin %2").arg(platform.id, pin));
+        return;
+    }
+    const QStringList users = BoardPins::users(*layout, *scene()->archNets(), platform, board, pin);
+    ArchEditor editor(model(), ArchElementItem::metrics());
+    auto create = [&](const QString& id, const QString& type, QString* error) {
+        BoardPart port;
+        port.id = id;
+        port.type = type;
+        port.values << qMakePair(QString(BoardPart::PIN), pin);
+        return editor.newPart(board, port, error);
+    };
+    NewPortDialog dialog(place->definition.portLabel(pin), editor.proposedPortId(pin), uses,
+                         users.isEmpty() ? QString() : tr("The pin is of %1 too: a program may use both.").arg(users.join(", ")),
+                         create, this);
+    if (dialog.exec() == QDialog::Accepted) scene()->archSelect(QStringList() << BoardPart::path(board, dialog.id()));
 }
 
 void CyberiadaSMEditorWindow::slotArchSystem(const QString& type, const QPointF& point, double grid)

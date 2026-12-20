@@ -66,6 +66,29 @@
       "methods": {"start": {"parameters": [{"name": "ms", "type": "unsigned long"}],
                             "call": "cyb_countdown_start(${index}, ms)"}}
     },
+    "digital-in": {
+      "software": true,
+      "description": "a digital input: its level and the changes of it",
+      "parameters": {
+        "pin": {"type": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], "capability": "digital", "description": "the pin"},
+        "pull": {"type": ["CYB_PULL_NONE", "CYB_PULL_UP"], "default": "CYB_PULL_NONE"}
+      },
+      "events": {"RISE": {"description": "low to high"}, "FALL": {}},
+      "methods": {"read": {"returns": "int", "call": "hal_pin_read(${pin})"}}
+    },
+    "analog-in": {
+      "software": true,
+      "description": "an analog input",
+      "parameters": {"pin": {"type": [14, 15, 16, 17, 18, 19], "capability": "analog"}},
+      "methods": {"read": {"returns": "int", "call": "hal_pin_analog_read(${pin})"}}
+    },
+    "pwm-out": {
+      "software": true,
+      "description": "a PWM output",
+      "parameters": {"pin": {"type": [3, 5, 6, 9, 10, 11], "capability": "pwm"}},
+      "methods": {"write": {"parameters": [{"name": "value", "type": "int"}],
+                            "call": "hal_pin_analog_write(${pin}, value)"}}
+    },
     "button": {
       "description": "a push button",
       "parameters": {
