@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -709,6 +709,107 @@ all the architecture needs. A button of the program says nothing of its other co
 * Checks: ARCH-11 a type that is no `software` driver of the platform; ARCH-14 the names; PROG-4 a
   timer of one side only, an information when the program does not use it.
 
+## The components of a board
+
+Specified, stage 8d. Until it is done a board adds its timers alone, by the `+` of The timers of a
+board; the hardware blocks and the pins are not selected.
+
+A board lists what it can give a program, gray; what the system uses is added to it and bold. The
+rule is one for the built-ins, the timers and the pins, as the unused pins are gray already:
+
+```
+ ┌ uno · Arduino Uno R3 ────────────────────────┐
+ │ D0  D1  ...  D9 · motor  D10  ...  D13       │   a pin: gray, bold with a wire or a port
+ │ [+ LED] [serial] [ADC]                       │   the hardware: gray + to add, bold when used
+ │ [◷ blink] [◷ pause] [+ timer]                │   the timers; + timer stays, for one more
+ │ [▣ run instrument.graphml]                   │
+ │ A0 · in5  A1 · in15  A2  A3  A4 / SDA  ...   │
+ └──────────────────────────────────────────────┘
+```
+
+| On the board | Component | How many | Stored in the body of the board |
+|---|---|---|---|
+| a block of `internal` the platform maps (`builtins`) | a module or a built-in instance: `serial`, `led13`, `motion` | one, its name the platform's | `serial.type/ serial`, `led13.type/ led` |
+| a timer | an instance of a `software` driver without a pin | any number | `blink.type/ timer` |
+| a pin | an instance of a `software` driver with a pin (`capability`): a **port** | one a pin | `in15.type/ analog-in`, `in15.pin/ A1` |
+
+| Gesture (the Select tool) | Gray | Bold |
+|---|---|---|
+| a click | selects it; the Properties show its title, settings, events and methods | the same, editable |
+| a double click | adds it: a built-in at once, a timer asks for its id, a pin opens New Port | renames a timer or a port |
+| F2 | - | renames a timer or a port |
+| Delete | - | removes its records: it is gray again, a timer is gone |
+
+* `+` is a drawn mark, no button: the whole block takes the gestures, its tooltip says *Double click to
+  add*. It is drawn in an editable tab whose platform is described, never in an export; `+ timer` is
+  not exported at all. The clickable `+` of the stage 8c is removed.
+* An added block has the name the program uses (`serial`), its title in the tooltip; a gray one the title
+  of the hardware. Blocks of one component are one block (`+ Accelerometer, Compass` of `motion`).
+  Hardware of no component (the ADC) is drawn plain: its pins are what a program uses.
+* The settings of an added built-in (`serial.baud`) are in its Properties, no longer among the
+  *Parameters* of the board; those of a component the board does not draw (`clock.tickMs`) stay there.
+* A board with a setting of a built-in and no `type/` of it (the files before 0.6 of the format) uses it;
+  the record is written with the next edit of the component.
+
+**A port.** A double click on a pin with a number asks what it is for:
+
+```
+┌ New Port ────────────────────────┐
+│ Pin   D9                         │
+│ Id    [motor                  ]  │     the uses: the port drivers of the platform whose
+│ Use   ( ) digital input          │     capability the pin has; D7 has no PWM output,
+│       ( ) digital output         │     A1 has no PWM output and has an analog input
+│       (•) PWM output             │
+│                 [Cancel] [Add]   │
+└──────────────────────────────────┘
+```
+
+| Use | Driver | Pins of the Uno | In the program |
+|---|---|---|---|
+| digital input | `digital-in` | D0-D13, A0-A5 | `door.read()`, `door.RISE`, `door.FALL`, `door.CHANGED` |
+| digital output | `digital-out` | D0-D13, A0-A5 | `relay.high()`, `relay.low()` |
+| analog input | `analog-in` | A0-A5 | `in15.read()` |
+| PWM output | `pwm-out` | D3, D5, D6, D9, D10, D11 | `motor.write(512)`: the duty, 0 to 1023 |
+
+* The Properties of a port: ID, Title, Description, *Use* (a list of what the pin can do; another use
+  keeps the id, the pin and the title), *Pin* (a list of the free pins of the capability), the
+  parameters of the driver (`pull`, `stableMs`), *In the Programs*.
+* **The PWM.** The duty is a value of the program. The period is a setting of the platform: the group
+  *All PWM Outputs* shows the `settings` of the driver, `pwmPeriodUs` of the micro:bit, stored as the
+  setting of the module (`pins.pwmPeriodUs/ 2000`); of the Uno it is fixed and told in the text of
+  the driver. A use over the `limit` of the driver (3 outputs of the micro:bit) is listed and disabled
+  with the reason.
+* The name of the port follows the one of its pin (`A1 · in15`, `A4 / SDA · temp`); the board grows for it.
+* The wires go to the pin: a socket, a divider, a motor driver. A pin with a wire to a `device`, a pin with
+  a port and a pin of an added built-in (`led13` on D13, `serial` on D0 and D1) get no other port: the
+  dialog tells who has it. The wires of a pin stay when its port is removed.
+* The `pin` element stays, with its instance of the driver `pin`: no document is converted.
+
+| Operation | Verb |
+|---|---|
+| a built-in added | `new-part <board> <component>` (`new-part uno serial`) |
+| a timer, a port | `new-part <board> <type> <id> [<pin>]` (`new-part uno pwm-out motor D9`) |
+| the use, the pin, a setting | `set-param <board>.<id> type\|pin\|<parameter> <value>` |
+| rename, title, remove | `rename-element`, `set-title`, `delete` with `<board>.<id>`, as of a timer |
+
+The sync of The timers of a board, for the three kinds:
+
+| In the architecture | In the program | Row |
+|---|---|---|
+| `serial` | declared, or its name used in the code | none |
+| `serial` | neither | the program: `serial` *(new)*, not ticked |
+| - | declared or used | the board: `serial` *(new)*, ticked when it is used |
+| `in15` on A1 | - | the program: `in15` *(new)* with `pin/ 15`, ticked when it is used |
+| - | `in15`, `pin/ 15` | the board: `in15` *(new)* on A1, ticked when it is used |
+| `in15` on A2, or of another use | `in15`, `pin/ 15` | the program: `pin`, `type` |
+| `in15` on A1 | another id of the type on the pin 15 | the program: *(renamed)* |
+
+* No tick and the reason: a number no pin of the board has, a pin in use.
+* The implicit view adds the built-ins the program declares or uses, its timers and its ports.
+* Checks: ARCH-11 the type of a built-in and of a port; ARCH-12 a port on no pin of the board or on one
+  without the capability; ARCH-13 a pin of a port or of an added built-in used by another part, the
+  pins of a shared bus apart; ARCH-14 the names; more ports than the `limit` (ARCH-11).
+
 ## The project services
 
 **ProjectModel** (`project_model.h`). The project of a file is the nearest `CYBERIADA.md` up
@@ -1147,6 +1248,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 8 | QuantitySymbols, the frames of the formalised quantities (`EDIT-DATA-2`, `docs/MARKDOWN.md`); done | 7b |
 | 8b | OntologySymbols, Update Data... (`EDIT-DATA-15`, `16`), DATA-16 to DATA-19, the bar and the mark of the Project dock; done | 7d, 8 |
 | 8c | the timers of a board, synced both ways (`EDIT-ARCH-32`, `EDIT-PROJ-15`, The timers of a board); done | 4, 6, 7c |
+| 8d | the components of a board, gray until added (The components of a board, `EDIT-ARCH-32..34`): 8d1 the port drivers of hsm-to-c (`digital-in`, `digital-out`, `analog-in`, `pwm-out`) with their tests; 8d2 the built-ins and the timers on the board, their sync and checks; 8d3 the ports on the pins; specified | 8c |
 
 Proposed, each to be designed before it is planned:
 

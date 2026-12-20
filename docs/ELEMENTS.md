@@ -1,6 +1,6 @@
 # The Element Library — Format
 
-**Document version:** 0.8 (2026-12-18), the `alias` of a port: a second name drawn after its own
+**Document version:** 0.9 (2026-12-20), the hardware of a board added to a system, the ports on its pins (stage 8d); 0.8 (2026-12-18), the `alias` of a port: a second name drawn after its own
 (`A4 / SDA`); 0.7 (2026-12-17), the pin on any of the ports a driver names, the supply
 behind a resistor; 0.6 (2026-12-16), the field `series`: a resistor between a device and its pin;
 0.5 (2026-12-15), the kind `system`, the `boundary` element and the port
@@ -193,13 +193,15 @@ driver; the platform takes the value from the element (ARCH-extension 4.5).
   numbers the pins otherwise overrides the numbers in its `board` section.
 * `internal` is the hardware on the board (an LED, a USB serial bridge, an ADC, the buttons
   and the matrix of a micro:bit), drawn as small blocks inside; `ports` names the pins it
-  occupies. The platform maps it to its built-ins (`usbSerial` to `serial`).
+  occupies. The platform maps it to its built-ins (`usbSerial` to `serial`). A mapped block is gray until
+  the system uses it (ARCH.md, The components of a board); then its pins are taken (ARCH-13).
+* `capabilities` tell the uses of a pin offered by New Port: `digital`, `analog`, `pwm`.
 
 ## Virtual elements
 
 | Element | Ports | Parameters | Meaning |
 |---|---|---|---|
-| `pin` | `1` (`pin`) | | names a board pin with no device on it (`in15`); an instance of the platform's generic `pin` driver |
+| `pin` | `1` (`pin`) | | names a board pin with no device on it (`in15`); an instance of the platform's generic `pin` driver; a port on the pin itself does the same with its use told (ARCH.md, The components of a board) |
 | `power` | `1` (`power`) | `voltage` (required) | a supply symbol: every `power` of one voltage is one net with the board's power pins of that voltage |
 | `ground` | `1` (`ground`) | | a ground symbol: every `ground` is one net with the board's `GND` pins |
 | `boundary` | `1` (`any`) | | a port of the whole architecture: its id is the name of the port on the `system` element that refers to this document |
