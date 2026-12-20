@@ -223,7 +223,7 @@
 <context>
     <name>BoardPins</name>
     <message>
-        <location filename="../execution_context.cpp" line="+233"/>
+        <location filename="../execution_context.cpp" line="+267"/>
         <source>%1 is on %2</source>
         <translation type="unfinished">%1 на %2</translation>
     </message>
@@ -2671,15 +2671,16 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+83"/>
-        <location line="+68"/>
+        <location line="+69"/>
+        <location line="+29"/>
         <location line="+51"/>
         <source>action</source>
         <translation>действие</translation>
     </message>
     <message>
-        <location line="-530"/>
+        <location line="-560"/>
         <location line="+22"/>
-        <location line="+539"/>
+        <location line="+569"/>
         <location line="+19"/>
         <location line="+114"/>
         <location line="+14"/>
@@ -2688,7 +2689,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>геометрия</translation>
     </message>
     <message>
-        <location line="-977"/>
+        <location line="-1007"/>
         <source>document type</source>
         <translation>тип документа</translation>
     </message>
@@ -2703,7 +2704,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Архитектура</translation>
     </message>
     <message>
-        <location line="+516"/>
+        <location line="+546"/>
         <location line="+18"/>
         <source>label</source>
         <translation>подпись</translation>
@@ -6326,7 +6327,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>PluginDock</name>
     <message>
-        <location filename="../plugin_dock.cpp" line="+70"/>
+        <location filename="../plugin_dock.cpp" line="+71"/>
         <source>error</source>
         <comment>severity</comment>
         <translation>ошибка</translation>
@@ -6344,7 +6345,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>сведения</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+36"/>
         <source>Plugins</source>
         <translation>Плагины</translation>
     </message>
@@ -6463,7 +6464,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 не установлено: в документе нет машины состояний или он только для чтения</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+60"/>
         <source>%1: running %2:%3</source>
         <translation>%1: выполняется %2:%3</translation>
     </message>
@@ -7415,13 +7416,96 @@ Ctrl+клик мыши — открыть</translation>
     </message>
 </context>
 <context>
+    <name>ProgramEdit</name>
+    <message>
+        <location filename="../program_edit.cpp" line="+153"/>
+        <source>the document is read-only</source>
+        <translation type="unfinished">документ доступен только для чтения</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>the alias &apos;%1&apos; names one event</source>
+        <translation type="unfinished">псевдоним «%1» должен обозначать одно событие</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&apos;%1&apos; is the alias of an alias, &apos;%2&apos;</source>
+        <translation type="unfinished">«%1» обозначает другой псевдоним, «%2»</translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>a transition of an initial vertex and of a choice has no event</source>
+        <translation type="unfinished">у перехода из начального состояния и из выбора нет события</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+5"/>
+        <location line="+71"/>
+        <source>&apos;%1&apos; is not a name of an event</source>
+        <translation type="unfinished">«%1» не имя события</translation>
+    </message>
+    <message>
+        <location line="-68"/>
+        <source>select a transition or a state for the event</source>
+        <translation type="unfinished">выберите переход или состояние для события</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+15"/>
+        <location line="+11"/>
+        <location line="+13"/>
+        <source>alias</source>
+        <translation type="unfinished">псевдоним</translation>
+    </message>
+    <message>
+        <location line="-27"/>
+        <location line="+12"/>
+        <location line="+11"/>
+        <source>no alias &apos;%1&apos;</source>
+        <translation type="unfinished">нет псевдонима «%1»</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>event</source>
+        <translation type="unfinished">событие</translation>
+    </message>
+</context>
+<context>
+    <name>ProgramEvents</name>
+    <message>
+        <location filename="../program_events.cpp" line="+123"/>
+        <source>&apos;%1&apos; is not a C identifier</source>
+        <translation type="unfinished">«%1» не идентификатор C</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>the name &apos;%1&apos; is reserved</source>
+        <translation type="unfinished">имя «%1» зарезервировано</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&apos;%1&apos; is an event of %2</source>
+        <translation type="unfinished">«%1» – событие модуля %2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&apos;%1&apos; is listed in events/ of %2</source>
+        <translation type="unfinished">«%1» есть в events/ модуля %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&apos;%1&apos; is an alias of %2</source>
+        <translation type="unfinished">«%1» – псевдоним события %2</translation>
+    </message>
+</context>
+<context>
     <name>ProjectChecks</name>
     <message>
         <source>the file cannot be read as a diagram</source>
         <translation type="obsolete">файл не читается как диаграмма</translation>
     </message>
     <message>
-        <location filename="../project_checks.cpp" line="+278"/>
+        <location filename="../project_checks.cpp" line="+239"/>
         <source>the document names no platform</source>
         <translation type="unfinished">платформа в документе не указана</translation>
     </message>
@@ -7579,6 +7663,31 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">провод проходит через %1</translation>
     </message>
     <message>
+        <location line="+310"/>
+        <source>the alias &apos;%1&apos; is given twice</source>
+        <translation type="unfinished">псевдоним «%1» задан дважды</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>the alias &apos;%1&apos; names one event</source>
+        <translation type="unfinished">псевдоним «%1» должен обозначать одно событие</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&apos;%1&apos; is the alias of an alias, &apos;%2&apos;</source>
+        <translation type="unfinished">«%1» обозначает другой псевдоним, «%2»</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>the alias &apos;%1&apos; of %2</source>
+        <translation type="unfinished">псевдоним «%1»: %2</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>no trigger uses the alias &apos;%1&apos;</source>
+        <translation type="unfinished">ни один триггер не использует псевдоним «%1»</translation>
+    </message>
+    <message>
         <source>%1: the platform %2 has no timer type &apos;%3&apos;</source>
         <translation type="obsolete">%1: на платформе %2 нет типа таймера «%3»</translation>
     </message>
@@ -7591,7 +7700,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">таймер с именем «%1» есть и на плате %2</translation>
     </message>
     <message>
-        <location line="+100"/>
+        <location line="-220"/>
         <source>the board of the platform %1 is %2</source>
         <translation type="unfinished">плата платформы %1 — %2</translation>
     </message>
@@ -7703,33 +7812,33 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">автомат не проверен: %1</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+15"/>
         <source>the component &apos;%1&apos; has no type/</source>
         <translation type="unfinished">у компонента «%1» нет записи type/</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+22"/>
         <source>one typed in is listed in events/ of %1</source>
         <translation type="unfinished">событие, вводимое строкой, перечисляется в events/ компонента %1</translation>
     </message>
     <message>
         <location filename="../implicit_architecture.cpp" line="-20"/>
-        <location filename="../project_checks.cpp" line="-56"/>
+        <location filename="../project_checks.cpp" line="-21"/>
         <source>the platform %1 has no component type &apos;%2&apos;</source>
         <translation type="unfinished">у платформы %1 нет типа компонента «%2»</translation>
     </message>
     <message>
-        <location filename="../project_checks.cpp" line="+41"/>
+        <location filename="../project_checks.cpp" line="+13"/>
         <source>%1: the program has no part &apos;%2&apos;</source>
         <translation type="unfinished">%1: в программе нет части «%2»</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>%1: the part &apos;%2&apos; (%3) has no event &apos;%4&apos;</source>
         <translation type="unfinished">%1: у части «%2» (%3) нет события «%4»</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+2"/>
         <source>%1: nothing of the platform %2 raises the event</source>
         <translation type="unfinished">%1: ничто в платформе %2 не порождает это событие</translation>
     </message>
@@ -9993,7 +10102,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>SyncEngine</name>
     <message>
-        <location filename="../sync_engine.cpp" line="+266"/>
+        <location filename="../sync_engine.cpp" line="+247"/>
         <source>%1 is %2 in %3 and %4 in %5</source>
         <translation type="unfinished">%1: в %3 это %2, а в %5 — %4</translation>
     </message>
