@@ -1,0 +1,3 @@
+# the new file is named by the saved one
+new-architecture ArduinoUno arduino-uno-r3 scheme=block
+create-circuit

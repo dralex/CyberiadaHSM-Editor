@@ -39,6 +39,10 @@ public:
     // project: the folder of CYBERIADA.md, empty outside a project
     CreateArchitectureDialog(const QString& program, const QString& platform, const QString& project,
                              QWidget* parent = nullptr);
+    // Create Circuit... and Create Block Diagram... (EDIT-ARCH-42): of the architecture source, its
+    // label, the file proposed beside it
+    CreateArchitectureDialog(const QString& title, const QString& label, const QString& source, const QString& file,
+                             const QString& project, QWidget* parent = nullptr);
 
     // absolute
     QString      file() const;
@@ -49,6 +53,8 @@ private slots:
     void         browse();
 
 private:
+    void         build(const QString& label, const QString& source, const QString& file);
+
     QString      m_program;
     QString      m_project;
     QLineEdit*   m_file;

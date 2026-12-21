@@ -1,0 +1,4 @@
+# the rows of a pair from the block diagram and from the circuit: the same (EDIT-ARCH-41)
+sync-schemes dry-run
+open projects/pair/pair-circuit.graphml
+sync-schemes dry-run

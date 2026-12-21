@@ -33,6 +33,7 @@
 #include <QString>
 
 #include "arch_layout.h"
+#include "execution_context.h"
 
 class CyberiadaSMModel;
 struct PlatformDescription;
@@ -93,6 +94,13 @@ public:
     bool setMark(const QString& name, const QString& value, QString* error);
     // the block diagram a circuit refines (EDIT-ARCH-39), stored relative to it; empty removes it
     bool setRefines(const QString& file, QString* error);
+    // another type of the library, every wired port in it; the stored ports it has not and no wire
+    // holds dropped (Sync Schemes..., EDIT-ARCH-41)
+    bool setType(const QString& id, const QString& type, QString* error);
+    // the records as they are but type/, in place or appended: what a block diagram takes over
+    bool setRecords(const QString& id, const NamedValues& records, QString* error);
+    // every record but type/: what a refining circuit leaves to its block diagram
+    bool removeRecords(const QString& id, QString* error);
     // why the records of the element (of the board of <board>.<part>) are not of this document: a
     // refining circuit draws them from its block diagram (EDIT-ARCH-39); empty when they are
     QString ownedProblem(const QString& id) const;

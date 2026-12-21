@@ -37,6 +37,7 @@
 #include "execution_context.h"
 #include "project_model.h"
 #include "project_root.h"
+#include "scheme_sync.h"
 #include "program_names.h"
 #include "code_highlighter.h"
 
@@ -48,8 +49,6 @@ const char* const LANGUAGE_C = "c";
 const char* const SEVERITY_INFO = "info";
 
 const char* const KIND_JUNCTION = "junction";
-// the two ends of a data link
-const char* const LINK_SEPARATOR = " \u2500\u2500 ";
 // a junction joins at least
 const int         JUNCTION_WIRES = 2;
 const char* const FILE_RULE = "graphml-read";
@@ -487,97 +486,41 @@ void ProjectChecks::schemes(const Cyberiada::Document* document, const ArchLayou
     pair(refinement.document, refinement.file, document, file);
 }
 
-// the pins of the ports a block diagram links: a bus port gives each of its members its pin
-static QHash<QString, QStringList> linkedPins(const ArchElementPlace& place, const BoardPins& pins)
-{
-    QHash<QString, QStringList> linked;
-    for (const ArchPortPlace& port : place.ports) {
-        if (!port.definition.members.isEmpty()) {
-            const QList<BoardPin> bus = pins.bus(place, port.name);
-            for (int i = 0; i < bus.size() && i < port.definition.members.size(); i++) {
-                linked[port.definition.members.at(i)] << bus.at(i).text();
-            }
-            continue;
-        }
-        for (const BoardPin& pin : pins.of(place, port.name)) linked[port.name] << pin.text();
-    }
-    return linked;
-}
-
-// the data links between the ports of the elements: element.port ── element.port, by the connection
-static QHash<QString, QString> dataLinks(const ArchLayout& layout)
-{
-    QHash<QString, QString> links;
-    for (const ArchWirePlace& wire : layout.wires()) {
-        if (!wire.dataLink) continue;
-        QStringList ends;
-        for (const std::string& id : {wire.connection->source_element_id(), wire.connection->target_element_id()}) {
-            QString element, name;
-            if (layout.portOf(QString::fromStdString(id), &element, &name)) ends << element + "." + name;
-        }
-        if (ends.size() != 2) continue;
-        std::sort(ends.begin(), ends.end());
-        links.insert(ends.join(QString::fromUtf8(LINK_SEPARATOR)), QString::fromStdString(wire.connection->get_id()));
-    }
-    return links;
-}
-
 void ProjectChecks::pair(const Cyberiada::Document* blocks, const QString& blocksFile,
                          const Cyberiada::Document* circuit, const QString& circuitFile)
 {
     if (pairs.contains(circuitFile)) return;
     pairs.insert(circuitFile);
-    const ArchRefinement refinement = ArchRefinement::given(blocks, blocksFile);
-    const ArchLayout blockLayout(blocks), circuitLayout(circuit, ArchMetrics(), false, &refinement);
-    const ArchNets blockNets(blocks, blockLayout), circuitNets(circuit, circuitLayout);
-    const BoardPins blockPins(blockLayout, blockNets, blockLayout.platform());
-    const BoardPins circuitPins(circuitLayout, circuitNets, circuitLayout.platform());
-    for (const ArchElementPlace& place : blockLayout.elements()) {
-        if (!isElement(place)) continue;
-        const QString id = str(place.element->get_id());
-        const ArchElementPlace* other = circuitLayout.element(id);
-        if (!other || !isElement(*other)) {
-            reportIn(blocksFile, "ARCH-18", SEVERITY_WARNING, id,
-                     tr("%1 is not in the circuit %2").arg(id, QFileInfo(circuitFile).fileName()));
-            continue;
-        }
-        const QString type = str(archElement(place)->get_element_type());
-        const QString otherType = str(archElement(*other)->get_element_type());
-        if (type != otherType) {
-            reportIn(circuitFile, "ARCH-18", SEVERITY_ERROR, id,
-                     tr("%1 is of the type '%2' here, of '%3' in the block diagram").arg(id, otherType, type));
-            continue;
-        }
-        if (place.board() || place.system()) continue;
-        const QHash<QString, QStringList> linked = linkedPins(place, blockPins);
-        for (const ArchPortPlace& port : other->ports) {
-            if (!linked.contains(port.name)) continue;
-            QStringList here, there = linked.value(port.name);
-            for (const BoardPin& pin : circuitPins.of(*other, port.name)) here << pin.text();
-            here.sort();
-            there.sort();
-            if (here == there) continue;
-            reportIn(circuitFile, "ARCH-18", SEVERITY_ERROR, id,
+    const SchemePair compared(blocks, blocksFile, circuit, circuitFile);
+    for (const SchemePair::Difference& d : compared.differences()) {
+        switch (d.kind) {
+        case SchemePair::Difference::notInCircuit:
+            reportIn(blocksFile, "ARCH-18", SEVERITY_WARNING, d.id,
+                     tr("%1 is not in the circuit %2").arg(d.id, QFileInfo(circuitFile).fileName()));
+            break;
+        case SchemePair::Difference::otherType:
+            reportIn(circuitFile, "ARCH-18", SEVERITY_ERROR, d.id,
+                     tr("%1 is of the type '%2' here, of '%3' in the block diagram").arg(d.id, d.circuit, d.blocks));
+            break;
+        case SchemePair::Difference::otherPin:
+            reportIn(circuitFile, "ARCH-18", SEVERITY_ERROR, d.id,
                      tr("%1.%2 is on %3 here, on %4 in the block diagram")
-                     .arg(id, port.name, here.isEmpty() ? tr("no pin") : here.join(", "), there.join(", ")));
+                     .arg(d.id, d.port, d.circuitPins.isEmpty() ? tr("no pin") : d.circuitPins.join(", "),
+                          d.blockPins.join(", ")));
+            break;
+        case SchemePair::Difference::notInBlocks:
+            reportIn(circuitFile, "ARCH-18", SEVERITY_WARNING, d.id,
+                     tr("%1 is not in the block diagram %2").arg(d.id, QFileInfo(blocksFile).fileName()));
+            break;
         }
     }
-    for (const ArchElementPlace& place : circuitLayout.elements()) {
-        if (!isElement(place) || (place.known && place.definition.circuit())) continue;
-        const QString id = str(place.element->get_id());
-        if (!blockLayout.element(id)) {
-            reportIn(circuitFile, "ARCH-18", SEVERITY_WARNING, id,
-                     tr("%1 is not in the block diagram %2").arg(id, QFileInfo(blocksFile).fileName()));
-        }
-    }
-    const QHash<QString, QString> blockLinks = dataLinks(blockLayout), circuitLinks = dataLinks(circuitLayout);
-    for (auto i = blockLinks.constBegin(); i != blockLinks.constEnd(); i++) {
-        if (!circuitLinks.contains(i.key())) {
+    for (auto i = compared.blockLinks().constBegin(); i != compared.blockLinks().constEnd(); i++) {
+        if (!compared.circuitLinks().contains(i.key())) {
             reportIn(blocksFile, "ARCH-18", SEVERITY_ERROR, i.value(), tr("the data link %1 is not in the circuit").arg(i.key()));
         }
     }
-    for (auto i = circuitLinks.constBegin(); i != circuitLinks.constEnd(); i++) {
-        if (!blockLinks.contains(i.key())) {
+    for (auto i = compared.circuitLinks().constBegin(); i != compared.circuitLinks().constEnd(); i++) {
+        if (!compared.blockLinks().contains(i.key())) {
             reportIn(circuitFile, "ARCH-18", SEVERITY_ERROR, i.value(), tr("the data link %1 is not in the block diagram").arg(i.key()));
         }
     }

@@ -60,6 +60,7 @@
 #include "markdown_objects.h"
 #include "markdown_formula.h"
 #include "text_document.h"
+#include "scheme_sync.h"
 
 static bool toNumbers(const QStringList& tokens, int from, int count, double* values)
 {
@@ -1162,7 +1163,57 @@ static bool isDocumentVerb(const QString& cmd)
 	return cmd == "open" || cmd == "new-document" || cmd == "new-architecture" || cmd == "switch" || cmd == "close" ||
 		cmd == "mode" || cmd == "read-only" || cmd == "compare" || cmd == "geometry" ||
 		cmd == "refresh" || cmd == "save" || cmd == "next-change" || cmd == "previous-change" ||
-		cmd == "ignore-whitespace" || cmd == "disk-check" || cmd == "disk";
+		cmd == "ignore-whitespace" || cmd == "disk-check" || cmd == "disk" || cmd == "sync-schemes" ||
+		cmd == "create-circuit" || cmd == "create-block-diagram";
+}
+
+// == schemes: the rows of Sync Schemes..., x ticked, - one that cannot be applied with its reason
+// (EDIT-ARCH-41)
+static void printSchemeRows(const QList<SchemeRow>& rows)
+{
+	printf("== schemes\n");
+	if (rows.isEmpty()) printf("none\n");
+	for (const SchemeRow& r : rows) {
+		printf("[%s] %s %s %s: %s -> %s (%s)\n", r.ticked() ? "x" : r.problem.isEmpty() ? " " : "-",
+			   qPrintable(r.label), qPrintable(r.element + (r.port.isEmpty() ? QString() : "." + r.port)),
+			   qPrintable(r.whatText()), r.now.isEmpty() ? "-" : qPrintable(r.now),
+			   r.next.isEmpty() ? "-" : qPrintable(r.next), qPrintable(r.problem.isEmpty() ? r.source : r.problem));
+	}
+	fflush(stdout);
+}
+
+// sync-schemes [dry-run], create-circuit|create-block-diagram [<file>] [link=no] (EDIT-ARCH-41/42)
+static bool runSchemeVerb(CyberiadaSMEditorWindow* win, const QStringList& tokens, QString* error)
+{
+	const QString& cmd = tokens.first();
+	if (cmd == "sync-schemes") {
+		const bool dry = tokens.value(1) == "dry-run";
+		if (tokens.size() > (dry ? 2 : 1)) { *error = "sync-schemes takes dry-run only"; return false; }
+		const QList<SchemeRow> rows = win->schemeRows(error);
+		if (!error->isEmpty()) return false;
+		printSchemeRows(rows);
+		if (dry) return true;
+		QList<SchemeRow> chosen;
+		for (const SchemeRow& r : rows) {
+			if (r.ticked()) chosen << r;
+		}
+		return win->applySchemes(chosen, error);
+	}
+	QString file;
+	bool link = true;
+	for (int i = 1; i < tokens.size(); i++) {
+		if (tokens[i] == "link=no") link = false;
+		else if (file.isEmpty()) file = tokens[i];
+		else { *error = cmd + " takes [<file>] [link=no]"; return false; }
+	}
+	QString notice;
+	if (!win->createScheme(cmd == "create-circuit" ? ArchScheme::Circuit : ArchScheme::Block, file, link, error,
+						   &notice)) {
+		return false;
+	}
+	if (!notice.isEmpty()) printf("%s\n", qPrintable(notice));
+	fflush(stdout);
+	return true;
 }
 
 // save [<file>]: Save, or Save As the file with the defaults of its dialog (EDIT-DOC-11)
@@ -1278,6 +1329,9 @@ static bool runDocumentVerb(CyberiadaSMEditorWindow* win, const QStringList& tok
 			else { *error = "unknown open option " + tokens[i]; return false; }
 		}
 		return win->openFile(tokens[1], error, reconstruct, reconstruct_sm, strict);
+	}
+	if (cmd == "sync-schemes" || cmd == "create-circuit" || cmd == "create-block-diagram") {
+		return runSchemeVerb(win, tokens, error);
 	}
 	if (cmd == "new-architecture") {
 		// new-architecture [<platform> [<board type>]] [scheme=block|circuit]: an untitled tab of the

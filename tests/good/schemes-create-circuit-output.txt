@@ -1,0 +1,86 @@
+== check
+none
+== check
+none
+== tabs
+count: 2
+0 lamp-blocks.graphml arch
+1 lamp-circuit.graphml arch active
+== project
+project schemes-create-circuit "The schemes"
+architecture box-arch.graphml 6:3 "The box"
+  description "a circuit with no block diagram yet"
+architecture lamp-blocks.graphml 7:3 "The lamp"
+  description "a block diagram with no circuit yet"
+architecture lamp-circuit.graphml 8:3 "The pair: the blocks"
+program box.graphml 9:3 "The game"
+  description "run by the box"
+sync box.graphml 9
+== document
+LocalDocument: {Document: {id: '', name: 'The pair: the blocks', geometry format: qt, meta: {name: 'The pair: the blocks', platform: 'ArduinoUno', refines: 'lamp-blocks.graphml', geometry: 'full'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The pair: the blocks
+
+platform/ ArduinoUno
+
+refines/ lamp-blocks.graphml
+
+geometry/ full'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3'}, geometry: (150; 130; 300; 160), elements: {Port: {id: 'uno:D2', name: 'D2'}, Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:A4', name: 'A4'}, Port: {id: 'uno:A5', name: 'A5'}, Port: {id: 'uno:USB', name: 'USB'}}}, Element: {id: 'lamp', name: 'lamp', records: {'type': 'led'}, geometry: (-124.469; -185; 151.062; 80), elements: {Port: {id: 'lamp:anode', name: 'anode'}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'button'}, geometry: (60; -185; 120; 80), elements: {Port: {id: 'ok:1', name: '1'}}}, Element: {id: 'screen', name: 'screen', records: {'type': 'lcd1602-i2c'}, geometry: (-90; 205; 120; 110), elements: {Port: {id: 'screen:SDA', name: 'SDA'}, Port: {id: 'screen:SCL', name: 'SCL'}}}, Element: {id: 'pc', name: 'pc', records: {'type': 'pc'}, geometry: (-265; -10; 120; 80), elements: {Port: {id: 'pc:USB', name: 'USB'}}}, Connection: {id: 'lamp:anode-uno:D2', source: 'lamp:anode', target: 'uno:D2'}, Connection: {id: 'ok:1-uno:D7', source: 'ok:1', target: 'uno:D7'}, Connection: {id: 'screen:SDA-uno:A4', source: 'screen:SDA', target: 'uno:A4'}, Connection: {id: 'screen:SCL-uno:A5', source: 'screen:SCL', target: 'uno:A5'}, Connection: {id: 'pc:USB-uno:USB', source: 'pc:USB', target: 'uno:USB'}}}}, bounding rect: (-12.5; 17.5; 625; 485)}, file: 'lamp-circuit.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'uno', pos: (150.00; 130.00), rect: (-154.50; -84.50; 309.00; 169.00)}
+      Owner: {file: 'lamp-blocks.graphml'}
+      Component: {id: 'led13', free, pos: (-89.28; -8.84)}
+      Component: {id: 'serial', free, pos: (6.53; -8.84)}
+      New Timer: {pos: (89.06; -8.84)}
+      Port (virtual): {name: 'D0', pos: (-130.00; -80.00)}
+      Port (virtual): {name: 'D1', pos: (-110.00; -80.00)}
+      Port (virtual): {name: 'D3', pos: (-70.00; -80.00)}
+      Port (virtual): {name: 'D4', pos: (-50.00; -80.00)}
+      Port (virtual): {name: 'D5', pos: (-30.00; -80.00)}
+      Port (virtual): {name: 'D6', pos: (-10.00; -80.00)}
+      Port (virtual): {name: 'D8', pos: (30.00; -80.00)}
+      Port (virtual): {name: 'D9', pos: (50.00; -80.00)}
+      Port (virtual): {name: 'D10', pos: (70.00; -80.00)}
+      Port (virtual): {name: 'D11', pos: (90.00; -80.00)}
+      Port (virtual): {name: 'D12', pos: (110.00; -80.00)}
+      Port (virtual): {name: 'D13', pos: (130.00; -80.00)}
+      Port (virtual): {name: 'A0', pos: (-126.92; 80.00)}
+      Port (virtual): {name: 'A1', pos: (-103.85; 80.00)}
+      Port (virtual): {name: 'A2', pos: (-80.77; 80.00)}
+      Port (virtual): {name: 'A3', pos: (-57.69; 80.00)}
+      Port (virtual): {name: 'IOREF', pos: (11.54; 80.00)}
+      Port (virtual): {name: 'RESET', pos: (34.62; 80.00)}
+      Port (virtual): {name: '3V3', pos: (57.69; 80.00)}
+      Port (virtual): {name: '5V', pos: (80.77; 80.00)}
+      Port (virtual): {name: 'GND', pos: (103.85; 80.00)}
+      Port (virtual): {name: 'VIN', pos: (126.92; 80.00)}
+      Port: {id: 'uno:D2', pos: (-90.00; -80.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D7', pos: (10.00; -80.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:A4', pos: (-34.62; 80.00), rect: (-8.50; -63.75; 17.00; 67.75)}
+      Port: {id: 'uno:A5', pos: (-11.54; 80.00), rect: (-8.50; -63.75; 17.00; 67.75)}
+      Port: {id: 'uno:USB', pos: (-150.00; 0.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+    Element: {id: 'lamp', pos: (-124.47; -185.00), rect: (-80.03; -44.50; 160.06; 89.00)}
+      Owner: {file: 'lamp-blocks.graphml', title: 'The lamp'}
+      Port (virtual): {name: 'cathode', pos: (-75.53; 12.50)}
+      Port: {id: 'lamp:anode', pos: (75.53; 12.50), rect: (-42.09; -4.00; 46.09; 25.00)}
+    Element: {id: 'ok', pos: (60.00; -185.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Owner: {file: 'lamp-blocks.graphml'}
+      Port (virtual): {name: '2', pos: (-60.00; 12.50)}
+      Port: {id: 'ok:1', pos: (60.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
+    Element: {id: 'screen', pos: (-90.00; 205.00), rect: (-64.50; -59.50; 129.00; 135.50)}
+      Owner: {file: 'lamp-blocks.graphml'}
+      Port (virtual): {name: 'VCC', pos: (60.00; -13.00)}
+      Port (virtual): {name: 'GND', pos: (60.00; 4.00)}
+      Port: {id: 'screen:SDA', pos: (60.00; 21.00), rect: (-27.66; -8.50; 31.66; 17.00)}
+      Port: {id: 'screen:SCL', pos: (60.00; 38.00), rect: (-27.66; -8.50; 31.66; 17.00)}
+    Element: {id: 'pc', pos: (-265.00; -10.00), rect: (-64.50; -44.50; 129.00; 89.00)}
+      Owner: {file: 'lamp-blocks.graphml'}
+      Port: {id: 'pc:USB', pos: (60.00; 12.50), rect: (-27.66; -4.00; 31.66; 25.00)}
+    Connection: {id: 'lamp:anode-uno:D2', pos: (0.00; 0.00), rect: (-56.94; -180.50; 124.94; 238.50)}
+      Route: {points: [(-48.94; -172.50), (-12.00; -172.50), (-12.00; 38.00), (60.00; 38.00), (60.00; 50.00)], drawn, net: 'uno.D2'}
+    Connection: {id: 'ok:1-uno:D7', pos: (0.00; 0.00), rect: (112.00; -180.50; 56.00; 238.50)}
+      Route: {points: [(120.00; -172.50), (160.00; -172.50), (160.00; 50.00)], drawn, net: 'uno.D7'}
+    Connection: {id: 'screen:SDA-uno:A4', pos: (0.00; 0.00), rect: (-38.00; 202.00; 161.38; 32.00)}
+      Route: {points: [(-30.00; 226.00), (115.38; 226.00), (115.38; 210.00)], drawn, net: 'uno.A4'}
+    Connection: {id: 'screen:SCL-uno:A5', pos: (0.00; 0.00), rect: (-38.00; 202.00; 184.46; 49.00)}
+      Route: {points: [(-30.00; 243.00), (138.46; 243.00), (138.46; 210.00)], drawn, net: 'uno.A5'}
+    Connection: {id: 'pc:USB-uno:USB', pos: (0.00; 0.00), rect: (-213.00; -5.50; 221.00; 143.50)}
+      Route: {points: [(-205.00; 2.50), (-18.00; 2.50), (-18.00; 130.00), (0.00; 130.00)], drawn, data link, net: 'uno.USB'}

@@ -29,6 +29,8 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QWidgetAction>
+#include <QPushButton>
+#include <QTreeWidget>
 #include <cmath>
 #include "smeditor_window.h"
 #include "code_highlighter.h"
@@ -44,6 +46,9 @@
 #include "arch_edit.h"
 #include "arch_layout.h"
 #include "cyberiadasm_editor_arch_items.h"
+#include "scheme_sync.h"
+#include "dialogs/create_architecture_dialog.h"
+#include "dialogs/schemes_dialog.h"
 
 class TestWindow: public QObject {
 	Q_OBJECT
@@ -74,6 +79,7 @@ private slots:
 	void test_arch_tools();
 	void test_arch_systems();
 	void test_arch_schemes();
+	void test_sync_schemes();
 
 private:
 	CyberiadaSMEditorWindow* window;
@@ -883,8 +889,14 @@ void TestWindow::test_arch_schemes()
 	QAction* openCircuit = window->findChild<QAction*>("actionOpenCircuit");
 	QAction* openBlocks = window->findChild<QAction*>("actionOpenBlockDiagram");
 	QVERIFY(openCircuit && openBlocks);
+	QAction* sync = window->findChild<QAction*>("actionSyncSchemes");
+	QAction* createCircuit = window->findChild<QAction*>("actionCreateCircuit");
+	QAction* createBlocks = window->findChild<QAction*>("actionCreateBlockDiagram");
+	QVERIFY(sync && createCircuit && createBlocks);
 	emit window->menuDocument->aboutToShow();
 	QVERIFY(openCircuit->isEnabled() && !openBlocks->isEnabled());
+	// a pair: synced, none made
+	QVERIFY(sync->isEnabled() && !createCircuit->isEnabled() && !createBlocks->isEnabled());
 	auto lineAt = [this](const std::string& id) {
 		for (const ArchWirePlace& wire : window->getScene()->archLayout()->wires()) {
 			if (wire.connection->get_id() == id) return (wire.route.at(wire.route.size() - 2) + wire.route.last()) / 2;
@@ -905,12 +917,74 @@ void TestWindow::test_arch_schemes()
 	QCOMPARE(window->getScene()->selectedIds(), QStringList() << "R1");
 	emit window->menuDocument->aboutToShow();
 	QVERIFY(!openCircuit->isEnabled() && openBlocks->isEnabled());
+	QVERIFY(sync->isEnabled() && !createCircuit->isEnabled() && !createBlocks->isEnabled());
 	openBlocks->trigger();
 	QCOMPARE(window->currentTab(), blocks);
 	// the button is wired straight
 	doubleClick(lineAt("w1"));
 	QTRY_COMPARE(window->currentTab(), circuit);
 	QCOMPARE(window->getScene()->selectedIds(), QStringList() << "w1");
+	window->setCurrentDocument(first);
+	QVERIFY(window->closeDocument(circuit, true));
+	QVERIFY(window->closeDocument(blocks, true));
+}
+
+void TestWindow::test_sync_schemes()
+{
+	ElementLibrary::instance().setCustomPath(QStringList() << "../elements");
+	EditorDocument* first = window->currentTab();
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	const QString blocksFile = dir.filePath("pair-blocks.graphml");
+	QVERIFY(QFile::copy("projects/pair/pair-blocks.graphml", blocksFile));
+	QAction* sync = window->findChild<QAction*>("actionSyncSchemes");
+	QAction* createCircuit = window->findChild<QAction*>("actionCreateCircuit");
+	QAction* createBlocks = window->findChild<QAction*>("actionCreateBlockDiagram");
+	// a block diagram alone: its circuit made, linked nowhere out of a project
+	QVERIFY(window->openFile(blocksFile));
+	EditorDocument* blocks = window->currentTab();
+	emit window->menuDocument->aboutToShow();
+	QVERIFY(!sync->isEnabled() && createCircuit->isEnabled() && !createBlocks->isEnabled());
+	CreateArchitectureDialog dialog("Create Circuit", "Block diagram:", blocksFile,
+	                                SchemeSync::defaultFile(blocksFile, ArchScheme::Circuit), QString());
+	QCOMPARE(dialog.findChild<QLineEdit*>("architectureFile")->text(), QString("pair-circuit.graphml"));
+	QVERIFY(!dialog.link());
+	QString error, notice;
+	QVERIFY2(window->createScheme(ArchScheme::Circuit, dialog.file(), dialog.link(), &error, &notice), qPrintable(error));
+	QVERIFY2(notice.isEmpty(), qPrintable(notice));
+	EditorDocument* circuit = window->currentTab();
+	QCOMPARE(QFileInfo(circuit->filePath()).fileName(), QString("pair-circuit.graphml"));
+	QVERIFY(QFileInfo::exists(dir.filePath("pair-circuit.graphml")));
+	emit window->menuDocument->aboutToShow();
+	QVERIFY(sync->isEnabled() && !createCircuit->isEnabled() && !createBlocks->isEnabled());
+	QVERIFY(!window->createScheme(ArchScheme::Circuit, QString(), false, &error, &notice));
+	// an element of each: the rows ticked, Apply while one is
+	window->setCurrentDocument(blocks);
+	CyberiadaSMModel* blocksModel = window->getModel();
+	ArchEditor editor(blocksModel, ArchElementItem::metrics());
+	QVERIFY2(editor.newElement("button", "start", nullptr, &error), qPrintable(error));
+	error.clear();
+	QList<SchemeRow> rows = window->schemeRows(&error);
+	QVERIFY2(error.isEmpty(), qPrintable(error));
+	QCOMPARE(rows.size(), 1);
+	QCOMPARE(rows.first().element, QString("start"));
+	QVERIFY(rows.first().ticked() && !rows.first().toBlocks);
+	SchemesDialog schemes(rows);
+	QTreeWidget* table = schemes.findChild<QTreeWidget*>("schemesTable");
+	QPushButton* apply = schemes.findChild<QPushButton*>("schemesApply");
+	QVERIFY(table && apply);
+	QCOMPARE(table->topLevelItemCount(), 1);
+	QCOMPARE(table->topLevelItem(0)->text(SchemesDialog::columnWhat), QString("(new)"));
+	QVERIFY(apply->isEnabled());
+	table->topLevelItem(0)->setCheckState(0, Qt::Unchecked);
+	QVERIFY(!apply->isEnabled() && schemes.chosen().isEmpty());
+	table->topLevelItem(0)->setCheckState(0, Qt::Checked);
+	QCOMPARE(schemes.chosen().size(), 1);
+	// the circuit tab gets it, the tab asked in stays in front
+	QVERIFY2(window->applySchemes(schemes.chosen(), &error), qPrintable(error));
+	QCOMPARE(window->currentTab(), blocks);
+	error.clear();
+	QVERIFY(window->schemeRows(&error).isEmpty() && error.isEmpty());
 	window->setCurrentDocument(first);
 	QVERIFY(window->closeDocument(circuit, true));
 	QVERIFY(window->closeDocument(blocks, true));

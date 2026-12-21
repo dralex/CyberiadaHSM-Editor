@@ -1224,6 +1224,63 @@ bool ArchEditor::setRefines(const QString& file, QString* error)
     }, error);
 }
 
+bool ArchEditor::setType(const QString& id, const QString& type, QString* error)
+{
+    if (!editable(error)) return false;
+    Cyberiada::ArchElement* e = archElement(id, error);
+    if (!e) return false;
+    const ElementDefinition* definition = ElementLibrary::instance().definition(type);
+    if (!definition || !definition->readable) {
+        *error = "the type " + type + " is not in the element library";
+        return false;
+    }
+    if (str(e->get_element_type()) == type) return true;
+    QStringList loose;
+    for (const Cyberiada::Port* port : static_cast<const Cyberiada::ArchElement*>(e)->get_ports()) {
+        const QString name = str(port->get_name());
+        if (definition->port(name)) continue;
+        if (!connectionsAt(str(port->get_id())).isEmpty()) {
+            *error = name + " is not of " + type;
+            return false;
+        }
+        loose << str(port->get_id());
+    }
+    return change("type", [&]() {
+        e->set_record(CYBERIADA_ARCH_RECORD_TYPE, toStd(type));
+        for (const QString& port : loose) e->remove_element(toStd(port));
+        return true;
+    }, error);
+}
+
+bool ArchEditor::setRecords(const QString& id, const NamedValues& records, QString* error)
+{
+    if (!editable(error)) return false;
+    Cyberiada::ArchElement* e = archElement(id, error);
+    if (!e) return false;
+    return change("records", [&]() {
+        for (const QPair<QString, QString>& record : records) {
+            if (record.first != CYBERIADA_ARCH_RECORD_TYPE) e->set_record(toStd(record.first), toStd(record.second));
+        }
+        return true;
+    }, error);
+}
+
+bool ArchEditor::removeRecords(const QString& id, QString* error)
+{
+    if (!editable(error)) return false;
+    Cyberiada::ArchElement* e = archElement(id, error);
+    if (!e) return false;
+    QStringList names;
+    for (const Cyberiada::Record& record : e->get_records()) {
+        if (record.name != CYBERIADA_ARCH_RECORD_TYPE) names << str(record.name);
+    }
+    if (names.isEmpty()) return true;
+    return change("records", [&]() {
+        for (const QString& name : names) e->remove_record(toStd(name));
+        return true;
+    }, error);
+}
+
 QString ArchEditor::ownedProblem(const QString& id) const
 {
     const Cyberiada::Document* doc = document();

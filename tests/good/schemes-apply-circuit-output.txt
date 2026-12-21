@@ -1,0 +1,101 @@
+== schemes
+[x] pair-circuit.graphml screen (new): - -> lcd1602-i2c on A4, A5 (pair-blocks)
+[-] pair-circuit.graphml ok type: led -> button (anode is not of button)
+[x] pair-blocks.graphml heater (new): - -> led on D9 (pair-circuit)
+[ ] pair-blocks.graphml lamp.anode pin: uno.D2 -> uno.D4 (behind R1)
+== check
+[] error ARCH-17 the block diagram is refined by pair-other.graphml too
+[lamp] error ARCH-17 name/ is of the block diagram, which owns it
+[lamp] error ARCH-18 lamp.anode is on uno.D4 here, on uno.D2 in the block diagram
+[ok] error ARCH-18 ok is of the type 'led' here, of 'button' in the block diagram
+pair-blocks.graphml: [l4] error ARCH-18 the data link pc.USB ── uno.USB is not in the circuit
+== tabs
+count: 2
+0 pair-blocks.graphml* arch
+1 pair-circuit.graphml* arch active
+== document
+LocalDocument: {Document: {id: '', name: 'The pair: the circuit', geometry format: qt, meta: {name: 'The pair: the circuit', platform: 'ArduinoUno', scheme: 'circuit', refines: 'pair-blocks.graphml', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The pair: the circuit
+
+platform/ ArduinoUno
+
+scheme/ circuit
+
+refines/ pair-blocks.graphml
+
+geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3'}, geometry: (150; 120; 300; 240), elements: {Port: {id: 'uno:D4', name: 'D4'}, Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:D9', name: 'D9'}, Port: {id: 'uno:GND', name: 'GND'}, Port: {id: 'uno:A4', name: 'A4'}, Port: {id: 'uno:A5', name: 'A5'}}}, Element: {id: 'lamp', name: 'lamp', records: {'type': 'led', 'name': 'The lamp here'}, geometry: (530; 30; 100; 60), elements: {Port: {id: 'lamp:anode', name: 'anode'}, Port: {id: 'lamp:cathode', name: 'cathode'}}}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor', 'R': '220 Ohm'}, geometry: (410; 25; 60; 30), elements: {Port: {id: 'R1:1', name: '1'}, Port: {id: 'R1:2', name: '2'}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'led'}, geometry: (530; 130; 100; 60), elements: {Port: {id: 'ok:anode', name: 'anode'}, Port: {id: 'ok:cathode', name: 'cathode'}}}, Element: {id: 'pc', name: 'pc', records: {'type': 'pc'}, geometry: (-150; 110; 100; 60)}, Element: {id: 'heater', name: 'heater', records: {'type': 'led'}, geometry: (530; 230; 100; 60), elements: {Port: {id: 'heater:anode', name: 'anode'}, Port: {id: 'heater:cathode', name: 'cathode'}}}, Element: {id: 'gnd', name: 'gnd', records: {'type': 'ground'}, geometry: (652; 312; 24; 24), elements: {Port: {id: 'gnd:1', name: '1'}}}, Element: {id: 'screen', name: 'screen', records: {'type': 'lcd1602-i2c'}, geometry: (-90; 230; 120; 110), elements: {Port: {id: 'screen:SDA', name: 'SDA'}, Port: {id: 'screen:SCL', name: 'SCL'}}}, Connection: {id: 'w1', source: 'uno:D4', target: 'R1:1'}, Connection: {id: 'w2', source: 'R1:2', target: 'lamp:anode'}, Connection: {id: 'w3', source: 'lamp:cathode', target: 'gnd:1'}, Connection: {id: 'w4', source: 'uno:D7', target: 'ok:anode'}, Connection: {id: 'w5', source: 'ok:cathode', target: 'gnd:1'}, Connection: {id: 'w6', source: 'uno:D9', target: 'heater:anode'}, Connection: {id: 'w7', source: 'heater:cathode', target: 'gnd:1'}, Connection: {id: 'screen:SDA-uno:A4', source: 'screen:SDA', target: 'uno:A4'}, Connection: {id: 'screen:SCL-uno:A5', source: 'screen:SCL', target: 'uno:A5'}}}}, bounding rect: (232; 162; 864; 324)}, file: 'projects/pair/pair-circuit.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'uno', pos: (150.00; 120.00), rect: (-154.50; -124.50; 309.00; 249.00)}
+      Owner: {file: 'pair-blocks.graphml'}
+      Component: {id: 'led13', free, pos: (-89.28; -48.84)}
+      Component: {id: 'serial', free, pos: (6.53; -48.84)}
+      New Timer: {pos: (-60.41; -15.84)}
+      Port (virtual): {name: 'USB', pos: (-150.00; 0.00)}
+      Port (virtual): {name: 'D0', pos: (-130.00; -120.00)}
+      Port (virtual): {name: 'D1', pos: (-110.00; -120.00)}
+      Port (virtual): {name: 'D2', pos: (-90.00; -120.00)}
+      Port (virtual): {name: 'D3', pos: (-70.00; -120.00)}
+      Port (virtual): {name: 'D5', pos: (-30.00; -120.00)}
+      Port (virtual): {name: 'D6', pos: (-10.00; -120.00)}
+      Port (virtual): {name: 'D8', pos: (30.00; -120.00)}
+      Port (virtual): {name: 'D10', pos: (70.00; -120.00)}
+      Port (virtual): {name: 'D11', pos: (90.00; -120.00)}
+      Port (virtual): {name: 'D12', pos: (110.00; -120.00)}
+      Port (virtual): {name: 'D13', pos: (130.00; -120.00)}
+      Port (virtual): {name: 'A0', pos: (-126.92; 120.00)}
+      Port (virtual): {name: 'A1', pos: (-103.85; 120.00)}
+      Port (virtual): {name: 'A2', pos: (-80.77; 120.00)}
+      Port (virtual): {name: 'A3', pos: (-57.69; 120.00)}
+      Port (virtual): {name: 'IOREF', pos: (11.54; 120.00)}
+      Port (virtual): {name: 'RESET', pos: (34.62; 120.00)}
+      Port (virtual): {name: '3V3', pos: (57.69; 120.00)}
+      Port (virtual): {name: '5V', pos: (80.77; 120.00)}
+      Port (virtual): {name: 'VIN', pos: (126.92; 120.00)}
+      Port: {id: 'uno:D4', pos: (-50.00; -120.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D7', pos: (10.00; -120.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D9', pos: (50.00; -120.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:GND', pos: (103.85; 120.00), rect: (-8.50; -27.66; 17.00; 31.66)}
+      Port: {id: 'uno:A4', pos: (-34.62; 120.00), rect: (-8.50; -63.75; 17.00; 67.75)}
+      Port: {id: 'uno:A5', pos: (-11.54; 120.00), rect: (-8.50; -63.75; 17.00; 67.75)}
+    Element: {id: 'lamp', pos: (530.00; 30.00), rect: (-54.50; -35.00; 109.00; 70.00)}
+      Owner: {file: 'pair-blocks.graphml', title: 'The lamp'}
+      Port: {id: 'lamp:anode', pos: (-50.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'lamp:cathode', pos: (50.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'R1', pos: (410.00; 25.00), rect: (-34.50; -35.00; 94.13; 86.50)}
+      Port: {id: 'R1:1', pos: (-30.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'R1:2', pos: (30.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'ok', pos: (530.00; 130.00), rect: (-54.50; -35.00; 109.00; 70.00)}
+      Owner: {file: 'pair-blocks.graphml'}
+      Port: {id: 'ok:anode', pos: (-50.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'ok:cathode', pos: (50.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'pc', pos: (-150.00; 110.00), rect: (-54.50; -35.00; 109.00; 70.00)}
+      Owner: {file: 'pair-blocks.graphml'}
+      Port (virtual): {name: 'USB', pos: (-50.00; 12.50)}
+    Element: {id: 'heater', pos: (530.00; 230.00), rect: (-54.50; -35.00; 109.00; 70.00)}
+      Port: {id: 'heater:anode', pos: (-50.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+      Port: {id: 'heater:cathode', pos: (50.00; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'gnd', pos: (652.00; 312.00), rect: (-16.50; -16.50; 33.00; 33.00)}
+      Port: {id: 'gnd:1', pos: (0.00; -12.00), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'screen', pos: (-90.00; 230.00), rect: (-64.50; -59.50; 129.00; 135.50)}
+      Owner: {file: 'pair-blocks.graphml'}
+      Port (virtual): {name: 'VCC', pos: (60.00; -13.00)}
+      Port (virtual): {name: 'GND', pos: (60.00; 4.00)}
+      Port: {id: 'screen:SDA', pos: (60.00; 21.00), rect: (-27.66; -8.50; 31.66; 17.00)}
+      Port: {id: 'screen:SCL', pos: (60.00; 38.00), rect: (-27.66; -8.50; 31.66; 17.00)}
+    Connection: {id: 'w1', pos: (0.00; 0.00), rect: (92.00; -20.00; 296.00; 65.50)}
+      Route: {points: [(100.00; 0.00), (100.00; -12.00), (368.00; -12.00), (368.00; 37.50), (380.00; 37.50)], drawn, net: 'uno.D4'}
+    Connection: {id: 'w2', pos: (0.00; 0.00), rect: (432.00; 29.50; 56.00; 21.00)}
+      Route: {points: [(440.00; 37.50), (468.00; 37.50), (468.00; 42.50), (480.00; 42.50)], drawn, net: 'lamp.anode'}
+    Connection: {id: 'w3', pos: (0.00; 0.00), rect: (572.00; 34.50; 88.00; 273.50)}
+      Route: {points: [(580.00; 42.50), (652.00; 42.50), (652.00; 300.00)], drawn, net: 'uno.GND'}
+    Connection: {id: 'w4', pos: (0.00; 0.00), rect: (152.00; -25.50; 336.00; 176.00)}
+      Route: {points: [(160.00; 0.00), (160.00; -17.50), (360.00; -17.50), (360.00; 142.50), (480.00; 142.50)], drawn, net: 'uno.D7'}
+    Connection: {id: 'w5', pos: (0.00; 0.00), rect: (572.00; 134.50; 88.00; 173.50)}
+      Route: {points: [(580.00; 142.50), (652.00; 142.50), (652.00; 300.00)], drawn, net: 'uno.GND', branches: [(652.00; 142.50)]}
+    Connection: {id: 'w6', pos: (0.00; 0.00), rect: (192.00; -33.50; 296.00; 284.00)}
+      Route: {points: [(200.00; 0.00), (200.00; -25.50), (352.00; -25.50), (352.00; 242.50), (480.00; 242.50)], drawn, net: 'uno.D9'}
+    Connection: {id: 'w7', pos: (0.00; 0.00), rect: (572.00; 234.50; 88.00; 73.50)}
+      Route: {points: [(580.00; 242.50), (652.00; 242.50), (652.00; 300.00)], drawn, net: 'uno.GND', branches: [(652.00; 242.50)]}
+    Connection: {id: 'screen:SDA-uno:A4', pos: (0.00; 0.00), rect: (-38.00; 232.00; 161.38; 28.00)}
+      Route: {points: [(-30.00; 251.00), (-12.00; 251.00), (-12.00; 252.00), (115.38; 252.00), (115.38; 240.00)], drawn, net: 'uno.A4'}
+    Connection: {id: 'screen:SCL-uno:A5', pos: (0.00; 0.00), rect: (-38.00; 232.00; 184.46; 44.00)}
+      Route: {points: [(-30.00; 268.00), (138.46; 268.00), (138.46; 240.00)], drawn, net: 'uno.A5'}

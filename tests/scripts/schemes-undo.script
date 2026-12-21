@@ -1,0 +1,6 @@
+# one undo step in each tab brings the rows back; the circuit as read
+sync-schemes
+undo
+switch 1
+undo
+sync-schemes dry-run

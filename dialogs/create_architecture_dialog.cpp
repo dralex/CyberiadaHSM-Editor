@@ -48,14 +48,28 @@ CreateArchitectureDialog::CreateArchitectureDialog(const QString& program, const
     QDialog(parent), m_program(program), m_project(project)
 {
     setWindowTitle(tr("Create Architecture"));
+    build(tr("Program:"), QString("%1  (%2)").arg(QFileInfo(program).fileName(), platform),
+          ImplicitArchitecture::defaultFile(program));
+}
+
+CreateArchitectureDialog::CreateArchitectureDialog(const QString& title, const QString& label, const QString& source,
+                                                   const QString& file, const QString& project, QWidget* parent):
+    QDialog(parent), m_program(source), m_project(project)
+{
+    setWindowTitle(title);
+    build(label, QFileInfo(source).fileName(), file);
+}
+
+void CreateArchitectureDialog::build(const QString& label, const QString& source, const QString& file)
+{
     QFormLayout* form = new QFormLayout(this);
-    QLabel* name = new QLabel(QString("%1  (%2)").arg(QFileInfo(program).fileName(), platform), this);
-    name->setToolTip(QDir::toNativeSeparators(program));
-    form->addRow(tr("Program:"), name);
+    QLabel* name = new QLabel(source, this);
+    name->setToolTip(QDir::toNativeSeparators(m_program));
+    form->addRow(label, name);
     QWidget* row = new QWidget(this);
     QHBoxLayout* layout = new QHBoxLayout(row);
     layout->setContentsMargins(0, 0, 0, 0);
-    m_file = new QLineEdit(QFileInfo(ImplicitArchitecture::defaultFile(program)).fileName(), row);
+    m_file = new QLineEdit(QFileInfo(file).fileName(), row);
     m_file->setObjectName("architectureFile");
     m_file->setMinimumWidth(m_file->fontMetrics().averageCharWidth() * LINE_CHARACTERS);
     layout->addWidget(m_file);

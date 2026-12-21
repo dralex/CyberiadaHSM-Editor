@@ -24,16 +24,12 @@
 #ifndef CYBERIADA_SYNC_DIALOG
 #define CYBERIADA_SYNC_DIALOG
 
-#include <QDialog>
-
 #include "sync_engine.h"
-
-class QPushButton;
-class QTreeWidget;
+#include "ticked_rows_dialog.h"
 
 // Project > Sync Configuration... (EDIT-PROJ-7): a tick a row; a row that cannot be applied has
 // none and tells the reason
-class SyncDialog: public QDialog {
+class SyncDialog: public TickedRowsDialog {
 Q_OBJECT
 public:
     enum Column { columnFile = 0, columnComponent, columnParameter, columnNow, columnNew, columnSource, columnCount };
@@ -42,17 +38,11 @@ public:
 
     // the ticked rows in their order
     QList<SyncRow>  chosen() const;
-    QTreeWidget*    table() const { return m_table; }
-
-private slots:
-    void            updateButtons();
 
 private:
-    void            fit();
+    static QList<Row> tableRows(const QList<SyncRow>& rows);
 
     QList<SyncRow>  m_rows;
-    QTreeWidget*    m_table;
-    QPushButton*    m_apply;
 };
 
 #endif

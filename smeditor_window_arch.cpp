@@ -60,6 +60,10 @@
 #include "project_files.h"
 #include "project_model.h"
 #include "project_root.h"
+#include "scheme_sync.h"
+#include "implicit_architecture.h"
+#include "dialogs/create_architecture_dialog.h"
+#include "dialogs/schemes_dialog.h"
 
 static const int ICON_SIZE = 24;
 static const double ICON_PEN = 2;
@@ -286,10 +290,160 @@ void CyberiadaSMEditorWindow::updateSchemeActions()
 {
     if (!actionOpenCircuit) return;
     const bool arch = current && current->model()->isArchitecture();
-    const bool block = arch && archSchemeOf(current->model()->rootDocument()) == ArchScheme::Block;
+    const bool saved = arch && !current->isImplicit() && !current->filePath().isEmpty();
+    const Cyberiada::Document* document = arch ? current->model()->rootDocument() : nullptr;
+    const bool block = arch && archSchemeOf(document) == ArchScheme::Block;
     const bool pair = arch && !archPairFile().isEmpty();
+    const bool refines = arch && !document->meta().get_string(ARCH_META_REFINES).empty();
     actionOpenCircuit->setEnabled(pair && block);
     actionOpenBlockDiagram->setEnabled(pair && !block);
+    actionSyncSchemes->setEnabled(pair);
+    actionCreateCircuit->setEnabled(saved && block && !pair);
+    actionCreateBlockDiagram->setEnabled(saved && !block && !refines && !current->model()->readOnly());
+}
+
+QList<SchemeRow> CyberiadaSMEditorWindow::schemeRows(QString* error)
+{
+    commitPendingEdit();
+    if (!current || current->isImplicit() || !current->model()->isArchitecture() || current->filePath().isEmpty()) {
+        *error = tr("the active tab is no saved architecture");
+        return QList<SchemeRow>();
+    }
+    const Cyberiada::Document* document = current->model()->rootDocument();
+    const bool block = archSchemeOf(document) == ArchScheme::Block;
+    const QString file = ProjectFiles::clean(current->filePath()), pair = archPairFile();
+    if (pair.isEmpty()) {
+        *error = block ? tr("no circuit refines this block diagram") : tr("the circuit refines no block diagram");
+        return QList<SchemeRow>();
+    }
+    const QString blocksFile = block ? file : pair, circuitFile = block ? pair : file;
+    ProjectFiles files = projectFiles();
+    const Cyberiada::Document* blocks = files.document(blocksFile, error);
+    const Cyberiada::Document* circuit = blocks ? files.document(circuitFile, error) : nullptr;
+    if (!circuit) return QList<SchemeRow>();
+    QList<SchemeRow> rows = SchemeSync(blocks, blocksFile, circuit, circuitFile).rows();
+    for (SchemeRow& r : rows) {
+        const CyberiadaSMEditorDocument* tab = findDocument(r.file, false);
+        const CyberiadaSMEditorDocument* other = r.toBlocks && r.kind == SchemeRow::newElement ? findDocument(r.other, false)
+                                                                                               : nullptr;
+        if (r.problem.isEmpty() && ((tab && tab->model()->readOnly()) || (other && other->model()->readOnly()))) {
+            r.problem = tr("the tab is read-only");
+        }
+    }
+    return rows;
+}
+
+bool CyberiadaSMEditorWindow::applySchemes(const QList<SchemeRow>& rows, QString* error)
+{
+    commitPendingEdit();
+    QPointer<EditorDocument> before(active);
+    QStringList problems;
+    for (const QString& file : SchemeSync::files(rows)) {
+        QString problem;
+        if (!openFile(file, &problem) || !current) {
+            problems << tr("Cannot open %1:\n%2").arg(file, problem);
+            continue;
+        }
+        SchemeSync::apply(current->model(), file, ArchElementItem::metrics(), rows, &problems);
+    }
+    // the tab it was asked in stays in front
+    if (before) setCurrentDocument(before.data());
+    if (!problems.isEmpty() && error) *error = problems.join('\n');
+    return problems.isEmpty();
+}
+
+bool CyberiadaSMEditorWindow::createScheme(ArchScheme scheme, const QString& file, bool link, QString* error,
+                                           QString* notice)
+{
+    commitPendingEdit();
+    if (!current || current->isImplicit() || !current->model()->isArchitecture()) {
+        *error = tr("the active tab is no architecture");
+        return false;
+    }
+    if (current->filePath().isEmpty()) {
+        *error = tr("Save the architecture first: the new file names it.");
+        return false;
+    }
+    CyberiadaSMEditorDocument* origin = current;
+    const QString source = ProjectFiles::clean(origin->filePath());
+    const Cyberiada::Document* document = origin->model()->rootDocument();
+    const ArchScheme own = archSchemeOf(document);
+    if (scheme == ArchScheme::Circuit && (own != ArchScheme::Block || !archPairFile().isEmpty())) {
+        *error = own != ArchScheme::Block ? tr("a circuit is made of a block diagram")
+                                         : tr("a circuit refines the block diagram already");
+        return false;
+    }
+    if (scheme == ArchScheme::Block && (own != ArchScheme::Circuit || !document->meta().get_string(ARCH_META_REFINES).empty() ||
+                                        origin->model()->readOnly())) {
+        *error = own != ArchScheme::Circuit ? tr("a block diagram is made of a circuit")
+                 : origin->model()->readOnly() ? tr("the circuit is read-only: it gets refines/")
+                                               : tr("the circuit refines a block diagram already");
+        return false;
+    }
+    const QString path = file.isEmpty() ? SchemeSync::defaultFile(source, scheme) : ProjectFiles::clean(file);
+    *error = ImplicitArchitecture::fileProblem(path);
+    if (!error->isEmpty()) return false;
+    CyberiadaSMModel model(nullptr);
+    QList<SchemeRow> rows;
+    QStringList problems;
+    const bool made = scheme == ArchScheme::Circuit
+        ? SchemeSync::createCircuit(&model, ArchElementItem::metrics(), document, source, path, error, &problems)
+        : SchemeSync::createBlockDiagram(&model, ArchElementItem::metrics(), document, source, path, &rows, error,
+                                         &problems);
+    if (!made) return false;
+    try {
+        model.saveAsDocument(path, Cyberiada::formatCyberiada10);
+    } catch (const Cyberiada::Exception& e) {
+        *error = tr("cannot write %1: %2").arg(QDir::toNativeSeparators(path), QString(e.str().c_str()));
+        return false;
+    }
+    // the file is there: what fails after it is a notice
+    if (scheme == ArchScheme::Block) SchemeSync::refineBy(origin->model(), ArchElementItem::metrics(), source, path, rows, &problems);
+    QString reason;
+    const QString name = QString::fromStdString(model.rootDocument()->get_name());
+    if (link && project().isValid() &&
+        !linkArchitecture(path, name, source, &reason, ProjectRole::architecture, scheme == ArchScheme::Circuit)) {
+        problems << tr("The link is not added to %1: %2").arg(PROJECT_FILE, reason);
+    }
+    *notice = problems.join('\n');
+    if (!openFile(path, error)) return false;
+    updateProject();
+    return true;
+}
+
+void CyberiadaSMEditorWindow::slotSyncSchemes()
+{
+    QString error;
+    const QList<SchemeRow> rows = schemeRows(&error);
+    if (!error.isEmpty()) {
+        QMessageBox::warning(this, tr("Sync Schemes"), error);
+        return;
+    }
+    if (rows.isEmpty()) {
+        QMessageBox::information(this, tr("Sync Schemes"), tr("The block diagram and the circuit agree."));
+        return;
+    }
+    SchemesDialog dialog(rows, this);
+    if (dialog.exec() != QDialog::Accepted) return;
+    if (!applySchemes(dialog.chosen(), &error)) QMessageBox::warning(this, tr("Sync Schemes"), error);
+}
+
+void CyberiadaSMEditorWindow::slotCreateScheme(ArchScheme scheme)
+{
+    commitPendingEdit();
+    if (!current) return;
+    const QString title = scheme == ArchScheme::Circuit ? tr("Create Circuit") : tr("Create Block Diagram");
+    if (current->filePath().isEmpty()) {
+        QMessageBox::information(this, title, tr("Save the architecture first: the new file names it."));
+        return;
+    }
+    const QString source = ProjectFiles::clean(current->filePath());
+    CreateArchitectureDialog dialog(title, scheme == ArchScheme::Circuit ? tr("Block diagram:") : tr("Circuit:"), source,
+                                    SchemeSync::defaultFile(source, scheme), project().folder(), this);
+    if (dialog.exec() != QDialog::Accepted) return;
+    QString error, notice;
+    if (!createScheme(scheme, dialog.file(), dialog.link(), &error, &notice)) QMessageBox::warning(this, title, error);
+    else if (!notice.isEmpty()) QMessageBox::warning(this, title, notice);
 }
 
 void CyberiadaSMEditorWindow::slotArchCircuit(const QString& element, const QStringList& ports, const QPointF& at)

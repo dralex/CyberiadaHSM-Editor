@@ -1,0 +1,2 @@
+# a file of its own, not linked
+create-circuit wired.graphml link=no

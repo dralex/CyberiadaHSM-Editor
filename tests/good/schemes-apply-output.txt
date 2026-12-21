@@ -1,0 +1,74 @@
+== schemes
+[x] pair-circuit.graphml screen (new): - -> lcd1602-i2c on A4, A5 (pair-blocks)
+[-] pair-circuit.graphml ok type: led -> button (anode is not of button)
+[x] pair-blocks.graphml heater (new): - -> led on D9 (pair-circuit)
+[ ] pair-blocks.graphml lamp.anode pin: uno.D2 -> uno.D4 (behind R1)
+== schemes
+[-] pair-circuit.graphml ok type: led -> button (anode is not of button)
+[ ] pair-blocks.graphml lamp.anode pin: uno.D2 -> uno.D4 (behind R1)
+== check
+[] error ARCH-17 the block diagram is refined by pair-circuit.graphml, pair-other.graphml
+pair-circuit.graphml: [lamp] error ARCH-18 lamp.anode is on uno.D4 here, on uno.D2 in the block diagram
+pair-circuit.graphml: [ok] error ARCH-18 ok is of the type 'led' here, of 'button' in the block diagram
+[l4] error ARCH-18 the data link pc.USB ── uno.USB is not in the circuit
+== tabs
+count: 2
+0 pair-blocks.graphml* arch active
+1 pair-circuit.graphml* arch
+== document
+LocalDocument: {Document: {id: '', name: 'The pair: the blocks', geometry format: qt, meta: {name: 'The pair: the blocks', platform: 'ArduinoUno', scheme: 'block', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The pair: the blocks
+
+platform/ ArduinoUno
+
+scheme/ block
+
+geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3'}, geometry: (150; 120; 300; 240), elements: {Port: {id: 'uno:D2', name: 'D2'}, Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:I2C', name: 'I2C'}, Port: {id: 'uno:USB', name: 'USB'}, Port: {id: 'uno:D9', name: 'D9'}}}, Element: {id: 'lamp', name: 'lamp', records: {'type': 'led', 'name': 'The lamp'}, geometry: (460; 40; 85; 85), elements: {Port: {id: 'lamp:anode', name: 'anode'}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'button'}, geometry: (460; 162.5; 85; 85), elements: {Port: {id: 'ok:1', name: '1'}}}, Element: {id: 'screen', name: 'screen', records: {'type': 'lcd1602-i2c', 'address': '0x27'}, geometry: (460; 280; 85; 85), elements: {Port: {id: 'screen:I2C', name: 'I2C'}}}, Element: {id: 'pc', name: 'pc', records: {'type': 'pc'}, geometry: (-160; 120; 85; 85), elements: {Port: {id: 'pc:USB', name: 'USB'}}}, Element: {id: 'heater', name: 'heater', records: {'type': 'led'}, geometry: (592.5; 242.5; 85; 85), elements: {Port: {id: 'heater:anode', name: 'anode'}}}, Connection: {id: 'l1', source: 'uno:D2', target: 'lamp:anode'}, Connection: {id: 'l2', source: 'uno:D7', target: 'ok:1'}, Connection: {id: 'l3', source: 'uno:I2C', target: 'screen:I2C'}, Connection: {id: 'l4', source: 'pc:USB', target: 'uno:USB'}, Connection: {id: 'heater:anode-uno:D9', source: 'heater:anode', target: 'uno:D9'}}}}, bounding rect: (216.25; 160; 837.5; 325)}, file: 'projects/pair/pair-blocks.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'uno', pos: (150.00; 120.00), rect: (-154.50; -124.50; 309.00; 249.00)}
+      Component: {id: 'led13', free, pos: (-89.28; -41.63)}
+      Component: {id: 'serial', free, pos: (6.53; -41.63)}
+      New Timer: {pos: (-60.41; -8.63)}
+      Port (virtual): {name: 'D0', pos: (-132.35; -120.00)}
+      Port (virtual): {name: 'D1', pos: (-114.71; -120.00)}
+      Port (virtual): {name: 'D3', pos: (-79.41; -120.00)}
+      Port (virtual): {name: 'D4', pos: (-61.76; -120.00)}
+      Port (virtual): {name: 'D5', pos: (-44.12; -120.00)}
+      Port (virtual): {name: 'D6', pos: (-26.47; -120.00)}
+      Port (virtual): {name: 'D8', pos: (8.82; -120.00)}
+      Port (virtual): {name: 'D10', pos: (44.12; -120.00)}
+      Port (virtual): {name: 'D11', pos: (61.76; -120.00)}
+      Port (virtual): {name: 'D12', pos: (79.41; -120.00)}
+      Port (virtual): {name: 'D13', pos: (97.06; -120.00)}
+      Port (virtual): {name: 'SPI', pos: (114.71; -120.00)}
+      Port (virtual): {name: 'UART', pos: (132.35; -120.00)}
+      Port (virtual): {name: 'A0', pos: (-112.50; 120.00)}
+      Port (virtual): {name: 'A1', pos: (-75.00; 120.00)}
+      Port (virtual): {name: 'A2', pos: (-37.50; 120.00)}
+      Port (virtual): {name: 'A3', pos: (0.00; 120.00)}
+      Port (virtual): {name: 'A4', pos: (37.50; 120.00)}
+      Port (virtual): {name: 'A5', pos: (75.00; 120.00)}
+      Port: {id: 'uno:D2', pos: (-97.06; -120.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D7', pos: (-8.82; -120.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:I2C', pos: (112.50; 120.00), rect: (-8.50; -27.66; 17.00; 31.66)}
+      Port: {id: 'uno:USB', pos: (-150.00; 0.00), rect: (-4.00; -8.50; 31.66; 17.00)}
+      Port: {id: 'uno:D9', pos: (26.47; -120.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+    Element: {id: 'lamp', pos: (460.00; 40.00), rect: (-47.00; -47.00; 94.00; 110.50)}
+      Port: {id: 'lamp:anode', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'ok', pos: (460.00; 162.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'ok:1', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'screen', pos: (460.00; 280.00), rect: (-47.00; -47.00; 123.00; 110.50)}
+      Port: {id: 'screen:I2C', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'pc', pos: (-160.00; 120.00), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'pc:USB', pos: (42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'heater', pos: (592.50; 242.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'heater:anode', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Connection: {id: 'l1', pos: (0.00; 0.00), rect: (44.94; -20.00; 380.56; 80.50)}
+      Route: {points: [(52.94; 0.00), (52.94; -12.00), (405.50; -12.00), (405.50; 52.50), (417.50; 52.50)], drawn, net: 'uno.D2'}
+    Connection: {id: 'l2', pos: (0.00; 0.00), rect: (133.18; -28.00; 292.32; 211.00)}
+      Route: {points: [(141.18; 0.00), (141.18; -20.00), (397.50; -20.00), (397.50; 175.00), (417.50; 175.00)], drawn, net: 'uno.D7'}
+    Connection: {id: 'l3', pos: (0.00; 0.00), rect: (254.50; 232.00; 171.00; 68.50)}
+      Route: {points: [(262.50; 240.00), (262.50; 292.50), (417.50; 292.50)], drawn, net: 'uno.I2C'}
+    Connection: {id: 'l4', pos: (0.00; 0.00), rect: (-125.50; 112.00; 133.50; 28.50)}
+      Route: {points: [(-117.50; 132.50), (-12.00; 132.50), (-12.00; 120.00), (0.00; 120.00)], drawn, data link, net: 'uno.USB'}
+    Connection: {id: 'heater:anode-uno:D9', pos: (0.00; 0.00), rect: (168.47; -36.00; 389.53; 299.00)}
+      Route: {points: [(550.00; 255.00), (514.50; 255.00), (514.50; -28.00), (176.47; -28.00), (176.47; 0.00)], drawn, net: 'uno.D9'}

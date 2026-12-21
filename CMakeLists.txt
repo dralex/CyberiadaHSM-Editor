@@ -218,6 +218,7 @@ add_library(CyberiadaEditorCore STATIC
   board_parts.h board_parts.cpp
   project_files.h project_files.cpp
   sync_engine.h sync_engine.cpp
+  scheme_sync.h scheme_sync.cpp
   record.h record.cpp
   record_store.h record_store.cpp
   recorder.h recorder.cpp
@@ -307,6 +308,8 @@ add_library(CyberiadaEditorCore STATIC
   dialogs/new_project_dialog.h dialogs/new_project_dialog.cpp
   dialogs/create_architecture_dialog.h dialogs/create_architecture_dialog.cpp
   dialogs/sync_dialog.h dialogs/sync_dialog.cpp
+  dialogs/ticked_rows_dialog.h dialogs/ticked_rows_dialog.cpp
+  dialogs/schemes_dialog.h dialogs/schemes_dialog.cpp
   dialogs/new_port_dialog.h dialogs/new_port_dialog.cpp
   dialogs/alias_dialog.h dialogs/alias_dialog.cpp
   dialogs/data_update_dialog.h dialogs/data_update_dialog.cpp

@@ -238,7 +238,7 @@ bool CyberiadaSMEditorWindow::createArchitecture(const QString& file, bool link,
 }
 
 bool CyberiadaSMEditorWindow::linkArchitecture(const QString& file, const QString& name, const QString& program,
-                                               QString* error)
+                                               QString* error, ProjectRole role, bool after)
 {
     const QDir folder(project().folder());
     if (!isInsideDirectory(file, folder.absolutePath())) {
@@ -256,8 +256,10 @@ bool CyberiadaSMEditorWindow::linkArchitecture(const QString& file, const QStrin
     const ProjectModel model = ProjectModel::parse(text->text(), folder.absolutePath());
     int entry = -1;
     for (int i = 0; i < model.entries().size() && entry < 0; i++) {
-        if (model.entries().at(i).role == ProjectRole::program && model.entries().at(i).file == program) entry = i;
+        if (model.entries().at(i).role == role && model.entries().at(i).file == program) entry = i;
     }
+    // before the next entry, after the last one
+    if (after && entry >= 0) entry = entry + 1 < model.entries().size() ? entry + 1 : -1;
     int position = 0;
     const QString item = model.linkItem(text->text(), projectLink(ProjectRole::architecture, name,
                                                                   folder.relativeFilePath(file)), entry, &position);

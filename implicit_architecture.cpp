@@ -155,7 +155,9 @@ bool ImplicitArchitecture::make(CyberiadaSMModel* model, const ArchMetrics& metr
     fill(&editor, boardId, platform);
     // grown to its texts: in the middle again
     if (!editor.move(boardId, centre, nullptr, error)) return false;
-    place(model, metrics, &editor, boardId);
+    QList<Beside> beside;
+    for (const Part& part : parts) beside << part;
+    place(model, metrics, &editor, boardId, beside);
     for (const Part& part : parts) {
         for (const QPair<QString, QString>& wire : part.wires) {
             ArchWireEnd from, to;
@@ -306,7 +308,7 @@ void ImplicitArchitecture::fill(ArchEditor* editor, const QString& board, const 
 }
 
 void ImplicitArchitecture::place(CyberiadaSMModel* model, const ArchMetrics& metrics, ArchEditor* editor,
-                                 const QString& board)
+                                 const QString& board, const QList<Beside>& parts)
 {
     struct Block {
         QString id;
@@ -320,8 +322,9 @@ void ImplicitArchitecture::place(CyberiadaSMModel* model, const ArchMetrics& met
     const ArchElementPlace* centre = layout.element(board);
     QMap<QString, QList<Block>> sides;
     QMap<QString, int> wires;
-    for (const Part& part : parts) {
+    for (const Beside& part : parts) {
         const ArchElementPlace* drawn = layout.element(part.id);
+        if (!drawn) continue;
         const ArchPortPlace* pin = part.wires.isEmpty() ? nullptr : layout.port(board, part.wires.first().second);
         Block block;
         block.id = part.id;

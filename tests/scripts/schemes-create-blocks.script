@@ -1,0 +1,6 @@
+# the block diagram of the box beside it, linked before its entry, opened; both checked
+create-block-diagram
+check
+switch 0
+check
+switch 1

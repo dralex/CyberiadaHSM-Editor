@@ -1,0 +1,4 @@
+# one undo step of the circuit: as read
+create-block-diagram
+switch 0
+undo

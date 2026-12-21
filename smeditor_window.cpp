@@ -308,6 +308,19 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
                 if (!pair.isEmpty() && !openFile(pair, &error)) QMessageBox::warning(this, tr("Open"), error);
             });
         }
+        actionSyncSchemes = new QAction(tr("Sync Schemes..."), this);
+        actionSyncSchemes->setObjectName("actionSyncSchemes");
+        actionCreateCircuit = new QAction(tr("Create Circuit..."), this);
+        actionCreateCircuit->setObjectName("actionCreateCircuit");
+        actionCreateBlockDiagram = new QAction(tr("Create Block Diagram..."), this);
+        actionCreateBlockDiagram->setObjectName("actionCreateBlockDiagram");
+        for (QAction* a : {actionSyncSchemes, actionCreateCircuit, actionCreateBlockDiagram}) {
+            menuDocument->insertAction(next, a);
+            a->setEnabled(false);
+        }
+        connect(actionSyncSchemes, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotSyncSchemes);
+        connect(actionCreateCircuit, &QAction::triggered, this, [this]() { slotCreateScheme(ArchScheme::Circuit); });
+        connect(actionCreateBlockDiagram, &QAction::triggered, this, [this]() { slotCreateScheme(ArchScheme::Block); });
         connect(menuDocument, &QMenu::aboutToShow, this, &CyberiadaSMEditorWindow::updateSchemeActions);
     }
     connect(actionCenterHorizontally, &QAction::triggered, this, [this]() { slotCenterElement(Qt::Horizontal); });

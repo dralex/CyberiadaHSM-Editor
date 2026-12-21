@@ -21,103 +21,48 @@
  *
  * ----------------------------------------------------------------------------- */
 
-#include <QDialogButtonBox>
 #include <QDir>
-#include <QHeaderView>
-#include <QPushButton>
-#include <QScrollBar>
-#include <QStyle>
-#include <QTreeWidget>
-#include <QVBoxLayout>
 
 #include "sync_dialog.h"
 
 // no value
 static const QString NO_VALUE = QString(QChar(0x2013));
-// the rows shown without a scroll bar
-static const int ROWS_SHOWN = 16;
-// the width of a value in characters, the rest is in the tooltip
-static const int VALUE_CHARACTERS = 32;
 
-SyncDialog::SyncDialog(const QList<SyncRow>& rows, QWidget* parent): QDialog(parent), m_rows(rows)
+SyncDialog::SyncDialog(const QList<SyncRow>& rows, QWidget* parent):
+    TickedRowsDialog("sync", tr("Sync Configuration"),
+                     QStringList() << tr("File") << tr("Component") << tr("Parameter") << tr("Now") << tr("New")
+                                   << tr("Source"),
+                     tr("Apply"), tableRows(rows), QList<int>() << columnNow << columnNew, parent),
+    m_rows(rows)
 {
-    setObjectName("syncDialog");
-    setWindowTitle(tr("Sync Configuration"));
-    QVBoxLayout* layout = new QVBoxLayout(this);
-    m_table = new QTreeWidget(this);
-    m_table->setObjectName("syncTable");
-    m_table->setRootIsDecorated(false);
-    m_table->setUniformRowHeights(true);
-    m_table->setAllColumnsShowFocus(true);
-    m_table->setHeaderLabels(QStringList() << tr("File") << tr("Component") << tr("Parameter") << tr("Now")
-                                           << tr("New") << tr("Source"));
+}
+
+QList<TickedRowsDialog::Row> SyncDialog::tableRows(const QList<SyncRow>& rows)
+{
+    QList<Row> table;
     QString file;
-    for (const SyncRow& r : m_rows) {
-        QTreeWidgetItem* item = new QTreeWidgetItem(m_table);
+    for (const SyncRow& r : rows) {
+        Row row;
         // the file once, above its rows
-        if (r.file() != file) item->setText(columnFile, r.label);
+        row.cells << (r.file() != file ? r.label : QString()) << r.component << r.parameterText()
+                  << (r.now.isEmpty() ? NO_VALUE : r.now) << (r.next.isEmpty() ? NO_VALUE : r.next)
+                  << (r.problem.isEmpty() ? r.source : r.problem);
         file = r.file();
-        item->setText(columnComponent, r.component);
-        item->setText(columnParameter, r.parameterText());
-        item->setText(columnNow, r.now.isEmpty() ? NO_VALUE : r.now);
-        item->setText(columnNew, r.next.isEmpty() ? NO_VALUE : r.next);
-        item->setText(columnSource, r.problem.isEmpty() ? r.source : r.problem);
-        if (r.problem.isEmpty()) {
-            item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
-            item->setCheckState(columnFile, r.ticked() ? Qt::Checked : Qt::Unchecked);
-        } else {
-            item->setFlags(item->flags() & ~Qt::ItemIsUserCheckable);
-            item->setIcon(columnFile, style()->standardIcon(QStyle::SP_MessageBoxWarning));
-        }
+        row.applicable = r.problem.isEmpty();
+        row.ticked = r.ticked();
         QStringList tip;
         tip << QDir::toNativeSeparators(r.file()) << r.message() << tr("From %1").arg(r.origin);
         if (!r.source.isEmpty()) tip << r.source;
         for (const QPair<QString, QString>& value : r.values) tip << value.first + "/ " + value.second;
-        for (int c = 0; c < columnCount; c++) item->setToolTip(c, tip.join('\n'));
+        row.tip = tip.join('\n');
+        table << row;
     }
-    layout->addWidget(m_table);
-    QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, this);
-    m_apply = buttons->addButton(tr("Apply"), QDialogButtonBox::AcceptRole);
-    m_apply->setObjectName("syncApply");
-    m_apply->setDefault(true);
-    layout->addWidget(buttons);
-    connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
-    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-    connect(m_table, &QTreeWidget::itemChanged, this, &SyncDialog::updateButtons);
-    fit();
-    updateButtons();
-}
-
-void SyncDialog::fit()
-{
-    const int character = m_table->fontMetrics().averageCharWidth();
-    const int most = character * VALUE_CHARACTERS;
-    int width = 0;
-    for (int c = 0; c < columnCount; c++) {
-        m_table->resizeColumnToContents(c);
-        const int wide = m_table->columnWidth(c) + character;
-        m_table->setColumnWidth(c, c == columnNow || c == columnNew ? qMin(wide, most) : wide);
-        width += m_table->columnWidth(c);
-    }
-    const int row = m_rows.isEmpty() ? 0 : m_table->visualItemRect(m_table->topLevelItem(0)).height();
-    const int frame = 2 * m_table->frameWidth();
-    m_table->setMinimumHeight(m_table->header()->sizeHint().height() + frame + row * qMin(m_rows.size(), ROWS_SHOWN));
-    width += frame + m_table->verticalScrollBar()->sizeHint().width();
-    resize(width + layout()->contentsMargins().left() + layout()->contentsMargins().right(), sizeHint().height());
+    return table;
 }
 
 QList<SyncRow> SyncDialog::chosen() const
 {
     QList<SyncRow> rows;
-    for (int i = 0; i < m_rows.size(); i++) {
-        if (m_rows.at(i).problem.isEmpty() && m_table->topLevelItem(i)->checkState(columnFile) == Qt::Checked) {
-            rows << m_rows.at(i);
-        }
-    }
+    for (int i : chosenRows()) rows << m_rows.at(i);
     return rows;
-}
-
-void SyncDialog::updateButtons()
-{
-    m_apply->setEnabled(!chosen().isEmpty());
 }

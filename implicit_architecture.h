@@ -65,14 +65,21 @@ public:
               const QString& file, const QString& run, QString* error);
     const QList<Missing>& missing() const { return m_missing; }
 
-private:
-    struct Part {
+    // a part placed beside a board: a port of it to a pin of the board
+    struct Beside {
         QString     id;
+        QList<QPair<QString, QString>> wires;
+    };
+    // the parts in rows and columns round the board, each at the side of its first pin (Sync
+    // Schemes... and Create Circuit... too)
+    static void place(CyberiadaSMModel* model, const ArchMetrics& metrics, ArchEditor* editor, const QString& board,
+                      const QList<Beside>& parts);
+
+private:
+    struct Part: Beside {
         QString     type;
         QString     title;
         NamedValues parameters;
-        // a port of the part to a pin of the board
-        QList<QPair<QString, QString>> wires;
     };
 
     void read(const PlatformDescription& platform, const ElementDefinition& board,
@@ -80,8 +87,6 @@ private:
     void readPart(const PlatformDescription& platform, const ElementDefinition& board,
                   const PlatformComponent& driver, const ProgramComponent& component);
     void fill(ArchEditor* editor, const QString& board, const PlatformDescription& platform);
-    // the parts in rows and columns round the board, each at the side of its first pin
-    void place(CyberiadaSMModel* model, const ArchMetrics& metrics, ArchEditor* editor, const QString& board);
 
     QList<Part>    parts;
     // the built-ins, the timers and the ports of the board

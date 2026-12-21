@@ -45,6 +45,7 @@
 #include "record_list.h"
 #include "record_request.h"
 
+struct SchemeRow;
 class QToolBar;
 class QImage;
 class QComboBox;
@@ -272,6 +273,13 @@ public:
     // the implicit view of the active program written to the file, the default one when empty,
     // linked in the project and opened; notice: the link was not added
     bool                    createArchitecture(const QString& file, bool link, QString* error, QString* notice);
+    // Sync Schemes... of the active block diagram or circuit and the other file of its pair (EDIT-ARCH-41)
+    QList<SchemeRow>        schemeRows(QString* error);
+    bool                    applySchemes(const QList<SchemeRow>& rows, QString* error);
+    // Create Circuit... and Create Block Diagram... of the active architecture (EDIT-ARCH-42): file empty
+    // for the default one; notice: what failed once the file is written
+    bool                    createScheme(ArchScheme scheme, const QString& file, bool link, QString* error,
+                                         QString* notice);
     // the bar above an implicit view
     ImplicitBar*            implicitBar() const { return m_implicitBar; }
     // what Sync Configuration... changes in the programs of the project (EDIT-PROJ-7)
@@ -802,6 +810,9 @@ private:
     QAction*                actionCreateArchitecture = nullptr;
     QAction*                actionOpenCircuit = nullptr;
     QAction*                actionOpenBlockDiagram = nullptr;
+    QAction*                actionSyncSchemes = nullptr;
+    QAction*                actionCreateCircuit = nullptr;
+    QAction*                actionCreateBlockDiagram = nullptr;
     QAction*                actionUpdateData = nullptr;
     QAction*                actionSyncConfiguration = nullptr;
     QAction*                actionRecords = nullptr;
@@ -813,8 +824,10 @@ private:
     // the architecture of the project that runs the program; empty for none
     QString                 architectureOf(const QString& program) const;
     bool                    showImplicit(const ActiveProgram& program, QString* error);
+    // the link before the entry of the file of the role, after it when told (an entry of a pair)
     bool                    linkArchitecture(const QString& file, const QString& name, const QString& program,
-                                             QString* error);
+                                             QString* error, ProjectRole role = ProjectRole::program,
+                                             bool after = false);
     void                    updateArchitectureActions();
     void                    updateImplicitBar();
     void                    slotProjectArchitecture();
@@ -1016,6 +1029,8 @@ private:
     void slotArchEditRefused(const QString& reason);
     // Document > Open the Circuit and Open the Block Diagram, greyed without the other file
     void updateSchemeActions();
+    void slotSyncSchemes();
+    void slotCreateScheme(ArchScheme scheme);
     // a line of a block diagram: the circuit with the parts the net of the ports passes selected,
     // with its wires when there are none
     void slotArchCircuit(const QString& element, const QStringList& ports, const QPointF& at);

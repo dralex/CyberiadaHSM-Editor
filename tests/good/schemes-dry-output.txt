@@ -1,0 +1,14 @@
+== schemes
+[x] pair-circuit.graphml screen (new): - -> lcd1602-i2c on A4, A5 (pair-blocks)
+[-] pair-circuit.graphml ok type: led -> button (anode is not of button)
+[x] pair-blocks.graphml heater (new): - -> led on D9 (pair-circuit)
+[ ] pair-blocks.graphml lamp.anode pin: uno.D2 -> uno.D4 (behind R1)
+== schemes
+[x] pair-circuit.graphml screen (new): - -> lcd1602-i2c on A4, A5 (pair-blocks)
+[-] pair-circuit.graphml ok type: led -> button (anode is not of button)
+[x] pair-blocks.graphml heater (new): - -> led on D9 (pair-circuit)
+[ ] pair-blocks.graphml lamp.anode pin: uno.D2 -> uno.D4 (behind R1)
+== tabs
+count: 2
+0 pair-blocks.graphml arch
+1 pair-circuit.graphml arch active

@@ -1170,6 +1170,81 @@ foreach(case param title run part timer meta self)
   add_arch_parts_test(circuit ${case}-reject ${_circuit} none)
 endforeach()
 
+# Sync Schemes..., Create Circuit... and Create Block Diagram... (EDIT-ARCH-41, EDIT-ARCH-42): DUMP the
+# active tab, PROJECT the overview, SEED the src>dst files of a fresh work dir (the tests write there)
+function(add_schemes_test name input)
+  cmake_parse_arguments(SCHEMES "DUMP;PROJECT" "" "SEED" ${ARGN})
+  set(_work ${CMAKE_CURRENT_BINARY_DIR}/schemes-${name})
+  set(_where -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR})
+  if(SCHEMES_SEED)
+    set(_seeds)
+    foreach(_pair ${SCHEMES_SEED})
+      string(REPLACE ">" ";" _ends "${_pair}")
+      list(GET _ends 0 _src)
+      list(GET _ends 1 _dst)
+      list(APPEND _seeds "${CMAKE_CURRENT_SOURCE_DIR}/${_src}>${_work}/${_dst}")
+    endforeach()
+    string(REPLACE ";" "|" _seeds "${_seeds}")
+    set(_where -DWORKDIR=${_work} -DCLEAN_DIR=${_work} "-DSEED=${_seeds}")
+  endif()
+  set(_dump -DNO_DUMP=1)
+  if(SCHEMES_DUMP)
+    set(_dump)
+  endif()
+  if(SCHEMES_PROJECT)
+    list(APPEND _dump -DDUMP_PROJECT=1)
+  endif()
+  if(name MATCHES "reject$")
+    set(_result -DEXPECTED=4)
+  else()
+    set(_result -DEXPECTED=0 -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/schemes-${name}.out
+                -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/schemes-${name}-output.txt)
+  endif()
+  add_test(NAME schemes-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${input}
+      -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scripts/schemes-${name}.script
+      -DELEMENT_PATH=${CMAKE_CURRENT_SOURCE_DIR}/../elements
+      -DPLATFORM_PATH=${CMAKE_CURRENT_SOURCE_DIR}/platforms/good
+      -DDUMP_TABS=1
+      ${_dump}
+      ${_where}
+      ${_result}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(schemes-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+# the rows of a pair from either file, applied to both tabs, undone, of a read-only tab; a pair that
+# agrees; the refusals
+set(_pair projects/pair/pair-blocks.graphml)
+add_schemes_test(dry ${_pair})
+add_schemes_test(apply ${_pair} DUMP)
+add_schemes_test(apply-circuit ${_pair} DUMP)
+add_schemes_test(undo ${_pair} DUMP)
+add_schemes_test(read-only ${_pair})
+add_schemes_test(agree projects/blocks/box-blocks.graphml)
+add_schemes_test(none-reject projects/blocks/faulty-blocks.graphml)
+add_schemes_test(argument-reject ${_pair})
+# a circuit of a block diagram and a block diagram of a circuit, in a project seeded from the
+# examples: linked, the circuit the other gets, undone, not linked; the refusals
+set(_seed projects/schemes/CYBERIADA.md>CYBERIADA.md projects/sync/box-arch.graphml>box-arch.graphml
+          projects/sync/box.graphml>box.graphml projects/pair/pair-blocks.graphml>lamp-blocks.graphml)
+set(_box projects/blocks/box-blocks.graphml>box-blocks.graphml
+         projects/blocks/box-circuit.graphml>box-circuit.graphml)
+add_schemes_test(create-circuit lamp-blocks.graphml SEED ${_seed} DUMP PROJECT)
+add_schemes_test(create-blocks box-arch.graphml SEED ${_seed} DUMP PROJECT)
+add_schemes_test(create-blocks-circuit box-arch.graphml SEED ${_seed} DUMP)
+add_schemes_test(create-undo box-arch.graphml SEED ${_seed} DUMP)
+add_schemes_test(create-named lamp-blocks.graphml SEED ${_seed} PROJECT)
+add_schemes_test(create-exists-reject lamp-blocks.graphml SEED ${_seed})
+add_schemes_test(create-scheme-reject box-arch.graphml SEED ${_seed})
+add_schemes_test(create-unsaved-reject lamp-blocks.graphml SEED ${_seed})
+add_schemes_test(create-refined-reject box-blocks.graphml SEED ${_box})
+add_schemes_test(create-refines-reject box-circuit.graphml SEED ${_box})
+
 foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard
         rewire rewire-itself route delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire
         subject)
@@ -2384,7 +2459,7 @@ function(_cyb_test_area name out)
   string(REGEX REPLACE "^strict-" "" base "${base}")
   string(REGEX REPLACE "-.*$" "" tok "${base}")
   set(area core)
-  if(tok MATCHES "^(arch|implicit)$")
+  if(tok MATCHES "^(arch|implicit|schemes)$")
     set(area arch)
   elseif(tok MATCHES "^(data|quantities)$")
     set(area data)

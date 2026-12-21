@@ -1,0 +1,6 @@
+# the circuit of the lamp beside it, linked after its entry, opened; both checked (EDIT-ARCH-42)
+create-circuit
+check
+switch 0
+check
+switch 1

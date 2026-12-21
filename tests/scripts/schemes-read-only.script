@@ -1,0 +1,5 @@
+# the rows of a read-only tab cannot be applied
+open projects/pair/pair-circuit.graphml
+read-only on
+switch 0
+sync-schemes dry-run

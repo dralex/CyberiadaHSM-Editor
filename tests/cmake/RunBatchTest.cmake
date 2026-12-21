@@ -8,7 +8,7 @@
 # the plugin cases: PLUGIN_PATH and PLUGIN_PARAMS ('|'-separated), PLUGIN,
 # LIST_PLUGINS, DUMP_PLUGIN, DUMP_SESSION and SESSION_SCRIPT (a plugin session),
 # NO_DUMP (stdout without --dump), CLEAN_DIR (a fresh
-# work dir), SEED (src>dst copies before the run), MARKERS (directories made before
+# work dir), SEED (src>dst copies before the run, several by |), MARKERS (directories made before
 # the run, '|'-separated), FORBID (absent from the output), SVG_METADATA (--svg-metadata),
 # IMAGE_CONTAINS (the '|'-separated texts the exported image holds); the git cases:
 # GIT (the program), GIT_SETUP (the steps that make the repository in CLEAN_DIR, see
@@ -176,10 +176,13 @@ if(DEFINED GIT_SETUP)
   endforeach()
 endif()
 if(DEFINED SEED)
-  string(REPLACE ">" ";" _seed "${SEED}")
-  list(GET _seed 0 _seed_src)
-  list(GET _seed 1 _seed_dst)
-  configure_file(${_seed_src} ${_seed_dst} COPYONLY)
+  string(REPLACE "|" ";" _seeds "${SEED}")
+  foreach(_pair ${_seeds})
+    string(REPLACE ">" ";" _seed "${_pair}")
+    list(GET _seed 0 _seed_src)
+    list(GET _seed 1 _seed_dst)
+    configure_file(${_seed_src} ${_seed_dst} COPYONLY)
+  endforeach()
 endif()
 if(DEFINED MARKERS)
   string(REPLACE "|" ";" _markers "${MARKERS}")

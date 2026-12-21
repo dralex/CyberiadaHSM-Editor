@@ -1,0 +1,13 @@
+== tabs
+count: 2
+0 lamp-blocks.graphml arch
+1 wired.graphml arch active
+== project
+project schemes-create-named "The schemes"
+architecture box-arch.graphml 6:3 "The box"
+  description "a circuit with no block diagram yet"
+architecture lamp-blocks.graphml 7:3 "The lamp"
+  description "a block diagram with no circuit yet"
+program box.graphml 8:3 "The game"
+  description "run by the box"
+sync box.graphml 9
