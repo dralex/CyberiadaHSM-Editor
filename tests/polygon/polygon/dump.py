@@ -409,6 +409,9 @@ BOARD_PART_LINE = re.compile(
     r"^( *)(Component|Timer|New Timer|Port \(board\)): \{(?:id: '(.*?)')?.*\}$")
 # a sub-architecture block's reference summary (its name/level/ports, or {none})
 REFERENCE_LINE = re.compile(r"^( *)Reference: \{(.*)\}$")
+# a circuit element's block-diagram owner: the paired block file it refines, and the
+# owning block's title when one is known (EDIT-ARCH-17/39)
+OWNER_LINE = re.compile(r"^( *)Owner: \{(.*)\}$")
 POINT_RE = re.compile(r"\(([^;]+); ([^)]+)\)")
 
 
@@ -449,6 +452,7 @@ class SceneItem:
     program: tuple = None                            # (program, (iconx, icony))
     routes: list = field(default_factory=list)       # list of point lists
     reference: str = None                            # a sub-architecture summary body
+    owner_ref: str = None                            # a circuit element's block-diagram owner body
 
     @property
     def origin(self):
@@ -548,6 +552,13 @@ def parse_scene(text):
             owner = [i for i in stack if i.depth == len(indent) // 2 - 1]
             if owner:
                 owner[-1].reference = body
+            continue
+        own = OWNER_LINE.match(line)
+        if own:
+            indent, body = own.groups()
+            owner = [i for i in stack if i.depth == len(indent) // 2 - 1]
+            if owner:
+                owner[-1].owner_ref = body
             continue
         match = SCENE_LINE.match(line)
         if not match:
