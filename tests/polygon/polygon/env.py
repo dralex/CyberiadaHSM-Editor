@@ -89,6 +89,14 @@ class Env:
         return self.root / "elements"
 
     @property
+    def platforms(self):
+        """The platform descriptions a project's programs and architecture resolve
+        against (--platform-path): the good fixtures the editor ships for its own
+        context tests. Without them a program has no described platform and the
+        == context join is empty, so the seam law has nothing to check."""
+        return self.tests / "platforms" / "good"
+
+    @property
     def polygon(self):
         return self.tests / "polygon"
 

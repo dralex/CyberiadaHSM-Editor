@@ -323,3 +323,58 @@ class DataSectionTest(unittest.TestCase):
         self.assertIsNone(D.compare_data(text, flipped))
         changed = text.replace("4.883 ± 0.005", "9.999 ± 0.005")
         self.assertIsNotNone(D.compare_data(text, changed))
+
+
+class ContextSectionTest(unittest.TestCase):
+    """The == context join (--dump-context): the described platform, the declared
+    members with their usage, the resolved aliases and the unknown references."""
+
+    def context(self):
+        return D.parse_dump((GOOD / "interface-context-output.txt").read_text()).context
+
+    def test_platform_and_members(self):
+        ctx = self.context()
+        self.assertTrue(ctx.readable)
+        self.assertEqual((ctx.platform, ctx.language), ("ArduinoUno", "C"))
+        # a declared member carries its owner and (when fired) a uses count
+        members = [(r.owner, r.name, r.uses) for r in ctx.refs if r.kind in ("event", "method")]
+        self.assertTrue(any(owner and name for owner, name, _ in members))
+
+    def test_resolved_aliases(self):
+        ctx = self.context()
+        aliases = {r.name: r.target for r in ctx.refs if r.kind == "alias"}
+        self.assertEqual(aliases.get("START"), "ok.CLICK")
+        self.assertEqual(aliases.get("MEASURE"), "blink.ELAPSED")
+
+    def test_used_unknown_reference(self):
+        ctx = self.context()
+        used = [(r.name, r.target, r.uses) for r in ctx.used_unknowns()]
+        self.assertIn(("TIMER_ELAPSE", "TIMER_ELAPSED", 1), used)
+
+    def test_none_context_is_not_readable(self):
+        ctx = D.parse_context("(none)")
+        self.assertFalse(ctx.readable)
+        self.assertEqual(ctx.refs, [])
+
+
+class CheckSectionTest(unittest.TestCase):
+    """The == check findings (the `check` verb / F7): node, severity, rule,
+    message, and an optional file locus; `none` is a clean project."""
+
+    def test_node_prefixed_findings(self):
+        d = D.parse_dump((GOOD / "check-aliases-output.txt").read_text())
+        self.assertTrue(all(f.severity in ("error", "warning", "info") for f in d.check))
+        self.assertTrue(any(f.rule == "PROG-5" and f.node == "c3" for f in d.check))
+        self.assertTrue(any(f.severity == "warning" for f in d.check))
+
+    def test_file_prefixed_findings(self):
+        d = D.parse_dump((GOOD / "check-data-ontology-output.txt").read_text())
+        located = [f for f in d.check if f.file]
+        self.assertTrue(located)
+        self.assertTrue(any(f.file.startswith("values.json:") and f.rule.startswith("DATA-")
+                            for f in located))
+
+    def test_clean_project(self):
+        self.assertEqual(D.parse_check("none"), [])
+        d = D.parse_dump((GOOD / "check-circuit-output.txt").read_text())
+        self.assertEqual(d.check, [])

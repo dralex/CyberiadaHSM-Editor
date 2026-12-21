@@ -1134,6 +1134,14 @@ class Dump:
     # the == data / == properties sections (EDIT-DATA-9..13): the active data
     # description's table and its format + stores, or None when not a data tab
     data: "DataTable" = None
+    # the == context section (--dump-context): what the active program or the
+    # programs of the active architecture see of their platform - the modules and
+    # instances a trigger/action resolves against, and the program's aliases and
+    # the references that resolve to nothing. None when the section was not dumped.
+    context: "Context" = None
+    # the == check section (the `check` batch verb, F7): the editor's own project
+    # findings. None when not driven; [] when driven and the project is clean.
+    check: list = None
 
     def scene_items(self):
         return {item.id: item for root in self.scene for item in root.walk()}
@@ -1358,6 +1366,150 @@ def compare_data(first_text, second_text):
     return "the data tables differ"
 
 
+# --- the cross-part seam sections (== context, == check) ---------------------
+# The editor joins a project's parts: a program's triggers and actions resolve
+# against the components its architecture declares on a described platform, a
+# data description against its ontology and programs. --dump-context prints the
+# resolved join (the modules/instances and their members, the program aliases and
+# the references that resolve to nothing); the `check` verb prints the editor's
+# own findings over the whole project. These are what a seam law and a seam
+# oracle read.
+
+
+@dataclass
+class ContextRef:
+    """One row of the == context join: a declared interface member
+    (event/method/typed) of an owning module/instance/builtin, a program event
+    `alias` and what it resolves to, or an `unknown` reference the editor could
+    resolve to nothing (its `nearest=` suggestion kept in target). uses is how
+    many of the program's triggers/actions fire it (0 when the row carries no
+    uses= count)."""
+    name: str                 # the symbol the row names
+    kind: str                 # event | method | typed | alias | unknown
+    owner: str = ""           # the module/instance/builtin of a member ("" for a program row)
+    target: str = ""          # an alias's resolved target, or an unknown's nearest= suggestion
+    uses: int = 0
+
+
+@dataclass
+class Context:
+    """The == context section. readable is False (the body is just `(none)`) when
+    the active document has no described platform - then there is no join to make
+    and a seam law no-ops."""
+    readable: bool = False
+    platform: str = ""
+    language: str = ""
+    refs: list = field(default_factory=list)   # ContextRef rows, in dump order
+
+    def unknowns(self):
+        return [r for r in self.refs if r.kind == "unknown"]
+
+    def used_unknowns(self):
+        """The references that resolve to nothing yet a trigger/action fires: a
+        broken program<->architecture connection (a declared-but-unused member or
+        an unused alias is not one)."""
+        return [r for r in self.refs if r.kind == "unknown" and r.uses > 0]
+
+
+@dataclass
+class CheckFinding:
+    """One line of the == check section (F7 / the `check` verb): the editor's own
+    project finding, `[<node>] <severity> <rule> <message>`, optionally prefixed
+    by a `<file>[:line[:col]]: ` locus."""
+    severity: str             # error | warning | info
+    rule: str
+    message: str
+    node: str = ""
+    file: str = ""
+
+
+_CONTEXT_USES = re.compile(r"\s+uses=(\d+)\s*$")
+_CONTEXT_NEAREST = re.compile(r"\bnearest=(\S+)")
+_CHECK_LINE = re.compile(
+    r"^(?:(?P<file>[^\[]+?): )?\[(?P<node>[^\]]*)\]\s+"
+    r"(?P<sev>error|warning|info)\s+(?P<rule>\S+)\s+(?P<msg>.*)$")
+
+
+def _split_uses(body):
+    """(the row body without its trailing uses=N, the count) - 0 when absent."""
+    m = _CONTEXT_USES.search(body)
+    if m:
+        return body[:m.start()].rstrip(), int(m.group(1))
+    return body, 0
+
+
+def parse_context(text):
+    """The == context join. `platform <id> <language>`, then the declared modules
+    and instances with their indented `event`/`method`/`typed` members, then the
+    program's `alias <event> <target>` and `unknown <name> nearest=<suggestion>`
+    rows; each member/alias/unknown may carry a trailing `uses=N`. `(none)` means
+    no described platform."""
+    ctx = Context()
+    owner = ""
+    for raw in text.splitlines():
+        if not raw.strip():
+            continue
+        stripped = raw.strip()
+        if stripped == "(none)":
+            ctx.readable = False
+            continue
+        indent = _indent(raw)
+        if indent == 0:
+            head = stripped.split(None, 1)
+            key = head[0]
+            rest = head[1] if len(head) > 1 else ""
+            if key == "platform":
+                ctx.readable = True
+                words = rest.split()
+                ctx.platform = words[0] if words else ""
+                ctx.language = words[1] if len(words) > 1 else ""
+                owner = ""
+            elif key in ("module", "builtin", "instance"):
+                owner = rest.split()[0] if rest.split() else ""
+            elif key == "machine":
+                owner = ""
+            elif key == "alias":
+                body, uses = _split_uses(rest)
+                parts = body.split(None, 1)
+                ctx.refs.append(ContextRef(name=parts[0] if parts else "", kind="alias",
+                                           target=parts[1] if len(parts) > 1 else "", uses=uses))
+            elif key == "unknown":
+                body, uses = _split_uses(rest)
+                near = _CONTEXT_NEAREST.search(body)
+                nearest = near.group(1) if near else ""
+                if near:
+                    body = (body[:near.start()] + body[near.end():]).strip()
+                parts = body.split()
+                ctx.refs.append(ContextRef(name=parts[0] if parts else "", kind="unknown",
+                                           target=nearest, uses=uses))
+        else:
+            body, uses = _split_uses(stripped)
+            parts = body.split(None, 1)
+            kind = parts[0] if parts else ""
+            if kind in ("event", "method", "typed"):
+                ctx.refs.append(ContextRef(name=parts[1] if len(parts) > 1 else "",
+                                           kind=kind, owner=owner, uses=uses))
+    return ctx
+
+
+def parse_check(text):
+    """The == check findings. `none` is a clean project (an empty list). A line
+    the grammar does not match is kept as a bare finding, never dropped."""
+    findings = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s or s == "none":
+            continue
+        m = _CHECK_LINE.match(s)
+        if m:
+            findings.append(CheckFinding(severity=m.group("sev"), rule=m.group("rule"),
+                                         message=m.group("msg"), node=m.group("node"),
+                                         file=(m.group("file") or "").strip()))
+        else:
+            findings.append(CheckFinding(severity="", rule="", message=s))
+    return findings
+
+
 def parse_dump(text):
     parts = sections(text)
     dump = Dump(text=text)
@@ -1388,6 +1540,10 @@ def parse_dump(text):
         if dump.data is None:
             dump.data = DataTable()
         parse_properties(parts["properties"], dump.data)
+    if "context" in parts:
+        dump.context = parse_context(parts["context"])
+    if "check" in parts:
+        dump.check = parse_check(parts["check"])
     if dump.document is not None:
         _to_scene_frame(dump)
     return dump

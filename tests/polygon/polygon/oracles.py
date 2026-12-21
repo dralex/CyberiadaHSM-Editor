@@ -127,11 +127,24 @@ class Round:
         self.is_data = self._is_data(self.start)
         if self.is_data:
             self.start = self._stage_project(self.start)
+        # a document in a project (a CYBERIADA.md beside it) resolves its programs,
+        # architecture, platform and ontology against that project (EDIT-PROJ); the
+        # staged data copy keeps its CYBERIADA.md, so this holds after staging too
+        self.has_project = (self.start.parent / "CYBERIADA.md").exists()
+        self._graphml_or_data = self._is_graphml_or_data()
         # an architecture document (and a data description, for its `from`) resolves
-        # block types through the element library; detect it from the start file and
-        # point every run (the main run and the reopen/strict/undo reruns) at the
-        # shipped library, so the types stay known on a reopen and new-element works
+        # block types through the element library; a program in a project resolves
+        # its architecture siblings the same way. point every run (the main run and
+        # the reopen/strict/undo reruns) at the shipped library so the types stay
+        # known on a reopen and new-element works
         self.element_path = self._element_path()
+        # a program (or the programs of an architecture) in a project resolves its
+        # described platform through the platform descriptions; with one, the
+        # == context join is non-empty and the seam law can read it. ride it and the
+        # section on every rerun so a reopen resolves the references the same way
+        self.platform_path = (self.env.platforms if self.has_project and self._graphml_or_data
+                              else None)
+        self.context = self.has_project and self._graphml_or_data
 
     @staticmethod
     def _is_data(path):
@@ -140,6 +153,13 @@ class Round:
         except OSError:
             return False
         return '"format"' in head and "Cyberiada-Data" in head
+
+    def _is_graphml_or_data(self):
+        try:
+            head = self.start.read_text(errors="replace")
+        except OSError:
+            return False
+        return "Cyberiada-GraphML" in head or "Cyberiada-Data" in head
 
     def _stage_project(self, start):
         project = self.workdir / "project"
@@ -156,13 +176,19 @@ class Round:
             head = self.start.read_text(errors="replace")
         except OSError:
             return None
-        arch = "Cyberiada-GraphML-Architecture" in head or "Cyberiada-Data" in head
-        return self.env.elements if arch else None
+        if "Cyberiada-GraphML-Architecture" in head or "Cyberiada-Data" in head:
+            return self.env.elements
+        # a program in a project resolves the component types of its architecture
+        if self.has_project and "Cyberiada-GraphML" in head:
+            return self.env.elements
+        return None
 
     def run(self, script_text, name, **options):
         script = runner.write_script(self.workdir / (name + ".script"), script_text)
         options.setdefault("text", self.text)
         options.setdefault("element_path", self.element_path)
+        options.setdefault("platform_path", self.platform_path)
+        options.setdefault("context", self.context)
         return runner.run(self.env, self.start, script=script, timeout=self.config.timeout,
                           workdir=self.workdir, **options)
 
@@ -175,7 +201,8 @@ class Round:
             else:
                 self._start_dump = runner.run(self.env, self.start, dump=True,
                                               timeout=self.config.timeout, workdir=self.workdir,
-                                              text=self.text, element_path=self.element_path)
+                                              text=self.text, element_path=self.element_path,
+                                              platform_path=self.platform_path, context=self.context)
         return self._start_dump
 
     def evaluate(self, script_text, prefix_lines=0, expectation_text="", render=None, family=None,
@@ -309,7 +336,8 @@ class Round:
                                     "the save run exited %d: %s" % (save.exit, " ".join(save.messages()))))
         else:
             reopen = runner.run(self.env, saved, dump=True, timeout=self.config.timeout,
-                                workdir=self.workdir, text=self.text, element_path=self.element_path)
+                                workdir=self.workdir, text=self.text, element_path=self.element_path,
+                                platform_path=self.platform_path, context=self.context)
             findings += self._compare("save-reopen", main.stdout, reopen, "reopen")
             if getattr(self.config, "strict", True):
                 findings += self.strict_reload(saved)
@@ -321,7 +349,8 @@ class Round:
         (PNST 1044 6.8, 8.1, 8.3) are checked by libcyberiadaml itself."""
         strict = runner.run(self.env, saved, dump=True, timeout=self.config.timeout,
                             workdir=self.workdir, text=self.text, strict=True,
-                            element_path=self.element_path)
+                            element_path=self.element_path, platform_path=self.platform_path,
+                            context=self.context)
         crash = crash_finding(strict, "strict")
         if crash:
             return [crash]
@@ -440,7 +469,8 @@ class Round:
         script = runner.write_script(self.workdir / (name + ".script"), script_text)
         return runner.run(self.env, document, script=script, dump=True,
                           timeout=self.config.timeout, workdir=self.workdir,
-                          text=self.text, element_path=self.element_path)
+                          text=self.text, element_path=self.element_path,
+                          platform_path=self.platform_path, context=self.context)
 
     def text_roundtrip(self, script_text, main, dump):
         """When the session built a standalone text document (a Markdown/code
