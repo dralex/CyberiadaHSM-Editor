@@ -97,6 +97,7 @@ private slots:
 	void test_open_file();
 	void test_editor_rules();
 	void test_editor();
+	void test_records_grow();
 	void test_editor_drags();
 	void test_rewire();
 	void test_wire_handles();
@@ -777,6 +778,28 @@ void TestArch::test_editor()
 	QCOMPARE(edited.undoStack()->count(), 4);
 	while (edited.undoStack()->canUndo()) edited.undoStack()->undo();
 	QVERIFY(edited.idToElement("R1:1") && edited.idToElement("j1") && !edited.idToElement("led1"));
+}
+
+// the records of Sync Schemes... and Create Block Diagram... grow a board to its texts, as setRun() does
+void TestArch::test_records_grow()
+{
+	CyberiadaSMModel edited(nullptr);
+	const ArchMetrics metrics = ArchElementItem::metrics();
+	QString error, board;
+	QVERIFY2(ArchEditor::newDocument(&edited, metrics, "box", "ArduinoUno", "arduino-uno-r3", &board, &error,
+	                                 ArchScheme::Block), qPrintable(error));
+	const Cyberiada::ArchElement* element = static_cast<const Cyberiada::ArchElement*>(edited.idToElement(board));
+	QVERIFY(element);
+	// the stored rect: the one a file of full geometry keeps
+	const QSizeF bare(element->get_geometry_rect().width, element->get_geometry_rect().height);
+	const NamedValues records = { qMakePair(QString("name"), QString("The controller of the instrument")),
+	                              qMakePair(QString("run"), QString("instrument.graphml")),
+	                              qMakePair(QString("serial.type"), QString("serial")),
+	                              qMakePair(QString("timer.type"), QString("timer")) };
+	QVERIFY2(ArchEditor(&edited, metrics).setRecords(board, records, &error), qPrintable(error));
+	const QSizeF stored(element->get_geometry_rect().width, element->get_geometry_rect().height);
+	QVERIFY(stored.height() > bare.height());
+	QCOMPARE(ArchLayout(edited.rootDocument(), metrics).fit(board, stored), stored);
 }
 
 void TestArch::test_editor_drags()

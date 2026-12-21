@@ -1257,10 +1257,13 @@ bool ArchEditor::setRecords(const QString& id, const NamedValues& records, QStri
     if (!editable(error)) return false;
     Cyberiada::ArchElement* e = archElement(id, error);
     if (!e) return false;
+    const ArchLayout before(document(), metrics);
     return change("records", [&]() {
         for (const QPair<QString, QString>& record : records) {
             if (record.first != CYBERIADA_ARCH_RECORD_TYPE) e->set_record(toStd(record.first), toStd(record.second));
         }
+        // the title, the run chip, the timers drawn in it
+        growToTexts(before, e);
         return true;
     }, error);
 }

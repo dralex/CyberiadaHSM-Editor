@@ -23,37 +23,37 @@ platform/ ArduinoUno
 
 scheme/ block
 
-geometry/ full'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'box.graphml', 'serial.baud': '9600', 'timer.tickMs': '100'}, geometry: (150; 130.312; 300; 193.625), elements: {Port: {id: 'uno:D5', name: 'D5'}, Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:D9', name: 'D9'}, Port: {id: 'uno:D6', name: 'D6'}, Port: {id: 'uno:I2C', name: 'I2C'}, Port: {id: 'uno:D10', name: 'D10'}, Port: {id: 'uno:D3', name: 'D3'}, Port: {id: 'uno:D2', name: 'D2'}, Port: {id: 'uno:D8', name: 'D8'}}}, Element: {id: 'red', name: 'red', records: {'type': 'button'}, geometry: (467.5; 42.5; 85; 85), elements: {Port: {id: 'red:1', name: '1'}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'button', 'name': 'The OK button'}, geometry: (467.5; 142.5; 85; 85), elements: {Port: {id: 'ok:1', name: '1'}}}, Element: {id: 'left', name: 'left', records: {'type': 'button'}, geometry: (467.5; 260.5; 85; 85), elements: {Port: {id: 'left:1', name: '1'}}}, Element: {id: 'lamp', name: 'lamp', records: {'type': 'led', 'color': 'red'}, geometry: (467.5; 367.5; 85; 85), elements: {Port: {id: 'lamp:anode', name: 'anode'}}}, Element: {id: 'display', name: 'display', records: {'type': 'lcd1602-i2c', 'address': '0x27'}, geometry: (492.5; 492.5; 85; 85), elements: {Port: {id: 'display:I2C', name: 'I2C'}}}, Element: {id: 'horn', name: 'horn', records: {'type': 'led'}, geometry: (392.5; 542.5; 85; 85), elements: {Port: {id: 'horn:anode', name: 'anode'}}}, Element: {id: 'spare', name: 'spare', records: {'type': 'led'}, geometry: (492.5; 617.5; 85; 85), elements: {Port: {id: 'spare:anode', name: 'anode'}}}, Element: {id: 'green', name: 'green', records: {'type': 'led', 'name': 'The green light'}, geometry: (467.5; 717.5; 85; 85), elements: {Port: {id: 'green:anode', name: 'anode'}}}, Element: {id: 'pump', name: 'pump', records: {'type': 'button'}, geometry: (467.5; 842.5; 85; 85), elements: {Port: {id: 'pump:1', name: '1'}}}, Connection: {id: 'red:1-uno:D5', source: 'red:1', target: 'uno:D5'}, Connection: {id: 'ok:1-uno:D7', source: 'ok:1', target: 'uno:D7'}, Connection: {id: 'left:1-uno:D9', source: 'left:1', target: 'uno:D9'}, Connection: {id: 'lamp:anode-uno:D6', source: 'lamp:anode', target: 'uno:D6'}, Connection: {id: 'display:I2C-uno:I2C', source: 'display:I2C', target: 'uno:I2C'}, Connection: {id: 'horn:anode-uno:D10', source: 'horn:anode', target: 'uno:D10'}, Connection: {id: 'spare:anode-uno:D3', source: 'spare:anode', target: 'uno:D3'}, Connection: {id: 'green:anode-uno:D2', source: 'green:anode', target: 'uno:D2'}, Connection: {id: 'pump:1-uno:D8', source: 'pump:1', target: 'uno:D8'}}}}, bounding rect: (267.5; 442.5; 535; 885)}, file: 'box-blocks.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+geometry/ full'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'box.graphml', 'serial.baud': '9600', 'timer.tickMs': '100'}, geometry: (150; 147; 300; 194), elements: {Port: {id: 'uno:D5', name: 'D5'}, Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:D9', name: 'D9'}, Port: {id: 'uno:D6', name: 'D6'}, Port: {id: 'uno:I2C', name: 'I2C'}, Port: {id: 'uno:D10', name: 'D10'}, Port: {id: 'uno:D3', name: 'D3'}, Port: {id: 'uno:D2', name: 'D2'}, Port: {id: 'uno:D8', name: 'D8'}}}, Element: {id: 'red', name: 'red', records: {'type': 'button'}, geometry: (467.5; 42.5; 85; 85), elements: {Port: {id: 'red:1', name: '1'}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'button', 'name': 'The OK button'}, geometry: (467.5; 142.5; 85; 85), elements: {Port: {id: 'ok:1', name: '1'}}}, Element: {id: 'left', name: 'left', records: {'type': 'button'}, geometry: (467.5; 260.5; 85; 85), elements: {Port: {id: 'left:1', name: '1'}}}, Element: {id: 'lamp', name: 'lamp', records: {'type': 'led', 'color': 'red'}, geometry: (467.5; 367.5; 85; 85), elements: {Port: {id: 'lamp:anode', name: 'anode'}}}, Element: {id: 'display', name: 'display', records: {'type': 'lcd1602-i2c', 'address': '0x27'}, geometry: (492.5; 492.5; 85; 85), elements: {Port: {id: 'display:I2C', name: 'I2C'}}}, Element: {id: 'horn', name: 'horn', records: {'type': 'led'}, geometry: (392.5; 542.5; 85; 85), elements: {Port: {id: 'horn:anode', name: 'anode'}}}, Element: {id: 'spare', name: 'spare', records: {'type': 'led'}, geometry: (492.5; 617.5; 85; 85), elements: {Port: {id: 'spare:anode', name: 'anode'}}}, Element: {id: 'green', name: 'green', records: {'type': 'led', 'name': 'The green light'}, geometry: (467.5; 717.5; 85; 85), elements: {Port: {id: 'green:anode', name: 'anode'}}}, Element: {id: 'pump', name: 'pump', records: {'type': 'button'}, geometry: (467.5; 842.5; 85; 85), elements: {Port: {id: 'pump:1', name: '1'}}}, Connection: {id: 'red:1-uno:D5', source: 'red:1', target: 'uno:D5'}, Connection: {id: 'ok:1-uno:D7', source: 'ok:1', target: 'uno:D7'}, Connection: {id: 'left:1-uno:D9', source: 'left:1', target: 'uno:D9'}, Connection: {id: 'lamp:anode-uno:D6', source: 'lamp:anode', target: 'uno:D6'}, Connection: {id: 'display:I2C-uno:I2C', source: 'display:I2C', target: 'uno:I2C'}, Connection: {id: 'horn:anode-uno:D10', source: 'horn:anode', target: 'uno:D10'}, Connection: {id: 'spare:anode-uno:D3', source: 'spare:anode', target: 'uno:D3'}, Connection: {id: 'green:anode-uno:D2', source: 'green:anode', target: 'uno:D2'}, Connection: {id: 'pump:1-uno:D8', source: 'pump:1', target: 'uno:D8'}}}}, bounding rect: (267.5; 442.5; 535; 885)}, file: 'box-blocks.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
 == scene
-    Element: {id: 'uno', pos: (150.00; 130.31), rect: (-154.50; -101.31; 309.00; 202.63)}
-      Link: {program: 'box.graphml', icon: (-103.84; 14.56)}
-      Component: {id: 'led13', free, pos: (-89.28; -18.44)}
-      Component: {id: 'serial', pos: (-22.34; -18.44)}
-      New Timer: {pos: (89.06; -18.44)}
+    Element: {id: 'uno', pos: (150.00; 147.00), rect: (-154.50; -101.50; 309.00; 203.00)}
+      Link: {program: 'box.graphml', icon: (-103.84; 14.38)}
+      Component: {id: 'led13', free, pos: (-89.28; -18.63)}
+      Component: {id: 'serial', pos: (-22.34; -18.63)}
+      New Timer: {pos: (89.06; -18.63)}
       Port (virtual): {name: 'USB', pos: (-150.00; 0.00)}
-      Port (virtual): {name: 'D0', pos: (-132.35; -96.81)}
-      Port (virtual): {name: 'D1', pos: (-114.71; -96.81)}
-      Port (virtual): {name: 'D4', pos: (-61.76; -96.81)}
-      Port (virtual): {name: 'D11', pos: (61.76; -96.81)}
-      Port (virtual): {name: 'D12', pos: (79.41; -96.81)}
-      Port (virtual): {name: 'D13', pos: (97.06; -96.81)}
-      Port (virtual): {name: 'SPI', pos: (114.71; -96.81)}
-      Port (virtual): {name: 'UART', pos: (132.35; -96.81)}
-      Port (virtual): {name: 'A0', pos: (-112.50; 96.81)}
-      Port (virtual): {name: 'A1', pos: (-75.00; 96.81)}
-      Port (virtual): {name: 'A2', pos: (-37.50; 96.81)}
-      Port (virtual): {name: 'A3', pos: (0.00; 96.81)}
-      Port (virtual): {name: 'A4', pos: (37.50; 96.81)}
-      Port (virtual): {name: 'A5', pos: (75.00; 96.81)}
-      Port: {id: 'uno:D5', pos: (-44.12; -96.81), rect: (-8.50; -4.00; 17.00; 24.44)}
-      Port: {id: 'uno:D7', pos: (-8.82; -96.81), rect: (-8.50; -4.00; 17.00; 24.44)}
-      Port: {id: 'uno:D9', pos: (26.47; -96.81), rect: (-8.50; -4.00; 17.00; 24.44)}
-      Port: {id: 'uno:D6', pos: (-26.47; -96.81), rect: (-8.50; -4.00; 17.00; 24.44)}
-      Port: {id: 'uno:I2C', pos: (112.50; 96.81), rect: (-8.50; -27.66; 17.00; 31.66)}
-      Port: {id: 'uno:D10', pos: (44.12; -96.81), rect: (-8.50; -4.00; 17.00; 31.66)}
-      Port: {id: 'uno:D3', pos: (-79.41; -96.81), rect: (-8.50; -4.00; 17.00; 24.44)}
-      Port: {id: 'uno:D2', pos: (-97.06; -96.81), rect: (-8.50; -4.00; 17.00; 24.44)}
-      Port: {id: 'uno:D8', pos: (8.82; -96.81), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port (virtual): {name: 'D0', pos: (-132.35; -97.00)}
+      Port (virtual): {name: 'D1', pos: (-114.71; -97.00)}
+      Port (virtual): {name: 'D4', pos: (-61.76; -97.00)}
+      Port (virtual): {name: 'D11', pos: (61.76; -97.00)}
+      Port (virtual): {name: 'D12', pos: (79.41; -97.00)}
+      Port (virtual): {name: 'D13', pos: (97.06; -97.00)}
+      Port (virtual): {name: 'SPI', pos: (114.71; -97.00)}
+      Port (virtual): {name: 'UART', pos: (132.35; -97.00)}
+      Port (virtual): {name: 'A0', pos: (-112.50; 97.00)}
+      Port (virtual): {name: 'A1', pos: (-75.00; 97.00)}
+      Port (virtual): {name: 'A2', pos: (-37.50; 97.00)}
+      Port (virtual): {name: 'A3', pos: (0.00; 97.00)}
+      Port (virtual): {name: 'A4', pos: (37.50; 97.00)}
+      Port (virtual): {name: 'A5', pos: (75.00; 97.00)}
+      Port: {id: 'uno:D5', pos: (-44.12; -97.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D7', pos: (-8.82; -97.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D9', pos: (26.47; -97.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D6', pos: (-26.47; -97.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:I2C', pos: (112.50; 97.00), rect: (-8.50; -27.66; 17.00; 31.66)}
+      Port: {id: 'uno:D10', pos: (44.12; -97.00), rect: (-8.50; -4.00; 17.00; 31.66)}
+      Port: {id: 'uno:D3', pos: (-79.41; -97.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D2', pos: (-97.06; -97.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D8', pos: (8.82; -97.00), rect: (-8.50; -4.00; 17.00; 24.44)}
     Element: {id: 'red', pos: (467.50; 42.50), rect: (-47.00; -47.00; 94.00; 94.00)}
       Port: {id: 'red:1', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
     Element: {id: 'ok', pos: (467.50; 142.50), rect: (-47.00; -47.00; 132.63; 110.50)}
@@ -72,21 +72,21 @@ geometry/ full'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-u
       Port: {id: 'green:anode', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
     Element: {id: 'pump', pos: (467.50; 842.50), rect: (-47.00; -47.00; 94.00; 94.00)}
       Port: {id: 'pump:1', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
-    Connection: {id: 'red:1-uno:D5', pos: (0.00; 0.00), rect: (97.88; 13.50; 335.12; 49.50)}
-      Route: {points: [(425.00; 55.00), (312.00; 55.00), (312.00; 21.50), (105.88; 21.50), (105.88; 33.50)], drawn, net: 'uno.D5'}
-    Connection: {id: 'ok:1-uno:D7', pos: (0.00; 0.00), rect: (133.18; 5.50; 299.82; 157.50)}
-      Route: {points: [(425.00; 155.00), (320.00; 155.00), (320.00; 13.50), (141.18; 13.50), (141.18; 33.50)], drawn, net: 'uno.D7'}
-    Connection: {id: 'left:1-uno:D9', pos: (0.00; 0.00), rect: (168.47; -2.50; 264.53; 283.50)}
-      Route: {points: [(425.00; 273.00), (328.00; 273.00), (328.00; 5.50), (176.47; 5.50), (176.47; 33.50)], drawn, net: 'uno.D9'}
-    Connection: {id: 'lamp:anode-uno:D6', pos: (0.00; 0.00), rect: (115.53; -10.50; 317.47; 398.50)}
-      Route: {points: [(425.00; 380.00), (336.00; 380.00), (336.00; -2.50), (123.53; -2.50), (123.53; 33.50)], drawn, net: 'uno.D6'}
-    Connection: {id: 'display:I2C-uno:I2C', pos: (0.00; 0.00), rect: (254.50; 219.13; 203.50; 293.88)}
-      Route: {points: [(450.00; 505.00), (438.00; 505.00), (438.00; 443.00), (262.50; 443.00), (262.50; 227.13)], drawn, net: 'uno.I2C'}
-    Connection: {id: 'horn:anode-uno:D10', pos: (0.00; 0.00), rect: (186.12; -18.50; 171.88; 581.50)}
-      Route: {points: [(350.00; 555.00), (338.00; 555.00), (338.00; 388.00), (344.00; 388.00), (344.00; -10.50), (194.12; -10.50), (194.12; 33.50)], drawn, net: 'uno.D10'}
-    Connection: {id: 'spare:anode-uno:D3', pos: (0.00; 0.00), rect: (-20.00; 13.50; 478.00; 624.50)}
-      Route: {points: [(450.00; 630.00), (-12.00; 630.00), (-12.00; 21.50), (70.59; 21.50), (70.59; 33.50)], drawn, net: 'uno.D3'}
-    Connection: {id: 'green:anode-uno:D2', pos: (0.00; 0.00), rect: (-28.00; 5.50; 461.00; 732.50)}
-      Route: {points: [(425.00; 730.00), (-20.00; 730.00), (-20.00; 13.50), (52.94; 13.50), (52.94; 33.50)], drawn, net: 'uno.D2'}
-    Connection: {id: 'pump:1-uno:D8', pos: (0.00; 0.00), rect: (150.82; -26.50; 282.18; 889.50)}
-      Route: {points: [(425.00; 855.00), (330.00; 855.00), (330.00; 281.00), (352.00; 281.00), (352.00; -18.50), (158.82; -18.50), (158.82; 33.50)], drawn, net: 'uno.D8'}
+    Connection: {id: 'red:1-uno:D5', pos: (0.00; 0.00), rect: (97.88; 30.00; 335.12; 33.00)}
+      Route: {points: [(425.00; 55.00), (312.00; 55.00), (312.00; 38.00), (105.88; 38.00), (105.88; 50.00)], drawn, net: 'uno.D5'}
+    Connection: {id: 'ok:1-uno:D7', pos: (0.00; 0.00), rect: (133.18; 22.00; 299.82; 141.00)}
+      Route: {points: [(425.00; 155.00), (320.00; 155.00), (320.00; 30.00), (141.18; 30.00), (141.18; 50.00)], drawn, net: 'uno.D7'}
+    Connection: {id: 'left:1-uno:D9', pos: (0.00; 0.00), rect: (168.47; 14.00; 264.53; 267.00)}
+      Route: {points: [(425.00; 273.00), (328.00; 273.00), (328.00; 22.00), (176.47; 22.00), (176.47; 50.00)], drawn, net: 'uno.D9'}
+    Connection: {id: 'lamp:anode-uno:D6', pos: (0.00; 0.00), rect: (115.53; 6.00; 317.47; 382.00)}
+      Route: {points: [(425.00; 380.00), (336.00; 380.00), (336.00; 14.00), (123.53; 14.00), (123.53; 50.00)], drawn, net: 'uno.D6'}
+    Connection: {id: 'display:I2C-uno:I2C', pos: (0.00; 0.00), rect: (254.50; 236.00; 203.50; 277.00)}
+      Route: {points: [(450.00; 505.00), (438.00; 505.00), (438.00; 443.00), (262.50; 443.00), (262.50; 244.00)], drawn, net: 'uno.I2C'}
+    Connection: {id: 'horn:anode-uno:D10', pos: (0.00; 0.00), rect: (186.12; -2.00; 171.88; 565.00)}
+      Route: {points: [(350.00; 555.00), (338.00; 555.00), (338.00; 388.00), (344.00; 388.00), (344.00; 6.00), (194.12; 6.00), (194.12; 50.00)], drawn, net: 'uno.D10'}
+    Connection: {id: 'spare:anode-uno:D3', pos: (0.00; 0.00), rect: (-20.00; 30.00; 478.00; 608.00)}
+      Route: {points: [(450.00; 630.00), (-12.00; 630.00), (-12.00; 38.00), (70.59; 38.00), (70.59; 50.00)], drawn, net: 'uno.D3'}
+    Connection: {id: 'green:anode-uno:D2', pos: (0.00; 0.00), rect: (-28.00; 22.00; 461.00; 716.00)}
+      Route: {points: [(425.00; 730.00), (-20.00; 730.00), (-20.00; 30.00), (52.94; 30.00), (52.94; 50.00)], drawn, net: 'uno.D2'}
+    Connection: {id: 'pump:1-uno:D8', pos: (0.00; 0.00), rect: (150.82; -10.00; 282.18; 873.00)}
+      Route: {points: [(425.00; 855.00), (330.00; 855.00), (330.00; 281.00), (352.00; 281.00), (352.00; -2.00), (158.82; -2.00), (158.82; 50.00)], drawn, net: 'uno.D8'}
