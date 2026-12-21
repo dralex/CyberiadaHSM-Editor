@@ -43,8 +43,6 @@ static const double LEVEL_BAND_MIN = 40;
 // the side of a junction or a port in the preview
 static const double PREVIEW_DOT = 6;
 static const double PREVIEW_Z = 1e6;
-// of the blocks the Devices view hides
-static const QColor OUTLINE_COLOR(170, 170, 170);
 // of its line in pixels, over the one of a wire
 static const int PREVIEW_WIDTH = 2;
 // of a line of the grid, in its steps
@@ -131,8 +129,8 @@ QString CyberiadaSMEditorScene::archPortAt(const QPointF& point, QString* port, 
         QString id = QString::fromStdString(place.element->get_id());
         const ArchElementItem* item = dynamic_cast<const ArchElementItem*>(elementIdToItemMap.value(id.toStdString()));
         for (const ArchPortPlace& p : place.ports) {
-            // the view or View > Compact pins hides it: not there to click
-            if (p.hidden || (item && !item->portDrawn(p))) continue;
+            // View > Compact pins hides it: not there to click
+            if (item && !item->portDrawn(p)) continue;
             QPointF at = place.scene + p.pos;
             double distance = QLineF(point, at).length();
             if (distance <= best) {
@@ -427,61 +425,6 @@ void CyberiadaSMEditorScene::archShowPreview(const QPainterPath& path)
     archPreview->setPath(path);
 }
 
-void CyberiadaSMEditorScene::setArchView(ArchView view)
-{
-    if (view == viewOfArch) return;
-    viewOfArch = view;
-    if (layoutOfArch) {
-        archCancel();
-        archRelayout();
-        if (!hasTool(currentTool) || (currentTool == ToolType::ArchElement && !hasArchElement(archElementType))) {
-            setCurrentTool(ToolType::Select);
-            emit toolChanged(ToolType::Select);
-        }
-    }
-    emit archViewChanged();
-}
-
-bool CyberiadaSMEditorScene::hasArchElement(const QString& type) const
-{
-    const ElementDefinition* definition = ElementLibrary::instance().definition(type);
-    return viewOfArch == ArchView::Circuit || !definition || !definition->circuit();
-}
-
-void CyberiadaSMEditorScene::archReveal(const QString& id)
-{
-    if (layoutOfArch && layoutOfArch->hidden(id)) setArchView(ArchView::Circuit);
-}
-
-void CyberiadaSMEditorScene::archUpdateOutlines()
-{
-    const bool placed = currentTool == ToolType::ArchElement || currentTool == ToolType::ArchLevel ||
-        currentTool == ToolType::NewComment;
-    const bool dragged = archDrag.moved &&
-        (archDrag.kind == ArchDrag::Element || archDrag.kind == ArchDrag::Level || archDrag.kind == ArchDrag::Comment ||
-         archDrag.kind == ArchDrag::Resize);
-    QPainterPath path;
-    if (layoutOfArch && checkMarksOn && (placed || dragged)) {
-        for (const ArchElementPlace& place : layoutOfArch->elements()) {
-            if (place.hidden) path.addRect(centredRect(place.scene, place.size));
-        }
-    }
-    if (path.isEmpty()) {
-        delete archOutlines;
-        archOutlines = nullptr;
-        return;
-    }
-    if (!archOutlines) {
-        archOutlines = new QGraphicsPathItem();
-        QPen pen(OUTLINE_COLOR, 1, Qt::DashLine);
-        pen.setCosmetic(true);
-        archOutlines->setPen(pen);
-        archOutlines->setZValue(PREVIEW_Z);
-        addItem(archOutlines);
-    }
-    archOutlines->setPath(path);
-}
-
 void CyberiadaSMEditorScene::archDropPreview()
 {
     if (!archPreview) return;
@@ -525,7 +468,6 @@ void CyberiadaSMEditorScene::setCheckMarksShown(bool on)
 {
     if (on == checkMarksOn) return;
     checkMarksOn = on;
-    archUpdateOutlines();
     update();
 }
 
@@ -563,7 +505,6 @@ bool CyberiadaSMEditorScene::archCancel()
     archBanding = false;
     archDrag = ArchDrag();
     archDropPreview();
-    archUpdateOutlines();
     return cancelled;
 }
 
@@ -757,10 +698,7 @@ bool CyberiadaSMEditorScene::archMove(QGraphicsSceneMouseEvent* event)
     if (archDrag.kind != ArchDrag::None && (event->buttons() & Qt::LeftButton)) {
         QGraphicsScene::mouseMoveEvent(event);
         if (!archDrag.moved && QLineF(p, archDrag.press).length() < QApplication::startDragDistance()) return true;
-        if (!archDrag.moved) {
-            archDrag.moved = true;
-            archUpdateOutlines();
-        }
+        archDrag.moved = true;
         if (archDrag.kind == ArchDrag::WireEnd) archRewirePreview(p, event->modifiers());
         else archDragPreview(archOnGrid(p - archDrag.press, event->modifiers()));
         return true;
@@ -794,17 +732,8 @@ bool CyberiadaSMEditorScene::archMove(QGraphicsSceneMouseEvent* event)
 
 bool CyberiadaSMEditorScene::archDoubleClick(QGraphicsSceneMouseEvent* event)
 {
-    if (!layoutOfArch || currentTool != ToolType::Select) return false;
+    if (!layoutOfArch || currentTool != ToolType::Select || readOnly()) return false;
     const QPointF p = event->scenePos();
-    // what a link stands for, in the Circuit view (EDIT-ARCH-36)
-    const QList<QGraphicsItem*> at = items(p);
-    if (const ArchNetLinkItem* item = at.isEmpty() ? nullptr : dynamic_cast<ArchNetLinkItem*>(at.first())) {
-        const ArchNetLink link = item->place();
-        setArchView(ArchView::Circuit);
-        archSelect(link.through.isEmpty() ? QStringList(link.wire) : link.through);
-        return true;
-    }
-    if (readOnly()) return false;
     ArchBoardBlock block;
     ArchElementItem* board = archBoardAt(p, &block);
     if (block.adds || block.kind == ArchBoardBlock::Timer || block.kind == ArchBoardBlock::Port) {
@@ -866,7 +795,7 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
 {
     if (!layoutOfArch) return false;
     QPointF p = event->scenePos();
-    ArchEditor editor(model, ArchElementItem::metrics(), viewOfArch);
+    ArchEditor editor(model, ArchElementItem::metrics());
     QString error;
     const Qt::KeyboardModifiers mods = event->modifiers();
     if (currentTool == ToolType::Select) {
@@ -875,7 +804,6 @@ bool CyberiadaSMEditorScene::archRelease(QGraphicsSceneMouseEvent* event)
         QPointF delta = archOnGrid(p - drag.press, mods);
         archDrag = ArchDrag();
         archDropPreview();
-        archUpdateOutlines();
         if (!drag.refused.isEmpty()) {
             archRefused(drag.refused, p);
             return true;

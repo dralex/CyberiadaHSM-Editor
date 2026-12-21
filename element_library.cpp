@@ -61,7 +61,9 @@ const char* const CAPABILITIES[] = {"digital", "analog", "pwm", "interrupt", "i2
 const char* const ELEMENT_FIELDS[] = {"format", "element", "kind", "title", "description", "symbol",
                                       "ports", "parameters", "headers", "internal", "series"};
 const char* const PORT_FIELDS[] = {"kind", "side", "title", "alias", "voltage", "number", "capabilities",
-                                   "requires", "shared"};
+                                   "requires", "shared", "block"};
+// the kinds of the ports a block diagram draws whatever they require: the data links, a boundary
+const char* const BLOCK_KINDS[] = {"usb", "serial", "any"};
 // between the name of a port and its alias
 const char* const ALIAS_SEPARATOR = " / ";
 const char* const PARAMETER_FIELDS[] = {"unit", "default", "required", "choices", "min", "max",
@@ -196,6 +198,100 @@ bool ElementDefinition::circuit() const
     return kind == PASSIVE_KIND && std::all_of(ports.begin(), ports.end(), [&supply](const ElementPort& port) {
         return port.kind == PIN_KIND || supply(port);
     });
+}
+
+const QList<ElementBus>& elementBuses()
+{
+    static const QList<ElementBus> buses = {
+        {"I2C", "i2c", {"i2c-sda", "i2c-scl"}},
+        {"SPI", "spi", {"spi-mosi", "spi-miso", "spi-sck"}},
+        {"UART", "uart", {"uart-rx", "uart-tx"}},
+    };
+    return buses;
+}
+
+ElementDefinition ElementDefinition::blockDiagram() const
+{
+    if (!readable || kind == SYSTEM_KIND || circuit()) return *this;
+    ElementDefinition drawn = *this;
+    if (kind == BOARD_KIND) {
+        drawn.ports.clear();
+        QStringList kept;
+        for (const ElementPort& p: ports) {
+            if (p.number < 0 && !listed(BLOCK_KINDS, p.kind)) continue;
+            drawn.ports.append(p);
+            kept.append(p.name);
+        }
+        for (ElementHeader& header: drawn.headers) {
+            QStringList pins;
+            for (const QString& pin: header.pins) {
+                if (kept.contains(pin)) pins.append(pin);
+            }
+            header.pins = pins;
+        }
+        for (const ElementBus& bus: elementBuses()) {
+            QStringList members;
+            for (const QString& capability: bus.capabilities) {
+                for (const ElementPort& p: drawn.ports) {
+                    if (!p.capabilities.contains(capability)) continue;
+                    members.append(p.name);
+                    break;
+                }
+            }
+            if (members.size() != bus.capabilities.size()) continue;
+            ElementPort port;
+            port.name = bus.name;
+            port.kind = bus.kind;
+            port.shared = true;
+            port.members = members;
+            port.capabilities = bus.capabilities;
+            for (ElementHeader& header: drawn.headers) {
+                if (!header.pins.contains(members.first())) continue;
+                header.pins.append(bus.name);
+                port.side = header.side;
+                break;
+            }
+            drawn.ports.append(port);
+        }
+        QList<ElementHeader> headers;
+        for (const ElementHeader& header: drawn.headers) {
+            if (!header.pins.isEmpty()) headers.append(header);
+        }
+        drawn.headers = headers;
+        return drawn;
+    }
+    QList<ElementPort> shown;
+    for (const ElementPort& p: ports) {
+        if (!p.requires.isEmpty() || p.block || listed(BLOCK_KINDS, p.kind)) shown.append(p);
+    }
+    for (const ElementBus& bus: elementBuses()) {
+        QStringList members;
+        int first = -1;
+        for (const QString& capability: bus.capabilities) {
+            for (int i = 0; i < shown.size(); i++) {
+                if (shown.at(i).requires != capability) continue;
+                members.append(shown.at(i).name);
+                if (first < 0 || i < first) first = i;
+                break;
+            }
+        }
+        if (members.size() != bus.capabilities.size()) continue;
+        ElementPort port;
+        port.name = bus.name;
+        port.kind = bus.kind;
+        port.side = shown.at(first).side;
+        port.shared = true;
+        port.members = members;
+        port.capabilities = bus.capabilities;
+        QList<ElementPort> folded;
+        for (int i = 0; i < shown.size(); i++) {
+            if (i == first) folded.append(port);
+            if (!members.contains(shown.at(i).name)) folded.append(shown.at(i));
+        }
+        shown = folded;
+    }
+    drawn.ports = shown;
+    return drawn;
 }
 
 const ElementPort* ElementDefinition::port(const QString& name) const
@@ -507,6 +603,7 @@ ElementDefinition ElementLibrary::read(const ElementFolder& folder, const QStrin
             }
         }
         r.boolean(p, "shared", where, &port.shared);
+        r.boolean(p, "block", where, &port.block);
         def.ports.append(port);
     }
 

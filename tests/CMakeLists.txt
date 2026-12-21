@@ -796,6 +796,7 @@ add_check_test(arch projects/faults/parts-arch.graphml)
 add_check_test(series projects/series/circuit-arch.graphml)
 add_check_test(timers projects/timers/faulty-arch.graphml)
 add_check_test(ports projects/ports/faulty-arch.graphml)
+add_check_test(blocks projects/blocks/faulty-blocks.graphml)
 # the stored bends of a wire go through two blocks
 add_check_test(wire diagrams/arch-semaphore.graphml)
 add_check_test(program projects/faults/events.graphml)
@@ -1136,19 +1137,16 @@ foreach(case twice unknown pin no-pin capability taken builtin-rename type)
   add_arch_parts_test(ports ${case}-reject ${_glow} none)
 endforeach()
 add_arch_parts_test(ports limit-reject projects/ports/pad-arch.graphml none)
-# the two views of an architecture (EDIT-ARCH-35..37): the Circuit one of a script, the same after
-# the Devices one; what the Devices view draws and its gestures; the refusals
-set(_views diagrams/arch-views.graphml)
-add_arch_parts_test(views read ${_views} arch-views-output.txt)
-add_arch_parts_test(views circuit ${_views} arch-views-output.txt)
-add_arch_parts_test(views devices ${_views} arch-views-devices-output.txt)
-add_arch_parts_test(views gesture ${_views} arch-views-gesture-output.txt)
-add_arch_parts_test(views reveal ${_views} arch-views-reveal-output.txt)
-add_arch_parts_test(views render ${_views} arch-views-render.png IMAGE)
-foreach(case name junction element)
-  add_arch_parts_test(views ${case}-reject ${_views} none)
+# a block diagram (EDIT-ARCH-38): as read, edited, undone, its context, drawn; the refusals
+set(_blocks projects/blocks/box-blocks.graphml)
+add_arch_parts_test(blocks read ${_blocks} arch-blocks-output.txt)
+add_arch_parts_test(blocks edit ${_blocks} arch-blocks-edit-output.txt)
+add_arch_parts_test(blocks undo ${_blocks} arch-blocks-output.txt)
+add_arch_parts_test(blocks context ${_blocks} arch-blocks-context-output.txt CONTEXT)
+add_arch_parts_test(blocks render ${_blocks} arch-blocks-render.png IMAGE)
+foreach(case element junction point bus scheme tool element-tool)
+  add_arch_parts_test(blocks ${case}-reject ${_blocks} none)
 endforeach()
-add_arch_parts_test(views hsm-reject diagrams/geometry.graphml none)
 
 foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard
         rewire rewire-itself route delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire
@@ -1156,6 +1154,7 @@ foreach(case mode tool rename delete move state wire param type read-only elemen
   add_arch_reject_test(${case})
 endforeach()
 add_arch_reject_test(level-beside-mark instrument)
+add_arch_reject_test(new-scheme)
 
 # the edits of an architecture (docs/ARCH.md, Editing; EDIT-ARCH-8..13/17): the dump after a script
 function(add_arch_edit_test name input good)
@@ -1184,6 +1183,8 @@ add_arch_edit_test(edit-undo arch-min arch-min-output.txt)
 add_arch_edit_test(new arch-min arch-new-output.txt)
 # the same of no platform, with a boundary port and a system (EDIT-ARCH-1/19)
 add_arch_edit_test(new-systems arch-min arch-new-systems-output.txt)
+# a new block diagram (EDIT-ARCH-43)
+add_arch_edit_test(new-blocks arch-min arch-new-blocks-output.txt)
 # the architecture of a system given, changed and removed, the level of the diagram (EDIT-ARCH-19/20)
 add_arch_edit_test(edit-systems arch-systems arch-edit-systems-output.txt)
 # the tools and the drags of the canvas (stage 4c, docs/ARCH.md, Input): the dump after the gestures

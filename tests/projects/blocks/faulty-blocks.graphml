@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <data key="gFormat">Cyberiada-GraphML-Architecture-1.0</data>
+  <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+  <key id="dName" for="node" attr.name="name" attr.type="string"/>
+  <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+  <key id="dData" for="node" attr.name="data" attr.type="string"/>
+  <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+  <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+  <key id="dGeometry" for="node" attr.name="geometry"/>
+  <graph id="G" edgedefault="directed">
+    <node id="nMeta">
+      <data key="dNote">formal</data>
+      <data key="dName">CGML_META</data>
+      <data key="dData">name/ The faulty box
+
+platform/ ArduinoUno
+
+scheme/ block
+
+geometry/ short</data>
+    </node>
+    <node id="uno">
+      <data key="dName">uno</data>
+      <data key="dData">type/ arduino-uno-r3
+
+run/ box.graphml
+
+timer.tickMs/ 50
+
+led13.type/ led
+
+blink.type/ countdown</data>
+      <data key="dGeometry"><rect x="0" y="0" width="300" height="240"/></data>
+      <graph id="uno:">
+        <node id="uno:D7"><data key="dVertex">port</data><data key="dName">D7</data></node>
+        <node id="uno:D2"><data key="dVertex">port</data><data key="dName">D2</data></node>
+        <node id="uno:D3"><data key="dVertex">port</data><data key="dName">D3</data></node>
+        <node id="uno:I2C"><data key="dVertex">port</data><data key="dName">I2C</data></node>
+        <node id="uno:A4"><data key="dVertex">port</data><data key="dName">A4</data></node>
+        <node id="uno:A5"><data key="dVertex">port</data><data key="dName">A5</data></node>
+      </graph>
+    </node>
+    <node id="ok">
+      <data key="dName">ok</data>
+      <data key="dData">type/ button
+
+name/ The OK button</data>
+      <data key="dGeometry"><rect x="420" y="0" width="80" height="80"/></data>
+      <graph id="ok:">
+        <node id="ok:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <node id="lamp">
+      <data key="dName">lamp</data>
+      <data key="dData">type/ led</data>
+      <data key="dGeometry"><rect x="420" y="120" width="80" height="80"/></data>
+      <graph id="lamp:">
+        <node id="lamp:anode"><data key="dVertex">port</data><data key="dName">anode</data></node>
+      </graph>
+    </node>
+    <node id="beeper">
+      <data key="dName">beeper</data>
+      <data key="dData">type/ speaker</data>
+      <data key="dGeometry"><rect x="420" y="240" width="80" height="80"/></data>
+      <graph id="beeper:">
+        <node id="beeper:IN"><data key="dVertex">port</data><data key="dName">IN</data></node>
+      </graph>
+    </node>
+    <node id="display">
+      <data key="dName">display</data>
+      <data key="dData">type/ lcd1602-i2c
+
+address/ 0x27</data>
+      <data key="dGeometry"><rect x="420" y="360" width="80" height="80"/></data>
+      <graph id="display:">
+        <node id="display:I2C"><data key="dVertex">port</data><data key="dName">I2C</data></node>
+      </graph>
+    </node>
+    <node id="screen">
+      <data key="dName">screen</data>
+      <data key="dData">type/ lcd1602-i2c
+
+address/ 0x3F</data>
+      <data key="dGeometry"><rect x="600" y="0" width="80" height="80"/></data>
+    </node>
+    <node id="key">
+      <data key="dName">key</data>
+      <data key="dData">type/ button</data>
+      <data key="dGeometry"><rect x="600" y="120" width="80" height="80"/></data>
+      <graph id="key:">
+        <node id="key:1"><data key="dVertex">port</data><data key="dName">1</data></node>
+      </graph>
+    </node>
+    <node id="panel">
+      <data key="dName">panel</data>
+      <data key="dData">type/ lcd1602-i2c
+
+address/ 0x27</data>
+      <data key="dGeometry"><rect x="600" y="240" width="80" height="80"/></data>
+      <graph id="panel:">
+        <node id="panel:I2C"><data key="dVertex">port</data><data key="dName">I2C</data></node>
+      </graph>
+    </node>
+    <edge id="w1" source="uno:D7" target="ok:1"/>
+    <edge id="w3" source="uno:D2" target="lamp:anode"/>
+    <edge id="w5" source="uno:D3" target="beeper:IN"/>
+    <edge id="w8" source="uno:I2C" target="display:I2C"/>
+    <edge id="w9" source="uno:A4" target="key:1"/>
+    <edge id="w10" source="uno:A5" target="panel:I2C"/>
+  </graph>
+</graphml>

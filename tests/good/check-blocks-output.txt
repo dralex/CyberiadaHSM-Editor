@@ -1,0 +1,5 @@
+== check
+[w10] error ARCH-10 uno.A5 (pin) cannot be wired to panel.I2C (i2c)
+[screen] error ARCH-12 screen.I2C is linked to no I2C of the board
+[key] error ARCH-13 uno.A4 is used by display.SDA and key.1
+[panel] error ARCH-12 panel.I2C is linked to no I2C of the board

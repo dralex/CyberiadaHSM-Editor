@@ -1,0 +1,9 @@
+# the edits of a block diagram undone: the file as read
+new-element button key2
+new-wire key2.1 uno.D8
+new-element lcd1602-i2c screen2
+new-wire screen2.I2C uno.I2C
+undo
+undo
+undo
+undo

@@ -1,0 +1,2 @@
+# a bus port is linked to the bus port of the board alone (ARCH-10)
+new-wire display.I2C uno.A4

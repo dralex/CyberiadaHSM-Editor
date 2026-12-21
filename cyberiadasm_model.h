@@ -67,7 +67,7 @@ public:
 	// false or throwing leaves the document as it was (docs/ARCH.md, Editing)
 	bool                                changeDocument(const QString& text, const std::function<bool()>& change);
 	// the empty document becomes an architecture of the platform, no undo step (EDIT-ARCH-1)
-	bool                                newArchitecture(const QString& name, const QString& platform);
+	bool                                newArchitecture(const QString& name, const QString& platform, bool block = false);
 	// the renames of the boundary elements (old, new) since the document was read: the diagrams
 	// that refer to it follow them at a save (EDIT-ARCH-26)
 	void                                noteBoundaryRename(const QString& id, const QString& newId) { m_boundaryRenames << qMakePair(id, newId); }

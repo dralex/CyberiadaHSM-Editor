@@ -1,0 +1,70 @@
+== check
+none
+== document
+LocalDocument: {Document: {id: '', name: 'The box', geometry format: qt, meta: {name: 'The box', platform: 'ArduinoUno', scheme: 'block', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The box
+
+platform/ ArduinoUno
+
+scheme/ block
+
+geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3', 'run': 'box.graphml', 'timer.tickMs': '50', 'led13.type': 'led', 'blink.type': 'countdown'}, geometry: (150; 120; 300; 240), elements: {Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:D2', name: 'D2'}, Port: {id: 'uno:D3', name: 'D3'}, Port: {id: 'uno:I2C', name: 'I2C'}, Port: {id: 'uno:D8', name: 'D8'}, Port: {id: 'uno:A1', name: 'A1'}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'button', 'name': 'The OK button'}, geometry: (460; 40; 80; 80), elements: {Port: {id: 'ok:1', name: '1'}}}, Element: {id: 'lamp', name: 'lamp', records: {'type': 'led'}, geometry: (460; 160; 80; 80), elements: {Port: {id: 'lamp:anode', name: 'anode'}}}, Element: {id: 'beeper', name: 'beeper', records: {'type': 'speaker'}, geometry: (460; 280; 80; 80), elements: {Port: {id: 'beeper:IN', name: 'IN'}}}, Element: {id: 'display', name: 'display', records: {'type': 'lcd1602-i2c', 'address': '0x27'}, geometry: (460; 400; 80; 80), elements: {Port: {id: 'display:I2C', name: 'I2C'}}}, Element: {id: 'key2', name: 'key2', records: {'type': 'button'}, geometry: (40; 506.5; 85; 85), elements: {Port: {id: 'key2:1', name: '1'}}}, Element: {id: 'screen2', name: 'screen2', records: {'type': 'lcd1602-i2c', 'address': '0x3F'}, geometry: (37.5; 615.5; 85; 85), elements: {Port: {id: 'screen2:I2C', name: 'I2C'}}}, Element: {id: 'in15', name: 'in15', records: {'type': 'pin'}, geometry: (35; 724.5; 85; 85), elements: {Port: {id: 'in15:1', name: '1'}}}, Connection: {id: 'w1', source: 'uno:D7', target: 'ok:1'}, Connection: {id: 'w3', source: 'uno:D2', target: 'lamp:anode'}, Connection: {id: 'w5', source: 'uno:D3', target: 'beeper:IN'}, Connection: {id: 'w8', source: 'uno:I2C', target: 'display:I2C'}, Connection: {id: 'key2:1-uno:D8', source: 'key2:1', target: 'uno:D8'}, Connection: {id: 'screen2:I2C-uno:I2C', source: 'screen2:I2C', target: 'uno:I2C'}, Connection: {id: 'in15:1-uno:A1', source: 'in15:1', target: 'uno:A1'}}}}, bounding rect: (246.25; 383.5; 507.5; 767)}, file: 'projects/blocks/box-blocks.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'uno', pos: (150.00; 120.00), rect: (-154.50; -124.50; 309.00; 249.00)}
+      Link: {program: 'box.graphml', icon: (-103.84; 24.38)}
+      Component: {id: 'led13', pos: (-89.28; -41.63)}
+      Component: {id: 'serial', free, pos: (6.53; -41.63)}
+      Timer: {id: 'blink', pos: (-77.78; -8.63)}
+      New Timer: {pos: (24.72; -8.63)}
+      Port (virtual): {name: 'USB', pos: (-150.00; 0.00)}
+      Port (virtual): {name: 'D0', pos: (-132.35; -120.00)}
+      Port (virtual): {name: 'D1', pos: (-114.71; -120.00)}
+      Port (virtual): {name: 'D4', pos: (-61.76; -120.00)}
+      Port (virtual): {name: 'D5', pos: (-44.12; -120.00)}
+      Port (virtual): {name: 'D6', pos: (-26.47; -120.00)}
+      Port (virtual): {name: 'D9', pos: (26.47; -120.00)}
+      Port (virtual): {name: 'D10', pos: (44.12; -120.00)}
+      Port (virtual): {name: 'D11', pos: (61.76; -120.00)}
+      Port (virtual): {name: 'D12', pos: (79.41; -120.00)}
+      Port (virtual): {name: 'D13', pos: (97.06; -120.00)}
+      Port (virtual): {name: 'SPI', pos: (114.71; -120.00)}
+      Port (virtual): {name: 'UART', pos: (132.35; -120.00)}
+      Port (virtual): {name: 'A0', pos: (-112.50; 120.00)}
+      Port (virtual): {name: 'A2', pos: (-37.50; 120.00)}
+      Port (virtual): {name: 'A3', pos: (0.00; 120.00)}
+      Port (virtual): {name: 'A4', pos: (37.50; 120.00)}
+      Port (virtual): {name: 'A5', pos: (75.00; 120.00)}
+      Port: {id: 'uno:D7', pos: (-8.82; -120.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D2', pos: (-97.06; -120.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:D3', pos: (-79.41; -120.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:I2C', pos: (112.50; 120.00), rect: (-8.50; -27.66; 17.00; 31.66)}
+      Port: {id: 'uno:D8', pos: (8.82; -120.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'uno:A1', pos: (-75.00; 120.00), rect: (-8.50; -20.44; 17.00; 24.44)}
+    Element: {id: 'ok', pos: (460.00; 40.00), rect: (-47.00; -47.00; 132.63; 110.50)}
+      Port: {id: 'ok:1', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'lamp', pos: (460.00; 162.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'lamp:anode', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'beeper', pos: (460.00; 280.00), rect: (-48.83; -48.83; 97.66; 97.66)}
+      Port (virtual): {name: 'VCC', pos: (-44.33; 23.11)}
+      Port: {id: 'beeper:IN', pos: (-44.33; 1.89), rect: (-4.00; -8.50; 24.44; 17.00)}
+    Element: {id: 'display', pos: (460.00; 400.00), rect: (-47.00; -47.00; 123.00; 110.50)}
+      Port: {id: 'display:I2C', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'key2', pos: (40.00; 506.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'key2:1', pos: (42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'screen2', pos: (37.50; 615.50), rect: (-47.00; -47.00; 123.00; 110.50)}
+      Port: {id: 'screen2:I2C', pos: (42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'in15', pos: (35.00; 724.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'in15:1', pos: (42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Connection: {id: 'w1', pos: (0.00; 0.00), rect: (133.18; -20.00; 292.32; 80.50)}
+      Route: {points: [(141.18; 0.00), (141.18; -12.00), (405.50; -12.00), (405.50; 52.50), (417.50; 52.50)], drawn, net: 'uno.D7'}
+    Connection: {id: 'w3', pos: (0.00; 0.00), rect: (44.94; -28.00; 380.56; 211.00)}
+      Route: {points: [(52.94; 0.00), (52.94; -20.00), (397.50; -20.00), (397.50; 175.00), (417.50; 175.00)], drawn, net: 'uno.D2'}
+    Connection: {id: 'w5', pos: (0.00; 0.00), rect: (62.59; -36.00; 361.08; 325.89)}
+      Route: {points: [(70.59; 0.00), (70.59; -28.00), (389.50; -28.00), (389.50; 281.89), (415.67; 281.89)], drawn, net: 'uno.D3'}
+    Connection: {id: 'w8', pos: (0.00; 0.00), rect: (254.50; 232.00; 171.00; 188.50)}
+      Route: {points: [(262.50; 240.00), (262.50; 412.50), (417.50; 412.50)], drawn, net: 'uno.I2C', branches: [(262.50; 412.50)]}
+    Connection: {id: 'key2:1-uno:D8', pos: (0.00; 0.00), rect: (-20.00; -44.00; 186.82; 571.00)}
+      Route: {points: [(82.50; 519.00), (94.50; 519.00), (94.50; 273.89), (-12.00; 273.89), (-12.00; -36.00), (158.82; -36.00), (158.82; 0.00)], drawn, net: 'uno.D8'}
+    Connection: {id: 'screen2:I2C-uno:I2C', pos: (0.00; 0.00), rect: (72.00; 232.00; 198.50; 404.00)}
+      Route: {points: [(80.00; 628.00), (262.50; 628.00), (262.50; 240.00)], drawn, net: 'uno.I2C'}
+    Connection: {id: 'in15:1-uno:A1', pos: (0.00; 0.00), rect: (67.00; 232.00; 66.50; 513.00)}
+      Route: {points: [(77.50; 737.00), (125.50; 737.00), (125.50; 252.00), (75.00; 252.00), (75.00; 240.00)], drawn, net: 'uno.A1'}

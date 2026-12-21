@@ -726,6 +726,31 @@ void ProjectChecks::drivenElements(const PlatformDescription& platform, const Ar
             if (!port.requires.isEmpty() && !named.contains(port.name)) ports << port.name;
             if (port.shared) shared.insert(port.name);
         }
+        // the pin of a use: of another part but a shared one too
+        auto use = [&](const BoardPin& pin, const QString& name, bool sharedUse) {
+            Use made;
+            made.element = id;
+            made.port = name;
+            made.shared = sharedUse;
+            const int net = nets.portNet(pin.element, pin.port);
+            for (const Use& other : uses.value(net)) {
+                if (other.element == id || (other.shared && made.shared)) continue;
+                report("ARCH-13", SEVERITY_ERROR, id,
+                       tr("%1 is used by %2.%3 and %4.%5").arg(pin.text(), other.element, other.port, id, name));
+                break;
+            }
+            uses[net] << made;
+        };
+        // a bus port of a block diagram: the pins of the board's bus port (ARCH-extension 3.4)
+        for (const ElementPort& port : place.definition.ports) {
+            if (port.members.isEmpty()) continue;
+            const QList<BoardPin> bus = pins.bus(place, port.name);
+            if (bus.isEmpty()) {
+                report("ARCH-12", SEVERITY_ERROR, id, tr("%1.%2 is linked to no %2 of the board").arg(id, port.name));
+                continue;
+            }
+            for (int i = 0; i < bus.size() && i < port.members.size(); i++) use(bus.at(i), port.members.at(i), true);
+        }
         for (const QString& name : ports) {
             const QList<BoardPin> found = pins.of(place, name);
             if (found.isEmpty()) {
@@ -743,19 +768,8 @@ void ProjectChecks::drivenElements(const PlatformDescription& platform, const Ar
                 report("ARCH-12", SEVERITY_ERROR, id,
                        tr("%1.%2 needs a pin with %3, %4 has none").arg(id, name, port->requires, found.first().text()));
             }
-            Use use;
-            use.element = id;
-            use.port = name;
-            use.shared = shared.contains(name);
             // the net of the pin: a part may be behind a resistor
-            const int net = nets.portNet(found.first().element, found.first().port);
-            for (const Use& other : uses.value(net)) {
-                if (other.element == id || (other.shared && use.shared)) continue;
-                report("ARCH-13", SEVERITY_ERROR, id,
-                       tr("%1 is used by %2.%3 and %4.%5").arg(found.first().text(), other.element, other.port, id, name));
-                break;
-            }
-            uses[net] << use;
+            use(found.first(), name, shared.contains(name));
         }
     }
 }

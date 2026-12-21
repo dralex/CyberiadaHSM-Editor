@@ -57,6 +57,8 @@ static const char* const PORT_ID_SEPARATOR = ":";
 static const char* const FORMAL_NAME = "\\A[A-Za-z_][A-Za-z0-9_]*\\z";
 static const char* const NUMBER = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
 static const char* const KIND_JUNCTION = "junction";
+// a block diagram has none of the circuit (ARCH-17)
+static const char* const NO_JUNCTIONS = "a block diagram has no junctions (ARCH-17)";
 // a boundary port off any net: it takes the kind of what it is wired to
 static const char* const KIND_ANY = "any";
 static const char* const KIND_BOARD = "board";
@@ -145,8 +147,8 @@ bool ArchWireEnd::parse(const QString& text, ArchWireEnd* end)
     return !end->element.isEmpty() && !end->port.isEmpty();
 }
 
-ArchEditor::ArchEditor(CyberiadaSMModel* model, const ArchMetrics& metrics, ArchView view):
-    model(model), metrics(metrics), view(view)
+ArchEditor::ArchEditor(CyberiadaSMModel* model, const ArchMetrics& metrics):
+    model(model), metrics(metrics)
 {
 }
 
@@ -306,10 +308,11 @@ bool ArchEditor::isBoard(const QString& type, QString* error)
 }
 
 bool ArchEditor::newDocument(CyberiadaSMModel* model, const ArchMetrics& metrics, const QString& name,
-                             const QString& platform, const QString& board, QString* boardId, QString* error)
+                             const QString& platform, const QString& board, QString* boardId, QString* error,
+                             ArchScheme scheme)
 {
     if (!isBoard(board, error)) return false;
-    if (!model->newArchitecture(name, platform.trimmed())) {
+    if (!model->newArchitecture(name, platform.trimmed(), scheme == ArchScheme::Block)) {
         *error = QCoreApplication::translate("ArchEditor", "cannot make an architecture");
         return false;
     }
@@ -724,6 +727,10 @@ bool ArchEditor::newElement(const QString& type, const QString& id, const QPoint
         *error = "no element type '" + type + "' in the library";
         return false;
     }
+    if (archSchemeOf(document()) == ArchScheme::Block && definition->circuit()) {
+        *error = "a block diagram has no " + type + ": it is of the circuit (ARCH-17)";
+        return false;
+    }
     QString name = id.isEmpty() ? proposedId(type) : id;
     if (!formalName(name)) {
         *error = "the id '" + name + "' is not a formal name";
@@ -736,7 +743,7 @@ bool ArchEditor::newElement(const QString& type, const QString& id, const QPoint
     QString reference;
     if (!architecture.isEmpty() && !referencePath(architecture, &reference, error)) return false;
     ArchLayout layout(document(), metrics);
-    QSizeF size = ArchLayout::defaultSize(definition);
+    QSizeF size = ArchLayout::defaultSize(definition, layout.scheme());
     QPointF point;
     if (at) {
         point = *at;
@@ -1407,7 +1414,7 @@ bool ArchEditor::moveSegment(const QString& wire, int segment, const QPointF& of
         *error = "no wire '" + wire + "'";
         return false;
     }
-    ArchLayout layout(document(), metrics, false, view);
+    ArchLayout layout(document(), metrics);
     const ArchWirePlace* place = layout.wire(wire);
     if (!place) {
         *error = "the wire '" + wire + "' is not drawn";
@@ -1434,6 +1441,10 @@ bool ArchEditor::resolve(const ArchLayout& layout, const ArchWireEnd& end, End* 
                          const QString& without) const
 {
     if (end.atPoint) {
+        if (layout.scheme() == ArchScheme::Block) {
+            *error = NO_JUNCTIONS;
+            return false;
+        }
         QPointF on;
         if (wireAt(layout, end.point, &on).isEmpty()) {
             *error = QString("no wire at %1,%2").arg(end.point.x()).arg(end.point.y());
@@ -1485,7 +1496,7 @@ bool ArchEditor::joinable(const End& a, const End& b, QString* error, const QStr
         return false;
     }
     if (!wirable(a.kind, b.kind, a.voltage, b.voltage)) {
-        *error = "a " + a.kind + " is not wired to a " + b.kind + " (ARCH-10)";
+        *error = "a port of " + a.kind + " is not wired to one of " + b.kind + " (ARCH-10)";
         return false;
     }
     if (a.id.isEmpty() || b.id.isEmpty()) return true;
@@ -1505,7 +1516,7 @@ Cyberiada::Element* ArchEditor::endElement(const ArchWireEnd& end, const End& re
 {
     if (end.atPoint) {
         // the layout of the document as changed so far: a first split moved the wires
-        ArchLayout now(document(), metrics, false, view);
+        ArchLayout now(document(), metrics);
         QPointF on;
         QString wire = wireAt(now, end.point, &on);
         return wire.isEmpty() ? nullptr : splitWire(now, wire, on);
@@ -1523,7 +1534,7 @@ bool ArchEditor::rewire(const QString& wire, bool source, const ArchWireEnd& end
         return false;
     }
     Cyberiada::Connection* connection = static_cast<Cyberiada::Connection*>(element);
-    ArchLayout layout(document(), metrics, false, view);
+    ArchLayout layout(document(), metrics);
     if (end.atPoint && wireAt(layout, end.point) == wire) {
         *error = "a wire does not end on itself";
         return false;
@@ -1575,7 +1586,7 @@ bool ArchEditor::routeAgain(const QStringList& wires, QString* error)
 bool ArchEditor::newWire(const ArchWireEnd& from, const ArchWireEnd& to, const QPolygonF& via, QString* error)
 {
     if (!editable(error)) return false;
-    ArchLayout layout(document(), metrics, false, view);
+    ArchLayout layout(document(), metrics);
     End a, b;
     if (!resolve(layout, from, &a, error) || !resolve(layout, to, &b, error)) return false;
     if (from.atPoint && to.atPoint && QLineF(a.point, b.point).length() < EDIT_EPSILON) {
@@ -1639,7 +1650,11 @@ bool ArchEditor::newComment(const QPointF& at, const QString& body, QString* err
 bool ArchEditor::newJunction(const QPointF& at, QString* error, QString* created)
 {
     if (!editable(error)) return false;
-    ArchLayout layout(document(), metrics, false, view);
+    ArchLayout layout(document(), metrics);
+    if (layout.scheme() == ArchScheme::Block) {
+        *error = NO_JUNCTIONS;
+        return false;
+    }
     QPointF on;
     QString wire = wireAt(layout, at, &on);
     if (wire.isEmpty()) {

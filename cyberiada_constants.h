@@ -87,6 +87,11 @@
 #define ELEMENT_KIND_SYSTEM     "system"
 // the element type whose id is an outer port of its document
 #define ELEMENT_BOUNDARY        "boundary"
+// the scheme of an architecture and the block diagram a circuit refines (ARCH-extension 3.4)
+#define ARCH_META_SCHEME        "scheme"
+#define ARCH_SCHEME_BLOCK       "block"
+#define ARCH_SCHEME_CIRCUIT     "circuit"
+#define ARCH_META_REFINES       "refines"
 
 // The platform descriptions (docs/ARCH.md, PlatformCatalog): <folder>/<id>/platform.json, the
 // HAL of a project in hal/<id>.json, the .gitignore line of a platform that names none

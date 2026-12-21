@@ -69,6 +69,8 @@ public:
     QString                  modeMarker(bool window = false) const;
     // after the name of the mode in the marker
     virtual QString          markerDetail() const { return QString(); }
+    // a part of the marker of its own: block of a block diagram (EDIT-ARCH-38)
+    virtual QString          markerPart() const { return QString(); }
     virtual QString          filePath() const = 0;
     bool                     hasFile() const { return !filePath().isEmpty(); }
     // the file whose project, HAL and repository are the tab's: its own, of an implicit view its

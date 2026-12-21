@@ -131,9 +131,10 @@ public:
     // a new untitled diagram in a new tab
     CyberiadaSMEditorDocument* newDocument();
     // a new untitled architecture of the platform in a new tab, the board placed when given
-    // (EDIT-ARCH-1); a board type not in the library is refused with no tab
+    // (EDIT-ARCH-1), a block diagram or a circuit (EDIT-ARCH-43); a board type not in the library is
+    // refused with no tab
     bool                    newArchitectureDocument(const QString& platform, const QString& board,
-                                                    QString* error = nullptr);
+                                                    QString* error = nullptr, ArchScheme scheme = ArchScheme::Circuit);
     // Delete in an architecture: the selected elements through ArchEditor, one undo step
     // (docs/ARCH.md, Input); a refusal changes nothing
     bool                    archDeleteSelected(QString* error);
@@ -1015,8 +1016,6 @@ private:
     QAction* actionArchJunction = nullptr;
     QAction* actionArchLevel = nullptr;
     QAction* actionArchMore = nullptr;
-    QAction* actionDevicesView = nullptr;
-    QAction* actionCircuitView = nullptr;
     QAction* actionNewArchitecture = nullptr;
     QMenu* archMoreMenu = nullptr;
     QLineEdit* archMoreSearch = nullptr;

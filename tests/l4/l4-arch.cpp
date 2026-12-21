@@ -43,6 +43,7 @@
 #include "arch_layout.h"
 #include "arch_router.h"
 #include "element_library.h"
+#include "execution_context.h"
 #include "platform_catalog.h"
 #include "document_mode.h"
 #include "settings_manager.h"
@@ -121,11 +122,7 @@ private slots:
 	void test_port_properties();
 	void test_port_dialog();
 	void test_platform_changed();
-	void test_views();
-	void test_view_links();
-	void test_view_outlines();
-	void test_view_edits();
-	void test_view_selection();
+	void test_block_diagram();
 
 private:
 	QGraphicsItem* item(const char* id);
@@ -1419,7 +1416,7 @@ void TestArch::test_property_edits()
 	select("w6");
 	view->commitArchEdit(property("Target"), "uno.USB");
 	QCoreApplication::processEvents();
-	QCOMPARE(view->lastArchError(), QString("a usb is not wired to a pin (ARCH-10)"));
+	QCOMPARE(view->lastArchError(), QString("a port of usb is not wired to one of pin (ARCH-10)"));
 	select("w6");
 	view->commitArchEdit(property("Target"), "");
 	QCoreApplication::processEvents();
@@ -1809,6 +1806,53 @@ void TestArch::test_reference_changed()
 	QVERIFY(QFile::rename(dir.filePath("away.graphml"), inner));
 	QVERIFY(outerScene.refreshArchReferences());
 	QCOMPARE(outerScene.archLayout()->element("right")->reference.state, ArchReference::Read);
+}
+
+// a block diagram (EDIT-ARCH-38): its squares of the signal ports, its board with the bus ports, a
+// line to the bus port giving the pins of the bus, the Scheme row read-only, the circuit refused
+void TestArch::test_block_diagram()
+{
+	CyberiadaSMModel blocks(nullptr);
+	CyberiadaSMEditorScene blockScene(&blocks, nullptr);
+	QVERIFY(blocks.loadDocument("projects/blocks/box-blocks.graphml"));
+	blockScene.loadScene();
+	const ArchLayout* layout = blockScene.archLayout();
+	QVERIFY(layout && layout->scheme() == ArchScheme::Block);
+	const ArchElementPlace* lamp = layout->element("lamp");
+	QVERIFY(lamp->block && lamp->caption() == "lamp");
+	QCOMPARE(lamp->ports.size(), 1);
+	QCOMPARE(lamp->size.width(), lamp->size.height());
+	QVERIFY(!layout->element("uno")->block && !layout->port("uno", "GND") && layout->port("uno", "I2C"));
+	const ArchNets nets(blocks.rootDocument(), *layout);
+	const BoardPins pins(*layout, nets, layout->platform());
+	QStringList bus;
+	for (const BoardPin& pin : pins.bus(*layout->element("display"), "I2C")) bus << pin.text();
+	QCOMPARE(bus, QStringList() << "uno.A4" << "uno.A5");
+	QCOMPARE(BoardPins::users(*layout, nets, layout->platform(), "uno", "A4"), QStringList() << "display.I2C");
+	// the Scheme of the metainformation, read-only
+	view->setModel(&blocks);
+	view->setScene(&blockScene);
+	view->slotElementSelected(blocks.documentIndex());
+	QCOMPARE(row("Scheme"), QString("block diagram"));
+	QVERIFY(!view->isArchEditRow(property("Scheme")) && !property("Scheme")->isEnabled());
+	QCOMPARE(row("scheme"), QString("(no row scheme)"));
+	view->setModel(model);
+	view->setScene(scene);
+	QVERIFY(scene->archScheme() == ArchScheme::Circuit && scene->hasArchElement("resistor"));
+	QVERIFY(blockScene.archScheme() == ArchScheme::Block);
+	QVERIFY(!blockScene.hasArchElement("resistor") && !blockScene.hasArchElement("power"));
+	QVERIFY(blockScene.hasArchElement("led") && blockScene.hasArchElement("pin"));
+	QVERIFY(!blockScene.hasTool(ToolType::ArchJunction) && blockScene.hasTool(ToolType::ArchWire));
+	// a new square, of its title band and its symbol
+	ArchEditor editor(&blocks, ArchElementItem::metrics());
+	QString error;
+	QVERIFY(!editor.newElement("ground", "gnd", nullptr, &error));
+	QCOMPARE(error, QString("a block diagram has no ground: it is of the circuit (ARCH-17)"));
+	QVERIFY(editor.newElement("led", "lamp2", nullptr, &error));
+	blockScene.loadScene();
+	const ArchElementPlace* lamp2 = blockScene.archLayout()->element("lamp2");
+	QCOMPARE(lamp2->size.width(), lamp2->size.height());
+	QCOMPARE(lamp2->size.height(), ArchElementItem::titleBand() + ArchElementItem::metrics().blockSymbolArea);
 }
 
 #include "l4_runner.h"
@@ -2256,213 +2300,6 @@ void TestArch::test_platform_changed()
 	edited.undoStack()->undo();
 	QCoreApplication::processEvents();
 	QCOMPARE(components().first(), QString("led13"));
-}
-
-static const char* const VIEWS = "diagrams/arch-views.graphml";
-
-// EDIT-ARCH-35, EDIT-ARCH-36: one document, one place of a block; what the Devices view leaves out
-void TestArch::test_views()
-{
-	CyberiadaSMModel edited(nullptr);
-	CyberiadaSMEditorScene canvas(&edited, nullptr);
-	QVERIFY(edited.loadDocument(VIEWS));
-	canvas.loadScene();
-	QCOMPARE(canvas.archView(), ArchView::Circuit);
-	QHash<QString, QRectF> blocks;
-	for (const ArchElementPlace& place : canvas.archLayout()->elements()) {
-		QVERIFY(!place.hidden);
-		blocks.insert(QString::fromStdString(place.element->get_id()), QRectF(place.scene, place.size));
-	}
-	const QPolygonF bent = canvas.archLayout()->wire("ok:1-uno:D2")->route;
-	QVERIFY(canvas.archLayout()->links().isEmpty());
-	QSignalSpy changed(&canvas, &CyberiadaSMEditorScene::archViewChanged);
-	canvas.setArchView(ArchView::Devices);
-	canvas.setArchView(ArchView::Devices);
-	QCOMPARE(changed.count(), 1);
-	const ArchLayout* layout = canvas.archLayout();
-	for (const ArchElementPlace& place : layout->elements()) {
-		QCOMPARE(QRectF(place.scene, place.size), blocks.value(QString::fromStdString(place.element->get_id())));
-	}
-	// the circuit: its elements, the supplies, the wires on them
-	for (const char* id : { "R1", "R4", "gnd", "probe", "power", "lamp:cathode-gnd:1", "R1:2-uno:D5", "ok:2-uno:GND",
-							"display:VCC-uno:5V" }) {
-		QVERIFY2(layout->hidden(id), id);
-		QVERIFY2(!canvas.getMap().value(id) || !canvas.getMap().value(id)->isVisible(), id);
-	}
-	// the parts of the program stay, a port on the divider, a device on no pin, a data link too
-	for (const char* id : { "uno", "lamp", "ok", "in15", "host", "spare", "alone", "ok:1-uno:D2", "display:SDA-uno:A4",
-							"uno:USB-host:USB" }) {
-		QVERIFY2(!layout->hidden(id), id);
-		QVERIFY2(canvas.getMap().value(id) && canvas.getMap().value(id)->isVisible(), id);
-	}
-	QCOMPARE(layout->wire("ok:1-uno:D2")->route, bent);
-	// the contacts: of a supply and free beside one the platform asks for hidden, a pin that powers
-	// a device not
-	auto contacts = [layout](const QString& id) {
-		QStringList names;
-		for (const ArchPortPlace& port : layout->element(id)->ports) if (!port.hidden) names << port.name;
-		return names;
-	};
-	QCOMPARE(contacts("lamp"), QStringList() << "anode");
-	QCOMPARE(contacts("ok"), QStringList() << "1");
-	QCOMPARE(contacts("horn"), QStringList() << "IN" << "VCC");
-	QCOMPARE(contacts("display"), QStringList() << "SDA" << "SCL");
-	QVERIFY(contacts("uno").contains("D7"));
-	QVERIFY(!contacts("uno").contains("GND"));
-	QVERIFY(!contacts("uno").contains("5V"));
-	canvas.setArchView(ArchView::Circuit);
-	QCOMPARE(changed.count(), 2);
-	QVERIFY(canvas.archLayout()->links().isEmpty());
-	QVERIFY(!canvas.archLayout()->hidden("R1"));
-	QCOMPARE(edited.undoStack()->count(), 0);
-}
-
-// EDIT-ARCH-36: the links computed from the circuit
-void TestArch::test_view_links()
-{
-	CyberiadaSMModel edited(nullptr);
-	CyberiadaSMEditorScene canvas(&edited, nullptr);
-	QVERIFY(edited.loadDocument(VIEWS));
-	canvas.loadScene();
-	canvas.setArchView(ArchView::Devices);
-	auto links = [&canvas]() {
-		QStringList texts;
-		for (const ArchNetLink& link : canvas.archLayout()->links()) {
-			texts << link.from.text() + " " + link.to.text() + " " + link.through.join("+");
-		}
-		return texts;
-	};
-	QCOMPARE(links(), QStringList() << "lamp.anode uno.D5 R1" << "red.anode uno.D6 R2" << "green.anode uno.D6 R3"
-			 << "in15.1 uno.A1 " << "alone.anode key.1 R6");
-	// from a contact to the other one, orthogonal
-	for (const ArchNetLink& link : canvas.archLayout()->links()) {
-		QVERIFY(link.route.size() >= 2);
-		for (int i = 1; i < link.route.size(); i++) {
-			const QPointF step = link.route[i] - link.route[i - 1];
-			QVERIFY(qAbs(step.x()) < 1e-3 || qAbs(step.y()) < 1e-3);
-		}
-	}
-	// two of one pin part with a dot
-	QCOMPARE(canvas.archLayout()->links()[1].branches.size() + canvas.archLayout()->links()[2].branches.size(), 1);
-	// the circuit edited: the links follow
-	ArchEditor editor(&edited, ArchElementItem::metrics());
-	QString error;
-	ArchWireEnd pin;
-	QVERIFY(ArchWireEnd::parse("uno.D7", &pin));
-	QVERIFY2(editor.rewire("R1:2-uno:D5", false, pin, &error), qPrintable(error));
-	QCoreApplication::processEvents();
-	QCOMPARE(links().first(), QString("lamp.anode uno.D7 R1"));
-	edited.undoStack()->undo();
-	QCoreApplication::processEvents();
-	// a double click on one opens the Circuit view at what it passes; on one of no part at its wire
-	auto middle = [&canvas](int index) {
-		const QPolygonF route = canvas.archLayout()->links()[index].route;
-		return (route[0] + route[1]) / 2;
-	};
-	doubleClick(&canvas, middle(0));
-	QCOMPARE(canvas.archView(), ArchView::Circuit);
-	QCOMPARE(canvas.selectedIds(), QStringList() << "R1");
-	canvas.setArchView(ArchView::Devices);
-	QVERIFY(canvas.selectedIds().isEmpty());
-	doubleClick(&canvas, middle(3));
-	QCOMPARE(canvas.selectedIds().size(), 1);
-	QVERIFY(canvas.archLayout()->wire(canvas.selectedIds().first()));
-}
-
-// EDIT-ARCH-37: the room of the hidden blocks while something is placed
-void TestArch::test_view_outlines()
-{
-	CyberiadaSMModel edited(nullptr);
-	CyberiadaSMEditorScene canvas(&edited, nullptr);
-	QVERIFY(edited.loadDocument(VIEWS));
-	canvas.loadScene();
-	const QPointF hidden = canvas.archLayout()->element("R4")->scene;
-	// the outline at the border of a hidden block, the only dashed gray item
-	auto outlined = [&canvas, hidden]() {
-		for (QGraphicsItem* item : canvas.items()) {
-			QGraphicsPathItem* path = dynamic_cast<QGraphicsPathItem*>(item);
-			if (path && path->isVisible() && path->pen().style() == Qt::DashLine && path->path().boundingRect().contains(hidden)) {
-				return true;
-			}
-		}
-		return false;
-	};
-	canvas.setArchElementType("button");
-	canvas.setCurrentTool(ToolType::ArchElement);
-	QVERIFY(!outlined());
-	canvas.setCurrentTool(ToolType::Select);
-	canvas.setArchView(ArchView::Devices);
-	QVERIFY(!outlined());
-	canvas.setArchElementType("button");
-	canvas.setCurrentTool(ToolType::ArchElement);
-	QVERIFY(outlined());
-	// none in an export
-	canvas.setCheckMarksShown(false);
-	QVERIFY(!outlined());
-	canvas.setCheckMarksShown(true);
-	QVERIFY(outlined());
-	canvas.setCurrentTool(ToolType::Select);
-	QVERIFY(!outlined());
-	// a block dragged; none after the release
-	const QPointF title = canvas.archLayout()->element("host")->scene - QPointF(0, 30);
-	mouse(&canvas, QEvent::GraphicsSceneMousePress, title);
-	QVERIFY(!outlined());
-	mouse(&canvas, QEvent::GraphicsSceneMouseMove, title + QPointF(0, 40));
-	QVERIFY(outlined());
-	mouse(&canvas, QEvent::GraphicsSceneMouseRelease, title + QPointF(0, 40));
-	QVERIFY(!outlined());
-	QCOMPARE(edited.undoStack()->count(), 1);
-}
-
-// EDIT-ARCH-37: the tools and the edits of the Devices view
-void TestArch::test_view_edits()
-{
-	CyberiadaSMModel edited(nullptr);
-	CyberiadaSMEditorScene canvas(&edited, nullptr);
-	QVERIFY(edited.loadDocument(VIEWS));
-	canvas.loadScene();
-	QVERIFY(canvas.hasTool(ToolType::ArchJunction));
-	QVERIFY(canvas.hasArchElement("resistor"));
-	// a tool the view has not gives way to Select
-	canvas.setCurrentTool(ToolType::ArchJunction);
-	canvas.setArchView(ArchView::Devices);
-	QCOMPARE(canvas.getCurrentTool(), ToolType::Select);
-	QVERIFY(!canvas.hasTool(ToolType::ArchJunction));
-	QVERIFY(canvas.hasTool(ToolType::ArchWire));
-	for (const char* type : { "resistor", "ground", "power", "socket" }) QVERIFY2(!canvas.hasArchElement(type), type);
-	for (const char* type : { "led", "button", "pin", "boundary", "arduino-uno-r3" }) QVERIFY2(canvas.hasArchElement(type), type);
-	// a block deleted with its circuit wires, the parts of the circuit left
-	ArchEditor editor(&edited, ArchElementItem::metrics(), canvas.archView());
-	QString error;
-	QVERIFY2(editor.remove("lamp", &error), qPrintable(error));
-	QCoreApplication::processEvents();
-	QVERIFY(!edited.idToElement("lamp"));
-	QVERIFY(!edited.idToElement("lamp:anode-R1:1"));
-	QVERIFY(edited.idToElement("R1"));
-	QCOMPARE(canvas.archLayout()->links().size(), 4);
-	// the view is of the window: it stays after an undo
-	edited.undoStack()->undo();
-	QCoreApplication::processEvents();
-	QCOMPARE(canvas.archView(), ArchView::Devices);
-	QCOMPARE(canvas.archLayout()->links().size(), 5);
-}
-
-// EDIT-ARCH-35: a hidden item chosen elsewhere
-void TestArch::test_view_selection()
-{
-	CyberiadaSMModel edited(nullptr);
-	CyberiadaSMEditorScene canvas(&edited, nullptr);
-	QVERIFY(edited.loadDocument(VIEWS));
-	canvas.loadScene();
-	canvas.setArchView(ArchView::Devices);
-	// a drawn one opens nothing
-	canvas.archReveal("lamp");
-	QCOMPARE(canvas.archView(), ArchView::Devices);
-	for (const char* id : { "R1", "R1:2", "R1:2-uno:D5" }) {
-		canvas.setArchView(ArchView::Devices);
-		canvas.archReveal(id);
-		QVERIFY2(canvas.archView() == ArchView::Circuit, id);
-	}
 }
 
 L4_TEST_MAIN("arch", TestArch)

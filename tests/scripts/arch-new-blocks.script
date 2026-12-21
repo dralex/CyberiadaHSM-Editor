@@ -1,0 +1,7 @@
+# File > New > Architecture... of a block diagram (EDIT-ARCH-43): scheme/ block, its devices squares
+# of the signal ports, a line to a pin and one to the bus port of the board
+new-architecture ArduinoUno arduino-uno-r3 scheme=block
+new-element led lamp1
+new-wire lamp1.anode board.D5
+new-element lcd1602-i2c screen1
+new-wire screen1.I2C board.I2C

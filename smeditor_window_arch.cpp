@@ -169,34 +169,6 @@ void CyberiadaSMEditorWindow::initArchTools()
         *t.action = a;
     }
 
-    // View > Devices View, Circuit View: of the tab (EDIT-ARCH-35)
-    const struct {
-        QAction** action;
-        ArchView view;
-        QString text;
-        QString tip;
-        const char* name;
-    } views[] = {
-        { &actionDevicesView, ArchView::Devices, tr("Devices View"),
-          tr("The boards, the devices and what joins them"), "actionDevicesView" },
-        { &actionCircuitView, ArchView::Circuit, tr("Circuit View"),
-          tr("The resistors, the supplies and every wire too"), "actionCircuitView" },
-    };
-    QActionGroup* viewGroup = new QActionGroup(this);
-    const QList<QAction*> viewMenu = menuView->actions();
-    QAction* afterPins = viewMenu.value(viewMenu.indexOf(actionCompactPins) + 1);
-    for (const auto& v : views) {
-        QAction* a = new QAction(v.text, viewGroup);
-        a->setObjectName(v.name);
-        a->setToolTip(v.tip);
-        a->setCheckable(true);
-        a->setEnabled(false);
-        menuView->insertAction(afterPins, a);
-        const ArchView view = v.view;
-        connect(a, &QAction::triggered, this, [this, view]() { if (current) scene()->setArchView(view); });
-        *v.action = a;
-    }
-
     // More...: every type of the library, with a search
     archMoreMenu = new QMenu(this);
     archMoreSearch = new QLineEdit(archMoreMenu);
@@ -302,9 +274,6 @@ void CyberiadaSMEditorWindow::updateArchTools(const QString& mode, bool readOnly
     // the first document comes before the tools
     if (!actionArchMore) return;
     if (arch) rebuildArchElementTools();
-    actionDevicesView->setEnabled(arch);
-    actionCircuitView->setEnabled(arch);
-    (arch && scene()->archView() == ArchView::Devices ? actionDevicesView : actionCircuitView)->setChecked(true);
     // the HSM tools give way to the architecture ones, and back (docs/ARCH.md, Editing)
     for (auto i = toolActMap.constBegin(); i != toolActMap.constEnd(); i++) {
         bool archTool = !modeHasTool(MODE_HSM, i.key());
@@ -332,7 +301,7 @@ void CyberiadaSMEditorWindow::showArchElementTools(bool arch)
         bool shown = !platform.readable || used.contains(i.value()) || i.key()->isChecked() || !d ||
             d->kind == KIND_VIRTUAL || d->kind == ELEMENT_KIND_SYSTEM || d->id == platform.board ||
             platform.driver(d->id);
-        // the circuit has its own view (EDIT-ARCH-35)
+        // a block diagram has no circuit elements (EDIT-ARCH-38)
         i.key()->setVisible(arch && shown && scene()->hasArchElement(i.value()));
     }
     for (QAction* s : archSeparators) s->setVisible(arch);
@@ -366,9 +335,6 @@ bool CyberiadaSMEditorWindow::archDeleteSelected(QString* error)
         }
     }
     std::sort(links.begin(), links.end(), std::greater<QPair<int, QString>>());
-    // an item the view does not draw is selected in the tree alone
-    const Cyberiada::Element* listed = ids.isEmpty() && links.isEmpty() ? treeOnlyElement() : nullptr;
-    if (listed) ids << QString::fromStdString(listed->get_id());
     if (ids.isEmpty() && links.isEmpty()) {
         *error = "nothing is selected";
         return false;

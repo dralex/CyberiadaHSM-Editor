@@ -69,6 +69,7 @@ private slots:
 	void test_project_root();
 	void test_search_path();
 	void test_shipped();
+	void test_block_diagram();
 	void test_override();
 	void test_cache();
 	void test_language();
@@ -193,6 +194,46 @@ void TestElements::test_shipped()
 	QVERIFY(!library.symbol(*uno));
 	QCOMPARE(library.definition("resistor")->parameter("tolerance")->defaultValue.toInt(), 5);
 	QVERIFY(library.definition("resistor")->parameter("R")->defaultValue.isUndefined());
+}
+
+// as a block diagram draws them: the ports of the signals, a bus as one port, a board without its
+// supply pins and with its bus ports after the pins of their header (ELEMENTS.md, Presentation)
+void TestElements::test_block_diagram()
+{
+	ElementLibrary& library = ElementLibrary::instance();
+	library.setCustomPath(QStringList() << SHIPPED);
+	auto names = [&library](const QString& id) {
+		QStringList found;
+		for (const ElementPort& port: library.definition(id)->blockDiagram().ports) found << port.name;
+		return found;
+	};
+	QCOMPARE(names("led"), QStringList() << "anode");
+	QCOMPARE(names("button"), QStringList() << "1");
+	QCOMPARE(names("speaker"), QStringList() << "IN" << "VCC");
+	QCOMPARE(names("pin"), QStringList() << "1");
+	QCOMPARE(names("pc"), QStringList() << "USB");
+	QCOMPARE(names("boundary"), QStringList() << "1");
+	QCOMPARE(names("lcd1602-i2c"), QStringList() << "I2C");
+	const ElementDefinition lcd = library.definition("lcd1602-i2c")->blockDiagram();
+	const ElementPort* i2c = lcd.port("I2C");
+	QVERIFY(i2c);
+	QCOMPARE(i2c->kind, QString("i2c"));
+	QCOMPARE(i2c->members, QStringList() << "SDA" << "SCL");
+	QVERIFY(i2c->shared);
+	// a circuit element as it is
+	QCOMPARE(names("resistor"), QStringList() << "1" << "2");
+	const ElementDefinition uno = library.definition("arduino-uno-r3")->blockDiagram();
+	QVERIFY(!uno.port("5V") && !uno.port("GND") && uno.port("USB") && uno.port("D13"));
+	QCOMPARE(uno.port("I2C")->members, QStringList() << "A4" << "A5");
+	QCOMPARE(uno.port("SPI")->members, QStringList() << "D11" << "D12" << "D13");
+	QCOMPARE(uno.port("UART")->members, QStringList() << "D0" << "D1");
+	QCOMPARE(uno.headers.value(1).pins.last(), QString("I2C"));
+	for (const ElementHeader& header: uno.headers) {
+		QVERIFY(!header.pins.contains("5V") && !header.pins.contains("GND"));
+	}
+	const ElementDefinition microbit = library.definition("bbc-microbit-v1")->blockDiagram();
+	QCOMPARE(microbit.port("I2C")->members, QStringList() << "P20" << "P19");
+	QVERIFY(!microbit.port("UART"));
 }
 
 // a project definition wins; the shipped one is shadowed

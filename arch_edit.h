@@ -53,8 +53,7 @@ struct ArchWireEnd {
 // given to move is relative to the parent, as the Qt geometry of the document
 class ArchEditor {
 public:
-    // view: the one whose drawn wires the points and the segments given are on
-    ArchEditor(CyberiadaSMModel* model, const ArchMetrics& metrics, ArchView view = ArchView::Circuit);
+    ArchEditor(CyberiadaSMModel* model, const ArchMetrics& metrics);
 
     // at null: under the drawn items; created: the id made; architecture: the file of a system;
     // grid: the step of the grid it is brought on (onGrid), 0 for none
@@ -137,7 +136,8 @@ public:
     // the empty document becomes an architecture of the platform with the board on it when one is
     // given, its id in boardId (EDIT-ARCH-1)
     static bool newDocument(CyberiadaSMModel* model, const ArchMetrics& metrics, const QString& name,
-                            const QString& platform, const QString& board, QString* boardId, QString* error);
+                            const QString& platform, const QString& board, QString* boardId, QString* error,
+                            ArchScheme scheme = ArchScheme::Circuit);
     // the first free <type><n> (button1)
     QString proposedId(const QString& type) const;
     // of a port: the name of its pin (d9), else the first free one of it
@@ -244,7 +244,6 @@ private:
 
     CyberiadaSMModel* model;
     ArchMetrics metrics;
-    ArchView view;
 };
 
 #endif

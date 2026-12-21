@@ -1,0 +1,38 @@
+== document
+LocalDocument: {Document: {id: '', name: 'Architecture', geometry format: qt, meta: {name: 'Architecture', platform: 'ArduinoUno', scheme: 'block'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Architecture
+
+platform/ ArduinoUno'}, Element: {id: 'board', name: 'board', records: {'type': 'arduino-uno-r3'}, geometry: (0; 0; 300; 160.625), elements: {Port: {id: 'board:D5', name: 'D5'}, Port: {id: 'board:I2C', name: 'I2C'}}}, Element: {id: 'lamp1', name: 'lamp1', records: {'type': 'led'}, geometry: (-110; 146.812; 85; 85), elements: {Port: {id: 'lamp1:anode', name: 'anode'}}}, Element: {id: 'screen1', name: 'screen1', records: {'type': 'lcd1602-i2c'}, geometry: (-112.5; 255.812; 85; 85), elements: {Port: {id: 'screen1:I2C', name: 'I2C'}}}, Connection: {id: 'lamp1:anode-board:D5', source: 'lamp1:anode', target: 'board:D5'}, Connection: {id: 'screen1:I2C-board:I2C', source: 'screen1:I2C', target: 'board:I2C'}}}}, bounding rect: (-2.5; 109; 305; 378.625)}, format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+== scene
+    Element: {id: 'board', pos: (0.00; 0.00), rect: (-154.50; -84.81; 309.00; 169.63)}
+      Port (virtual): {name: 'USB', pos: (-150.00; 0.00)}
+      Port (virtual): {name: 'D0', pos: (-132.35; -80.31)}
+      Port (virtual): {name: 'D1', pos: (-114.71; -80.31)}
+      Port (virtual): {name: 'D2', pos: (-97.06; -80.31)}
+      Port (virtual): {name: 'D3', pos: (-79.41; -80.31)}
+      Port (virtual): {name: 'D4', pos: (-61.76; -80.31)}
+      Port (virtual): {name: 'D6', pos: (-26.47; -80.31)}
+      Port (virtual): {name: 'D7', pos: (-8.82; -80.31)}
+      Port (virtual): {name: 'D8', pos: (8.82; -80.31)}
+      Port (virtual): {name: 'D9', pos: (26.47; -80.31)}
+      Port (virtual): {name: 'D10', pos: (44.12; -80.31)}
+      Port (virtual): {name: 'D11', pos: (61.76; -80.31)}
+      Port (virtual): {name: 'D12', pos: (79.41; -80.31)}
+      Port (virtual): {name: 'D13', pos: (97.06; -80.31)}
+      Port (virtual): {name: 'SPI', pos: (114.71; -80.31)}
+      Port (virtual): {name: 'UART', pos: (132.35; -80.31)}
+      Port (virtual): {name: 'A0', pos: (-112.50; 80.31)}
+      Port (virtual): {name: 'A1', pos: (-75.00; 80.31)}
+      Port (virtual): {name: 'A2', pos: (-37.50; 80.31)}
+      Port (virtual): {name: 'A3', pos: (0.00; 80.31)}
+      Port (virtual): {name: 'A4', pos: (37.50; 80.31)}
+      Port (virtual): {name: 'A5', pos: (75.00; 80.31)}
+      Port: {id: 'board:D5', pos: (-44.12; -80.31), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'board:I2C', pos: (112.50; 80.31), rect: (-8.50; -27.66; 17.00; 31.66)}
+    Element: {id: 'lamp1', pos: (-110.00; 146.81), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'lamp1:anode', pos: (42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'screen1', pos: (-112.50; 255.81), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'screen1:I2C', pos: (42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Connection: {id: 'lamp1:anode-board:D5', pos: (0.00; 0.00), rect: (-170.00; -100.31; 133.88; 267.63)}
+      Route: {points: [(-67.50; 159.31), (-55.50; 159.31), (-55.50; 92.31), (-162.00; 92.31), (-162.00; -92.31), (-44.12; -92.31), (-44.12; -80.31)], drawn, net: 'board.D5'}
+    Connection: {id: 'screen1:I2C-board:I2C', pos: (0.00; 0.00), rect: (-78.00; 72.31; 198.50; 204.00)}
+      Route: {points: [(-70.00; 268.31), (112.50; 268.31), (112.50; 80.31)], drawn, net: 'board.I2C'}

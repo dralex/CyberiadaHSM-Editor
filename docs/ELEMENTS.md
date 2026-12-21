@@ -1,6 +1,6 @@
 # The Element Library — Format
 
-**Document version:** 0.11 (2026-12-21), the block diagram: the ports of a device on its block, the field `block`, the bus ports (stage 8h); 0.10 (2026-12-20), the elements of the circuit (stage 8e); 0.9 (2026-12-20), the hardware of a board added to a system, the ports on its pins (stage 8d); 0.8 (2026-12-18), the `alias` of a port: a second name drawn after its own
+**Document version:** 0.12 (2026-12-21), the bus port kinds in the table of the kinds (stage 8h1); 0.11 (2026-12-21), the block diagram: the ports of a device on its block, the field `block`, the bus ports (stage 8h); 0.10 (2026-12-20), the elements of the circuit (stage 8e); 0.9 (2026-12-20), the hardware of a board added to a system, the ports on its pins (stage 8d); 0.8 (2026-12-18), the `alias` of a port: a second name drawn after its own
 (`A4 / SDA`); 0.7 (2026-12-17), the pin on any of the ports a driver names, the supply
 behind a resistor; 0.6 (2026-12-16), the field `series`: a resistor between a device and its pin;
 0.5 (2026-12-15), the kind `system`, the `boundary` element and the port
@@ -122,6 +122,7 @@ The port kinds and what may be wired to what (ARCH-10):
 | `usb` | a USB connector, a data link | `usb` |
 | `serial` | a UART connector, a data link | `serial` |
 | `any` | a boundary port: it takes the kind of its net | every kind |
+| `i2c`, `spi`, `uart` | a bus port of a block diagram (Presentation), made of the ports of a bus, never in a file of the library | the same kind |
 
 The capabilities of a board pin: `digital`, `analog`, `pwm`, `interrupt`, `i2c-sda`, `i2c-scl`,
 `spi-mosi`, `spi-miso`, `spi-sck`, `uart-rx`, `uart-tx`. A device port's `requires` names one

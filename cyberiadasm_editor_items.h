@@ -66,8 +66,7 @@ public:
 		ArchPortType,
 		ArchJunctionType,
 		ArchWireType,
-		ArchLevelType,
-		ArchNetLinkType
+		ArchLevelType
 	};
 
     enum CornerFlags {

@@ -81,6 +81,9 @@ public:
     QList<Joined>   joined(const QString& element, const QString& port) const;
     // the numbered pins of a net
     QList<BoardPin> pinsOf(int net) const { return pins.value(net); }
+    // of a bus port of a block diagram (I2C): the pins of the board's bus port it is linked to, in
+    // the order of its members, none when it is linked to none (ARCH-12)
+    QList<BoardPin> bus(const ArchElementPlace& place, const QString& port) const;
     // the first row that holds, nullptr when the wiring tells no value; why, in words
     const PlatformWiring* wiring(const ArchElementPlace& place, const PlatformParameter& parameter,
                                  QString* reason) const;
@@ -92,6 +95,8 @@ private:
 
     const ArchNets& nets;
     QHash<int, QList<BoardPin>> pins;
+    // the net of a bus port of a board to the pins of its members
+    QHash<int, QList<BoardPin>> buses;
     // a net to the nets behind its series parts, with those parts
     QHash<int, QList<QPair<int, QString>>> behind;
 };

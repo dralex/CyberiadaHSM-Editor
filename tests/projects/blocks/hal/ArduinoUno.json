@@ -1,0 +1,49 @@
+{
+  "platform": "ArduinoUno",
+  "components": {},
+  "drivers": {
+    "speaker": {
+      "description": "a speaker of the box",
+      "parameters": {
+        "pin": {
+          "type": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "port": "IN",
+          "description": "the pin of the speaker"
+        }
+      },
+      "methods": {
+        "tone": {
+          "parameters": [
+            {
+              "name": "hz",
+              "type": "unsigned"
+            }
+          ],
+          "call": "box_tone(${pin}, hz)",
+          "description": "a tone"
+        }
+      }
+    }
+  }
+}

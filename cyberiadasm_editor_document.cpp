@@ -102,6 +102,12 @@ QString CyberiadaSMEditorDocument::mode() const
     return m_model->isFA() ? MODE_FA : MODE_HSM;
 }
 
+QString CyberiadaSMEditorDocument::markerPart() const
+{
+    if (!m_model->isArchitecture() || archSchemeOf(m_model->rootDocument()) != ArchScheme::Block) return QString();
+    return QCoreApplication::translate("DocumentMode", "block");
+}
+
 bool CyberiadaSMEditorDocument::isEditable() const
 {
     return EditorDocument::isEditable() && !m_model->isLocked();

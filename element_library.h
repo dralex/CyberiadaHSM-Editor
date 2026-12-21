@@ -64,6 +64,10 @@ struct ElementPort {
     QStringList capabilities;
     QString requires;
     bool shared = false;
+    // drawn on the block of a block diagram though it has no requires (ELEMENTS.md, Presentation)
+    bool block = false;
+    // a bus port of a block diagram: the ports it stands for in the order of the capabilities
+    QStringList members;
 
     // the name as drawn: with the alias, else alone
     QString label() const;
@@ -126,9 +130,23 @@ struct ElementDefinition {
     // the label of a port of the definition, else the name itself
     QString portLabel(const QString& name) const;
     // of the circuit, under the devices and the ports: a passive element of electrical ports alone,
-    // a supply (docs/ARCH.md, The two views)
+    // a supply (docs/ARCH.md, The block diagram and the circuit)
     bool circuit() const;
+    // as a block diagram draws it (ELEMENTS.md, Presentation): a device its ports with requires or
+    // block, of data or of any kind, those of a bus as one bus port; a board its numbered pins, its
+    // data ports and its bus ports after the pins of their header; a circuit element and a system as
+    // they are
+    ElementDefinition blockDiagram() const;
 };
+
+// a bus a block diagram draws as one port: its name, the kind of the port, the capabilities of
+// its pins in their order
+struct ElementBus {
+    QString name;
+    QString kind;
+    QStringList capabilities;
+};
+const QList<ElementBus>& elementBuses();
 
 // a definition file on the search path
 struct ElementFile {

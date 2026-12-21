@@ -1061,8 +1061,9 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 		for (std::vector<std::pair<Cyberiada::String, Cyberiada::String>>::const_iterator i = doc->meta().strings.begin();
 			 i != doc->meta().strings.end();
 			 i++) {
-			// the geometry declaration has its own row, as the level of an architecture
-			if (i->first == CYBERIADA_META_GEOMETRY || (model->isArchitecture() && isMark(i->first))) continue;
+			// the geometry declaration has its own row, as the level and the scheme of an architecture
+			if (i->first == CYBERIADA_META_GEOMETRY ||
+				(model->isArchitecture() && (isMark(i->first) || i->first == ARCH_META_SCHEME))) continue;
 			// the description is a multiline text edited through the dialog (EDIT-TEXT-10)
 			bool multiline = (i->first == METAINFORMATION_KEY_DESCRIPTION);
 			QtProperty* platform_string_prop = constructProperty(
@@ -1087,6 +1088,9 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 			enumManager->setValue(event_propagation_prop, int(doc->meta().event_propagation));
 			meta_group_prop->addSubProperty(event_propagation_prop);
 		} else {
+			// chosen by New Architecture... and changed by Create Block Diagram... alone (EDIT-ARCH-38)
+			archRow(meta_group_prop, tr("Scheme", "Property name"),
+					archSchemeOf(doc) == ArchScheme::Block ? tr("block diagram") : tr("circuit"));
 			// the level of the whole diagram (EDIT-ARCH-20), checked when the line is left
 			const std::pair<const char*, QString> marks[] = {
 				{ CYBERIADA_ARCH_RECORD_LEVEL, tr("Diagram Level", "Property name") },

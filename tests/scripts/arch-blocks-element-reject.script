@@ -1,0 +1,2 @@
+# a block diagram has no circuit element (ARCH-17)
+new-element resistor R1

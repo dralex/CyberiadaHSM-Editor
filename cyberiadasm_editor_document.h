@@ -80,6 +80,7 @@ public:
                                           const QString& file, const QString& title,
                                           const QList<ImplicitArchitecture::Missing>& missing);
     bool                     isImplicit() const override { return m_implicit; }
+    QString                  markerPart() const override;
     CyberiadaSMEditorDocument* program() const { return m_program; }
     // the file of the program now
     QString                  programFile() const { return m_program ? m_program->filePath() : m_programFile; }

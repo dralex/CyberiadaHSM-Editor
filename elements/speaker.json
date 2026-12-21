@@ -7,7 +7,7 @@
     "symbol": "symbols/speaker.svg",
     "ports": {
         "IN": {"kind": "pin", "side": "left", "requires": "digital", "title": "Square wave input"},
-        "VCC": {"kind": "power", "side": "left", "voltage": "5 V", "title": "Amplifier supply: a board pin may switch it"},
+        "VCC": {"kind": "power", "side": "left", "voltage": "5 V", "block": true, "title": "Amplifier supply: a board pin may switch it"},
         "GND": {"kind": "ground", "side": "left"}
     }
 }

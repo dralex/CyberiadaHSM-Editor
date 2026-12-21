@@ -140,6 +140,15 @@ BoardPins::BoardPins(const ArchLayout& layout, const ArchNets& nets, const Platf
         if (place.definition.kind != ELEMENT_KIND_BOARD) continue;
         const QString id = str(place.element->get_id());
         for (const ArchPortPlace& port : place.ports) {
+            for (const QString& member : port.definition.members) {
+                const ElementPort* definition = place.definition.port(member);
+                BoardPin pin;
+                pin.number = platform.pinNumber(place.definition, member);
+                pin.element = id;
+                pin.port = member;
+                if (definition) pin.capabilities = definition->capabilities;
+                buses[nets.portNet(id, port.name)] << pin;
+            }
             BoardPin pin;
             pin.number = platform.pinNumber(place.definition, port.name);
             if (pin.number < 0) continue;
@@ -202,6 +211,12 @@ QList<BoardPin> BoardPins::of(const ArchElementPlace& place, const QString& port
     return found;
 }
 
+QList<BoardPin> BoardPins::bus(const ArchElementPlace& place, const QString& port) const
+{
+    const int net = nets.portNet(str(place.element->get_id()), port);
+    return net < 0 ? QList<BoardPin>() : buses.value(net);
+}
+
 QString BoardPins::port(const ArchElementPlace& place, const QStringList& ports, BoardPin* pin) const
 {
     for (const QString& name : ports) {
@@ -243,7 +258,7 @@ QStringList BoardPins::users(const ArchLayout& layout, const ArchNets& nets, con
         }
         if (place.element->get_type() != Cyberiada::elementArchElement || !platform.driver(place.definition.id)) continue;
         for (const ArchPortPlace& port : place.ports) {
-            const QList<BoardPin> on = pins.of(place, port.name);
+            const QList<BoardPin> on = pins.of(place, port.name) + pins.bus(place, port.name);
             const bool here = std::any_of(on.begin(), on.end(), [&board, &pin](const BoardPin& p) {
                 return p.element == board && p.port == pin;
             });

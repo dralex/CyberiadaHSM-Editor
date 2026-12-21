@@ -431,8 +431,6 @@ void CyberiadaSMEditorWindow::addTab(EditorDocument* doc)
 CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::newDocument()
 {
     CyberiadaSMEditorDocument* doc = new CyberiadaSMEditorDocument(this);
-    // an architecture opens in its Devices view, in a script in the whole one (EDIT-ARCH-35)
-    if (!qApp->property("batchMode").toBool()) doc->scene()->setArchView(ArchView::Devices);
     addTab(doc);
     // the per-document signals reach the window from the active document only
     connect(doc->scene(), &QGraphicsScene::selectionChanged, this,
@@ -470,8 +468,6 @@ CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::newDocument()
     });
     connect(doc, &CyberiadaSMEditorDocument::boundariesRenamed, this,
             [this, doc](const QHash<QString, QString>& names) { renameOuterPorts(doc->filePath(), names); });
-    connect(doc->scene(), &CyberiadaSMEditorScene::archViewChanged, this,
-            [this, doc]() { if (doc == current) updateArchTools(doc->mode(), doc->isReadOnly()); });
     connect(doc->scene(), &CyberiadaSMEditorScene::archEditRefused, this,
             [this](const QString& reason) { slotArchEditRefused(reason); });
     connect(doc->view(), &CyberiadaSMGraphicsView::scaleChanged, this,
@@ -484,7 +480,7 @@ CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::newDocument()
 }
 
 bool CyberiadaSMEditorWindow::newArchitectureDocument(const QString& platform, const QString& board,
-                                                      QString* error)
+                                                      QString* error, ArchScheme scheme)
 {
     QString reason;
     if (!error) error = &reason;
@@ -493,7 +489,7 @@ bool CyberiadaSMEditorWindow::newArchitectureDocument(const QString& platform, c
     CyberiadaSMEditorDocument* doc = newDocument();
     setCurrentDocument(doc);
     return ArchEditor::newDocument(doc->model(), ArchElementItem::metrics(), tr("Architecture"), platform, board,
-                                   nullptr, error);
+                                   nullptr, error, scheme);
 }
 
 TextDocument* CyberiadaSMEditorWindow::newTextDocument(const QString& mode)
@@ -3941,14 +3937,8 @@ void CyberiadaSMEditorWindow::slotCompare()
 
 Cyberiada::Element* CyberiadaSMEditorWindow::treeOnlyElement() const
 {
-    if (!current || !SMView->currentIndex().isValid()) return nullptr;
+    if (!current || model()->isArchitecture() || !SMView->currentIndex().isValid()) return nullptr;
     Cyberiada::Element* el = model()->indexToElement(SMView->currentIndex());
-    if (model()->isArchitecture()) {
-        // the circuit in the Devices view (EDIT-ARCH-35); a port goes with its element
-        const bool hidden = el && el->get_type() != Cyberiada::elementPort && scene()->archLayout() &&
-            scene()->archLayout()->hidden(QString::fromStdString(el->get_id()));
-        return hidden ? el : nullptr;
-    }
     // a machine is deleted by its border, which is drawn; the metainformation is not (EDIT-META-2)
     if (!el || el->get_type() == Cyberiada::elementSM || CyberiadaSMModel::isMetainformation(el) ||
         !dynamic_cast<Cyberiada::ElementCollection*>(el->get_parent())) return nullptr;
@@ -4948,7 +4938,7 @@ void CyberiadaSMEditorWindow::slotDeleteElement()
     if (!current) return;   // a text tab has no canvas
     if (model()->isArchitecture()) {
         QString error;
-        if ((!scene()->selectedItems().isEmpty() || treeOnlyElement()) && !archDeleteSelected(&error)) {
+        if (!scene()->selectedItems().isEmpty() && !archDeleteSelected(&error)) {
             QMessageBox::warning(this, tr("Delete"), error);
         }
         return;
@@ -5853,7 +5843,6 @@ void CyberiadaSMEditorWindow::slotDiagnosticActivated(EditorDocument* doc,
     if (!current || !model()->rootDocument()) return;
     const Cyberiada::Element* element = model()->idToElement(elementId);
     if (!element) return;
-    scene()->archReveal(elementId);
     SMView->select(model()->elementToIndex(element));
     QGraphicsItem* item = scene()->getMap().value(elementId.toStdString(), nullptr);
     if (item && sceneView) sceneView->centerOn(item);

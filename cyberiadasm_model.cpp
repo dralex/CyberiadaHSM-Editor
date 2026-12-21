@@ -467,12 +467,14 @@ bool CyberiadaSMModel::changeDocument(const QString& text, const std::function<b
 	return done;
 }
 
-bool CyberiadaSMModel::newArchitecture(const QString& name, const QString& platform)
+bool CyberiadaSMModel::newArchitecture(const QString& name, const QString& platform, bool block)
 {
 	if (readOnly() || (root && (!root->get_state_machines().empty() || root->is_architecture()))) return false;
 	beginResetModel();
 	if (!root) root = new Cyberiada::LocalDocument();
 	root->reset_architecture(name.toStdString(), platform.toStdString());
+	// a circuit is so without the record (ARCH-extension 3.4)
+	if (block) root->meta().set_string(ARCH_META_SCHEME, ARCH_SCHEME_BLOCK);
 	root->set_file(filePath.toStdString(), fileFormat);
 	endResetModel();
 	emit documentTypeChanged();

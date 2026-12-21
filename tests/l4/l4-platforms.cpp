@@ -396,13 +396,7 @@ void TestPlatforms::test_arch_tools()
 		QAction* a = window.findChild<QAction*>("actionArchElement-" + type);
 		return a && a->isVisible();
 	};
-	// the board of the platform, what it drives; the symbols and what the document has of the
-	// circuit in the Circuit view (EDIT-ARCH-35)
-	QVERIFY(shown("arduino-uno-r3") && shown("button") && shown("led") && shown("lcd1602-i2c"));
-	QVERIFY(shown("pin") && shown("system"));
-	QVERIFY(!shown("power") && !shown("ground") && !shown("resistor") && !shown("socket"));
-	QAction* circuit = window.findChild<QAction*>("actionCircuitView");
-	circuit->trigger();
+	// the board of the platform, what it drives, the symbols, what the document has
 	QVERIFY(shown("arduino-uno-r3") && shown("button") && shown("led") && shown("lcd1602-i2c"));
 	QVERIFY(shown("power") && shown("ground") && shown("pin") && shown("system"));
 	QVERIFY(shown("resistor") && shown("socket"));
@@ -419,9 +413,23 @@ void TestPlatforms::test_arch_tools()
 	QCOMPARE(window.getScene()->archToolElementType(), QString("battery"));
 	// without a described platform: the whole library
 	QVERIFY(window.openFile("diagrams/arch-systems.graphml"));
-	QVERIFY(shown("bbc-microbit-v1") && shown("speaker") && !shown("battery"));
-	circuit->trigger();
 	QVERIFY(shown("bbc-microbit-v1") && shown("speaker") && shown("battery"));
+	// a block diagram: no circuit element, no junction, in More... neither (EDIT-ARCH-38)
+	QVERIFY(window.openFile("projects/blocks/box-blocks.graphml"));
+	QVERIFY(window.currentTab()->modeMarker().startsWith(" [arch, block]"));
+	QVERIFY(shown("arduino-uno-r3") && shown("button") && shown("led") && shown("pin") && shown("speaker"));
+	QVERIFY(!shown("power") && !shown("ground") && !shown("resistor") && !shown("socket") && !shown("battery"));
+	QVERIFY(!window.findChild<QAction*>("actionArchJunction")->isVisible());
+	QVERIFY(window.findChild<QAction*>("actionArchWire")->isVisible());
+	emit more->menu()->aboutToShow();
+	for (QAction* a: more->menu()->actions()) {
+		if (a->text().endsWith("(resistor)") || a->text().endsWith("(ground)")) QVERIFY(!a->isVisible());
+		if (a->text().endsWith("(led)")) QVERIFY(a->isVisible());
+	}
+	// back in a circuit, they are again
+	QVERIFY(window.openFile("diagrams/arch-min.graphml"));
+	QVERIFY(window.findChild<QAction*>("actionArchJunction")->isVisible() && shown("resistor"));
+	QCOMPARE(window.currentTab()->modeMarker(), QString(" [arch]"));
 }
 
 #include "l4_runner.h"

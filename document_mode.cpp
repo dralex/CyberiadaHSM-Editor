@@ -172,7 +172,8 @@ bool modeHasTool(const QString& mode, ToolType tool)
     }
 }
 
-QString modeMarker(const QString& mode, bool readOnlyFlag, bool window, bool implicit, const QString& detail)
+QString modeMarker(const QString& mode, bool readOnlyFlag, bool window, bool implicit, const QString& detail,
+                   const QString& part)
 {
     const ModeTraits& traits = modeTraits(mode);
     QStringList parts;
@@ -182,7 +183,10 @@ QString modeMarker(const QString& mode, bool readOnlyFlag, bool window, bool imp
     // a read-only mode needs no flag in its marker
     if (implicit) {
         parts << QCoreApplication::translate("DocumentMode", "implicit");
-    } else if (readOnlyFlag && !traits.readOnly) {
+        return " [" + parts.join(", ") + "]";
+    }
+    if (!part.isEmpty()) parts << part;
+    if (readOnlyFlag && !traits.readOnly) {
         parts << (window ? QCoreApplication::translate("DocumentMode", "read-only")
                          : QCoreApplication::translate("DocumentMode", "ro"));
     }

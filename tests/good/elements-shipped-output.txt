@@ -111,7 +111,7 @@ element pc passive "Computer" element-path 1 ../elements/pc.json
 element pin virtual "Named pin" element-path 1 ../elements/pin.json
   description "Names the board pin of its net; an instance of the platform's pin driver"
   symbol symbols/pin.svg
-  port 1 pin left
+  port 1 pin left block
 element potentiometer passive "Potentiometer" element-path 1 ../elements/potentiometer.json
   description "A variable resistor with a wiper"
   symbol symbols/potentiometer.svg
@@ -141,7 +141,7 @@ element speaker device "Speaker" element-path 1 ../elements/speaker.json
   description "A speaker with an amplifier, sounding the square wave of its input"
   symbol symbols/speaker.svg
   port IN pin left requires digital "Square wave input"
-  port VCC power left voltage "5 V" "Amplifier supply: a board pin may switch it"
+  port VCC power left block voltage "5 V" "Amplifier supply: a board pin may switch it"
   port GND ground left
 element system system "System" element-path 1 ../elements/system.json
   description "A system described by another architecture; its ports are the boundary ports of that diagram"

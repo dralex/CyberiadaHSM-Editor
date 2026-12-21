@@ -102,8 +102,8 @@ bool modeHasTool(const QString& mode, ToolType tool);
 // the marker after a tab or a window title: "", " [inspection]", " [ro]";
 // the window spells the flag out (" [read-only]")
 // implicit: the view of a program, read-only for good (EDIT-ARCH-16); detail: after the marker of
-// the mode, " [record 412 rows]"
+// the mode, " [record 412 rows]"; part: a part of its own after the mode, " [arch, block]"
 QString modeMarker(const QString& mode, bool readOnlyFlag, bool window, bool implicit = false,
-                   const QString& detail = QString());
+                   const QString& detail = QString(), const QString& part = QString());
 
 #endif
