@@ -1,0 +1,7 @@
+# the edits of a refining circuit (EDIT-ARCH-39): a circuit element changed, a device the block
+# diagram lacks with its own title, wired; the check tells the block diagram lacks it (ARCH-18)
+set-param R1 R 330 Ohm
+new-element led fan
+set-title fan The fan
+new-wire fan.anode uno.D9
+check

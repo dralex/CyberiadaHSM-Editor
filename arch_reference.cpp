@@ -90,6 +90,68 @@ QString ArchReference::stateName() const
     return "none";
 }
 
+bool ArchRefinement::current() const
+{
+    for (auto i = files.constBegin(); i != files.constEnd(); i++) {
+        if (fileState(i.key()) != i.value()) return false;
+    }
+    return true;
+}
+
+QString ArchRefinement::reason() const
+{
+    switch (state) {
+    case None:
+    case Read:
+        break;
+    case Unsaved:
+        return QCoreApplication::translate("ArchReference", "the reference is relative to the file of this architecture, which is not saved yet");
+    case Missing:
+        return QCoreApplication::translate("ArchReference", "there is no such file");
+    case Unreadable:
+        return QCoreApplication::translate("ArchReference", "the file cannot be read as a diagram");
+    case Foreign:
+        return QCoreApplication::translate("ArchReference", "the file is not an architecture");
+    case Circuit:
+        return QCoreApplication::translate("ArchReference", "the file is not a block diagram");
+    }
+    return QString();
+}
+
+QString ArchRefinement::stateName() const
+{
+    switch (state) {
+    case None:       break;
+    case Read:       return "read";
+    case Unsaved:    return "unsaved";
+    case Missing:    return "missing";
+    case Unreadable: return "unreadable";
+    case Foreign:    return "not an architecture";
+    case Circuit:    return "not a block diagram";
+    }
+    return "none";
+}
+
+const Cyberiada::ArchElement* ArchRefinement::element(const QString& id) const
+{
+    if (state != Read || !document) return nullptr;
+    const Cyberiada::Element* e = document->find_element_by_id(id.toStdString());
+    if (!e || e->get_type() != Cyberiada::elementArchElement) return nullptr;
+    return static_cast<const Cyberiada::ArchElement*>(e);
+}
+
+ArchRefinement ArchRefinement::given(const Cyberiada::Document* document, const QString& file)
+{
+    ArchRefinement result;
+    result.file = file;
+    result.document = document;
+    if (!document) result.state = Missing;
+    else if (!document->is_architecture()) result.state = Foreign;
+    else if (archSchemeOf(document) != ArchScheme::Block) result.state = Circuit;
+    else result.state = Read;
+    return result;
+}
+
 QString ArchReference::levelText() const
 {
     QStringList parts;
@@ -204,6 +266,38 @@ ArchReference ArchReferences::reference(const QString& base, const QString& file
         if (result.state != ArchReference::Cycle) cache.insert(path, result);
     }
     if (outer) chain.clear();
+    return result;
+}
+
+ArchRefinement ArchReferences::refinement(const QString& base, const QString& file)
+{
+    ArchRefinement result;
+    if (file.isEmpty()) return result;
+    if (base.isEmpty() && QFileInfo(file).isRelative()) {
+        result.state = ArchRefinement::Unsaved;
+        return result;
+    }
+    QFileInfo info(QDir(QFileInfo(base).absolutePath()).absoluteFilePath(file));
+    result.file = QDir::cleanPath(info.absoluteFilePath());
+    const QString path = info.canonicalFilePath();
+    if (path.isEmpty() || !info.isFile()) {
+        result.state = ArchRefinement::Missing;
+        result.files.insert(result.file, QString());
+        return result;
+    }
+    auto known = refinements.constFind(path);
+    if (known != refinements.constEnd() && known.value().current()) return known.value();
+    QSharedPointer<Cyberiada::LocalDocument> document(new Cyberiada::LocalDocument());
+    try {
+        document->open(path.toStdString(), Cyberiada::formatDetect, Cyberiada::geometryFormatQt,
+                       false, false, false, false, false, false, true);
+        result = ArchRefinement::given(document.data(), result.file);
+        result.holder = document;
+    } catch (const Cyberiada::Exception&) {
+        result.state = ArchRefinement::Unreadable;
+    }
+    result.files.insert(path, fileState(path));
+    refinements.insert(path, result);
     return result;
 }
 

@@ -1,0 +1,2 @@
+# a parameter of a device is of the block diagram (EDIT-ARCH-39)
+set-param lamp color red

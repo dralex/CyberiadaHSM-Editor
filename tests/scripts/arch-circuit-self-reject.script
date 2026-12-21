@@ -1,0 +1,2 @@
+# a circuit does not refine itself (EDIT-ARCH-39)
+set-refines box-circuit.graphml

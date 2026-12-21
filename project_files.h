@@ -98,6 +98,12 @@ public:
     static QString             beside(const QString& file, const QString& path);
 
     const Cyberiada::Document* document(const QString& file, QString* error);
+    // the block diagram refines/ of a circuit names, absolute; empty for none, for a block diagram and
+    // for a file not saved yet (docs/ARCH.md, The block diagram and the circuit)
+    static QString             refinedFile(const Cyberiada::Document* document, const QString& file);
+    // the circuits whose refines/ names the block diagram, as edited: of the architecture entries of
+    // its project, else the diagrams of its folder
+    QStringList                refiningCircuits(const QString& blockDiagram);
     // empty for a file that cannot be read
     QString                    text(const QString& file) const;
 

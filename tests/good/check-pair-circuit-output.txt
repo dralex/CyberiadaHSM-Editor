@@ -1,0 +1,8 @@
+== check
+[] error ARCH-17 the block diagram is refined by pair-other.graphml too
+[lamp] error ARCH-17 name/ is of the block diagram, which owns it
+[lamp] error ARCH-18 lamp.anode is on uno.D4 here, on uno.D2 in the block diagram
+[ok] error ARCH-18 ok is of the type 'led' here, of 'button' in the block diagram
+pair-blocks.graphml: [screen] warning ARCH-18 screen is not in the circuit pair-circuit.graphml
+[heater] warning ARCH-18 heater is not in the block diagram pair-blocks.graphml
+pair-blocks.graphml: [l4] error ARCH-18 the data link pc.USB ── uno.USB is not in the circuit

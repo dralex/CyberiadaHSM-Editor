@@ -109,6 +109,8 @@ public:
     bool archWiring() const { return archWire.active; }
     // the items of the ids selected, the others not; <board>.<id>: a part of the board
     void archSelect(const QStringList& ids);
+    // a gesture refused: the reason at the point and archEditRefused
+    void archRefused(const QString& reason, const QPointF& at);
     // the selected part of a board, <board>.<id>: a component, a timer, a port or a free pin; empty
     // for none
     QString selectedArchPart() const { return archPart; }
@@ -242,6 +244,9 @@ signals:
     // timer; the window asks for the rest (EDIT-ARCH-33, EDIT-ARCH-34)
     void  archPartRequested(const QString& board, const QString& component, const QString& pin);
     void  archPartSelected();
+    // a line of a block diagram was double clicked: the ports of the element it links, at the point; the
+    // window opens the circuit with the parts the net passes selected (EDIT-ARCH-39)
+    void  archCircuitRequested(const QString& element, const QStringList& ports, const QPointF& at);
     // the System tool placed an element of the type: the window asks for its file (EDIT-ARCH-19);
     // grid: the step the gesture snaps to, 0 for none
     void  archSystemRequested(const QString& type, const QPointF& point, double grid);
@@ -285,7 +290,7 @@ private:
     bool  archDoubleClick(QGraphicsSceneMouseEvent* event);
     // Esc: the gesture in progress dropped; true when there was one
     bool  archCancel();
-    void  archRefused(const QString& reason, const QPointF& at);
+
     void  archShowPreview(const QPainterPath& path);
     void  archDropPreview();
     // a note edited in the model alone (its text) is drawn by the layout of before: laid out

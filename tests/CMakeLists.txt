@@ -797,6 +797,14 @@ add_check_test(series projects/series/circuit-arch.graphml)
 add_check_test(timers projects/timers/faulty-arch.graphml)
 add_check_test(ports projects/ports/faulty-arch.graphml)
 add_check_test(blocks projects/blocks/faulty-blocks.graphml)
+# a block diagram and the circuit refining it (EDIT-ARCH-40): clean, by F7 and Check Project; a
+# pair with its faults, in a folder of no project; refines/ of no file, of a circuit, in a block
+# diagram
+add_check_test(circuit projects/blocks/box-circuit.graphml)
+add_check_test(blocks-project projects/blocks/box-blocks.graphml)
+foreach(case blocks circuit lost wrong odd)
+  add_check_test(pair-${case} projects/pair/pair-${case}.graphml)
+endforeach()
 # the stored bends of a wire go through two blocks
 add_check_test(wire diagrams/arch-semaphore.graphml)
 add_check_test(program projects/faults/events.graphml)
@@ -1144,8 +1152,22 @@ add_arch_parts_test(blocks edit ${_blocks} arch-blocks-edit-output.txt)
 add_arch_parts_test(blocks undo ${_blocks} arch-blocks-output.txt)
 add_arch_parts_test(blocks context ${_blocks} arch-blocks-context-output.txt CONTEXT)
 add_arch_parts_test(blocks render ${_blocks} arch-blocks-render.png IMAGE)
-foreach(case element junction point bus scheme tool element-tool)
+foreach(case element junction point bus scheme tool element-tool refines)
   add_arch_parts_test(blocks ${case}-reject ${_blocks} none)
+endforeach()
+# a circuit refining the block diagram (EDIT-ARCH-39): as read, the records drawn from the block
+# diagram, edited, undone, refines/ removed, its context, drawn, the gestures on what it does not
+# own refused; the refusals
+set(_circuit projects/blocks/box-circuit.graphml)
+add_arch_parts_test(circuit read ${_circuit} arch-circuit-output.txt)
+add_arch_parts_test(circuit edit ${_circuit} arch-circuit-edit-output.txt)
+add_arch_parts_test(circuit undo ${_circuit} arch-circuit-output.txt)
+add_arch_parts_test(circuit refines ${_circuit} arch-circuit-refines-output.txt)
+add_arch_parts_test(circuit gesture ${_circuit} arch-circuit-output.txt)
+add_arch_parts_test(circuit context ${_circuit} arch-circuit-context-output.txt CONTEXT)
+add_arch_parts_test(circuit render ${_circuit} arch-circuit-render.png IMAGE)
+foreach(case param title run part timer meta self)
+  add_arch_parts_test(circuit ${case}-reject ${_circuit} none)
 endforeach()
 
 foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard

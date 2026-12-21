@@ -267,6 +267,64 @@ void CyberiadaSMEditorWindow::rebuildArchElementTools()
     }
 }
 
+QString CyberiadaSMEditorWindow::archPairFile()
+{
+    if (!current || current->isImplicit() || !current->model()->isArchitecture() || current->filePath().isEmpty()) {
+        return QString();
+    }
+    const Cyberiada::Document* document = current->model()->rootDocument();
+    const QString file = ProjectFiles::clean(current->filePath());
+    if (archSchemeOf(document) == ArchScheme::Circuit) {
+        const QString refined = ProjectFiles::refinedFile(document, file);
+        return QFileInfo(refined).isFile() ? refined : QString();
+    }
+    ProjectFiles files = projectFiles();
+    return files.refiningCircuits(file).value(0);
+}
+
+void CyberiadaSMEditorWindow::updateSchemeActions()
+{
+    if (!actionOpenCircuit) return;
+    const bool arch = current && current->model()->isArchitecture();
+    const bool block = arch && archSchemeOf(current->model()->rootDocument()) == ArchScheme::Block;
+    const bool pair = arch && !archPairFile().isEmpty();
+    actionOpenCircuit->setEnabled(pair && block);
+    actionOpenBlockDiagram->setEnabled(pair && !block);
+}
+
+void CyberiadaSMEditorWindow::slotArchCircuit(const QString& element, const QStringList& ports, const QPointF& at)
+{
+    const QString circuit = archPairFile();
+    if (circuit.isEmpty()) {
+        current->scene()->archRefused(tr("no circuit refines this block diagram"), at);
+        return;
+    }
+    QString error;
+    if (!openFile(circuit, &error)) {
+        QMessageBox::warning(this, tr("Open"), error);
+        return;
+    }
+    const ArchLayout* layout = current ? current->scene()->archLayout() : nullptr;
+    const ArchNets* nets = current ? current->scene()->archNets() : nullptr;
+    if (!layout || !nets || !layout->element(element)) return;
+    const BoardPins pins(*layout, *nets, layout->platform());
+    QStringList parts, wires;
+    for (const QString& port : ports) {
+        const QList<BoardPins::Joined> joined = pins.joined(element, port);
+        for (const BoardPins::Joined& j : joined) {
+            for (const QString& part : j.through) {
+                if (!parts.contains(part)) parts << part;
+            }
+        }
+        const int own = joined.isEmpty() ? -1 : joined.first().net;
+        for (const ArchWirePlace& wire : layout->wires()) {
+            const QString id = QString::fromStdString(wire.connection->get_id());
+            if (own >= 0 && nets->connectionNet(id) == own && !wires.contains(id)) wires << id;
+        }
+    }
+    current->scene()->archSelect(parts.isEmpty() ? wires : parts);
+}
+
 void CyberiadaSMEditorWindow::updateArchTools(const QString& mode, bool readOnly)
 {
     bool arch = mode == MODE_ARCH;

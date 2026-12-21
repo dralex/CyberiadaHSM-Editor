@@ -780,6 +780,8 @@ bool ArchEditor::newPart(const QString& board, const BoardPart& part, QString* e
                          const PlatformDescription* platform)
 {
     if (!editable(error)) return false;
+    *error = ownedProblem(board);
+    if (!error->isEmpty()) return false;
     Cyberiada::ArchElement* element = archElement(board, error);
     if (!element) return false;
     const ElementDefinition* definition = ElementLibrary::instance().definition(str(element->get_element_type()));
@@ -837,6 +839,10 @@ bool ArchEditor::renameElement(const QString& id, const QString& newId, QString*
 {
     if (!editable(error)) return false;
     QString board, part;
+    if (!find(id)) {
+        *error = ownedProblem(id);
+        if (!error->isEmpty()) return false;
+    }
     if (partOf(id, &board, &part)) {
         if (newId == part) return true;
         Cyberiada::ArchElement* owner = archElement(board, error);
@@ -927,6 +933,8 @@ bool ArchEditor::setTitle(const QString& id, const QString& title, QString* erro
         }
         return change("title", [&]() { element->set_name(toStd(title)); return true; }, error);
     }
+    *error = ownedProblem(id);
+    if (!error->isEmpty()) return false;
     QString board, part;
     const bool ofBoard = partOf(id, &board, &part);
     Cyberiada::ArchElement* e = archElement(ofBoard ? board : id, error);
@@ -977,6 +985,8 @@ bool ArchEditor::setParameter(const QString& id, const QString& name, const QStr
         *error = "a level has its kind (level) and time";
         return false;
     }
+    *error = ownedProblem(id);
+    if (!error->isEmpty()) return false;
     QString board, part;
     if (partOf(id, &board, &part)) {
         return setPartParameter(board, *BoardPart::find(partsOf(archElement(board, error)), part), name, value, error);
@@ -1086,6 +1096,8 @@ bool ArchEditor::setPartParameter(const QString& board, const BoardPart& part, c
 bool ArchEditor::setRun(const QString& id, const QString& file, QString* error)
 {
     if (!editable(error)) return false;
+    *error = ownedProblem(id);
+    if (!error->isEmpty()) return false;
     Cyberiada::ArchElement* element = archElement(id, error);
     if (!element) return false;
     const ElementDefinition* definition = ElementLibrary::instance().definition(str(element->get_element_type()));
@@ -1128,6 +1140,8 @@ bool ArchEditor::referencePath(const QString& file, QString* path, QString* erro
 bool ArchEditor::setArchitecture(const QString& id, const QString& file, QString* error)
 {
     if (!editable(error)) return false;
+    *error = ownedProblem(id);
+    if (!error->isEmpty()) return false;
     Cyberiada::ArchElement* element = archElement(id, error);
     if (!element) return false;
     const ElementDefinition* definition = ElementLibrary::instance().definition(str(element->get_element_type()));
@@ -1178,6 +1192,59 @@ bool ArchEditor::setMark(const QString& name, const QString& value, QString* err
         document()->update_metainfo_element();
         return true;
     }, error);
+}
+
+bool ArchEditor::setRefines(const QString& file, QString* error)
+{
+    if (!editable(error)) return false;
+    if (archSchemeOf(document()) == ArchScheme::Block) {
+        *error = "a block diagram refines nothing (ARCH-17)";
+        return false;
+    }
+    QString path = file.trimmed();
+    const QString own = model->documentPath();
+    if (!path.isEmpty() && QFileInfo(path).isAbsolute()) {
+        if (own.isEmpty()) {
+            *error = "save the circuit first: the block diagram is relative to its file";
+            return false;
+        }
+        path = QFileInfo(own).absoluteDir().relativeFilePath(path);
+    }
+    if (!path.isEmpty() && !own.isEmpty() &&
+        QDir::cleanPath(QFileInfo(own).absoluteDir().absoluteFilePath(path)) == QDir::cleanPath(QFileInfo(own).absoluteFilePath())) {
+        *error = "a circuit does not refine itself";
+        return false;
+    }
+    if (str(document()->meta().get_string(ARCH_META_REFINES)) == path) return true;
+    return change("refines", [&]() {
+        if (path.isEmpty()) document()->meta().remove_string(ARCH_META_REFINES);
+        else document()->meta().set_string(ARCH_META_REFINES, toStd(path));
+        document()->update_metainfo_element();
+        return true;
+    }, error);
+}
+
+QString ArchEditor::ownedProblem(const QString& id) const
+{
+    const Cyberiada::Document* doc = document();
+    if (!doc || archSchemeOf(doc) != ArchScheme::Circuit) return QString();
+    const QString refines = str(doc->meta().get_string(ARCH_META_REFINES));
+    if (refines.isEmpty()) return QString();
+    QString element = id;
+    const Cyberiada::Element* found = find(id);
+    // <board>.<part>: a part id has no dot
+    if (!found && id.contains(PORT_SEPARATOR)) {
+        element = id.left(id.lastIndexOf(PORT_SEPARATOR));
+        found = find(element);
+    }
+    if (!found || found->get_type() != Cyberiada::elementArchElement) return QString();
+    const QString type = str(static_cast<const Cyberiada::ArchElement*>(found)->get_element_type());
+    const ElementDefinition* definition = ElementLibrary::instance().definition(type);
+    if (definition && definition->circuit()) return QString();
+    const ArchRefinement refinement = ArchReferences::instance().refinement(model->documentPath(), refines);
+    if (!refinement.element(element)) return QString();
+    return "'" + element + "' is drawn from the block diagram " + QFileInfo(refinement.file).fileName() +
+        ": change it there (EDIT-ARCH-39)";
 }
 
 bool ArchEditor::move(const QString& id, const QPointF& center, const QSizeF* size, QString* error, double grid)
@@ -1770,6 +1837,10 @@ bool ArchEditor::newLevel(const QString& kind, const QString& time, double top, 
 bool ArchEditor::remove(const QString& id, QString* error)
 {
     if (!editable(error)) return false;
+    if (!find(id)) {
+        *error = ownedProblem(id);
+        if (!error->isEmpty()) return false;
+    }
     QString board, part;
     if (partOf(id, &board, &part)) {
         Cyberiada::ArchElement* owner = archElement(board, error);

@@ -130,9 +130,10 @@ static double chipHeight()
     return QFontMetricsF(textFont()).height() + 2 * BOARD_PADDING;
 }
 
+// the records drawn: of a refining circuit the block diagram's (EDIT-ARCH-39)
 static const Cyberiada::ArchElement* archElement(const ArchElementPlace& place)
 {
-    return static_cast<const Cyberiada::ArchElement*>(place.element);
+    return place.records();
 }
 
 // a link icon is as high as the title beside it
@@ -364,12 +365,12 @@ QList<ArchLink> ArchElementItem::titleLinks(const ArchElementPlace& place)
     ArchLink link;
     if (!isBoard(place) && !arch->get_run().empty()) {
         link.kind = ArchLink::Program;
-        link.file = QString::fromStdString(arch->get_run());
+        link.file = place.recordPath(arch->get_run());
         result.append(link);
     }
     if (arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
         link.kind = ArchLink::Architecture;
-        link.file = QString::fromStdString(arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE));
+        link.file = place.recordPath(arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE));
         link.reason = place.reference.reason();
         result.append(link);
     }
@@ -399,7 +400,7 @@ QList<ArchLink> ArchElementItem::links() const
     if (!run.isNull()) {
         ArchLink link;
         link.kind = ArchLink::Program;
-        link.file = QString::fromStdString(archElement(*p)->get_run());
+        link.file = p->recordPath(archElement(*p)->get_run());
         link.icon = QRectF(run.left() + BOARD_PADDING, run.center().y() - side / 2, side, side);
         link.area = run;
         result.prepend(link);
@@ -472,7 +473,7 @@ QStringList ArchElementItem::shownParameters(const ArchElementPlace& place, QLis
     QStringList lines;
     const ArchElementPlace* p = &place;
     if (!p->known) return lines;
-    const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(place.element);
+    const Cyberiada::ArchElement* arch = archElement(place);
     bool valueOnly = symbolOnly(*p);
     for (const ElementParameter& parameter : p->definition.parameters) {
         if (!parameter.show) continue;
@@ -728,24 +729,24 @@ QSizeF ArchElementItem::runSize(const QString& file)
 QRectF ArchElementItem::runRect() const
 {
     const ArchElementPlace* p = place();
-    const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
-    if (!p || !isBoard(*p) || arch->get_run().empty()) return QRectF();
-    return QRectF(QPointF(boardInner().left(), rowTop(*p, RunRow)), runSize(QString::fromStdString(arch->get_run())));
+    if (!p || !isBoard(*p) || archElement(*p)->get_run().empty()) return QRectF();
+    return QRectF(QPointF(boardInner().left(), rowTop(*p, RunRow)), runSize(QString::fromStdString(archElement(*p)->get_run())));
 }
 
 QString ArchElementItem::fileAt(const QPointF& pos) const
 {
-    const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
     ArchLink link;
     if (linkAt(pos, &link)) return link.file;
     // the title band and a part of the board have gestures of their own
     if (titleRect().contains(pos) || blockAt(pos).kind != ArchBoardBlock::None) return QString();
-    if (arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
-        return QString::fromStdString(arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE));
-    }
     const ArchElementPlace* p = place();
+    if (!p) return QString();
+    const Cyberiada::ArchElement* arch = archElement(*p);
+    if (arch->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
+        return p->recordPath(arch->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE));
+    }
     // a run outside a board: the element as a whole
-    if (p && !isBoard(*p) && !arch->get_run().empty()) return QString::fromStdString(arch->get_run());
+    if (!isBoard(*p) && !arch->get_run().empty()) return p->recordPath(arch->get_run());
     return QString();
 }
 

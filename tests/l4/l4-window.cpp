@@ -42,6 +42,7 @@
 #include "cyberiadasm_editor_scene.h"
 #include "element_library.h"
 #include "arch_edit.h"
+#include "arch_layout.h"
 #include "cyberiadasm_editor_arch_items.h"
 
 class TestWindow: public QObject {
@@ -72,6 +73,7 @@ private slots:
 	void test_dock_sizes_on_switch();
 	void test_arch_tools();
 	void test_arch_systems();
+	void test_arch_schemes();
 
 private:
 	CyberiadaSMEditorWindow* window;
@@ -867,6 +869,51 @@ void TestWindow::test_arch_systems()
 	window->setCurrentDocument(first);
 	QVERIFY(window->closeDocument(inner, true));
 	QVERIFY(window->closeDocument(outer, true));
+}
+
+// a block diagram and its circuit (EDIT-ARCH-39): Document > Open the Circuit and Open the Block
+// Diagram; a line of the block diagram opens the circuit, the parts its net passes selected, else
+// its wires
+void TestWindow::test_arch_schemes()
+{
+	ElementLibrary::instance().setCustomPath(QStringList() << "../elements");
+	EditorDocument* first = window->currentTab();
+	QVERIFY(window->openFile("projects/blocks/box-blocks.graphml"));
+	EditorDocument* blocks = window->currentTab();
+	QAction* openCircuit = window->findChild<QAction*>("actionOpenCircuit");
+	QAction* openBlocks = window->findChild<QAction*>("actionOpenBlockDiagram");
+	QVERIFY(openCircuit && openBlocks);
+	emit window->menuDocument->aboutToShow();
+	QVERIFY(openCircuit->isEnabled() && !openBlocks->isEnabled());
+	auto lineAt = [this](const std::string& id) {
+		for (const ArchWirePlace& wire : window->getScene()->archLayout()->wires()) {
+			if (wire.connection->get_id() == id) return (wire.route.at(wire.route.size() - 2) + wire.route.last()) / 2;
+		}
+		return QPointF();
+	};
+	auto doubleClick = [this](const QPointF& at) {
+		window->actionSelectTool->trigger();
+		window->sceneView->centerOn(at);
+		QTest::mouseDClick(window->sceneView->viewport(), Qt::LeftButton, Qt::NoModifier,
+		                   window->sceneView->mapFromScene(at));
+	};
+	// the lamp is behind R1 in the circuit
+	doubleClick(lineAt("w3"));
+	QTRY_VERIFY(window->currentTab() != blocks);
+	EditorDocument* circuit = window->currentTab();
+	QCOMPARE(QFileInfo(circuit->filePath()).fileName(), QString("box-circuit.graphml"));
+	QCOMPARE(window->getScene()->selectedIds(), QStringList() << "R1");
+	emit window->menuDocument->aboutToShow();
+	QVERIFY(!openCircuit->isEnabled() && openBlocks->isEnabled());
+	openBlocks->trigger();
+	QCOMPARE(window->currentTab(), blocks);
+	// the button is wired straight
+	doubleClick(lineAt("w1"));
+	QTRY_COMPARE(window->currentTab(), circuit);
+	QCOMPARE(window->getScene()->selectedIds(), QStringList() << "w1");
+	window->setCurrentDocument(first);
+	QVERIFY(window->closeDocument(circuit, true));
+	QVERIFY(window->closeDocument(blocks, true));
 }
 
 #include "l4_runner.h"

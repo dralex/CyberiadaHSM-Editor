@@ -89,6 +89,9 @@ public:
 private:
     void                report(const QString& rule, const char* severity, const QString& element,
                                const QString& message);
+    // a finding of another file: the other one of a pair of schemes
+    void                reportIn(const QString& in, const QString& rule, const char* severity,
+                                 const QString& element, const QString& message);
     // the drivers and the events are checked with it; else the reason is a finding
     bool                described(const PlatformDescription& platform, const Cyberiada::Document* document);
     void                architecture(const Cyberiada::Document* document);
@@ -110,6 +113,12 @@ private:
     void                boardSettings(const PlatformDescription& platform, const ArchElementPlace& place);
     void                drivenElements(const PlatformDescription& platform, const ArchLayout& layout,
                                        const ArchNets& nets);
+    // ARCH-17 and ARCH-18: the scheme, refines/ and the pair (docs/ARCH.md, The block diagram and
+    // the circuit)
+    void                schemes(const Cyberiada::Document* document, const ArchLayout& layout);
+    // ARCH-18 of a block diagram and the circuit refining it, as edited, each pair once
+    void                pair(const Cyberiada::Document* blocks, const QString& blocksFile,
+                             const Cyberiada::Document* circuit, const QString& circuitFile);
     void                events(const PlatformDescription& platform, const Cyberiada::StateMachine* machine);
     // PROG-6 of a program of C
     void                names(const PlatformDescription& platform, const Cyberiada::StateMachine* machine,
@@ -152,6 +161,8 @@ private:
     QSet<QString>       told;
     // the programs of run/ met
     QStringList         programs;
+    // the circuits whose pair was compared
+    QSet<QString>       pairs;
 
     QList<SyncRow>      syncRows;
     QList<SyncExtra>    syncExtras;

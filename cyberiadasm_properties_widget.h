@@ -100,7 +100,7 @@ private:
     QMap<QtProperty*, QString> metaStringKeys;
     struct ArchEdit {
         enum Kind { Id, Title, Parameter, Setting, Run, Architecture, LevelName, LevelKind, LevelTime, Mark,
-                    WireSource, WireTarget } kind;
+                    WireSource, WireTarget, Refines } kind;
         // the parameter; of a setting of the board shown with its part, <component>.<parameter>; of a
         // mark, the level of the whole diagram: level or time
         QString name;
@@ -124,7 +124,9 @@ private:
     bool                     addSelectedPart();
     // the rows of a timer (EDIT-ARCH-32)
     // of a component of the board, a timer, a port or a free pin
+    // of a board drawn from a block diagram read-only (EDIT-ARCH-39)
     void                     addPartProperties(const ArchElementPlace& board, const QString& part);
+    void                     addPartRows(const ArchElementPlace& board, const QString& part);
     void                     addPinProperties(const ArchElementPlace& board, const QString& pin);
     // the rows of a port of an element after its owner
     void                     addPortRows(QtProperty* group, const ArchElementPlace& owner, const ArchPortPlace& port);

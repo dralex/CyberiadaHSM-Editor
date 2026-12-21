@@ -1,0 +1,4 @@
+== check
+[] error ARCH-17 a block diagram refines nothing
+[r1] error ARCH-17 a block diagram has no resistor: it is of the circuit
+[j1] error ARCH-17 a block diagram has no junctions

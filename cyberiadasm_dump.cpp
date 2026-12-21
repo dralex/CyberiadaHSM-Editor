@@ -188,14 +188,25 @@ static void dumpArchPlaces(CyberiadaSMEditorScene* scene, const Cyberiada::Eleme
 	if (!layout || !nets) return;
 	QString id = QString::fromStdString(element->get_id());
 	std::string indent(size_t(depth) * 2, ' ');
+	// a file of another document as written relative to this one, so the dumps stay comparable
+	const QDir folder = QFileInfo(layout->documentFile()).absoluteDir();
+	auto relative = [&folder](const QString& file) {
+		return QFileInfo(file).isAbsolute() ? folder.relativeFilePath(file) : file;
+	};
 	if (element->get_type() == Cyberiada::elementArchElement) {
 		const ArchElementPlace* place = layout->element(id);
 		if (!place) return;
+		// of a refining circuit: the records are drawn from the block diagram (EDIT-ARCH-39)
+		if (place->owner) {
+			os << indent << "Owner: {file: '" << relative(place->ownerFile).toStdString() << "'";
+			if (!place->owner->get_title().empty()) os << ", title: '" << place->owner->get_title() << "'";
+			os << "}" << std::endl;
+		}
 		const ArchElementItem* item = dynamic_cast<const ArchElementItem*>(scene->getMap().value(element->get_id(), NULL));
 		for (const ArchLink& link : item ? item->links() : QList<ArchLink>()) {
 			QPointF p = link.icon.center();
 			os << indent << "Link: {" << (link.kind == ArchLink::Program ? "program" : "architecture")
-			   << ": '" << link.file.toStdString() << "', "
+			   << ": '" << relative(link.file).toStdString() << "', "
 			   << QString("icon: (%1; %2)").arg(sceneNumber(p.x()), sceneNumber(p.y())).toStdString()
 			   << "}" << std::endl;
 		}

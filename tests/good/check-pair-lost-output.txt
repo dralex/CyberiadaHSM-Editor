@@ -1,0 +1,3 @@
+== check
+[] error ARCH-17 the scheme 'wiring' is neither block nor circuit
+[] error ARCH-17 refines/ nothing.graphml: there is no such file

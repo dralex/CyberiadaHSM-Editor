@@ -1,5 +1,6 @@
 # the edits of a block diagram (EDIT-ARCH-38): a square placed, lines to a pin and to the bus
-# port, two devices on the bus, a named pin; nothing for the checks
+# port, two devices on the bus, a named pin; the check tells the circuit of the project lacks
+# the new ones (ARCH-18)
 new-element button key2
 new-wire key2.1 uno.D8
 new-element lcd1602-i2c screen2

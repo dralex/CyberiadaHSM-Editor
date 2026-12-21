@@ -29,6 +29,7 @@
 
 #include "project_files.h"
 #include "arch_edit.h"
+#include "arch_layout.h"
 #include "code_highlighter.h"
 #include "cyberiada_constants.h"
 #include "element_library.h"
@@ -44,6 +45,10 @@ const char* const RULE_UNIT = "DATA-3";
 const char* const RULE_FROM = "DATA-4";
 
 const char* const LANGUAGE_C = "c";
+
+// the diagrams of a folder; the record of a refining circuit in its text
+const char* const GRAPHML_PATTERN = "*.graphml";
+const char* const REFINES_MARK = ARCH_META_REFINES "/";
 
 inline QString str(const std::string& s)
 {
@@ -109,6 +114,45 @@ const Cyberiada::Document* ProjectFiles::document(const QString& path, QString* 
     if (!read) read = readDocument(path);
     if (!read) *error = failed[path] = tr("the file cannot be read as a diagram");
     return read.data();
+}
+
+static QStringList entriesOf(const ProjectModel& project, ProjectRole role);
+
+QString ProjectFiles::refinedFile(const Cyberiada::Document* document, const QString& file)
+{
+    if (!document || !document->is_architecture() || archSchemeOf(document) != ArchScheme::Circuit) return QString();
+    const QString refines = QString::fromStdString(document->meta().get_string(ARCH_META_REFINES));
+    if (refines.isEmpty() || (file.isEmpty() && QFileInfo(refines).isRelative())) return QString();
+    return file.isEmpty() ? clean(refines) : beside(file, refines);
+}
+
+QStringList ProjectFiles::refiningCircuits(const QString& blockDiagram)
+{
+    QStringList circuits;
+    if (blockDiagram.isEmpty()) return circuits;
+    const QString target = clean(blockDiagram);
+    QStringList candidates;
+    const QString root = projectRoot(target);
+    const ProjectModel project = root.isEmpty() ? ProjectModel() : ProjectModel::read(root);
+    if (project.isValid()) {
+        candidates = entriesOf(project, ProjectRole::architecture);
+    } else {
+        const QDir folder = QFileInfo(target).absoluteDir();
+        for (const QString& name : folder.entryList(QStringList() << GRAPHML_PATTERN, QDir::Files, QDir::Name)) {
+            candidates << clean(folder.absoluteFilePath(name));
+        }
+    }
+    for (const QString& candidate : candidates) {
+        if (candidate == target) continue;
+        // a file of the disk without the record is passed unread
+        if (!(tabs && tabs(candidate))) {
+            QFile f(candidate);
+            if (!f.open(QIODevice::ReadOnly) || !f.readAll().contains(REFINES_MARK)) continue;
+        }
+        QString error;
+        if (refinedFile(document(candidate, &error), candidate) == target) circuits << candidate;
+    }
+    return circuits;
 }
 
 QString ProjectFiles::text(const QString& path) const

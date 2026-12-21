@@ -21,6 +21,7 @@
  *
  * ----------------------------------------------------------------------------- */
 
+#include <QFileInfo>
 #include <QCursor>
 #include <QDebug>
 #include <QMenu>
@@ -335,6 +336,7 @@ void CyberiadaSMPropertiesWidget::applyArchEdit(ArchEdit::Kind kind, const QStri
     case ArchEdit::Run:       ok = editor.setRun(id, value.trimmed(), &error); break;
     case ArchEdit::Architecture: ok = editor.setArchitecture(id, value.trimmed(), &error); break;
     case ArchEdit::Mark:      ok = editor.setMark(name, value, &error); break;
+    case ArchEdit::Refines:   ok = editor.setRefines(value, &error); break;
     case ArchEdit::Parameter:
     case ArchEdit::LevelKind:
     case ArchEdit::LevelTime: ok = editor.setParameter(id, name, value, &error); break;
@@ -347,7 +349,7 @@ void CyberiadaSMPropertiesWidget::applyArchEdit(ArchEdit::Kind kind, const QStri
         break;
     }
     }
-    if (ok && kind == ArchEdit::Mark) {
+    if (ok && (kind == ArchEdit::Mark || kind == ArchEdit::Refines)) {
         archError.clear();
         // the document's own rows: no item of the canvas to select
         slotElementSelected(model->documentIndex());
@@ -1063,7 +1065,8 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 			 i++) {
 			// the geometry declaration has its own row, as the level and the scheme of an architecture
 			if (i->first == CYBERIADA_META_GEOMETRY ||
-				(model->isArchitecture() && (isMark(i->first) || i->first == ARCH_META_SCHEME))) continue;
+				(model->isArchitecture() && (isMark(i->first) || i->first == ARCH_META_SCHEME ||
+											 i->first == ARCH_META_REFINES))) continue;
 			// the description is a multiline text edited through the dialog (EDIT-TEXT-10)
 			bool multiline = (i->first == METAINFORMATION_KEY_DESCRIPTION);
 			QtProperty* platform_string_prop = constructProperty(
@@ -1091,6 +1094,15 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 			// chosen by New Architecture... and changed by Create Block Diagram... alone (EDIT-ARCH-38)
 			archRow(meta_group_prop, tr("Scheme", "Property name"),
 					archSchemeOf(doc) == ArchScheme::Block ? tr("block diagram") : tr("circuit"));
+			// the block diagram a circuit refines, a file as architecture/ is (EDIT-ARCH-39)
+			if (archSchemeOf(doc) == ArchScheme::Circuit) {
+				const QString refines = QString::fromStdString(doc->meta().get_string(ARCH_META_REFINES));
+				QtProperty* p = archRow(meta_group_prop, tr("Refines", "Property name"), refines);
+				p->setEnabled(true);
+				archEdits.insert(p, ArchEdit{ ArchEdit::Refines, QString(), refines, QStringList() });
+				const ArchRefinement* refinement = scene && scene->archLayout() ? &scene->archLayout()->refinement() : nullptr;
+				if (refinement && !refinement->reason().isEmpty()) p->setToolTip(refinement->reason());
+			}
 			// the level of the whole diagram (EDIT-ARCH-20), checked when the line is left
 			const std::pair<const char*, QString> marks[] = {
 				{ CYBERIADA_ARCH_RECORD_LEVEL, tr("Diagram Level", "Property name") },
@@ -1524,6 +1536,18 @@ void CyberiadaSMPropertiesWidget::addPinProperties(const ArchElementPlace& board
 
 void CyberiadaSMPropertiesWidget::addPartProperties(const ArchElementPlace& place, const QString& id)
 {
+	const QList<QtProperty*> before = archEdits.keys();
+	addPartRows(place, id);
+	if (!place.owner) return;
+	for (QtProperty* p : archEdits.keys()) {
+		if (before.contains(p)) continue;
+		p->setEnabled(false);
+		archEdits.remove(p);
+	}
+}
+
+void CyberiadaSMPropertiesWidget::addPartRows(const ArchElementPlace& place, const QString& id)
+{
 	const BoardPart* part = BoardPart::find(place.parts, id);
 	const BoardHardware* hardware = BoardHardware::find(place.hardware, id);
 	if (!part && !hardware) {
@@ -1653,12 +1677,25 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 	}
 	switch (element->get_type()) {
 	case Cyberiada::elementArchElement: {
-		const Cyberiada::ArchElement* arch = static_cast<const Cyberiada::ArchElement*>(element);
 		const ArchElementPlace* place = layout ? layout->element(id) : nullptr;
-		QString type = QString::fromStdString(arch->get_element_type());
+		QString type = QString::fromStdString(static_cast<const Cyberiada::ArchElement*>(element)->get_element_type());
+		// of a refining circuit: the records of the block diagram, read-only (EDIT-ARCH-39)
+		const bool owned = place && place->owner;
+		const Cyberiada::ArchElement* arch = owned ? place->owner : static_cast<const Cyberiada::ArchElement*>(element);
+		auto text = [&](QtProperty* group, const QString& label, const QString& value, ArchEdit::Kind kind,
+		                const QString& name) {
+			QtProperty* p = row(group, label, value);
+			if (!owned) edit(p, kind, name, value);
+			return p;
+		};
 		row(element_group, tr("Element Type", "Property name"), type);
 		row(element_group, tr("Definition", "Property name"),
 		    place && place->known ? place->definition.file : tr("unknown type"));
+		if (owned) {
+			row(element_group, tr("Drawn From", "Property name"), QFileInfo(place->ownerFile).fileName())
+				->setToolTip(tr("The block diagram owns the title, the parameters and the settings: "
+				                "Document > Open the Block Diagram to change them"));
+		}
 		text(element_group, tr("Title", "Property name"), QString::fromStdString(arch->get_title()), ArchEdit::Title,
 		     QString());
 		// a board runs a program (ARCH-extension 4.3)
@@ -1705,6 +1742,10 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 				if (stored && !parameter.choices.contains(value)) choices << value;
 				QStringList names = choices;
 				names[0] = defaultText.isEmpty() ? QString() : tr("default: %1").arg(defaultText);
+				if (owned) {
+					text(parameters, label, stored ? value : defaultText, ArchEdit::Parameter, parameter.name);
+					continue;
+				}
 				QtProperty* p = enumManager->addProperty(label);
 				enumManager->setEnumNames(p, names);
 				enumManager->setValue(p, stored ? choices.indexOf(value) : 0);

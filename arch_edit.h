@@ -91,6 +91,11 @@ public:
     bool setArchitecture(const QString& id, const QString& file, QString* error);
     // level or time of the whole diagram, in the metainformation; empty removes it
     bool setMark(const QString& name, const QString& value, QString* error);
+    // the block diagram a circuit refines (EDIT-ARCH-39), stored relative to it; empty removes it
+    bool setRefines(const QString& file, QString* error);
+    // why the records of the element (of the board of <board>.<part>) are not of this document: a
+    // refining circuit draws them from its block diagram (EDIT-ARCH-39); empty when they are
+    QString ownedProblem(const QString& id) const;
     // an element, a level, a junction or a comment; size null: kept; grid: the step of the grid
     // the place is on, kept though a grown neighbour pushes the item (EDIT-ARCH-23); 0 for none
     bool move(const QString& id, const QPointF& center, const QSizeF* size, QString* error, double grid = 0);

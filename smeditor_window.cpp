@@ -291,6 +291,25 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
     connect(actionReconstructGeometry, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotReconstructGeometry);
     connect(actionUpdateGeometry, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotUpdateGeometry);
     connect(actionRouteAgain, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotRouteAgain);
+    // the other file of a pair of schemes, after Route Again (EDIT-ARCH-39)
+    {
+        const QList<QAction*> entries = menuDocument->actions();
+        QAction* next = entries.value(entries.indexOf(actionRouteAgain) + 1);
+        actionOpenCircuit = new QAction(tr("Open the Circuit"), this);
+        actionOpenCircuit->setObjectName("actionOpenCircuit");
+        actionOpenBlockDiagram = new QAction(tr("Open the Block Diagram"), this);
+        actionOpenBlockDiagram->setObjectName("actionOpenBlockDiagram");
+        for (QAction* a : {actionOpenCircuit, actionOpenBlockDiagram}) {
+            menuDocument->insertAction(next, a);
+            a->setEnabled(false);
+            connect(a, &QAction::triggered, this, [this]() {
+                const QString pair = archPairFile();
+                QString error;
+                if (!pair.isEmpty() && !openFile(pair, &error)) QMessageBox::warning(this, tr("Open"), error);
+            });
+        }
+        connect(menuDocument, &QMenu::aboutToShow, this, &CyberiadaSMEditorWindow::updateSchemeActions);
+    }
     connect(actionCenterHorizontally, &QAction::triggered, this, [this]() { slotCenterElement(Qt::Horizontal); });
     connect(actionCenterVertically, &QAction::triggered, this, [this]() { slotCenterElement(Qt::Vertical); });
     // the undo group speaks for the active document's stack
@@ -458,6 +477,11 @@ CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::newDocument()
     connect(doc->scene(), &CyberiadaSMEditorScene::archPartRequested, this,
             [this, doc](const QString& board, const QString& component, const QString& pin) {
                 if (doc == current) slotArchNewPart(board, component, pin);
+            },
+            Qt::QueuedConnection);
+    connect(doc->scene(), &CyberiadaSMEditorScene::archCircuitRequested, this,
+            [this, doc](const QString& element, const QStringList& ports, const QPointF& at) {
+                if (doc == current) slotArchCircuit(element, ports, at);
             },
             Qt::QueuedConnection);
     connect(doc->scene(), &CyberiadaSMEditorScene::archPartSelected, this,
@@ -750,6 +774,7 @@ void CyberiadaSMEditorWindow::setCurrentDocument(EditorDocument* tab)
         CyberiadaSMModel* m = doc->model();
         // the architectures it refers to may have changed on the disk (EDIT-ARCH-19)
         doc->scene()->refreshArchReferences();
+        updateSchemeActions();
         SMView->setModel(m);
         SMView->setRootIndex(m->rootIndex());
         propertiesWidget->setModel(m);

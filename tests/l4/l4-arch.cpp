@@ -23,6 +23,7 @@
 
 #include <QtTest>
 #include <QDir>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsView>
@@ -123,6 +124,7 @@ private slots:
 	void test_port_dialog();
 	void test_platform_changed();
 	void test_block_diagram();
+	void test_circuit_refines();
 
 private:
 	QGraphicsItem* item(const char* id);
@@ -2300,6 +2302,87 @@ void TestArch::test_platform_changed()
 	edited.undoStack()->undo();
 	QCoreApplication::processEvents();
 	QCOMPARE(components().first(), QString("led13"));
+}
+
+// EDIT-ARCH-39: a circuit refining its block diagram draws the records of the block diagram and
+// refuses their edits; a line of the block diagram asks for the circuit
+void TestArch::test_circuit_refines()
+{
+	CyberiadaSMModel circuit(nullptr);
+	CyberiadaSMEditorScene canvas(&circuit, nullptr);
+	QVERIFY(circuit.loadDocument("projects/blocks/box-circuit.graphml"));
+	canvas.loadScene();
+	const ArchLayout* layout = canvas.archLayout();
+	QVERIFY(layout->scheme() == ArchScheme::Circuit && layout->refinement().current());
+	QCOMPARE(QFileInfo(layout->refinement().file).fileName(), QString("box-blocks.graphml"));
+	const ArchElementPlace* ok = layout->element("ok");
+	QVERIFY(ok->owner && ok->records() == ok->owner);
+	QCOMPARE(QString::fromStdString(ok->records()->get_title()), QString("The OK button"));
+	QVERIFY(!layout->element("R1")->owner);
+	QCOMPARE(layout->element("uno")->records()->get_run(), std::string("box.graphml"));
+	// the run program by the folder of the block diagram
+	QCOMPARE(layout->element("uno")->recordPath("box.graphml"),
+	         QFileInfo(layout->refinement().file).absolutePath() + "/box.graphml");
+
+	// the edits of what the block diagram owns refused, of the rest done
+	ArchEditor editor(&circuit, ArchElementItem::metrics());
+	QString error;
+	QVERIFY(!editor.setTitle("ok", "OK", &error));
+	QCOMPARE(error, QString("'ok' is drawn from the block diagram box-blocks.graphml: change it there (EDIT-ARCH-39)"));
+	QVERIFY(!editor.remove("uno.blink", &error));
+	QVERIFY(error.startsWith("'uno' is drawn from the block diagram"));
+	QVERIFY(!editor.setRefines("box-circuit.graphml", &error));
+	QCOMPARE(error, QString("a circuit does not refine itself"));
+	QVERIFY(editor.setParameter("R1", "R", "330 Ohm", &error));
+
+	// the timer chip of the board: refused, not renamed
+	QSignalSpy refused(&canvas, &CyberiadaSMEditorScene::archEditRefused);
+	QSignalSpy renamed(&canvas, &CyberiadaSMEditorScene::archRenameRequested);
+	QSignalSpy asked(&canvas, &CyberiadaSMEditorScene::archPartRequested);
+	ArchElementItem* board = dynamic_cast<ArchElementItem*>(canvas.getMap().value("uno"));
+	doubleClick(&canvas, board->mapToScene(blocksOf(board, ArchBoardBlock::Timer).first().rect.center()));
+	doubleClick(&canvas, board->mapToScene(blocksOf(board, ArchBoardBlock::NewTimer).first().rect.center()));
+	QCOMPARE(renamed.count(), 0);
+	QCOMPARE(asked.count(), 0);
+	QCOMPARE(refused.count(), 2);
+	QVERIFY(refused.first().value(0).toString().startsWith("'uno' is drawn from the block diagram"));
+
+	// the Properties: Refines editable, the rows of an owned element read-only
+	view->setModel(&circuit);
+	view->setScene(&canvas);
+	view->slotElementSelected(circuit.documentIndex());
+	QCOMPARE(row("Refines"), QString("box-blocks.graphml"));
+	QVERIFY(view->isArchEditRow(property("Refines")));
+	view->slotElementSelected(circuit.elementToIndex(circuit.idToElement("ok")));
+	QCOMPARE(row("Drawn From"), QString("box-blocks.graphml"));
+	QCOMPARE(row("Title"), QString("The OK button"));
+	QVERIFY(!view->isArchEditRow(property("Title")));
+	view->slotElementSelected(circuit.elementToIndex(circuit.idToElement("R1")));
+	QCOMPARE(row("Drawn From"), QString("(no row Drawn From)"));
+	QVERIFY(view->isArchEditRow(property("Title")));
+	view->setModel(model);
+	view->setScene(scene);
+
+	// a line of the block diagram: its device end, a bus port by its members
+	CyberiadaSMModel blocks(nullptr);
+	CyberiadaSMEditorScene blockScene(&blocks, nullptr);
+	QVERIFY(blocks.loadDocument("projects/blocks/box-blocks.graphml"));
+	blockScene.loadScene();
+	QSignalSpy circuitAsked(&blockScene, &CyberiadaSMEditorScene::archCircuitRequested);
+	auto middle = [&blockScene](const QString& id) {
+		for (const ArchWirePlace& wire : blockScene.archLayout()->wires()) {
+			if (QString::fromStdString(wire.connection->get_id()) != id) continue;
+			return (wire.route.at(wire.route.size() - 2) + wire.route.last()) / 2;
+		}
+		return QPointF();
+	};
+	doubleClick(&blockScene, middle("w3"));
+	doubleClick(&blockScene, middle("w8"));
+	QCOMPARE(circuitAsked.count(), 2);
+	QCOMPARE(circuitAsked.at(0).value(0).toString(), QString("lamp"));
+	QCOMPARE(circuitAsked.at(0).value(1).toStringList(), QStringList() << "anode");
+	QCOMPARE(circuitAsked.at(1).value(0).toString(), QString("display"));
+	QCOMPARE(circuitAsked.at(1).value(1).toStringList(), QStringList() << "SDA" << "SCL");
 }
 
 L4_TEST_MAIN("arch", TestArch)

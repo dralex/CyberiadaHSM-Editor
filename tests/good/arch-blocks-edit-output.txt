@@ -1,5 +1,7 @@
 == check
-none
+[key2] warning ARCH-18 key2 is not in the circuit box-circuit.graphml
+[screen2] warning ARCH-18 screen2 is not in the circuit box-circuit.graphml
+[in15] warning ARCH-18 in15 is not in the circuit box-circuit.graphml
 == document
 LocalDocument: {Document: {id: '', name: 'The box', geometry format: qt, meta: {name: 'The box', platform: 'ArduinoUno', scheme: 'block', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The box
 

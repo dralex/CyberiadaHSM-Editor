@@ -732,8 +732,32 @@ bool CyberiadaSMEditorScene::archMove(QGraphicsSceneMouseEvent* event)
 
 bool CyberiadaSMEditorScene::archDoubleClick(QGraphicsSceneMouseEvent* event)
 {
-    if (!layoutOfArch || currentTool != ToolType::Select || readOnly()) return false;
+    if (!layoutOfArch || currentTool != ToolType::Select) return false;
     const QPointF p = event->scenePos();
+    // a line of a block diagram: its device end, a bus port by its members
+    if (layoutOfArch->scheme() == ArchScheme::Block) {
+        for (QGraphicsItem* item : items(p)) {
+            ArchWireItem* line = dynamic_cast<ArchWireItem*>(item);
+            if (!line) continue;
+            const Cyberiada::Connection* c = static_cast<const Cyberiada::Connection*>(line->getElement());
+            QString element, port;
+            for (const std::string& end : {c->source_element_id(), c->target_element_id()}) {
+                QString e, n;
+                if (!layoutOfArch->portOf(QString::fromStdString(end), &e, &n)) continue;
+                const ArchElementPlace* place = layoutOfArch->element(e);
+                if (element.isEmpty() || (place && !place->board())) {
+                    element = e;
+                    port = n;
+                }
+            }
+            const ArchPortPlace* end = layoutOfArch->port(element, port);
+            if (!end) return false;
+            const QStringList ports = end->definition.members.isEmpty() ? QStringList() << port : end->definition.members;
+            emit archCircuitRequested(element, ports, p);
+            return true;
+        }
+    }
+    if (readOnly()) return false;
     ArchBoardBlock block;
     ArchElementItem* board = archBoardAt(p, &block);
     if (block.adds || block.kind == ArchBoardBlock::Timer || block.kind == ArchBoardBlock::Port) {
@@ -756,6 +780,12 @@ bool CyberiadaSMEditorScene::archDoubleClick(QGraphicsSceneMouseEvent* event)
 // a gray block is added, a bold one renamed (EDIT-ARCH-33, EDIT-ARCH-34)
 void CyberiadaSMEditorScene::archPartGesture(const QString& board, const ArchBoardBlock& block)
 {
+    // the parts of a board a block diagram owns are changed there (EDIT-ARCH-39)
+    const QString owned = ArchEditor(model, ArchElementItem::metrics()).ownedProblem(board);
+    if (!owned.isEmpty()) {
+        archDrag.refused = owned;
+        return;
+    }
     if (!block.adds) {
         requestArchRename(BoardPart::path(board, block.id));
         return;

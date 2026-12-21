@@ -22,6 +22,8 @@
  * ----------------------------------------------------------------------------- */
 
 
+#include <QDir>
+#include <QFileInfo>
 #include <QRectF>
 #include <QRegularExpression>
 #include <QSvgRenderer>
@@ -156,6 +158,7 @@ QPointF ArchLayout::nearestBorder(const QPointF& point, const QSizeF& size, QStr
 
 bool ArchLayout::referencesChanged() const
 {
+    if (!ownRefinement.current()) return true;
     for (const ArchElementPlace& place : places) {
         if (!place.reference.current()) return true;
     }
@@ -165,6 +168,20 @@ bool ArchLayout::referencesChanged() const
 static QRectF centredRect(const QPointF& center, const QSizeF& size)
 {
     return QRectF(center.x() - size.width() / 2, center.y() - size.height() / 2, size.width(), size.height());
+}
+
+const Cyberiada::ArchElement* ArchElementPlace::records() const
+{
+    if (owner) return owner;
+    return element && element->get_type() == Cyberiada::elementArchElement
+        ? static_cast<const Cyberiada::ArchElement*>(element) : nullptr;
+}
+
+QString ArchElementPlace::recordPath(const std::string& written) const
+{
+    const QString path = QString::fromStdString(written);
+    if (!owner || path.isEmpty()) return path;
+    return QDir::cleanPath(QDir(QFileInfo(ownerFile).absolutePath()).absoluteFilePath(path));
 }
 
 bool ArchElementPlace::system() const
@@ -241,7 +258,8 @@ bool ArchElementPlace::has(const QString& part) const
         (board() && numbered(definition, part));
 }
 
-ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& textMetrics, bool fit):
+ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& textMetrics, bool fit,
+                       const ArchRefinement* refinement):
     metrics(textMetrics), fitToText(fit)
 {
     const Cyberiada::Architecture* architecture = document ? document->get_architecture() : nullptr;
@@ -255,6 +273,11 @@ ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& t
     }
     own = ExecutionContext::platformOf(document, file);
     ownScheme = archSchemeOf(document);
+    const std::string refines = document->meta().get_string(ARCH_META_REFINES);
+    if (ownScheme == ArchScheme::Circuit && !refines.empty()) {
+        ownRefinement = refinement ? *refinement
+                                   : ArchReferences::instance().refinement(file, QString::fromStdString(refines));
+    }
     placeCollection(architecture, -1);
     // a level before its content: the scene point is the sum down the parents
     for (int i = 0; i < places.size(); i++) {
@@ -412,14 +435,21 @@ void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection,
                 if (definition) place.definition = ownScheme == ArchScheme::Block ? definition->blockDiagram() : *definition;
                 place.known = definition && definition->readable;
                 place.block = ownScheme == ArchScheme::Block && blockDevice(definition);
+                // a circuit element is the circuit's alone
+                if (!definition || !definition->circuit()) {
+                    place.owner = ownRefinement.element(QString::fromStdString(element->get_id()));
+                    if (place.owner) place.ownerFile = ownRefinement.file;
+                }
+                const Cyberiada::ArchElement* records = place.records();
                 if (place.board()) {
-                    place.parts = BoardPart::of(element, place.definition, own);
+                    place.parts = BoardPart::of(records, place.definition, own);
                     place.hardware = BoardHardware::of(place.definition, own, place.parts);
                 }
-                place.title = QString::fromStdString(element->get_title());
-                if (element->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
+                place.title = QString::fromStdString(records->get_title());
+                if (records->has_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)) {
                     place.reference = ArchReferences::instance().reference(
-                        file, QString::fromStdString(element->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)));
+                        place.owner ? place.ownerFile : file,
+                        QString::fromStdString(records->get_record(CYBERIADA_ARCH_RECORD_ARCHITECTURE)));
                 }
                 if (place.system()) {
                     place.definition.ports = place.reference.ports;

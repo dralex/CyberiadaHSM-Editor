@@ -170,6 +170,11 @@ static bool runArchCommand(CyberiadaSMModel* model, const QStringList& tokens, b
 		*error = "the scheme of an architecture is chosen when it is made";
 		return false;
 	}
+	if (cmd == "update-meta" && tokens.value(1) == ARCH_META_REFINES) {
+		*handled = true;
+		*error = "the block diagram of a circuit is set by set-refines";
+		return false;
+	}
 	if (!*handled) return false;
 	ArchEditor editor(model, ArchElementItem::metrics());
 	double v[4];
@@ -206,6 +211,10 @@ static bool runArchCommand(CyberiadaSMModel* model, const QStringList& tokens, b
 		if (cmd == "set-title") return editor.setTitle(tokens.at(1), text, error);
 		return cmd == "set-run" ? editor.setRun(tokens.at(1), text, error)
 								: editor.setArchitecture(tokens.at(1), text, error);
+	}
+	if (cmd == "set-refines") {
+		// set-refines [<file>]: none removes it (EDIT-ARCH-39)
+		return editor.setRefines(restOfLine(tokens, 1), error);
 	}
 	if (cmd == "set-param") {
 		if (tokens.size() < 3) { *error = "set-param requires <id> <name> [<value>]"; return false; }

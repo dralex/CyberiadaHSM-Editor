@@ -27,8 +27,11 @@
 #include <QHash>
 #include <QList>
 #include <QPair>
+#include <QSharedPointer>
 #include <QString>
 #include <QStringList>
+
+#include <cyberiada/cyberiadamlpp.h>
 
 #include "element_library.h"
 
@@ -70,6 +73,40 @@ struct ArchReference {
     QString levelText() const;
 };
 
+// the block diagram a circuit refines (refines/) as found on the disk, or as given by a check
+// (docs/ARCH.md, The block diagram and the circuit); the places of the circuit point into it
+struct ArchRefinement {
+    enum State {
+        // no refines/
+        None,
+        Read,
+        Unsaved,
+        Missing,
+        Unreadable,
+        // a document of another kind
+        Foreign,
+        // an architecture that is no block diagram
+        Circuit
+    };
+    State state = None;
+    // absolute
+    QString file;
+    // the block diagram, read
+    const Cyberiada::Document* document = nullptr;
+    // keeps the document of the disk alive while a layout points into it
+    QSharedPointer<const Cyberiada::Document> holder;
+    // the file and its state on the disk when it was read; empty for a given document
+    QHash<QString, QString> files;
+
+    bool current() const;
+    QString reason() const;
+    QString stateName() const;
+    // the element of the id in the block diagram, nullptr when it has none
+    const Cyberiada::ArchElement* element(const QString& id) const;
+    // the block diagram of the document, as given (as edited in a tab)
+    static ArchRefinement given(const Cyberiada::Document* document, const QString& file);
+};
+
 // the boundary elements of the saved document that now have another id (old to new), by the
 // renames made since it was opened; one deleted or ambiguous is left out
 QHash<QString, QString> renamedBoundaries(const Cyberiada::Document* saved, const Cyberiada::Document* now,
@@ -87,12 +124,15 @@ public:
 
     // base: the file holding the reference, empty when it has none; file: as written
     ArchReference reference(const QString& base, const QString& file);
+    // the block diagram written in refines/ of the file base
+    ArchRefinement refinement(const QString& base, const QString& file);
 
 private:
     ArchReferences() = default;
     ArchReference read(const QString& path);
 
     QHash<QString, ArchReference> cache;
+    QHash<QString, ArchRefinement> refinements;
     // the definitions the kinds were read with
     int libraryState = -1;
     // the files being read now, the outer one first

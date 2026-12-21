@@ -121,6 +121,11 @@ struct ArchElementPlace {
     QString title;
     // the document of its architecture/; a system takes its ports from it
     ArchReference reference;
+    // of a refining circuit, but a circuit element: the element of its id in the block diagram,
+    // which owns its records (the title, the parameters, run/, architecture/, the settings)
+    const Cyberiada::ArchElement* owner = nullptr;
+    // the file of the owner, absolute
+    QString ownerFile;
     // of a board: the built-ins it uses, its timers and ports, and its hardware blocks
     QList<BoardPart> parts;
     QList<BoardHardware> hardware;
@@ -135,6 +140,10 @@ struct ArchElementPlace {
     bool mirrored = false;
     // described by another architecture
     bool system() const;
+    // the element whose records are drawn: the owner, else its own
+    const Cyberiada::ArchElement* records() const;
+    // a path written in a record (run/, architecture/): absolute when the owner's
+    QString recordPath(const std::string& written) const;
     bool board() const;
     // the title band: the id and the title, of an unknown element its type
     QString caption() const;
@@ -182,13 +191,19 @@ public:
     // fitToText: grow a block with stored geometry to its texts (for a bake or an edit that
     // persists the drawn size); by default a stored block keeps its stored size, the texts
     // fit into it, so a font change moves nothing (as the HSM screen stores its geometry)
+    // refinement: the block diagram of a refining circuit as edited (a check); by default it is read
+    // from the disk as saved
     explicit ArchLayout(const Cyberiada::Document* document, const ArchMetrics& metrics = ArchMetrics(),
-                        bool fitToText = false);
+                        bool fitToText = false, const ArchRefinement* refinement = nullptr);
 
     // the platform of the document, not readable when it has no description
     const PlatformDescription& platform() const { return own; }
     // a block diagram draws the block variants of the definitions (ElementDefinition::blockDiagram)
     ArchScheme scheme() const { return ownScheme; }
+    // the block diagram of refines/; the state None for a block diagram and a circuit without it
+    const ArchRefinement& refinement() const { return ownRefinement; }
+    // of the document, empty when it has none
+    const QString& documentFile() const { return file; }
     // the elements and the levels in the document order
     const QList<ArchElementPlace>& elements() const { return places; }
     const ArchElementPlace* element(const QString& id) const;
@@ -274,6 +289,7 @@ private:
     QString file;
     PlatformDescription own;
     ArchScheme ownScheme = ArchScheme::Circuit;
+    ArchRefinement ownRefinement;
     QList<ArchElementPlace> places;
     QHash<QString, int> placeIndex;
     // the level of each place, note and junction: -1 at the root

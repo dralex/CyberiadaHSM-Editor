@@ -450,9 +450,10 @@ ExecutionContext ExecutionContext::ofProgram(const PlatformDescription& platform
 ContextInstance ExecutionContext::instanceOf(const PlatformComponent& driver, const ArchElementPlace& place,
                                              const BoardPins& pins)
 {
-    const Cyberiada::ArchElement* element = static_cast<const Cyberiada::ArchElement*>(place.element);
+    // of a refining circuit the title and the values of the block diagram (EDIT-ARCH-39)
+    const Cyberiada::ArchElement* element = place.records();
     ContextInstance instance;
-    instance.id = instance.element = str(element->get_id());
+    instance.id = instance.element = str(place.element->get_id());
     instance.type = driver.name;
     instance.title = str(element->get_title());
     instance.driver = driver;

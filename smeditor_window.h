@@ -150,6 +150,9 @@ public:
     // the active tab; its diagram, null for a text tab, and the diagram's parts
     EditorDocument*         currentTab() const { return active; }
     CyberiadaSMEditorDocument* currentDocument() const { return current; }
+    // the other file of the pair of schemes of the active tab: the block diagram a circuit refines,
+    // the circuit refining a block diagram; empty for none (EDIT-ARCH-39)
+    QString                    archPairFile();
     TextDocument*           currentText() const { return qobject_cast<TextDocument*>(active); }
     // the table of a data description (smeditor_window_data.cpp, EDIT-DATA-9)
     DataDocument*           currentData() const { return qobject_cast<DataDocument*>(active); }
@@ -797,6 +800,8 @@ private:
     QAction*                actionProjectData = nullptr;
     QAction*                actionCheckProject = nullptr;
     QAction*                actionCreateArchitecture = nullptr;
+    QAction*                actionOpenCircuit = nullptr;
+    QAction*                actionOpenBlockDiagram = nullptr;
     QAction*                actionUpdateData = nullptr;
     QAction*                actionSyncConfiguration = nullptr;
     QAction*                actionRecords = nullptr;
@@ -1009,6 +1014,11 @@ private:
     QStringList bentWires() const;
     void slotRouteAgain();
     void slotArchEditRefused(const QString& reason);
+    // Document > Open the Circuit and Open the Block Diagram, greyed without the other file
+    void updateSchemeActions();
+    // a line of a block diagram: the circuit with the parts the net of the ports passes selected,
+    // with its wires when there are none
+    void slotArchCircuit(const QString& element, const QStringList& ports, const QPointF& at);
     // the diagrams around a saved system: its ports by their new names there too, asked first;
     // the batch mode does it and says so (EDIT-ARCH-26)
     void renameOuterPorts(const QString& file, const QHash<QString, QString>& names);
