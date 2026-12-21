@@ -244,22 +244,14 @@ QHash<QString, QStringList> SchemePair::linkedPins(const ArchElementPlace& place
     return linked;
 }
 
-// the port of the block variant a circuit port counts for, empty for none
+// the port of the block variant a circuit port counts for; a member of a bus by its own name, empty
+// for none
 static QString blockPortOf(const ArchElementPlace& place, const QString& port)
 {
     if (!place.known) return port;
-    const ElementDefinition block = place.definition.blockDiagram();
-    QString sole;
-    int plain = 0;
-    for (const ElementPort& p : block.ports) {
-        if (p.members.contains(port)) return QString();
-        if (p.name == port) return port;
-        if (p.members.isEmpty()) {
-            sole = p.name;
-            plain++;
-        }
-    }
-    return plain == 1 ? sole : QString();
+    // a bus port is the block variant's alone
+    const QString drawn = place.definition.blockPort(port);
+    return place.definition.port(drawn) ? drawn : QString();
 }
 
 QStringList SchemePair::circuitPorts(const ArchElementPlace& place, const QString& port)

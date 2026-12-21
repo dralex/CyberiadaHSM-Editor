@@ -1064,7 +1064,11 @@ void TestWindow::test_arch_tools()
 		QVERIFY(dialog);
 		QComboBox* platform = dialog->findChild<QComboBox*>("archPlatform");
 		QComboBox* boards = dialog->findChild<QComboBox*>("archBoard");
-		QVERIFY(platform && boards);
+		QComboBox* scheme = dialog->findChild<QComboBox*>("archScheme");
+		QVERIFY(platform && boards && scheme);
+		// the block diagram first (EDIT-ARCH-43)
+		QCOMPARE(scheme->count(), 2);
+		QCOMPARE(scheme->currentData().toInt(), static_cast<int>(ArchScheme::Block));
 		// the line under the platforms only when none is described
 		QCOMPARE(dialog->findChild<QLabel*>("archNoPlatforms") != nullptr, platform->count() == 0);
 		QVERIFY(dialog->grab().save(QT_TESTCASE_BUILDDIR "/tests/new-architecture.png"));
@@ -1077,6 +1081,7 @@ void TestWindow::test_arch_tools()
 	QVERIFY(created != first && window->getModel()->isArchitecture());
 	const Cyberiada::Element* placed = window->getModel()->idToElement("board");
 	QVERIFY(placed && placed->get_type() == Cyberiada::elementArchElement);
+	QVERIFY(archSchemeOf(window->getModel()->rootDocument()) == ArchScheme::Block);
 	window->setCurrentDocument(first);
 	QVERIFY(window->closeDocument(created, true));
 }

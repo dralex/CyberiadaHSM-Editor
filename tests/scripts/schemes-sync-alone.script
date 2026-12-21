@@ -1,0 +1,6 @@
+# a block diagram no circuit refines gives no active level: activeLow/ 1 of the program stays, the
+# title given on it is a row
+project architecture
+project create-architecture
+set-title key "The key"
+project sync dry-run

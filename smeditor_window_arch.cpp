@@ -920,13 +920,20 @@ void CyberiadaSMEditorWindow::slotNewArchitecture()
         form->addRow(note);
     }
     form->addRow(tr("Board:"), board);
+    // the block diagram first: the circuit refines it (EDIT-ARCH-43)
+    QComboBox* scheme = new QComboBox(&dialog);
+    scheme->setObjectName("archScheme");
+    scheme->addItem(tr("Block diagram"), static_cast<int>(ArchScheme::Block));
+    scheme->addItem(tr("Circuit"), static_cast<int>(ArchScheme::Circuit));
+    form->addRow(tr("Scheme:"), scheme);
     QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
     form->addRow(buttons);
     connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     if (dialog.exec() != QDialog::Accepted) return;
     QString error;
-    if (!newArchitectureDocument(NewProjectDialog::platform(platform), board->currentData().toString(), &error)) {
+    if (!newArchitectureDocument(NewProjectDialog::platform(platform), board->currentData().toString(), &error,
+                                 static_cast<ArchScheme>(scheme->currentData().toInt()))) {
         QMessageBox::warning(this, tr("New Architecture"), error);
     }
 }

@@ -1244,6 +1244,10 @@ add_schemes_test(create-scheme-reject box-arch.graphml SEED ${_seed})
 add_schemes_test(create-unsaved-reject lamp-blocks.graphml SEED ${_seed})
 add_schemes_test(create-refined-reject box-blocks.graphml SEED ${_box})
 add_schemes_test(create-refines-reject box-circuit.graphml SEED ${_box})
+# Sync Configuration of a block diagram: the active level of the circuit refining it, none alone
+add_schemes_test(sync box-arch.graphml SEED ${_seed})
+add_schemes_test(sync-alone low.graphml SEED projects/schemes/alone/CYBERIADA.md>CYBERIADA.md
+                 projects/implicit/low.graphml>low.graphml)
 
 foreach(case mode tool rename delete move state wire param type read-only element-tool clipboard
         rewire rewire-itself route delete-port architecture-self architecture-virtual level-mark mark-time boundary-wire

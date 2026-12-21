@@ -5,53 +5,49 @@ count: 2
 0 low.graphml hsm
 1 low.graphml arch implicit active
 == document
-LocalDocument: {Document: {id: '', name: 'A low lamp', geometry format: qt, meta: {name: 'A low lamp', platform: 'ArduinoUno'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ A low lamp
+LocalDocument: {Document: {id: '', name: 'A low lamp', geometry format: qt, meta: {name: 'A low lamp', platform: 'ArduinoUno', scheme: 'block'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ A low lamp
 
-platform/ ArduinoUno'}, Element: {id: 'board', name: 'board', records: {'type': 'arduino-uno-r3', 'run': 'low.graphml'}, geometry: (0; 0; 300; 187), elements: {Port: {id: 'board:D6', name: 'D6'}, Port: {id: 'board:D2', name: 'D2'}, Port: {id: 'board:D5', name: 'D5'}}}, Element: {id: 'lamp', name: 'lamp', records: {'type': 'led'}, geometry: (125.531; -210; 151.062; 80), elements: {Port: {id: 'lamp:cathode', name: 'cathode'}}}, Element: {id: 'green', name: 'green', records: {'type': 'led'}, geometry: (-249.469; -210; 151.062; 80), elements: {Port: {id: 'green:anode', name: 'anode'}}}, Element: {id: 'key', name: 'key', records: {'type': 'button'}, geometry: (-65; -210; 120; 80), elements: {Port: {id: 'key:1', name: '1'}}}, Connection: {id: 'lamp:cathode-board:D6', source: 'lamp:cathode', target: 'board:D6'}, Connection: {id: 'green:anode-board:D2', source: 'green:anode', target: 'board:D2'}, Connection: {id: 'key:1-board:D5', source: 'key:1', target: 'board:D5'}}}}, bounding rect: (-61.9688; -78.25; 526.062; 343.5)}, format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+platform/ ArduinoUno
+
+scheme/ block'}, Element: {id: 'board', name: 'board', records: {'type': 'arduino-uno-r3', 'run': 'low.graphml'}, geometry: (0; 0; 300; 194), elements: {Port: {id: 'board:D6', name: 'D6'}, Port: {id: 'board:D2', name: 'D2'}, Port: {id: 'board:D5', name: 'D5'}}}, Element: {id: 'lamp', name: 'lamp', records: {'type': 'led'}, geometry: (67.5; -207.5; 85; 85), elements: {Port: {id: 'lamp:anode', name: 'anode'}}}, Element: {id: 'green', name: 'green', records: {'type': 'led'}, geometry: (-182.5; -207.5; 85; 85), elements: {Port: {id: 'green:anode', name: 'anode'}}}, Element: {id: 'key', name: 'key', records: {'type': 'button'}, geometry: (-57.5; -207.5; 85; 85), elements: {Port: {id: 'key:1', name: '1'}}}, Connection: {id: 'lamp:anode-board:D6', source: 'lamp:anode', target: 'board:D6'}, Connection: {id: 'green:anode-board:D2', source: 'green:anode', target: 'board:D2'}, Connection: {id: 'key:1-board:D5', source: 'key:1', target: 'board:D5'}}}}, bounding rect: (-37.5; -76.5; 375; 347)}, format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
 == scene
-    Element: {id: 'board', pos: (0.00; 0.00), rect: (-154.50; -98.00; 309.00; 196.00)}
-      Link: {program: 'low.graphml', icon: (-103.84; 10.66)}
-      Component: {id: 'led13', free, pos: (-89.28; -22.34)}
-      Component: {id: 'serial', free, pos: (6.53; -22.34)}
+    Element: {id: 'board', pos: (0.00; 0.00), rect: (-154.50; -101.50; 309.00; 203.00)}
+      Link: {program: 'low.graphml', icon: (-103.84; 14.38)}
+      Component: {id: 'led13', free, pos: (-89.28; -18.63)}
+      Component: {id: 'serial', free, pos: (6.53; -18.63)}
       Port (virtual): {name: 'USB', pos: (-150.00; 0.00)}
-      Port (virtual): {name: 'D0', pos: (-130.00; -93.50)}
-      Port (virtual): {name: 'D1', pos: (-110.00; -93.50)}
-      Port (virtual): {name: 'D3', pos: (-70.00; -93.50)}
-      Port (virtual): {name: 'D4', pos: (-50.00; -93.50)}
-      Port (virtual): {name: 'D7', pos: (10.00; -93.50)}
-      Port (virtual): {name: 'D8', pos: (30.00; -93.50)}
-      Port (virtual): {name: 'D9', pos: (50.00; -93.50)}
-      Port (virtual): {name: 'D10', pos: (70.00; -93.50)}
-      Port (virtual): {name: 'D11', pos: (90.00; -93.50)}
-      Port (virtual): {name: 'D12', pos: (110.00; -93.50)}
-      Port (virtual): {name: 'D13', pos: (130.00; -93.50)}
-      Port (virtual): {name: 'A0', pos: (-126.92; 93.50)}
-      Port (virtual): {name: 'A1', pos: (-103.85; 93.50)}
-      Port (virtual): {name: 'A2', pos: (-80.77; 93.50)}
-      Port (virtual): {name: 'A3', pos: (-57.69; 93.50)}
-      Port (virtual): {name: 'A4', pos: (-34.62; 93.50)}
-      Port (virtual): {name: 'A5', pos: (-11.54; 93.50)}
-      Port (virtual): {name: 'IOREF', pos: (11.54; 93.50)}
-      Port (virtual): {name: 'RESET', pos: (34.62; 93.50)}
-      Port (virtual): {name: '3V3', pos: (57.69; 93.50)}
-      Port (virtual): {name: '5V', pos: (80.77; 93.50)}
-      Port (virtual): {name: 'GND', pos: (103.85; 93.50)}
-      Port (virtual): {name: 'VIN', pos: (126.92; 93.50)}
-      Port: {id: 'board:D6', pos: (-10.00; -93.50), rect: (-8.50; -4.00; 17.00; 24.44)}
-      Port: {id: 'board:D2', pos: (-90.00; -93.50), rect: (-8.50; -4.00; 17.00; 24.44)}
-      Port: {id: 'board:D5', pos: (-30.00; -93.50), rect: (-8.50; -4.00; 17.00; 24.44)}
-    Element: {id: 'lamp', pos: (125.53; -210.00), rect: (-80.03; -44.50; 160.06; 89.00)}
-      Port (virtual): {name: 'anode', pos: (75.53; 12.50)}
-      Port: {id: 'lamp:cathode', pos: (-75.53; 12.50), rect: (-4.00; -4.00; 60.53; 25.00)}
-    Element: {id: 'green', pos: (-249.47; -210.00), rect: (-80.03; -44.50; 160.06; 89.00)}
-      Port (virtual): {name: 'cathode', pos: (-75.53; 12.50)}
-      Port: {id: 'green:anode', pos: (75.53; 12.50), rect: (-42.09; -4.00; 46.09; 25.00)}
-    Element: {id: 'key', pos: (-65.00; -210.00), rect: (-64.50; -44.50; 129.00; 89.00)}
-      Port (virtual): {name: '2', pos: (-60.00; 12.50)}
-      Port: {id: 'key:1', pos: (60.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
-    Connection: {id: 'lamp:cathode-board:D6', pos: (0.00; 0.00), rect: (-18.00; -205.50; 76.00; 120.00)}
-      Route: {points: [(50.00; -197.50), (38.00; -197.50), (38.00; -105.50), (-10.00; -105.50), (-10.00; -93.50)], drawn, net: 'board.D6'}
-    Connection: {id: 'green:anode-board:D2', pos: (0.00; 0.00), rect: (-181.94; -205.50; 99.94; 120.00)}
-      Route: {points: [(-173.94; -197.50), (-137.00; -197.50), (-137.00; -105.50), (-90.00; -105.50), (-90.00; -93.50)], drawn, net: 'board.D2'}
-    Connection: {id: 'key:1-board:D5', pos: (0.00; 0.00), rect: (-38.00; -205.50; 53.00; 120.00)}
-      Route: {points: [(-5.00; -197.50), (7.00; -197.50), (7.00; -113.50), (-30.00; -113.50), (-30.00; -93.50)], drawn, net: 'board.D5'}
+      Port (virtual): {name: 'D0', pos: (-132.35; -97.00)}
+      Port (virtual): {name: 'D1', pos: (-114.71; -97.00)}
+      Port (virtual): {name: 'D3', pos: (-79.41; -97.00)}
+      Port (virtual): {name: 'D4', pos: (-61.76; -97.00)}
+      Port (virtual): {name: 'D7', pos: (-8.82; -97.00)}
+      Port (virtual): {name: 'D8', pos: (8.82; -97.00)}
+      Port (virtual): {name: 'D9', pos: (26.47; -97.00)}
+      Port (virtual): {name: 'D10', pos: (44.12; -97.00)}
+      Port (virtual): {name: 'D11', pos: (61.76; -97.00)}
+      Port (virtual): {name: 'D12', pos: (79.41; -97.00)}
+      Port (virtual): {name: 'D13', pos: (97.06; -97.00)}
+      Port (virtual): {name: 'SPI', pos: (114.71; -97.00)}
+      Port (virtual): {name: 'UART', pos: (132.35; -97.00)}
+      Port (virtual): {name: 'A0', pos: (-112.50; 97.00)}
+      Port (virtual): {name: 'A1', pos: (-75.00; 97.00)}
+      Port (virtual): {name: 'A2', pos: (-37.50; 97.00)}
+      Port (virtual): {name: 'A3', pos: (0.00; 97.00)}
+      Port (virtual): {name: 'A4', pos: (37.50; 97.00)}
+      Port (virtual): {name: 'A5', pos: (75.00; 97.00)}
+      Port (virtual): {name: 'I2C', pos: (112.50; 97.00)}
+      Port: {id: 'board:D6', pos: (-26.47; -97.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'board:D2', pos: (-97.06; -97.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'board:D5', pos: (-44.12; -97.00), rect: (-8.50; -4.00; 17.00; 24.44)}
+    Element: {id: 'lamp', pos: (67.50; -207.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'lamp:anode', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'green', pos: (-182.50; -207.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'green:anode', pos: (42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'key', pos: (-57.50; -207.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'key:1', pos: (42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Connection: {id: 'lamp:anode-board:D6', pos: (0.00; 0.00), rect: (-34.47; -203.00; 67.47; 114.00)}
+      Route: {points: [(25.00; -195.00), (13.00; -195.00), (13.00; -109.00), (-26.47; -109.00), (-26.47; -97.00)], drawn, net: 'board.D6'}
+    Connection: {id: 'green:anode-board:D2', pos: (0.00; 0.00), rect: (-148.00; -203.00; 58.94; 114.00)}
+      Route: {points: [(-140.00; -195.00), (-112.00; -195.00), (-112.00; -109.00), (-97.06; -109.00), (-97.06; -97.00)], drawn, net: 'board.D2'}
+    Connection: {id: 'key:1-board:D5', pos: (0.00; 0.00), rect: (-52.12; -203.00; 57.12; 114.00)}
+      Route: {points: [(-15.00; -195.00), (-3.00; -195.00), (-3.00; -117.00), (-44.12; -117.00), (-44.12; -97.00)], drawn, net: 'board.D5'}

@@ -15,7 +15,7 @@ architecture lamp-blocks.graphml 8:3 "The lamp"
   description "a block diagram with no circuit yet"
 program box.graphml 9:3 "The game"
   description "run by the box"
-sync box.graphml 7
+sync box.graphml 9
 == document
 LocalDocument: {Document: {id: '', name: 'The box', geometry format: qt, meta: {name: 'The box', platform: 'ArduinoUno', scheme: 'block', geometry: 'full'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The box
 

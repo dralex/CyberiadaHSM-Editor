@@ -294,6 +294,21 @@ ElementDefinition ElementDefinition::blockDiagram() const
     return drawn;
 }
 
+QString ElementDefinition::blockPort(const QString& name) const
+{
+    const ElementDefinition block = blockDiagram();
+    QString sole;
+    int plain = 0;
+    for (const ElementPort& p: block.ports) {
+        if (p.name == name || p.members.contains(name)) return p.name;
+        if (p.members.isEmpty()) {
+            sole = p.name;
+            plain++;
+        }
+    }
+    return plain == 1 && port(name) ? sole : QString();
+}
+
 const ElementPort* ElementDefinition::port(const QString& name) const
 {
     for (const ElementPort& p: ports) {

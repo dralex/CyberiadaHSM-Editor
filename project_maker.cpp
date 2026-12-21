@@ -259,7 +259,7 @@ bool ProjectMaker::writeArchitecture(const QString& file, const QString& program
     QString board;
     QString title = m_new.title.simplified();
     if (!ArchEditor::newDocument(&model, metrics, title.isEmpty() ? m_new.name : title, m_new.platform.trimmed(),
-                                 m_new.board, &board, error)) return false;
+                                 m_new.board, &board, error, ArchScheme::Block)) return false;
     if (!board.isEmpty() && !program.isEmpty() && !ArchEditor(&model, metrics).setRun(board, program, error)) return false;
     try {
         model.saveAsDocument(file, Cyberiada::formatCyberiada10);

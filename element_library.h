@@ -137,6 +137,9 @@ struct ElementDefinition {
     // data ports and its bus ports after the pins of their header; a circuit element and a system as
     // they are
     ElementDefinition blockDiagram() const;
+    // the port of the block variant a port is drawn as: itself, the bus port it is a member of, else
+    // the only port of no bus it is folded into (the cathode of an LED into the anode); empty for none
+    QString blockPort(const QString& name) const;
 };
 
 // a bus a block diagram draws as one port: its name, the kind of the port, the capabilities of

@@ -26,6 +26,8 @@
 #include "sync_engine.h"
 #include "arch_edit.h"
 #include "arch_layout.h"
+#include "arch_reference.h"
+#include "cyberiada_constants.h"
 #include "cyberiadasm_model.h"
 #include "program_edit.h"
 #include "project_root.h"
@@ -142,6 +144,9 @@ void SyncEngine::architecture(const QString& file)
     QString error;
     const Cyberiada::Document* document = files.document(file, &error);
     if (!document || !document->is_architecture()) return;
+    // the block diagram is read, not the circuit refining it (EDIT-ARCH-43)
+    const bool block = archSchemeOf(document) == ArchScheme::Block;
+    if (!block && !document->meta().get_string(ARCH_META_REFINES).empty()) return;
     const PlatformDescription platform = ExecutionContext::platformOf(document, file);
     if (!platform.readable) return;
     const ProjectLibraryScope library(projectRoot(file));
@@ -149,6 +154,14 @@ void SyncEngine::architecture(const QString& file)
     const ArchNets nets(document, layout);
     const BoardPins pins(layout, nets, platform);
     const QString origin = files.label(file);
+    // the active level of a block diagram: of the circuit refining it, none without one
+    const QString circuitFile = block ? files.refiningCircuits(file).value(0) : QString();
+    const Cyberiada::Document* circuit = circuitFile.isEmpty() ? nullptr : files.document(circuitFile, &error);
+    const ArchRefinement refinement = ArchRefinement::given(document, file);
+    const ArchLayout circuitLayout(circuit && circuit->is_architecture() ? circuit : nullptr, ArchMetrics(), false,
+                                   &refinement);
+    const ArchNets circuitNets(circuit, circuitLayout);
+    const BoardPins circuitPins(circuitLayout, circuitNets, platform);
 
     // the boards that run a program of the platform
     QHash<QString, QString> runs;
@@ -235,8 +248,9 @@ void SyncEngine::architecture(const QString& file)
         if (board.isEmpty() && runs.size() == 1) board = runs.begin().key();
         if (!runs.contains(board)) continue;
 
+        const ArchElementPlace* wired = circuit ? circuitLayout.element(id) : nullptr;
         want(&wantedPrograms[runs.value(board)],
-             wantedInstance(ExecutionContext::instanceOf(*driver, place, pins), origin, id));
+             wantedInstance(ExecutionContext::instanceOf(*driver, place, pins, wired, &circuitPins), origin, id));
     }
 }
 

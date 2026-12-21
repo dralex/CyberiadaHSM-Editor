@@ -141,7 +141,7 @@ bool ImplicitArchitecture::make(CyberiadaSMModel* model, const ArchMetrics& metr
 
     const QString name = str(program->get_name());
     if (!ArchEditor::newDocument(model, metrics, name.isEmpty() ? str(machines.front()->get_name()) : name,
-                                 platform.id, QString(), nullptr, error)) return false;
+                                 platform.id, QString(), nullptr, error, ArchScheme::Block)) return false;
     ArchEditor editor(model, metrics);
     // the names of the parts are the program's, the board takes a free one
     QSet<QString> taken;
@@ -273,6 +273,25 @@ void ImplicitArchitecture::readPart(const PlatformDescription& platform, const E
         const QString pin = onlyPin(board, port.requires);
         if (!pin.isEmpty()) part.wires << qMakePair(port.name, pin);
     }
+    // as the block diagram draws them: the port of its block variant, a bus to the bus port of the
+    // board (the LCD to I2C)
+    const ElementDefinition boardBlock = board.blockDiagram();
+    QList<QPair<QString, QString>> lines;
+    for (const QPair<QString, QString>& wire : part.wires) {
+        QPair<QString, QString> line(definition->blockPort(wire.first), wire.second);
+        if (!line.first.isEmpty() && !definition->port(line.first)) {
+            line.second.clear();
+            for (const ElementPort& bus : boardBlock.ports) {
+                if (bus.members.contains(wire.second)) line.second = bus.name;
+            }
+        }
+        if (line.first.isEmpty() || line.second.isEmpty()) {
+            m_missing << Missing{ part.id + "." + wire.first, tr("the block diagram draws no line of %1").arg(wire.first) };
+            continue;
+        }
+        if (!lines.contains(line)) lines << line;
+    }
+    part.wires = lines;
     parts << part;
 }
 

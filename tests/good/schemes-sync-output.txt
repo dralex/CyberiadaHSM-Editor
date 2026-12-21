@@ -1,0 +1,27 @@
+== sync
+[x] box.graphml serial baud: - -> 9600 (uno.serial.baud)
+[x] box.graphml red activeHigh: 0 -> 1 (red.2 is on the supply)
+[x] box.graphml ok name: OK -> The OK button (ok.name)
+[x] box.graphml ok pin: 8 -> 7 (uno.D7)
+[x] box.graphml go (renamed): go -> left (the element left on the same pins)
+[x] box.graphml lamp activeLow: - -> 1 (lamp.cathode is on uno.D6)
+[x] box.graphml horn type: button -> led (the element horn)
+[ ] box.graphml spare (new): - -> led (the element spare, not used by the program)
+[x] box.graphml green (new): - -> led (the element green)
+[x] box.graphml pump (new): - -> button (the element pump)
+== sync
+[x] box.graphml serial baud: - -> 9600 (uno.serial.baud)
+[x] box.graphml red name: - -> "The red lamp" (red.name)
+[x] box.graphml red activeHigh: 0 -> 1 (red.2 is on the supply)
+[x] box.graphml ok name: OK -> The OK button (ok.name)
+[x] box.graphml ok pin: 8 -> 7 (uno.D7)
+[x] box.graphml go (renamed): go -> left (the element left on the same pins)
+[x] box.graphml lamp activeLow: - -> 1 (lamp.cathode is on uno.D6)
+[x] box.graphml horn type: button -> led (the element horn)
+[ ] box.graphml spare (new): - -> led (the element spare, not used by the program)
+[x] box.graphml green (new): - -> led (the element green)
+[x] box.graphml pump (new): - -> button (the element pump)
+== tabs
+count: 2
+0 box-arch.graphml* arch
+1 box-blocks.graphml* arch active

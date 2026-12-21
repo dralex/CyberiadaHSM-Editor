@@ -19,7 +19,7 @@ instance ok button "The OK button" pin="7"
   event ok.CLICK uses=box:1
   event ok.LONG
   method ok.pressed() -> int
-instance lamp led pin="2" activeLow="0"
+instance lamp led pin="2"
   method lamp.on() uses=box:1
   method lamp.off() uses=box:1
   method lamp.set(int value)

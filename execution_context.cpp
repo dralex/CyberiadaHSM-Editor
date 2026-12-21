@@ -124,7 +124,7 @@ void collect(const Cyberiada::ElementCollection* parent, QList<ProgramComponent>
 } // namespace
 
 BoardPins::BoardPins(const ArchLayout& layout, const ArchNets& nets, const PlatformDescription& platform):
-    nets(nets)
+    nets(nets), block(layout.scheme() == ArchScheme::Block)
 {
     for (const ArchElementPlace& place : layout.elements()) {
         if (!place.known) continue;
@@ -273,6 +273,8 @@ QStringList BoardPins::users(const ArchLayout& layout, const ArchNets& nets, con
 const PlatformWiring* BoardPins::wiring(const ArchElementPlace& place, const PlatformParameter& parameter,
                                         QString* reason) const
 {
+    // the circuit gives it (docs/ARCH.md, The active level)
+    if (block) return nullptr;
     const QString id = str(place.element->get_id());
     for (const PlatformWiring& row : parameter.wiring) {
         QStringList reasons;
@@ -448,7 +450,8 @@ ExecutionContext ExecutionContext::ofProgram(const PlatformDescription& platform
 }
 
 ContextInstance ExecutionContext::instanceOf(const PlatformComponent& driver, const ArchElementPlace& place,
-                                             const BoardPins& pins)
+                                             const BoardPins& pins, const ArchElementPlace* wired,
+                                             const BoardPins* wiredPins)
 {
     // of a refining circuit the title and the values of the block diagram (EDIT-ARCH-39)
     const Cyberiada::ArchElement* element = place.records();
@@ -467,7 +470,8 @@ ContextInstance ExecutionContext::instanceOf(const PlatformComponent& driver, co
         QString reason;
         if (!parameter.ports.isEmpty()) {
             if (!pins.port(place, parameter.ports, &pin).isEmpty()) add(parameter, QString::number(pin.number), pin.text());
-        } else if (const PlatformWiring* wiring = pins.wiring(place, parameter, &reason)) {
+        } else if (const PlatformWiring* wiring = wired && wiredPins ? wiredPins->wiring(*wired, parameter, &reason)
+                                                                     : pins.wiring(place, parameter, &reason)) {
             add(parameter, wiring->value, reason);
         } else if (element->has_record(name)) {
             add(parameter, str(element->get_record(name)), instance.id + "." + parameter.name);

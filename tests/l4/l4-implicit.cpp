@@ -283,7 +283,7 @@ void TestImplicit::test_create()
 	QVERIFY(window.openArchitecture(&error));
 	QVERIFY2(window.createArchitecture(QString(), true, &error, &notice), qPrintable(error));
 	QVERIFY2(notice.isEmpty(), qPrintable(notice));
-	QCOMPARE(title(window), QString(ARCHITECTURE) + " [arch]");
+	QCOMPARE(title(window), QString(ARCHITECTURE) + " [arch, block]");
 	QCOMPARE(window.documentCount(), 2);
 	QVERIFY(window.implicitBar()->isHidden());
 	QVERIFY(window.currentTab()->isClean() && window.currentDocument()->isEditable());
@@ -300,7 +300,7 @@ void TestImplicit::test_create()
 	// the program has its architecture now; no file is written over
 	QVERIFY(open(window, folder.filePath(PROGRAM)));
 	QVERIFY(window.openArchitecture(&error));
-	QCOMPARE(title(window), QString(ARCHITECTURE) + " [arch]");
+	QCOMPARE(title(window), QString(ARCHITECTURE) + " [arch, block]");
 	QVERIFY(open(window, folder.filePath(PROGRAM)));
 	QVERIFY(!window.createArchitecture(QString(), true, &error, &notice));
 	QVERIFY(error.endsWith("game-arch.graphml exists"));
@@ -341,7 +341,7 @@ void TestImplicit::test_link_read_only()
 	QString error, notice;
 	QVERIFY2(window.createArchitecture(QString(), true, &error, &notice), qPrintable(error));
 	QVERIFY(notice.contains(PROJECT_FILE));
-	QCOMPARE(title(window), QString(ARCHITECTURE) + " [arch]");
+	QCOMPARE(title(window), QString(ARCHITECTURE) + " [arch, block]");
 	// a file out of the folder of the project is not linked either
 	QVERIFY(QFile::remove(folder.filePath(ARCHITECTURE)));
 	QVERIFY(open(window, folder.filePath(PROGRAM)));

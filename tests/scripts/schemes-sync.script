@@ -1,0 +1,6 @@
+# the rows of the circuit, then of the block diagram made of it and refined by it: a title given on
+# the block diagram alone, the active level from the circuit (EDIT-ARCH-43)
+project sync dry-run
+create-block-diagram
+set-title red "The red lamp"
+project sync dry-run

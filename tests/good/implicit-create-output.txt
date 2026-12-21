@@ -6,76 +6,63 @@ count: 2
 0 siren.graphml hsm
 1 siren-arch.graphml arch active
 == document
-LocalDocument: {Document: {id: '', name: 'Siren', geometry format: qt, meta: {name: 'Siren', platform: 'ArduinoUno', geometry: 'full'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Siren
+LocalDocument: {Document: {id: '', name: 'Siren', geometry format: qt, meta: {name: 'Siren', platform: 'ArduinoUno', scheme: 'block', geometry: 'full'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ Siren
 
 platform/ ArduinoUno
 
-geometry/ full'}, Element: {id: 'board2', name: 'board2', records: {'type': 'arduino-uno-r3', 'run': 'siren.graphml', 'timer.tickMs': '50', 'led13.type': 'led', 'led13.activeLow': '1', 'blink.type': 'countdown', 'serial.type': 'serial'}, geometry: (0; 0; 300; 220), elements: {Port: {id: 'board2:D7', name: 'D7'}, Port: {id: 'board2:D2', name: 'D2'}, Port: {id: 'board2:A4', name: 'A4'}, Port: {id: 'board2:A5', name: 'A5'}, Port: {id: 'board2:A1', name: 'A1'}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'button', 'name': 'The OK button'}, geometry: (60; -210; 120; 80), elements: {Port: {id: 'ok:1', name: '1'}}}, Element: {id: 'board', name: 'board', records: {'type': 'led'}, geometry: (-124.469; -210; 151.062; 80), elements: {Port: {id: 'board:anode', name: 'anode'}}}, Element: {id: 'display', name: 'display', records: {'type': 'lcd1602-i2c', 'address': '0x27'}, geometry: (-165; 255; 120; 110), elements: {Port: {id: 'display:SDA', name: 'SDA'}, Port: {id: 'display:SCL', name: 'SCL'}}}, Element: {id: 'second', name: 'second', records: {'type': 'lcd1602-i2c'}, geometry: (10; 255; 120; 110), elements: {Port: {id: 'second:SDA', name: 'SDA'}, Port: {id: 'second:SCL', name: 'SCL'}}}, Element: {id: 'probe', name: 'probe', records: {'type': 'pin'}, geometry: (185; 240; 120; 80)}, Element: {id: 'level', name: 'level', records: {'type': 'pin'}, geometry: (-340; 240; 120; 80), elements: {Port: {id: 'level:1', name: '1'}}}, Connection: {id: 'ok:1-board2:D7', source: 'ok:1', target: 'board2:D7'}, Connection: {id: 'board:anode-board2:D2', source: 'board:anode', target: 'board2:D2'}, Connection: {id: 'display:SDA-board2:A4', source: 'display:SDA', target: 'board2:A4'}, Connection: {id: 'display:SCL-board2:A5', source: 'display:SCL', target: 'board2:A5'}, Connection: {id: 'second:SDA-board2:A4', source: 'second:SDA', target: 'board2:A4'}, Connection: {id: 'second:SCL-board2:A5', source: 'second:SCL', target: 'board2:A5'}, Connection: {id: 'level:1-board2:A1', source: 'level:1', target: 'board2:A1'}}}}, bounding rect: (-77.5; 30; 645; 560)}, file: 'siren-arch.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
+scheme/ block
+
+geometry/ full'}, Element: {id: 'board2', name: 'board2', records: {'type': 'arduino-uno-r3', 'run': 'siren.graphml', 'timer.tickMs': '50', 'led13.type': 'led', 'led13.activeLow': '1', 'blink.type': 'countdown', 'serial.type': 'serial'}, geometry: (0; 0; 300; 227), elements: {Port: {id: 'board2:D7', name: 'D7'}, Port: {id: 'board2:D2', name: 'D2'}, Port: {id: 'board2:I2C', name: 'I2C'}, Port: {id: 'board2:A1', name: 'A1'}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'button', 'name': 'The OK button'}, geometry: (-7.5; -232.5; 85; 85), elements: {Port: {id: 'ok:1', name: '1'}}}, Element: {id: 'board', name: 'board', records: {'type': 'led'}, geometry: (-132.5; -207.5; 85; 85), elements: {Port: {id: 'board:anode', name: 'anode'}}}, Element: {id: 'display', name: 'display', records: {'type': 'lcd1602-i2c', 'address': '0x27'}, geometry: (-32.5; 217.5; 85; 85), elements: {Port: {id: 'display:I2C', name: 'I2C'}}}, Element: {id: 'second', name: 'second', records: {'type': 'lcd1602-i2c'}, geometry: (142.5; 217.5; 85; 85), elements: {Port: {id: 'second:I2C', name: 'I2C'}}}, Element: {id: 'probe', name: 'probe', records: {'type': 'pin'}, geometry: (267.5; 217.5; 85; 85)}, Element: {id: 'level', name: 'level', records: {'type': 'pin'}, geometry: (-157.5; 217.5; 85; 85), elements: {Port: {id: 'level:1', name: '1'}}}, Connection: {id: 'ok:1-board2:D7', source: 'ok:1', target: 'board2:D7'}, Connection: {id: 'board:anode-board2:D2', source: 'board:anode', target: 'board2:D2'}, Connection: {id: 'display:I2C-board2:I2C', source: 'display:I2C', target: 'board2:I2C'}, Connection: {id: 'second:I2C-board2:I2C', source: 'second:I2C', target: 'board2:I2C'}, Connection: {id: 'level:1-board2:A1', source: 'level:1', target: 'board2:A1'}}}}, bounding rect: (55; -7.5; 510; 535)}, file: 'siren-arch.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
 == scene
-    Element: {id: 'board2', pos: (0.00; 0.00), rect: (-154.50; -114.50; 309.00; 229.00)}
-      Link: {program: 'siren.graphml', icon: (-103.84; 27.16)}
-      Component: {id: 'led13', pos: (-89.28; -38.84)}
-      Component: {id: 'serial', pos: (-22.34; -38.84)}
-      Timer: {id: 'blink', pos: (-77.78; -5.84)}
-      New Timer: {pos: (24.72; -5.84)}
+    Element: {id: 'board2', pos: (0.00; 0.00), rect: (-154.50; -118.00; 309.00; 236.00)}
+      Link: {program: 'siren.graphml', icon: (-103.84; 30.88)}
+      Component: {id: 'led13', pos: (-89.28; -35.13)}
+      Component: {id: 'serial', pos: (-22.34; -35.13)}
+      Timer: {id: 'blink', pos: (-77.78; -2.13)}
+      New Timer: {pos: (24.72; -2.13)}
       Port (virtual): {name: 'USB', pos: (-150.00; 0.00)}
-      Port (virtual): {name: 'D0', pos: (-130.00; -110.00)}
-      Port (virtual): {name: 'D1', pos: (-110.00; -110.00)}
-      Port (virtual): {name: 'D3', pos: (-70.00; -110.00)}
-      Port (virtual): {name: 'D4', pos: (-50.00; -110.00)}
-      Port (virtual): {name: 'D5', pos: (-30.00; -110.00)}
-      Port (virtual): {name: 'D6', pos: (-10.00; -110.00)}
-      Port (virtual): {name: 'D8', pos: (30.00; -110.00)}
-      Port (virtual): {name: 'D9', pos: (50.00; -110.00)}
-      Port (virtual): {name: 'D10', pos: (70.00; -110.00)}
-      Port (virtual): {name: 'D11', pos: (90.00; -110.00)}
-      Port (virtual): {name: 'D12', pos: (110.00; -110.00)}
-      Port (virtual): {name: 'D13', pos: (130.00; -110.00)}
-      Port (virtual): {name: 'A0', pos: (-126.92; 110.00)}
-      Port (virtual): {name: 'A2', pos: (-80.77; 110.00)}
-      Port (virtual): {name: 'A3', pos: (-57.69; 110.00)}
-      Port (virtual): {name: 'IOREF', pos: (11.54; 110.00)}
-      Port (virtual): {name: 'RESET', pos: (34.62; 110.00)}
-      Port (virtual): {name: '3V3', pos: (57.69; 110.00)}
-      Port (virtual): {name: '5V', pos: (80.77; 110.00)}
-      Port (virtual): {name: 'GND', pos: (103.85; 110.00)}
-      Port (virtual): {name: 'VIN', pos: (126.92; 110.00)}
-      Port: {id: 'board2:D7', pos: (10.00; -110.00), rect: (-8.50; -4.00; 17.00; 24.44)}
-      Port: {id: 'board2:D2', pos: (-90.00; -110.00), rect: (-8.50; -4.00; 17.00; 24.44)}
-      Port: {id: 'board2:A4', pos: (-34.62; 110.00), rect: (-8.50; -63.75; 17.00; 67.75)}
-      Port: {id: 'board2:A5', pos: (-11.54; 110.00), rect: (-8.50; -63.75; 17.00; 67.75)}
-      Port: {id: 'board2:A1', pos: (-103.85; 110.00), rect: (-8.50; -20.44; 17.00; 24.44)}
-    Element: {id: 'ok', pos: (60.00; -210.00), rect: (-64.50; -44.50; 129.00; 89.00)}
-      Port (virtual): {name: '2', pos: (60.00; 12.50)}
-      Port: {id: 'ok:1', pos: (-60.00; 12.50), rect: (-4.00; -4.00; 17.22; 25.00)}
-    Element: {id: 'board', pos: (-124.47; -210.00), rect: (-80.03; -44.50; 160.06; 89.00)}
-      Port (virtual): {name: 'cathode', pos: (-75.53; 12.50)}
-      Port: {id: 'board:anode', pos: (75.53; 12.50), rect: (-42.09; -4.00; 46.09; 25.00)}
-    Element: {id: 'display', pos: (-165.00; 255.00), rect: (-64.50; -59.50; 129.00; 135.50)}
-      Port (virtual): {name: 'VCC', pos: (60.00; -13.00)}
-      Port (virtual): {name: 'GND', pos: (60.00; 4.00)}
-      Port: {id: 'display:SDA', pos: (60.00; 21.00), rect: (-27.66; -8.50; 31.66; 17.00)}
-      Port: {id: 'display:SCL', pos: (60.00; 38.00), rect: (-27.66; -8.50; 31.66; 17.00)}
-    Element: {id: 'second', pos: (10.00; 255.00), rect: (-64.50; -59.50; 129.00; 119.00)}
-      Port (virtual): {name: 'VCC', pos: (-60.00; -13.00)}
-      Port (virtual): {name: 'GND', pos: (-60.00; 4.00)}
-      Port: {id: 'second:SDA', pos: (-60.00; 21.00), rect: (-4.00; -8.50; 31.66; 17.00)}
-      Port: {id: 'second:SCL', pos: (-60.00; 38.00), rect: (-4.00; -8.50; 31.66; 17.00)}
-    Element: {id: 'probe', pos: (185.00; 240.00), rect: (-64.50; -44.50; 129.00; 89.00)}
-      Port (virtual): {name: '1', pos: (-60.00; 12.50)}
-    Element: {id: 'level', pos: (-340.00; 240.00), rect: (-64.50; -44.50; 129.00; 89.00)}
-      Port: {id: 'level:1', pos: (60.00; 12.50), rect: (-13.22; -4.00; 17.22; 25.00)}
-    Connection: {id: 'ok:1-board2:D7', pos: (0.00; 0.00), rect: (-20.00; -205.50; 38.00; 103.50)}
-      Route: {points: [(0.00; -197.50), (-12.00; -197.50), (-12.00; -122.00), (10.00; -122.00), (10.00; -110.00)], drawn, net: 'board2.D7'}
-    Connection: {id: 'board:anode-board2:D2', pos: (0.00; 0.00), rect: (-98.00; -205.50; 69.06; 103.50)}
-      Route: {points: [(-48.94; -197.50), (-36.94; -197.50), (-36.94; -122.00), (-90.00; -122.00), (-90.00; -110.00)], drawn, net: 'board2.D2'}
-    Connection: {id: 'display:SDA-board2:A4', pos: (0.00; 0.00), rect: (-113.00; 102.00; 86.38; 182.00)}
-      Route: {points: [(-105.00; 276.00), (-62.00; 276.00), (-62.00; 122.00), (-34.62; 122.00), (-34.62; 110.00)], drawn, net: 'board2.A4', branches: [(-62.00; 276.00)]}
-    Connection: {id: 'display:SCL-board2:A5', pos: (0.00; 0.00), rect: (-113.00; 102.00; 109.46; 199.00)}
-      Route: {points: [(-105.00; 293.00), (-70.00; 293.00), (-70.00; 130.00), (-11.54; 130.00), (-11.54; 110.00)], drawn, net: 'board2.A5', branches: [(-70.00; 293.00)]}
-    Connection: {id: 'second:SDA-board2:A4', pos: (0.00; 0.00), rect: (-70.00; 102.00; 43.38; 182.00)}
-      Route: {points: [(-50.00; 276.00), (-62.00; 276.00), (-62.00; 122.00), (-34.62; 122.00), (-34.62; 110.00)], drawn, net: 'board2.A4'}
-    Connection: {id: 'second:SCL-board2:A5', pos: (0.00; 0.00), rect: (-78.00; 102.00; 74.46; 199.00)}
-      Route: {points: [(-50.00; 293.00), (-70.00; 293.00), (-70.00; 130.00), (-11.54; 130.00), (-11.54; 110.00)], drawn, net: 'board2.A5'}
-    Connection: {id: 'level:1-board2:A1', pos: (0.00; 0.00), rect: (-288.00; 102.00; 192.15; 158.50)}
-      Route: {points: [(-280.00; 252.50), (-237.00; 252.50), (-237.00; 122.00), (-103.85; 122.00), (-103.85; 110.00)], drawn, net: 'board2.A1'}
+      Port (virtual): {name: 'D0', pos: (-132.35; -113.50)}
+      Port (virtual): {name: 'D1', pos: (-114.71; -113.50)}
+      Port (virtual): {name: 'D3', pos: (-79.41; -113.50)}
+      Port (virtual): {name: 'D4', pos: (-61.76; -113.50)}
+      Port (virtual): {name: 'D5', pos: (-44.12; -113.50)}
+      Port (virtual): {name: 'D6', pos: (-26.47; -113.50)}
+      Port (virtual): {name: 'D8', pos: (8.82; -113.50)}
+      Port (virtual): {name: 'D9', pos: (26.47; -113.50)}
+      Port (virtual): {name: 'D10', pos: (44.12; -113.50)}
+      Port (virtual): {name: 'D11', pos: (61.76; -113.50)}
+      Port (virtual): {name: 'D12', pos: (79.41; -113.50)}
+      Port (virtual): {name: 'D13', pos: (97.06; -113.50)}
+      Port (virtual): {name: 'SPI', pos: (114.71; -113.50)}
+      Port (virtual): {name: 'UART', pos: (132.35; -113.50)}
+      Port (virtual): {name: 'A0', pos: (-112.50; 113.50)}
+      Port (virtual): {name: 'A2', pos: (-37.50; 113.50)}
+      Port (virtual): {name: 'A3', pos: (0.00; 113.50)}
+      Port (virtual): {name: 'A4', pos: (37.50; 113.50)}
+      Port (virtual): {name: 'A5', pos: (75.00; 113.50)}
+      Port: {id: 'board2:D7', pos: (-8.82; -113.50), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'board2:D2', pos: (-97.06; -113.50), rect: (-8.50; -4.00; 17.00; 24.44)}
+      Port: {id: 'board2:I2C', pos: (112.50; 113.50), rect: (-8.50; -27.66; 17.00; 31.66)}
+      Port: {id: 'board2:A1', pos: (-75.00; 113.50), rect: (-8.50; -20.44; 17.00; 24.44)}
+    Element: {id: 'ok', pos: (-7.50; -232.50), rect: (-47.00; -47.00; 132.63; 110.50)}
+      Port: {id: 'ok:1', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'board', pos: (-132.50; -207.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'board:anode', pos: (42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'display', pos: (-32.50; 217.50), rect: (-47.00; -47.00; 123.00; 110.50)}
+      Port: {id: 'display:I2C', pos: (42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'second', pos: (142.50; 217.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'second:I2C', pos: (-42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Element: {id: 'probe', pos: (267.50; 217.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port (virtual): {name: '1', pos: (-42.50; 12.50)}
+    Element: {id: 'level', pos: (-157.50; 217.50), rect: (-47.00; -47.00; 94.00; 94.00)}
+      Port: {id: 'level:1', pos: (42.50; 12.50), rect: (-4.00; -4.00; 8.00; 8.00)}
+    Connection: {id: 'ok:1-board2:D7', pos: (0.00; 0.00), rect: (-70.00; -228.00; 69.18; 122.50)}
+      Route: {points: [(-50.00; -220.00), (-62.00; -220.00), (-62.00; -125.50), (-8.82; -125.50), (-8.82; -113.50)], drawn, net: 'board2.D7'}
+    Connection: {id: 'board:anode-board2:D2', pos: (0.00; 0.00), rect: (-105.06; -203.00; 35.06; 97.50)}
+      Route: {points: [(-90.00; -195.00), (-78.00; -195.00), (-78.00; -125.50), (-97.06; -125.50), (-97.06; -113.50)], drawn, net: 'board2.D2'}
+    Connection: {id: 'display:I2C-board2:I2C', pos: (0.00; 0.00), rect: (2.00; 105.50; 118.50; 132.50)}
+      Route: {points: [(10.00; 230.00), (88.00; 230.00), (88.00; 125.50), (112.50; 125.50), (112.50; 113.50)], drawn, net: 'board2.I2C', branches: [(88.00; 230.00)]}
+    Connection: {id: 'second:I2C-board2:I2C', pos: (0.00; 0.00), rect: (80.00; 105.50; 40.50; 132.50)}
+      Route: {points: [(100.00; 230.00), (88.00; 230.00), (88.00; 125.50), (112.50; 125.50), (112.50; 113.50)], drawn, net: 'board2.I2C'}
+    Connection: {id: 'level:1-board2:A1', pos: (0.00; 0.00), rect: (-123.00; 105.50; 56.00; 132.50)}
+      Route: {points: [(-115.00; 230.00), (-87.00; 230.00), (-87.00; 125.50), (-75.00; 125.50), (-75.00; 113.50)], drawn, net: 'board2.A1'}
