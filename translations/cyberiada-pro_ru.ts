@@ -293,7 +293,7 @@
 <context>
     <name>BoardPins</name>
     <message>
-        <location filename="../execution_context.cpp" line="+282"/>
+        <location filename="../execution_context.cpp" line="+284"/>
         <source>%1 is on %2</source>
         <translation type="unfinished">%1 на %2</translation>
     </message>
@@ -2446,12 +2446,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+25"/>
+        <location line="+32"/>
         <source>New Architecture</source>
         <translation>Новая архитектура</translation>
     </message>
     <message>
-        <location line="-20"/>
+        <location line="-27"/>
         <source>Empty for an architecture of other systems, which runs no program itself</source>
         <translation>Пусто для архитектуры из других систем, которая не исполняет программ</translation>
     </message>
@@ -2461,7 +2461,22 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Платформа:</translation>
     </message>
     <message>
-        <location line="-137"/>
+        <location line="+15"/>
+        <source>Block diagram</source>
+        <translation type="unfinished">Структурная схема</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Circuit</source>
+        <translation type="unfinished">Принципиальная схема</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Scheme:</source>
+        <translation type="unfinished">Схема:</translation>
+    </message>
+    <message>
+        <location line="-154"/>
         <location line="+140"/>
         <source>(none)</source>
         <translation>(нет)</translation>
@@ -4913,18 +4928,18 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+12"/>
-        <location line="+469"/>
+        <location line="+484"/>
         <location line="+47"/>
         <source>not a list</source>
         <translation>не список</translation>
     </message>
     <message>
-        <location line="-508"/>
+        <location line="-523"/>
         <source>%1 is not a string</source>
         <translation>%1 — не строка</translation>
     </message>
     <message>
-        <location line="+263"/>
+        <location line="+278"/>
         <source>not an object of strings</source>
         <translation>не объект строк</translation>
     </message>
@@ -5421,6 +5436,11 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+133"/>
         <source>the board has no pin %1</source>
         <translation type="unfinished">у платы нет вывода %1</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>the block diagram draws no line of %1</source>
+        <translation type="unfinished">структурная схема не рисует линию %1</translation>
     </message>
 </context>
 <context>
@@ -7961,7 +7981,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1: части и события не проверяются</translation>
     </message>
     <message>
-        <location filename="../implicit_architecture.cpp" line="-33"/>
+        <location filename="../implicit_architecture.cpp" line="-53"/>
         <location filename="../project_checks.cpp" line="+61"/>
         <source>the element library has no type &apos;%1&apos;</source>
         <translation type="unfinished">в библиотеке элементов нет типа «%1»</translation>
@@ -10457,7 +10477,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>SchemeRow</name>
     <message>
-        <location filename="../scheme_sync.cpp" line="+318"/>
+        <location filename="../scheme_sync.cpp" line="+310"/>
         <source>(new)</source>
         <translation type="unfinished">(новый)</translation>
     </message>
@@ -10760,7 +10780,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>SyncEngine</name>
     <message>
-        <location filename="../sync_engine.cpp" line="+249"/>
+        <location filename="../sync_engine.cpp" line="+263"/>
         <source>%1 is %2 in %3 and %4 in %5</source>
         <translation type="unfinished">%1: в %3 это %2, а в %5 — %4</translation>
     </message>
@@ -10831,7 +10851,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>SyncRow</name>
     <message>
-        <location line="-535"/>
+        <location line="-547"/>
         <source>(new)</source>
         <translation type="unfinished">(новый)</translation>
     </message>
