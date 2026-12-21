@@ -438,12 +438,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Создать архитектуру</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+1"/>
         <source>Program:</source>
         <translation type="unfinished">Программа:</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+29"/>
         <source>File:</source>
         <translation type="unfinished">Файл:</translation>
     </message>
@@ -654,7 +654,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">«%1» не является платой библиотеки элементов</translation>
     </message>
     <message>
-        <location line="+257"/>
+        <location line="+270"/>
         <location filename="../smeditor_window_implicit.cpp" line="+178"/>
         <location filename="../smeditor_window_project.cpp" line="+130"/>
         <source>Architecture</source>
@@ -964,8 +964,9 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="-2048"/>
         <location line="+2049"/>
-        <location filename="../smeditor_window_arch.cpp" line="+677"/>
-        <location filename="../smeditor_window_implicit.cpp" line="+119"/>
+        <location filename="../smeditor_window_arch.cpp" line="+330"/>
+        <location line="+501"/>
+        <location filename="../smeditor_window_implicit.cpp" line="+121"/>
         <source>the tab is read-only</source>
         <translation>вкладка доступна только для чтения</translation>
     </message>
@@ -1635,7 +1636,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 не ревизия репозитория</translation>
     </message>
     <message>
-        <location line="-2446"/>
+        <location line="-2459"/>
         <source>Fix</source>
         <translation type="unfinished">Исправление</translation>
     </message>
@@ -1650,7 +1651,22 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Открыть структурную схему</translation>
     </message>
     <message>
-        <location line="+121"/>
+        <location line="+11"/>
+        <source>Sync Schemes...</source>
+        <translation type="unfinished">Синхронизировать схемы...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Create Circuit...</source>
+        <translation type="unfinished">Создать принципиальную схему...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Create Block Diagram...</source>
+        <translation type="unfinished">Создать структурную схему...</translation>
+    </message>
+    <message>
+        <location line="+119"/>
         <source>The data gives these lines, they stay: %1</source>
         <translation type="unfinished">Эти строки задаёт описание данных, они остаются: %1</translation>
     </message>
@@ -2182,8 +2198,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить журнал...</translation>
     </message>
     <message>
-        <location line="-5303"/>
-        <location line="+1387"/>
+        <location line="-5316"/>
+        <location line="+1400"/>
         <location line="+239"/>
         <location line="+918"/>
         <location line="+3039"/>
@@ -2206,7 +2222,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_arch.cpp" line="-153"/>
+        <location filename="../smeditor_window_arch.cpp" line="-303"/>
         <source>Wire</source>
         <translation>Провод</translation>
     </message>
@@ -2277,12 +2293,91 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Новая архитектура</translation>
     </message>
     <message>
-        <location line="+92"/>
+        <location line="+98"/>
+        <source>the active tab is no saved architecture</source>
+        <translation type="unfinished">на активной вкладке нет сохраненной архитектуры</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+137"/>
         <source>no circuit refines this block diagram</source>
         <translation type="unfinished">эту структурную схему не уточняет ни одна принципиальная схема</translation>
     </message>
     <message>
-        <location line="+146"/>
+        <location line="-137"/>
+        <source>the circuit refines no block diagram</source>
+        <translation type="unfinished">принципиальная схема не уточняет структурную</translation>
+    </message>
+    <message>
+        <location line="+44"/>
+        <source>the active tab is no architecture</source>
+        <translation type="unfinished">на активной вкладке нет архитектуры</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+73"/>
+        <source>Save the architecture first: the new file names it.</source>
+        <translation type="unfinished">Сначала сохраните архитектуру: по ее имени называется новый файл.</translation>
+    </message>
+    <message>
+        <location line="-65"/>
+        <source>a circuit is made of a block diagram</source>
+        <translation type="unfinished">принципиальная схема создается по структурной</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>a circuit refines the block diagram already</source>
+        <translation type="unfinished">структурную схему уже уточняет принципиальная</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>a block diagram is made of a circuit</source>
+        <translation type="unfinished">структурная схема создается по принципиальной</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>the circuit is read-only: it gets refines/</source>
+        <translation type="unfinished">принципиальная схема только для чтения, а в нее записывается refines/</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>the circuit refines a block diagram already</source>
+        <translation type="unfinished">принципиальная схема уже уточняет структурную</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <location line="+4"/>
+        <location line="+5"/>
+        <source>Sync Schemes</source>
+        <translation type="unfinished">Синхронизировать схемы</translation>
+    </message>
+    <message>
+        <location line="-5"/>
+        <source>The block diagram and the circuit agree.</source>
+        <translation type="unfinished">Структурная и принципиальная схемы согласованы.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Create Circuit</source>
+        <translation type="unfinished">Создать принципиальную схему</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Create Block Diagram</source>
+        <translation type="unfinished">Создать структурную схему</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Block diagram:</source>
+        <translation type="unfinished">Структурная схема:</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Circuit:</source>
+        <translation type="unfinished">Принципиальная схема:</translation>
+    </message>
+    <message>
+        <location line="+158"/>
         <source>Rename Level</source>
         <translation>Переименовать слой</translation>
     </message>
@@ -2483,7 +2578,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Проекты (%1)</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_implicit.cpp" line="-132"/>
+        <location filename="../smeditor_window_implicit.cpp" line="-134"/>
         <location line="+73"/>
         <source>the program has no platform with a board</source>
         <translation type="unfinished">у программы нет платформы с платой</translation>
@@ -2502,22 +2597,24 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Сначала сохраните программу: архитектура ссылается на ее файл.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location filename="../smeditor_window_arch.cpp" line="-525"/>
+        <location filename="../smeditor_window_implicit.cpp" line="+14"/>
         <source>cannot write %1: %2</source>
         <translation type="unfinished">не удалось записать %1: %2</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+9"/>
+        <location filename="../smeditor_window_implicit.cpp" line="+6"/>
         <source>The link is not added to %1: %2</source>
         <translation type="unfinished">Ссылка не добавлена в %1: %2</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location filename="../smeditor_window_implicit.cpp" line="+15"/>
         <source>the file is not in the folder of the project</source>
         <translation type="unfinished">файл находится вне папки проекта</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+21"/>
         <source>architecture link</source>
         <translation type="unfinished">ссылка на архитектуру</translation>
     </message>
@@ -2527,6 +2624,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">программа открыта только для чтения</translation>
     </message>
     <message>
+        <location filename="../smeditor_window_arch.cpp" line="-62"/>
         <location filename="../smeditor_window_data.cpp" line="+0"/>
         <location filename="../smeditor_window_sync.cpp" line="+22"/>
         <location line="+178"/>
@@ -5320,7 +5418,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">у программы нет платформы с платой</translation>
     </message>
     <message>
-        <location line="+131"/>
+        <location line="+133"/>
         <source>the board has no pin %1</source>
         <translation type="unfinished">у платы нет вывода %1</translation>
     </message>
@@ -7838,7 +7936,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">файл не читается как диаграмма</translation>
     </message>
     <message>
-        <location filename="../project_checks.cpp" line="+252"/>
+        <location filename="../project_checks.cpp" line="+251"/>
         <source>the document names no platform</source>
         <translation type="unfinished">платформа в документе не указана</translation>
     </message>
@@ -7890,12 +7988,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+487"/>
+        <location line="+431"/>
         <source>%1: &apos;%2&apos; is not one of: %3</source>
         <translation type="unfinished">%1: «%2» не входит в список: %3</translation>
     </message>
     <message>
-        <location line="-483"/>
+        <location line="-427"/>
         <source>%1: &apos;%2&apos; is not a number</source>
         <translation type="unfinished">%1: «%2» не является числом</translation>
     </message>
@@ -7980,17 +8078,17 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1 принадлежит структурной схеме</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+16"/>
         <source>%1 is not in the circuit %2</source>
         <translation type="unfinished">%1 нет в принципиальной схеме %2</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+4"/>
         <source>%1 is of the type &apos;%2&apos; here, of &apos;%3&apos; in the block diagram</source>
         <translation type="unfinished">%1 здесь типа &apos;%2&apos;, а в структурной схеме — типа &apos;%3&apos;</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+4"/>
         <source>%1.%2 is on %3 here, on %4 in the block diagram</source>
         <translation type="unfinished">%1.%2 здесь подключён к %3, а в структурной схеме — к %4</translation>
     </message>
@@ -8000,7 +8098,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">никакому выводу</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+5"/>
         <source>%1 is not in the block diagram %2</source>
         <translation type="unfinished">%1 нет в структурной схеме %2</translation>
     </message>
@@ -10357,6 +10455,143 @@ Ctrl+клик мыши — открыть</translation>
     </message>
 </context>
 <context>
+    <name>SchemeRow</name>
+    <message>
+        <location filename="../scheme_sync.cpp" line="+318"/>
+        <source>(new)</source>
+        <translation type="unfinished">(новый)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>(renamed)</source>
+        <translation type="unfinished">(переименован)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>type</source>
+        <translation type="unfinished">тип</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>pin</source>
+        <translation type="unfinished">вывод</translation>
+    </message>
+</context>
+<context>
+    <name>SchemeSync</name>
+    <message>
+        <location line="+76"/>
+        <location line="+27"/>
+        <location line="+33"/>
+        <source>the type %1 is not in the element library</source>
+        <translation type="unfinished">типа %1 нет в библиотеке элементов</translation>
+    </message>
+    <message>
+        <location line="-46"/>
+        <location line="+71"/>
+        <source>%1 on %2</source>
+        <translation type="unfinished">%1 на %2</translation>
+    </message>
+    <message>
+        <location line="-54"/>
+        <source>%1 is not of %2</source>
+        <translation type="unfinished">%1 нет у типа %2</translation>
+    </message>
+    <message>
+        <location line="+65"/>
+        <source>behind %1</source>
+        <translation type="unfinished">через %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1.%2 is on the line of a bus</source>
+        <translation type="unfinished">%1.%2 подключен линией шины</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1.%2 is on no pin in the circuit</source>
+        <translation type="unfinished">%1.%2 не подключен к выводу на принципиальной схеме</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1.%2 is on several pins in the circuit</source>
+        <translation type="unfinished">%1.%2 подключен к нескольким выводам на принципиальной схеме</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>%1, %2: %3</source>
+        <translation type="unfinished">%1, %2: %3</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>sync schemes</source>
+        <translation type="unfinished">синхронизация схем</translation>
+    </message>
+    <message>
+        <location line="+64"/>
+        <source>the line to %1: %2</source>
+        <translation type="unfinished">линия к %1: %2</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>no line to a board</source>
+        <translation type="unfinished">нет линии к плате</translation>
+    </message>
+    <message>
+        <location line="+62"/>
+        <source>create block diagram</source>
+        <translation type="unfinished">создание структурной схемы</translation>
+    </message>
+</context>
+<context>
+    <name>SchemesDialog</name>
+    <message>
+        <location filename="../dialogs/schemes_dialog.cpp" line="+32"/>
+        <source>Sync Schemes</source>
+        <translation type="unfinished">Синхронизировать схемы</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>File</source>
+        <translation type="unfinished">Файл</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Element</source>
+        <translation type="unfinished">Элемент</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>What</source>
+        <translation type="unfinished">Что</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Now</source>
+        <translation type="unfinished">Сейчас</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>New</source>
+        <translation type="unfinished">Новое</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Source</source>
+        <translation type="unfinished">Источник</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Apply</source>
+        <translation type="unfinished">Применить</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>From %1</source>
+        <translation type="unfinished">Из %1</translation>
+    </message>
+</context>
+<context>
     <name>ShortcutsPage</name>
     <message>
         <location filename="../dialogs/shortcuts_page.cpp" line="+79"/>
@@ -10473,7 +10708,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>SyncDialog</name>
     <message>
-        <location filename="../dialogs/sync_dialog.cpp" line="+45"/>
+        <location filename="../dialogs/sync_dialog.cpp" line="+32"/>
         <source>Sync Configuration</source>
         <translation type="unfinished">Синхронизировать конфигурацию</translation>
     </message>
@@ -10482,7 +10717,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">Программа</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+1"/>
         <source>Component</source>
         <translation type="unfinished">Компонент</translation>
     </message>
@@ -10502,12 +10737,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Файл</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+0"/>
         <source>New</source>
         <translation type="unfinished">Новое</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>Source</source>
         <translation type="unfinished">Исходная вершина</translation>
     </message>
@@ -10517,7 +10752,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Из %1</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-19"/>
         <source>Apply</source>
         <translation type="unfinished">Применить</translation>
     </message>
