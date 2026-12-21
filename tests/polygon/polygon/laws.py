@@ -686,6 +686,25 @@ def data_kind_value(dump):                               # EDIT-DATA-11 (the kin
                             % (q.kind, q.id, q.value))
 
 
+# --- cross-part seam laws (the == context join) ---------------------------
+# The editor resolves a program's event aliases (and so its triggers) against the
+# components its architecture declares on a described platform (--dump-context,
+# docs/CONTEXT). A reference the join resolves to nothing is listed as an `unknown`
+# row carrying the count of triggers that fire it; an actively-used unknown is a
+# broken program<->architecture connection - the seam analogue of no_dangling. The
+# law no-ops unless the dump carries a readable context (no described platform is
+# nothing to resolve), so an HSM/arch/data dump without one is untouched.
+
+def context_references_resolve(dump):                    # EDIT-PROG-3
+    ctx = dump.context
+    if ctx is None or not ctx.readable:
+        return
+    for ref in ctx.used_unknowns():
+        near = "; nearest %s" % ref.target if ref.target else ""
+        yield Violation("PROG-3", "the program fires %r (%d), which nothing of the platform %s raises%s"
+                        % (ref.name, ref.uses, ctx.platform, near))
+
+
 def scene_no_orphans(dump):                              # EDIT-UI-8
     # the editor's scene-graph self-audit (the == audit section): a graphics item
     # no live owner tracks - a handle a rebuild left in the scene, which an async
@@ -704,7 +723,7 @@ HARD = [unique_ids, no_cycle, endpoints_same_machine, composite_by_children,
         single_behaviour_blocks, event_names, event_handling, machine_names,
         endpoint_on_border, loop_outside,
         arch_port_attached, arch_wire_ends_on_anchors, arch_wire_orthogonal,
-        data_unique, data_kind_value, scene_no_orphans]
+        data_unique, data_kind_value, context_references_resolve, scene_no_orphans]
 GATED = []
 
 

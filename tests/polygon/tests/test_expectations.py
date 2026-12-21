@@ -69,6 +69,16 @@ class ExpectationTest(unittest.TestCase):
         self.assertEqual([f for f, _ in fails],
                          ["wire socket15:plus ghost", "wire R1:1 socket15:plus"])
 
+    def test_context_facts(self):
+        # the == context seam facts: the platform and a resolved program alias,
+        # checked against the editor's own join (EDIT-PROJ)
+        dump = load("interface-context")
+        self.assertEqual(X.evaluate("platform ArduinoUno\nalias START ok.CLICK\n"
+                                    "alias MEASURE blink.ELAPSED", dump), [])
+        fails = X.evaluate("platform Nowhere\nalias START ok.LONG\nalias GHOST ok.CLICK", dump)
+        self.assertEqual([f for f, _ in fails],
+                         ["platform Nowhere", "alias START ok.LONG", "alias GHOST ok.CLICK"])
+
     def test_text_tab_facts(self):
         # a text-document dump has no == document; the text facts still apply
         dump = load("plugin-lang-open")

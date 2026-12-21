@@ -63,6 +63,15 @@ class CorpusTest(unittest.TestCase):
     # the gated laws have all been promoted to hard; the good corpus is clean
     EXPECTED_GATED = set()
 
+    # the context-display fixtures feed the editor a program that fires an event
+    # the platform does not raise, to show how the == context join reports the
+    # unknown; the no-unknown-reference law (PROG-3) correctly flags them, so they
+    # are its recorded positives on the good corpus, not a regression
+    EXPECTED_HARD = {
+        ("interface-aliases-output.txt", "PROG-3"),
+        ("interface-context-output.txt", "PROG-3"),
+    }
+
     def _corpus(self):
         for path in sorted(glob.glob(str(GOOD / "*-output.txt"))):
             try:
@@ -71,14 +80,50 @@ class CorpusTest(unittest.TestCase):
                 continue
 
     def test_hard_laws_are_silent_on_the_good_corpus(self):
-        offenders = [(name, v.req, v.detail)
-                     for name, d in self._corpus() for v in L.check(d, gated=False)]
-        self.assertEqual(offenders, [], "hard laws must not fire on good files")
+        offenders = {(name, v.req) for name, d in self._corpus()
+                     for v in L.check(d, gated=False)}
+        self.assertEqual(offenders - self.EXPECTED_HARD, set(),
+                         "hard laws must not fire on good files")
+        self.assertLessEqual(self.EXPECTED_HARD, offenders,
+                             "the recorded context-display positives must still fire")
 
     def test_gated_laws_flag_only_the_known_conflicts(self):
         got = {(name, v.req) for name, d in self._corpus()
                for v in L.check(d, gated=True)}
-        self.assertEqual(got, self.EXPECTED_GATED)
+        # gated=True runs the hard laws too, so the recorded hard positives appear
+        self.assertEqual(got, self.EXPECTED_GATED | self.EXPECTED_HARD)
+
+
+class ContextLawTest(unittest.TestCase):
+    """context_references_resolve (PROG-3): a program reference the == context
+    join resolves to nothing, yet a trigger fires, is a broken seam; a resolved
+    reference, an unused unknown, no described platform, or no context section are
+    all silent."""
+
+    def _dump(self, refs, readable=True, platform="ArduinoUno"):
+        d = D.Dump()
+        d.context = D.Context(readable=readable, platform=platform, language="C", refs=list(refs))
+        return d
+
+    def test_used_unknown_fires(self):
+        d = self._dump([D.ContextRef("TIMER_ELAPSE", "unknown", target="TIMER_ELAPSED", uses=1)])
+        self.assertIn("PROG-3", reqs(d))
+
+    def test_unused_unknown_is_silent(self):
+        d = self._dump([D.ContextRef("SPARE", "unknown", target="", uses=0)])
+        self.assertNotIn("PROG-3", reqs(d))
+
+    def test_resolved_alias_is_silent(self):
+        d = self._dump([D.ContextRef("GO", "alias", target="ok.CLICK", uses=1),
+                        D.ContextRef("CLICK", "event", owner="ok", uses=1)])
+        self.assertNotIn("PROG-3", reqs(d))
+
+    def test_no_described_platform_is_silent(self):
+        d = self._dump([D.ContextRef("X", "unknown", target="Y", uses=3)], readable=False)
+        self.assertNotIn("PROG-3", reqs(d))
+
+    def test_no_context_section_is_silent(self):
+        self.assertNotIn("PROG-3", reqs(D.Dump()))
 
 
 class LawTest(unittest.TestCase):

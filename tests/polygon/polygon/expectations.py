@@ -204,6 +204,37 @@ def _check_data(verb, t, dump):
     return _NOT_DATA_FACT
 
 
+_NOT_CONTEXT_FACT = object()
+_CONTEXT_VERBS = {"alias", "platform"}
+
+
+def _check_context(verb, t, dump):
+    """The == context seam facts (EDIT-PROJ, --dump-context): the described
+    platform and the program's resolved event aliases. These are checked against
+    the editor's own join independently of the no-unknown law, so a dropped or
+    mis-resolved alias fails here even when the editor lists no unknown. Returns
+    _NOT_CONTEXT_FACT when the verb is not one of them."""
+    if verb not in _CONTEXT_VERBS:
+        return _NOT_CONTEXT_FACT
+    ctx = dump.context
+    if ctx is None or not ctx.readable:
+        return "no resolved context in the dump"
+    if verb == "platform":
+        if len(t) != 2:
+            return "usage: platform <id>"
+        return None if ctx.platform == t[1] else "the platform is %s, not %s" % (ctx.platform, t[1])
+    # alias <name> <target>: a resolved program event alias pointing at <target>
+    if len(t) != 3:
+        return "usage: alias <name> <target>"
+    for r in ctx.refs:
+        if r.kind == "alias" and r.name == t[1]:
+            return None if r.target == t[2] else \
+                "alias %s resolves to %s, not %s" % (t[1], r.target, t[2])
+    if any(r.target == t[2] or r.name == t[2] for r in ctx.unknowns()):
+        return "alias %s does not resolve to %s" % (t[1], t[2])
+    return "no alias %s" % t[1]
+
+
 def check(fact, dump):
     """None when the fact holds, else the reason."""
     t = fact.tokens
@@ -214,6 +245,9 @@ def check(fact, dump):
     data_reason = _check_data(verb, t, dump)
     if data_reason is not _NOT_DATA_FACT:
         return data_reason
+    context_reason = _check_context(verb, t, dump)
+    if context_reason is not _NOT_CONTEXT_FACT:
+        return context_reason
     doc = dump.document
     items = dump.scene_items()
     if doc is None:
