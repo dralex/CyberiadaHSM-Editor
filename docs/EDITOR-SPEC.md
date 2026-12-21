@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.148 (2026-12-21), the names of the programs implemented (`EDIT-DATA-17`, `EDIT-PROJ-19`, stage 8g): the fixes named by their name; 0.147 (2026-12-20), the names of the programs specified (`EDIT-DATA-17`, `EDIT-PROJ-19`, stage 8g): the rows In the programs of the table bound by one cell, the constants of the data written before an action of a platform plugin and kept in the program, PROG-6 of a name declared nowhere, DATA-2 of a lowercase constant, the fixes of the findings in the Diagnostics; 0.146 (2026-12-20), the Interface dock and the aliases implemented (`EDIT-PROJ-16..18`, stage 8f): a note at the pointer in place of the status bar, a double click of a read-only tab shows the uses; the Panels toolbar (`EDIT-UI-9`) marked open, never built; 0.145 (2026-12-20), the Interface dock, the events and the methods of a program with its aliases, specified (`EDIT-PROJ-16..18`, stage 8f, its place in `EDIT-UI-6`, `EDIT-UI-9`); 0.144 (2026-12-20), new text scrolls a plugin output to its tail (`EDIT-PLUG-17`); 0.143 (2026-12-20), the Devices and the Circuit view of an architecture implemented (`EDIT-ARCH-35..37`, stage 8e), Delete of an item of the tree the view hides; 0.142 (2026-12-20), the components of a board and the ports on its pins implemented (`EDIT-ARCH-32..34`, `EDIT-PROJ-15`, stage 8d); 0.141 (2026-12-20), the Devices and the Circuit view of an architecture (`EDIT-ARCH-35..37`), a port and a device on one pin a warning (`EDIT-ARCH-34`), stage 8e; 0.140 (2026-12-20), a junction of two wires removed by a double click, the icon of a junction (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.139 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-33`, `34`, `EDIT-PROJ-15`); 0.138 (2026-12-20), the boards of New Project and New Architecture limited to the one of the platform chosen (`EDIT-PROJ-4`, `EDIT-ARCH-1`); 0.137 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`, with `EDIT-PROJ-7`, `13` and `EDIT-ARCH-17`); 0.136 (2026-12-20), the same specified; 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
+**Document version:** 0.149 (2026-12-21), the block diagram and the circuit specified (`EDIT-ARCH-38..43`, stage 8h), the views of stage 8e withdrawn (`EDIT-ARCH-35..37`); 0.148 (2026-12-21), the names of the programs implemented (`EDIT-DATA-17`, `EDIT-PROJ-19`, stage 8g): the fixes named by their name; 0.147 (2026-12-20), the names of the programs specified (`EDIT-DATA-17`, `EDIT-PROJ-19`, stage 8g): the rows In the programs of the table bound by one cell, the constants of the data written before an action of a platform plugin and kept in the program, PROG-6 of a name declared nowhere, DATA-2 of a lowercase constant, the fixes of the findings in the Diagnostics; 0.146 (2026-12-20), the Interface dock and the aliases implemented (`EDIT-PROJ-16..18`, stage 8f): a note at the pointer in place of the status bar, a double click of a read-only tab shows the uses; the Panels toolbar (`EDIT-UI-9`) marked open, never built; 0.145 (2026-12-20), the Interface dock, the events and the methods of a program with its aliases, specified (`EDIT-PROJ-16..18`, stage 8f, its place in `EDIT-UI-6`, `EDIT-UI-9`); 0.144 (2026-12-20), new text scrolls a plugin output to its tail (`EDIT-PLUG-17`); 0.143 (2026-12-20), the Devices and the Circuit view of an architecture implemented (`EDIT-ARCH-35..37`, stage 8e), Delete of an item of the tree the view hides; 0.142 (2026-12-20), the components of a board and the ports on its pins implemented (`EDIT-ARCH-32..34`, `EDIT-PROJ-15`, stage 8d); 0.141 (2026-12-20), the Devices and the Circuit view of an architecture (`EDIT-ARCH-35..37`), a port and a device on one pin a warning (`EDIT-ARCH-34`), stage 8e; 0.140 (2026-12-20), a junction of two wires removed by a double click, the icon of a junction (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.139 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-33`, `34`, `EDIT-PROJ-15`); 0.138 (2026-12-20), the boards of New Project and New Architecture limited to the one of the platform chosen (`EDIT-PROJ-4`, `EDIT-ARCH-1`); 0.137 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`, with `EDIT-PROJ-7`, `13` and `EDIT-ARCH-17`); 0.136 (2026-12-20), the same specified; 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
 in two rows, the plugin ones in the second (`EDIT-UI-11`, `EDIT-PLUG-6`), the Zoom toolbar always whole, in an
 architecture too (`EDIT-TOOL-7`); 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
 metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
@@ -2668,8 +2668,8 @@ Record Measurements... (7e), Records (7f).
   and its board, with the boxes of the files (architecture, program, data description,
   ontology) and of git (init, `.gitignore` of the build outputs); it refuses a name that is no
   folder name and a folder that is not empty, the reason shown while typing and Create
-  disabled; it writes `CYBERIADA.md` with the links of the files it makes, the architecture
-  with the board and `run/` of the program, the program with `platform/`, an initial state and
+  disabled; it writes `CYBERIADA.md` with the links of the files it makes, the architecture (a
+  block diagram, `EDIT-ARCH-43`) with the board and `run/` of the program, the program with `platform/`, an initial state and
   a state, `data.json` with the `local` store, the ontology with its heading; it commits
   nothing, its git box is off inside a work tree and greyed without git; a failure removes what
   was made; then the architecture opens and `CYBERIADA.md` in front of it. The platforms listed
@@ -2813,11 +2813,13 @@ the tools, the drags, the dialogs and the Properties editing (stage 4c): the sta
 are implemented but those of the checks, the implicit view and the execution context. 0.103
 specifies the sub-architectures (stage 4d): `EDIT-ARCH-18..21`; 0.104 implements them. 0.110
 details the checks, the implicit view and the execution context (stage 6); 0.111 implements the
-last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage 6e).
+last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage 6e). 0.149
+specifies the block diagram and the circuit of one system (stage 8h): `EDIT-ARCH-38..43`, which
+withdraw the two views of stage 8e (`EDIT-ARCH-35..37`).
 
 - `EDIT-ARCH-1` MUST [A]: a file of the architecture `gFormat` opens in the mode `arch`,
   marked `[arch]`; Document > Mode offers it alone; File > New > Architecture... asks for the
-  platform (none: an architecture of other systems) and the board (the one of the platform, else
+  scheme (`EDIT-ARCH-43`), the platform (none: an architecture of other systems) and the board (the one of the platform, else
   the boards of the library, or none), the two lists as in New Project (`EDIT-PROJ-4`), and opens
   an untitled tab with the board placed. *ARCH-extension 3; design*
 - `EDIT-ARCH-2` MUST [A]: the root is drawn without a border and a title, on the HSM canvas
@@ -2896,7 +2898,7 @@ last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage
   port requires, the parameters the element's definition has, the built-in settings on the board;
   nothing the program does not say is added. Asked again it is made again in its tab. It is never
   saved nor made editable. Its bar names the parts that cannot be shown, with the reasons, and
-  offers Create Architecture..., which writes the view beside the program with `run/` of it,
+  offers Create Architecture..., which writes the view, a block diagram (`EDIT-ARCH-43`), beside the program with `run/` of it,
   refusing a file that exists, links it in `CYBERIADA.md` (an option, on; greyed outside a
   project) and opens it in the place of the view. *PROJECT.md; design*
 - `EDIT-ARCH-17` MUST [A]: the batch verbs `new-architecture [<platform> [<board type>]]`,
@@ -3005,21 +3007,57 @@ last one (stage 6c), 0.112 the checks (stage 6d), 0.113 the implicit view (stage
   the settings common to its kind (the period of the PWM of the micro:bit). A use over the limit of
   the platform is disabled with the reason. The verb is `new-part <board> <type> <id> <pin>`. Stage
   8d. *ARCH-extension 4.4, 4.6, ARCH.md; design*
-- `EDIT-ARCH-35` MUST [A]: an architecture has two views of one canvas, View > Devices View and View >
-  Circuit View. Devices hides the circuit: the `passive` elements of electrical ports alone, the supplies,
-  their wires, and the contacts of the devices that carry no signal (the table of ARCH.md). An item it hides is
-  listed in the tree, where it is selected, with its Properties, and deleted. A block has one place and one size in
-  both, an edit in either is one of the document. The view is of the tab and not stored: a file opens in
-  Devices, in the batch in Circuit (the verb `view devices|circuit`); an export draws the view of the tab.
-  The element tools are those of the view, the others refused in the batch. Stage 8e. *ARCH.md, ELEMENTS.md; design*
-- `EDIT-ARCH-36` MUST [A]: in the Devices view a net without elements of the circuit is drawn by its own
-  wires with their stored bends, the same as in the Circuit view; a net through the circuit by links, each
-  from a visible contact to the pin of the board, of a net without a pin to its first visible contact, routed
-  round the visible blocks as a wire without bends. A link is not stored and not edited; its tooltip names the
-  elements it passes, a double click opens the Circuit view with them selected, with its wire when there are none. Stage 8e. *ARCH.md; design*
-- `EDIT-ARCH-37` MUST [A]: a block placed, dragged or resized in the Devices view shows the hidden blocks as
-  dim outlines until the end of the gesture; a finding on a hidden item opens the Circuit view at it.
-  Stage 8e. *ARCH.md; design*
+- `EDIT-ARCH-35` WITHDRAWN (0.149): the Devices and the Circuit view of one file (stage 8e); the two
+  files of `EDIT-ARCH-38` and `39` replace them.
+- `EDIT-ARCH-36` WITHDRAWN (0.149): the links of the Devices view; the net they were drawn by serves
+  ARCH-18 and Sync Schemes... (`EDIT-ARCH-40`, `41`).
+- `EDIT-ARCH-37` WITHDRAWN (0.149): the dim outlines of the hidden blocks.
+- `EDIT-ARCH-38` MUST [A]: an architecture is a block diagram (`scheme/ block`, marked `[arch, block]`) or
+  a circuit (`scheme/ circuit` or none, `[arch]`). A block diagram has no circuit elements (the `passive`
+  elements of electrical ports alone, `power`, `ground`) and no junctions: no tools for them, the batch
+  refuses them (exit 4). Its device is a square, the title band and the symbol at `BLOCK_SYMBOL_SIZE`,
+  with the ports with `requires` or `block`, the ports of a bus as one bus port (`I2C`, `SPI`, `UART`), its
+  title and `show` parameters under it; its board draws its numbered pins and bus ports, no supply pins.
+  A line from a device port to a board pin or bus port is a connection as a wire is, and gives the pin of
+  the device. The Properties of the metainformation show Scheme, read-only. Stage 8h.
+  *ARCH-extension 3.4, ARCH.md, ELEMENTS.md; design*
+- `EDIT-ARCH-39` MUST [A]: a circuit with `refines/` (the Properties Refines, the verb `set-refines [<file>]`)
+  stores the types, the ports, the wires and the circuit elements. The titles and the parameters of the
+  devices, `run/`, the settings, the timers and the ports of a board are drawn from its block diagram as
+  saved, read-only, greyed in the Properties with *Open the Block Diagram*; a gesture that would store one
+  is refused with a note at the pointer. A device the block diagram lacks keeps its own until Sync
+  Schemes.... Document > Open the Circuit, in a circuit Open the Block Diagram, opens the other file of the
+  pair, greyed without one; the circuit of a block diagram is the architecture refining it among the
+  architecture entries of its project, else of its folder. A double click on a line of a block diagram
+  opens the circuit with the parts its net passes selected, with its wire when there are none. Stage 8h.
+  *ARCH-extension 3.4, ARCH.md; design*
+- `EDIT-ARCH-40` MUST [A]: F7 in either file of a pair and Check Project report ARCH-17 and ARCH-18
+  (ARCH.md, Checks), a finding in the file of its element: an element the circuit lacks on the block
+  diagram's, an element the block diagram lacks and a pin that differs on the circuit's. Stage 8h.
+  *ARCH-extension 12; design*
+- `EDIT-ARCH-41` MUST [A]: Document > Sync Schemes... in a file of a pair shows the rows file, element,
+  what, now, new and source with a tick. To the circuit: an element it lacks, placed beside its board with
+  the ports of its lines wired straight to the pins; a renamed element; another type when every wired port
+  stays. To the block diagram: an element it lacks but a circuit element, with lines to the pins its nets
+  reach and its title and parameters moved from the circuit; a pin that differs, not ticked. Nothing is
+  deleted; a row that cannot be applied has no tick and tells why. Apply edits each file as one undo step
+  in its tab, opened when needed and left unsaved. The verb `sync-schemes [dry-run]` prints the rows and
+  applies the ticked ones. Stage 8h. *ARCH.md; design*
+- `EDIT-ARCH-42` MUST [A]: Document > Create Circuit..., in a block diagram no circuit refines, writes
+  `<name>-circuit.graphml` (asked) with `scheme/ circuit`, `refines/`, the platform and every element as
+  Sync Schemes... adds it. Create Block Diagram..., in a circuit without `refines/`, writes
+  `<name>-blocks.graphml` with `scheme/ block`: every element but the circuit ones at its centre in the
+  circuit (apart on the grid), lines to the pins its nets reach, the records the block diagram owns moved
+  from the circuit, which gets `refines/` as one undo step of its tab. Both refuse a file that exists, link
+  the new file in `CYBERIADA.md` as `architecture` next to the entry of the other (an option, on; greyed
+  outside a project) and open it. The verbs `create-circuit [<file>] [link=no]`, `create-block-diagram
+  [<file>] [link=no]`. Stage 8h. *ARCH.md; design*
+- `EDIT-ARCH-43` MUST [A]: File > New > Architecture... offers the block diagram first, then the circuit;
+  New Project... makes a block diagram; the implicit view is a block diagram and Create Architecture...
+  writes one, the values of the wiring (`activeLow/ 1`) left in the program. Sync Configuration... reads the
+  block diagram with `run/` of the program, or a circuit without `refines/`, and the active level from the
+  circuit refining the block diagram, none without it. The verb `new-architecture` makes a circuit unless
+  `scheme=block` is given. Stage 8h. *ARCH.md; design*
 
 ### 4.24 Data and records — DATA
 

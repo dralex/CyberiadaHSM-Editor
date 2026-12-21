@@ -1,6 +1,6 @@
 # Cyberiada Projects in the Editor — Architecture
 
-**Document version:** 0.28 (2026-12-20), the names of the programs (stage 8g): the constants of the data written before an action of a platform plugin and kept in the program, the names of the programs listed in the data table; 0.27 (2026-12-20), the Interface dock and the aliases implemented (stage 8f); 0.26 (2026-12-20), the Interface dock and the aliases of the events specified (stage 8f); 0.25 (2026-12-20), the components and the ports of a board done (stage 8d); 0.24 (2026-12-20), the components of a board added by the author, its ports (stage 8d, specified); 0.23 (2026-12-20), the boards of New Project limited to the one of the platform chosen; 0.22 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.21 (2026-12-20), the same specified; 0.20 (2026-12-19), a timer part is of the program only; 0.19 (2026-12-19), an event nothing raises is an error, the events typed in listed in `events/`; 0.18 (2026-12-18), Update Data... from the ontology and the bar of the Project dock implemented (stage 8b); 0.17 (2026-12-18), the button of a new project on the main toolbar; 0.16 (2026-12-18), the platforms of New Project with their boards, `(none)`, a board choosing its platform; 0.15 (2026-12-17), the frames of the formalised quantities implemented (stage 8); 0.14 (2026-12-17), the frames of the formalised quantities in detail (stage 8); 0.13 (2026-12-17), Records with the plots implemented (stage 7f); 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
+**Document version:** 0.29 (2026-12-21), the block diagram and the circuit of one system (stage 8h): two files, the circuit refining the block diagram; 0.28 (2026-12-20), the names of the programs (stage 8g): the constants of the data written before an action of a platform plugin and kept in the program, the names of the programs listed in the data table; 0.27 (2026-12-20), the Interface dock and the aliases implemented (stage 8f); 0.26 (2026-12-20), the Interface dock and the aliases of the events specified (stage 8f); 0.25 (2026-12-20), the components and the ports of a board done (stage 8d); 0.24 (2026-12-20), the components of a board added by the author, its ports (stage 8d, specified); 0.23 (2026-12-20), the boards of New Project limited to the one of the platform chosen; 0.22 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.21 (2026-12-20), the same specified; 0.20 (2026-12-19), a timer part is of the program only; 0.19 (2026-12-19), an event nothing raises is an error, the events typed in listed in `events/`; 0.18 (2026-12-18), Update Data... from the ontology and the bar of the Project dock implemented (stage 8b); 0.17 (2026-12-18), the button of a new project on the main toolbar; 0.16 (2026-12-18), the platforms of New Project with their boards, `(none)`, a board choosing its platform; 0.15 (2026-12-17), the frames of the formalised quantities implemented (stage 8); 0.14 (2026-12-17), the frames of the formalised quantities in detail (stage 8); 0.13 (2026-12-17), Records with the plots implemented (stage 7f); 0.12 (2026-12-17), Record Measurements... implemented (stage 7e); 0.11 (2026-12-17), the table of `data.json` implemented (stage 7d); 0.10 (2026-12-17), Sync Configuration... implemented (stage 7c); 0.9 (2026-12-17), the data screen decided and specified (stage 7): the
 table of `data.json`, the records with their plots, the active level of a part taken from its
 wiring; 0.8 (2026-12-16), the checks, the implicit view and Create Architecture
 implemented (stage 6); 0.7 (2026-12-16), they are specified in detail; 0.6 (2026-12-15), the project dock and menu, New Project and Open Project
@@ -150,6 +150,19 @@ The main features of the architecture:
    instrument-arch.graphml    Arduino, R1, R2, the sockets, usb ▷      run/ ──► instrument.graphml
   ```
 
+* **Two schemes of one system** (GOST 2.701): the **block diagram** says what is on which pin, the
+  **circuit** how it is wired. The block diagram is the master: the programs are synced from it, the
+  circuit names it (`refines/`) and is checked against it (the same elements, the same pins), and Sync
+  Schemes... carries the differences either way. A block diagram alone is enough for the programs; a
+  circuit alone is complete as before. A robot will add the schemes above and beside (ARCH.md, The
+  block diagram and the circuit):
+
+  ```
+   box-blocks.graphml   [uno]──D5──[◉ lamp]   [uno]──I2C──[▤ display]        scheme/ block
+          ▲ refines/
+   box-circuit.graphml  uno.D5 ──[R1]── lamp.anode, lamp.cathode ── ⏚ ...    scheme/ circuit
+  ```
+
 The document is a graph in the dialect `Cyberiada-GraphML-Architecture-1.0` of CyberiadaML
 (a draft, cyberiadaml-compat-tests `docs/ARCH-extension.md`; a standard of its own later, as
 PNST 1044 covers the state machines only). Its own `gFormat` keeps the readers of state
@@ -157,7 +170,7 @@ machines from opening it:
 
 | Concept | GraphML | As in CyberiadaML |
 |---|---|---|
-| the document | `gFormat` `Cyberiada-GraphML-Architecture-1.0`; one unmarked root graph; `CGML_META` with `name/`, `platform/` | the meta |
+| the document | `gFormat` `Cyberiada-GraphML-Architecture-1.0`; one unmarked root graph; `CGML_META` with `name/`, `platform/`, `scheme/ block` or `circuit`, of a circuit `refines/` | the meta |
 | element | `node`: `dName` the code id (`ok`), `dData` `type/ button`, `name/ Кнопка запуска игры`, the parameters (`R/ 22 kOhm`), on a board `serial.baud/` and `run/` | a state; the body as of `CGML_COMPONENT` |
 | port | `node` with `dVertex` `port` in the element's subgraph; only the used ones | entry and exit points |
 | junction | `node` with `dVertex` `junction`, a point joining wires into a net | (none: point-based, like a choice) |

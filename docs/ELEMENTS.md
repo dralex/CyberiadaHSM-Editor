@@ -1,6 +1,6 @@
 # The Element Library — Format
 
-**Document version:** 0.10 (2026-12-20), the elements of the circuit (stage 8e); 0.9 (2026-12-20), the hardware of a board added to a system, the ports on its pins (stage 8d); 0.8 (2026-12-18), the `alias` of a port: a second name drawn after its own
+**Document version:** 0.11 (2026-12-21), the block diagram: the ports of a device on its block, the field `block`, the bus ports (stage 8h); 0.10 (2026-12-20), the elements of the circuit (stage 8e); 0.9 (2026-12-20), the hardware of a board added to a system, the ports on its pins (stage 8d); 0.8 (2026-12-18), the `alias` of a port: a second name drawn after its own
 (`A4 / SDA`); 0.7 (2026-12-17), the pin on any of the ports a driver names, the supply
 behind a resistor; 0.6 (2026-12-16), the field `series`: a resistor between a device and its pin;
 0.5 (2026-12-15), the kind `system`, the `boundary` element and the port
@@ -94,8 +94,8 @@ The kinds:
 | `system` | a system described by another architecture (`architecture/`); its ports are the boundary ports of that document, so its definition has none | nothing: its programs are in its own architecture |
 
 **The circuit.** The `passive` elements whose ports are all `pin`, `power` or `ground` (a resistor, a
-potentiometer, a socket, a battery), `power` and `ground` are the circuit: the Devices view of the
-editor hides them (ARCH.md, The two views). A computer (`usb`) is none of it. The kind and the ports tell
+potentiometer, a socket, a battery), `power` and `ground` are the circuit: a block diagram has none of
+them (ARCH.md, The block diagram and the circuit). A computer (`usb`) is none of it. The kind and the ports tell
 this, there is no field; a logic part with a program of its own needs a kind of its own later.
 
 ## Ports
@@ -110,6 +110,7 @@ this, there is no field; a logic part with a program of its own needs a kind of 
 | `number`, `capabilities` | a board pin: the number programs use and what it can do |
 | `requires` | a device port: the capability the board pin in its net must have |
 | `shared` | a device port of a bus: several devices may put it on one net |
+| `block` | `true`: a port without `requires` that the block of a block diagram shows too (the `VCC` of the speaker, which a board pin may switch) |
 
 The port kinds and what may be wired to what (ARCH-10):
 
@@ -234,6 +235,35 @@ driver; the platform takes the value from the element (ARCH-extension 4.5).
   is a glyph without terminals: its ports are on the border of the block only.
 * A port's position is stored by the architecture only when the user moves it
   (ARCH-extension 5.1); otherwise it comes from `side` and the order of the ports.
+
+**In a block diagram** (`scheme/ block`, ARCH-extension 3.4) a device is a square of its symbol, and
+a board shows what the programs use of it:
+
+```
+ ┌ lamp ──┐   ┌ display ─┐       ┌ uno · Arduino Uno R3 ──────────────────────────┐
+ │        │   │          │       │ D2 D3 D4 D5 ... D13       [LED D13] [USB serial] │
+ │   ◉    ●   │    ▤     ●       │ ▣ run box.graphml                                ● I2C
+ │        │   │          │       │ A0 A1 A2 A3 A4 A5                                │
+ └────────┘   └──────────┘       └──────────────────────────────────────────────────┘
+  Лампа        address 0x27        the numbered pins and the bus ports, no supply pins
+```
+
+* The ports of a device's block are its ports with `requires` or `block`, in the order of the file,
+  the ports of one bus as one port named by the bus:
+
+  | Bus port | The ports of the capabilities |
+  |---|---|
+  | `I2C` | `i2c-sda`, `i2c-scl` |
+  | `SPI` | `spi-mosi`, `spi-miso`, `spi-sck` |
+  | `UART` | `uart-rx`, `uart-tx` |
+
+  A device has a bus port when its ports require every capability of the bus (the LCD: `SDA`,
+  `SCL`), a board when its pins have them (the Uno: `A4`, `A5`). The bus port is on the side of its
+  first port; of a board, after the pins of that header.
+* The block is the title band with the id and the symbol under it; the title and the `show`
+  parameters are under the block. The fit is that of every block (ARCH.md).
+* A board draws its numbered pins and its bus ports; its supply pins (`5V`, `GND`) are of the
+  circuit.
 
 ## Changes of a definition
 
