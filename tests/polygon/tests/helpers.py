@@ -35,6 +35,7 @@ TESTS = POLYGON.parent
 GOOD = TESTS / "good"
 DIAGRAMS = TESTS / "diagrams"
 SCRIPTS = TESTS / "scripts"
+CORPUS = POLYGON / "corpus"
 
 ENV = E.Env.discover()
 CONFIG = C.load(POLYGON / "polygon.example.toml")

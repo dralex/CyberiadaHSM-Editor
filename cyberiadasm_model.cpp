@@ -1404,7 +1404,8 @@ void CyberiadaSMModel::childrenHalfExtent(const Cyberiada::ElementCollection* pc
 
 // the children's bounding box relative to pc's centre (each edge), or all-zero if none
 void CyberiadaSMModel::childrenExtent(const Cyberiada::ElementCollection* pc,
-									  double& left, double& right, double& top, double& bottom) const
+									  double& left, double& right, double& top, double& bottom,
+									  bool pointRadius) const
 {
 	left = right = top = bottom = 0.0;
 	bool any = false;
@@ -1423,8 +1424,12 @@ void CyberiadaSMModel::childrenExtent(const Cyberiada::ElementCollection* pc,
 			const Cyberiada::Vertex* v = dynamic_cast<const Cyberiada::Vertex*>(*i);
 			if (!(v && v->has_point_geometry() && v->has_geometry())) continue;
 			Cyberiada::Point vp = v->get_geometry_point();
-			l = vp.x - VERTEX_POINT_RADIUS; r = vp.x + VERTEX_POINT_RADIUS;
-			t = vp.y - VERTEX_POINT_RADIUS; b = vp.y + VERTEX_POINT_RADIUS;
+			// the save writes a frameless/stored rect around the point centres, not
+			// the drawn circles; the load-time grow must measure the same way or it
+			// inflates the border by the radius on reopen (EDIT-NODE-17)
+			double pad = pointRadius ? VERTEX_POINT_RADIUS : 0.0;
+			l = vp.x - pad; r = vp.x + pad;
+			t = vp.y - pad; b = vp.y + pad;
 		}
 		if (!any) { left = l; right = r; top = t; bottom = b; any = true; }
 		else { left = std::min(left, l); right = std::max(right, r);
@@ -1644,7 +1649,7 @@ Cyberiada::Point CyberiadaSMModel::freeChildCentre(const Cyberiada::ElementColle
 	return Cyberiada::Point(contentRight + hw + g, preferred.y);
 }
 
-bool CyberiadaSMModel::growToFitChildren(Cyberiada::Element* moved, bool directional)
+bool CyberiadaSMModel::growToFitChildren(Cyberiada::Element* moved, bool directional, bool pointRadius)
 {
 	if (machineReadOnly() || !moved) return false;
 	// re-entrancy guard: the re-base below writes child geometry, which can loop
@@ -1663,7 +1668,7 @@ bool CyberiadaSMModel::growToFitChildren(Cyberiada::Element* moved, bool directi
 		if (!std::isfinite(pr.x) || !std::isfinite(pr.y)) break;
 		if (pr.width <= 0.0 || pr.height <= 0.0 || pc->get_id().empty()) break;
 		double cl, cr, ct, cb;
-		childrenExtent(pc, cl, cr, ct, cb);
+		childrenExtent(pc, cl, cr, ct, cb, pointRadius);
 		if (!(std::isfinite(cl) && std::isfinite(cr) && std::isfinite(ct) && std::isfinite(cb))) {
 			e = pc;
 			continue;
@@ -3377,7 +3382,10 @@ void CyberiadaSMModel::recoverContainment()
     if (!root || machineReadOnly()) return;
     // the title band pushes a composite's region down (EDIT-NODE-15), so a child at
     // the stored bottom may fall a few px past the border; growToFitChildren accounts
-    // for the band and grows the composite about its centre, children keeping places
+    // for the band and grows the composite about its centre, children keeping places.
+    // pointRadius=false: a pseudostate is measured by its centre, as the save wrote
+    // the rect, so a border already bounding the point centres is not re-grown by the
+    // drawn circle's radius - the reopen is identical to the saved document (EDIT-NODE-17)
     std::vector<Cyberiada::ElementCollection*> order;
     Cyberiada::StateMachineList sms = root->get_state_machines();
     for (Cyberiada::StateMachineList::iterator s = sms.begin(); s != sms.end(); ++s) {
@@ -3387,7 +3395,7 @@ void CyberiadaSMModel::recoverContainment()
         Cyberiada::ElementCollection* pc = order[i];
         if (!pc->has_geometry()) continue;
         const Cyberiada::ElementList& kids = pc->get_children();
-        if (!kids.empty()) growToFitChildren(kids.front(), false);
+        if (!kids.empty()) growToFitChildren(kids.front(), false, false);
     }
 }
 

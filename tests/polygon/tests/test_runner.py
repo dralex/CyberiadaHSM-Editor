@@ -29,7 +29,7 @@ from polygon import dump as D
 from polygon import laws as L
 from polygon import oracles
 from polygon import runner
-from tests.helpers import CONFIG, DIAGRAMS, ENV, SCRIPTS, needs_editor
+from tests.helpers import CONFIG, CORPUS, DIAGRAMS, ENV, SCRIPTS, needs_editor
 
 
 @needs_editor
@@ -80,6 +80,18 @@ class OracleTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             round_ = oracles.Round(ENV, CONFIG, DIAGRAMS / "hierarchy.graphml", tmp)
             result = round_.evaluate(script, 0, "absent n2\ncount state 8\nundo-depth 3")
+        self.assertEqual([(f.kind, f.signature) for f in result.findings], [])
+
+    def test_second_machine_keeps_the_first_machines_geometry(self):
+        # P-30: a gesture-drawn second state machine switches the document to the
+        # multi-machine encoding (an explicit SM rect + region-relative children);
+        # the first machine, whose initial pseudostate sits on its top border, must
+        # keep its height when the saved document is reopened - the load-time grow
+        # measures the pseudostate by its centre, as the save wrote the rect
+        script = "tool new-sm\npress 858 472\nrelease 1058 592\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            round_ = oracles.Round(ENV, CONFIG, CORPUS / "dog.graphml", tmp)
+            result = round_.evaluate(script, 0, "")
         self.assertEqual([(f.kind, f.signature) for f in result.findings], [])
 
     def test_failed_expectation(self):

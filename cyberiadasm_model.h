@@ -142,7 +142,12 @@ public:
     // drag). directional: extend only the pushed edges and re-base the siblings to
     // hold their absolute place (paste/move); otherwise grow about the centre so
     // the existing children keep their stored positions (create).
-    bool                                growToFitChildren(Cyberiada::Element* moved, bool directional = true);
+    // pointRadius=false measures a pseudostate by its centre, not its drawn circle,
+    // so a stored rect that bounds the point centres is left alone: the load-time
+    // containment (recoverContainment) stays idempotent with what the save wrote
+    // (EDIT-NODE-17), while interactive edits keep the circle inside the border
+    bool                                growToFitChildren(Cyberiada::Element* moved, bool directional = true,
+                                                          bool pointRadius = true);
     // the stored regions (EDIT-NODE-15): the document says its region rects are
     // the frames of the nested elements as drawn (regionGeometry/ stored)
     bool                                regionsStored() const;
@@ -194,7 +199,8 @@ public:
                                                            double& halfW, double& halfH) const;
     void                                childrenExtent(const Cyberiada::ElementCollection* pc,
                                                        double& left, double& right,
-                                                       double& top, double& bottom) const;
+                                                       double& top, double& bottom,
+                                                       bool pointRadius = true) const;
     // read an element's rect regardless of its concrete type (a state, a rect choice
     // or a comment); false (out untouched) for a point element. the shared reader for
     // the hold-in-place re-base on a container resize
