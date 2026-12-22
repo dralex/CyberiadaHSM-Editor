@@ -53,7 +53,7 @@ const double MARGIN = 0.04;
 // the digits of the values in the tooltip
 const int VALUE_DIGITS = 8;
 // pixels from the mouse to a point that is still under it
-const double NEAR = 24;
+const double HOVER_DISTANCE = 24;
 
 // the plot recedes, the lines of the records do not
 struct Look {
@@ -425,7 +425,7 @@ QString RecordPlot::textAt(const QPointF& position) const
                       .arg(m_plot.y.unit).trimmed());
         return lines.join('\n');
     }
-    double least = NEAR;
+    double least = HOVER_DISTANCE;
     QString text;
     for (const PlotSeries& s : m_plot.series) {
         for (const QVector<QPointF>& line : s.lines) {
