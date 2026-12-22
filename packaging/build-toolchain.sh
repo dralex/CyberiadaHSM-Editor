@@ -37,6 +37,7 @@ OUT="$SOURCES/dist"
 BRANCH="main"                 # the release branch (QtPropertyBrowser uses master)
 PULL=1                        # 0 = build whatever is checked out
 TEST=1
+TEST_RU=1                     # 0 = the editor tests under the C locale only
 PYTHON=1                      # also the python binding and the python packages
 JOBS=$(nproc 2>/dev/null || echo 2)
 MODE="all"                    # all | libs | apps | pyapps  (see the mode options)
@@ -55,6 +56,7 @@ usage: $0 [options]
   --branch NAME  branch to build (default: main; QtPropertyBrowser: master)
   --no-pull      build the current checkout, do not switch/pull a branch
   --no-test      skip ctest
+  --no-ru-test   run the editor tests once, without the ru_RU.UTF-8 repeat
   --no-python    skip the python binding and the python packages
   --libs-only    build only the distro-independent libraries (htgeom, cyberiadaml,
                  cyberiadamlpp) and the C dispatcher sources (hsm-dispatcher-c)
@@ -83,6 +85,7 @@ while [ $# -gt 0 ]; do
         --branch) BRANCH="$2"; shift 2 ;;
         --no-pull) PULL=0; shift ;;
         --no-test) TEST=0; shift ;;
+        --no-ru-test) TEST_RU=0; shift ;;
         --no-python) PYTHON=0; shift ;;
         --libs-only) MODE=libs; shift ;;
         --apps-only) MODE=apps; shift ;;
@@ -219,7 +222,9 @@ build_repo() {
             # ru_RU pass runs only where the locale exists, but a real test
             # failure there still aborts the build
             ( cd "$bdir" && LD_LIBRARY_PATH="$test_ld" LC_ALL=C ctest --output-on-failure )
-            if locale -a 2>/dev/null | grep -qiE "ru_RU\.utf-?8"; then
+            if [ "$TEST_RU" -eq 0 ]; then
+                echo "note: the ru_RU.UTF-8 repeat of the editor tests is off (--no-ru-test)"
+            elif locale -a 2>/dev/null | grep -qiE "ru_RU\.utf-?8"; then
                 ( cd "$bdir" && LD_LIBRARY_PATH="$test_ld" LC_ALL=ru_RU.UTF-8 ctest --output-on-failure )
             else
                 echo "note: ru_RU.UTF-8 locale not available, skipping the locale test"

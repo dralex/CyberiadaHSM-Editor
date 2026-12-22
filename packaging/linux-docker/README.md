@@ -86,8 +86,9 @@ Inspect one with `dpkg-deb -I dist/ubuntu-22.04/cyberiada-pro*.deb`.
 ## Tests
 
 The library and editor ctests run inside each container by default (`--no-test`
-skips them). The image generates `ru_RU.UTF-8` so the editor's dual-locale test
-(C + ru_RU.UTF-8) runs, sets `QT_QPA_PLATFORM=offscreen` for the headless GUI
+skips them). The image generates `ru_RU.UTF-8` so the editor tests
+can run under both locales (C + ru_RU.UTF-8; the second one only in the first
+release of `--releases`), sets `QT_QPA_PLATFORM=offscreen` for the headless GUI
 tests, and ships `valgrind` for the memcheck suites.
 
 ## Package tests

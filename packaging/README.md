@@ -52,11 +52,13 @@ through an rpath), so it needs no separate QtPropertyBrowser package.
       --branch NAME  branch to build (default: main)
       --no-pull      build the current checkout, do not switch/pull
       --no-test      skip ctest
+      --no-ru-test   run the editor tests once, without the ru_RU.UTF-8 repeat
       --no-python    skip the python binding and the python packages
       --wheel-dir D  also the .zip and the pip wheels of the python packages
       --jobs N       parallel build jobs
 
-The editor tests run under both the `C` and `ru_RU.UTF-8` locales. Building `main`
+The editor tests run under both the `C` and `ru_RU.UTF-8` locales (the Docker build
+below repeats them under `ru_RU.UTF-8` in its first release only). Building `main`
 produces the release packages; use `--no-pull` (or `--branch devel`) to package the
 current development state.
 

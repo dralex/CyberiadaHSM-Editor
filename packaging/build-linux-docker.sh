@@ -163,6 +163,8 @@ newest=$(printf '%s\n' $RELEASES | sort -V | tail -1)
 pyout="$OUT/pyapps"
 mkdir -p "$pyout"
 rm -f "$pyout"/*.deb
+# the editor tests are repeated under ru_RU.UTF-8 in the first release only
+ru_test=""
 for ver in $RELEASES; do
     tag="$IMAGE:$ver"
     docker image inspect "$tag" >/dev/null 2>&1 \
@@ -191,7 +193,8 @@ if apt-get install -y --no-install-recommends libxml2 >/dev/null 2>&1 && ldconfi
   apt-get install -y --no-install-recommends /libdebs/libcyberiadaml*.deb; xmlflag=; \
 else xmlflag=--xml-libs; fi; \
 exec setpriv --reuid=$uid --regid=$gid --clear-groups \
-  /src/CyberiadaHSM-Editor/packaging/build-toolchain.sh $common_opts --build-root $build_root --apps-only \$xmlflag $wheels --prefix /tmp/prefix --out /out --distro-tag $distro"
+  /src/CyberiadaHSM-Editor/packaging/build-toolchain.sh $common_opts --build-root $build_root --apps-only \$xmlflag $wheels --prefix /tmp/prefix --out /out --distro-tag $distro $ru_test"
+    ru_test="--no-ru-test"
 done
 
 say "done — shared libraries in $libout, per-release apps in $OUT/ubuntu-*, python wheels in $pyout"
