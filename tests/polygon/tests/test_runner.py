@@ -94,6 +94,20 @@ class OracleTest(unittest.TestCase):
             result = round_.evaluate(script, 0, "")
         self.assertEqual([(f.kind, f.signature) for f in result.findings], [])
 
+    def test_resized_nested_comment_grows_the_whole_chain(self):
+        # P-31: enlarging a comment two levels deep (n0 > n0::n2 > comment) grew
+        # only its direct parent n0::n2, leaving it drawn outside the grandparent
+        # n0; the save kept the too-small n0 and a reopen's recoverContainment grew
+        # it, a save/reopen geometry change. The interactive grow must walk the whole
+        # ancestor chain so n0 grows in session and the reopen reproduces it
+        script = ("press 930 232\nrelease 970 192\npress 378 268\nrelease 393 188\n"
+                  "press 1204 307\nrelease 778 277\ntool new-comment\nclick 715 382\n"
+                  "press 715 456\ndrag 715 496\nrelease 715 496\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            round_ = oracles.Round(ENV, CONFIG, CORPUS / "simple-hoover.graphml", tmp)
+            result = round_.evaluate(script, 0, "")
+        self.assertEqual([(f.kind, f.signature) for f in result.findings], [])
+
     def test_failed_expectation(self):
         result = self.evaluate("hierarchy", "add-elements", "count state 3")
         self.assertEqual([f.kind for f in result.findings], [oracles.KIND_SEMANTIC])
