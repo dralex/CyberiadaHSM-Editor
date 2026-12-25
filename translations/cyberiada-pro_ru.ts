@@ -636,7 +636,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorWindow</name>
     <message>
-        <location filename="../smeditor_window.cpp" line="+256"/>
+        <location filename="../smeditor_window.cpp" line="+257"/>
         <source>Output panel</source>
         <translation>Панель вывода</translation>
     </message>
@@ -729,7 +729,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Ветки: переключить, создать, удалить</translation>
     </message>
     <message>
-        <location line="+1505"/>
+        <location line="+1506"/>
         <source>! %1 does not open in the editor: %2</source>
         <translation>! %1 не открывается в редакторе: %2</translation>
     </message>
@@ -779,7 +779,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">у вкладки записей нет другого режима</translation>
     </message>
     <message>
-        <location line="+1040"/>
+        <location line="+1049"/>
         <source>Undo</source>
         <translation>Отменить</translation>
     </message>
@@ -903,8 +903,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>нет документа</translation>
     </message>
     <message>
-        <location line="-2043"/>
-        <location line="+2053"/>
+        <location line="-2052"/>
+        <location line="+2062"/>
         <source>a plugin is running on the document</source>
         <translation>для документа выполняется плагин</translation>
     </message>
@@ -913,8 +913,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="vanished">в режиме инспектора документ доступен только для чтения</translation>
     </message>
     <message>
-        <location line="-2019"/>
-        <location line="+2056"/>
+        <location line="-2028"/>
+        <location line="+2065"/>
         <location filename="../smeditor_window_implicit.cpp" line="-32"/>
         <source>the document cannot be encoded</source>
         <translation>не удалось сериализовать документ</translation>
@@ -947,7 +947,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Плагин: %1</translation>
     </message>
     <message>
-        <location line="-2501"/>
+        <location line="-2510"/>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
@@ -957,13 +957,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation>режим %1 недоступен</translation>
     </message>
     <message>
-        <location line="+2069"/>
+        <location line="+2078"/>
         <source>the inspection tab is read-only</source>
         <translation>вкладка инспекции доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-2048"/>
-        <location line="+2049"/>
+        <location line="-2057"/>
+        <location line="+2058"/>
         <location filename="../smeditor_window_arch.cpp" line="+330"/>
         <location line="+501"/>
         <location filename="../smeditor_window_implicit.cpp" line="+121"/>
@@ -971,7 +971,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>вкладка доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-3218"/>
+        <location line="-3227"/>
         <source>History</source>
         <translation>История</translation>
     </message>
@@ -980,7 +980,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="vanished">Ветка: переключить, создать, удалить</translation>
     </message>
     <message>
-        <location line="-735"/>
+        <location line="-736"/>
         <source>detached at %1</source>
         <translation>отсоединено на %1</translation>
     </message>
@@ -1006,24 +1006,24 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+0"/>
         <location line="+114"/>
         <location line="+62"/>
-        <location line="+419"/>
+        <location line="+420"/>
         <location line="+10"/>
         <location line="+518"/>
         <source>merge</source>
         <translation>слияние</translation>
     </message>
     <message>
-        <location line="-1123"/>
+        <location line="-1124"/>
         <location line="+114"/>
         <location line="+62"/>
-        <location line="+419"/>
+        <location line="+420"/>
         <location line="+10"/>
         <location line="+518"/>
         <source>rebase</source>
         <translation>перебазирование</translation>
     </message>
     <message>
-        <location line="-1118"/>
+        <location line="-1119"/>
         <source>New Branch...</source>
         <translation>Новая ветка...</translation>
     </message>
@@ -1082,12 +1082,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+284"/>
+        <location line="+285"/>
         <source>%1 is not a branch</source>
         <translation>%1 не ветка</translation>
     </message>
     <message>
-        <location line="-266"/>
+        <location line="-267"/>
         <source>%1 is not a branch name</source>
         <translation>%1 не имя ветки</translation>
     </message>
@@ -1099,42 +1099,42 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+10"/>
         <location line="+45"/>
-        <location line="+383"/>
+        <location line="+384"/>
         <source>the repository has no remote</source>
         <translation>не задана ссылка на внешние репозитории</translation>
     </message>
     <message>
-        <location line="-415"/>
-        <location line="+419"/>
+        <location line="-416"/>
+        <location line="+420"/>
         <location line="+10"/>
         <location line="+518"/>
         <source>a %1 is in progress</source>
         <translation>идёт %1</translation>
     </message>
     <message>
-        <location line="-943"/>
+        <location line="-944"/>
         <source>no branch to pull into: HEAD is detached</source>
         <translation>нет ветки для загрузки и слияния: HEAD отсоединён</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+412"/>
+        <location line="+413"/>
         <source>%1 has no upstream: Push sets one</source>
         <translation>у %1 нет вышестоящей ветки: нажмите «Отправить»</translation>
     </message>
     <message>
-        <location line="-396"/>
+        <location line="-397"/>
         <source>no branch to push: HEAD is detached</source>
         <translation>нет ветки для отправки: HEAD отсоединён</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+395"/>
+        <location line="+396"/>
         <source>%1 has no commits to push</source>
         <translation>в %1 нет коммитов для отправки</translation>
     </message>
     <message>
-        <location line="-382"/>
+        <location line="-383"/>
         <source>%1 has no upstream: name the remote</source>
         <translation>у %1 нет вышестоящей ветки: укажите внешний репозиторий</translation>
     </message>
@@ -1150,22 +1150,22 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+24"/>
-        <location line="+86"/>
+        <location line="+87"/>
         <location line="+104"/>
         <source>Fetch</source>
         <translation>Получить</translation>
     </message>
     <message>
-        <location line="-190"/>
-        <location line="+93"/>
+        <location line="-191"/>
+        <location line="+94"/>
         <location line="+3"/>
         <location line="+95"/>
         <source>Pull</source>
         <translation>Загрузить и слить</translation>
     </message>
     <message>
-        <location line="-191"/>
-        <location line="+104"/>
+        <location line="-192"/>
+        <location line="+105"/>
         <location line="+10"/>
         <location line="+8"/>
         <location line="+6"/>
@@ -1174,12 +1174,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Отправить</translation>
     </message>
     <message>
-        <location line="-182"/>
+        <location line="-183"/>
         <source>If git needs a password: the editor asks none, set up a credential helper or ssh-agent, or run the command in File &gt; Open Terminal.</source>
         <translation>Если git нужен пароль: редактор его не спрашивает; настройте credential helper или ssh-agent либо выполните команду в «Файл &gt; Открыть терминал».</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+43"/>
         <source>Already up to date.</source>
         <translation>Уже актуально.</translation>
     </message>
@@ -1612,14 +1612,14 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <location line="+5"/>
-        <location line="+2268"/>
+        <location line="+2277"/>
         <location line="+7"/>
         <location filename="../smeditor_window_arch.cpp" line="-31"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location line="-2261"/>
+        <location line="-2270"/>
         <source>Compare with a Revision</source>
         <translation>Сравнение с ревизией</translation>
     </message>
@@ -1636,7 +1636,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 не ревизия репозитория</translation>
     </message>
     <message>
-        <location line="-2459"/>
+        <location line="-2460"/>
         <source>Fix</source>
         <translation type="unfinished">Исправление</translation>
     </message>
@@ -1671,7 +1671,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Эти строки задаёт описание данных, они остаются: %1</translation>
     </message>
     <message>
-        <location line="+2311"/>
+        <location line="+2312"/>
         <location filename="../smeditor_window_record.cpp" line="-221"/>
         <source>Commit</source>
         <translation>Коммит</translation>
@@ -1720,7 +1720,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Автомат не нарушает ни одного правила EXT-FA.</translation>
     </message>
     <message>
-        <location filename="../smeditor_window.cpp" line="+925"/>
+        <location filename="../smeditor_window.cpp" line="+934"/>
         <source>%1: not an element of a finite automaton</source>
         <translation>%1: не элемент конечного автомата</translation>
     </message>
@@ -1750,13 +1750,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Все файлы (*)</translation>
     </message>
     <message>
-        <location line="-2865"/>
+        <location line="-2874"/>
         <location line="+1225"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location line="+1262"/>
+        <location line="+1271"/>
         <source>Element</source>
         <translation>Элемент</translation>
     </message>
@@ -1766,12 +1766,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Изменение</translation>
     </message>
     <message>
-        <location line="-1163"/>
+        <location line="-1172"/>
         <source>a diff tab is opened by Document &gt; Compare with...</source>
         <translation>вкладку сравнения открывает «Документ &gt; Сравнить с...»</translation>
     </message>
     <message>
-        <location line="-2138"/>
+        <location line="-2139"/>
         <source>Reload</source>
         <translation>Перечитать</translation>
     </message>
@@ -1782,13 +1782,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+1740"/>
+        <location line="+1741"/>
         <location filename="../smeditor_window_record.cpp" line="-202"/>
         <source>Compare</source>
         <translation>Сравнить</translation>
     </message>
     <message>
-        <location line="-1719"/>
+        <location line="-1720"/>
         <source>%1 changed on disk. Overwrite it?</source>
         <translation>Файл %1 изменён на диске. Перезаписать его?</translation>
     </message>
@@ -1808,7 +1808,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="obsolete">Репозиторий: %1</translation>
     </message>
     <message>
-        <location line="+1699"/>
+        <location line="+1700"/>
         <source>The document has no file</source>
         <translation>У документа нет файла</translation>
     </message>
@@ -2009,7 +2009,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>вкладка, на которой работал плагин, закрыта</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+19"/>
+        <source>The editor does not support: %1</source>
+        <translation type="unfinished">Редактор не поддерживает: %1</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>the active tab holds no diagram</source>
         <translation>в активной вкладке нет диаграммы</translation>
     </message>
@@ -2198,11 +2203,11 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить журнал...</translation>
     </message>
     <message>
-        <location line="-5316"/>
-        <location line="+1400"/>
+        <location line="-5326"/>
+        <location line="+1401"/>
         <location line="+239"/>
         <location line="+918"/>
-        <location line="+3039"/>
+        <location line="+3048"/>
         <location filename="../smeditor_window_arch.cpp" line="-246"/>
         <location filename="../smeditor_window_check.cpp" line="+14"/>
         <location filename="../smeditor_window_data.cpp" line="+222"/>
@@ -2216,8 +2221,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-4853"/>
-        <location line="+4854"/>
+        <location line="-4863"/>
+        <location line="+4864"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -2871,7 +2876,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMModel</name>
     <message>
-        <location filename="../cyberiadasm_model.cpp" line="+234"/>
+        <location filename="../cyberiadasm_model.cpp" line="+236"/>
         <source>XML graphml error:
 </source>
         <translation>Ошибка XML в файле graphml:
@@ -2967,7 +2972,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>подпись</translation>
     </message>
     <message>
-        <location line="+174"/>
+        <location line="+179"/>
         <source>clear border</source>
         <translation>удаление границы</translation>
     </message>
@@ -2978,12 +2983,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+43"/>
-        <location line="+1813"/>
+        <location line="+1816"/>
         <source>reparent</source>
         <translation>смена родителя</translation>
     </message>
     <message>
-        <location line="-1738"/>
+        <location line="-1741"/>
         <source>comment</source>
         <translation>комментарий</translation>
     </message>
@@ -3068,7 +3073,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>удаление</translation>
     </message>
     <message>
-        <location line="+815"/>
+        <location line="+818"/>
         <source>paste</source>
         <translation>вставка</translation>
     </message>
@@ -4595,6 +4600,24 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+78"/>
         <source>A variable has no value: it is observed or computed</source>
         <translation type="unfinished">У переменной нет значения: ее измеряют или вычисляют</translation>
+    </message>
+</context>
+<context>
+    <name>DiagramGuard</name>
+    <message>
+        <location filename="../diagram_guard.cpp" line="+37"/>
+        <source>several regions of the state &apos;%1&apos;</source>
+        <translation type="unfinished">несколько областей состояния «%1»</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>the do activity of the state &apos;%1&apos;</source>
+        <translation type="unfinished">поведение исполнения (do) состояния «%1»</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>The editor does not support</source>
+        <translation type="unfinished">Редактор не поддерживает</translation>
     </message>
 </context>
 <context>
@@ -7077,7 +7100,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>PluginRunner</name>
     <message>
-        <location filename="../plugin_runner.cpp" line="+125"/>
+        <location filename="../plugin_runner.cpp" line="+126"/>
         <source>the variable at &apos;%1&apos; is not closed</source>
         <translation>переменная в «%1» не закрыта</translation>
     </message>
@@ -7220,7 +7243,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>код выхода %1 означает ошибку</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+33"/>
+        <source>the editor does not support the output document: %1</source>
+        <translation type="unfinished">редактор не поддерживает выходной документ: %1</translation>
+    </message>
+    <message>
+        <location line="+28"/>
         <source>the output document is missing</source>
         <translation>выходной документ отсутствует</translation>
     </message>
@@ -7246,12 +7274,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>выходной документ пуст</translation>
     </message>
     <message>
-        <location line="-50"/>
+        <location line="-56"/>
         <source>the output document has no state machine</source>
         <translation>в выходном документе нет машины состояний</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+12"/>
         <source>the output document is not well-formed XML</source>
         <translation>выходной документ не является корректным XML</translation>
     </message>
@@ -8527,7 +8555,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>ProjectFiles</name>
     <message>
-        <location filename="../project_files.cpp" line="+115"/>
+        <location filename="../project_files.cpp" line="+118"/>
         <source>the file cannot be read as a diagram</source>
         <translation type="unfinished">файл не читается как диаграмма</translation>
     </message>
