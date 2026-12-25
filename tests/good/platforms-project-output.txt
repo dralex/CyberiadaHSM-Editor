@@ -89,9 +89,16 @@ platform MicrobitV1 C platform-path 1 platforms/good/MicrobitV1/platform.json
   driver analog-in software
     parameter pin choices 1|2|100 capability analog
     method read() -> int
-  driver pwm-out software limit 2 setting pins.pwmPeriodUs
+  driver pwm-out software limit 2 group pwm setting pins.pwmPeriodUs
     parameter pin choices 1|2|8|12|13|14|15|16|100 capability pwm
     method write(int value)
+  driver servo-out software limit 2 group pwm
+    parameter pin choices 1|2|8|12|13|14|15|16|100 capability pwm
+    method angle(int degrees)
+  driver touch-in software
+    parameter pin choices 1|2|100 capability touch
+    event DOWN
+    event UP
   driver button
     parameter pin choices 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19 port 1
     parameter longMs "unsigned long" default "1500"

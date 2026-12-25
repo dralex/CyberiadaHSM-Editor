@@ -67,6 +67,9 @@ QString BoardPart::useTitle(const QString& type)
         { "digital-out", QT_TRANSLATE_NOOP("BoardPart", "digital output") },
         { "analog-in", QT_TRANSLATE_NOOP("BoardPart", "analog input") },
         { "pwm-out", QT_TRANSLATE_NOOP("BoardPart", "PWM output") },
+        { "touch-in", QT_TRANSLATE_NOOP("BoardPart", "touch input") },
+        { "tone-out", QT_TRANSLATE_NOOP("BoardPart", "tone") },
+        { "servo-out", QT_TRANSLATE_NOOP("BoardPart", "servo") },
     };
     for (const auto& use : USES) {
         if (type == use.type) return QCoreApplication::translate("BoardPart", use.title);

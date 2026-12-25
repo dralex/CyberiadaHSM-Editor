@@ -30,6 +30,7 @@
 #include <QIcon>
 #include <QMimeData>
 #include "cyberiadasm_model.h"
+#include "project_files.h"
 #include "settings_manager.h"
 #include "cyberiada_constants.h"
 #include "subject_fragment.h"
@@ -41,6 +42,7 @@ private slots:
 	void initTestCase();
 	void test_load();
 	void test_reload();
+	void test_unsupported();
 	void test_update_title();
 	void test_title_rules();
 	void test_actions();
@@ -463,6 +465,19 @@ void TestModel::test_fragment_reconcile()
 	QCOMPARE(f.note->get_subjects().at(0).get_type(), Cyberiada::commentSubjectElement);
 	QVERIFY(model->updateCommentBody(model->elementToIndex(f.other), "Check it"));
 	QCOMPARE(f.note->get_subjects().at(2).get_type(), Cyberiada::commentSubjectElement);
+}
+
+void TestModel::test_unsupported()
+{
+	// a diagram the editor would damage is refused by the name of its state, the open
+	// document stays (EDIT-IO-10)
+	const QString before = documentDump();
+	QVERIFY(!model->loadDocument("diagrams/do-activity.graphml"));
+	QVERIFY2(model->loadError().contains("the do activity of the state 'Idle'"), qPrintable(model->loadError()));
+	QVERIFY(!model->loadDocument("diagrams/two-regions.graphml"));
+	QVERIFY2(model->loadError().contains("several regions of the state 'Parallel'"), qPrintable(model->loadError()));
+	QCOMPARE(documentDump(), before);
+	QVERIFY(ProjectFiles::readDocument("diagrams/two-regions.graphml").isNull());
 }
 
 void TestModel::test_read_only()

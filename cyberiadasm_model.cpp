@@ -38,6 +38,7 @@
 #include "myassert.h"
 #include "cyberiada_constants.h"
 #include "code_highlighter.h"
+#include "diagram_guard.h"
 #include "subject_fragment.h"
 #include "edge_geometry.h"
 
@@ -230,6 +231,7 @@ bool CyberiadaSMModel::loadDocument(const QString& path, bool reconstruct, bool 
 		// an architecture opens too, in its own mode (EDIT-ARCH-1)
 		new_doc->open(path.toStdString(), Cyberiada::formatDetect, Cyberiada::geometryFormatQt,
 					  reconstruct, reconstruct_sm, false, false, false, strict, true);
+		DiagramGuard::check(*new_doc);
 	} catch (const Cyberiada::XMLException& e) {
 		lastLoadError = tr("XML graphml error:\n") + QString(e.str().c_str());
 	} catch (const Cyberiada::CybMLException& e) {

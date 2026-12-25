@@ -141,6 +141,17 @@
       ]
     },
     {
+      "id": "unsupported",
+      "label": "Unsupported",
+      "result": "replace",
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "copy",
+        "${plugin_dir}/do-activity.graphml",
+        "${output}"
+      ]
+    },
+    {
       "id": "no-repair",
       "label": "No repair",
       "result": "replace",

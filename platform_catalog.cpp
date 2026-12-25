@@ -157,6 +157,7 @@ QList<PlatformComponent> readComponents(const Source& source, const QString& sec
         c.inputEvents = o.value("inputEvents").toBool();
         c.software = o.value("software").toBool();
         c.limit = o.value("limit").toInt();
+        c.limitGroup = o.value("limitGroup").toString(name);
         c.settings = strings(o.value("settings"));
         c.description = o.value("description").toString();
         c.parameters = readParameters(source, o, path);
@@ -229,6 +230,15 @@ bool PlatformComponent::raises(const QString& event) const
 const PlatformComponent* PlatformDescription::module(const QString& name) const
 {
     return named(modules, name);
+}
+
+QString PlatformDescription::limitedTypes(const PlatformComponent& driver) const
+{
+    QStringList types;
+    for (const PlatformComponent& d : drivers) {
+        if (d.limitGroup == driver.limitGroup) types << d.name;
+    }
+    return types.join("', '");
 }
 
 const PlatformComponent* PlatformDescription::driver(const QString& type) const

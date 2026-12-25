@@ -10,9 +10,9 @@
         {"name": "usb", "side": "top", "pins": ["USB"]}
     ],
     "ports": {
-        "P0": {"kind": "pin", "number": 0, "capabilities": ["digital", "analog", "pwm"]},
-        "P1": {"kind": "pin", "number": 1, "capabilities": ["digital", "analog", "pwm"]},
-        "P2": {"kind": "pin", "number": 2, "capabilities": ["digital", "analog", "pwm"]},
+        "P0": {"kind": "pin", "number": 0, "capabilities": ["digital", "analog", "pwm", "touch"]},
+        "P1": {"kind": "pin", "number": 1, "capabilities": ["digital", "analog", "pwm", "touch"]},
+        "P2": {"kind": "pin", "number": 2, "capabilities": ["digital", "analog", "pwm", "touch"]},
         "P3": {"kind": "pin", "number": 3, "capabilities": ["digital", "analog", "pwm"]},
         "P4": {"kind": "pin", "number": 4, "capabilities": ["digital", "analog", "pwm"]},
         "P5": {"kind": "pin", "number": 5, "capabilities": ["digital", "pwm"]},

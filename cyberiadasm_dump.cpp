@@ -1039,6 +1039,7 @@ static void dumpComponents(const QString& kind, const QList<PlatformComponent>& 
 		if (c.inputEvents) row += " input-events";
 		if (c.software) row += " software";
 		if (c.limit) row += " limit " + QString::number(c.limit);
+		if (c.limitGroup != c.name) row += " group " + c.limitGroup;
 		for (const QString& setting: c.settings) row += " setting " + setting;
 		os << row.toStdString() << std::endl;
 		dumpParameters(c, os);

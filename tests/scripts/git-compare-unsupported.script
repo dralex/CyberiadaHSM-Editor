@@ -1,0 +1,2 @@
+# the revision has two regions of a state, the editor does not show it (EDIT-IO-10)
+git compare h.graphml HEAD

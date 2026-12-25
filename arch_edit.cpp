@@ -211,11 +211,12 @@ QString ArchEditor::limitProblem(const QList<BoardPart>& parts, const PlatformDe
 {
     int count = 0;
     for (const BoardPart& part : parts) {
-        if (part.type == driver.name && part.id != except) count++;
+        const PlatformComponent* other = part.id != except ? platform.driver(part.type) : nullptr;
+        if (other && other->limitGroup == driver.limitGroup) count++;
     }
     return !driver.limit || count < driver.limit ? QString()
         : QCoreApplication::translate("ArchEditor", "the platform %1 has at most %2 of '%3'")
-              .arg(platform.id).arg(driver.limit).arg(driver.name);
+              .arg(platform.id).arg(driver.limit).arg(platform.limitedTypes(driver));
 }
 
 QString ArchEditor::pinProblem(const Cyberiada::Document* document, const PlatformDescription& platform,

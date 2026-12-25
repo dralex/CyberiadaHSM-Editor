@@ -719,10 +719,10 @@ void ProjectChecks::boardPorts(const PlatformDescription& platform, const ArchLa
         const PlatformComponent* driver = part.kind == BoardPart::Port ? platform.driver(part.type) : nullptr;
         const PlatformParameter* parameter = driver ? driver->pin() : nullptr;
         if (!parameter) continue;
-        if (driver->limit && ++count[driver->name] == driver->limit + 1) {
+        if (driver->limit && ++count[driver->limitGroup] == driver->limit + 1) {
             report("ARCH-11", SEVERITY_ERROR, id,
                    tr("%1: the platform %2 has at most %3 of '%4'")
-                       .arg(part.id, platform.id).arg(driver->limit).arg(driver->name));
+                       .arg(part.id, platform.id).arg(driver->limit).arg(platform.limitedTypes(*driver)));
         }
         const QString name = part.pin(), pin = id + "." + name;
         if (platform.pinNumber(place.definition, name) < 0) {

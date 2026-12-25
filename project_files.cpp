@@ -32,6 +32,7 @@
 #include "arch_layout.h"
 #include "code_highlighter.h"
 #include "cyberiada_constants.h"
+#include "diagram_guard.h"
 #include "element_library.h"
 #include "execution_context.h"
 #include "project_model.h"
@@ -82,6 +83,7 @@ QSharedPointer<Cyberiada::LocalDocument> ProjectFiles::readDocument(const QStrin
     try {
         read->open(path.toStdString(), Cyberiada::formatDetect, Cyberiada::geometryFormatQt,
                    false, false, false, false, false, false, true);
+        DiagramGuard::check(*read);
     } catch (const Cyberiada::Exception&) {
         read.reset();
     }
@@ -96,6 +98,7 @@ QSharedPointer<Cyberiada::LocalDocument> ProjectFiles::decodeDocument(const QByt
     try {
         read->decode(bytes.toStdString(), format, name, Cyberiada::geometryFormatQt,
                      false, false, false, false, false, false, true);
+        DiagramGuard::check(*read);
     } catch (const Cyberiada::Exception&) {
         read.reset();
     }

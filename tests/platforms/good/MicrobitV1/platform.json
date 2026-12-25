@@ -50,11 +50,27 @@
     "pwm-out": {
       "software": true,
       "limit": 2,
+      "limitGroup": "pwm",
       "settings": ["pins.pwmPeriodUs"],
       "description": "a PWM output",
       "parameters": {"pin": {"type": [1, 2, 8, 12, 13, 14, 15, 16, 100], "capability": "pwm"}},
       "methods": {"write": {"parameters": [{"name": "value", "type": "int"}],
                             "call": "hal_pin_analog_write(${pin}, value)"}}
+    },
+    "servo-out": {
+      "software": true,
+      "limit": 2,
+      "limitGroup": "pwm",
+      "description": "a servo",
+      "parameters": {"pin": {"type": [1, 2, 8, 12, 13, 14, 15, 16, 100], "capability": "pwm"}},
+      "methods": {"angle": {"parameters": [{"name": "degrees", "type": "int"}],
+                            "call": "hal_pin_servo(${pin}, degrees)"}}
+    },
+    "touch-in": {
+      "software": true,
+      "description": "a touched pad",
+      "parameters": {"pin": {"type": [1, 2, 100], "capability": "touch"}},
+      "events": {"DOWN": {"description": "touched"}, "UP": {"description": "released"}}
     },
     "button": {
       "description": "a push button",
