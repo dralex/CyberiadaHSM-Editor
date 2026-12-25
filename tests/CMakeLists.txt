@@ -1153,6 +1153,9 @@ foreach(case twice unknown pin no-pin capability taken builtin-rename type)
   add_arch_parts_test(ports ${case}-reject ${_glow} none)
 endforeach()
 add_arch_parts_test(ports limit-reject projects/ports/pad-arch.graphml none)
+# the servos and the PWM outputs counted together, a pad of the wrong pin
+add_arch_parts_test(ports group-reject projects/ports/pad-arch.graphml none)
+add_arch_parts_test(ports touch-reject projects/ports/pad-arch.graphml none)
 # a block diagram (EDIT-ARCH-38): as read, edited, undone, its context, drawn; the refusals
 set(_blocks projects/blocks/box-blocks.graphml)
 add_arch_parts_test(blocks read ${_blocks} arch-blocks-output.txt)

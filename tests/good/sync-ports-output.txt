@@ -13,7 +13,7 @@
 [x] glow-arch.graphml level (new): - -> digital-in (declared in glow.graphml)
 [-] glow-arch.graphml odd (new): - -> digital-in (the board uno has no pin '99')
 [ ] glow-arch.graphml spare (new): - -> digital-in (declared in glow.graphml, not used)
-[-] pad-arch.graphml third (new): - -> pwm-out (the platform MicrobitV1 has at most 2 of 'pwm-out')
+[-] pad-arch.graphml third (new): - -> pwm-out (the platform MicrobitV1 has at most 2 of 'pwm-out', 'servo-out')
 == sync
 [x] glow.graphml serial baud: - -> 9600 (uno.serial.baud)
 [x] glow.graphml in15 name: - -> The 15 V socket (uno.in15.name)
@@ -29,20 +29,20 @@
 [x] glow-arch.graphml level (new): - -> digital-in (declared in glow.graphml)
 [-] glow-arch.graphml odd (new): - -> digital-in (the board uno has no pin '99')
 [ ] glow-arch.graphml spare (new): - -> digital-in (declared in glow.graphml, not used)
-[-] pad-arch.graphml third (new): - -> pwm-out (the platform MicrobitV1 has at most 2 of 'pwm-out')
+[-] pad-arch.graphml third (new): - -> pwm-out (the platform MicrobitV1 has at most 2 of 'pwm-out', 'servo-out')
 == sync
 [ ] glow.graphml lamp (new): - -> led (the element lamp, not used by the program)
 [ ] pad.graphml buttonA (new): - -> button (a component of the board, not used by the program)
 [-] glow-arch.graphml odd (new): - -> digital-in (the board uno has no pin '99')
 [ ] glow-arch.graphml spare (new): - -> digital-in (declared in glow.graphml, not used)
-[-] pad-arch.graphml third (new): - -> pwm-out (the platform MicrobitV1 has at most 2 of 'pwm-out')
+[-] pad-arch.graphml third (new): - -> pwm-out (the platform MicrobitV1 has at most 2 of 'pwm-out', 'servo-out')
 == check
 glow-arch.graphml: [uno] warning ARCH-13 uno.D5 is used by the port glow and by lamp.anode
 glow.graphml: [] info PROG-4 the program does not use the part lamp (led) of glow-arch.graphml
 glow.graphml: [c4] warning PROG-4 the board uno of glow-arch.graphml has no part odd (digital-in): the board uno has no pin '99'
 glow.graphml: [c5] info PROG-4 the board uno of glow-arch.graphml has no part spare (digital-in), the program does not use it
 pad.graphml: [] info PROG-4 the program does not use the part buttonA (button) of pad-arch.graphml
-pad.graphml: [c3] warning PROG-4 the board bit of pad-arch.graphml has no part third (pwm-out): the platform MicrobitV1 has at most 2 of 'pwm-out'
+pad.graphml: [c3] warning PROG-4 the board bit of pad-arch.graphml has no part third (pwm-out): the platform MicrobitV1 has at most 2 of 'pwm-out', 'servo-out'
 == project
 project ports "The ports"
 architecture glow-arch.graphml 3:3 "The glow"

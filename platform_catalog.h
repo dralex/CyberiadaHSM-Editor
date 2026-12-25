@@ -109,8 +109,10 @@ struct PlatformComponent {
     bool                     inputEvents = false;
     // a driver of no element: its instances are parts of the board (a timer)
     bool                     software = false;
-    // the instances at most, 0 for any number; the module settings all of them share
+    // the instances at most, 0 for any number, those of the drivers of one group (its own name
+    // without one) counted together; the module settings all of them share
     int                      limit = 0;
+    QString                  limitGroup;
     QStringList              settings;
     QString                  description;
     // in the order of the file
@@ -167,6 +169,8 @@ struct PlatformDescription {
         return id == other.id && readable == other.readable && file == other.file && hal == other.hal;
     }
     const PlatformComponent* module(const QString& name) const;
+    // the drivers counted together against the limit of one: "pwm-out', 'servo-out"
+    QString limitedTypes(const PlatformComponent& driver) const;
     const PlatformComponent* driver(const QString& type) const;
     const PlatformInstance*  instance(const QString& id) const;
     // a module or the driver of a built-in instance, nullptr for another name

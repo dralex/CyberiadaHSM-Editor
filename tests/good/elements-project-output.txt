@@ -45,9 +45,9 @@ element battery passive "Battery" element-path 1 ../elements/battery.json
   parameter U unit V required show "Voltage"
 element bbc-microbit-v1 board "BBC micro:bit v1" element-path 1 ../elements/bbc-microbit-v1.json
   description "The nRF51822 board: the edge connector, two buttons, the 5x5 LED matrix, the motion sensors, the radio"
-  port P0 pin number 0 capabilities digital,analog,pwm
-  port P1 pin number 1 capabilities digital,analog,pwm
-  port P2 pin number 2 capabilities digital,analog,pwm
+  port P0 pin number 0 capabilities digital,analog,pwm,touch
+  port P1 pin number 1 capabilities digital,analog,pwm,touch
+  port P2 pin number 2 capabilities digital,analog,pwm,touch
   port P3 pin number 3 capabilities digital,analog,pwm
   port P4 pin number 4 capabilities digital,analog,pwm
   port P5 pin number 5 capabilities digital,pwm

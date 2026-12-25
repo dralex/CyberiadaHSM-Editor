@@ -56,7 +56,7 @@ const char* const KINDS[] = {"board", "device", "passive", "virtual", "system"};
 const char* const PORT_KINDS[] = {"pin", "power", "ground", "usb", "serial", "any"};
 // also the sides a port without one takes in turn
 const char* const SIDES[] = {"left", "right", "top", "bottom"};
-const char* const CAPABILITIES[] = {"digital", "analog", "pwm", "interrupt", "i2c-sda", "i2c-scl",
+const char* const CAPABILITIES[] = {"digital", "analog", "pwm", "touch", "interrupt", "i2c-sda", "i2c-scl",
                                     "spi-mosi", "spi-miso", "spi-sck", "uart-rx", "uart-tx"};
 const char* const ELEMENT_FIELDS[] = {"format", "element", "kind", "title", "description", "symbol",
                                       "ports", "parameters", "headers", "internal", "series"};
