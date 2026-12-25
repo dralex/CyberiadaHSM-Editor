@@ -289,6 +289,21 @@
         <source>PWM output</source>
         <translation type="unfinished">выход ШИМ</translation>
     </message>
+    <message>
+        <location line="+1"/>
+        <source>touch input</source>
+        <translation type="unfinished">вход касания</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>tone</source>
+        <translation type="unfinished">тон</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>servo</source>
+        <translation type="unfinished">сервопривод</translation>
+    </message>
 </context>
 <context>
     <name>BoardPins</name>
