@@ -88,6 +88,13 @@ foreach(diagram
   add_l0_test(${diagram} 2)
 endforeach()
 
+# valid diagrams the editor cannot edit are refused, not damaged (EDIT-IO-10)
+foreach(diagram
+    do-activity
+    two-regions)
+  add_l0_test(${diagram} 2)
+endforeach()
+
 # the default mode reads the point of a comment as a loose rect (the Lapki dialect)
 add_l0_test(broken-point-comment 0)
 
@@ -544,6 +551,7 @@ add_git_test(commit-reject h.graphml 4)
 add_git_test(compare h.graphml 0)
 add_git_test(compare-text h.graphml 0)
 add_git_test(compare-reject h.graphml 4)
+add_git_test(compare-unsupported h.graphml 4)
 add_git_test(history old.graphml 0)
 add_git_test(switch h.graphml 0)
 add_git_test(switch-reject h.graphml 4)
@@ -2278,6 +2286,7 @@ add_plugin_test(load-strict INPUT diagrams/hierarchy.graphml PLUGIN edit:strict 
 add_plugin_test(load-lenient INPUT diagrams/hierarchy.graphml PLUGIN edit:lenient DUMP_PLUGIN)
 add_plugin_test(load-reconstruct INPUT diagrams/hierarchy.graphml PLUGIN edit:repair DUMP_PLUGIN SAVE)
 add_plugin_test(load-plain INPUT diagrams/hierarchy.graphml PLUGIN edit:no-repair DUMP_PLUGIN EXPECTED 6)
+add_plugin_test(unsupported INPUT diagrams/hierarchy.graphml PLUGIN edit:unsupported DUMP_PLUGIN DUMP_STACK EXPECTED 6)
 # save and cwd: document (EDIT-PLUG-25), the program lookup (EDIT-PLUG-1/4)
 add_plugin_test(save-cwd INPUT <work>/hierarchy.graphml SEED diagrams/hierarchy.graphml>hierarchy.graphml
   SCRIPT scripts/plugin-rename.script PLUGIN docdir DUMP_PLUGIN DUMP_STACK)

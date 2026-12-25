@@ -36,6 +36,7 @@
 #include <cyberiadamlpp.h>
 
 #include "plugin_runner.h"
+#include "diagram_guard.h"
 #include "plugin_session.h"
 #include "version.h"
 
@@ -713,6 +714,12 @@ bool PluginRunner::checkDocument(const std::string& buffer, bool machines, std::
                    a.loadReconstruct, a.loadReconstruct, false, false, false, a.loadStrict);
         if (machines && doc.get_state_machines().empty()) {
             finish(PluginResult::stateFailed, PluginRunner::tr("the output document has no state machine"));
+            return false;
+        }
+        const QString unsupported = DiagramGuard::unsupported(doc);
+        if (!unsupported.isEmpty()) {
+            finish(PluginResult::stateFailed,
+                   PluginRunner::tr("the editor does not support the output document: %1").arg(unsupported));
             return false;
         }
         if (encoded) doc.encode(*encoded, Cyberiada::formatCyberiada10);

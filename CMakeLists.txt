@@ -217,6 +217,7 @@ add_library(CyberiadaEditorCore STATIC
   arch_reference.h arch_reference.cpp
   board_parts.h board_parts.cpp
   project_files.h project_files.cpp
+  diagram_guard.h diagram_guard.cpp
   sync_engine.h sync_engine.cpp
   scheme_sync.h scheme_sync.cpp
   record.h record.cpp

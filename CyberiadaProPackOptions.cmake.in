@@ -24,7 +24,7 @@ set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "The Qt editor for Cyberiada state machine 
 # and system libraries are resolved from the binary by dpkg-shlibdeps; the
 # architecture documents need 1.2.1 and 1.2.2, the undo of the comment links 1.3.2
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
-set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS "libcyberiadaml (>= 1.2.1), libcyberiadamlpp (>= 1.2.2), libhtreegeom (>= 1.3.2)")
+set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS "libcyberiadaml (>= 1.3.0), libcyberiadamlpp (>= 1.3.0), libhtreegeom (>= 1.3.2)")
 
 # a per-release build tags the version (e.g. 1.0.6~ubuntu2404) so the editor .deb,
 # which links this release's Qt5, is identifiable and never collides across releases

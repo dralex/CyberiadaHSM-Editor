@@ -99,6 +99,7 @@
 #include "recorder.h"
 #include "records_document.h"
 #include "data_view.h"
+#include "diagram_guard.h"
 #include "disk_bar.h"
 #include "implicit_bar.h"
 #include "disk_state.h"
@@ -1581,6 +1582,7 @@ static QString diagramReadError(const QString& path)
     try {
         doc.decode(std::string(bytes.constData(), size_t(bytes.size())), format, formatName,
                    Cyberiada::geometryFormatQt, false, false, false, false, false, false, true);
+        DiagramGuard::check(doc);
     } catch (const Cyberiada::Exception& e) {
         return QString::fromStdString(e.str());
     }
@@ -3815,6 +3817,15 @@ bool CyberiadaSMEditorWindow::refreshDiff(ComparisonDocument* diff, QString* err
     std::string base, target;
     if (!originBuffer(diff->base(), diff->baseBuffer(), &base, error)) return false;
     if (!originBuffer(diff->target(), diff->targetBuffer(), &target, error)) return false;
+    if (qobject_cast<DiffDocument*>(diff)) {
+        // a side the editor cannot show is not compared (EDIT-IO-10)
+        for (const std::string& side : {base, target}) {
+            const QString unsupported = DiagramGuard::unsupported(side);
+            if (unsupported.isEmpty()) continue;
+            if (error) *error = tr("The editor does not support: %1").arg(unsupported);
+            return false;
+        }
+    }
     diff->setSides(base, target);
     if (diff == active) {
         fillChangeList();
