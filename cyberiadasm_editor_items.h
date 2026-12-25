@@ -192,7 +192,9 @@ private slots:
 protected:
     unsigned int cornerFlags;
     QPointF previousPosition;
-    bool isLeftMouseButtonPressed;
+    // uninitialised, a garbage-true value let a transition-tool press body-drag a
+    // freshly created state onto a sibling (NODE-6 overlap, polygon P-32)
+    bool isLeftMouseButtonPressed = false;
     DotSignal *cornerGrabber[8] = {};
 
     // the parent candidate under a dragged item; it may be deleted between two

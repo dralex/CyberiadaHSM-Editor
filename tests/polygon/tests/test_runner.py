@@ -108,6 +108,25 @@ class OracleTest(unittest.TestCase):
             result = round_.evaluate(script, 0, "")
         self.assertEqual([(f.kind, f.signature) for f in result.findings], [])
 
+    def test_transition_tool_drag_does_not_overlap_a_sibling(self):
+        # P-32: a transition-tool drag off a composite state body body-dragged the
+        # state; collectionUnderItem picked the state's own child as the drop target,
+        # the model refused that reparent and no sibling push cleared the drag, so the
+        # moved composite overlapped a sibling (NODE-6). The drop target must skip the
+        # dragged element's own subtree so the drag resolves to the machine and clears
+        script = ("new-state G0 100 100 200 150 A\nnew-state G0 400 100 200 150 B\n"
+                  "new-initial G0 50 50\nnew-final G0 700 50\nnew-choice G0 300 300\n"
+                  "new-state n0 0 0 100 60 A1\nnew-state n0 150 0 100 60 A2\n"
+                  "new-initial n0 0 -60\nnew-shallow-history n0 200 80\n"
+                  "new-deep-history n0 260 80\nnew-terminate n0 -60 0\n"
+                  "tool transition\npress 30 110\ndrag 530 100\nrelease 530 100\n"
+                  "press 530 100\ndrag 30 110\nrelease 30 110\n"
+                  "press 30 110\ndrag 530 100\nrelease 530 100\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            round_ = oracles.Round(ENV, CONFIG, CORPUS / "empty.graphml", tmp)
+            result = round_.evaluate(script, 0, "")
+        self.assertEqual([(f.kind, f.signature) for f in result.findings], [])
+
     def test_failed_expectation(self):
         result = self.evaluate("hierarchy", "add-elements", "count state 3")
         self.assertEqual([f.kind for f in result.findings], [oracles.KIND_SEMANTIC])

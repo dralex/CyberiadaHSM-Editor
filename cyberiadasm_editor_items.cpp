@@ -742,6 +742,10 @@ CyberiadaSMEditorAbstractItem *CyberiadaSMEditorAbstractItem::collectionUnderIte
         cItem = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
         if (!cItem) { continue; }
         if (cItem == this) { continue; }
+        // an element cannot become a child of its own subtree; skipping only
+        // `this` let a composite's own child win as the drop target, the model
+        // then refused the reparent and no sibling push cleared the drag (P-32)
+        if (isAncestorOf(cItem)) { continue; }
 
         if (cItem->type() == CyberiadaSMEditorAbstractItem::StateItem ||
             cItem->type() == CyberiadaSMEditorAbstractItem::CompositeStateItem ||
