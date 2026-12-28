@@ -571,6 +571,16 @@ void CyberiadaSMEditorStateItem::updateSizeToFitChildren(CyberiadaSMEditorAbstra
     // the region follows the state size; refresh it so the inner box is in step
     // for the next step of the same drag gesture
     if (region) updateRegion();
+
+    // the grow above extends only this state for the overflowing child; when this
+    // state in turn spills past its own parent, the grandparent must grow too.
+    // Walking just one level left a deeply nested child drawn outside its grandparent
+    // and, since the save persisted the too-small grandparent, a reopen's
+    // recoverContainment grew it back - a save/reopen geometry change (polygon P-31).
+    // Normalise the whole ancestor chain to the same fixed point recoverContainment
+    // uses (growToFitChildren about the centre) so the chain no longer stops short and
+    // a reopen reproduces the geometry (EDIT-NODE-2).
+    if (model) model->growToFitChildren(child->getElement(), false);
 }
 
 void CyberiadaSMEditorStateItem::onTextItemSizeChanged()

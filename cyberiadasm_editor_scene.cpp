@@ -275,11 +275,17 @@ void CyberiadaSMEditorScene::slotSelectionChanged() {
         setArchPart(QString());
     }
     if (selectedItems().size() > 0) {
+        // the current element (echoed to the tree and the properties) when several
+        // are selected must be chosen in a stable order: selectedItems() follows
+        // Qt's QSet<pointer> hashing, which ASLR perturbs run to run, so picking
+        // from it made the tree echo -- and the single-selection round trip back
+        // through slotElementSelected (clearSelection + setSelected) -- collapse to
+        // a different element each run (polygon P-42). selectedIds() walks the
+        // document tree; take the last (newest) selected element.
         QGraphicsItem* currItem = nullptr;
-        for (QGraphicsItem *item : selectedItems()) {
-            if (auto cItem = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item)) {
-                currItem = cItem;
-            }
+        const QStringList selIds = selectedIds();
+        if (!selIds.isEmpty()) {
+            currItem = elementIdToItemMap.value(selIds.last().toStdString());
         }
         if (currItem == nullptr) {
             // a selected link shows its comment in the tree and the properties

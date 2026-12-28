@@ -49,16 +49,21 @@ def parse(text):
 RECT_TOLERANCE = 1.5   # the pixel rounding the writer applies
 
 
-def _rect_inside(a, b):
+def _rect_inside(a, b, tol=RECT_TOLERANCE):
+    # the writer rounds the geometry to whole pixels, so a child flush with a
+    # borderless region edge may round a hundredth of a pixel past it; tolerate
+    # that, as the standing containment law (laws._inside) does
     ax, ay, aw, ah = a
     bx, by, bw, bh = b
-    return ax >= bx and ay >= by and ax + aw <= bx + bw and ay + ah <= by + bh
+    return (ax >= bx - tol and ay >= by - tol and
+            ax + aw <= bx + bw + tol and ay + ah <= by + bh + tol)
 
 
-def _rects_overlap(a, b):
+def _rects_overlap(a, b, tol=RECT_TOLERANCE):
     ax, ay, aw, ah = a
     bx, by, bw, bh = b
-    return ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah
+    return (ax < bx + bw - tol and bx < ax + aw - tol and
+            ay < by + bh - tol and by < ay + ah - tol)
 
 
 def _kind(word):
