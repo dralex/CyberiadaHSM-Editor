@@ -2071,19 +2071,24 @@ Cyberiada::StateMachine *CyberiadaSMModel::newStateMachine(const Cyberiada::Stri
     bool becomesFA = m_newDocumentFA && root->get_state_machines().empty();
     if (becomesFA) root->meta().set_string(CYBERIADA_META_TYPE, CYBERIADA_META_TYPE_FA);
 
+    // a degenerate size is meaningless and saves a zero width/height Rect the
+    // strict load rejects: drop it so the machine auto-sizes like a menu one (P-38)
+    Cyberiada::Rect rect = r;
+    if (rect.valid && (rect.width <= 0.0 || rect.height <= 0.0)) rect = Cyberiada::Rect();
+
     // the document's machines carry distinct names (EDIT-META-5): dedupe the default
     // or a colliding name so two machines are never created with the same name
     Cyberiada::Name name = uniqueMachineName(sm_name);
     int row = rowCount(rootIndex());
     beginInsertRows(rootIndex(), row, row);
-    Cyberiada::StateMachine* element = root->new_state_machine(name, r);
+    Cyberiada::StateMachine* element = root->new_state_machine(name, rect);
     endInsertRows();
     // the meta comment lives in the machine: written once it exists
     if (becomesFA && element) root->update_metainfo_element();
 
     if (element) {
         QString verb = "new-sm";
-        if (r.valid) verb += " " + logRect(r);
+        if (rect.valid) verb += " " + logRect(rect);
         verb += " " + logEsc(QString::fromStdString(name));
         GestureLog::instance().logAction(verb);
     }
