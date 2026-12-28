@@ -8427,6 +8427,10 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">%1: ничто в платформе %2 не порождает это событие</translation>
     </message>
     <message>
+        <source>%1 is not raised: the pin %2 is of &apos;%3&apos;</source>
+        <translation type="unfinished">%1 не порождается: вывод %2 занят портом «%3»</translation>
+    </message>
+    <message>
         <source>%1: %2 is not an architecture of the project</source>
         <translation type="obsolete">%1: %2 не архитектура проекта</translation>
     </message>
