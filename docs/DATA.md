@@ -1,6 +1,6 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.11 (2026-12-21), the names of the programs implemented: the variables of the formal comments only, the fixes named by their name; 0.10 (2026-12-20), the names of the programs (stage 8g): a described constant is the data's, written into the programs before an action of a platform plugin and kept there; the names the programs have and the data has not listed in the table, bound to a quantity by one cell; the constants in upper case (DATA-2); the fixes of DATA-10 and DATA-11; 0.9 (2026-12-18), the update of the data from the ontology implemented (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.8 (2026-12-18), the same specified; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
+**Document version:** 0.12 (2026-12-28), the unit `lx`; 0.11 (2026-12-21), the names of the programs implemented: the variables of the formal comments only, the fixes named by their name; 0.10 (2026-12-20), the names of the programs (stage 8g): a described constant is the data's, written into the programs before an action of a platform plugin and kept there; the names the programs have and the data has not listed in the table, bound to a quantity by one cell; the constants in upper case (DATA-2); the fixes of DATA-10 and DATA-11; 0.9 (2026-12-18), the update of the data from the ontology implemented (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.8 (2026-12-18), the same specified; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
 of the records, the intervals, the batch verb `plot`; 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
 DATA-15 implemented (stage 7e): the lines of a device exact, the scale of a column, the import; 0.4
 (2026-12-17), the table, the Properties and the batch verbs implemented (stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
@@ -56,7 +56,7 @@ database and the cybersphere service later.
 | the key | the quantity id: a formal name (`k`, `R1`, `U_in`), the reference of the code entries |
 | `tex` | the symbol as the ontology writes it (`k`, `R_1`, `\alpha`); required, the frame of the Markdown views (PROJECT.md) |
 | `title` | a short description (`Цена отсчета АЦП`) |
-| `unit` | the unit: ARCH-extension 4.2 (`mV`, `kOhm`, `ms`, `%`) or `1` for a dimensionless quantity; required |
+| `unit` | the unit: ARCH-extension 4.2 (`mV`, `kOhm`, `ms`, `lx`, `%`) or `1` for a dimensionless quantity; required |
 | `kind` | where the value comes from, below; required |
 | `value` | a JSON number in `unit` |
 | `uncertainty` | the absolute uncertainty in `unit` (the rounding check) |
@@ -473,7 +473,7 @@ and the variable `k_uv` the calibration changes.
   heading the file only.
 * **The value** is the number that follows the symbol: `$T$ = 10 ms`, `$T = 10$ ms`,
   `$T = 10\,\text{ms}$`, `$R_1$ = 2,2 kΩ`. The unit is one of the format, in the Russian
-  letters too (`мс`, `кОм`); a number before a punctuation mark has the unit `1`.
+  letters too (`мс`, `кОм`, `лк`); a number before a punctuation mark has the unit `1`.
 * **The law** of a symbol is a formula it is alone on the left of, with other symbols on the right:
   `$U = k N + b$`.
 
