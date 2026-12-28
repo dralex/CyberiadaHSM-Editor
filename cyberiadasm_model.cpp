@@ -2106,9 +2106,14 @@ Cyberiada::State *CyberiadaSMModel::newState(Cyberiada::ElementCollection *paren
         return nullptr;
     }
 
+    // one hierarchy level tells its states apart by name (EDIT-STRUCT-2, PNST 1044):
+    // a create at a name a sibling already holds is deduped, as a paste is, so the
+    // saved document never carries two siblings of the same name (P-43/44/45)
+    Cyberiada::Name name = state_name.empty() ? state_name : uniqueStateName(parent, state_name);
+
     int row = newElementRow(parent);
     beginInsertRows(elementToIndex(parent), row, row);
-    Cyberiada::State* element = root->new_state(parent, state_name, a, r, region, color);
+    Cyberiada::State* element = root->new_state(parent, name, a, r, region, color);
     endInsertRows();
     // keep siblings clear (EDIT-NODE-6): a create asked at a taken spot - the GUI
     // pre-picks a free place, a script may pass overlapping coords - is relocated.
