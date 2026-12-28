@@ -5004,24 +5004,41 @@ void CyberiadaSMEditorWindow::slotDeleteElement()
         if (treeOnlyElement()) model()->deleteElement(SMView->currentIndex());
         return;
     }
-    // a selected comment link removes its subject, never the comment (EDIT-EDGE-20)
-    if (CyberiadaSMEditorSubjectItem* link =
-            dynamic_cast<CyberiadaSMEditorSubjectItem*>(scene()->selectedItems().first())) {
-        link->deleteSubject();
+    // Delete the whole canvas selection, in document order, as one undo step.
+    // selectedItems() exposes Qt's internal QSet<QGraphicsItem*> in pointer-hash
+    // order, which ASLR perturbs run to run; deleting only its .first() dropped a
+    // different element each run when more than one was selected (selection
+    // accumulates across gestures), so the same script saved different diagrams
+    // and broke save-reopen / redo-all idempotency (polygon P-42). selectedIds()
+    // walks the document tree, stable across runs.
+    QStringList ids = scene()->selectedIds();
+    if (ids.isEmpty()) {
+        // the selection holds only non-element items: a selected comment link
+        // removes its subject, never the comment (EDIT-EDGE-20); links are not
+        // elements, so they never reach selectedIds()
+        for (QGraphicsItem* gi : scene()->selectedItems()) {
+            if (CyberiadaSMEditorSubjectItem* link = dynamic_cast<CyberiadaSMEditorSubjectItem*>(gi)) {
+                link->deleteSubject();
+                return;
+            }
+        }
         return;
     }
-    CyberiadaSMEditorAbstractItem* itemToDelete = dynamic_cast<CyberiadaSMEditorAbstractItem*>(scene()->selectedItems().first());
-    if (itemToDelete) {
-        Cyberiada::Element* el = itemToDelete->getElement();
+    model()->beginUndoStep(tr("delete"));
+    for (const QString& id : ids) {
+        // re-resolve each id: deleting a state cascades to its transitions and
+        // children, so an id later in the list may already be gone
+        Cyberiada::Element* el = model()->idToElement(id);
+        if (!el) continue;
         // deleting a state machine removes only its border (the geometry); the
         // machine and its content stay, re-anchored to the origin in place
-        if (el && el->get_type() == Cyberiada::elementSM) {
+        if (el->get_type() == Cyberiada::elementSM) {
             model()->clearStateMachineBorder(model()->elementToIndex(el));
-            return;
+        } else {
+            model()->deleteElement(model()->elementToIndex(el));
         }
-        model()->deleteElement(model()->elementToIndex(el));
-        return;
     }
+    model()->endUndoStep();
 }
 
 void CyberiadaSMEditorWindow::slotReconstructGeometry()
