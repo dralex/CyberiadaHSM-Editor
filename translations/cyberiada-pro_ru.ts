@@ -357,6 +357,219 @@
     </message>
 </context>
 <context>
+    <name>Calibration</name>
+    <message>
+        <source>choose what to find</source>
+        <translation type="unfinished">выберите, что находить</translation>
+    </message>
+    <message>
+        <source>%1 has no value</source>
+        <translation type="unfinished">%1 не имеет значения</translation>
+    </message>
+    <message>
+        <source>the points needed: %1, ready: %2</source>
+        <translation type="unfinished">нужно точек: %1, готово: %2</translation>
+    </message>
+    <message>
+        <source>the points do not tell %1</source>
+        <translation type="unfinished">по этим точкам нельзя определить %1</translation>
+    </message>
+    <message>
+        <source>no uncertainty: the points have no scatter around the law</source>
+        <translation type="unfinished">погрешности нет: точки не отклоняются от закона</translation>
+    </message>
+    <message>
+        <source>not checked: untick a point to check the law by it</source>
+        <translation type="unfinished">не проверено: снимите отметку с точки, чтобы проверить по ней закон</translation>
+    </message>
+    <message>
+        <source>the uncertainty is without the error of the reference instrument</source>
+        <translation type="unfinished">погрешность не включает погрешность эталонного прибора</translation>
+    </message>
+    <message>
+        <source>its format is not %1</source>
+        <translation type="unfinished">его формат не %1</translation>
+    </message>
+    <message>
+        <source>it has no law or no result</source>
+        <translation type="unfinished">в нём нет закона или результата</translation>
+    </message>
+</context>
+<context>
+    <name>CalibrationDialog</name>
+    <message>
+        <source>Calibration</source>
+        <translation type="unfinished">Калибровка</translation>
+    </message>
+    <message>
+        <source>Calibration of %1</source>
+        <translation type="unfinished">Калибровка %1</translation>
+    </message>
+    <message>
+        <source>&amp;Law</source>
+        <translation type="unfinished">&amp;Закон</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="unfinished">Найти</translation>
+    </message>
+    <message>
+        <source>&amp;Record</source>
+        <translation type="unfinished">З&amp;апись</translation>
+    </message>
+    <message>
+        <source>&amp;Shown</source>
+        <translation type="unfinished">&amp;Показана</translation>
+    </message>
+    <message>
+        <source>No record has the columns of the law</source>
+        <translation type="unfinished">Ни в одной записи нет столбцов закона</translation>
+    </message>
+    <message>
+        <source>The points with a reference are drawn here</source>
+        <translation type="unfinished">Здесь рисуются точки с показаниями эталона</translation>
+    </message>
+    <message>
+        <source>&amp;Add Point</source>
+        <translation type="unfinished">&amp;Добавить точку</translation>
+    </message>
+    <message>
+        <source>Remo&amp;ve Point</source>
+        <translation type="unfinished">&amp;Удалить точку</translation>
+    </message>
+    <message>
+        <source>Ro&amp;ws</source>
+        <translation type="unfinished">&amp;Строки</translation>
+    </message>
+    <message>
+        <source>Drag over the plot of the record while the input is steady</source>
+        <translation type="unfinished">Проведите по графику записи там, где вход постоянен</translation>
+    </message>
+    <message>
+        <source>Quantity</source>
+        <translation type="unfinished">Величина</translation>
+    </message>
+    <message>
+        <source>Now</source>
+        <translation type="unfinished">Сейчас</translation>
+    </message>
+    <message>
+        <source>Found</source>
+        <translation type="unfinished">Найдено</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation type="unfinished">Применить</translation>
+    </message>
+    <message>
+        <source>no law can be used: the list of the laws tells why</source>
+        <translation type="unfinished">ни один закон не подходит: причины — в списке законов</translation>
+    </message>
+    <message>
+        <source>the ontology has no law</source>
+        <translation type="unfinished">в онтологии нет законов</translation>
+    </message>
+    <message>
+        <source>the ontology has no law that finds %1</source>
+        <translation type="unfinished">в онтологии нет закона, по которому находится %1</translation>
+    </message>
+    <message>
+        <source>(table %1)</source>
+        <translation type="unfinished">(таблица %1)</translation>
+    </message>
+    <message>
+        <source>drag over the plot to select steady rows</source>
+        <translation type="unfinished">проведите по графику, чтобы выбрать строки с постоянным входом</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation type="unfinished">Запись</translation>
+    </message>
+    <message>
+        <source>Rows</source>
+        <translation type="unfinished">Строки</translation>
+    </message>
+    <message>
+        <source>Deviation</source>
+        <translation type="unfinished">Отклонение</translation>
+    </message>
+    <message>
+        <source>%1 rows, deviation %2</source>
+        <translation type="unfinished">строк: %1, отклонение %2</translation>
+    </message>
+    <message>
+        <source>not a number: %1</source>
+        <translation type="unfinished">не число: %1</translation>
+    </message>
+    <message>
+        <source>the law</source>
+        <translation type="unfinished">закон</translation>
+    </message>
+    <message>
+        <source>the points</source>
+        <translation type="unfinished">точки</translation>
+    </message>
+    <message>
+        <source>the checks</source>
+        <translation type="unfinished">проверки</translation>
+    </message>
+</context>
+<context>
+    <name>CalibrationSource</name>
+    <message>
+        <source>%1 is no quantity</source>
+        <translation type="unfinished">%1 не описана как величина</translation>
+    </message>
+    <message>
+        <source>%1 is on both sides</source>
+        <translation type="unfinished">%1 есть в обеих частях</translation>
+    </message>
+    <message>
+        <source>no record has a column of %1</source>
+        <translation type="unfinished">ни в одной записи нет столбца %1</translation>
+    </message>
+    <message>
+        <source>%1 is computed by the programs: it has no value</source>
+        <translation type="unfinished">%1 вычисляют программы: у неё нет значения</translation>
+    </message>
+    <message>
+        <source>%1 has no value</source>
+        <translation type="unfinished">%1 не имеет значения</translation>
+    </message>
+    <message>
+        <source>the unit of %1 is unknown</source>
+        <translation type="unfinished">единица величины %1 неизвестна</translation>
+    </message>
+    <message>
+        <source>the law has no observed quantity</source>
+        <translation type="unfinished">в законе нет наблюдаемой величины</translation>
+    </message>
+    <message>
+        <source>the law has no measured quantity to find</source>
+        <translation type="unfinished">в законе нет измеряемой величины, которую можно найти</translation>
+    </message>
+    <message>
+        <source>no record %1</source>
+        <translation type="unfinished">нет записи %1</translation>
+    </message>
+    <message>
+        <source>%1: the rows are 1-%2</source>
+        <translation type="unfinished">%1: строки 1-%2</translation>
+    </message>
+    <message>
+        <source>%1: no table %2</source>
+        <translation type="unfinished">%1: нет таблицы %2</translation>
+    </message>
+    <message>
+        <source>%1 has no column of %2</source>
+        <translation type="unfinished">в %1 нет столбца %2</translation>
+    </message>
+    <message>
+        <source>the rows have no values of %1</source>
+        <translation type="unfinished">в строках нет значений %1</translation>
+    </message>
+</context>
+<context>
     <name>CodeEditor</name>
     <message>
         <location filename="../code_editor.cpp" line="+480"/>
@@ -2887,6 +3100,36 @@ Ctrl+клик мыши — открыть</translation>
         <source>%1 is not in use</source>
         <translation type="unfinished">%1 не используется</translation>
     </message>
+    <message>
+        <source>a calibration needs a project</source>
+        <translation type="unfinished">для калибровки нужен проект</translation>
+    </message>
+    <message>
+        <source>the project has no data description</source>
+        <translation type="unfinished">в проекте нет описания данных</translation>
+    </message>
+    <message>
+        <source>the calibration found nothing to apply</source>
+        <translation type="unfinished">калибровка не нашла того, что можно применить</translation>
+    </message>
+    <message>
+        <source>%1 cannot be changed</source>
+        <translation type="unfinished">%1 нельзя изменить</translation>
+    </message>
+    <message>
+        <source>Cannot write %1:
+%2</source>
+        <translation type="unfinished">Не удалось записать %1:
+%2</translation>
+    </message>
+    <message>
+        <source>Calibrate</source>
+        <translation type="unfinished">Калибровка</translation>
+    </message>
+    <message>
+        <source>Calibration</source>
+        <translation type="unfinished">Калибровка</translation>
+    </message>
 </context>
 <context>
     <name>CyberiadaSMModel</name>
@@ -3988,6 +4231,10 @@ Ctrl+клик мыши — открыть</translation>
         <location filename="../data_document.cpp" line="+154"/>
         <source>The text is not valid JSON, line %1: %2</source>
         <translation type="unfinished">Текст не является правильным JSON, строка %1: %2</translation>
+    </message>
+    <message>
+        <source>Calibrate...</source>
+        <translation type="unfinished">Калибровать...</translation>
     </message>
 </context>
 <context>
@@ -8570,6 +8817,26 @@ Ctrl+клик мыши — открыть</translation>
         <source>%1/ %2 is out of sync, %3 gives %4</source>
         <translation type="obsolete">%1/ %2 не синхронизировано, %3 дает %4</translation>
     </message>
+    <message>
+        <source>%1: %2 is no calibration: %3</source>
+        <translation type="unfinished">%1: %2 не калибровка: %3</translation>
+    </message>
+    <message>
+        <source>%1: %2 did not find it</source>
+        <translation type="unfinished">%1: калибровка %2 её не находила</translation>
+    </message>
+    <message>
+        <source>%1: the calibration found %2</source>
+        <translation type="unfinished">%1: калибровка нашла %2</translation>
+    </message>
+    <message>
+        <source>%1: the ontology has the law %2 of the calibration no more</source>
+        <translation type="unfinished">%1: закона %2, по которому калибровали, в онтологии больше нет</translation>
+    </message>
+    <message>
+        <source>%1: calibrated with %2 = %3 %4</source>
+        <translation type="unfinished">%1: при калибровке было %2 = %3 %4</translation>
+    </message>
 </context>
 <context>
     <name>ProjectFiles</name>
@@ -9332,6 +9599,14 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+1"/>
         <source>the records have no %1, only %2</source>
         <translation type="unfinished">в записях нет %1, есть только %2</translation>
+    </message>
+    <message>
+        <source>Calibrate...</source>
+        <translation type="unfinished">Калибровать...</translation>
+    </message>
+    <message>
+        <source>Find the quantities of a law of the ontology by a reference instrument</source>
+        <translation type="unfinished">Найти величины закона из онтологии по эталонному прибору</translation>
     </message>
 </context>
 <context>
@@ -10979,6 +11254,37 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+6"/>
         <source>Cannot start the terminal %1.</source>
         <translation>Не удаётся запустить терминал %1.</translation>
+    </message>
+</context>
+<context>
+    <name>TexExpression</name>
+    <message>
+        <source>%1 is not read</source>
+        <translation type="unfinished">%1 не разобрать</translation>
+    </message>
+    <message>
+        <source>the formula is not complete</source>
+        <translation type="unfinished">формула не закончена</translation>
+    </message>
+    <message>
+        <source>%1: brackets are needed after /</source>
+        <translation type="unfinished">%1: после / нужны скобки</translation>
+    </message>
+    <message>
+        <source>%1: brackets are needed after %2</source>
+        <translation type="unfinished">%1: после %2 нужны скобки</translation>
+    </message>
+    <message>
+        <source>the law has no value here</source>
+        <translation type="unfinished">закон здесь не имеет значения</translation>
+    </message>
+    <message>
+        <source>%1 and %2 are multiplied: one of them must be known</source>
+        <translation type="unfinished">%1 и %2 перемножаются: одна из них должна быть известна</translation>
+    </message>
+    <message>
+        <source>the law is not linear in %1</source>
+        <translation type="unfinished">закон не линеен по %1</translation>
     </message>
 </context>
 <context>
