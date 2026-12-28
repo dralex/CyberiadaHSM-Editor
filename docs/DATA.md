@@ -1,6 +1,6 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.12 (2026-12-28), the unit `lx`; 0.11 (2026-12-21), the names of the programs implemented: the variables of the formal comments only, the fixes named by their name; 0.10 (2026-12-20), the names of the programs (stage 8g): a described constant is the data's, written into the programs before an action of a platform plugin and kept there; the names the programs have and the data has not listed in the table, bound to a quantity by one cell; the constants in upper case (DATA-2); the fixes of DATA-10 and DATA-11; 0.9 (2026-12-18), the update of the data from the ontology implemented (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.8 (2026-12-18), the same specified; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
+**Document version:** 0.13 (2026-12-28), the calibration by a law of the ontology specified (stage 9): the points, the calibration file, DATA-20; 0.12 (2026-12-28), the unit `lx`; 0.11 (2026-12-21), the names of the programs implemented: the variables of the formal comments only, the fixes named by their name; 0.10 (2026-12-20), the names of the programs (stage 8g): a described constant is the data's, written into the programs before an action of a platform plugin and kept there; the names the programs have and the data has not listed in the table, bound to a quantity by one cell; the constants in upper case (DATA-2); the fixes of DATA-10 and DATA-11; 0.9 (2026-12-18), the update of the data from the ontology implemented (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.8 (2026-12-18), the same specified; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
 of the records, the intervals, the batch verb `plot`; 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
 DATA-15 implemented (stage 7e): the lines of a device exact, the scale of a column, the import; 0.4
 (2026-12-17), the table, the Properties and the batch verbs implemented (stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
@@ -740,11 +740,134 @@ The plots are drawn by JKQtPlotter 5.0.0-beta2, the library of the formulas (`3r
 LGPL-2.1+). Its Qt XML and printing parts are left out, so the editor needs no other Qt library.
 A build without the formulas (`CYBERIADA_WITH_MATH` off) has the list without the plot.
 
+## The calibration
+
+A calibration finds the quantities of a law from the records and the readings of a reference instrument.
+**The law is the one the ontology writes**, never a model of the editor; the data description keeps no
+formula. Specified (stage 9 of [ARCH.md](ARCH.md)), not implemented yet.
+
+```
+ ONTOLOGY   $$U = k N + b$$ ─────────────────┐
+ RECORDS    the rows of N ──► points: N ± s ─┤
+ MULTIMETER U, typed in ─────────────────────┼─► least squares ─► k ± , b ± ─► review ─► data.json ─► Sync
+ DATA       the known quantities ────────────┘         │
+                                                       └─► data/calibration-U-....json: the points, the result
+```
+
+```
+┌ Calibration ─────────────────────────────────────────────────────────────────────────────┐
+│ Law  [U = k N + b · Шкала прибора ▾]        Find  ☑ k  ☑ b                               │
+│ Record [volts 12-13 10:12:03 ▾]                                                          │
+│  N │              ▓▓▓▓▓                    │  U │            ∙                           │
+│    │       ▓▓▓▓▓ ─                         │    │       ∙                                │
+│    │ ▓▓▓▓ ─                                │    │  ∙                                     │
+│    └────────────────────────► row          │    └────────────────► N                     │
+│                         [Add Point]        │  deviations  ▁ ▂ ▁                          │
+│     Record                 Rows      N              U, mV     Deviation, mV              │
+│  ☑  volts 12-13 10:12:03   1-40      0.0 ± 0.0      1         0.7                        │
+│  ☑  volts 12-13 10:12:03   55-90     160.4 ± 0.1    783       -0.5                       │
+│  ☑  volts 12-13 10:12:03   110-150   320.2 ± 0.2    1563      -0.7                       │
+│  ☑  volts 12-13 10:12:03   170-210   641.1 ± 0.2    3131      0.5                        │
+│  ☐  volts 12-13 10:12:03   230-270   676.0 ± 0.3    3303      2.1                        │
+│  ☑  k    4.883 -> 4.8826 ± 0.0018 mV                                                     │
+│  ☑  b    0 -> 0.30 ± 0.65 mV                                                             │
+│                                                                [Cancel]  [Apply]         │
+└──────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+It opens by *Calibrate...* of the Records tab, with the ticked records, and of the menu of a `measured`
+quantity in the table, with the laws that have the quantity. When the `source` of the quantity is a calibration
+file, its law and its points are there, to be continued.
+
+### The law
+
+* The laws offered are the formulas of the ontology pages of the project with one symbol alone on the left
+  (`$U = k N + b$`, `$U = m (k N + b)$`), inline ones too, whose symbols all are quantities of one data description
+  and that have on the right an `observed` quantity some record has a column of. A law that is left out is
+  listed grey with the reason: `U_0 is no quantity`, `no record has a column of N`.
+* What is read of TeX: numbers, symbols, `+`, `-`, a product written side by side or by `\cdot`,
+  `\times`; `/`, `\frac`; the brackets with `\left` and `\right`; a power; `\sqrt`, `\exp`, `e^{...}`,
+  `\ln`, `\sin`, `\cos`; `\pi`. Anything else is the reason of a grey law, with the part not read.
+* The role of a symbol follows from the data description:
+
+| Symbol | Its value |
+|---|---|
+| on the left | the reference, typed in for each point |
+| `observed` | the mean of its column over the rows of the point |
+| ticked in *Find* | found; the `measured` ones are offered, at first those of the quantity it opened with, else all the law can find |
+| another one with a value | known, from the data description, `from` included |
+| another one | the law cannot be used: the reason names it |
+
+* **The law must be linear in what is found**: `k` and `b` of `m (k N + b)` with `m` known, or `m` with
+  `k` and `b` known; not `m` and `k` together (`m and k are multiplied: one of them must be known`), nor
+  `\tau` of `e^{-t/\tau}`. It may be of any form in the others.
+* The values are calculated in the base units (V, Ohm, s) and shown in the units of the quantities.
+
+### The points
+
+* A drag over the plot of the record selects a stretch of rows of one table while the input was steady;
+  *Add Point* makes it a point. One record may give all of them. With several observed quantities in the law the
+  stretch gives the mean of each.
+* A point keeps the mean, the standard deviation and the number of the rows; the table shows the mean with its
+  standard error. The reference is typed in, in the unit of the quantity on the left. A point
+  without one takes no part and has no tick.
+* **An unticked point is a check**: not in the fit, its deviation is shown. Without one the window says that the
+  calibration is not checked.
+* The column the program computes with the old values (`U_mV`) is not the reference and is never proposed as one.
+
+### The result
+
+* The unweighted least squares over the ticked points. The uncertainty of a found quantity is its
+  standard error by the scatter of the points; with as many points as found quantities there is none
+  and the window says so. The error of the reference instrument is not in it.
+* Too few points, or points that do not tell the quantities apart (one voltage twice), give no result, with
+  the reason.
+* **Apply** writes the calibration file, then the ticked quantities as one undo step of the table of the data
+  description, opened when needed and left unsaved: `value` and `uncertainty`, rounded to two digits of the
+  uncertainty, and `source`, the path of the file. Undo leaves the file. The programs then
+  are out of sync and Sync Configuration... updates them, as after any edit.
+
+### The calibration file
+
+`calibration-<symbol on the left>-<YYYY-MM-DD-HHMMSS>.json` in the folder of the default store, else in
+`data/`; committed with the records. Apply writes a new file, an old one is never changed.
+
+```json
+{
+    "format": "Cyberiada-Calibration-0.1",
+    "data": "../data.json",
+    "law": {"tex": "U = k N + b", "ontology": "../docs/ontology.md#шкала-прибора"},
+    "reference": "U",
+    "points": [
+        {"record": "volts-2026-12-13-101203", "table": 1, "rows": [55, 90], "used": true,
+         "observed": {"N": {"mean": 160.4, "deviation": 0.6, "count": 36}},
+         "reference": 783}
+    ],
+    "known": {},
+    "found": {"k": {"value": 4.8826, "uncertainty": 0.0018, "unit": "mV"},
+              "b": {"value": 0.30, "uncertainty": 0.65, "unit": "mV"}},
+    "units": {"U": "mV", "N": "1"}
+}
+```
+
+* The example shows one point of several. The paths are relative to the file. `known` holds the values the fit took from the data description, so
+  the result can be repeated when they change.
+* The means are kept: a calibration whose record is gone is still read, its stretch is not drawn.
+
+| Rule | Severity | Finding |
+|---|---|---|
+| DATA-20 | warning | a quantity whose `source` is a calibration file: the file is not readable as one or did not find the quantity, its value is another than the found one, the law is no longer in the ontology, a known quantity has another value now |
+
+| Batch verb or option | Effect |
+|---|---|
+| `calibrate law=<tex> [find=<id>,...] <record>:<from>-<to>=<reference>[:check] ...` | the window filled and applied; refused with the reason of the window |
+| `--dump-calibration` | `== calibration`: the laws with the reasons of the grey ones, then of the last `calibrate` the points with their deviations and the result |
+
 ## Open questions
 
 * The `sqlite` and `cybersphere` drivers.
-* The value of a `measured` quantity taken from a record: the mean of a series, the line of a
-  calibration.
+* A calibration of a law not linear in what is found (`\tau` of `e^{-t/\tau}`); the error of the reference
+  instrument and the weights of the points; the units of a law checked.
 * The implicit records: the traces of the states and the events of a session.
 * The storage module of a platform for `persistent` quantities.
 * Representations for other languages (Python, the ROS parameters).
