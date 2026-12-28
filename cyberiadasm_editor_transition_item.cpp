@@ -1276,9 +1276,22 @@ void CyberiadaSMEditorTransitionItem::slotMouseReleaseDot(QGraphicsItem *signalO
         }
         QPointF newPoint = snappedIntersection(cItem, p, sourceCenter(), &hasIntersections, mods, LockNone) -
                            cItem->sceneBoundingRect().center();
-        if (!hasIntersections) { return; }
+        if (!hasIntersections) {
+            // released over an item that offers no border ray (the cursor fell
+            // inside it): a still-looping edge keeps its shape as a materialised
+            // self-loop, not a bare route redo and reopen cannot reproduce
+            if (source() == target()) { seedDefaultLoop(p - sourceCenter(), mods); }
+            return;
+        }
         isTargetTraking = false;
         setTarget(cItem);
+        if (target() != cItem) {
+            // the retarget was refused (it would cross a state machine): keep the
+            // self-loop and materialise it, never stamp cItem's border point on it
+            if (source() == target()) { seedDefaultLoop(p - sourceCenter(), mods); }
+            setDotsPosition();
+            return;
+        }
         setTargetPoint(newPoint);
     } else {
         if (cItem == source() || isAncestorOf(cItem, target())) {
@@ -1287,9 +1300,17 @@ void CyberiadaSMEditorTransitionItem::slotMouseReleaseDot(QGraphicsItem *signalO
         }
         QPointF newPoint = snappedIntersection(cItem, p, targetCenter(), &hasIntersections, mods, LockNone) -
                            cItem->sceneBoundingRect().center();
-        if (!hasIntersections) { return; }
+        if (!hasIntersections) {
+            if (source() == target()) { seedDefaultLoop(p - sourceCenter(), mods); }
+            return;
+        }
         isSourceTraking = false;
         setSource(cItem);
+        if (source() != cItem) {
+            if (source() == target()) { seedDefaultLoop(p - sourceCenter(), mods); }
+            setDotsPosition();
+            return;
+        }
         setSourcePoint(newPoint);
     }
     setDotsPosition();
