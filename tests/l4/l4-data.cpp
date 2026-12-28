@@ -104,6 +104,7 @@ void TestData::test_units_data()
 	QTest::newRow("same") << "Hz" << "Hz" << 50.0 << 50.0;
 	QTest::newRow("metre") << "m" << "mm" << 0.4 << 400.0;
 	QTest::newRow("gram") << "kg" << "g" << 1.5 << 1500.0;
+	QTest::newRow("lux") << "klx" << "lx" << 1.5 << 1500.0;
 	QTest::newRow("percent") << "%" << "1" << 5.0 << 0.05;
 	QTest::newRow("degree") << "deg" << "rad" << 180.0 << std::acos(-1.0);
 	QTest::newRow("two prefixes") << "GHz" << "pHz" << 1.0 << 1e21;

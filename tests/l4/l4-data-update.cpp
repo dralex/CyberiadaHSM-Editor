@@ -45,6 +45,7 @@
 #include "dialogs/data_update_dialog.h"
 #include "element_library.h"
 #include "ontology_symbols.h"
+#include "program_names.h"
 #include "project_model.h"
 #include "project_view.h"
 #include "si_units.h"
@@ -71,6 +72,8 @@ private slots:
 	void test_equation();
 	void test_unit_data();
 	void test_unit();
+	void test_name_unit_data();
+	void test_name_unit();
 	void test_value_data();
 	void test_value();
 	void test_rename();
@@ -283,7 +286,8 @@ void TestDataUpdate::test_unit_data()
 		{ "ms", "ms" }, { "kOhm", "kOhm" }, { u8"k\u03A9", "kOhm" }, { u8"\u00B5s", "us" }, { u8"\u00B0", "deg" },
 		{ u8"мс", "ms" }, { u8"мкс", "us" }, { u8"с", "s" }, { u8"мВ", "mV" }, { u8"кОм", "kOhm" }, { u8"Ом", "Ohm" },
 		{ u8"МГц", "MHz" }, { u8"Гц", "Hz" }, { u8"Гн", "H" }, { u8"м", "m" }, { u8"мм", "mm" }, { u8"кг", "kg" },
-		{ u8"мкФ", "uF" }, { "%", "%" }, { u8"мин", "" }, { u8"измерений", "" }, { "apples", "" }, { "", "" }
+		{ u8"мкФ", "uF" }, { "lx", "lx" }, { u8"лк", "lx" }, { u8"клк", "klx" },
+		{ "%", "%" }, { u8"мин", "" }, { u8"измерений", "" }, { "apples", "" }, { "", "" }
 	};
 	for (const auto& u: units) QTest::newRow(u.first) << QString(u.first) << QString(u.second);
 }
@@ -295,6 +299,31 @@ void TestDataUpdate::test_unit()
 	QCOMPARE(SiUnit::written(word), unit);
 }
 
+// the unit and the scale in the name of a program
+void TestDataUpdate::test_name_unit_data()
+{
+	QTest::addColumn<QString>("name");
+	QTest::addColumn<QString>("unit");
+	QTest::addColumn<double>("scale");
+	QTest::newRow("ms") << "SAMPLE_MS" << "ms" << 1.0;
+	QTest::newRow("lx") << "DUSK_LX" << "lx" << 1.0;
+	QTest::newRow("klx") << "sun_klx" << "klx" << 1.0;
+	QTest::newRow("scale") << "DUSK_LX_X10" << "lx" << 10.0;
+	QTest::newRow("no unit") << "LX" << "" << 1.0;
+}
+
+void TestDataUpdate::test_name_unit()
+{
+	QFETCH(QString, name);
+	QFETCH(QString, unit);
+	QFETCH(double, scale);
+	QString readUnit;
+	double readScale = 0;
+	ProgramNames::unitOf(name, &readUnit, &readScale);
+	QCOMPARE(readUnit, unit);
+	QCOMPARE(readScale, scale);
+}
+
 // what follows the symbol in the text
 void TestDataUpdate::test_value_data()
 {
@@ -304,6 +333,7 @@ void TestDataUpdate::test_value_data()
 		{ "$T$ = 10 ms", "new T given 10 ms" }, { "$T$=10ms.", "new T given 10 ms" }, { "**$T$ = 10 ms**", "new T given 10 ms" },
 		{ "$T = 10$ ms", "new T given 10 ms" }, { "$T$ = 10\nms", "new T given 10 ms" }, { "$T$ = 10\n\nms", "new T given 10 1" },
 		{ u8"$R_1$ = 22 кОм и", "new R1 given 22 kOhm" }, { u8"$R$ = 22 000 Ом", "new R given 22000 Ohm" },
+		{ u8"$E$ = 10 лк и", "new E given 10 lx" },
 		{ u8"$m$ = 3,2; то", "new m given 3.2 1" }, { u8"$m$ = 3.2 – the ratio", "new m given 3.2 1" },
 		{ u8"$V$ = \u22125 mV", "new V given -5 mV" }, { u8"$k$ = 4.883 ± 0.005 mV", "new k given 4.883 mV" },
 		{ u8"$U$ = 0–5 V", "new U" }, { "$U$ = 0 ... 5 V", "new U" }, { u8"$U$ = 5 · 2 V", "new U" },

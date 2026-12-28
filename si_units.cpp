@@ -38,7 +38,7 @@ struct SiPrefix {
 };
 const SiPrefix PREFIXES[] = { { 'p', -12 }, { 'n', -9 }, { 'u', -6 }, { 'm', -3 }, { 'k', 3 }, { 'M', 6 }, { 'G', 9 } };
 
-const char* const BASE_UNITS[] = { "V", "A", "Ohm", "F", "H", "Hz", "s", "W", "m", "g", "rad" };
+const char* const BASE_UNITS[] = { "V", "A", "Ohm", "F", "H", "Hz", "s", "W", "m", "g", "lx", "rad" };
 const char* const UNIT_PERCENT = "%";
 const int         PERCENT_EXPONENT = -2;
 const char* const UNIT_DEGREE = "deg";
@@ -67,7 +67,7 @@ struct WrittenUnit {
 const WrittenUnit WRITTEN_UNITS[] = {
     { u8"В", "V" }, { u8"А", "A" }, { u8"Ом", "Ohm" }, { u8"\u03A9", "Ohm" }, { u8"\u2126", "Ohm" }, { u8"Ф", "F" },
     { u8"Гн", "H" }, { u8"Гц", "Hz" }, { u8"с", "s" }, { u8"сек", "s" }, { u8"Вт", "W" }, { u8"м", "m" }, { u8"г", "g" },
-    { u8"рад", "rad" }, { u8"град", "deg" }, { u8"\u00B0", "deg" }
+    { u8"лк", "lx" }, { u8"рад", "rad" }, { u8"град", "deg" }, { u8"\u00B0", "deg" }
 };
 // the longer ones first
 const WrittenUnit WRITTEN_PREFIXES[] = {
