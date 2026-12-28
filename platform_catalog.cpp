@@ -163,7 +163,8 @@ QList<PlatformComponent> readComponents(const Source& source, const QString& sec
         c.parameters = readParameters(source, o, path);
         const QJsonObject raised = o.value(events).toObject();
         for (const QString& event : source.keys(path + QStringList(events))) {
-            c.events << PlatformEvent{event, raised.value(event).toObject().value("description").toString()};
+            const QJsonObject e = raised.value(event).toObject();
+            c.events << PlatformEvent{event, e.value("description").toString(), valueText(e.value("pin"))};
         }
         const QJsonObject methods = o.value("methods").toObject();
         for (const QString& method : source.keys(path + QStringList("methods"))) {

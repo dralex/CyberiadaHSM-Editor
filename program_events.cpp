@@ -70,6 +70,7 @@ ProgramEvents::ProgramEvents(const PlatformDescription& platform, const Cyberiad
         for (const PlatformEvent& e : m.events) {
             m_names << e.name;
             if (!modules.contains(e.name)) modules.insert(e.name, m.name);
+            if (!e.pin.isEmpty()) pins.insert(e.name, e.pin);
         }
     }
     for (const ContextInstance& i : m_context.instances()) {
@@ -96,14 +97,33 @@ bool ProgramEvents::isSpecial(const QString& event)
 ProgramEvents::Raised ProgramEvents::source(const QString& event) const
 {
     const int dot = event.indexOf('.');
+    if (portOf(event)) return pinTaken;
     if (dot < 0) return modules.contains(event) || listed.contains(event) ? raised : nobody;
     const ContextInstance* instance = m_context.instance(event.left(dot));
     if (!instance) return noPart;
     return instance->driver.raises(event.mid(dot + 1)) ? raised : noEvent;
 }
 
+const ContextInstance* ProgramEvents::portOf(const QString& event, QString* pin) const
+{
+    const QString number = pins.value(event);
+    if (number.isEmpty()) return nullptr;
+    for (const ContextInstance& i : m_context.instances()) {
+        const PlatformParameter* parameter = i.driver.pin();
+        if (!parameter) continue;
+        for (const QPair<QString, QString>& value : i.values) {
+            if (value.first != parameter->name || value.second != number) continue;
+            if (pin) *pin = number;
+            return m_context.instance(i.id);
+        }
+    }
+    return nullptr;
+}
+
 QString ProgramEvents::nearest(const QString& event) const
 {
+    // spelt right, its events are those of the port
+    if (portOf(event)) return QString();
     return nearestOf(event, m_names);
 }
 

@@ -817,6 +817,8 @@ endforeach()
 add_check_test(wire diagrams/arch-semaphore.graphml)
 add_check_test(program projects/faults/events.graphml)
 add_check_test(typed projects/faults/typed.graphml)
+# PROG-3, PROG-5: an event of a pin that is a port of the board
+add_check_test(pins projects/faults/pins.graphml)
 add_check_test(aliases projects/faults/aliases.graphml)
 add_check_test(interface projects/interface/CYBERIADA.md)
 add_check_test(automaton projects/faults/automaton.graphml)

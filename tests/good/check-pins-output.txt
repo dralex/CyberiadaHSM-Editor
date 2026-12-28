@@ -1,0 +1,4 @@
+== check
+[c3] error PROG-5 the alias 'TOUCH' of PIN0_DOWN is not raised: the pin 100 is of 'pad': pad.DOWN, pad.UP
+[t1] error PROG-3 PIN0_DOWN is not raised: the pin 100 is of 'pad': pad.DOWN, pad.UP
+[t3] error PROG-3 PIN2_DOWN is not raised: the pin 2 is of 'arm'

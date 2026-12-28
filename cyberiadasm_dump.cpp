@@ -999,7 +999,8 @@ static void dumpComponent(const PlatformComponent& c, const QString& indent, con
 						  const QList<ProgramInterface>& programs = QList<ProgramInterface>())
 {
 	for (const PlatformEvent& e: c.events) {
-		os << QString(indent + "event " + owner + e.name + usesText(programs, owner + e.name)).toStdString() << std::endl;
+		const QString pin = e.pin.isEmpty() ? QString() : " pin " + e.pin;
+		os << QString(indent + "event " + owner + e.name + pin + usesText(programs, owner + e.name)).toStdString() << std::endl;
 	}
 	for (const PlatformMethod& m: c.methods) {
 		const QString prefix = owner.isEmpty() && m.object ? c.name + "." : owner;

@@ -85,6 +85,8 @@ struct PlatformParameter {
 struct PlatformEvent {
     QString name;
     QString description;
+    // the number of the pin the event is of, never raised while the pin is a port; empty for none
+    QString pin;
 };
 
 struct PlatformMethod {

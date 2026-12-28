@@ -966,6 +966,14 @@ QString ProjectChecks::eventProblem(const ProgramEvents& events, const QString& 
         return tr("%1: the program has no part '%2'").arg(event, id);
     case ProgramEvents::noEvent:
         return tr("%1: the part '%2' (%3) has no event '%4'").arg(event, id, events.context().instance(id)->type, name);
+    case ProgramEvents::pinTaken: {
+        QString pin;
+        const ContextInstance* port = events.portOf(event, &pin);
+        QStringList own;
+        for (const PlatformEvent& e : port->driver.events) own << port->id + '.' + e.name;
+        const QString message = tr("%1 is not raised: the pin %2 is of '%3'").arg(event, pin, port->id);
+        return own.isEmpty() ? message : message + ": " + own.join(", ");
+    }
     case ProgramEvents::nobody: {
         QString message = tr("%1: nothing of the platform %2 raises the event").arg(event, events.context().platform().id);
         const QString nearest = events.nearest(event);

@@ -26,6 +26,8 @@
     },
     "pins": {
       "optional": true,
+      "signals": {"PIN0_DOWN": {"pin": 100, "description": "the pad P0 is touched"}, "PIN1_DOWN": {"pin": 1},
+                  "PIN2_DOWN": {"pin": 2}, "TONE_DONE": {}},
       "parameters": {"pwmPeriodUs": {"macro": "CYB_PWM_PERIOD_US", "type": "unsigned long", "default": 20000,
                                      "description": "the period of the PWM, us"}}
     }

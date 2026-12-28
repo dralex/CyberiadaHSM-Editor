@@ -34,6 +34,10 @@ platform MicrobitV1 C platform-path 2 platforms/good/MicrobitV1/platform.json
     method hal_print(const char * s)
   module pins
     parameter pwmPeriodUs "unsigned long" default "20000"
+    event PIN0_DOWN pin 100
+    event PIN1_DOWN pin 1
+    event PIN2_DOWN pin 2
+    event TONE_DONE
   driver digital-in software
     parameter pin choices 1|2|8|12|13|14|15|16|100 capability digital
     parameter pull choices CYB_PULL_NONE|CYB_PULL_UP default "CYB_PULL_NONE"

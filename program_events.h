@@ -45,7 +45,9 @@ public:
         noPart,
         noEvent,
         // a plain name of no module, not typed in
-        nobody
+        nobody,
+        // of a pin that is a port of the program
+        pinTaken
     };
 
     // of a platform without a description the aliases and the events typed in are unknown too
@@ -62,6 +64,8 @@ public:
     // a trigger of any event, of one without a handler or without an event
     static bool             isSpecial(const QString& event);
     Raised                  source(const QString& event) const;
+    // the port on the pin the event of a module is of, null for none; pin: its number
+    const ContextInstance*  portOf(const QString& event, QString* pin = nullptr) const;
     // the event of the closest spelling, empty when none is close
     QString                 nearest(const QString& event) const;
     // the nearest of the names to a misspelt one, empty for none near enough
@@ -79,6 +83,8 @@ private:
     NamedValues             m_aliases;
     // a plain event to its module
     QHash<QString, QString> modules;
+    // an event of a pin to its number
+    QHash<QString, QString> pins;
     // an event typed in to the component that lists it
     QHash<QString, QString> listed;
 };
