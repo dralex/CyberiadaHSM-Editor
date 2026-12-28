@@ -167,15 +167,16 @@ static bool valueOf(const RecordEntry& row, int column, const RecordMeaning& mea
     return true;
 }
 
-static void addPoint(PlotSeries* series, const QPointF& point)
+void PlotSeries::add(const QPointF& point)
 {
-    series->lines.last() << point;
-    if (!series->count++) {
-        series->min = series->max = point;
+    if (lines.isEmpty()) lines << QVector<QPointF>();
+    lines.last() << point;
+    if (!count++) {
+        min = max = point;
         return;
     }
-    series->min = QPointF(qMin(series->min.x(), point.x()), qMin(series->min.y(), point.y()));
-    series->max = QPointF(qMax(series->max.x(), point.x()), qMax(series->max.y(), point.y()));
+    min = QPointF(qMin(min.x(), point.x()), qMin(min.y(), point.y()));
+    max = QPointF(qMax(max.x(), point.x()), qMax(max.y(), point.y()));
 }
 
 Plot Plot::make(const QList<PlotSource>& sources, const PlotOptions& options, const DataModel& model)
@@ -205,14 +206,14 @@ Plot Plot::make(const QList<PlotSource>& sources, const PlotOptions& options, co
                 y = options.y.isEmpty() ? -1 : columnOf(t, options.y);
                 if (s.lines.isEmpty() || !s.lines.last().isEmpty()) s.lines << QVector<QPointF>();
             }
-            if (e.kind != RecordEntry::row || table < 0) continue;
+            if (e.kind != RecordEntry::row || table < 0 || (source.table && source.table != table + 1)) continue;
             row++;
             if (y < 0 || (x < 0 && !byRow)) continue;
             const RecordTable& t = source.record->tables().at(table);
             double vx = row, vy = 0;
             if (!valueOf(e, y, t.columns.at(y), plot.y.unit, &vy)) continue;
             if (!byRow && !valueOf(e, x, t.columns.at(x), plot.x.unit, &vx)) continue;
-            addPoint(&s, QPointF(vx, vy));
+            s.add(QPointF(vx, vy));
         }
         if (!s.lines.isEmpty() && s.lines.last().isEmpty()) s.lines.removeLast();
         plot.series << s;

@@ -1,6 +1,6 @@
 # The Data Description and the Records — Format
 
-**Document version:** 0.13 (2026-12-28), the calibration by a law of the ontology specified (stage 9): the points, the calibration file, DATA-20; 0.12 (2026-12-28), the unit `lx`; 0.11 (2026-12-21), the names of the programs implemented: the variables of the formal comments only, the fixes named by their name; 0.10 (2026-12-20), the names of the programs (stage 8g): a described constant is the data's, written into the programs before an action of a platform plugin and kept there; the names the programs have and the data has not listed in the table, bound to a quantity by one cell; the constants in upper case (DATA-2); the fixes of DATA-10 and DATA-11; 0.9 (2026-12-18), the update of the data from the ontology implemented (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.8 (2026-12-18), the same specified; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
+**Document version:** 0.14 (2026-12-28), the calibration implemented; 0.13 (2026-12-28), the calibration by a law of the ontology specified (stage 9): the points, the calibration file, DATA-20; 0.12 (2026-12-28), the unit `lx`; 0.11 (2026-12-21), the names of the programs implemented: the variables of the formal comments only, the fixes named by their name; 0.10 (2026-12-20), the names of the programs (stage 8g): a described constant is the data's, written into the programs before an action of a platform plugin and kept there; the names the programs have and the data has not listed in the table, bound to a quantity by one cell; the constants in upper case (DATA-2); the fixes of DATA-10 and DATA-11; 0.9 (2026-12-18), the update of the data from the ontology implemented (stage 8b): the constants and the variables, Update Data..., DATA-16 to DATA-19; 0.8 (2026-12-18), the same specified; 0.7 (2026-12-18), a data description opens as its table from everywhere; 0.6 (2026-12-17), the Records tab with the plots implemented (stage 7f): the colours
 of the records, the intervals, the batch verb `plot`; 0.5 (2026-12-17), the recordings, the record tab and the checks DATA-14 and
 DATA-15 implemented (stage 7e): the lines of a device exact, the scale of a column, the import; 0.4
 (2026-12-17), the table, the Properties and the batch verbs implemented (stage 7d); 0.3 (2026-12-17), the two tabs of a data description with the table, the
@@ -744,7 +744,7 @@ A build without the formulas (`CYBERIADA_WITH_MATH` off) has the list without th
 
 A calibration finds the quantities of a law from the records and the readings of a reference instrument.
 **The law is the one the ontology writes**, never a model of the editor; the data description keeps no
-formula. Specified (stage 9 of [ARCH.md](ARCH.md)), not implemented yet.
+formula. Implemented (stage 9 of [ARCH.md](ARCH.md)).
 
 ```
  ONTOLOGY   $$U = k N + b$$ ─────────────────┐
@@ -756,27 +756,29 @@ formula. Specified (stage 9 of [ARCH.md](ARCH.md)), not implemented yet.
 
 ```
 ┌ Calibration ─────────────────────────────────────────────────────────────────────────────┐
-│ Law  [U = k N + b · Шкала прибора ▾]        Find  ☑ k  ☑ b                               │
-│ Record [volts 12-13 10:12:03 ▾]                                                          │
-│  N │              ▓▓▓▓▓                    │  U │            ∙                           │
-│    │       ▓▓▓▓▓ ─                         │    │       ∙                                │
-│    │ ▓▓▓▓ ─                                │    │  ∙                                     │
+│ Law    [U = k N + b · Шкала прибора                        ▾]   Find  ☑ k  ☑ b           │
+│ Record [volts 12-13 10:12:03                               ▾]                            │
+│  N │              ▓▓▓▓▓                    │  U │            ∙ ─ the law                 │
+│    │       ▓▓▓▓▓ ─                         │    │       ∙        ∙ the points            │
+│    │ ▓▓▓▓ ─                                │    │  ∙             ▲ the checks            │
 │    └────────────────────────► row          │    └────────────────► N                     │
-│                         [Add Point]        │  deviations  ▁ ▂ ▁                          │
+│ Rows [230] – [270]  N = 676.0 ± 0.3                      [Add Point] [Remove Point]      │
 │     Record                 Rows      N              U, mV     Deviation, mV              │
 │  ☑  volts 12-13 10:12:03   1-40      0.0 ± 0.0      1         0.7                        │
 │  ☑  volts 12-13 10:12:03   55-90     160.4 ± 0.1    783       -0.5                       │
 │  ☑  volts 12-13 10:12:03   110-150   320.2 ± 0.2    1563      -0.7                       │
 │  ☑  volts 12-13 10:12:03   170-210   641.1 ± 0.2    3131      0.5                        │
 │  ☐  volts 12-13 10:12:03   230-270   676.0 ± 0.3    3303      2.1                        │
-│  ☑  k    4.883 -> 4.8826 ± 0.0018 mV                                                     │
-│  ☑  b    0 -> 0.30 ± 0.65 mV                                                             │
-│                                                                [Cancel]  [Apply]         │
+│     Quantity   Now         Found                                                         │
+│  ☑  k          4.883 mV    4.8826 ± 0.0018 mV                                            │
+│  ☑  b          0 mV        0.30 ± 0.65 mV                                                │
+│ the uncertainty is without the error of the reference instrument                         │
+│                                                                  [Cancel]  [Apply]       │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-It opens by *Calibrate...* of the Records tab, with the ticked records, and of the menu of a `measured`
-quantity in the table, with the laws that have the quantity. When the `source` of the quantity is a calibration
+It opens by *Calibrate...* of the Records tab, at the first ticked record, and of the menu of a `measured`
+quantity in the table, with the laws that can find the quantity. When the `source` of the quantity is a calibration
 file, its law and its points are there, to be continued.
 
 ### The law
@@ -794,7 +796,7 @@ file, its law and its points are there, to be continued.
 |---|---|
 | on the left | the reference, typed in for each point |
 | `observed` | the mean of its column over the rows of the point |
-| ticked in *Find* | found; the `measured` ones are offered, at first those of the quantity it opened with, else all the law can find |
+| ticked in *Find* | found; the `measured` ones are offered, at first all of them when the law is linear in all together, else the quantity the window opened with, else the first one |
 | another one with a value | known, from the data description, `from` included |
 | another one | the law cannot be used: the reason names it |
 
@@ -805,7 +807,7 @@ file, its law and its points are there, to be continued.
 
 ### The points
 
-* A drag over the plot of the record selects a stretch of rows of one table while the input was steady;
+* A drag over the plot of the record, or its first and last row typed in, selects a stretch of rows of one table while the input was steady;
   *Add Point* makes it a point. One record may give all of them. With several observed quantities in the law the
   stretch gives the mean of each.
 * A point keeps the mean, the standard deviation and the number of the rows; the table shows the mean with its
@@ -860,7 +862,7 @@ file, its law and its points are there, to be continued.
 
 | Batch verb or option | Effect |
 |---|---|
-| `calibrate law=<tex> [find=<id>,...] <record>:<from>-<to>=<reference>[:check] ...` | the window filled and applied; refused with the reason of the window |
+| `calibrate law=<tex> [find=<id>,...] <record>:[<table>.]<from>-<to>=<reference>[:check] ...` | the window filled and applied, for the table of the active tab, else the first data description; `law=` is the whole formula, quoted, or its left symbol when one usable law has it; the first table when none is given; refused with the reason of the window |
 | `--dump-calibration` | `== calibration`: the laws with the reasons of the grey ones, then of the last `calibrate` the points with their deviations and the result |
 
 ## Open questions

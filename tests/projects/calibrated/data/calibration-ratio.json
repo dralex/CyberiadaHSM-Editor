@@ -1,0 +1,26 @@
+{
+    "format": "Cyberiada-Calibration-0.1",
+    "data": "../data.json",
+    "law": {
+        "tex": "V = m (k N + b)",
+        "ontology": "../docs/laws.md#the-laws"
+    },
+    "reference": "U",
+    "points": [],
+    "known": {
+        "k": 4.8826,
+        "b": 0.5
+    },
+    "found": {
+        "m": {
+            "value": 3.21,
+            "unit": "1"
+        }
+    },
+    "units": {
+        "V": "V",
+        "N": "1",
+        "k": "mV",
+        "b": "mV"
+    }
+}

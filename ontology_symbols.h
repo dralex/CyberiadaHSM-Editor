@@ -74,6 +74,17 @@ struct OntologySymbol {
     bool                 law = false;
 };
 
+// $U = k N + b$: a formula with one symbol on its left and others on its right
+struct OntologyLaw {
+    // the whole formula and its right side, as written
+    QString       tex;
+    QString       right;
+    QString       symbol;
+    OntologyPlace place;
+
+    QString       key() const;
+};
+
 // a difference between the pages and a data description
 struct OntologyRow {
     enum Change { section, value, symbol, gone, added };
@@ -130,6 +141,8 @@ public:
     void                  clear();
     // in the order of the pages
     const QList<OntologySymbol>& symbols();
+    // in the order of the pages, each once
+    const QList<OntologyLaw>& laws();
     Link                  link(const QString& description, const DataQuantity& quantity);
 
     // the symbols that no quantity has; none while a description cannot be read
@@ -174,6 +187,7 @@ private:
     ProjectFiles&         files;
     QHash<QString, Page>  pages;
     QList<OntologySymbol> m_symbols;
+    QList<OntologyLaw>    m_laws;
     bool                  m_read = false;
 };
 

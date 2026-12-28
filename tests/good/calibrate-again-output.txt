@@ -1,0 +1,89 @@
+== tabs
+count: 2
+0 CYBERIADA.md markdown
+1 data.json* data active
+== calibration
+law U = k N + b (docs/scale.md#the-straight-line): U from N, finds k, b of k, b
+law U_{in} = m \left(k N + b\right) (docs/scale.md#the-straight-line): Uin from N, finds m of m, k, b
+[-] law m = \frac{R_1 + R_2}{R_2} (docs/scale.md#the-straight-line): R_1 is no quantity
+law U = U_0 e^{-t/\tau} (docs/scale.md#not-for-a-calibration): U from t, finds U0 of U0, tau
+[-] law q = C U (docs/scale.md#not-for-a-calibration): q is no quantity
+[-] law U = \int k\, dN (docs/scale.md#not-for-a-calibration): \int k\, dN is not read
+[-] law P = U^2 / R_2 (docs/scale.md#not-for-a-calibration): U is computed by the programs: it has no value
+calibration: U = k N + b
+known b = 0 mV
+[x] volts-2026-12-13-101203 1.1-8: N = 159.625 +- 0.263052 of 8, U = 783 mV, deviation 2.179
+[x] volts-2026-12-13-101203 1.11-18: N = 319.75 +- 0.313392 of 8, U = 1563 mV, deviation -1.0878
+k = 4.8916 ± 0.0068 mV
+note: not checked: untick a point to check the law by it
+note: the uncertainty is without the error of the reference instrument
+== data
+file: data.json
+modified: yes
+error: none
+N | N | The reading |  | 1 | observed
+  range |  | 0 ... 1023
+  source |  | (–)
+  ontology |  | (–)
+  N | column |  |  | (1)
+  (+ new code name)
+t | t | The time |  | s | observed
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  t_ms | column |  |  | ms
+  (+ new code name)
+U | U | The voltage |  | mV | derived
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+Uin | U_{in} | The input |  | V | derived
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+k | k | The step | 4.8916 ± 0.0068 | mV | measured
+  range |  | (–)
+  source |  | data/calibration-U-2026-01-01-000000-2.json
+  ontology |  | (–)
+  (+ new code name)
+b | b | The offset | 0 | mV | measured
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+m | m | The ratio | 3.2 | 1 | measured
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+U0 | U_0 | The start | 5 | V | measured
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+tau | \tau | The fall | 1.5 | s | measured
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+P | P | The power |  | mW | derived
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+R2 | R_2 | The low arm | 10 | kOhm | measured
+  range |  | (–)
+  source |  | (–)
+  ontology |  | (–)
+  (+ new code name)
+(+ new quantity)
+== properties
+Format | Cyberiada-Data-0.1
+Stores
+  local | (default)
+    Driver | csv
+    Path | data
+    Records | 2
+  (+ new store)

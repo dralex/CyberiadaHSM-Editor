@@ -71,6 +71,8 @@ struct NewProject;
 class QComboBox;
 class ImplicitBar;
 class ProjectFiles;
+class Calibration;
+class CalibrationSource;
 class ProjectService;
 class ProjectView;
 struct OntologyRow;
@@ -300,6 +302,17 @@ public:
     QList<OntologyRow>      ontologyRows(QString* notice = nullptr) const;
     // the rows written into the tables of their descriptions, opened when needed and left unsaved
     bool                    applyOntology(const QList<OntologyRow>& rows, QString* error);
+    // what Calibrate... works with (EDIT-DATA-18): the active table, else the first data description
+    // of the project; null with the reason
+    QSharedPointer<CalibrationSource> calibrationSource(QString* error) const;
+    // a new calibration file, then the quantities as one undo step of the table, opened when needed
+    // and left unsaved
+    bool                    applyCalibration(const CalibrationSource& source, const Calibration& calibration,
+                                             const QStringList& ids, QString* error);
+    // Calibrate... of a quantity of the table or of a record, either empty
+    void                    calibrate(const QString& quantity, const QString& record);
+    // the one applied last; null for none
+    QSharedPointer<Calibration> calibration() const { return m_calibration; }
     // what a recording of the program finds in the project (EDIT-DATA-3); the status is read
     RecordOptions           recordOptions(const QString& program);
     // Record Measurements...: false with the reason when it cannot start, else it ends with
@@ -816,6 +829,7 @@ private:
     QAction*                actionUpdateData = nullptr;
     QAction*                actionSyncConfiguration = nullptr;
     QAction*                actionRecords = nullptr;
+    QSharedPointer<Calibration> m_calibration;
     QAction*                actionRecordMeasurements = nullptr;
     // the implicit view of a program (smeditor_window_implicit.cpp)
     struct ActiveProgram;

@@ -25,6 +25,7 @@
 #include <QHeaderView>
 #include <QPushButton>
 #include <QLabel>
+#include <QMenu>
 #include <QTextBlock>
 #include <QUndoStack>
 #include <QVBoxLayout>
@@ -86,6 +87,8 @@ DataDocument::DataDocument(TextDocument* text, const ContextReader& reader, QObj
         if (m_view->isVisible()) m_data->refresh();
     });
     connect(m_view, &DataView::stateChanged, this, &DataDocument::viewChanged);
+    m_view->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_view, &QWidget::customContextMenuRequested, this, &DataDocument::showMenu);
     connect(m_view, &DataView::programActivated, this, &DataDocument::programActivated);
     connect(m_bar, &DataErrorBar::showRequested, this, &DataDocument::showErrorRequested);
     descriptionChanged();
@@ -236,6 +239,25 @@ void DataDocument::setMarks(const QList<DataMark>& marks)
         text += (text.isEmpty() ? QString() : QString("\n")) + m.message;
     }
     m_table->setMarks(places);
+}
+
+QString DataDocument::measuredAt(const QModelIndex& index) const
+{
+    QModelIndex at = index;
+    while (at.parent().isValid()) at = at.parent();
+    const DataRow* row = at.isValid() ? m_table->row(at) : nullptr;
+    const DataQuantity* q = row && row->kind == DataTableModel::rowQuantity ? m_data->model().quantity(row->key) : nullptr;
+    return q && q->kind == DATA_KIND_MEASURED ? q->id : QString();
+}
+
+void DataDocument::showMenu(const QPoint& position)
+{
+    const QString quantity = measuredAt(m_view->indexAt(position));
+    if (quantity.isEmpty()) return;
+    QMenu menu(m_view);
+    QAction* calibrate = menu.addAction(tr("Calibrate..."));
+    calibrate->setEnabled(isEditable());
+    if (menu.exec(m_view->viewport()->mapToGlobal(position)) == calibrate) emit calibrateRequested(quantity);
 }
 
 bool DataDocument::canRemove() const

@@ -1,0 +1,2 @@
+# U is computed: P = U^2 / R_2 has no value for it
+calibrate "law=P = U^2 / R_2" volts-2026-12-13-101203:1-8=3

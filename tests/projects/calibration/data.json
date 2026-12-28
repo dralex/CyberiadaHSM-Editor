@@ -1,0 +1,20 @@
+{
+    "format": "Cyberiada-Data-0.1",
+    "quantities": {
+        "N": {"title": "The reading", "tex": "N", "unit": "1", "kind": "observed", "range": [0, 1023]},
+        "t": {"title": "The time", "tex": "t", "unit": "s", "kind": "observed"},
+        "U": {"title": "The voltage", "tex": "U", "unit": "mV", "kind": "derived"},
+        "Uin": {"title": "The input", "tex": "U_{in}", "unit": "V", "kind": "derived"},
+        "k": {"title": "The step", "tex": "k", "unit": "mV", "kind": "measured", "value": 4.9},
+        "b": {"title": "The offset", "tex": "b", "unit": "mV", "kind": "measured", "value": 0},
+        "m": {"title": "The ratio", "tex": "m", "unit": "1", "kind": "measured", "value": 3.2},
+        "U0": {"title": "The start", "tex": "U_0", "unit": "V", "kind": "measured", "value": 5},
+        "tau": {"title": "The fall", "tex": "\\tau", "unit": "s", "kind": "measured", "value": 1.5},
+        "P": {"title": "The power", "tex": "P", "unit": "mW", "kind": "derived"},
+        "R2": {"title": "The low arm", "tex": "R_2", "unit": "kOhm", "kind": "measured", "value": 10}
+    },
+    "code": {
+        "t_ms": {"quantity": "t", "role": "column", "unit": "ms"},
+        "N": {"quantity": "N", "role": "column"}
+    }
+}

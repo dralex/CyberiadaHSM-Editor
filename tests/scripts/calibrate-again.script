@@ -1,0 +1,3 @@
+# a file of its own for each calibration, one quantity of two
+calibrate "law=U = k N + b" find=k volts-2026-12-13-101203:1-8=783
+calibrate "law=U = k N + b" find=k volts-2026-12-13-101203:1-8=783 volts-2026-12-13-101203:11-18=1563

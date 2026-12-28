@@ -79,6 +79,9 @@ RecordsDocument::RecordsDocument(const QString& projectFile, QObject* parent):
     m_draw->addItems(QStringList() << tr("lines") << tr("points") << tr("histogram"));
     m_fit = new QPushButton(tr("Fit"), right);
     m_fit->setToolTip(tr("Show everything (a double click of the plot)"));
+    m_calibrate = new QPushButton(tr("Calibrate..."), right);
+    m_calibrate->setObjectName("recordCalibrate");
+    m_calibrate->setToolTip(tr("Find the quantities of a law of the ontology by a reference instrument"));
     for (QComboBox* box : { m_x, m_y }) box->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     QHBoxLayout* controls = new QHBoxLayout;
     controls->addWidget(new QLabel(tr("X"), right));
@@ -88,6 +91,7 @@ RecordsDocument::RecordsDocument(const QString& projectFile, QObject* parent):
     controls->addWidget(m_draw);
     controls->addWidget(m_fit);
     controls->addStretch();
+    controls->addWidget(m_calibrate);
     QVBoxLayout* column = new QVBoxLayout(right);
     column->addWidget(m_plotView, 1);
     column->addLayout(controls);
@@ -115,6 +119,10 @@ RecordsDocument::RecordsDocument(const QString& projectFile, QObject* parent):
         connect(box, static_cast<void (QComboBox::*)(int)>(&QComboBox::activated), this, &RecordsDocument::axisChosen);
     }
     connect(m_fit, &QPushButton::clicked, m_plotView, &RecordPlot::fit);
+    connect(m_calibrate, &QPushButton::clicked, this, [this]() {
+        const QList<PlotSource> drawn = m_list->drawn();
+        emit calibrateRequested(drawn.isEmpty() ? QString() : drawn.first().id);
+    });
     updatePlot();
 }
 

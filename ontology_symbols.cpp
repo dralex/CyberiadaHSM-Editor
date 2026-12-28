@@ -128,6 +128,11 @@ QString OntologyRow::changeText() const
     return QString();
 }
 
+QString OntologyLaw::key() const
+{
+    return texSymbolKey(tex);
+}
+
 QString OntologyRow::sectionText() const
 {
     return place.heading.isEmpty() ? QFileInfo(place.file).fileName() : place.heading;
@@ -152,6 +157,7 @@ void OntologySymbols::clear()
 {
     pages.clear();
     m_symbols.clear();
+    m_laws.clear();
     m_read = false;
 }
 
@@ -209,7 +215,14 @@ const QList<OntologySymbol>& OntologySymbols::symbols()
                 }
             } else {
                 const TexEquation equation = texEquation(f.tex);
-                if (equation.law) laws << texSymbolKey(equation.symbol);
+                if (equation.law) {
+                    laws << texSymbolKey(equation.symbol);
+                    const QString tex = f.tex.left(f.tex.size() - texTail(f.tex));
+                    const OntologyLaw law{tex.trimmed(), tex.mid(equation.right).trimmed(), equation.symbol, placeOf(page, f)};
+                    if (std::none_of(m_laws.begin(), m_laws.end(), [&law](const OntologyLaw& l) { return l.key() == law.key(); })) {
+                        m_laws << law;
+                    }
+                }
                 if (equation.number.isEmpty()) continue;
                 tex = equation.symbol;
                 value = number(equation.number);
@@ -233,6 +246,12 @@ const QList<OntologySymbol>& OntologySymbols::symbols()
     }
     for (OntologySymbol& s : m_symbols) s.law = laws.contains(s.key);
     return m_symbols;
+}
+
+const QList<OntologyLaw>& OntologySymbols::laws()
+{
+    symbols();
+    return m_laws;
 }
 
 const OntologySymbol* OntologySymbols::symbol(const QString& key)

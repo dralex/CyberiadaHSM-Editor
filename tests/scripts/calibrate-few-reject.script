@@ -1,0 +1,2 @@
+# a check is no point of the fit
+calibrate "law=U = k N + b" volts-2026-12-13-101203:1-8=783 volts-2026-12-13-101203:11-18=1563:check

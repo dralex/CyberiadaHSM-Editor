@@ -142,6 +142,8 @@ private:
     void                dataConstant(const ProjectDataFile& description, const DataCode& code, const DataQuantity& quantity);
     void                dataVariable(const ProjectDataFile& description, const DataCode& code, const DataQuantity& quantity);
     bool                dataFits(const ProjectDataFile& description, const DataCode& code, double value);
+    // DATA-20
+    void                dataCalibration(const ProjectDataFile& description, const DataQuantity& q);
     void                dataOntology(const ProjectDataFile& description, const DataQuantity& quantity);
     // DATA-17 and 19 of one description
     void                dataPages(const ProjectDataFile& description);

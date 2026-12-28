@@ -25,11 +25,13 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QStringList>
 
 #include "batch_plugin.h"
 #include "batch_project.h"
 #include "batch_session.h"
+#include "calibration.h"
 #include "cyberiadasm_editor_document.h"
 #include "ontology_symbols.h"
 #include "plugin_runner.h"
@@ -44,7 +46,7 @@
 
 bool isProjectVerb(const QString& cmd)
 {
-	return cmd == "project" || cmd == "plot";
+	return cmd == "project" || cmd == "plot" || cmd == "calibrate";
 }
 
 // project new <dir> [title=...] [platform=<id>] [board=<type>] [without=<part>,...]
@@ -298,11 +300,63 @@ static bool runPlot(CyberiadaSMEditorWindow* win, const QStringList& items, QStr
 	return doc->setOptions(options, error);
 }
 
+// calibrate law=<tex> [find=<id>,...] <record>:[<table>.]<from>-<to>=<reference>[:check] ...
+static bool runCalibrate(CyberiadaSMEditorWindow* win, const QStringList& items, QString* error)
+{
+	const QSharedPointer<CalibrationSource> source = win->calibrationSource(error);
+	if (!source) return false;
+	static const QRegularExpression pointForm("\\A(.+):(?:(\\d+)\\.)?(\\d+)-(\\d+)=([^:]+)(:check)?\\z");
+	int law = -1;
+	QStringList found;
+	QList<CalibrationPoint> points;
+	for (const QString& item : items) {
+		const QString value = item.mid(item.indexOf('=') + 1);
+		const QRegularExpressionMatch m = pointForm.match(item);
+		if (item.startsWith("law=")) {
+			law = source->law(value);
+			if (law < 0) { *error = "the ontology has no such law, or several: " + value; return false; }
+		} else if (item.startsWith("find=")) {
+			found = value.split(',');
+		} else if (m.hasMatch()) {
+			CalibrationPoint p;
+			p.record = m.captured(1);
+			if (!m.captured(2).isEmpty()) p.table = m.captured(2).toInt();
+			p.from = m.captured(3).toInt();
+			p.to = m.captured(4).toInt();
+			p.used = m.captured(6).isEmpty();
+			p.hasReference = Record::number(m.captured(5), &p.reference);
+			if (!p.hasReference) { *error = "not a number: " + m.captured(5); return false; }
+			points << p;
+		} else {
+			*error = "calibrate takes law=, find= and <record>:[<table>.]<from>-<to>=<reference>[:check], not " + item;
+			return false;
+		}
+	}
+	if (law < 0) { *error = "calibrate needs law="; return false; }
+	Calibration calibration(source->laws().at(law), source->description().model);
+	if (!calibration.law.problem.isEmpty()) { *error = calibration.law.problem; return false; }
+	if (!found.isEmpty()) {
+		for (const QString& id : found) {
+			if (calibration.law.measured.contains(id)) continue;
+			*error = "the law has no measured quantity " + id;
+			return false;
+		}
+		calibration.found = found;
+	}
+	for (CalibrationPoint& p : points) {
+		if (!source->measure(calibration.law, &p, error)) return false;
+	}
+	calibration.points = points;
+	if (!calibration.fit()) { *error = calibration.problem(); return false; }
+	return win->applyCalibration(*source, calibration, calibration.found, error);
+}
+
 bool runProjectVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* error)
 {
 	QStringList items;
 	if (!splitPluginItems(line, &items, error)) return false;
 	if (items.value(0) == "plot") return runPlot(win, items.mid(1), error);
+	if (items.value(0) == "calibrate") return runCalibrate(win, items.mid(1), error);
 	QString verb = items.value(1);
 	if (verb == "open") {
 		if (items.size() != 3) { *error = "project open needs a folder or a CYBERIADA.md"; return false; }

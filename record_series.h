@@ -73,6 +73,8 @@ struct PlotSource {
     // the number of its colour
     int           color = 0;
     const Record* record = nullptr;
+    // the only one drawn, from 1; 0 for all
+    int           table = 0;
 };
 
 // the points of a record
@@ -82,6 +84,8 @@ struct PlotSeries {
     int                     color = 0;
     // a line per table
     QList<QVector<QPointF>> lines;
+    // drawn as points whatever the plot is
+    bool                    isPoints = false;
     int                     count = 0;
     QPointF                 min;
     QPointF                 max;
@@ -91,6 +95,7 @@ struct PlotSeries {
     // of the sample; 0 for less than two values
     double                  deviation = 0;
 
+    void                    add(const QPointF& point);
     // "n = 380, mean 306.8, sd 1.2"
     QString                 statistics() const;
 };

@@ -1,0 +1,2 @@
+# the ratio with k and b known, V and mV together, a row of the second table of a record
+calibrate law=U_{in} volts-2026-12-13-101203:1-8=2.5 local/volts-2026-12-14-090000:2.9-16=4,7

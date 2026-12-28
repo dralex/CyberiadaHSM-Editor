@@ -1,0 +1,4 @@
+# the line by three points, the fourth checks it; one undo step, the check of the project agrees
+calibrate "law=U = k N + b" volts-2026-12-13-101203:1-8=783 volts-2026-12-13-101203:11-18=1563 volts-2026-12-13-101203:21-28=3131 volts-2026-12-13-101203:30-37=3303:check
+undo
+redo

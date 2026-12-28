@@ -35,6 +35,7 @@
 #include "records_document.h"
 #include "smeditor_window.h"
 #include "sync_engine.h"
+#include "calibration.h"
 #include "cyberiadasm_dump.h"
 #include "data_properties_view.h"
 #include "data_stores_model.h"
@@ -176,6 +177,13 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 		std::cout << "== project" << std::endl;
 		win.updateProject();
 		dumpProject(win.project(), win.syncRows(), std::cout);
+	}
+	if (options.dumpCalibration) {
+		QString calibration_error;
+		const QSharedPointer<CalibrationSource> source = win.calibrationSource(&calibration_error);
+		std::cout << "== calibration" << std::endl;
+		if (source) dumpCalibration(*source, win.calibration().data(), std::cout);
+		else std::cout << calibration_error.toStdString() << std::endl;
 	}
 	if (options.dumpRepository) {
 		std::cout << "== repository" << std::endl;

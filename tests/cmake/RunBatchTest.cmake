@@ -4,7 +4,7 @@
 # TEXT shows the text elements, DUMP_TEXT dumps their font and layout and
 # DUMP_STACK dumps the undo stack, DUMP_TABS adds the tab line to the dump,
 # DUMP_OUTLINE dumps the outline of the active Markdown tab, DUMP_QUANTITIES its framed quantities,
-# DUMP_RECORD the record of the active one;
+# DUMP_RECORD the record of the active one, DUMP_CALIBRATION the laws and the last calibration;
 # the plugin cases: PLUGIN_PATH and PLUGIN_PARAMS ('|'-separated), PLUGIN,
 # LIST_PLUGINS, DUMP_PLUGIN, DUMP_SESSION and SESSION_SCRIPT (a plugin session),
 # NO_DUMP (stdout without --dump), CLEAN_DIR (a fresh
@@ -229,6 +229,9 @@ if(DEFINED DUMP_QUANTITIES)
 endif()
 if(DEFINED DUMP_REPOSITORY)
   list(APPEND _args --dump-repository)
+endif()
+if(DEFINED DUMP_CALIBRATION)
+  list(APPEND _args --dump-calibration)
 endif()
 if(DEFINED DUMP_RECORD)
   list(APPEND _args --dump-record)

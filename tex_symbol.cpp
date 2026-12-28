@@ -62,6 +62,7 @@ const char* const MICRO = "\\mu";
 const char* const MICRO_SIGN = u8"\u00B5";
 const char* const PERCENT = "\\%";
 // what stands between a number and its unit, or between its digits
+const char* const SENTENCE_ENDS = ".,;";
 const char* const SPACES[] = { "\\,", "\\;", "\\:", "\\!", "\\ ", "\\quad", "~" };
 
 // a command or a character, the spaces left out
@@ -257,6 +258,7 @@ TexEquation texEquation(const QString& formula)
     const int end = symbolEnd(list, 0);
     if (end == 0 || end >= list.size() || list.at(end).text != EQUALS) return result;
     result.symbol = written(formula, list, 0, end);
+    result.right = list.at(end).end;
 
     int i = end + 1;
     QString number;
@@ -283,6 +285,31 @@ TexEquation texEquation(const QString& formula)
         i = isWordCommand(list.at(i).text) ? argumentEnd(list, i) : i + 1;
     }
     return result;
+}
+
+QVector<TexItem> texItems(const QString& formula)
+{
+    QVector<TexItem> items;
+    const Tokens list = tokens(formula);
+    for (int i = 0; i < list.size();) {
+        const int end = qMax(symbolEnd(list, i), i + 1);
+        const bool symbol = symbolEnd(list, i) > i;
+        QStringList texts;
+        for (int k = i; k < end; k++) texts << list.at(k).text;
+        if (!isOneOf(texts.first(), SPACES)) {
+            items << TexItem{texts.join(' '), written(formula, list, i, end), symbol, list.at(i).from, list.at(end - 1).to};
+        }
+        i = end;
+    }
+    return items;
+}
+
+int texTail(const QString& formula)
+{
+    int end = formula.size();
+    while (end && (formula.at(end - 1).isSpace() || QString(SENTENCE_ENDS).contains(formula.at(end - 1)))) end--;
+    // the space of a command "\\," is a part of it
+    return end && formula.at(end - 1) == '\\' ? 0 : formula.size() - end;
 }
 
 QString texSymbolName(const QString& symbol)

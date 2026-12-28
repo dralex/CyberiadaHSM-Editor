@@ -31,6 +31,7 @@
 #include <QImage>
 #include <QLabel>
 #include <QLineF>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QStackedLayout>
 #include <QSvgGenerator>
@@ -44,6 +45,7 @@
 #include "jkqtplotter/jkqtplotter.h"
 #include "jkqtplotter/graphs/jkqtplines.h"
 #include "jkqtplotter/graphs/jkqtpspecialline.h"
+#include "jkqtplotter/graphs/jkqtprange.h"
 #endif
 
 namespace {
@@ -137,6 +139,9 @@ const double LINE_WIDTH = 1.5;
 const double POINT_SIZE = 4.5;
 // the light fill of a histogram lets the others be seen through it
 const double FILL_ALPHA = 0.12;
+// of a stretch, of the current one
+const double STRETCH_ALPHA = 0.15;
+const double CURRENT_ALPHA = 0.35;
 // the resolution the sizes are told for
 const int SCREEN_DPI = 96;
 const double METERS_PER_INCH = 0.0254;
@@ -226,8 +231,8 @@ void addLines(JKQTBasePlotter* plotter, const Plot& plot, const PlotSeries& seri
         graph->setColor(color);
         graph->setLineWidth(LINE_WIDTH);
         // a line of one point is not seen
-        const bool points = plot.options.draw == PlotOptions::points || line.size() == 1;
-        graph->setDrawLine(plot.options.draw == PlotOptions::lines);
+        const bool points = series.isPoints || plot.options.draw == PlotOptions::points || line.size() == 1;
+        graph->setDrawLine(!series.isPoints && plot.options.draw == PlotOptions::lines);
         graph->setSymbolType(points ? SYMBOLS[series.color % RECORD_COLORS] : JKQTPNoSymbol);
         graph->setSymbolSize(POINT_SIZE);
         graph->setSymbolFillColor(color);
@@ -261,6 +266,19 @@ void addHistogram(JKQTBasePlotter* plotter, const Plot& plot, const PlotSeries& 
     graph->setFillColor(color, FILL_ALPHA);
     graph->setTitle(plain(series.name + ": " + series.statistics()));
     plotter->addGraph(graph);
+}
+
+void addStretch(JKQTBasePlotter* plotter, const RecordPlot::Stretch& stretch, const QColor& color, double alpha)
+{
+    if (stretch.first >= stretch.second) return;
+    JKQTPVerticalRange* range = new JKQTPVerticalRange(plotter);
+    range->setRangeMin(stretch.first);
+    range->setRangeMax(stretch.second);
+    range->setPlotCenterLine(false);
+    range->setPlotRangeLines(false);
+    range->setColor(color);
+    range->setFillColor(color, alpha);
+    plotter->addGraph(range);
 }
 
 void fill(JKQTBasePlotter* plotter, const Plot& plot, const Look& look, const QFont& font)
@@ -316,6 +334,7 @@ RecordPlot::RecordPlot(QWidget* parent): QWidget(parent)
     m_view->setContextMenuMode(jkqtpcmmNoContextMenu);
     m_view->clearAllRegisteredMouseDoubleClickActions();
     m_view->registerMouseDragAction(Qt::RightButton, Qt::NoModifier, jkqtpmdaPanPlotOnMove);
+    m_view->installEventFilter(this);
     connect(m_view, &JKQTPlotter::plotMouseMove, this, &RecordPlot::showText);
     connect(m_view, &JKQTPlotter::plotMouseDoubleClicked, this, &RecordPlot::fit);
     m_pages->addWidget(m_view);
@@ -326,6 +345,12 @@ RecordPlot::RecordPlot(QWidget* parent): QWidget(parent)
 bool RecordPlot::isDark() const
 {
     return palette().color(QPalette::Base).lightness() < palette().color(QPalette::Text).lightness();
+}
+
+void RecordPlot::setEmptyText(const QString& text)
+{
+    m_empty = text;
+    draw();
 }
 
 void RecordPlot::setPlot(const Plot& plot)
@@ -348,7 +373,7 @@ void RecordPlot::draw()
         return;
     }
     if (m_plot.isEmpty()) {
-        m_text->setText(m_plot.series.isEmpty() ? tr("Tick a record to draw it")
+        m_text->setText(!m_empty.isEmpty() ? m_empty : m_plot.series.isEmpty() ? tr("Tick a record to draw it")
                                                 : tr("The ticked records have no values of these axes"));
         m_pages->setCurrentWidget(m_text);
         return;
@@ -357,9 +382,46 @@ void RecordPlot::draw()
     m_pages->setCurrentWidget(m_view);
     m_view->setPlotUpdateEnabled(false);
     fill(m_view->getPlotter(), m_plot, lookOf(isDark(), palette().color(QPalette::Base)), font());
+    const QColor marked = palette().color(QPalette::Highlight);
+    for (const Stretch& s : m_stretches) addStretch(m_view->getPlotter(), s, marked, STRETCH_ALPHA);
+    addStretch(m_view->getPlotter(), m_current, marked, CURRENT_ALPHA);
     m_view->setPlotUpdateEnabled(true);
     m_view->redrawPlot();
 #endif
+}
+
+void RecordPlot::setStretches(const QList<Stretch>& stretches, const Stretch& current)
+{
+    if (m_stretches == stretches && m_current == current) return;
+    m_stretches = stretches;
+    m_current = current;
+    if (m_plot.isEmpty()) return;
+    const QRectF shown = range();
+    draw();
+    setRange(shown);
+}
+
+bool RecordPlot::eventFilter(QObject* object, QEvent* event)
+{
+#ifdef CYBERIADA_WITH_MATH
+    const bool pressed = event->type() == QEvent::MouseButtonPress, moved = event->type() == QEvent::MouseMove,
+               released = event->type() == QEvent::MouseButtonRelease;
+    if (object == m_view && m_selecting && (pressed || moved || released)) {
+        const QMouseEvent* mouse = static_cast<QMouseEvent*>(event);
+        const double x = m_view->getXAxis()->p2x(mouse->localPos().x());
+        if (pressed && mouse->button() == Qt::LeftButton) {
+            m_dragging = true;
+            m_start = x;
+            return true;
+        }
+        if (m_dragging && (moved || mouse->button() == Qt::LeftButton)) {
+            m_dragging = !released;
+            if (x != m_start) emit stretchDragged(qMin(x, m_start), qMax(x, m_start));
+            return true;
+        }
+    }
+#endif
+    return QWidget::eventFilter(object, event);
 }
 
 QRectF RecordPlot::range() const

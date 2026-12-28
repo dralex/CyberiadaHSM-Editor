@@ -80,6 +80,7 @@ struct BatchOptions {
 	bool dumpContext = false;
 	bool dumpProject = false;
 	bool dumpRecord = false;
+	bool dumpCalibration = false;
 	// the repository of the active tab and the History dock (EDIT-GIT-22)
 	bool dumpRepository = false;
 	bool dumpHistory = false;

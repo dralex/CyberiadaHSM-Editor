@@ -108,6 +108,8 @@ int main(int argc, char *argv[])
 	parser.addOption(dumpProjectOption);
 	QCommandLineOption dumpRecordOption("dump-record", "Dump the record of the active tab: its header, its tables with the quantities of the columns, its findings; of a Records tab the list and the plot.");
 	parser.addOption(dumpRecordOption);
+	QCommandLineOption dumpCalibrationOption("dump-calibration", "Dump the laws of the ontology a calibration may use with the reasons of the others, then the calibration applied last: its points and its result.");
+	parser.addOption(dumpCalibrationOption);
 	QCommandLineOption dumpRepositoryOption("dump-repository", "Dump the git repository of the active tab: the branch and the files with their status.");
 	parser.addOption(dumpRepositoryOption);
 	QCommandLineOption dumpHistoryOption("dump-history", "Dump the History dock: the commits of the file or the repository asked.");
@@ -277,6 +279,7 @@ int main(int argc, char *argv[])
 			options.dumpContext = parser.isSet(dumpContextOption);
 			options.dumpProject = parser.isSet(dumpProjectOption);
 			options.dumpRecord = parser.isSet(dumpRecordOption);
+			options.dumpCalibration = parser.isSet(dumpCalibrationOption);
 			options.dumpRepository = parser.isSet(dumpRepositoryOption);
 			options.dumpHistory = parser.isSet(dumpHistoryOption);
 			options.plugin = parser.value(pluginOption);

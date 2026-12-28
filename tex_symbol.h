@@ -45,6 +45,19 @@ struct TexEquation {
     QString unit;
     // the right side has other symbols
     bool    law = false;
+    // of the formula, where the right side begins
+    int     right = 0;
+};
+
+// a piece of a formula: a whole symbol, else a command or a character; the spaces left out
+struct TexItem {
+    // as written; of a symbol as it is compared
+    QString text;
+    QString written;
+    bool    symbol;
+    // with the braces it is alone in
+    int     begin;
+    int     end;
 };
 
 // characters of a formula a marked one draws apart
@@ -70,6 +83,9 @@ QVector<TexSymbolPlace> texSymbolPlaces(const QString& formula, const TexSymbols
 // another formula and for \pi (docs/DATA.md, The data from the ontology)
 QString texSymbolAlone(const QString& formula);
 TexEquation texEquation(const QString& formula);
+QVector<TexItem> texItems(const QString& formula);
+// the characters of the sentence after the formula: spaces, a point, a comma
+int texTail(const QString& formula);
 // a formal name of the symbol: R1 of R_1, U_in of U_{in}, x_bar of \bar{x}; may be empty
 QString texSymbolName(const QString& symbol);
 // the formula with the color #000001, #000002... round the characters of the places: the same

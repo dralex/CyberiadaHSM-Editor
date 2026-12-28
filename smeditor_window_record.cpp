@@ -454,6 +454,9 @@ bool CyberiadaSMEditorWindow::openRecords(QString* error)
     if (m_recorder && m_recorder->hasBegun()) followRecorder(doc);
     connect(doc, &RecordsDocument::currentChanged, this, [this, doc]() { if (doc == active) updateDataProperties(); });
     connect(doc, &RecordsDocument::plotChanged, this, [this, doc]() { if (doc == active) updateRecordActions(); });
+    // the table takes the place of the list
+    connect(doc, &RecordsDocument::calibrateRequested, this,
+            [this](const QString& record) { calibrate(QString(), record); }, Qt::QueuedConnection);
     // after the click: the tab of the record takes the place of the list
     connect(doc, &RecordsDocument::openRequested, this, [this](const QString& file) {
         QString error;

@@ -37,6 +37,9 @@
 
 const char* const SOURCE_RECORD = "record:";
 
+const char* const DATA_KIND_MEASURED = "measured";
+const char* const DATA_KIND_OBSERVED = "observed";
+
 namespace {
 
 const char* const DATA_FORMAT = "Cyberiada-Data-0.1";
@@ -51,9 +54,8 @@ const char* const RULE_UNIT = "DATA-3";
 const char* const RULE_STORE = "DATA-13";
 
 const char* const KIND_GIVEN = "given";
-const char* const KIND_OBSERVED = "observed";
 const char* const KIND_DERIVED = "derived";
-const char* const KINDS[] = { KIND_GIVEN, "measured", "method", KIND_OBSERVED, KIND_DERIVED };
+const char* const KINDS[] = { KIND_GIVEN, DATA_KIND_MEASURED, "method", DATA_KIND_OBSERVED, KIND_DERIVED };
 const char* const ROLE_CONSTANT = "constant";
 const char* const ROLE_VARIABLE = "variable";
 const char* const ROLES[] = { ROLE_CONSTANT, ROLE_VARIABLE, "column" };
@@ -123,7 +125,7 @@ QString choices(const char* const (&list)[N])
 
 bool DataQuantity::isComputed(const QString& kind)
 {
-    return kind == KIND_OBSERVED || kind == KIND_DERIVED;
+    return kind == DATA_KIND_OBSERVED || kind == KIND_DERIVED;
 }
 
 bool DataCode::isConstant() const

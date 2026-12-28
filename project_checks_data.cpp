@@ -27,6 +27,7 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 
+#include "calibration.h"
 #include "project_checks.h"
 #include "project_model.h"
 #include "record_store.h"
@@ -52,6 +53,7 @@ const char* const RULE_NO_QUANTITY = "DATA-16";
 const char* const RULE_NO_LINK = "DATA-17";
 const char* const RULE_CONSTANT = "DATA-18";
 const char* const RULE_OTHER_VALUE = "DATA-19";
+const char* const RULE_CALIBRATION = "DATA-20";
 
 // a source that is a file: a path without spaces that ends with a suffix, no address
 const char* const SOURCE_FILE = "\\A(?!\\w{2,}:)\\S+\\.[A-Za-z]\\w*\\z";
@@ -176,9 +178,46 @@ void ProjectChecks::dataQuantity(const ProjectDataFile& description, const DataQ
     if (!description.file.isEmpty() && sourceFile.match(q.source).hasMatch() &&
         !QFileInfo::exists(ProjectFiles::beside(description.file, q.source))) {
         reportAt(RULE_LINK, SEVERITY_WARNING, model, q.place("source"), tr("%1: no source file %2").arg(q.id, q.source));
+    } else if (files.isValid() && !description.file.isEmpty() && sourceFile.match(q.source).hasMatch()) {
+        dataCalibration(description, q);
     }
     if (!description.file.isEmpty() && q.source.startsWith(SOURCE_RECORD)) dataRecord(description, q);
     if (!description.file.isEmpty() && !q.ontology.isEmpty()) dataOntology(description, q);
+}
+
+void ProjectChecks::dataCalibration(const ProjectDataFile& description, const DataQuantity& q)
+{
+    const QString text = files.text(ProjectFiles::beside(description.file, q.source));
+    if (!Calibration::isCalibration(text, q.source)) return;
+    auto differs = [&](const QString& message) {
+        reportAt(RULE_CALIBRATION, SEVERITY_WARNING, description.model, q.place("source"), message);
+    };
+    Calibration calibration;
+    QString error;
+    if (!Calibration::read(text, &calibration, &error)) {
+        differs(tr("%1: %2 is no calibration: %3").arg(q.id, q.source, error));
+        return;
+    }
+    const CalibrationResult* found = calibration.result(q.id);
+    if (!found) {
+        differs(tr("%1: %2 did not find it").arg(q.id, q.source));
+        return;
+    }
+    const ProjectFiles::Value value = files.value(description.file, q);
+    if (value.known && !Calibration::isSame(value.number, q.unit, found->value, found->unit)) {
+        differs(tr("%1: the calibration found %2").arg(q.id, found->fullText()));
+    }
+    const QList<OntologyLaw>& laws = ontology.laws();
+    if (std::none_of(laws.begin(), laws.end(), [&calibration](const OntologyLaw& l) { return l.key() == calibration.law.law.key(); })) {
+        differs(tr("%1: the ontology has the law %2 of the calibration no more").arg(q.id, calibration.law.law.tex));
+    }
+    for (auto k = calibration.known.begin(); k != calibration.known.end(); ++k) {
+        const DataQuantity* known = description.model.quantity(k.key());
+        const ProjectFiles::Value now = known ? files.value(description.file, *known) : ProjectFiles::Value();
+        const QString unit = calibration.units.value(k.key());
+        if (now.known && Calibration::isSame(now.number, known->unit, k.value(), unit)) continue;
+        differs(tr("%1: calibrated with %2 = %3 %4").arg(q.id, k.key(), numberText(k.value()), unit));
+    }
 }
 
 void ProjectChecks::dataRecord(const ProjectDataFile& description, const DataQuantity& q)

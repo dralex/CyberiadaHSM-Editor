@@ -98,6 +98,8 @@ public:
     // the cells of the findings marked until the next edit (EDIT-DATA-1)
     void             setMarks(const QList<DataMark>& marks);
 
+    // the measured quantity of a row or of its parent, empty for another one
+    QString          measuredAt(const QModelIndex& index) const;
     bool             canRemove() const;
     bool             removeSelected(QString* error);
 
@@ -105,6 +107,8 @@ signals:
     // the selection, the current cell or the editing of one
     void             viewChanged();
     void             programActivated(const DataProgram& program);
+    // of a measured quantity
+    void             calibrateRequested(const QString& quantity);
     // the error of the text is to be shown there
     void             showErrorRequested();
 
@@ -115,6 +119,7 @@ private:
     void             descriptionChanged();
     void             readContext();
     int              positionOf(int line, int column) const;
+    void             showMenu(const QPoint& position);
 
     TextDocument*    m_text;
     DataDescription* m_data;

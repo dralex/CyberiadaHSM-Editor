@@ -167,6 +167,7 @@ add_library(CyberiadaEditorCore STATIC
   smeditor_window_check.cpp
   smeditor_window_implicit.cpp
   smeditor_window_interface.cpp smeditor_window_sync.cpp smeditor_window_data.cpp smeditor_window_record.cpp
+  smeditor_window_calibration.cpp
   document_mode.h document_mode.cpp
   editor_document.h editor_document.cpp
   text_document.h text_document.cpp
@@ -187,6 +188,7 @@ add_library(CyberiadaEditorCore STATIC
   json_text.h json_text.cpp
   si_units.h si_units.cpp
   tex_symbol.h tex_symbol.cpp
+  tex_expression.h tex_expression.cpp
   data_model.h data_model.cpp
   json_edit.h json_edit.cpp
   data_edit.h data_edit.cpp
@@ -194,6 +196,7 @@ add_library(CyberiadaEditorCore STATIC
   data_context.h data_context.cpp
   quantity_symbols.h quantity_symbols.cpp
   ontology_symbols.h ontology_symbols.cpp
+  calibration.h calibration.cpp
   data_tree_model.h data_tree_model.cpp
   data_table_model.h data_table_model.cpp
   data_stores_model.h data_stores_model.cpp
@@ -314,6 +317,7 @@ add_library(CyberiadaEditorCore STATIC
   dialogs/new_port_dialog.h dialogs/new_port_dialog.cpp
   dialogs/alias_dialog.h dialogs/alias_dialog.cpp
   dialogs/data_update_dialog.h dialogs/data_update_dialog.cpp
+  dialogs/calibration_dialog.h dialogs/calibration_dialog.cpp
   dialogs/file_dialog.h dialogs/file_dialog.cpp
   dialogs/open_file_dialog.h dialogs/open_file_dialog.cpp dialogs/open_file_dialog.ui
   dialogs/save_file_dialog.h dialogs/save_file_dialog.cpp dialogs/save_file_dialog.ui

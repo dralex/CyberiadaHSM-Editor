@@ -133,6 +133,8 @@ DataDocument* CyberiadaSMEditorWindow::showTable(TextDocument* text)
         // after the click: another tab takes the place of the view
         connect(table, &DataDocument::programActivated, this,
                 [this](const DataProgram& p) { slotFindingActivated(p.file, p.element, 0, 0); }, Qt::QueuedConnection);
+        connect(table, &DataDocument::calibrateRequested, this,
+                [this](const QString& quantity) { calibrate(quantity, QString()); });
         connect(table->view(), &DataView::deleteRequested, this, &CyberiadaSMEditorWindow::slotDeleteElement);
         addTab(table);
     }

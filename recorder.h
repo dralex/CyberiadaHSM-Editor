@@ -71,6 +71,8 @@ public:
     void             follow(PluginRunner* run, const QString& scenario);
     // the lines of a file, printed by the build, at once; started and stopped are its time
     void             import(const QString& text, const RecordBuild& build, const QDateTime& time);
+    // the clock, else the time of the tests
+    static QDateTime timeOf(const QDateTime& clock);
     // the session is asked to end; the recording ends with it
     void             stop();
 
@@ -104,7 +106,6 @@ private slots:
 
 private:
     // the clock, or the fixed time of the tests
-    static QDateTime timeOf(const QDateTime& clock);
     static QString   timeText(const QDateTime& time);
     void             begin(const RecordBuild& build);
     // the constants the program had at the commit

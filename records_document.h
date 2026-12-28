@@ -86,6 +86,8 @@ public:
 
 signals:
     void             openRequested(const QString& file);
+    // with the record that is drawn, empty for none
+    void             calibrateRequested(const QString& record);
     void             currentChanged();
     // the plot was drawn anew: an empty one is not exported
     void             plotChanged();
@@ -112,6 +114,7 @@ private:
     QComboBox*       m_y;
     QComboBox*       m_draw;
     QPushButton*     m_fit;
+    QPushButton*     m_calibrate;
     QTimer           m_timer;
 };
 

@@ -835,6 +835,7 @@ add_check_test(data-program projects/data/meter.graphml)
 add_check_test(data-alone texts/measurements.json)
 add_check_test(data-ontology projects/ontology/CYBERIADA.md)
 add_check_test(data-pages projects/ontology/more.json)
+add_check_test(data-calibration projects/calibrated/CYBERIADA.md)
 add_check_test(json-reject texts/settings.json)
 add_check_test(undescribed-reject diagrams/hierarchy.graphml)
 add_check_test(outside-reject diagrams/hierarchy.graphml)
@@ -1862,6 +1863,7 @@ add_executable(l4
   l4/l4_main.cpp
   l4/l4-arch.cpp
   l4/l4-autoreplace.cpp
+  l4/l4-calibration.cpp
   l4/l4-checks.cpp
   l4/l4-colors.cpp
   l4/l4-data-edit.cpp
@@ -1945,6 +1947,7 @@ add_l4_test(data-edit)
 add_l4_test(data-table)
 add_l4_test(data-update)
 add_l4_test(quantities)
+add_l4_test(calibration)
 add_l4_test(markdown-tools)
 add_l4_test(markdown-outline)
 add_l4_test(text-fill)
@@ -2190,6 +2193,53 @@ add_records_test(tab-reject)
 add_records_test(save-reject)
 add_records_test(mode-reject)
 add_records_test(argument-reject)
+
+# the calibration (EDIT-DATA-18, 19): a copy of projects/calibration/, which Apply writes into, at a
+# fixed time; the laws and the calibration, then the table
+function(add_calibrate_test name)
+  set(_work ${CMAKE_CURRENT_BINARY_DIR}/calibrate-${name})
+  set(_seeds)
+  file(GLOB_RECURSE _files RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/projects/calibration
+    ${CMAKE_CURRENT_SOURCE_DIR}/projects/calibration/*)
+  foreach(_file ${_files})
+    list(APPEND _seeds "${CMAKE_CURRENT_SOURCE_DIR}/projects/calibration/${_file}>${_work}/${_file}")
+  endforeach()
+  string(REPLACE ";" "|" _seeds "${_seeds}")
+  if(name MATCHES "reject$")
+    set(_result -DEXPECTED=4 -DNO_DUMP=1)
+  else()
+    set(_result -DEXPECTED=0 -DDUMP_TABS=1 -DDUMP_CALIBRATION=1
+                -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/calibrate-${name}-output.txt)
+  endif()
+  add_test(NAME calibrate-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DCLEAN_DIR=${_work}
+      "-DSEED=${_seeds}"
+      -DINPUT=CYBERIADA.md
+      -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scripts/calibrate-${name}.script
+      -DWORKDIR=${_work}
+      -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/calibrate-${name}.out
+      ${_result}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(calibrate-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT};TZ=UTC0;CYBERIADA_RECORD_TIME=1767225600")
+endfunction()
+
+add_calibrate_test(line)
+add_calibrate_test(known)
+add_calibrate_test(again)
+add_calibrate_test(law-reject)
+add_calibrate_test(unusable-reject)
+add_calibrate_test(linear-reject)
+add_calibrate_test(find-reject)
+add_calibrate_test(few-reject)
+add_calibrate_test(same-reject)
+add_calibrate_test(rows-reject)
+add_calibrate_test(record-reject)
+add_calibrate_test(number-reject)
+add_calibrate_test(argument-reject)
 
 # discovery (EDIT-PLUG-1..4)
 add_plugin_test(list-main LIST)
@@ -2481,7 +2531,7 @@ function(_cyb_test_area name out)
     set(area arch)
   elseif(tok MATCHES "^(data|quantities)$")
     set(area data)
-  elseif(tok MATCHES "^(record|records)$")
+  elseif(tok MATCHES "^(record|records|calibration|calibrate)$")
     set(area record)
   elseif(tok MATCHES "^(git|repository)$")
     set(area git)

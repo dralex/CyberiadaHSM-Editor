@@ -35,6 +35,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 
+#include "calibration.h"
 #include "cyberiadasm_dump.h"
 #include "text_document.h"
 #include "data_context.h"
@@ -574,6 +575,44 @@ void dumpRecords(RecordsDocument* doc, std::ostream& os)
 			   << ", y " << s.min.y() << ".." << s.max.y() << std::endl;
 		}
 	}
+}
+
+void dumpCalibration(const CalibrationSource& source, const Calibration* calibration, std::ostream& os)
+{
+	const QDir folder(QFileInfo(source.description().file).absolutePath());
+	if (source.laws().isEmpty()) os << "no laws" << std::endl;
+	for (const CalibrationLaw& law : source.laws()) {
+		QString place = folder.relativeFilePath(law.law.place.file);
+		if (!law.law.place.anchor.isEmpty()) place += "#" + law.law.place.anchor;
+		QString says = law.problem;
+		if (says.isEmpty()) {
+			says = QString("%1 from %2, finds %3 of %4").arg(law.reference, law.observed.join(", "),
+															 law.proposed().join(", "), law.measured.join(", "));
+		}
+		os << (law.problem.isEmpty() ? "law " : "[-] law ") << law.law.tex.toStdString() << " (" << place.toStdString()
+		   << "): " << says.toStdString() << std::endl;
+	}
+	if (!calibration) return;
+	const Calibration& c = *calibration;
+	os << "calibration: " << c.law.law.tex.toStdString() << std::endl;
+	for (auto k = c.known.begin(); k != c.known.end(); ++k) {
+		os << "known " << k.key().toStdString() << " = " << k.value() << " " << c.units.value(k.key()).toStdString() << std::endl;
+	}
+	const std::string unit = c.units.value(c.law.reference).toStdString();
+	for (const CalibrationPoint& p : c.points) {
+		os << (p.used ? "[x] " : "[ ] ") << p.record.toStdString() << " " << p.table << "." << p.from << "-" << p.to << ":";
+		for (auto m = p.observed.begin(); m != p.observed.end(); ++m) {
+			os << " " << m.key().toStdString() << " = " << m.value().mean << " +- " << m.value().error() << " of "
+			   << m.value().count << ",";
+		}
+		os << " " << c.law.reference.toStdString() << " = " << p.reference << " " << unit;
+		if (p.hasDeviation) os << ", deviation " << p.deviation;
+		os << std::endl;
+	}
+	for (const CalibrationResult& r : c.results) {
+		os << r.id.toStdString() << " = " << r.fullText().toStdString() << std::endl;
+	}
+	for (const QString& n : c.notices()) os << "note: " << n.toStdString() << std::endl;
 }
 
 void dumpDataDocument(DataDocument* doc, DataStoresModel* stores, std::ostream& os)

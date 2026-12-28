@@ -95,6 +95,12 @@ void dumpRecord(RecordDocument* doc, std::ostream& os);
 class RecordsDocument;
 void dumpRecords(RecordsDocument* doc, std::ostream& os);
 
+// --dump-calibration: the laws with what each finds or why it cannot be used, then the points and
+// the result of the calibration, if any (EDIT-DATA-19)
+class Calibration;
+class CalibrationSource;
+void dumpCalibration(const CalibrationSource& source, const Calibration* calibration, std::ostream& os);
+
 class DiffDocument;
 // the active diff tab: its sides, the geometry option, the counts and the rows
 // by state machine, each with its change and the ids of its sides (EDIT-MODE-16)

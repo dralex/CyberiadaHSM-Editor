@@ -62,6 +62,10 @@ struct DataFields {
     QString text(const QString& field) const { return texts.value(field); }
 };
 
+// a kind the editor calibrates, the one of a column
+extern const char* const DATA_KIND_MEASURED;
+extern const char* const DATA_KIND_OBSERVED;
+
 struct DataQuantity: public DataFields {
     QString id;
     QString tex;

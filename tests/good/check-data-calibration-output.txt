@@ -1,0 +1,7 @@
+== check
+data.json:9:20: [] warning DATA-20 b: the calibration found 0.3 mV
+data.json:11:20: [] warning DATA-20 m: calibrated with b = 0.5 mV
+data.json:13:20: [] warning DATA-20 c: the ontology has the law U = c N of the calibration no more
+data.json:15:20: [] warning DATA-20 d: data/calibration-line.json did not find it
+data.json:17:20: [] warning DATA-20 e: data/calibration-broken.json is no calibration: unterminated object
+data.json:19:20: [] warning DATA-20 f: data/calibration-later.json is no calibration: its format is not Cyberiada-Calibration-0.1

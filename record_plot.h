@@ -24,6 +24,8 @@
 #ifndef RECORD_PLOT_H
 #define RECORD_PLOT_H
 
+#include <QList>
+#include <QPair>
 #include <QRectF>
 #include <QWidget>
 
@@ -38,6 +40,9 @@ class QStackedLayout;
 class RecordPlot: public QWidget {
 Q_OBJECT
 public:
+    // of the X axis, from the least; none when it is empty
+    typedef QPair<double, double> Stretch;
+
     explicit RecordPlot(QWidget* parent = nullptr);
 
     static bool isAvailable();
@@ -45,6 +50,12 @@ public:
     // the zoom of the user stays while the axes are the same
     void        setPlot(const Plot& plot);
     const Plot& plot() const { return m_plot; }
+    // shown in place of a plot without points
+    void        setEmptyText(const QString& text);
+    // a drag with the left button selects a stretch of the X axis instead of a zoom
+    void        setSelecting(bool selecting) { m_selecting = selecting; }
+    // shaded over the plot; the current one is darker
+    void        setStretches(const QList<Stretch>& stretches, const Stretch& current);
     // the shown ranges of the axes
     QRectF      range() const;
     void        setRange(const QRectF& range);
@@ -57,8 +68,13 @@ public slots:
     // everything is shown
     void        fit();
 
+signals:
+    // while it is dragged and at its end
+    void        stretchDragged(double from, double to);
+
 protected:
     void        changeEvent(QEvent* event) override;
+    bool        eventFilter(QObject* object, QEvent* event) override;
 
 private:
     bool        isDark() const;
@@ -71,7 +87,14 @@ private:
     QRectF          m_fitted;
     QStackedLayout* m_pages;
     QLabel*         m_text;
+    QString         m_empty;
     JKQTPlotter*    m_view = nullptr;
+    QList<Stretch>  m_stretches;
+    Stretch         m_current;
+    bool            m_selecting = false;
+    // the drag, from the x of the axis
+    bool            m_dragging = false;
+    double          m_start = 0;
 };
 
 #endif
