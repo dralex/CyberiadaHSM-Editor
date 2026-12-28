@@ -765,6 +765,12 @@ static QString normalizePaths(QString text, const PluginResult& result)
 	if (!result.runDir.isEmpty()) names.append(qMakePair(result.runDir, QString("<rundir>")));
 	if (!result.pluginDir.isEmpty()) names.append(qMakePair(result.pluginDir, QString("<plugin_dir>")));
 	if (!result.documentDir.isEmpty()) names.append(qMakePair(result.documentDir, QString("<document_dir>")));
+	// a checkout reached through a symlink resolves to another real path, which a plugin
+	// that reports its working directory (getcwd) or a canonical path prints; map it too
+	for (int i = 0, n = names.size(); i < n; i++) {
+		QString real = QFileInfo(names.at(i).first).canonicalFilePath();
+		if (!real.isEmpty() && real != names.at(i).first) names.append(qMakePair(real, names.at(i).second));
+	}
 	// a Windows program prints them with its own separators too
 	for (int i = 0, n = names.size(); i < n; i++) {
 		QString native = QDir::toNativeSeparators(names.at(i).first);

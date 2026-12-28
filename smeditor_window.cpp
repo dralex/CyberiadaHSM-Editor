@@ -561,6 +561,17 @@ TextDocument* CyberiadaSMEditorWindow::createTextDocument(const QString& mode)
     return doc;
 }
 
+// two paths name the same open document when they resolve to the same real file: a
+// checkout reached through a symlink makes a plugin's canonical path differ from the
+// absolute path the editor stored, so compare canonically and fall back to the cleaned
+// absolute path when the file is not on the disk
+static QString sameFileKey(const QString& path)
+{
+    QFileInfo info(path);
+    QString real = info.canonicalFilePath();
+    return real.isEmpty() ? QDir::cleanPath(info.absoluteFilePath()) : real;
+}
+
 QString CyberiadaSMEditorWindow::openFileMode() const
 {
     if (!active) return MODE_HSM;
@@ -571,11 +582,11 @@ QString CyberiadaSMEditorWindow::openFileMode() const
 
 TextDocument* CyberiadaSMEditorWindow::findTextTab(const QString& path) const
 {
-    QString absolute = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+    QString key = sameFileKey(path);
     for (EditorDocument* doc : documents) {
         // of a table its text, which may have no tab
         TextDocument* text = qobject_cast<TextDocument*>(doc->source());
-        if (text && text->hasFile() && QDir::cleanPath(text->filePath()) == absolute) return text;
+        if (text && text->hasFile() && sameFileKey(text->filePath()) == key) return text;
     }
     return nullptr;
 }
@@ -634,10 +645,10 @@ void CyberiadaSMEditorWindow::documentStateChanged(EditorDocument* doc)
 CyberiadaSMEditorDocument* CyberiadaSMEditorWindow::findDocument(const QString& fileName,
                                                                  bool inspection) const
 {
-    QString absolute = QFileInfo(fileName).absoluteFilePath();
+    QString key = sameFileKey(fileName);
     for (EditorDocument* tab : documents) {
         CyberiadaSMEditorDocument* doc = qobject_cast<CyberiadaSMEditorDocument*>(tab);
-        if (doc && doc->hasFile() && QFileInfo(doc->filePath()).absoluteFilePath() == absolute &&
+        if (doc && doc->hasFile() && sameFileKey(doc->filePath()) == key &&
             (doc->mode() == MODE_INSPECTION) == inspection) {
             return doc;
         }
