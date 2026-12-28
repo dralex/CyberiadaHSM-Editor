@@ -1,6 +1,6 @@
 # The Element Library — Format
 
-**Document version:** 0.13 (2026-12-25), the capability `touch`; 0.12 (2026-12-21), the bus port kinds in the table of the kinds (stage 8h1); 0.11 (2026-12-21), the block diagram: the ports of a device on its block, the field `block`, the bus ports (stage 8h); 0.10 (2026-12-20), the elements of the circuit (stage 8e); 0.9 (2026-12-20), the hardware of a board added to a system, the ports on its pins (stage 8d); 0.8 (2026-12-18), the `alias` of a port: a second name drawn after its own
+**Document version:** 0.14 (2026-12-28), the `photoresistor` element; 0.13 (2026-12-25), the capability `touch`; 0.12 (2026-12-21), the bus port kinds in the table of the kinds (stage 8h1); 0.11 (2026-12-21), the block diagram: the ports of a device on its block, the field `block`, the bus ports (stage 8h); 0.10 (2026-12-20), the elements of the circuit (stage 8e); 0.9 (2026-12-20), the hardware of a board added to a system, the ports on its pins (stage 8d); 0.8 (2026-12-18), the `alias` of a port: a second name drawn after its own
 (`A4 / SDA`); 0.7 (2026-12-17), the pin on any of the ports a driver names, the supply
 behind a resistor; 0.6 (2026-12-16), the field `series`: a resistor between a device and its pin;
 0.5 (2026-12-15), the kind `system`, the `boundary` element and the port
@@ -285,6 +285,7 @@ breaking change of the library.
 | `speaker` | device | IN (`digital`: a square wave), VCC (`power`: a board pin may switch it), GND | |
 | `resistor` | passive | 1, 2 (`series`) | `R`, `tolerance` |
 | `potentiometer` | passive | 1, W, 2 | `R` |
+| `photoresistor` | passive | 1, 2 (`series`) | `R_light` (at 10 lx), `R_dark`; neither is required: a threshold is calibrated by the readings themselves |
 | `socket` | passive | + | `U_max` |
 | `battery` | passive | +, - | `U` |
 | `pc` | passive | USB | |

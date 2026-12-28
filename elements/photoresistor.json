@@ -1,0 +1,17 @@
+{
+    "format": "Cyberiada-Element-0.1",
+    "element": "photoresistor",
+    "kind": "passive",
+    "title": "Photoresistor",
+    "description": "A resistor whose resistance falls as the light on it grows",
+    "symbol": "symbols/photoresistor.svg",
+    "ports": {
+        "1": {"kind": "pin", "side": "left"},
+        "2": {"kind": "pin", "side": "right"}
+    },
+    "series": ["1", "2"],
+    "parameters": {
+        "R_light": {"unit": "Ohm", "show": true, "title": "Resistance at 10 lx"},
+        "R_dark": {"unit": "Ohm", "title": "Resistance in the dark"}
+    }
+}

@@ -108,6 +108,14 @@ element pc passive "Computer" element-path 1 ../elements/pc.json
   description "A computer that powers the board and reads its port"
   symbol symbols/pc.svg
   port USB usb left
+element photoresistor passive "Photoresistor" element-path 1 ../elements/photoresistor.json
+  description "A resistor whose resistance falls as the light on it grows"
+  symbol symbols/photoresistor.svg
+  port 1 pin left
+  port 2 pin right
+  series 1 2
+  parameter R_light unit Ohm show "Resistance at 10 lx"
+  parameter R_dark unit Ohm "Resistance in the dark"
 element pin virtual "Named pin" element-path 1 ../elements/pin.json
   description "Names the board pin of its net; an instance of the platform's pin driver"
   symbol symbols/pin.svg
