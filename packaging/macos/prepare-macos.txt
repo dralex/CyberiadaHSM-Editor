@@ -119,6 +119,33 @@ The python plugins (or build with --no-plugins):
     git clone https://github.com/dralex/cybersphere-hsm-maker
     git clone https://github.com/kruzhok-team/fa-dispatcher-py
 
+The geometry library homog2d (one header), inside libhtreegeom:
+
+    git clone https://github.com/skramm/homog2d libhtreegeom/homog2d
+    ln -s homog2d/homog2d.hpp libhtreegeom/homog2d.hpp
+
+The regular expressions library PCRE2, which macOS does not have, built into the
+folder where build-macos.sh looks for the libraries:
+
+    cd ~/cyberiada
+    curl -fLO https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.gz
+    shasum -a 256 pcre2-10.50.tar.gz
+        6b82c13aec938cc8187e31d067277160ebd2262524c3ecd2dbf392511d623e4d
+    tar -xzf pcre2-10.50.tar.gz
+    P="$PWD/_macos-prefix"
+    cmake -S pcre2-10.50 -B pcre2-build -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
+          -DCMAKE_INSTALL_PREFIX="$P" -DCMAKE_INSTALL_NAME_DIR="$P/lib" \
+          -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=OFF \
+          -DPCRE2_BUILD_PCRE2GREP=OFF -DPCRE2_BUILD_TESTS=OFF
+    cmake --build pcre2-build -j 4
+    cmake --install pcre2-build
+
+Check:
+
+    ls libhtreegeom/homog2d.hpp _macos-prefix/include/pcre2posix.h
+    ls _macos-prefix/lib/libpcre2-posix.dylib
+
 A release is built from main (master in QtPropertyBrowser), which the clone takes.
 To update them later, run "git pull" in each folder.
 
@@ -178,6 +205,9 @@ Qt 5 not found
 
 Failed to find "gl.h"
     The SDK is not found: check xcrun --show-sdk-path, then step 2.
+
+Cannot find homog2d.hpp, or the PCRE2 POSIX wrapper library
+    Repeat the last two parts of step 6.
 
 framework 'AGL' not found, or AGL.framework "Library not loaded"
     Apple removed the old AGL framework from the macOS 26 SDK, and Qt 5.15.2 still
