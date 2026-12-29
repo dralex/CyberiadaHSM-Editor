@@ -123,13 +123,15 @@ say "CyberiadaPro $VERSION for macOS $MIN_MACOS+ ($(uname -m)), Qt: $QT5"
 mkdir -p "$OUT" "$BUILD_ROOT"
 
 # configure one tree: source, build dir, extra cmake arguments
+# (QtPropertyBrowser installs its Find module into the root of the prefix)
 configure() {
     src="$1"; bld="$2"; shift 2
     cmake -S "$src" -B "$bld" \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_OSX_DEPLOYMENT_TARGET="$MIN_MACOS" \
         -DCMAKE_INSTALL_PREFIX="$PREFIX" \
-        -DCMAKE_PREFIX_PATH="$PREFIX;$QT5" "$@" >/dev/null
+        -DCMAKE_PREFIX_PATH="$PREFIX;$QT5" \
+        -DCMAKE_MODULE_PATH="$PREFIX" "$@" >/dev/null
 }
 
 # build one repo: name, "test"|"notest"
