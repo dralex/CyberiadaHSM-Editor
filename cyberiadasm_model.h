@@ -414,6 +414,11 @@ private:
 	// source machine: restore EDIT-STRUCT-4 by deleting every edge that no longer sits
 	// in the single machine of both its (still-resolvable) ends.
 	void                                reconcileMachineTransitions();
+	// a reparent across state machines can leave a comment and its subject target in
+	// two machines: that link edge spans the graphs and is unencodable (it drops a
+	// whole machine on save), so sever every subject whose target left the comment's
+	// machine, as reconcileMachineTransitions does for transitions (EDIT-STRUCT-4).
+	void                                reconcileMachineSubjects();
 	void                                declareGeometry(Cyberiada::DocumentFormat f, bool skip_geometry);
 	// a fragment subject whose fragment left its target's text becomes an element
 	// subject of the same target (EDIT-STRUCT-13); called by the text mutators

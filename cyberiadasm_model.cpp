@@ -1865,6 +1865,7 @@ bool CyberiadaSMModel::updateParent(const QModelIndex &index, const Cyberiada::I
     }
     if (cross_machine) {
         reconcileMachineTransitions();
+        reconcileMachineSubjects();
     }
     if (!same_parent) {
         GestureLog::instance().logAction("reparent " + QString::fromStdString(moved_id) + " " +
@@ -3205,6 +3206,38 @@ void CyberiadaSMModel::reconcileMachineTransitions()
     }
     for (size_t i = 0; i < doomed.size(); i++) {
         deleteElement(elementToIndex(doomed[i]));
+    }
+}
+
+void CyberiadaSMModel::reconcileMachineSubjects()
+{
+    if (!root) return;
+    // a comment's subject is an edge from the comment to its target; it lives in the
+    // comment's machine graph. A cross-machine reparent can move one end away, so the
+    // edge would join two machines - unencodable, the same defect reconcileMachine-
+    // Transitions repairs (EDIT-STRUCT-4). Sever such a subject, as deleting a target
+    // does, so the saved document keeps no cross-machine link.
+    Cyberiada::StateMachineList sms = root->get_state_machines();
+    for (Cyberiada::StateMachineList::iterator s = sms.begin(); s != sms.end(); s++) {
+        Cyberiada::ElementList comments = (*s)->find_elements_by_type(Cyberiada::elementComment);
+        Cyberiada::ElementList formal = (*s)->find_elements_by_type(Cyberiada::elementFormalComment);
+        comments.insert(comments.end(), formal.begin(), formal.end());
+        for (Cyberiada::ElementList::iterator c = comments.begin(); c != comments.end(); c++) {
+            Cyberiada::Comment* comment = static_cast<Cyberiada::Comment*>(*c);
+            Cyberiada::StateMachine* csm = root->get_parent_sm(comment);
+            bool changed = false;
+            for (size_t i = comment->get_subjects().size(); i > 0; i--) {
+                const Cyberiada::Element* target = comment->get_subjects().at(i - 1).get_element();
+                Cyberiada::StateMachine* tsm = target ? root->get_parent_sm(target) : NULL;
+                if (target && tsm == csm) continue;
+                comment->remove_subject(i - 1);
+                changed = true;
+            }
+            if (changed) {
+                QModelIndex ci = elementToIndex(comment);
+                emit dataChanged(ci, ci);
+            }
+        }
     }
 }
 
