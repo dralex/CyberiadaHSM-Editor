@@ -240,4 +240,4 @@ plugins the wheels install, and that hsm-to-c builds a console program, then put
 `plugins/` (the wheels and [`INSTALL-PLUGINS.txt`](macos/INSTALL-PLUGINS.txt): `pip
 install --user`, then `--install-editor-plugin`, `hsmc plugin`; `PLATFORM-TOOLS.txt`) into the `.dmg`. The build is for
 the Mac's own architecture (an x86_64 app also runs on Apple Silicon under Rosetta 2)
-and unsigned: other Macs open the app with right-click, Open the first time.
+and unsigned: other Macs allow its first start in System Settings, Privacy & Security (before macOS 15: right-click, Open).
