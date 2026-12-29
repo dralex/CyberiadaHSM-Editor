@@ -417,7 +417,8 @@ endif()
 # installation and Debian packaging (mirrors the Cyberiada libraries)
 include(GNUInstallDirs)
 install(TARGETS CyberiadaPro
-  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT runtime)
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT runtime
+  BUNDLE DESTINATION . COMPONENT runtime)   # the .app of macOS
 if(UNIX AND NOT APPLE)
   install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/packaging/${CYBERIADA_PACKAGE}.desktop
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications COMPONENT runtime)

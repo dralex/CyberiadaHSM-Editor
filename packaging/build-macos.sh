@@ -92,6 +92,9 @@ say() { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 die() { printf '\033[1;31merror: %s\033[0m\n' "$*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "missing required tool: $1 (see $PREPARE)"; }
 
+# the commit a repo is built from, "-dirty" with local changes
+revision() { git -C "$1" describe --always --dirty --exclude='*' 2>/dev/null || echo unknown; }
+
 # --- preflight ---------------------------------------------------------------
 [ "$(uname -s)" = "Darwin" ] || die "this script builds on macOS; use build-linux/windows-docker elsewhere"
 xcode-select -p >/dev/null 2>&1 || die "the Command Line Tools are missing: xcode-select --install"
@@ -119,7 +122,7 @@ VERSION=$(sed -n 's/^project(CyberiadaPro VERSION \([0-9][0-9.]*\).*/\1/p' "$edi
 [ -n "$VERSION" ] || die "cannot read the editor version from $edir/CMakeLists.txt"
 DMG="$OUT/CyberiadaPro-$VERSION-macos-$(uname -m).dmg"
 
-say "CyberiadaPro $VERSION for macOS $MIN_MACOS+ ($(uname -m)), Qt: $QT5"
+say "CyberiadaPro $VERSION ($(revision "$edir")) for macOS $MIN_MACOS+ ($(uname -m)), Qt: $QT5"
 mkdir -p "$OUT" "$BUILD_ROOT"
 
 # configure one tree: source, build dir, extra cmake arguments
@@ -139,7 +142,7 @@ build_repo() {
     repo="$1"; runtest="$2"
     dir="$SOURCES/$repo"
     [ -d "$dir" ] || die "repository not found: $dir"
-    say "$repo"
+    say "$repo ($(revision "$dir"))"
     bdir="$BUILD_ROOT/$repo"
     rm -rf "$bdir"
     if [ "$repo" = "QtPropertyBrowser" ]; then
@@ -172,7 +175,7 @@ build_repo libcyberiadamlpp test
 build_repo QtPropertyBrowser notest      # no test suite; bundled into the .app
 
 # --- the editor --------------------------------------------------------------
-say "CyberiadaHSM-Editor"
+say "CyberiadaHSM-Editor ($(revision "$edir"))"
 sh "$here/macos/make-icns.sh" || echo "note: icon not generated; the bundle uses the default icon"
 bdir="$BUILD_ROOT/CyberiadaHSM-Editor"
 rm -rf "$bdir"
@@ -212,7 +215,7 @@ if [ "$PLUGINS" -eq 1 ]; then
     for repo in $PLUGIN_REPOS; do
         dir="$SOURCES/$repo"
         [ -d "$dir" ] || die "repository not found: $dir (or leave the plugins out: --no-plugins)"
-        echo "Building the wheel of $repo..."
+        echo "Building the wheel of $repo ($(revision "$dir"))..."
         copy_tree "$dir" "$BUILD_ROOT/wheel-src/$repo"
         python3 -m pip wheel --quiet --disable-pip-version-check --no-deps \
             --wheel-dir "$wheels" "$BUILD_ROOT/wheel-src/$repo"
