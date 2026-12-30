@@ -3,9 +3,9 @@
 # (legacy.*): Python 3.8, the last one for them (requirements-windows-py38.txt).
 # The SHA-256 is the one python.org publishes on the release page; it lists only
 # the MD5 for 3.8.10 (62cf1a12a5276b0259e8761d4cf4fe42), checked for the file below.
-version=3.13.16
-url=https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe
-sha256=fb4f9f5d438b2396da0086dc70b935c530cb578e37adc6d354f7ad2037fee83b
+version=3.13.17
+url=https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.exe
+sha256=5da012101ba2e17113a9a1cd901e9ce1441086f2b7ecb5de06ec94163899a190
 legacy.version=3.8.10
 legacy.url=https://www.python.org/ftp/python/3.8.10/python-3.8.10-amd64.exe
 legacy.sha256=7628244cb53408b50639d2c1287c659f4e29d3dfdb9084b11aed5870c0c6a48a

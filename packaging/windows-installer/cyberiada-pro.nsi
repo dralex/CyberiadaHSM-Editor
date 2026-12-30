@@ -13,7 +13,7 @@
 ;   makensis -DVERSION=1.0.0 -DSTAGE=<the unpacked editor zip> -DWHEELS=<our wheels>
 ;            -DWHEELS_PY310=<pydantic of 3.10-3.14, pyserial> -DWHEELS_PY38=<the same of 3.8>
 ;            -DTOOLS=<check-plugins.py, samples/>
-;            -DPYTHON_INSTALLER=<python.org exe> -DPYTHON_VERSION=3.13.16
+;            -DPYTHON_INSTALLER=<python.org exe> -DPYTHON_VERSION=3.13.17
 ;            -DLEGACY_PYTHON_INSTALLER=<python.org exe> -DLEGACY_PYTHON_VERSION=3.8.10
 ;            -DICON=<cyberiada-pro.ico> -DOUTFILE=<setup.exe> cyberiada-pro.nsi
 ;
