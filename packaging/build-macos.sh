@@ -185,12 +185,13 @@ rm -rf "$bdir"
 configure "$edir" "$bdir"
 cmake --build "$bdir" -j "$JOBS"
 
-# the editor's L0 batch tier is portable (exit codes); the dump tiers compare
-# against font/render-sensitive Linux goldens, so run only L0 here and never
-# let a test hiccup block the .dmg
+# the font-independent tiers run here (exit codes, structure, round-trips); the
+# host:render cases compare against the Linux goldens, whose glyph metrics and
+# laid-out geometry differ under the Mac's CoreText rasterizer, so they are left
+# out (see docs/TESTING.md); never let a test hiccup block the .dmg
 if [ "$TEST" -eq 1 ]; then
-    echo "Testing CyberiadaHSM-Editor (l0)..."
-    ( cd "$bdir" && ctest --output-on-failure -R '^l0' ) || echo "note: some editor l0 tests did not pass (see above)"
+    echo "Testing CyberiadaHSM-Editor (-LE host:render)..."
+    ( cd "$bdir" && ctest --output-on-failure -LE host:render ) || echo "note: some editor tests did not pass (see above)"
 fi
 
 app="$bdir/CyberiadaPro.app"

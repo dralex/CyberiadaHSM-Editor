@@ -1152,13 +1152,15 @@ The unattended run of the whole suite - the stack update, an out-of-tree build,
 every tier with the polygon one and the polygon producers - is
 `tests/nightly/run-nightly.sh` (`docs/NIGHTLY.md`).
 
-Every case carries two ctest labels, the layer and the area of the matrix above,
-so a column or a row runs alone while the nightly still runs them all:
+Every case carries the layer and the area labels of the matrix above (and the
+font-sensitive ones a third, `host:render`, below), so a column or a row runs
+alone while the nightly still runs them all:
 
 ```
 ctest -L area:arch       # every layer of the architecture surface
 ctest -L layer:l4        # the in-process tests of every area
 ctest -L area:arch -L layer:l4   # their intersection
+ctest -LE host:render    # the font-independent cases (what macOS runs)
 ctest --print-labels     # the labels in use
 ```
 
@@ -1167,6 +1169,24 @@ The labels are `layer:<l0|l1|l2|l3|l4|text|reconstruct|undo|plugin>` and
 they are derived from the test name (the layer prefix and the subsystem token it
 already carries) by a central pass at the end of `tests/CMakeLists.txt`, so a new
 case is labelled with no extra line - a name of no known subsystem gets `area:core`.
+
+A third label, `host:render`, marks the cases that cannot hold against the
+goldens on a host with another font rasterizer: the image renders (L3, the
+architecture renders, `inspect-render`), the text-metrics dumps (the `text`
+layer, the shown-text L2 cases), and every dump whose `== scene` carries an
+off-grid, font-metric coordinate (the whole architecture surface, where a block
+is sized to its label, and the transition-label, comment-subject and submachine
+cases). It is set by `_cyb_mark_render`, which reads the case's own good file -
+an image, a run shown with text, or a scene coordinate off the `.00`/`.50` grid
+- so it stays correct as the goldens change; every dump/render family passes its
+good file through it. `ctest -LE host:render` then runs the font-independent
+remainder - exit codes, structure, round-trips, the model contract - on any
+platform. This is how the macOS build tests the editor (`packaging/build-macos.sh`):
+the Mac's CoreText metrics differ from the Linux FreeType goldens, so the
+`host:render` cases are left out and the rest - far more than the old L0-only
+smoke - still runs. Baking a macOS golden set for the `host:render` cases is a
+separate, on-the-Mac task; the L4 binary is not split by label, so a font-metric
+assertion inside it needs a `Q_OS_MAC` guard instead.
 
 ### The development loop
 

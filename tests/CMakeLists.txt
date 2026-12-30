@@ -46,6 +46,44 @@ endif()
 set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES
   ${CMAKE_CURRENT_SOURCE_DIR}/cmake/PrintRevision.cmake)
 
+# A case that compares a rendered image, or a text dump carrying font-metric
+# geometry, cannot hold against the goldens on a host with another font
+# rasterizer (macOS CoreText), where the glyph metrics - and so the laid-out
+# geometry - differ. Such a case is labelled host:render, so ctest -LE host:render
+# runs the font-independent remainder on any platform (see docs/TESTING.md). The
+# verdict is read from the good file itself - an image, a dump shown with text, or
+# a == scene section with an off-grid coordinate - so it stays right as the
+# goldens change; every dump/render family passes its good file (text TRUE when
+# the run shows text) through here.
+function(_cyb_mark_render test good text)
+  set(_render OFF)
+  if(text)
+    set(_render ON)
+  elseif(good MATCHES "\\.(png|svg)$")
+    set(_render ON)
+  elseif(good AND EXISTS "${good}")
+    file(STRINGS "${good}" _lines)
+    set(_scene OFF)
+    foreach(_l IN LISTS _lines)
+      if(_l MATCHES "^== scene")
+        set(_scene ON)
+      elseif(_l MATCHES "^== ")
+        set(_scene OFF)
+      elseif(_scene)
+        string(REGEX MATCHALL "[0-9]+\\.[0-9][0-9]" _nums "${_l}")
+        foreach(_n ${_nums})
+          if(NOT _n MATCHES "\\.00$" AND NOT _n MATCHES "\\.50$")
+            set(_render ON)
+          endif()
+        endforeach()
+      endif()
+    endforeach()
+  endif()
+  if(_render)
+    set_property(TEST ${test} APPEND PROPERTY LABELS "host:render")
+  endif()
+endfunction()
+
 function(add_l0_test name expected_code)
   add_test(NAME l0-${name}
     COMMAND ${CMAKE_COMMAND}
@@ -156,6 +194,7 @@ function(add_l1_test name)
   set_tests_properties(l1-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(l1-${name} "${CMAKE_CURRENT_SOURCE_DIR}/good/${name}-output.txt" FALSE)
 endfunction()
 
 foreach(diagram
@@ -216,6 +255,7 @@ function(add_text_dump_test name)
   set_tests_properties(text-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(text-${name} "${CMAKE_CURRENT_SOURCE_DIR}/good/${name}-text-output.txt" TRUE)
 endfunction()
 
 add_text_dump_test(comment-transition)
@@ -762,6 +802,7 @@ function(add_interface_test name input good)
   set_tests_properties(interface-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(interface-${name} "${CMAKE_CURRENT_SOURCE_DIR}/good/${good}" FALSE)
 endfunction()
 add_interface_test(read ${_instrument} interface-output.txt)
 add_interface_test(edit ${_instrument} interface-edit-output.txt)
@@ -869,6 +910,7 @@ function(add_sync_test name input)
   set_tests_properties(sync-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(sync-${name} "${CMAKE_CURRENT_SOURCE_DIR}/good/sync-${name}-output.txt" FALSE)
 endfunction()
 
 add_sync_test(dry projects/sync/CYBERIADA.md)
@@ -973,6 +1015,7 @@ function(add_implicit_test name input)
   set_tests_properties(implicit-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(implicit-${name} "${CMAKE_CURRENT_SOURCE_DIR}/good/implicit-${name}-output.txt" FALSE)
 endfunction()
 
 add_implicit_test(view projects/implicit/game.graphml)
@@ -1049,6 +1092,8 @@ function(add_arch_test name)
   set_tests_properties(arch-dump-${name} arch-render-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(arch-dump-${name} "${CMAKE_CURRENT_SOURCE_DIR}/good/arch-${name}-output.txt" FALSE)
+  _cyb_mark_render(arch-render-${name} "${CMAKE_CURRENT_SOURCE_DIR}/good/arch-${name}-render.png" FALSE)
 endfunction()
 
 # the seven examples of cyberiadaml-compat-tests fixtures/arch, an unknown type, a run chip and
@@ -1075,6 +1120,7 @@ foreach(diagram links leads semaphore)
   set_tests_properties(arch-render-${diagram}-text PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(arch-render-${diagram}-text "${CMAKE_CURRENT_SOURCE_DIR}/good/arch-${diagram}-text-render.png" TRUE)
 endforeach()
 
 # the edits refused with their reasons (docs/ARCH.md, Editing; EDIT-ARCH-17, exit 4): another
@@ -1131,6 +1177,7 @@ function(add_arch_parts_test group name input good)
   set_tests_properties(arch-${group}-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(arch-${group}-${name} "${CMAKE_CURRENT_SOURCE_DIR}/good/${good}" FALSE)
 endfunction()
 
 set(_lamp projects/timers/lamp-arch.graphml)
@@ -1229,6 +1276,7 @@ function(add_schemes_test name input)
   set_tests_properties(schemes-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(schemes-${name} "${CMAKE_CURRENT_SOURCE_DIR}/good/schemes-${name}-output.txt" FALSE)
 endfunction()
 
 # the rows of a pair from either file, applied to both tabs, undone, of a read-only tab; a pair that
@@ -1287,6 +1335,7 @@ function(add_arch_edit_test name input good)
   set_tests_properties(arch-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(arch-${name} "${CMAKE_CURRENT_SOURCE_DIR}/good/${good}" FALSE)
 endfunction()
 
 add_arch_edit_test(edit-elements arch-min arch-edit-elements-output.txt)
@@ -1479,6 +1528,7 @@ function(add_l2_test case diagram)
   set_tests_properties(l2-${case} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(l2-${case} "${CMAKE_CURRENT_SOURCE_DIR}/good/${case}-output.txt" FALSE)
 endfunction()
 
 add_l2_test(add-elements hierarchy)
@@ -1543,6 +1593,7 @@ add_test(NAME l2-snap-default
 set_tests_properties(l2-snap-default PROPERTIES
   TIMEOUT 60
   ENVIRONMENT "${SNAP_ENVIRONMENT}")
+_cyb_mark_render(l2-snap-default "${CMAKE_CURRENT_SOURCE_DIR}/good/snap-alt-output.txt" FALSE)
 
 # The L2 text cases run with the text shown: the canvas text verbs need the
 # text items on the canvas (see docs/TESTING.md)
@@ -1563,6 +1614,7 @@ function(add_l2_text_test case diagram)
   set_tests_properties(l2-${case} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(l2-${case} "${CMAKE_CURRENT_SOURCE_DIR}/good/${case}-output.txt" TRUE)
 endfunction()
 
 add_l2_text_test(text-edit geometry)
@@ -1590,6 +1642,7 @@ add_test(NAME l2-loop-redraw-audit
 set_tests_properties(l2-loop-redraw-audit PROPERTIES
   TIMEOUT 60
   ENVIRONMENT "${L0_ENVIRONMENT}")
+_cyb_mark_render(l2-loop-redraw-audit "${CMAKE_CURRENT_SOURCE_DIR}/good/loop-redraw-audit-output.txt" TRUE)
 
 # a setting verb with a wrong argument is a script error (EDIT-TEXT-14)
 add_test(NAME l2-render-markdown-reject
@@ -1686,6 +1739,7 @@ function(add_inspect_render_test name)
   set_tests_properties(inspect-render-${name} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(inspect-render-${name} "${CMAKE_CURRENT_SOURCE_DIR}/good/${name}-inspect-render.png" FALSE)
 endfunction()
 
 add_inspect_render_test(geometry)
@@ -1771,6 +1825,7 @@ function(add_l3_test diagram)
   set_tests_properties(l3-${diagram} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(l3-${diagram} "${CMAKE_CURRENT_SOURCE_DIR}/good/${diagram}-render.png" FALSE)
 endfunction()
 
 # The vector export suite: the svg is compared byte by byte, as the saved
@@ -1789,6 +1844,7 @@ function(add_l3_svg_test diagram)
   set_tests_properties(l3-svg-${diagram} PROPERTIES
     TIMEOUT 60
     ENVIRONMENT "${L0_ENVIRONMENT}")
+  _cyb_mark_render(l3-svg-${diagram} "${CMAKE_CURRENT_SOURCE_DIR}/good/${diagram}-render.svg" FALSE)
 endfunction()
 
 function(add_l3_pdf_test diagram)
