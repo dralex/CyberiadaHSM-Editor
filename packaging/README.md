@@ -236,8 +236,10 @@ It builds the libraries (with their tests), the editor as a `.app` that `macdepl
 makes self-contained, and the pip wheels of the python plugins (hsm-to-python,
 hsm-to-c, hsm-maker, fa-dispatcher, with `cyberiadaml-py` and the dispatchers, as on Windows).
 It checks that the `.app` loads nothing from outside itself, starts, and finds the
-plugins the wheels install, and that hsm-to-c builds a console program, then puts the app, a link to `Applications` and
-`plugins/` (the wheels and [`INSTALL-PLUGINS.txt`](macos/INSTALL-PLUGINS.txt): `pip
-install --user`, then `--install-editor-plugin`, `hsmc plugin`; `PLATFORM-TOOLS.txt`) into the `.dmg`. The build is for
+plugins the wheels install, and that hsm-to-c builds a console program, then puts the app, a link to `Applications`,
+`Install Plugins.command` ([`install-plugins.command`](macos/install-plugins.command)) and
+`plugins/` (the wheels, [`INSTALL-PLUGINS.txt`](macos/INSTALL-PLUGINS.txt), `PLATFORM-TOOLS.txt`) into the `.dmg`.
+A double click on the script installs the plugins for the user, with a python environment of
+their own in the data folder of the editor; the build checks the wheels with the same script. The build is for
 the Mac's own architecture (an x86_64 app also runs on Apple Silicon under Rosetta 2)
 and unsigned: other Macs allow its first start in System Settings, Privacy & Security (before macOS 15: right-click, Open).

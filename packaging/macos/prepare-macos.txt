@@ -190,8 +190,8 @@ a Mac that downloaded it refuses the first start: try to open the app once, then
 press Open Anyway in System Settings -> Privacy & Security. Before macOS 15,
 right-click -> Open does the same.
 
-The plugins need Python 3.8.1 or newer with pip: see plugins/INSTALL-PLUGINS.txt in
-the .dmg. The compilers of the C programs are in plugins/PLATFORM-TOOLS.txt.
+The plugins need Python 3.8.1 or newer: double-click "Install Plugins" in the .dmg, see
+plugins/INSTALL-PLUGINS.txt there. The compilers of the C programs are in plugins/PLATFORM-TOOLS.txt.
 
 
 If something fails

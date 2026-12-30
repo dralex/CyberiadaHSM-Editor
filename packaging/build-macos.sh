@@ -13,7 +13,8 @@
 #   CyberiadaPro-<version>-macos-<arch>.dmg
 #     CyberiadaPro.app   the editor
 #     Applications       drag the app onto it to install
-#     plugins/           the plugin wheels, INSTALL-PLUGINS.txt and PLATFORM-TOOLS.txt
+#     Install Plugins.command    a double click adds the python plugins to the editor
+#     plugins/           their wheels, INSTALL-PLUGINS.txt and PLATFORM-TOOLS.txt
 #
 # What the Mac needs first (the Command Line Tools, CMake and Qt 5, no Homebrew)
 # is in packaging/macos/prepare-macos.txt. The wheels are built online: pip fetches
@@ -21,7 +22,7 @@
 #
 # The build is for the Mac's own architecture (an x86_64 build also runs on Apple
 # Silicon under Rosetta 2) and for macOS 10.14 and newer (--min-macos). The .app
-# is unsigned: other Macs open it with right-click -> Open the first time.
+# is unsigned: other Macs allow its first start in System Settings, Privacy & Security.
 #
 # Order: libhtreegeom -> libcyberiadaml -> libcyberiadamlpp -> QtPropertyBrowser
 #        -> CyberiadaHSM-Editor; the plugin wheels: cyberiadaml-py,
@@ -49,13 +50,10 @@ TEST=1
 PLUGINS=1
 JOBS=$(sysctl -n hw.ncpu 2>/dev/null || echo 2)
 
-# the python plugins of the release (as on Windows): the repos of their wheels,
-# the packages a user installs, the commands that add their plugins (hsm-to-c:
-# python -m hsmc plugin) and the plugin ids
+# the python plugins of the release (as on Windows): the repos of their wheels and
+# the plugin ids; macos/install-plugins.command installs them
 PLUGIN_REPOS="cyberiadaml-py hsm-dispatcher-py hsm-dispatcher-c hsm-to-python hsm-to-c
               cybersphere-hsm-maker fa-dispatcher-py"
-PLUGIN_PACKAGES="hsm-to-python hsm-to-c cybersphere-hsm-maker fa-dispatcher-py"
-PLUGIN_COMMANDS="hsm-run hsm-maker fa-run"
 PLUGIN_IDS="hsm-to-python hsm-to-c hsm-maker fa-dispatcher"
 
 usage() {
@@ -230,9 +228,9 @@ if [ "$PLUGINS" -eq 1 ]; then
 fi
 
 # --- check the .app ----------------------------------------------------------
-# the wheels install the way INSTALL-PLUGINS.txt tells (into a scratch venv and
-# plugin folder, nothing of the user's is touched), and the bundled editor starts
-# and lists their plugins (batch mode shows its window for a moment)
+# the script of the .dmg installs the wheels (into a scratch data folder, nothing of
+# the user's is touched), and the bundled editor starts and lists their plugins (batch
+# mode shows its window for a moment)
 if [ "$TEST" -eq 1 ]; then
     say "checking the .app"
     chk="$BUILD_ROOT/check"
@@ -241,16 +239,10 @@ if [ "$TEST" -eq 1 ]; then
     expect=""
     if [ "$PLUGINS" -eq 1 ]; then
         echo "Installing the plugins from the wheels..."
-        python3 -m venv "$chk/venv"
-        "$chk/venv/bin/python" -m pip install --quiet --disable-pip-version-check --upgrade pip
-        "$chk/venv/bin/python" -m pip install --quiet --disable-pip-version-check \
-            --find-links "$wheels" $PLUGIN_PACKAGES
-        for cmd in $PLUGIN_COMMANDS; do
-            "$chk/venv/bin/$cmd" --install-editor-plugin "$chk/plugins" >/dev/null
-        done
-        "$chk/venv/bin/python" -m hsmc plugin "$chk/plugins" >/dev/null
+        "$here/macos/install-plugins.command" --python "$(command -v python3)" \
+            --data "$chk" --wheels "$wheels" || die "the plugins did not install (see above)"
         # the C program of a diagram from the wheels alone, built by the Command Line Tools
-        "$chk/venv/bin/python" -m hsmc build --platform LinuxConsole --out "$chk/basic" \
+        "$chk/python/bin/python3" -m hsmc build --platform LinuxConsole --out "$chk/basic" \
             --run --input "$SOURCES/hsm-to-c/test/graphs/basic.in" \
             "$SOURCES/hsm-to-c/test/graphs/basic.graphml" >"$chk/basic.txt" \
             || die "hsm-to-c did not build a program (see above)"
@@ -275,6 +267,8 @@ mkdir -p "$stage"
 ditto "$app" "$stage/CyberiadaPro.app"
 ln -s /Applications "$stage/Applications"
 if [ "$PLUGINS" -eq 1 ]; then
+    cp "$here/macos/install-plugins.command" "$stage/Install Plugins.command"
+    chmod 755 "$stage/Install Plugins.command"
     mkdir "$stage/plugins"
     cp "$wheels"/*.whl "$here/macos/INSTALL-PLUGINS.txt" "$stage/plugins/"
     # what to install for the platforms of hsm-to-c
@@ -285,4 +279,4 @@ hdiutil create -quiet -volname "CyberiadaPro" -srcfolder "$stage" -format UDZO "
 
 say "done"
 echo "  package: $DMG"
-echo "  it is unsigned; on another Mac open the app with right-click -> Open the first time"
+echo "  it is unsigned; on another Mac allow its first start in System Settings, Privacy & Security"
