@@ -117,6 +117,11 @@ fi
 [ -f "$QT5/lib/cmake/Qt5/Qt5Config.cmake" ] || die "no Qt 5 in $QT5 (lib/cmake/Qt5 missing)"
 MACDEPLOYQT="$QT5/bin/macdeployqt"
 [ -x "$MACDEPLOYQT" ] || die "macdeployqt not found at $MACDEPLOYQT"
+# a wrong bin/qt.conf sends the Qt tools to other folders, and macdeployqt then
+# leaves the plugins out without an error
+qtplugins=$("$QT5/bin/qmake" -query QT_INSTALL_PLUGINS) || die "cannot run $QT5/bin/qmake"
+[ -f "$qtplugins/platforms/libqcocoa.dylib" ] || die "no cocoa plugin in $qtplugins: \
+$QT5/bin/qt.conf must hold the lines [Paths] and Prefix=.."
 
 VERSION=$(sed -n 's/^project(CyberiadaPro VERSION \([0-9][0-9.]*\).*/\1/p' "$edir/CMakeLists.txt")
 [ -n "$VERSION" ] || die "cannot read the editor version from $edir/CMakeLists.txt"
@@ -194,7 +199,9 @@ app="$bdir/CyberiadaPro.app"
 [ -d "$app" ] || die "editor .app not found at $app (MACOSX_BUNDLE build expected)"
 
 say "bundling the .app (macdeployqt)"
+# (its "Cannot resolve rpath" about Qt is harmless: the .app itself brings these)
 "$MACDEPLOYQT" "$app" -libpath="$PREFIX/lib"
+[ -f "$app/Contents/PlugIns/platforms/libqcocoa.dylib" ] || die "macdeployqt left the cocoa plugin out of the .app"
 # the element library, the system folder of the editor: Contents/MacOS/../share (ELEMENTS.md)
 mkdir -p "$app/Contents/share/cyberiada-pro"
 rm -rf "$app/Contents/share/cyberiada-pro/elements"

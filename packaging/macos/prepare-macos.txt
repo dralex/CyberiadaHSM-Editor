@@ -203,6 +203,11 @@ missing required tool: cmake
 Qt 5 not found
     Repeat step 5 or give the folder: --qtdir DIR.
 
+no cocoa plugin in ...
+    ~/Qt/5.15.2/clang_64/bin/qt.conf is wrong. It must hold two lines:
+        [Paths]
+        Prefix=..
+
 Failed to find "gl.h"
     The SDK is not found: check xcrun --show-sdk-path, then step 2.
 
