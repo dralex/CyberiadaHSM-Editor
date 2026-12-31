@@ -10,6 +10,7 @@ class QTableWidget;
 class ShortcutMap;
 class ShortcutsPage;
 class AutoreplacePage;
+class ModelsPage;
 class TextSchemePanel;
 
 namespace Ui {
@@ -51,9 +52,14 @@ private:
     ShortcutMap* shortcutMap = nullptr;
     ShortcutsPage* shortcuts = nullptr;
     AutoreplacePage* autoreplace = nullptr;
+    // the model servers (EDIT-LLM-1)
+    ModelsPage* models = nullptr;
     // the font and the color schemes of the text editors on the Text page (EDIT-MODE-27, EDIT-COLOR-3)
     TextSchemePanel* textSchemes = nullptr;
 public:
+    // opens on the Models page
+    void showModels();
+    ModelsPage* modelsPage() const { return models; }
     AutoreplacePage* autoreplacePage() const { return autoreplace; }
     QTableWidget* interpreterTable() const { return interpreters; }
     QLineEdit* gitProgramEdit() const { return gitProgram; }

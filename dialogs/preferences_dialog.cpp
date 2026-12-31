@@ -25,6 +25,7 @@
 #include "shortcut_map.h"
 #include "shortcuts_page.h"
 #include "autoreplace_page.h"
+#include "models_page.h"
 #include "text_scheme_panel.h"
 #include "git_process.h"
 
@@ -69,6 +70,8 @@ PreferencesDialog::PreferencesDialog(QWidget *parent, ShortcutMap* keys) :
     ui->tabWidget->addTab(gitTab, tr("Git"));
     connect(gitProgram, &QLineEdit::textChanged, this, &PreferencesDialog::slotGitProgramChanged);
     connect(browse, &QPushButton::clicked, this, &PreferencesDialog::slotGitBrowse);
+    models = new ModelsPage(this);
+    ui->tabWidget->addTab(models, tr("Models"));
     autoreplace = new AutoreplacePage(this);
     ui->tabWidget->addTab(autoreplace, tr("Autoreplace"));
     textSchemes = new TextSchemePanel(ui->textSchemeGroup);
@@ -143,6 +146,11 @@ void PreferencesDialog::slotGitBrowse()
     QString path = QFileDialog::getOpenFileName(this, tr("The git program"), gitProgram->text(), QString(),
                                                 nullptr, QFileDialog::DontUseNativeDialog);
     if (!path.isEmpty()) gitProgram->setText(QDir::toNativeSeparators(path));
+}
+
+void PreferencesDialog::showModels()
+{
+    ui->tabWidget->setCurrentWidget(models);
 }
 
 void PreferencesDialog::slotAcceptSettings()
@@ -275,6 +283,7 @@ void PreferencesDialog::saveSettings()
     sm.setGitProgram(QDir::fromNativeSeparators(gitProgram->text().trimmed()));
     sm.setGitEnabled(gitEnabled->isChecked());
     if (shortcuts) shortcuts->apply();
+    models->apply();
     autoreplace->apply();
     textSchemes->apply();
 }

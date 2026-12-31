@@ -1,0 +1,25 @@
+{
+  "api": 1,
+  "id": "ask",
+  "name": "Ask",
+  "version": "0.1.0",
+  "parameters": [
+    { "id": "question", "type": "string", "label": "Question", "default": "why" },
+    { "id": "name", "type": "string", "label": "Model", "scope": "persistent", "required": true,
+      "default": "own-model" },
+    { "id": "server", "type": "string", "label": "Server", "scope": "persistent", "required": true,
+      "default": "https://own.example.com/v1" },
+    { "id": "protocol", "type": "enum", "label": "Protocol", "scope": "persistent",
+      "choices": ["chat-completions"], "default": "chat-completions" },
+    { "id": "key", "type": "secret", "label": "API key", "scope": "persistent",
+      "export": "PLUGIN_TEST_KEY" }
+  ],
+  "llm": { "url": "server", "protocol": "protocol", "model": "name", "key": "key" },
+  "actions": [
+    { "id": "send", "label": "Send...", "result": "log",
+      "argv": ["${plugin_dir}/../../bin/plugin-helper", "cat", "${request}", "--",
+               "env", "PLUGIN_TEST_KEY", "s3cr3t"] },
+    { "id": "count", "label": "Count", "result": "log", "llm": false,
+      "argv": ["${plugin_dir}/../../bin/plugin-helper", "cat", "${request}"] }
+  ]
+}

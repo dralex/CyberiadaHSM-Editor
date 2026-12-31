@@ -33,6 +33,7 @@
 
 #include "plugin_descriptor.h"
 #include "document_mode.h"
+#include "llm_profiles.h"
 
 const char* const RECORD_DEVICE = "device";
 const char* const RECORD_SIMULATOR = "simulator";
@@ -41,7 +42,7 @@ namespace {
 
 const QStringList descriptorFields = {
     "api", "id", "name", "version", "description", "icon", "interpreter", "env",
-    "requires", "parameters", "actions", "session", "languages", "platforms"
+    "requires", "parameters", "actions", "session", "languages", "platforms", "llm"
 };
 const QStringList parameterFields = {
     "id", "type", "label", "description", "default", "scope", "required", "language",
@@ -50,7 +51,7 @@ const QStringList parameterFields = {
 const QStringList actionFields = {
     "id", "label", "description", "icon", "result", "argv", "exit_ok", "timeout",
     "parameters", "outdir", "load", "save", "cwd", "toolbar", "meta", "requires", "when",
-    "reason", "modes"
+    "reason", "modes", "llm"
 };
 const QStringList loadFields = { "strict", "reconstruct" };
 const QStringList sessionFields = { "version", "actions" };
@@ -58,7 +59,7 @@ const QStringList sessionFields = { "version", "actions" };
 const QStringList sessionActionFields = {
     "id", "label", "description", "icon", "result", "argv", "exit_ok",
     "parameters", "outdir", "save", "cwd", "toolbar", "meta", "replaces", "requires", "when",
-    "reason", "modes", "record"
+    "reason", "modes", "record", "llm"
 };
 const QStringList requirementFields = { "programs", "env", "plugins" };
 
@@ -441,6 +442,7 @@ bool parseAction(const QJsonValue& value, int index, bool session, PluginAction*
     }
     if (!readBool(o, "save", where, &a->save, error)) return false;
     if (!readBool(o, "toolbar", where, &a->toolbar, error)) return false;
+    if (!readBool(o, "llm", where, &a->llm, error)) return false;
     QString cwd = "run";
     if (!readString(o, "cwd", where, &cwd, error)) return false;
     if (cwd != "run" && cwd != "document") {
@@ -499,6 +501,24 @@ QStringList referencedParameters(const QString& text)
     return ids;
 }
 
+
+// the llm block: the fields of a model profile and the parameters they fill (EDIT-LLM-21)
+bool parseLlm(const QJsonValue& value, PluginDescriptor* d, QString* error)
+{
+    if (!value.isObject()) return fail(error, "the field 'llm' is not an object");
+    const QJsonObject o = value.toObject();
+    warnUnknown(o, LlmProfile::fieldNames(), "llm/", &d->warnings);
+    for (const QString& field: LlmProfile::fieldNames()) {
+        if (!o.contains(field)) continue;
+        const PluginParameter* p = d->parameter(o.value(field).toString());
+        if (!p) return fail(error, QString("the llm field '%1' names no parameter").arg(field));
+        if ((p->type == PluginParameter::typeSecret) != (field == "key")) {
+            return fail(error, QString("the llm field '%1' does not fit the parameter '%2'").arg(field, p->id));
+        }
+        d->llm.insert(field, p->id);
+    }
+    return true;
+}
 
 // the cross references of an action to the parameters
 bool checkReferences(const PluginDescriptor& d, const PluginAction& a, QString* error)
@@ -627,15 +647,27 @@ const PluginParameter* PluginDescriptor::parameter(const QString& parameterId) c
 QList<const PluginParameter*> PluginDescriptor::actionParameters(const PluginAction& action) const
 {
     QList<const PluginParameter*> list;
+    // an action that asks no model needs neither the server nor the key (EDIT-LLM-21)
+    const QStringList left = action.llm ? QStringList() : llm.values();
     if (action.hasParameterList) {
         for (const QString& id: action.parameters) {
             const PluginParameter* p = parameter(id);
-            if (p) list.append(p);
+            if (p && !left.contains(id)) list.append(p);
         }
     } else {
-        for (const PluginParameter& p: parameters) list.append(&p);
+        for (const PluginParameter& p: parameters) {
+            if (!left.contains(p.id)) list.append(&p);
+        }
     }
     return list;
+}
+
+bool PluginDescriptor::usesProfile(const PluginAction& action) const
+{
+    for (const PluginParameter* p: actionParameters(action)) {
+        if (llm.values().contains(p->id)) return true;
+    }
+    return false;
 }
 
 bool PluginDescriptor::hasStoredParameters() const
@@ -742,6 +774,7 @@ bool PluginDescriptor::parse(const QByteArray& json, const QString& dir,
         }
     }
 
+    if (root.contains("llm") && !parseLlm(root.value("llm"), &d, error)) return false;
     if (!readStrings(root, "languages", QString(), &d.languages, error)) return false;
     if (!readStrings(root, "platforms", QString(), &d.platforms, error)) return false;
     // a plugin of languages or of platforms only may have no action (EDIT-PLUG-60/67)

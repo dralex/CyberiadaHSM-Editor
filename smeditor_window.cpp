@@ -4907,6 +4907,13 @@ void CyberiadaSMEditorWindow::slotPreferences()
     dlg.exec();
 }
 
+void CyberiadaSMEditorWindow::slotModels()
+{
+    PreferencesDialog dlg(this, m_shortcuts);
+    dlg.showModels();
+    dlg.exec();
+}
+
 void CyberiadaSMEditorWindow::slotAbout()
 {
     AboutDialog dlg(this);
@@ -5392,6 +5399,18 @@ PluginRunner* CyberiadaSMEditorWindow::runPlugin(const QString& pluginId, const 
     }
     PluginRunContext context;
     if (!pluginContext(doc, &context, error)) return nullptr;
+    LlmProfile profile;
+    if (entry->descriptor.usesProfile(*action) && LlmProfiles::instance().forPlugin(pluginId, &profile)) {
+        context.llm = profile.request();
+        // a value given to the run goes before the profile (EDIT-LLM-22)
+        const QMap<QString, QString>& fields = entry->descriptor.llm;
+        for (auto i = fields.constBegin(); i != fields.constEnd(); ++i) {
+            if (i.key() == "key" || !values.contains(i.value())) continue;
+            const QString value = values.value(i.value());
+            if (context.llm.value(i.key()).isDouble()) context.llm.insert(i.key(), value.toInt());
+            else context.llm.insert(i.key(), value);
+        }
+    }
 
     PluginRunner* run = new PluginRunner(*entry, action->id, values, context, this);
     run->mutableResult()->metaNotes = metaNotes;
@@ -5785,8 +5804,21 @@ PluginValues CyberiadaSMEditorWindow::pluginValues(const PluginEntry& plugin,
     }
     const QString& id = plugin.descriptor.id;
     PluginValues values;
+    LlmProfile profile;
+    PluginValues filled;
+    if (!plugin.descriptor.llm.isEmpty()) {
+        LlmProfiles::instance().makeFirst(PluginRegistry::instance().entries());
+        if (LlmProfiles::instance().forPlugin(id, &profile)) filled = pluginProfileValues(plugin.descriptor, profile);
+    }
     bool dialog = false;
     for (const PluginParameter* p: parameters) {
+        if (filled.contains(p->id)) {
+            // the profile gives it; one that does not fit is shown (EDIT-LLM-21)
+            const QString value = filled.value(p->id);
+            dialog = dialog || (p->required && value.isEmpty()) || !pluginCheckValue(*p, value, nullptr);
+            values.insert(p->id, value);
+            continue;
+        }
         QString value = pluginDefaultValue(*p, paths);
         bool found = false;
         bool ask = false;
@@ -5834,7 +5866,12 @@ void CyberiadaSMEditorWindow::storePluginValues(const PluginEntry& plugin,
     SettingsManager& sm = SettingsManager::instance();
     QString path = doc && doc->hasFile() ? QFileInfo(doc->filePath()).absoluteFilePath() : QString();
     const QString& id = plugin.descriptor.id;
+    // the own values of the plugin stay as they were beside a profile (EDIT-LLM-21)
+    LlmProfile profile;
+    const QStringList filled = LlmProfiles::instance().forPlugin(id, &profile) ? plugin.descriptor.llm.values()
+                                                                             : QStringList();
     for (const PluginParameter* p: parameters) {
+        if (filled.contains(p->id)) continue;
         if (p->scope == PluginParameter::scopePersistent) {
             sm.setPluginValue(id, p->id, values.value(p->id));
         } else if (p->scope == PluginParameter::scopeDocument) {
@@ -5845,6 +5882,31 @@ void CyberiadaSMEditorWindow::storePluginValues(const PluginEntry& plugin,
             }
         }
     }
+}
+
+PluginModels CyberiadaSMEditorWindow::pluginModels(const PluginDescriptor& plugin) const
+{
+    const LlmProfiles& profiles = LlmProfiles::instance();
+    PluginModels models;
+    models.fields = plugin.llm;
+    models.profiles = profiles.list();
+    models.defaultName = profiles.defaultName();
+    models.chosen = profiles.choice(plugin.id);
+    return models;
+}
+
+void CyberiadaSMEditorWindow::connectModels(PluginParameterDialog* dialog, const QString& pluginId)
+{
+    connect(dialog, &PluginParameterDialog::modelsRequested, this, [this, dialog, pluginId]() {
+        const QString chosen = dialog->chosenModel();
+        slotModels();
+        const PluginEntry* entry = PluginRegistry::instance().find(pluginId);
+        if (!entry) return;
+        PluginModels models = pluginModels(entry->descriptor);
+        // the choice not saved yet stays
+        if (!chosen.isEmpty()) models.chosen = chosen;
+        dialog->setModels(models);
+    });
 }
 
 void CyberiadaSMEditorWindow::slotPluginTriggered(const QString& pluginId, const QString& actionId)
@@ -5860,9 +5922,17 @@ void CyberiadaSMEditorWindow::slotPluginTriggered(const QString& pluginId, const
         QString label = action->label;
         if (label.endsWith("...")) label.chop(3);
         PluginParameterDialog dlg(QString("%1 - %2").arg(entry->descriptor.name, label), parameters,
-                                  values, tr("Run"), this, active->pluginFacts().machineNames);
+                                  values, tr("Run"), this, active->pluginFacts().machineNames, true,
+                                  pluginModels(entry->descriptor));
+        connectModels(&dlg, pluginId);
         if (dlg.exec() != QDialog::Accepted) return;
+        // the plugins may have been scanned anew from the dialog
+        entry = PluginRegistry::instance().find(pluginId);
+        action = entry ? entry->descriptor.action(actionId) : nullptr;
+        if (!action) return;
+        parameters = entry->descriptor.actionParameters(*action);
         values = dlg.values();
+        if (dlg.modelBox()) LlmProfiles::instance().setChoice(pluginId, dlg.chosenModel());
         storePluginValues(*entry, parameters, active, values);
     }
     QString error;
@@ -5883,8 +5953,19 @@ void CyberiadaSMEditorWindow::slotPluginSettings(const QString& pluginId)
     // a required value left empty is asked by its action when run (EDIT-PLUG-7)
     PluginParameterDialog dlg(tr("%1 - Settings").arg(entry->descriptor.name), parameters, values,
                               tr("Save"), this,
-                              active ? active->pluginFacts().machineNames : QStringList(), false);
-    if (dlg.exec() == QDialog::Accepted) storePluginValues(*entry, parameters, active, dlg.values());
+                              active ? active->pluginFacts().machineNames : QStringList(), false,
+                              pluginModels(entry->descriptor));
+    connectModels(&dlg, pluginId);
+    if (dlg.exec() != QDialog::Accepted) return;
+    // the plugins may have been scanned anew from the dialog
+    entry = PluginRegistry::instance().find(pluginId);
+    if (!entry) return;
+    parameters.clear();
+    for (const PluginParameter& p: entry->descriptor.parameters) {
+        if (p.isStored()) parameters.append(&p);
+    }
+    if (dlg.modelBox()) LlmProfiles::instance().setChoice(pluginId, dlg.chosenModel());
+    storePluginValues(*entry, parameters, active, dlg.values());
 }
 
 void CyberiadaSMEditorWindow::updateUndoActions()

@@ -28,7 +28,9 @@
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QFileDialog>
+#include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -60,6 +62,8 @@
 #include "settings_manager.h"
 #include "dialogs/plugin_manager_dialog.h"
 #include "dialogs/plugin_parameter_dialog.h"
+#include "dialogs/models_page.h"
+#include "dialogs/preferences_dialog.h"
 
 #define RUN_WAIT_MS 20000
 
@@ -103,6 +107,12 @@ private slots:
     void test_session_grab();
     void test_conditions();
     void test_git_refresh();
+    void test_model_dialog();
+    void test_model_unfit();
+    void test_models_page();
+
+private:
+    QTemporaryDir settings;
 };
 
 static QString documentDump(CyberiadaSMModel* model)
@@ -141,6 +151,9 @@ static void onModal(std::function<void(QWidget*)> handle)
 
 void TestPlugins::initTestCase()
 {
+    // settings of its own: the test cases run side by side
+    QVERIFY(settings.isValid());
+    QSettings::setPath(QSettings::defaultFormat(), QSettings::UserScope, settings.path());
     PluginRegistry::instance().setSearchPath(QStringList() << PLUGIN_TEST_DIR "/main");
     // a test run alone has no window that would scan first
     PluginRegistry::instance().scan();
@@ -1350,6 +1363,161 @@ void TestPlugins::test_session_grab()
     QTest::qWait(200);
     QVERIFY(win.grab().save(PLUGIN_TEST_DIR "/../plugins-session.png"));
     run->session()->stop();
+}
+
+namespace {
+
+// the plugins of plugins/llm and no profile for one test
+class LlmPlugins {
+public:
+    LlmPlugins()
+    {
+        PluginRegistry::instance().setSearchPath(QStringList() << PLUGIN_TEST_DIR "/llm");
+        PluginRegistry::instance().scan();
+        QSettings().remove("models");
+    }
+    ~LlmPlugins()
+    {
+        PluginRegistry::instance().setSearchPath(QStringList() << PLUGIN_TEST_DIR "/main");
+        PluginRegistry::instance().scan();
+        QSettings().remove("models");
+    }
+};
+
+LlmProfile localProfile(const QString& name)
+{
+    LlmProfile p;
+    p.name = name;
+    p.model = name + "-model";
+    p.url = "http://localhost:8080/v1";
+    return p;
+}
+
+} // namespace
+
+// one list in place of the server, the model and the key; the choice is kept, the own
+// values of the plugin stay (EDIT-LLM-21/25)
+void TestPlugins::test_model_dialog()
+{
+    LlmPlugins plugins;
+    SettingsManager::instance().setPluginValue("ask", "name", "my-model");
+    CyberiadaSMEditorWindow win;
+    QVERIFY(win.openDocument("diagrams/hierarchy.graphml"));
+    int dialogs = 0;
+    onModal([&dialogs](QWidget* w) {
+        PluginParameterDialog* d = qobject_cast<PluginParameterDialog*>(w);
+        if (!d || !d->modelBox()) return;
+        dialogs++;
+        // the first profile is made from the values of the plugin
+        QCOMPARE(d->modelBox()->count(), 1);
+        QCOMPARE(d->modelBox()->currentText(), QString("my-model (default)"));
+        QVERIFY(d->editor("question"));
+        for (const char* id: {"name", "server", "protocol", "key"}) QVERIFY(!d->editor(id));
+        QVERIFY(d->acceptButton()->isEnabled());
+        // Models... adds one, an interpreter set there scans the plugins anew
+        onModal([](QWidget* page) {
+            PreferencesDialog* preferences = qobject_cast<PreferencesDialog*>(page);
+            if (!preferences) return;
+            LlmProfiles& profiles = LlmProfiles::instance();
+            preferences->accept();
+            profiles.store(profiles.list() << localProfile("local"), profiles.defaultName());
+            SettingsManager::instance().setInterpreterPath("some", "/bin/some");
+        });
+        d->findChild<QPushButton*>("modelsButton")->click();
+        QCOMPARE(d->modelBox()->count(), 2);
+        d->modelBox()->setCurrentIndex(1);
+        QVERIFY(d->grab().save(PLUGIN_TEST_DIR "/../plugins-model.png"));
+        d->accept();
+    });
+    QSignalSpy finished(&win, &CyberiadaSMEditorWindow::pluginRunFinished);
+    win.slotPluginTriggered("ask", "send");
+    QCOMPARE(dialogs, 1);
+    QVERIFY(finished.wait(RUN_WAIT_MS) || finished.count() > 0);
+    const QString output = win.pluginDock()->output("ask")->toPlainText();
+    QVERIFY2(output.contains("\"profile\": \"local\""), qPrintable(output));
+    QVERIFY(output.contains("\"name\": \"local-model\""));
+    QCOMPARE(LlmProfiles::instance().choice("ask"), QString("local"));
+    bool found = false;
+    QCOMPARE(SettingsManager::instance().getPluginValue("ask", "name", &found), QString("my-model"));
+}
+
+// a profile the plugin cannot take: the dialog tells why and waits
+void TestPlugins::test_model_unfit()
+{
+    LlmPlugins plugins;
+    LlmProfile other = localProfile("other");
+    other.protocol = "messages";
+    LlmProfile empty = localProfile("empty");
+    empty.model.clear();
+    LlmProfiles::instance().store(QList<LlmProfile>() << localProfile("local") << other << empty, "local");
+    CyberiadaSMEditorWindow win;
+    const PluginDescriptor& ask = PluginRegistry::instance().find("ask")->descriptor;
+    QList<const PluginParameter*> parameters = ask.actionParameters(*ask.action("send"));
+    PluginParameterDialog dlg("Ask", parameters, win.pluginValues(*PluginRegistry::instance().find("ask"), parameters,
+                              nullptr), "Run", nullptr, QStringList(), true, win.pluginModels(ask));
+    QLabel* note = dlg.findChild<QLabel*>("modelNote");
+    QVERIFY(note && note->isHidden() && dlg.acceptButton()->isEnabled());
+    dlg.modelBox()->setCurrentIndex(1);
+    QVERIFY(!dlg.acceptButton()->isEnabled());
+    QVERIFY(!note->isHidden() && note->text().contains("messages"));
+    dlg.modelBox()->setCurrentIndex(2);
+    QVERIFY(!dlg.acceptButton()->isEnabled() && !note->isHidden());
+    // no profile: the parameters of the plugin as before
+    LlmProfiles::instance().store(QList<LlmProfile>(), QString());
+    PluginParameterDialog own("Ask", parameters, PluginValues(), "Run", nullptr, QStringList(), true,
+                              win.pluginModels(ask));
+    QVERIFY(!own.modelBox() && own.editor("server") && own.editor("key"));
+}
+
+// Preferences > Models: add, rename, the default, delete; Reset keeps them (EDIT-LLM-1)
+void TestPlugins::test_models_page()
+{
+    LlmPlugins plugins;
+    LlmProfiles& profiles = LlmProfiles::instance();
+    profiles.store(QList<LlmProfile>() << localProfile("first") << localProfile("second"), "first");
+    profiles.setChoice("ask", "second");
+    PreferencesDialog dialog;
+    dialog.showModels();
+    ModelsPage* page = dialog.modelsPage();
+    QListWidget* list = page->findChild<QListWidget*>("modelsList");
+    QLineEdit* name = page->findChild<QLineEdit*>("modelNameEdit");
+    QLineEdit* key = page->findChild<QLineEdit*>("modelKeyEdit");
+    QLabel* note = page->findChild<QLabel*>("modelKeyNote");
+    QVERIFY(list && name && key && note);
+    QCOMPARE(list->count(), 2);
+    QCOMPARE(list->item(0)->text(), QString("first (default)"));
+    // the name typed letter by letter, the list follows
+    list->setCurrentRow(1);
+    name->clear();
+    QTest::keyClicks(name, "renamed");
+    QCOMPARE(list->item(1)->text(), QString("renamed"));
+    QCOMPARE(list->currentRow(), 1);
+    page->findChild<QPushButton*>("modelDefaultButton")->click();
+    QCOMPARE(list->item(1)->text(), QString("renamed (default)"));
+    // a key cannot be typed, its reference can
+    QTest::keyClicks(key, "sk-1");
+    QVERIFY(key->text().isEmpty());
+    qputenv("PLUGIN_TEST_SECRET", "s3cr3t");
+    QTest::keyClicks(key, "env:PLUGIN_TEST_SECRET");
+    QCOMPARE(note->text(), QString("the variable is set"));
+    qunsetenv("PLUGIN_TEST_SECRET");
+    page->findChild<QPushButton*>("modelAddButton")->click();
+    QCOMPARE(list->count(), 3);
+    dialog.resize(760, 480);
+    list->setCurrentRow(1);
+    page->findChild<QToolButton*>("modelLimitsButton")->setChecked(true);
+    QVERIFY(dialog.grab().save(PLUGIN_TEST_DIR "/../models-page.png"));
+    // nothing is stored before OK or Apply
+    QCOMPARE(profiles.list().size(), 2);
+    list->setCurrentRow(0);
+    page->findChild<QPushButton*>("modelDeleteButton")->click();
+    page->apply();
+    QCOMPARE(profiles.list().size(), 2);
+    QCOMPARE(profiles.defaultName(), QString("renamed"));
+    QCOMPARE(profiles.choice("ask"), QString("renamed"));
+    QCOMPARE(profiles.list().first().key, QString("env:PLUGIN_TEST_SECRET"));
+    QVERIFY(QMetaObject::invokeMethod(&dialog, "slotResetSettings"));
+    QCOMPARE(profiles.list().size(), 2);
 }
 
 #include "l4-plugins.moc"

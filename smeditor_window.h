@@ -58,6 +58,8 @@ class QTreeWidget;
 class QTreeWidgetItem;
 class PluginsMenu;
 class PluginDock;
+class PluginParameterDialog;
+struct PluginModels;
 class FindBar;
 class DataPropertiesView;
 class RecordDocument;
@@ -440,6 +442,8 @@ public:
     void                    storePluginValues(const PluginEntry& plugin,
                                               const QList<const PluginParameter*>& parameters,
                                               EditorDocument* doc, const PluginValues& values);
+    // the model profiles a dialog of the plugin offers (EDIT-LLM-21)
+    PluginModels            pluginModels(const PluginDescriptor& plugin) const;
     PluginsMenu*            pluginsMenu() const { return pluginMenu; }
     PluginDock*             pluginDock() const { return pluginDockWidget; }
     // Plugins > Session: the session of the active document (EDIT-PLUG-46)
@@ -582,6 +586,8 @@ private:
     EditorDocument*         applyPluginResult(PluginRunner* run, EditorDocument* doc);
     // the files of an open result, each as Open opens it; the first one opened (EDIT-PLUG-65)
     EditorDocument*         openPluginDocuments(PluginResult* r);
+    // Models... of the dialog: the Preferences, then the profiles read again (EDIT-LLM-21)
+    void                    connectModels(PluginParameterDialog* dialog, const QString& pluginId);
     // the tab waits for a replace result, or is read by a session (EDIT-PLUG-22/41)
     void                    setPluginLock(EditorDocument* doc, bool on, bool session);
     // the base label of a diff result: the string values, else the action label (EDIT-PLUG-58)
@@ -677,6 +683,7 @@ public slots:
     void                    slotZoomScaleChanged(qreal scale);
     void                    slotZoomComboActivated();
     void                    slotPreferences();
+    void                    slotModels();
     void                    slotAbout();
     void                    slotGridVisibilityTriggered(bool on);
     void                    slotServiceObjectsTriggered(bool on);

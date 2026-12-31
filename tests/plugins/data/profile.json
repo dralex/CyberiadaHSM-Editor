@@ -1,0 +1,9 @@
+{
+  "name": "test server",
+  "protocol": "chat-completions",
+  "url": "http://localhost:8080/v1",
+  "model": "test-model",
+  "key": "env:PLUGIN_TEST_SECRET",
+  "max_tokens": 4096,
+  "pictures": true
+}

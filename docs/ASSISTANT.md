@@ -1,8 +1,7 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.3 (2026-12-31), the summary of a long dialog, TLS on Windows; 0.2 (2026-12-31), the
-language of the instructions; 0.1 (2026-12-31), specified, nothing
-implemented
+**Document version:** 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
+TLS on Windows; 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified
 
 The editor talks to a language model itself: a dialog about a file, a diagram or a project, whose
 answers may change the open documents. The connection, the context and the edits are shared with
@@ -11,7 +10,7 @@ the plugins, so an agent brings only its own logic.
 **The editor owns the connection, the context, the dialog and the edits; an agent owns its loop, its
 prompts and its formats.**
 
-This document is for the developers of the editor. The requirements are `EDIT-LLM-1..24` in
+This document is for the developers of the editor. The requirements are `EDIT-LLM-1..25` in
 `EDITOR-SPEC.md` §4.25; what a plugin gets is in `PLUGIN-API.md`, The model and the context; the text
 a model reads a diagram in is `docs/TEXT-notation.md` of `cyberiadaml-compat-tests`.
 
@@ -183,6 +182,17 @@ Alt+A is to be checked against the mnemonics of `SHORTCUTS.md` when the menu is 
 | pictures | the model reads pictures |
 | instructions | their language: auto, English, Russian |
 
+The context size and the instructions come with stage 2: nothing uses them before.
+
+```
+ Preferences > Models: ModelsPage --- a copy --- apply() ---> LlmProfiles ---> QSettings
+                                                                 |             models/profiles, models/default
+   PluginParameterDialog: one list <--- the profiles ------------+             plugins/<id>/model
+            | the choice                                         |
+            v                                                    v
+   the parameters named by the llm block of plugin.json,  the llm block of request.json
+```
+
 The key is read when a request is sent or a plugin starts and is never stored, shown or logged. The
 answers come as a stream; a request is repeated on 429 and 5xx with a growing pause.
 
@@ -293,7 +303,8 @@ for a plugin without a client, is left for later: the plugins get the key.
 | `assistant apply\|reject` | the open proposal |
 | `assistant summarize` | makes the summary and uses it |
 
-* `--llm-profile <file>`: a profile as JSON; without it the batch sends nothing. The profiles of the
+* `--llm-profile <file>`: a profile as JSON, its fields those of the `llm` block of `request.json` with
+  `name` and `key`; without it the assistant sends nothing, a plugin uses its own values. The profiles of the
   user are not read.
 * `--dump-assistant`: the context, the blocks with their texts, the tool calls, the proposals.
 * The protocol `replay` answers from a file, one answer per request: the tests need no server and no
@@ -305,13 +316,14 @@ for a plugin without a client, is left for later: the plugins get the key.
 |---|---|
 | `assistant/en.md`, `assistant/ru.md` | the instructions, in the resources |
 | `llm_profiles.*`, `llm_client.*` | the profiles; the protocols, the stream, `replay` |
+| `dialogs/models_page.*` | Preferences > Models |
 | `assistant_context.*` | the items, the scope |
 | `assistant_tools.*`, `document_operations.*` | the tools; the operations |
 | `assistant_dialog.*`, `assistant_loop.*` | the dialog and its file; the loop |
 | `assistant_view.*`, `smeditor_window_assistant.cpp` | the dock; the window |
 | `batch_assistant.*` | the verbs, the dump |
 
-All but the last two rows are free of the GUI. The writer of CyberiadaML-Text is a module of
+All but the page and the last two rows are free of the GUI. The writer of CyberiadaML-Text is a module of
 `libcyberiadaml` (`cyb_text.c`, `cyb_text.h`), wrapped by `libcyberiadamlpp`:
 
 ```c
@@ -326,7 +338,7 @@ Both are experimental until the notation is approved; the reader comes later.
 
 | Stage | |
 |---|---|
-| 1 | the profiles, the `llm` block; `cybersphere-hsm-maker` (its descriptor only) and `cybersphere-agents` (its model is `provider:name`, so it learns to take a URL) moved to them |
+| 1, done | the profiles, the `llm` block; `cybersphere-hsm-maker` (its descriptor only) and `cybersphere-agents` (its model is `provider:name`, so it learns to take a URL) moved to them |
 | 2 | the writer in `libcyberiadaml`; OpenSSL 3.5 in the MXE image; the client, the dock, the constructed context, the mode Ask |
 | 3 | the operations of the state machine diagrams, Review and Direct |
 | 4 | the project context |

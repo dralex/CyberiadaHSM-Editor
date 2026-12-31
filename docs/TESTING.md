@@ -530,7 +530,8 @@ chosen and a Russian locale, and its dump keeps `untitled` and the English defau
 `--run-plugin <id>[:<action>]` runs one plugin action after the script stage
 (`docs/PLUGINS.md`, the contract in `docs/PLUGIN-API.md`): no dialog, no stored
 value — the defaults and the `--plugin-param <name>=<value>` options only
-(`@file` reads a value, `@@` stands for a leading `@`). `--plugin-path <dir>`
+(`@file` reads a value, `@@` stands for a leading `@`). `--llm-profile <file>` gives the
+model profile of a plugin (`EDIT-LLM-22`), the stored ones are not read. `--plugin-path <dir>`
 (repeatable) replaces the plugin search path; `--list-plugins` prints the
 plugins found and needs no document; a run without a document starts from an
 empty one. A done run exits 0, a usage error (an unknown plugin or action, a

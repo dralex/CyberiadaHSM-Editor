@@ -35,6 +35,7 @@
 #include <QPushButton>
 #include <QRegularExpressionValidator>
 #include <QScreen>
+#include <QSignalBlocker>
 #include <QSpinBox>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -60,12 +61,15 @@ int pluginDialogWidth(const QWidget* dialog, int wanted)
 }
 
 PluginParameterDialog::PluginParameterDialog(const QString& title,
-                                             const QList<const PluginParameter*>& parameters,
+                                             const QList<const PluginParameter*>& list,
                                              const PluginValues& values, const QString& acceptText,
                                              QWidget* parent, const QStringList& machines,
-                                             bool requireValues):
-    QDialog(parent), parameters(parameters), machines(machines), requireValues(requireValues)
+                                             bool requireValues, const PluginModels& models):
+    QDialog(parent), machines(machines), requireValues(requireValues)
 {
+    for (const PluginParameter* p: list) copies.append(*p);
+    for (const PluginParameter& p: qAsConst(copies)) parameters.append(&p);
+    if (models.isActive()) filled = models.fields.values();
     setWindowTitle(title);
     QVBoxLayout* layout = new QVBoxLayout(this);
     // the text boxes come first, the short fields form the form below them
@@ -81,6 +85,18 @@ PluginParameterDialog::PluginParameterDialog(const QString& title,
     form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     for (const PluginParameter* p: parameters) {
         if (p->type == PluginParameter::typeText) continue;
+        if (filled.contains(p->id)) {
+            // one list stands for them, at the place of the first
+            if (!modelCombo) {
+                form->addRow(tr("Model"), createModelRow());
+                modelNote = new QLabel(this);
+                modelNote->setObjectName("modelNote");
+                modelNote->setWordWrap(true);
+                form->addRow(QString(), modelNote);
+                setModels(models);
+            }
+            continue;
+        }
         QWidget* editor = createEditor(p, values.value(p->id));
         QLabel* label = new QLabel(p->label, this);
         label->setToolTip(p->description);
@@ -108,6 +124,55 @@ PluginParameterDialog::PluginParameterDialog(const QString& title,
                               fm.averageCharWidth() * FIELD_MARGIN_COLUMNS);
     }
     resize(pluginDialogWidth(this, qMax(wanted, sizeHint().width())), sizeHint().height());
+}
+
+QWidget* PluginParameterDialog::createModelRow()
+{
+    QWidget* field = new QWidget(this);
+    QHBoxLayout* row = new QHBoxLayout(field);
+    row->setContentsMargins(0, 0, 0, 0);
+    modelCombo = new QComboBox(field);
+    modelCombo->setObjectName("modelBox");
+    row->addWidget(modelCombo, 1);
+    QPushButton* edit = new QPushButton(tr("Models..."), field);
+    edit->setObjectName("modelsButton");
+    edit->setAutoDefault(false);
+    row->addWidget(edit);
+    connect(edit, &QPushButton::clicked, this, &PluginParameterDialog::modelsRequested);
+    connect(modelCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, &PluginParameterDialog::updateAccept);
+    return field;
+}
+
+void PluginParameterDialog::setModels(const PluginModels& list)
+{
+    models = list;
+    if (!modelCombo) return;
+    {
+        QSignalBlocker blocker(modelCombo);
+        modelCombo->clear();
+        for (const LlmProfile& p: models.profiles) {
+            const bool isDefault = p.name == models.defaultName;
+            modelCombo->addItem(isDefault ? tr("%1 (default)").arg(p.name) : p.name, p.name);
+            modelCombo->setItemData(modelCombo->count() - 1, QString("%1, %2").arg(p.model, p.url), Qt::ToolTipRole);
+        }
+        int at = modelCombo->findData(models.chosen);
+        if (at < 0) at = modelCombo->findData(models.defaultName);
+        modelCombo->setCurrentIndex(at);
+    }
+    if (runButton) updateAccept();
+}
+
+const LlmProfile* PluginParameterDialog::profile() const
+{
+    const int at = modelCombo ? modelCombo->currentIndex() : -1;
+    return at >= 0 && at < models.profiles.size() ? &models.profiles.at(at) : nullptr;
+}
+
+QString PluginParameterDialog::chosenModel() const
+{
+    const LlmProfile* p = profile();
+    return p && p->name != models.defaultName ? p->name : QString();
 }
 
 QWidget* PluginParameterDialog::createEditor(const PluginParameter* p, const QString& value)
@@ -226,6 +291,10 @@ QWidget* PluginParameterDialog::createEditor(const PluginParameter* p, const QSt
 
 QString PluginParameterDialog::value(const PluginParameter* p) const
 {
+    if (filled.contains(p->id)) {
+        const LlmProfile* chosen = profile();
+        return chosen ? chosen->field(models.fields.key(p->id)) : QString();
+    }
     QWidget* editor = editors.value(p->id);
     if (p->machine) return static_cast<QComboBox*>(editor)->currentText();
     switch (p->type) {
@@ -254,12 +323,19 @@ PluginValues PluginParameterDialog::values() const
 void PluginParameterDialog::updateAccept()
 {
     bool ok = true;
+    QString note;
     for (const PluginParameter* p: parameters) {
         QString v = value(p);
-        if ((requireValues && p->required && v.isEmpty()) || !pluginCheckValue(*p, v, nullptr)) {
-            ok = false;
-            break;
-        }
+        QString error;
+        if (requireValues && p->required && v.isEmpty()) error = tr("the profile has no value for '%1'").arg(p->label);
+        else if (pluginCheckValue(*p, v, &error)) continue;
+        ok = false;
+        // a field shows its own state; what the profile lacks is told
+        if (note.isEmpty() && filled.contains(p->id)) note = error;
+    }
+    if (modelNote) {
+        modelNote->setText(note);
+        modelNote->setVisible(!note.isEmpty());
     }
     runButton->setEnabled(ok);
 }

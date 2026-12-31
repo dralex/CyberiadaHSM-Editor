@@ -77,7 +77,11 @@ int runBatchAction(CyberiadaSMEditorWindow& win, BatchPluginRun* run, const QStr
 	PluginDocumentFacts facts = win.currentTab()->pluginFacts();
 	paths.machines = facts.machineNames;
 	paths.machine = facts.currentMachine;
-	if (!pluginParseValues(plugin, *run->action, items, paths, &values, error)) return batchUsageError;
+	// the profile of --llm-profile, a value given goes before it (EDIT-LLM-22)
+	LlmProfile profile;
+	PluginValues preset;
+	if (LlmProfiles::instance().forPlugin(id, &profile)) preset = pluginProfileValues(plugin, profile);
+	if (!pluginParseValues(plugin, *run->action, items, paths, &values, error, preset)) return batchUsageError;
 	// a session needs its script (EDIT-PLUG-47)
 	if (run->action->session && !sessionLines) {
 		*error = QString("the session action %1:%2 needs a --session-script").arg(id, actionId);

@@ -399,6 +399,7 @@ void PluginRunner::writeRequest(const QString& path) const
     request.insert("meta", meta);
     request.insert("selection", selection);
     request.insert("params", params);
+    if (!context.llm.isEmpty()) request.insert("llm", context.llm);
     request.insert("outputs", outputs);
     writeFile(path, QJsonDocument(request).toJson(QJsonDocument::Indented));
 }

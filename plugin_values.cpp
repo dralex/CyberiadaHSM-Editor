@@ -74,6 +74,15 @@ PluginValues pluginDefaultValues(const PluginDescriptor& plugin, const PluginAct
     return values;
 }
 
+PluginValues pluginProfileValues(const PluginDescriptor& plugin, const LlmProfile& profile)
+{
+    PluginValues values;
+    for (auto i = plugin.llm.constBegin(); i != plugin.llm.constEnd(); ++i) {
+        values.insert(i.value(), profile.field(i.key()));
+    }
+    return values;
+}
+
 bool pluginCheckValue(const PluginParameter& parameter, const QString& value, QString* error)
 {
     if (value.isEmpty()) return true;
@@ -93,8 +102,7 @@ bool pluginCheckValue(const PluginParameter& parameter, const QString& value, QS
         ok = parameter.choices.contains(value);
         break;
     case PluginParameter::typeSecret:
-        ok = (value.startsWith("env:") && value.size() > 4) ||
-             (value.startsWith("file:") && value.size() > 5);
+        ok = LlmProfile::isKeyReference(value);
         break;
     default:
         return true;
@@ -120,9 +128,12 @@ QString pluginMissingValue(const PluginDescriptor& plugin, const PluginAction& a
 
 bool pluginParseValues(const PluginDescriptor& plugin, const PluginAction& action,
                        const QStringList& nameValues, const PluginDocumentPaths& document,
-                       PluginValues* values, QString* error)
+                       PluginValues* values, QString* error, const PluginValues& preset)
 {
     *values = pluginDefaultValues(plugin, action, document);
+    for (auto i = preset.constBegin(); i != preset.constEnd(); ++i) {
+        if (values->contains(i.key())) values->insert(i.key(), i.value());
+    }
     for (const QString& item: nameValues) {
         int eq = item.indexOf('=');
         if (eq <= 0) {

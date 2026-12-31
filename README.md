@@ -131,8 +131,9 @@ To build on Windows, see [docs/BUILDING-WINDOWS.md](docs/BUILDING-WINDOWS.md).
 
 The editor is extended by plugins, external programs shipped by the tools themselves: see
 `docs/PLUGINS.md` for the plugin system architecture and `docs/PLUGIN-API.md` for writing
-a plugin (in Russian: `docs/PLUGIN-API-ru.md`). The dialog with a language model, specified and not
-built yet, is in `docs/ASSISTANT.md`.
+a plugin (in Russian: `docs/PLUGIN-API-ru.md`). The model servers the plugins share are set in
+Preferences > Models; the dialog with a language model itself, specified and not built yet, is in
+`docs/ASSISTANT.md`.
 
 ## Testing
 

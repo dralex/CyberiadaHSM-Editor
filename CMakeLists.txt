@@ -324,10 +324,12 @@ add_library(CyberiadaEditorCore STATIC
   dialogs/preferences_dialog.h dialogs/preferences_dialog.cpp dialogs/preferences_dialog.ui
   dialogs/shortcuts_page.h dialogs/shortcuts_page.cpp
   dialogs/autoreplace_page.h dialogs/autoreplace_page.cpp
+  dialogs/models_page.h dialogs/models_page.cpp
   dialogs/text_scheme_panel.h dialogs/text_scheme_panel.cpp
   settings_manager.h settings_manager.cpp
   interface_language.h interface_language.cpp
   gesture_log.h gesture_log.cpp
+  llm_profiles.h llm_profiles.cpp
   plugin_descriptor.h plugin_descriptor.cpp
   plugin_conditions.h plugin_conditions.cpp
   plugin_values.h plugin_values.cpp

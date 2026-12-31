@@ -26,6 +26,7 @@
 
 #include <QByteArray>
 #include <QList>
+#include <QMap>
 #include <QPair>
 #include <QString>
 #include <QStringList>
@@ -137,6 +138,9 @@ struct PluginAction {
     QString record;
     // a one-shot action a session action replaces: not in the menu or the toolbar
     bool hidden = false;
+    // false for an action that asks no model: it has no parameter of the llm block
+    // (EDIT-LLM-21)
+    bool llm = true;
     // the conditions of the action (EDIT-PLUG-50..54); reason replaces the reason of a
     // failing when token
     PluginRequirements requirements;
@@ -170,6 +174,9 @@ struct PluginDescriptor {
     QStringList languages;
     // the folders of platform descriptions, relative to it (EDIT-PLUG-67)
     QStringList platforms;
+    // the parameters a model profile fills: the field of the profile -> the parameter
+    // (EDIT-LLM-21)
+    QMap<QString, QString> llm;
     // the one-shot actions, then the session actions
     QList<PluginAction> actions;
     // the session.version of the session actions kept, 0 without them
@@ -180,6 +187,8 @@ struct PluginDescriptor {
     const PluginAction* action(const QString& actionId) const;
     const PluginParameter* parameter(const QString& parameterId) const;
     QList<const PluginParameter*> actionParameters(const PluginAction& action) const;
+    // the action has a parameter the profile fills
+    bool usesProfile(const PluginAction& action) const;
     // a plugin with stored parameters gets a Settings... entry
     bool hasStoredParameters() const;
     // the absolute path of an icon given relative to the plugin directory

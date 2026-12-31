@@ -1,0 +1,41 @@
+== plugin
+action: ask:send
+result: log
+state: done
+exit: 0
+stdout:
+  {
+      "action": "send",
+      "api": 1,
+      "document": {
+          "format": "cyberiada",
+          "modified": false,
+          "path": "<document_dir>/hierarchy.graphml"
+      },
+      "editor_version": "1.0.0",
+      "input": "<rundir>/input.graphml",
+      "language": "en",
+      "meta": {
+          "regionGeometry": "stored",
+          "standardVersion": "1.0"
+      },
+      "outputs": {
+          "diagnostics": "<rundir>/diagnostics.json",
+          "open": "<rundir>/open.txt",
+          "outdir": "<rundir>",
+          "output": "<rundir>/output.graphml"
+      },
+      "params": {
+          "name": "own-model",
+          "protocol": "chat-completions",
+          "question": "why",
+          "server": "https://own.example.com/v1"
+      },
+      "plugin": "ask",
+      "selection": [
+          "G0"
+      ]
+  }
+  PLUGIN_TEST_KEY: unset
+== diagnostics
+count: 0

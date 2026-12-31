@@ -2057,7 +2057,7 @@ configure_file(plugins/main/echo/plugin.json
 # good/plugin-<case>-output.graphml with SAVE; the work dir is plugin-work/<case>
 function(add_plugin_test name)
   cmake_parse_arguments(P "DUMP;DUMP_PLUGIN;DUMP_SESSION;DUMP_STACK;DUMP_TABS;DUMP_ACTIONS;LIST;NO_DUMP;SAVE;INSPECT;CLEAN;NOPATH"
-    "INPUT;PLUGIN;SCRIPT;SESSION;EXPECTED;FORBID;SEED;CONFIG;DATA" "PARAMS;PATHS;ENV;MARKERS" ${ARGN})
+    "INPUT;PLUGIN;SCRIPT;SESSION;EXPECTED;FORBID;SEED;CONFIG;DATA;LLM_PROFILE" "PARAMS;PATHS;ENV;MARKERS" ${ARGN})
   if(NOT DEFINED P_EXPECTED)
     set(P_EXPECTED 0)
   endif()
@@ -2081,7 +2081,7 @@ function(add_plugin_test name)
   endif()
   string(REPLACE "<work>" "${_work}" P_INPUT "${P_INPUT}")
   string(REPLACE "<work>" "${_work}" _vars "${_vars}")
-  foreach(_option INPUT PLUGIN SCRIPT FORBID)
+  foreach(_option INPUT PLUGIN SCRIPT FORBID LLM_PROFILE)
     if(P_${_option})
       list(APPEND _vars "-D${_option}=${P_${_option}}")
     endif()
@@ -2341,6 +2341,17 @@ add_plugin_test(secret-file INPUT diagrams/hierarchy.graphml PLUGIN request DUMP
   PARAMS prompt=@@literal key=file:${CMAKE_CURRENT_SOURCE_DIR}/plugins/data/key.txt FORBID s3cr3t)
 add_plugin_test(secret-missing INPUT diagrams/hierarchy.graphml PLUGIN request DUMP_PLUGIN
   PARAMS prompt=x key=env:PLUGIN_TEST_UNSET EXPECTED 6)
+# the model profile of a plugin: given, none, a value before it, not of the action, a key in
+# place of its reference (EDIT-LLM-21/22)
+add_plugin_test(llm-profile INPUT diagrams/hierarchy.graphml PLUGIN ask:send PATHS llm DUMP_PLUGIN
+  LLM_PROFILE plugins/data/profile.json ENV PLUGIN_TEST_SECRET=s3cr3t FORBID s3cr3t)
+add_plugin_test(llm-none INPUT diagrams/hierarchy.graphml PLUGIN ask:send PATHS llm DUMP_PLUGIN)
+add_plugin_test(llm-value INPUT diagrams/hierarchy.graphml PLUGIN ask:send PATHS llm DUMP_PLUGIN
+  LLM_PROFILE plugins/data/profile.json PARAMS name=other-model ENV PLUGIN_TEST_SECRET=s3cr3t)
+add_plugin_test(llm-off INPUT diagrams/hierarchy.graphml PLUGIN ask:count PATHS llm DUMP_PLUGIN
+  LLM_PROFILE plugins/data/profile.json)
+add_plugin_test(llm-key INPUT diagrams/hierarchy.graphml PLUGIN ask:send PATHS llm
+  LLM_PROFILE plugins/data/profile-key.json EXPECTED 1 FORBID s3cr3t)
 # the usage errors (EDIT-PLUG-27)
 add_plugin_test(usage-required INPUT diagrams/hierarchy.graphml PLUGIN request EXPECTED 1)
 add_plugin_test(usage-bad-int INPUT diagrams/hierarchy.graphml PLUGIN vars:all PARAMS count=x EXPECTED 1)

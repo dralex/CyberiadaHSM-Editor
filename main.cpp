@@ -31,6 +31,7 @@
 #include "batch_driver.h"
 #include "element_library.h"
 #include "platform_catalog.h"
+#include "llm_profiles.h"
 #include "plugin_registry.h"
 #include "cyberiadasm_render.h"
 #include "version.h"
@@ -151,6 +152,9 @@ int main(int argc, char *argv[])
 										 "A plugin parameter value in batch mode (@file reads it).",
 										 "name=value");
 	parser.addOption(pluginParamOption);
+	QCommandLineOption llmProfileOption("llm-profile", "The model profile of a plugin in batch mode, a JSON file.",
+										"file");
+	parser.addOption(llmProfileOption);
 	QCommandLineOption pluginPathOption("plugin-path", "Look for the plugins in the folder only.", "dir");
 	parser.addOption(pluginPathOption);
 	QCommandLineOption elementPathOption("element-path", "Look for the elements in the folder, after the project's only.", "dir");
@@ -244,6 +248,19 @@ int main(int argc, char *argv[])
 						"--list-plugins with no file\n");
 				return batchUsageError;
 			}
+			// the profiles of the user are not read in batch mode (EDIT-LLM-22)
+			LlmProfile profile;
+			const bool profileGiven = parser.isSet(llmProfileOption);
+			if (profileGiven) {
+				QFile file(parser.value(llmProfileOption));
+				QString profileError = "the file cannot be read";
+				if (!file.open(QIODevice::ReadOnly) || !LlmProfile::parse(file.readAll(), &profile, &profileError)) {
+					fprintf(stderr, "cannot use the model profile %s\n%s\n", qPrintable(file.fileName()),
+							qPrintable(profileError));
+					return batchUsageError;
+				}
+			}
+			LlmProfiles::instance().useOnly(profileGiven ? &profile : nullptr);
 			BatchOptions options;
 			options.fileName = args.isEmpty() ? QString() : args.first();
 			QString format_str = parser.value(saveFormatOption);

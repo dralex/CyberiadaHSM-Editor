@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.26 (2026-12-31), the model and the context specified, not implemented; 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+**Document version:** 0.27 (2026-12-31), the model profiles and `llm` implemented, `--llm-profile`; 0.26 (2026-12-31), the model and the context specified, not implemented; 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
 session protocol 2 (`line`); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
@@ -109,7 +109,7 @@ output" tab of the plugin dock.
 | `actions` | yes | at least one action; a plugin with session actions keeps one too, so that an editor before the sessions loads it; a plugin with `languages` or `platforms` may have none |
 | `session` | no | the session actions (see Sessions); an editor before the sessions ignores it |
 | `languages` | no | the language files the plugin brings (see Languages) |
-| `llm` | no | the parameters a model profile of the editor fills (see The model and the context; not implemented yet) |
+| `llm` | no | the parameters a model profile of the editor fills (see The model and the context) |
 | `platforms` | no | the folders of platform descriptions the plugin brings (see Platforms) |
 
 An action:
@@ -128,6 +128,7 @@ An action:
 | `save` | `false` | save a modified or untitled document before the run, so `${document}` is current (an untitled one asks for a name) |
 | `cwd` | `"run"` | the working directory: `run` (the run dir) or `document` (the document's directory; implies `save`) |
 | `toolbar` | `false` | put the action on the plugin toolbar |
+| `llm` | `true` | `false`: the action asks no model (see The model and the context) |
 | `meta` | none | metainformation the action works with, e.g. `{"platformLanguage": "Python"}`; filled in when the document lacks it (see Metainformation) |
 | `icon` | the plugin icon | the action icon for the toolbar and the menu |
 | `description` | none | the tooltip |
@@ -409,7 +410,8 @@ hsm-to-python/
 
 ## The model and the context
 
-*Specified in 0.26, not implemented yet.*
+*The profiles, `llm` and its block of `request.json` are implemented in 0.27; the context and protocol 3 are
+not yet.*
 
 A plugin that asks a language model takes the server from the profiles of the editor (Preferences >
 Models) instead of its own settings, and may get the context the user has chosen. The `llm` block of
@@ -423,8 +425,10 @@ Models) instead of its own settings, and may get the context the user has chosen
   `secret` one. Any field may be left out.
 * The dialog shows one list of profiles in place of these parameters. The argv, the variables and the
   `export` of the key work as before, so a plugin needs no other change.
-* An editor before 0.26 ignores the block, with a warning, and shows the parameters.
-* An action that asks no model has `"llm": false`.
+* The other fields a parameter may take: `max_tokens`, `timeout`, `requests`, `effort`.
+* Without a profile the dialog shows the parameters and their own values are used, as before.
+* An editor before 0.27 ignores the block, with a warning, and shows the parameters.
+* An action that asks no model has `"llm": false`: it gets none of these parameters, nor the key.
 
 An action with `"context": true` lets the user add files, pictures and dialogs in its dialog; one started
 from the Assistant gets the context of the dialog. Both are blocks of `request.json`:
@@ -704,6 +708,7 @@ CyberiadaPro --batch --plugin-path . --run-plugin hsm-maker:draw \
 |---|---|
 | `--run-plugin <id>[:<action>]` | run the action; `:<action>` may be omitted when the plugin has one |
 | `--plugin-param <name>=<value>` | a parameter value, repeatable; `<name>=@<file>` reads it from a file, `@@` stands for a leading `@`; a bool is `true` or `false`; a secret takes `env:NAME` or `file:PATH` |
+| `--llm-profile <file>` | a model profile for the parameters of the `llm` block: a JSON object with `url`, `model` and optional `name`, `protocol`, `key` (`env:NAME` or `file:PATH`), `max_tokens`, `timeout`, `requests`, `effort`, `pictures`; a `--plugin-param` goes before it. Without it the plugin uses its own values |
 | `--plugin-path <dir>` | look for plugins in `<dir>` only, repeatable; relative to the current directory; also in the GUI |
 | `--list-plugins` | print the plugins found, their state and why a plugin is disabled or rejected; needs no document |
 | `--dump-plugin` | print only the `== plugin` and `== diagnostics` sections |

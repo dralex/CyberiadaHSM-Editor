@@ -30,7 +30,9 @@
 
 #include "plugin_values.h"
 
+class QComboBox;
 class QDialogButtonBox;
+class QLabel;
 class QPushButton;
 
 // a plugin dialog is as wide as its content, within this share of the screen (percent)
@@ -38,6 +40,19 @@ class QPushButton;
 
 // the wanted width of a dialog, limited by the screen it opens on
 int pluginDialogWidth(const QWidget* dialog, int wanted);
+
+// the model profiles a dialog offers in place of the parameters of the llm block; without
+// profiles these parameters are shown (EDIT-LLM-21)
+struct PluginModels {
+    // the field of a profile -> the parameter
+    QMap<QString, QString> fields;
+    QList<LlmProfile>      profiles;
+    QString                defaultName;
+    // empty for the default
+    QString                chosen;
+
+    bool isActive() const { return !fields.isEmpty() && !profiles.isEmpty(); }
+};
 
 // one widget per parameter type; a text parameter is a large box on top, the
 // accept button waits for well-formed values and, unless requireValues is false
@@ -50,12 +65,20 @@ public:
     PluginParameterDialog(const QString& title, const QList<const PluginParameter*>& parameters,
                           const PluginValues& values, const QString& acceptText,
                           QWidget* parent = nullptr, const QStringList& machines = QStringList(),
-                          bool requireValues = true);
+                          bool requireValues = true, const PluginModels& models = PluginModels());
 
     PluginValues values() const;
     // the editor widget of a parameter (the tests address it)
     QWidget*     editor(const QString& parameterId) const { return editors.value(parameterId); }
     QPushButton* acceptButton() const { return runButton; }
+    QComboBox*   modelBox() const { return modelCombo; }
+    // the profile chosen, empty for the default
+    QString      chosenModel() const;
+    // the profiles changed while the dialog is open; the chosen one stays
+    void         setModels(const PluginModels& models);
+
+signals:
+    void         modelsRequested();
 
 private slots:
     void         updateAccept();
@@ -63,12 +86,21 @@ private slots:
 private:
     QWidget*     createEditor(const PluginParameter* parameter, const QString& value);
     QString      value(const PluginParameter* parameter) const;
+    QWidget*     createModelRow();
+    const LlmProfile* profile() const;
 
+    // copies: the plugins may be scanned anew from the Preferences while the dialog is open
+    QList<PluginParameter>        copies;
     QList<const PluginParameter*> parameters;
     QStringList                   machines;
     bool                          requireValues = true;
     QMap<QString, QWidget*>       editors;
     QPushButton*                  runButton = nullptr;
+    PluginModels                  models;
+    // the parameters the profile fills, without a widget
+    QStringList                   filled;
+    QComboBox*                    modelCombo = nullptr;
+    QLabel*                       modelNote = nullptr;
 };
 
 #endif

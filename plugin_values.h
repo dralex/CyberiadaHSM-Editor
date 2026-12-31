@@ -28,6 +28,7 @@
 #include <QString>
 #include <QStringList>
 
+#include "llm_profiles.h"
 #include "plugin_descriptor.h"
 
 // the values by parameter id, as text: a bool is true/false
@@ -58,17 +59,19 @@ QString pluginMachineValue(const PluginParameter& parameter, const QString& stor
 // the defaults of the action's parameters
 PluginValues pluginDefaultValues(const PluginDescriptor& plugin, const PluginAction& action,
                                  const PluginDocumentPaths& document);
+// the parameters of the llm block with the values of the profile (EDIT-LLM-21)
+PluginValues pluginProfileValues(const PluginDescriptor& plugin, const LlmProfile& profile);
 // false with the reason when the value does not fit the type; an empty value
 // is checked by pluginMissingValue
 bool pluginCheckValue(const PluginParameter& parameter, const QString& value, QString* error);
 // the first required parameter of the action without a value, empty if none
 QString pluginMissingValue(const PluginDescriptor& plugin, const PluginAction& action,
                            const PluginValues& values);
-// the batch values: the defaults updated by name=value items (@file reads
+// the batch values: the defaults, then the preset, updated by name=value items (@file reads
 // the value, @@ stands for a leading @); false with the reason
 bool pluginParseValues(const PluginDescriptor& plugin, const PluginAction& action,
                        const QStringList& nameValues, const PluginDocumentPaths& document,
-                       PluginValues* values, QString* error);
+                       PluginValues* values, QString* error, const PluginValues& preset = PluginValues());
 // the settings key of a document file: the SHA-1 of its canonical path
 QString pluginDocumentKey(const QString& documentPath);
 // a condition holds when its bool is true or another value is not empty

@@ -28,6 +28,7 @@
 #include <QTemporaryDir>
 
 #include "cyberiadasm_model.h"
+#include "llm_profiles.h"
 #include "plugin_channel.h"
 #include "plugin_conditions.h"
 #include "plugin_descriptor.h"
@@ -68,6 +69,10 @@ private slots:
     void test_plugin_references();
     void test_document_facts();
     void test_git_marker();
+    void test_llm_block();
+    void test_llm_profile_file();
+    void test_llm_profiles_store();
+    void test_llm_first_profile();
 
 private:
     // a plugin entry running the helper with the operations of one log action
@@ -949,4 +954,128 @@ void TestPluginCore::test_git_marker()
 
 #include "l4_runner.h"
 L4_TEST_MAIN("plugin-core", TestPluginCore)
+static LlmProfile profile(const QString& name, const QString& model)
+{
+    LlmProfile p;
+    p.name = name;
+    p.model = model;
+    p.url = "http://localhost/v1";
+    return p;
+}
+
+// the llm block names parameters, the key a secret one; an unknown field warns (EDIT-LLM-21)
+void TestPluginCore::test_llm_block()
+{
+    const QByteArray start = R"({"api": 1, "id": "p", "name": "P", "parameters": [
+        {"id": "m", "type": "string"}, {"id": "k", "type": "secret", "export": "K"}],
+        "actions": [{"id": "a", "label": "A", "result": "log", "argv": ["run"]},
+                    {"id": "b", "label": "B", "result": "log", "argv": ["run"], "llm": false},
+                    {"id": "c", "label": "C", "result": "log", "argv": ["run"], "parameters": []}], "llm": )";
+    QString error;
+    PluginDescriptor d = parsed(start + R"({"model": "m", "key": "k", "seed": "m"}})", &error);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QCOMPARE(d.llm.value("model"), QString("m"));
+    QCOMPARE(d.llm.size(), 2);
+    QCOMPARE(d.warnings, QStringList() << "unknown field 'llm/seed'");
+    QVERIFY(d.usesProfile(*d.action("a")));
+    QVERIFY(!d.usesProfile(*d.action("b")));
+    QVERIFY(d.actionParameters(*d.action("b")).isEmpty());
+    QVERIFY(!d.usesProfile(*d.action("c")));
+    parsed(start + R"({"model": "x"}})", &error);
+    QCOMPARE(error, QString("the llm field 'model' names no parameter"));
+    parsed(start + R"({"model": "k"}})", &error);
+    QCOMPARE(error, QString("the llm field 'model' does not fit the parameter 'k'"));
+    parsed(start + R"({"key": "m"}})", &error);
+    QCOMPARE(error, QString("the llm field 'key' does not fit the parameter 'm'"));
+}
+
+// the file of --llm-profile; a key in place of its reference is refused, not repeated
+void TestPluginCore::test_llm_profile_file()
+{
+    LlmProfile p;
+    QString error;
+    QVERIFY(LlmProfile::parse(R"({"url": "u", "model": "m", "timeout": 5})", &p, &error));
+    QCOMPARE(p.name, QString("m"));
+    QCOMPARE(p.protocol, QString("chat-completions"));
+    QCOMPARE(p.timeout, 5);
+    QVERIFY(!p.request().contains("key"));
+    const char* const broken[] = {
+        "[]", R"({"model": "m"})", R"({"url": "u"})", R"({"url": "u", "model": "m", "colour": 1})",
+        R"({"url": "u", "model": "m", "timeout": -1})", R"({"url": "u", "model": "m", "timeout": 1.5})",
+        R"({"url": "u", "model": "m", "protocol": "soap"})", R"({"url": "u", "model": "m", "key": "s3cr3t"})"
+    };
+    for (const char* json: broken) {
+        error.clear();
+        QVERIFY2(!LlmProfile::parse(json, &p, &error), json);
+        QVERIFY(!error.isEmpty() && !error.contains("s3cr3t"));
+    }
+}
+
+// the names, the default and the choices of the plugins (EDIT-LLM-1/21)
+void TestPluginCore::test_llm_profiles_store()
+{
+    QSettings().remove("models");
+    LlmProfiles& profiles = LlmProfiles::instance();
+    LlmProfile found;
+    QVERIFY(!profiles.forPlugin("p", &found));
+    LlmProfile a = profile("a", "one");
+    a.key = "s3cr3t";
+    a.effort = "high";
+    a.pictures = true;
+    profiles.store(QList<LlmProfile>() << a << profile("a", "two") << profile("", "three"), "a 2");
+    const QList<LlmProfile> list = profiles.list();
+    QCOMPARE(list.size(), 3);
+    QCOMPARE(list.at(1).name, QString("a 2"));
+    QCOMPARE(list.at(2).name, QString("three"));
+    QCOMPARE(list.first().effort, QString("high"));
+    QVERIFY(list.first().pictures);
+    // a key is never stored, only a reference to it (EDIT-LLM-2)
+    QVERIFY(list.first().key.isEmpty());
+    // the default until one is chosen
+    QVERIFY(profiles.forPlugin("p", &found));
+    QCOMPARE(found.model, QString("two"));
+    profiles.setChoice("p", "three");
+    QVERIFY(profiles.forPlugin("p", &found));
+    QCOMPARE(found.model, QString("three"));
+    // a renamed profile stays chosen, a deleted one gives way to the default
+    profiles.store(QList<LlmProfile>() << profile("a", "one") << profile("local", "three"), "a", {{"three", "local"}});
+    QCOMPARE(profiles.choice("p"), QString("local"));
+    profiles.store(QList<LlmProfile>() << profile("a", "one"), "a");
+    QVERIFY(profiles.forPlugin("p", &found));
+    QCOMPARE(found.model, QString("one"));
+    profiles.setChoice("p", QString());
+    QSettings().remove("models");
+}
+
+// the first profile comes from a plugin with a server, the values of the user first, and
+// is made once (EDIT-LLM-25)
+void TestPluginCore::test_llm_first_profile()
+{
+    QSettings().remove("models");
+    auto entry = [](const QString& id, const QString& url) {
+        PluginEntry e;
+        e.descriptor = parsed(QString(R"({"api": 1, "id": "%1", "name": "P", "parameters": [
+            {"id": "m", "type": "string", "scope": "persistent", "default": "m-%1"},
+            {"id": "u", "type": "string", "scope": "persistent", "default": "%2"}],
+            "llm": {"model": "m", "url": "u"},
+            "actions": [{"id": "a", "label": "A", "result": "log", "argv": ["run"]}]})").arg(id, url).toUtf8());
+        e.status = PluginEntry::statusEnabled;
+        return e;
+    };
+    LlmProfiles& profiles = LlmProfiles::instance();
+    profiles.makeFirst(QList<PluginEntry>() << entry("none", ""));
+    QVERIFY(profiles.list().isEmpty());
+    SettingsManager::instance().setPluginValue("mine", "m", "my-model");
+    profiles.makeFirst(QList<PluginEntry>() << entry("none", "") << entry("first", "http://a") << entry("mine", "http://b"));
+    QCOMPARE(profiles.list().size(), 1);
+    QCOMPARE(profiles.list().first().name, QString("my-model"));
+    QCOMPARE(profiles.list().first().url, QString("http://b"));
+    // the list emptied by the user stays empty
+    profiles.store(QList<LlmProfile>(), QString());
+    profiles.makeFirst(QList<PluginEntry>() << entry("first", "http://a"));
+    QVERIFY(profiles.list().isEmpty());
+    QSettings().remove("models");
+    QSettings().remove("plugins/mine");
+}
+
 #include "l4-plugin-core.moc"

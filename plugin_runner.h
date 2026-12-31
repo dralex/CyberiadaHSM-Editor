@@ -26,6 +26,7 @@
 
 #include <QDateTime>
 #include <QElapsedTimer>
+#include <QJsonObject>
 #include <QMap>
 #include <QObject>
 #include <QPair>
@@ -55,6 +56,8 @@ struct PluginRunContext {
     // (".md"); a diagram is input.graphml (EDIT-PLUG-57)
     bool text = false;
     QString extension;
+    // the llm block of request.json, empty without a model profile (EDIT-LLM-21)
+    QJsonObject llm;
 };
 
 struct PluginDiagnostic {

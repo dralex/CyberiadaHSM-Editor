@@ -56,6 +56,9 @@ private slots:
 	void test_languages();
 	void test_file_links();
 	void test_open_result();
+
+private:
+	QTemporaryDir settings;
 };
 
 static PluginResult waitFor(CyberiadaSMEditorWindow& win, PluginRunner* run)
@@ -85,6 +88,9 @@ static QStringList menuTexts(QMenu* menu)
 
 void TestPluginModes::initTestCase()
 {
+	// settings of its own: the test cases run side by side
+	QVERIFY(settings.isValid());
+	QSettings::setPath(QSettings::defaultFormat(), QSettings::UserScope, settings.path());
 	PluginRegistry::instance().setSearchPath(QStringList() << PLUGIN_TEST_DIR "/main"
 	                                         << PLUGIN_TEST_DIR "/modes" << PLUGIN_TEST_DIR "/lang");
 	PluginRegistry::instance().scan();
