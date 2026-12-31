@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+**Document version:** 0.26 (2026-12-31), the model and the context specified, not implemented; 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
 session protocol 2 (`line`); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
@@ -109,6 +109,7 @@ output" tab of the plugin dock.
 | `actions` | yes | at least one action; a plugin with session actions keeps one too, so that an editor before the sessions loads it; a plugin with `languages` or `platforms` may have none |
 | `session` | no | the session actions (see Sessions); an editor before the sessions ignores it |
 | `languages` | no | the language files the plugin brings (see Languages) |
+| `llm` | no | the parameters a model profile of the editor fills (see The model and the context; not implemented yet) |
 | `platforms` | no | the folders of platform descriptions the plugin brings (see Platforms) |
 
 An action:
@@ -405,6 +406,64 @@ hsm-to-python/
 * The batch mode is English and reads no translation.
 * Your own messages may follow the same language: a run gets it as `${language}`, as
   `CYBERIADA_PRO_LANGUAGE` and as `language` in `request.json`.
+
+## The model and the context
+
+*Specified in 0.26, not implemented yet.*
+
+A plugin that asks a language model takes the server from the profiles of the editor (Preferences >
+Models) instead of its own settings, and may get the context the user has chosen. The `llm` block of
+`plugin.json` names the parameters a profile fills:
+
+```json
+"llm": { "url": "url", "protocol": "protocol", "model": "model", "key": "key" }
+```
+
+* The left side is a field of the profile, the right side the id of a parameter of the plugin; `key` is a
+  `secret` one. Any field may be left out.
+* The dialog shows one list of profiles in place of these parameters. The argv, the variables and the
+  `export` of the key work as before, so a plugin needs no other change.
+* An editor before 0.26 ignores the block, with a warning, and shows the parameters.
+* An action that asks no model has `"llm": false`.
+
+An action with `"context": true` lets the user add files, pictures and dialogs in its dialog; one started
+from the Assistant gets the context of the dialog. Both are blocks of `request.json`:
+
+```json
+"llm": { "profile": "deepseek", "protocol": "chat-completions",
+         "url": "https://api.deepseek.com/v1", "model": "deepseek-flash",
+         "max_tokens": 8192, "timeout": 300, "requests": 16, "effort": "", "pictures": false },
+"context": {
+  "kind": "constructed",
+  "project": "",
+  "items": [
+    { "role": "program", "path": "/home/user/work/lift.graphml",
+      "file": "/tmp/cyberiada-plugin-Xa12/context/1.graphml",
+      "text": "/tmp/cyberiada-plugin-Xa12/context/1.txt" },
+    { "role": "file", "path": "/home/user/work/notes.md",
+      "file": "/tmp/cyberiada-plugin-Xa12/context/2.md" }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `kind` | `constructed`: the items are all there is; `project`: `project` is its folder, its other files may be read |
+| `role` | `ontology`, `architecture`, `program`, `data`, `overview`, `file`, `picture` or `dialog` |
+| `path` | the file on disk, empty for one not saved |
+| `file` | a copy in the run dir, the unsaved edits included |
+| `text` | of a state machine diagram: the same in Cyberiada-Text (`docs/TEXT-notation.md` of `cyberiadaml-compat-tests`) |
+
+The key is never in `request.json`. A session of protocol 3 also asks the editor:
+
+| Method | Params | Reply |
+|---|---|---|
+| `context/list` | | the items and, of a project, its files |
+| `context/read` | `{path}` | `{text, revision}`; an error outside the context |
+| `document/edit` | `{path, revision, operations}` | `{revision}`, or an error naming the operation; the user may have to apply it first |
+| `document/check` | `{path}` | the findings, as in the diagnostics file |
+
+The operations are those of `docs/ASSISTANT.md`, The edits.
 
 ## Metainformation
 

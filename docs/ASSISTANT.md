@@ -1,0 +1,294 @@
+# The Language Model Assistant — Architecture
+
+**Document version:** 0.1 (2026-12-31), specified, nothing implemented
+
+The editor talks to a language model itself: a dialog about a file, a diagram or a project, whose
+answers may change the open documents. The connection, the context and the edits are shared with
+the plugins, so an agent brings only its own logic.
+
+**The editor owns the connection, the context, the dialog and the edits; an agent owns its loop, its
+prompts and its formats.**
+
+This document is for the developers of the editor. The requirements are `EDIT-LLM-1..22` in
+`EDITOR-SPEC.md` §4.25; what a plugin gets is in `PLUGIN-API.md`, The model and the context; the text
+a model reads a diagram in is `docs/TEXT-notation.md` of `cyberiadaml-compat-tests`.
+
+```
+ CyberiadaSMEditorWindow
++--------------------------------------------------------------------------------------+
+| Assistant dock, Assistant menu       Preferences > Models      Plugins menu, dialogs |
++--------------------------------------------------------------------------------------+
+     | message, Apply                      | profiles                | runs
+     v                                     v                         v
++----------------------------+      +----------------+      +--------------------------+
+| AssistantDialog            |      | LlmProfiles    | ---> | PluginRunner             |
+|  the context, the messages,|      |  QSettings; the|      |  the profile, the context|
+|  the proposals, the blocks |      |  key reference |      | PluginSession, protocol 3|
++----------------------------+      +----------------+      +--------------------------+
+     | the request         ^ text, tool calls    |                   | context/*,
+     v                     |                     v                   | document/*
++----------------------------+      +----------------+               |
+| AssistantLoop              | ---> | LlmClient      | --> server    |
+|  send, run the tools,      | <--- |  QtNetwork,    |               |
+|  repeat up to the limit    |      |  the protocols |               |
++----------------------------+      +----------------+               |
+     | tool calls                                                    |
+     v                                                               v
++--------------------------------------------------------------------------------------+
+| AssistantTools: one table of tools for the dialog, the plugins and later MCP         |
+|   AssistantContext (read): items, scope   |   DocumentOperations (write)             |
++--------------------------------------------------------------------------------------+
+     | CgmlText, files, ProgramInterface,          | the edits of the model, one
+     | ProjectChecks                               | DocumentStep, the diff
+     v                                             v
+  the open tabs, the project                    the open tabs
+```
+
+## The context
+
+A dialog has one context: the **items**, sent to the model, and the **scope**, what it may read by
+itself.
+
+| | Constructed | Project |
+|---|---|---|
+| Items at the start | chosen by the user; by default the active tab | `CYBERIADA.md`, the list of its files by role, the active tab |
+| Added later | by the user | by the user and by the reads of the model |
+| Scope | the items | the files of the project, the platform, the findings of Check |
+| May edit | the documents among the items | the open documents of the project |
+| Outside a project | yes | no |
+
+* The constructed context is the base; the project one adds the automatic items and the scope.
+* *Extend to Project* widens the context and keeps the messages. There is no way back: the model has
+  read the rest already.
+* An item is a file, a tab not saved yet, the selection, a picture, a finding of Check or an earlier
+  dialog.
+* An item is **live**: each request takes the current text, the unsaved edits included.
+
+| Item | Sent as |
+|---|---|
+| a state machine diagram | Cyberiada-Text (`TEXT-notation.md`) |
+| the selection | the references of the elements, after their diagram |
+| an architecture | its CGML without the geometry, until it has a text notation |
+| a text, a data description | the text |
+| a picture | the picture, PNG or JPEG; refused by a profile without pictures |
+| an earlier dialog | its messages, without its items |
+
+## The blocks
+
+Everything a request holds is a block of the dialog, closed by default; an open block shows the exact
+text sent.
+
+```
++- Assistant ------------------------------------------------+
+| [New v]  [deepseek-flash v]  [Review v]          [History] |
+| [lift.graphml x] [notes.md x] [+]      [Extend to Project] |
+|------------------------------------------------------------|
+| You: add a timeout to DoorsOpen                            |
+|   [+] Instructions               0.9k   same as before     |
+|   [+] lift.graphml               1.4k   changed            |
+|   [-] notes.md                   0.3k   new                |
+|       | The doors close after 5 s unless the sensor ...    |
+| Assistant:                                                 |
+|   [+] read: platform events      0.6k                      |
+|   The doors close after 5 s, so I propose ...              |
+|   [-] edit lift.graphml: +1 transition, 1 action changed   |
+|       | new-transition DoorsOpen timer1.TIMEOUT -> Idle    |
+|       [Show Diff]  [Apply]  [Reject]                       |
+|------------------------------------------------------------|
+| Next request: 3 parts, about 4.1k           [Show Request] |
+| [ message ...                                    ] [Send]  |
+| 12.4k in, 0.8k out, 3 requests                     [Stop]  |
++------------------------------------------------------------+
+```
+
+* The sizes are estimates in tokens, by the bytes of the text; the totals are those the server tells.
+* A changed item replaces its older text in the request. The older block stays, marked *no longer
+  sent*: the server gets the whole dialog each time, and an old diagram would cost and mislead.
+* *Show Request* opens the next request as a read-only text tab, without the key.
+* The context menu of a block takes it out of the later requests.
+
+*New*: About This Document, About the Selection, With Files..., About the Project.
+
+## The menu
+
+| Assistant (Alt+A) | |
+|---|---|
+| Show Assistant | the dock |
+| New Dialog > | the four kinds above |
+| Ask about the Selection | adds the selection to the dialog and moves to the input |
+| Explain the Finding | the current row of the Diagnostics |
+| Models... | Preferences > Models |
+
+Alt+A is to be checked against the mnemonics of `SHORTCUTS.md` when the menu is made.
+
+## The profiles
+
+| Field | |
+|---|---|
+| name | shown in the lists, unique |
+| protocol | `chat-completions` or `messages` |
+| url, model | |
+| key | `env:NAME` or `file:PATH`; empty for a local server |
+| max tokens, timeout, effort | of one request |
+| requests | the limit of one message of the user, the tools included |
+| pictures | the model reads pictures |
+
+The key is read when a request is sent or a plugin starts and is never stored, shown or logged. The
+answers come as a stream; a request is repeated on 429 and 5xx with a growing pause.
+
+HTTPS needs a TLS library of Qt: the system one on Linux and macOS; **the Windows build is not checked
+yet**. Without TLS the profile shows the reason and the servers over HTTP still work.
+
+## The edits
+
+The tool `edit` takes a document, the revision it was read at and a list of operations. They are
+applied to a copy, all or none.
+
+```
+ model            AssistantTools          DocumentOperations           tab
+   | edit(doc, rev, ops)  |                      |                       |
+   |--------------------->| rev is current?      |                       |
+   |   no: "read again" <-|                      |                       |
+   |                      |--- the copy, ops --->| resolve the names,    |
+   |                      |                      | apply, place the new  |
+   |                      |<-- result or the ----| elements, check       |
+   |<-- operation 2: no --|    first failure     |                       |
+   |    element "Idel"    |                      |                       |
+   |                      |  Review: a proposal, applied by the user     |
+   |                      |  Direct: at once ------- one DocumentStep -->|
+```
+
+| Operation | Fields |
+|---|---|
+| `new-state`, `new-pseudostate`, `new-comment`, `new-machine` | parent, kind, name, text, on |
+| `new-transition` | source, target, event, guard, flag, action |
+| `set-transition` | transition; the fields to change, source and target included |
+| `set-behaviour`, `delete-behaviour` | element, `entry`, `exit` or event and guard; action |
+| `rename`, `move`, `delete` | element; name; parent |
+| `set-text` | comment, text, on |
+| `set-meta` | name, value |
+
+* The operations are JSON objects, called by the tools of the protocol; a server without tools gets
+  them asked for in a fenced block.
+* An element is named by its full address of `TEXT-notation.md` (`Lift::Moving::Up`; the machine left
+  out when the document has one), a transition by its reference. The names are those of the document as
+  read, then those the call itself made. No identifiers.
+* No coordinates: the new elements are placed by the geometry update of `libcyberiadaml`, the others
+  stay. A document without geometry stays without it.
+* The operations go through the functions of the model the batch verbs use, so the rules of the
+  editor (`EDIT-SEM`, `EDIT-STRUCT`) refuse what they refuse a user.
+* A failure tells the operation, the reason and the nearest names.
+
+| Mode | An edit |
+|---|---|
+| Ask | is not offered to the model |
+| Review (default) | is a proposal: Show Diff opens the diagram diff tab, Apply makes it one undo step |
+| Direct | is applied at once, one undo step, and its elements are selected |
+
+* The document is not locked during a dialog. A proposal of an older revision is marked outdated and
+  is not applied.
+* A read-only tab, an inspection and a tab locked by a plugin refuse the edits.
+
+## The tools
+
+| Tool | Gives | Context |
+|---|---|---|
+| `read` | an item or a file of the scope, with its revision | both |
+| `list` | the files of the project by role | project |
+| `interface` | the events and the methods of the program (`ProgramInterface`) | both, with a platform |
+| `check` | the findings of F7 for a document | both |
+| `edit` | the operations above | both, not in Ask |
+
+No tool runs a program, uses git or the network, deletes or saves a file.
+
+## Trust
+
+* The first request of a project to a server that is not local asks, naming the server and the items;
+  the answer is kept per project and profile.
+* A text of the project may hold instructions for the model: hence Review by default and tools that
+  reach nothing outside the scope. A path out of it is refused, a link followed included.
+* The dialogs are kept in the user data folder with the texts sent, not in the project; History deletes
+  them. *Save as Markdown* writes one on request.
+
+## The plugins
+
+| | One-shot | Session |
+|---|---|---|
+| the profile | the `llm` block of `plugin.json` fills the parameters of the plugin | the same |
+| the settings, the context | `request.json` | `request.json`; `context/list`, `context/read` |
+| the edits | the result, as now | `document/edit`, `document/check` |
+
+A session with `document/edit` does not lock its document. `llm/complete`, a request sent by the editor
+for a plugin without a client, is left for later: the plugins get the key.
+
+## Batch mode and tests
+
+| Verb | |
+|---|---|
+| `assistant new [files <file>...\|selection\|project]` | a new dialog |
+| `assistant ask <text>` | sends a message and waits for the end |
+| `assistant mode ask\|review\|direct` | |
+| `assistant add\|remove <file>`, `assistant extend` | the context |
+| `assistant apply\|reject` | the open proposal |
+
+* `--llm-profile <file>`: a profile as JSON; without it the batch sends nothing. The profiles of the
+  user are not read.
+* `--dump-assistant`: the context, the blocks with their texts, the tool calls, the proposals.
+* The protocol `replay` answers from a file, one answer per request: the tests need no server and no
+  key. The client itself is tested against a server on localhost.
+
+## Code layout
+
+| File | |
+|---|---|
+| `llm_profiles.*`, `llm_client.*` | the profiles; the protocols, the stream, `replay` |
+| `assistant_context.*` | the items, the scope |
+| `assistant_tools.*`, `document_operations.*` | the tools; the operations |
+| `assistant_dialog.*`, `assistant_loop.*` | the dialog and its file; the loop |
+| `assistant_view.*`, `smeditor_window_assistant.cpp` | the dock; the window |
+| `batch_assistant.*` | the verbs, the dump |
+
+All but the last two rows are free of the GUI. The writer of Cyberiada-Text is a module of
+`libcyberiadaml` (`cyb_text.c`, `cyb_text.h`), wrapped by `libcyberiadamlpp`:
+
+```c
+int cyberiada_encode_text(CyberiadaDocument* doc, int flags, char** buffer, size_t* buffer_size);
+int cyberiada_find_text_reference(CyberiadaDocument* doc, const char* reference,
+                                  CyberiadaNode** node, CyberiadaEdge** edge);
+```
+
+Both are experimental until the notation is approved; the reader comes later.
+
+## Stages
+
+| Stage | |
+|---|---|
+| 1 | the profiles, the `llm` block; `cybersphere-hsm-maker` (its descriptor only) and `cybersphere-agents` (its model is `provider:name`, so it learns to take a URL) moved to them |
+| 2 | the writer in `libcyberiadaml`; the client, the dock, the constructed context, the mode Ask |
+| 3 | the operations of the state machine diagrams, Review and Direct |
+| 4 | the project context |
+| 5 | session protocol 3: the context and the edits for the plugins |
+| 6 | the edits of the architectures, the data and the texts; the plugins as tools; MCP |
+
+`cybersphere-hsm-maker` moves to Cyberiada-Text on its own, any time after stage 2.
+
+## Decisions of 0.1
+
+* The loop runs in the editor, in C++, and stays small; a complex agent is a plugin.
+* The model edits by operations and reads a text notation. The notation is a draft standard in
+  `cyberiadaml-compat-tests`; the format of HSM Maker is not kept.
+* The writer goes into `libcyberiadaml`, not into a library of its own: it needs the document and the
+  action code of that library, and nobody needs the notation without them.
+* The plugins get the key, the settings and the context.
+* Two kinds of context over one model; a new dialog starts with the active document; the items are
+  live and everything sent is seen in the blocks; no named sets of items at first.
+* Review is the default mode.
+* A block `llm` in `plugin.json`, not a parameter type: an editor before it refuses a plugin with an
+  unknown type and only warns of an unknown field.
+
+## Open questions
+
+1. TLS in the Windows build: which library, and its size in the installer.
+2. The instructions: in the language of the interface, or English with the answer in the language of the
+   user.
+3. A long dialog over the limit of the model: stop with a message, or a summary of the older part.

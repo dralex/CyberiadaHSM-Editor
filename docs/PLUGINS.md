@@ -704,7 +704,7 @@ an outside agent.
 * a variables view;
 * run marks in the structure tree;
 * simulated platform components;
-* plugin `edit` requests (a conversation that changes the document);
+* the context and the edits of the open documents for a session, protocol 3 (`docs/ASSISTANT.md`, stage 5);
 * the MCP bridge.
 
 ## Trust
