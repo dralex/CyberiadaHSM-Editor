@@ -1,6 +1,7 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.1 (2026-12-31), specified, nothing implemented
+**Document version:** 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified, nothing
+implemented
 
 The editor talks to a language model itself: a dialog about a file, a diagram or a project, whose
 answers may change the open documents. The connection, the context and the edits are shared with
@@ -9,7 +10,7 @@ the plugins, so an agent brings only its own logic.
 **The editor owns the connection, the context, the dialog and the edits; an agent owns its loop, its
 prompts and its formats.**
 
-This document is for the developers of the editor. The requirements are `EDIT-LLM-1..22` in
+This document is for the developers of the editor. The requirements are `EDIT-LLM-1..23` in
 `EDITOR-SPEC.md` §4.25; what a plugin gets is in `PLUGIN-API.md`, The model and the context; the text
 a model reads a diagram in is `docs/TEXT-notation.md` of `cyberiadaml-compat-tests`.
 
@@ -109,6 +110,23 @@ text sent.
 
 *New*: About This Document, About the Selection, With Files..., About the Project.
 
+## The instructions
+
+The text the editor adds to a request: the role and the rules, the notation, the descriptions of the
+tools, the refusals of the operations. The messages of the user are never translated.
+
+| | Language |
+|---|---|
+| the instructions | English or Russian, by the letters of the first message; when it does not tell, the interface language; fixed for the dialog |
+| of a user of another language | English, with the request to answer in the language of the user |
+| the keywords of the notation, the names of the tools and their fields | always as they are |
+| new names and comments | that of the diagram, not of the message; of an empty diagram, that of the message |
+
+* `auto` of the profile is this rule; English or Russian keeps one language, for a model weak in the
+  other.
+* A fixed language keeps the beginning of the requests the same, so a server may reuse its cache.
+* The two texts have the same sections and name the same tools; a test compares them.
+
 ## The menu
 
 | Assistant (Alt+A) | |
@@ -132,6 +150,7 @@ Alt+A is to be checked against the mnemonics of `SHORTCUTS.md` when the menu is 
 | max tokens, timeout, effort | of one request |
 | requests | the limit of one message of the user, the tools included |
 | pictures | the model reads pictures |
+| instructions | their language: auto, English, Russian |
 
 The key is read when a request is sent or a plugin starts and is never stored, shown or logged. The
 answers come as a stream; a request is repeated on 429 and 5xx with a growing pause.
@@ -241,6 +260,7 @@ for a plugin without a client, is left for later: the plugins get the key.
 
 | File | |
 |---|---|
+| `assistant/en.md`, `assistant/ru.md` | the instructions, in the resources |
 | `llm_profiles.*`, `llm_client.*` | the profiles; the protocols, the stream, `replay` |
 | `assistant_context.*` | the items, the scope |
 | `assistant_tools.*`, `document_operations.*` | the tools; the operations |
@@ -286,9 +306,13 @@ Both are experimental until the notation is approved; the reader comes later.
 * A block `llm` in `plugin.json`, not a parameter type: an editor before it refuses a plugin with an
   unknown type and only warns of an unknown field.
 
+## Decisions of 0.2
+
+* The instructions follow the language of the user, as those of HSM Maker do, instead of English only: the
+  answers and the new names stay in one language, and the block shown is readable to the user.
+* The new names follow the diagram: a Russian question about an English diagram gives English names.
+
 ## Open questions
 
 1. TLS in the Windows build: which library, and its size in the installer.
-2. The instructions: in the language of the interface, or English with the answer in the language of the
-   user.
-3. A long dialog over the limit of the model: stop with a message, or a summary of the older part.
+2. A long dialog over the limit of the model: stop with a message, or a summary of the older part.
