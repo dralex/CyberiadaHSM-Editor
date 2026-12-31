@@ -1,6 +1,6 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
+**Document version:** 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
 context, the summary; 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
 TLS on Windows; 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified
 
@@ -11,7 +11,7 @@ the plugins, so an agent brings only its own logic.
 **The editor owns the connection, the context, the dialog and the edits; an agent owns its loop, its
 prompts and its formats.**
 
-This document is for the developers of the editor. The requirements are `EDIT-LLM-1..25` in
+This document is for the developers of the editor. The requirements are `EDIT-LLM-1..26` in
 `EDITOR-SPEC.md` §4.25; what a plugin gets is in `PLUGIN-API.md`, The model and the context; the text
 a model reads a diagram in is `docs/TEXT-notation.md` of `cyberiadaml-compat-tests`.
 
@@ -121,6 +121,36 @@ constructed context.
   leaves the dialog. A closed tab with a file gives the text of the file.
 * The answers are Markdown. They load no pictures, and a link is opened only after its address was shown.
 
+## The server log
+
+*Show Request* shows what will be sent, readable. The server log shows what went over the wire, for the search of
+a problem of a server, a model or the editor: `[Server Log]` under an answer opens its requests, *Assistant > Show
+Server Log* all of the dialog, a running one too.
+
+```
+===== request 1 =====
+2027-01-01 12:01:05.123
+POST https://api.example.com/v1/chat/completions
+Content-Type: application/json
+Authorization: Bearer ***
+
+{ "messages": [ ... ], "model": "...", "stream": true }     the JSON sent, indented
+
+===== answer 1 =====
+HTTP 200 OK
+first bytes after 0.6 s
+ended after 3.2 s
+Content-Type: text/event-stream
+
+data: {"choices":[{"delta":{"content":"The"}}]}             the bytes as they came
+```
+
+* A request repeated after 429 or 5xx is one of its own. What the network library adds itself (Host,
+  Content-Length) is not seen.
+* The key is `***` wherever it stands; the data of a picture is `<N bytes>`.
+* It is in memory only, 32 MB of a dialog, the oldest dropped first; not in the kept dialogs nor in *Save as
+  Markdown*.
+
 ## A long dialog
 
 A dialog near the limit of its model is summarized, in the open: nothing is shortened or dropped unless the
@@ -175,6 +205,7 @@ tools, the refusals of the operations. The messages of the user are never transl
 | New Dialog > | the kinds above |
 | Ask about the Selection | adds the selection to the dialog and moves to the input |
 | Explain the Finding | the current row of the Diagnostics |
+| Show Server Log | the HTTP requests and answers of the dialog |
 | Models... | Preferences > Models |
 
 *Explain the Finding* adds the finding with its document and proposes a message; the user sends it.
@@ -318,6 +349,7 @@ for a plugin without a client, is left for later: the plugins get the key.
   user are not read.
 * `--dump-assistant`: the context, the messages, the blocks with their texts (the instructions by name), the
   totals; later the tool calls and the proposals.
+* `--dump-server-log`: the server log without the times; the answers of `replay` in it are those of the file.
 * The batch mode keeps no dialog and asks for no permission: the profile is given for the run.
 * The protocol `replay` answers from a file, the `url` of the profile: a JSON list, an item per request, a string
   or `{"text", "error", "too_long", "truncated", "input", "output"}`. The tests need no server and no key. The client itself is tested against a server on localhost.

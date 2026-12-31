@@ -58,6 +58,8 @@ struct AssistantMessage {
     // of a summary: it stands for the messages before this number once it is used (EDIT-LLM-24)
     int                   until = 0;
     bool                  used = false;
+    // the server log of an answer or a summary (AssistantLoop::serverLog), 0 without one; not kept
+    int                   log = 0;
 };
 
 class AssistantDialog {
@@ -73,6 +75,7 @@ public:
     int                           requests = 0;
     int                           inputTokens = 0;
     int                           outputTokens = 0;
+    int                           uncounted = 0;   // requests whose tokens the server did not tell
 
     // the beginning of the first message
     QString                       title() const;

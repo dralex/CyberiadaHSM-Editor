@@ -61,6 +61,7 @@
 #define ACTION_EDIT       "edit"
 #define ACTION_REMOVE     "remove"
 #define ACTION_AGAIN      "again"
+#define ACTION_LOG        "log"
 #define ACTION_MODELS     "models"
 
 namespace {
@@ -134,6 +135,10 @@ void AssistantTranscript::addText(const QString& text)
 {
     const bool atEnd = verticalScrollBar()->value() == verticalScrollBar()->maximum();
     m_dialog.messages.last().text += text;
+    if (m_waiting) {
+        render();
+        return;
+    }
     QTextCursor cursor(document());
     cursor.movePosition(QTextCursor::End);
     cursor.insertText(text);
@@ -221,7 +226,7 @@ void AssistantTranscript::addSummary(QTextCursor& cursor, int message)
     addLine(cursor, tr("Summary of the messages 1-%1, made by the model:").arg(count), bold);
     if (m_running && message == m_dialog.messages.size() - 1) {
         cursor.insertBlock(QTextBlockFormat(), QTextCharFormat());
-        cursor.insertText(m.text);
+        addComing(cursor, m.text);
         return;
     }
     if (!m.text.isEmpty()) addMarkdown(cursor, m.text, !m.used || message == m_dialog.summaryInUse());
@@ -231,7 +236,17 @@ void AssistantTranscript::addSummary(QTextCursor& cursor, int message)
     if (!m.used && m.error.isEmpty()) addLink(cursor, tr("[Use]"), ACTION_USE + number);
     if (m.error.isEmpty()) addLink(cursor, tr("[Edit]"), ACTION_EDIT + number);
     addLink(cursor, m.used ? tr("[Remove]") : tr("[Discard]"), ACTION_REMOVE + number);
+    if (m.log) addLink(cursor, tr("[Server Log]"), QString(ACTION_LOG "/%1").arg(m.log));
     if (m.used) cursor.insertText(tr("in use, the messages 1-%1 are no longer sent").arg(count));
+}
+
+// the text of the answer that comes; a model may think for long before its first word
+void AssistantTranscript::addComing(QTextCursor& cursor, const QString& text)
+{
+    QTextCharFormat format;
+    m_waiting = text.isEmpty();
+    format.setFontItalic(m_waiting);
+    cursor.insertText(m_waiting ? tr("Waiting for the answer...") : text, format);
 }
 
 void AssistantTranscript::render()
@@ -240,6 +255,7 @@ void AssistantTranscript::render()
     const int place = bar->value();
     const bool atEnd = place == bar->maximum();
     clear();
+    m_waiting = false;
     installMarkdownObjects(document());
     QTextCursor cursor(document());
     QTextCharFormat bold, italic;
@@ -270,7 +286,7 @@ void AssistantTranscript::render()
         cursor.insertText(tr("Assistant:"), who);
         if (last && m_running) {
             cursor.insertBlock(QTextBlockFormat(), QTextCharFormat());
-            cursor.insertText(m.text);
+            addComing(cursor, m.text);
             continue;
         }
         if (!m.text.isEmpty()) addMarkdown(cursor, m.text, sent);
@@ -280,10 +296,10 @@ void AssistantTranscript::render()
         }
         if (!m.error.isEmpty()) addLine(cursor, tr("Failed: %1").arg(m.error), italic);
         if (m.text.isEmpty() && m.error.isEmpty() && !m.stopped) addLine(cursor, tr("The answer has no text."), italic);
-        if (last && m_again) {
-            cursor.insertText("  ", QTextCharFormat());
-            addLink(cursor, tr("[Send Again]"), ACTION_AGAIN);
-        }
+        if (!m.log && !(last && m_again)) continue;
+        cursor.insertBlock(QTextBlockFormat(), QTextCharFormat());
+        if (last && m_again) addLink(cursor, tr("[Send Again]"), ACTION_AGAIN);
+        if (m.log) addLink(cursor, tr("[Server Log]"), QString(ACTION_LOG "/%1").arg(m.log));
     }
     bar->setValue(atEnd ? bar->maximum() : place);
 }
@@ -308,6 +324,8 @@ void AssistantTranscript::activated(const QUrl& url)
         emit summaryRemoved(message);
     } else if (action == ACTION_AGAIN) {
         emit againRequested();
+    } else if (action == ACTION_LOG) {
+        emit logRequested(message);
     }
 }
 
@@ -461,6 +479,7 @@ AssistantView::AssistantView(AssistantLoop* loop, QWidget* parent):
             Qt::QueuedConnection);
     connect(m_transcript, &AssistantTranscript::againRequested, this, &AssistantView::againRequested,
             Qt::QueuedConnection);
+    connect(m_transcript, &AssistantTranscript::logRequested, this, &AssistantView::logRequested);
     connect(m_transcript, &AssistantTranscript::linkActivated, this, &AssistantView::linkActivated);
     connect(m_loop, &AssistantLoop::changed, this, &AssistantView::updateDialog);
     connect(m_loop, &AssistantLoop::textAdded, m_transcript, &AssistantTranscript::addText);
@@ -544,8 +563,12 @@ void AssistantView::updateDialog()
         setNote(QString());
     }
     m_transcript->show(d, m_loop->isRunning(), m_loop->canAskAgain());
-    m_totals->setFullText(tr("%1 in, %2 out, %n request(s)", nullptr, d.requests)
-                          .arg(AssistantTranscript::sizeText(d.inputTokens), AssistantTranscript::sizeText(d.outputTokens)));
+    QString totals = tr("%1 in, %2 out, %n request(s)", nullptr, d.requests)
+        .arg(AssistantTranscript::sizeText(d.inputTokens), AssistantTranscript::sizeText(d.outputTokens));
+    if (d.uncounted) totals += tr(", %n without a count", nullptr, d.uncounted);
+    m_totals->setFullText(totals);
+    m_totals->setToolTip(d.uncounted ? tr("The server tells the tokens at the end of an answer: those of a stopped one "
+                                          "are not known") : QString());
     updateContext();
     updateButtons();
     scheduleNext();

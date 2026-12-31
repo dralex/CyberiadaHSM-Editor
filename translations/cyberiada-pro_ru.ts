@@ -277,7 +277,7 @@
         <translation type="unfinished">модель профиля %1 не читает картинки: %2</translation>
     </message>
     <message>
-        <location line="+272"/>
+        <location line="+274"/>
         <source>Given</source>
         <translation type="unfinished">Передано</translation>
     </message>
@@ -363,7 +363,7 @@
 <context>
     <name>AssistantLimitBar</name>
     <message>
-        <location filename="../assistant_view.cpp" line="+335"/>
+        <location filename="../assistant_view.cpp" line="+353"/>
         <source>Summarize...</source>
         <translation type="unfinished">Свести...</translation>
     </message>
@@ -376,7 +376,7 @@
 <context>
     <name>AssistantLoop</name>
     <message>
-        <location filename="../assistant_loop.cpp" line="+108"/>
+        <location filename="../assistant_loop.cpp" line="+112"/>
         <location line="+55"/>
         <source>the last message is not answered yet</source>
         <translation type="unfinished">на последнее сообщение ещё нет ответа</translation>
@@ -402,7 +402,7 @@
         <translation type="unfinished">диалог слишком короткий для сводки</translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="+94"/>
         <source>stopped</source>
         <translation type="unfinished">остановлено</translation>
     </message>
@@ -415,7 +415,7 @@
 <context>
     <name>AssistantTranscript</name>
     <message>
-        <location filename="../assistant_view.cpp" line="-259"/>
+        <location filename="../assistant_view.cpp" line="-276"/>
         <source>Instructions</source>
         <translation type="unfinished">Инструкции</translation>
     </message>
@@ -445,7 +445,7 @@
         <translation type="unfinished">без изменений</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+116"/>
         <source>Summary of the messages 1-%1, made by the model:</source>
         <translation type="unfinished">Сводка сообщений 1-%1, составлена моделью:</translation>
     </message>
@@ -471,11 +471,22 @@
     </message>
     <message>
         <location line="+1"/>
+        <location line="+63"/>
+        <source>[Server Log]</source>
+        <translation type="unfinished">[Журнал сервера]</translation>
+    </message>
+    <message>
+        <location line="-62"/>
         <source>in use, the messages 1-%1 are no longer sent</source>
         <translation type="unfinished">используется, сообщения 1-%1 больше не отправляются</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+9"/>
+        <source>Waiting for the answer...</source>
+        <translation type="unfinished">Ожидание ответа...</translation>
+    </message>
+    <message>
+        <location line="+30"/>
         <source>You: </source>
         <translation type="unfinished">Вы: </translation>
     </message>
@@ -510,7 +521,7 @@
         <translation type="unfinished">[Отправить снова]</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+41"/>
         <source>Send No More</source>
         <translation type="unfinished">Больше не отправлять</translation>
     </message>
@@ -568,7 +579,7 @@
         <translation type="unfinished">Стоп</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+84"/>
         <source>No model is set up: Models...</source>
         <translation type="unfinished">Модель не настроена: Модели...</translation>
     </message>
@@ -585,6 +596,20 @@
             <numerusform>%1 получено моделью, %2 в ответах, %n запроса</numerusform>
             <numerusform>%1 получено моделью, %2 в ответах, %n запросов</numerusform>
         </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>, %n without a count</source>
+        <translation type="unfinished">
+            <numerusform>, %n без счёта</numerusform>
+            <numerusform>, %n без счёта</numerusform>
+            <numerusform>, %n без счёта</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The server tells the tokens at the end of an answer: those of a stopped one are not known</source>
+        <translation type="unfinished">Сервер сообщает токены в конце ответа: у остановленного они неизвестны</translation>
     </message>
     <message numerus="yes">
         <location line="+23"/>
@@ -2399,7 +2424,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+55"/>
         <location line="+668"/>
         <location filename="../smeditor_window_arch.cpp" line="+136"/>
-        <location filename="../smeditor_window_assistant.cpp" line="+357"/>
+        <location filename="../smeditor_window_assistant.cpp" line="+360"/>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
@@ -3570,17 +3595,18 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Калибровка</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_assistant.cpp" line="-261"/>
-        <location line="+49"/>
+        <location filename="../smeditor_window_assistant.cpp" line="-264"/>
+        <location line="+50"/>
         <location line="+19"/>
-        <location line="+337"/>
-        <location line="+42"/>
+        <location line="+339"/>
+        <location line="+36"/>
+        <location line="+22"/>
         <location line="+22"/>
         <source>Assistant</source>
         <translation type="unfinished">Ассистент</translation>
     </message>
     <message>
-        <location line="-420"/>
+        <location line="-438"/>
         <source>Open this address in the browser?
 %1</source>
         <translation type="unfinished">Открыть этот адрес в браузере?
@@ -3628,6 +3654,11 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+3"/>
+        <source>Show Server Log</source>
+        <translation type="unfinished">Показать журнал сервера</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Models...</source>
         <translation type="unfinished">Модели...</translation>
     </message>
@@ -3717,12 +3748,22 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Отправить</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+24"/>
         <source>request</source>
         <translation type="unfinished">запрос</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+8"/>
+        <source>Nothing was sent in this dialog since it was opened. The server log is not kept.</source>
+        <translation type="unfinished">С открытия этого диалога ничего не отправлялось. Журнал сервера не хранится.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>server log</source>
+        <translation type="unfinished">журнал сервера</translation>
+    </message>
+    <message>
+        <location line="+18"/>
         <source>The dialog cannot be read</source>
         <translation type="unfinished">Не удаётся прочитать диалог</translation>
     </message>
@@ -6904,7 +6945,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>LlmClient</name>
     <message>
-        <location filename="../llm_client.cpp" line="+112"/>
+        <location filename="../llm_client.cpp" line="+143"/>
         <source>no answer from the server in %1 s</source>
         <translation type="unfinished">сервер не ответил за %1 с</translation>
     </message>
@@ -6914,7 +6955,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">HTTPS недоступен: Qt собрана с %1, эта библиотека не найдена</translation>
     </message>
     <message>
-        <location line="+34"/>
+        <location line="+35"/>
         <source>the address of the server is not valid: %1</source>
         <translation type="unfinished">неверный адрес сервера: %1</translation>
     </message>
@@ -6924,8 +6965,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">не удаётся прочитать ключ %1</translation>
     </message>
     <message>
-        <location line="+138"/>
-        <location line="+135"/>
+        <location line="+180"/>
+        <location line="+137"/>
         <source>the answer of the server cannot be read</source>
         <translation type="unfinished">не удаётся прочитать ответ сервера</translation>
     </message>
@@ -6958,6 +6999,11 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+5"/>
         <source>the file of the answers has no more of them</source>
         <translation type="unfinished">в файле ответов больше нет ответов</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>stopped by the user</source>
+        <translation type="unfinished">остановлено пользователем</translation>
     </message>
 </context>
 <context>
@@ -9982,7 +10028,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../batch_driver.cpp" line="+65"/>
+        <location filename="../batch_driver.cpp" line="+66"/>
         <source>Open State Machine</source>
         <translation>Открытие машины состояний</translation>
     </message>

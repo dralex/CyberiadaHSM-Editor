@@ -117,6 +117,8 @@ int main(int argc, char *argv[])
 	parser.addOption(dumpHistoryOption);
 	QCommandLineOption dumpAssistantOption("dump-assistant", "Dump the dialog of the assistant: its context, messages and blocks.");
 	parser.addOption(dumpAssistantOption);
+	QCommandLineOption dumpServerLogOption("dump-server-log", "Dump the requests of the assistant and the answers of the server.");
+	parser.addOption(dumpServerLogOption);
 	QCommandLineOption reconstructOption("reconstruct", "Reconstruct absent or malformed geometry on load.");
 	parser.addOption(reconstructOption);
 	QCommandLineOption reconstructSMOption("reconstruct-sm", "Reconstruct the absent state machine border too (with --reconstruct).");
@@ -302,6 +304,7 @@ int main(int argc, char *argv[])
 			options.dumpRepository = parser.isSet(dumpRepositoryOption);
 			options.dumpHistory = parser.isSet(dumpHistoryOption);
 			options.dumpAssistant = parser.isSet(dumpAssistantOption);
+			options.dumpServerLog = parser.isSet(dumpServerLogOption);
 			options.plugin = parser.value(pluginOption);
 			options.pluginParams = parser.values(pluginParamOption);
 			options.listPlugins = parser.isSet(listPluginsOption);

@@ -24,6 +24,7 @@
 #ifndef ASSISTANT_LOOP_H
 #define ASSISTANT_LOOP_H
 
+#include <QMap>
 #include <QObject>
 
 #include "assistant_dialog.h"
@@ -68,6 +69,10 @@ public:
     void                   stop() { m_client.stop(); }
     bool                   isRunning() const { return m_client.isRunning(); }
 
+    // the HTTP requests and answers of one answer, 0: of the whole dialog, the running one too
+    // (EDIT-LLM-26); in memory only, the oldest dropped over a limit
+    QString                serverLog(int log = 0, bool times = true);
+
     // the summary of the older messages (EDIT-LLM-24): made, then used, edited or thrown away
     bool                   summarize(QString* error);
     void                   useSummary(int message, bool use);
@@ -86,12 +91,15 @@ signals:
 private:
     QString                languageFor(const QString& message) const;
     void                   replied(const LlmReply& reply);
+    void                   keepLog(AssistantMessage* message);
 
     AssistantSource*       m_source;
     AssistantDialog        m_dialog;
     LlmClient              m_client;
     QString                m_defaultLanguage;
     bool                   m_refusedBySize = false;
+    QMap<int, QList<LlmExchange>> m_logs;   // by the number of the send
+    int                    m_lastLog = 0;
 };
 
 #endif

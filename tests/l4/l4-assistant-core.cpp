@@ -131,6 +131,7 @@ private slots:
 	void test_failures();
 	void test_key();
 	void test_stop_and_timeout();
+	void test_server_log();
 	void test_pictures();
 	void test_language();
 	void test_instructions();
@@ -413,6 +414,52 @@ void TestAssistantCore::test_stop_and_timeout()
 	reply = send(client);
 	QCOMPARE(reply.state, LlmReply::Failed);
 	QCOMPARE(reply.text, QString("half"));
+}
+
+// what went over the wire: each repeated request, the bytes of the stream, no key (EDIT-LLM-26)
+void TestAssistantCore::test_server_log()
+{
+	const QByteArray event = R"({"choices":[{"delta":{"content":"ok s3cr3t"},"finish_reason":"stop"}]})";
+	ModelServer server;
+	server.answers << ModelServer::http("503 Service Unavailable", "busy") << ModelServer::stream(QList<QByteArray>() << event);
+	qputenv("CYBERIADA_TEST_KEY", "s3cr3t");
+	LlmClient client;
+	LlmProfile p = profile(server.url());
+	p.key = "env:CYBERIADA_TEST_KEY";
+	client.setProfile(p);
+	client.setRetryPause(1);
+	int running = 0;
+	connect(&client, &LlmClient::textReceived, this, [&]() { running = client.log().size(); });
+	send(client, "hello");
+	QCOMPARE(running, 2);
+	const QList<LlmExchange> log = client.log();
+	QCOMPARE(log.size(), 2);
+	QCOMPARE(log.first().status, 503);
+	QCOMPARE(log.first().response, QByteArray("busy"));
+	QCOMPARE(QJsonDocument::fromJson(log.last().request).object(), server.requests.last().body);
+	QVERIFY(log.last().response.startsWith("data: ") && log.last().firstByte >= 0 && log.last().end >= 0);
+	const QString text = LlmExchange::toText(log);
+	QVERIFY(text.contains("Authorization: Bearer ***") && text.contains("HTTP 503 Service Unavailable"));
+	QVERIFY(text.contains("ok ***") && !text.contains("s3cr3t"));
+	// a picture is told by its size
+	LlmRequest r;
+	LlmMessage m;
+	LlmPicture picture;
+	picture.type = "image/png";
+	picture.data = "PNG";
+	m.role = LLM_ROLE_USER;
+	m.pictures << picture;
+	r.messages << m;
+	QSignalSpy spy(&client, &LlmClient::finished);
+	client.send(r);
+	QVERIFY(spy.wait(WAIT_MS));
+	QVERIFY(client.log().last().request.contains("base64,<3 bytes>"));
+	// nothing was sent: no log
+	p.key = "env:CYBERIADA_NO_KEY";
+	client.setProfile(p);
+	send(client);
+	QVERIFY(client.log().isEmpty());
+	qunsetenv("CYBERIADA_TEST_KEY");
 }
 
 void TestAssistantCore::test_pictures()

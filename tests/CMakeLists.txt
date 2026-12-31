@@ -2024,12 +2024,16 @@ add_l4_test(assistant)
 
 # the dialog with a model (docs/ASSISTANT.md): the answers come from a file, no server is needed
 function(add_assistant_test name input expected_code)
-  cmake_parse_arguments(A "NO_PROFILE" "" "" ${ARGN})
-  set(_options)
+  cmake_parse_arguments(A "NO_PROFILE;SERVER_LOG" "" "" ${ARGN})
+  set(_options -DDUMP_ASSISTANT=1)
+  if(A_SERVER_LOG)
+    set(_options -DDUMP_SERVER_LOG=1)
+  endif()
   if(NOT A_NO_PROFILE)
     list(APPEND _options -DLLM_PROFILE=assistant/profile.json)
   endif()
-  if(expected_code EQUAL 0)
+  # the log holds the whole instructions: its content is checked by l4-assistant-core
+  if(expected_code EQUAL 0 AND NOT A_SERVER_LOG)
     list(APPEND _options -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/assistant-${name}.out
                          -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/assistant-${name}-output.txt)
   endif()
@@ -2038,7 +2042,6 @@ function(add_assistant_test name input expected_code)
       -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
       -DINPUT=${input}
       -DSCRIPT=scripts/assistant-${name}.script
-      -DDUMP_ASSISTANT=1
       -DNO_DUMP=1
       -DEXPECTED=${expected_code}
       -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
@@ -2053,6 +2056,7 @@ add_assistant_test(ask diagrams/lift.graphml 0)
 add_assistant_test(files diagrams/lift.graphml 0)
 add_assistant_test(selection diagrams/geometry.graphml 0)
 add_assistant_test(summary diagrams/lift.graphml 0)
+add_assistant_test(log diagrams/lift.graphml 0 SERVER_LOG)
 add_assistant_test(no-profile diagrams/lift.graphml 4 NO_PROFILE)
 add_assistant_test(no-file diagrams/lift.graphml 4)
 

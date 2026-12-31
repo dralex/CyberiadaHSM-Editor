@@ -86,6 +86,8 @@ struct BatchOptions {
 	bool dumpHistory = false;
 	// == assistant: the dialog with the model (EDIT-LLM-22)
 	bool dumpAssistant = false;
+	// == server log: its HTTP requests and answers, without the times (EDIT-LLM-26)
+	bool dumpServerLog = false;
 	// the plugin stage (docs/TESTING.md, Plugins): id[:action] and name=value items
 	QString plugin;
 	QStringList pluginParams;

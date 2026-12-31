@@ -26,6 +26,8 @@
 // the part of the context size, in percent, the warning comes at (EDIT-LLM-24)
 #define ASSISTANT_LIMIT_WARN  90
 #define PERCENT               100
+// of the server log of a dialog, bytes
+#define ASSISTANT_LOG_LIMIT   (32 * 1024 * 1024)
 
 AssistantLoop::AssistantLoop(AssistantSource* source, QObject* parent):
     QObject(parent), m_source(source), m_defaultLanguage("en")
@@ -42,6 +44,8 @@ void AssistantLoop::setDialog(const AssistantDialog& dialog)
     if (isRunning()) return;
     m_dialog = dialog;
     m_refusedBySize = false;
+    m_logs.clear();
+    for (AssistantMessage& m: m_dialog.messages) m.log = 0;
     emit changed();
 }
 
@@ -214,12 +218,45 @@ bool AssistantLoop::isNearLimit(int tokens) const
     return m_refusedBySize || (size > 0 && tokens >= qint64(size) * ASSISTANT_LIMIT_WARN / PERCENT);
 }
 
+QString AssistantLoop::serverLog(int log, bool times)
+{
+    if (log) return LlmExchange::toText(m_logs.value(log), times);
+    QList<LlmExchange> list;
+    for (const QList<LlmExchange>& l: m_logs) list << l;
+    if (isRunning()) list << m_client.log();
+    return LlmExchange::toText(list, times);
+}
+
+void AssistantLoop::keepLog(AssistantMessage* message)
+{
+    const QList<LlmExchange> log = m_client.log();
+    if (log.isEmpty()) return;
+    message->log = ++m_lastLog;
+    m_logs.insert(m_lastLog, log);
+    qint64 size = 0;
+    for (const QList<LlmExchange>& l: m_logs) {
+        for (const LlmExchange& e: l) size += e.size();
+    }
+    while (size > ASSISTANT_LOG_LIMIT && m_logs.size() > 1) {
+        const int oldest = m_logs.firstKey();
+        for (const LlmExchange& e: m_logs.take(oldest)) size -= e.size();
+        for (AssistantMessage& m: m_dialog.messages) {
+            if (m.log == oldest) m.log = 0;
+        }
+    }
+}
+
 void AssistantLoop::replied(const LlmReply& reply)
 {
     AssistantMessage& last = m_dialog.messages.last();
     last.error = reply.error;
     last.stopped = reply.state == LlmReply::Stopped;
     last.truncated = reply.truncated;
+    keepLog(&last);
+    // a stopped answer was paid for, but its count comes at the end only
+    if (reply.requests && !reply.inputTokens && (reply.state != LlmReply::Failed || !reply.text.isEmpty())) {
+        m_dialog.uncounted++;
+    }
     m_dialog.requests += reply.requests;
     m_dialog.inputTokens += reply.inputTokens;
     m_dialog.outputTokens += reply.outputTokens;

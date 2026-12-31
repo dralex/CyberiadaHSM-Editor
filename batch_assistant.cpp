@@ -120,5 +120,7 @@ void dumpAssistant(CyberiadaSMEditorWindow* win, std::ostream& os)
 			if (block.item && block.carries()) dumpText(block.text, "    ", os);
 		}
 	}
-	os << "requests " << d.requests << ", tokens in " << d.inputTokens << ", out " << d.outputTokens << std::endl;
+	os << "requests " << d.requests << ", tokens in " << d.inputTokens << ", out " << d.outputTokens;
+	if (d.uncounted) os << ", without a count " << d.uncounted;
+	os << std::endl;
 }

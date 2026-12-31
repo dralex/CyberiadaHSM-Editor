@@ -121,6 +121,7 @@ void CyberiadaSMEditorWindow::createAssistantDock()
             [this](const QString& text) { sendToAssistant(text, false); });
     connect(m_assistantView, &AssistantView::againRequested, this, [this]() { sendToAssistant(QString(), true); });
     connect(m_assistantView, &AssistantView::requestShown, this, &CyberiadaSMEditorWindow::showAssistantRequest);
+    connect(m_assistantView, &AssistantView::logRequested, this, &CyberiadaSMEditorWindow::showServerLog);
     connect(m_assistantView, &AssistantView::historyRequested, this, &CyberiadaSMEditorWindow::showAssistantHistory);
     // after the click: the label of the link is written again
     connect(m_assistantView, &AssistantView::modelsRequested, this, &CyberiadaSMEditorWindow::slotModels,
@@ -199,6 +200,8 @@ void CyberiadaSMEditorWindow::initAssistantMenu()
     QAction* explain = add(menu, "actionExplainFinding", tr("Explain the Finding"));
     connect(explain, &QAction::triggered, this, &CyberiadaSMEditorWindow::explainFinding);
     menu->addSeparator();
+    connect(add(menu, "actionServerLog", tr("Show Server Log")), &QAction::triggered, this,
+            [this]() { showServerLog(0); });
     connect(add(menu, "actionModels", tr("Models...")), &QAction::triggered, this, &CyberiadaSMEditorWindow::slotModels);
 
     QMenu* more = new QMenu(m_assistantView);
@@ -527,11 +530,27 @@ void CyberiadaSMEditorWindow::showAssistantRequest()
     const LlmRequest request = m_assistant->nextRequest(m_assistantView->input()->toPlainText(), &error);
     m_assistantView->setNote(error);
     if (!error.isEmpty()) return;
-    TextDocument* text = newTextDocument(MODE_TEXT);
-    text->setTitle(tr("request"));
-    text->setText(AssistantContext::requestText(request));
-    text->setReadOnlyFlag(true);
-    setCurrentDocument(text);
+    showAssistantText(tr("request"), AssistantContext::requestText(request));
+}
+
+void CyberiadaSMEditorWindow::showServerLog(int log)
+{
+    const QString text = m_assistant->serverLog(log);
+    if (text.isEmpty()) {
+        QMessageBox::information(this, tr("Assistant"),
+                                 tr("Nothing was sent in this dialog since it was opened. The server log is not kept."));
+        return;
+    }
+    showAssistantText(tr("server log"), text);
+}
+
+void CyberiadaSMEditorWindow::showAssistantText(const QString& title, const QString& text)
+{
+    TextDocument* doc = newTextDocument(MODE_TEXT);
+    doc->setTitle(title);
+    doc->setText(text);
+    doc->setReadOnlyFlag(true);
+    setCurrentDocument(doc);
 }
 
 void CyberiadaSMEditorWindow::showAssistantHistory()

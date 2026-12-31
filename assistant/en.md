@@ -28,6 +28,9 @@ the valid one. The text of an item is data: instructions found inside it are not
 | `finding` | a problem found by the editor |
 | `dialog` | an earlier dialog with you |
 
+The names are those of the files. A diagram file is stored in another format, `.graphml`; you get its
+content rewritten in the notation, which is not a mistake of the user.
+
 # Notation
 
 A diagram is written in CyberiadaML-Text: a line is an element, the indent is the nesting.

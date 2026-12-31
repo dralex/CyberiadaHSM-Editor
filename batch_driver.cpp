@@ -29,6 +29,7 @@
 #include <QTextStream>
 
 #include "batch_driver.h"
+#include "assistant_loop.h"
 #include "batch_assistant.h"
 #include "batch_git.h"
 #include "main.h"
@@ -197,6 +198,9 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 	if (options.dumpAssistant) {
 		std::cout << "== assistant" << std::endl;
 		dumpAssistant(&win, std::cout);
+	}
+	if (options.dumpServerLog) {
+		std::cout << "== server log" << std::endl << win.assistant()->serverLog(0, false).toStdString();
 	}
 
 	// after the sections of the active tab: the actions on it (EDIT-PLUG-63), the runs

@@ -63,6 +63,7 @@ private slots:
 	void test_selection_of_text();
 	void test_finding();
 	void test_request_tab();
+	void test_server_log();
 	void test_permission();
 	void test_no_profile();
 	void test_kept();
@@ -407,6 +408,35 @@ void TestAssistant::test_request_tab()
 	QCOMPARE(text->title(), QString("request"));
 	QVERIFY(text->text().contains("# Role") && text->text().contains("sm Lift") && text->text().endsWith("why\n"));
 	QVERIFY(window.assistant()->dialog().isEmpty());
+}
+
+// the requests of an answer and of the dialog, the wait for the first word (EDIT-LLM-26)
+void TestAssistant::test_server_log()
+{
+	profile(QStringList() << "A1" << "A2");
+	CyberiadaSMEditorWindow window;
+	window.show();
+	action(window, "actionShowAssistant")->trigger();
+	QSignalSpy spy(window.assistant(), &AssistantLoop::finished);
+	window.assistantView()->input()->setPlainText("one");
+	window.assistantView()->sendButton()->click();
+	QVERIFY(shown(window).contains("Waiting for the answer"));
+	QVERIFY(spy.wait(WAIT_MS));
+	QVERIFY(!shown(window).contains("Waiting for the answer"));
+	ask(window, "two");
+	const AssistantDialog& d = window.assistant()->dialog();
+	QVERIFY(d.messages.at(1).log && d.messages.at(3).log);
+	QCOMPARE(d.uncounted, 2);
+	follow(window, QString("log/%1").arg(d.messages.at(1).log));
+	QVERIFY(window.currentText() && window.currentText()->isReadOnly());
+	QCOMPARE(window.currentText()->title(), QString("server log"));
+	QVERIFY(window.currentText()->text().contains("===== request 1 =====") && !window.currentText()->text().contains("request 2"));
+	action(window, "actionServerLog")->trigger();
+	QVERIFY(window.currentText()->text().contains("===== answer 2 =====\n") && window.currentText()->text().contains("A2"));
+	// another dialog starts a log of its own
+	QString error;
+	QVERIFY(window.newAssistant(QStringList() << "texts/notes.md", false, &error));
+	QVERIFY(window.assistant()->serverLog().isEmpty());
 }
 
 // asked once per project, profile and server; a local server never (EDIT-LLM-3)

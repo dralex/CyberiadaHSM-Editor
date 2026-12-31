@@ -939,6 +939,9 @@ private:
     void                    sendToAssistant(const QString& message, bool again);
     bool                    confirmAssistant();
     void                    showAssistantRequest();
+    // the HTTP requests of an answer, 0: of the dialog (EDIT-LLM-26)
+    void                    showServerLog(int log);
+    void                    showAssistantText(const QString& title, const QString& text);
     void                    showAssistantHistory();
     void                    explainFinding();
     // the History dock: the query, its rows read only while it is shown

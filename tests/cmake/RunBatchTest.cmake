@@ -6,7 +6,7 @@
 # DUMP_OUTLINE dumps the outline of the active Markdown tab, DUMP_QUANTITIES its framed quantities,
 # DUMP_RECORD the record of the active one, DUMP_CALIBRATION the laws and the last calibration;
 # the plugin cases: PLUGIN_PATH and PLUGIN_PARAMS ('|'-separated), PLUGIN,
-# LLM_PROFILE, DUMP_ASSISTANT, LIST_PLUGINS, DUMP_PLUGIN, DUMP_SESSION and SESSION_SCRIPT (a plugin session),
+# LLM_PROFILE, DUMP_ASSISTANT, DUMP_SERVER_LOG, LIST_PLUGINS, DUMP_PLUGIN, DUMP_SESSION and SESSION_SCRIPT (a plugin session),
 # NO_DUMP (stdout without --dump), CLEAN_DIR (a fresh
 # work dir), SEED (src>dst copies before the run, several by |), MARKERS (directories made before
 # the run, '|'-separated), FORBID (absent from the output), SVG_METADATA (--svg-metadata),
@@ -238,6 +238,9 @@ if(DEFINED DUMP_RECORD)
 endif()
 if(DEFINED DUMP_ASSISTANT)
   list(APPEND _args --dump-assistant)
+endif()
+if(DEFINED DUMP_SERVER_LOG)
+  list(APPEND _args --dump-server-log)
 endif()
 if(DEFINED DUMP_HISTORY)
   list(APPEND _args --dump-history)

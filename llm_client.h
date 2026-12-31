@@ -25,6 +25,8 @@
 #define LLM_CLIENT_H
 
 #include <QByteArray>
+#include <QDateTime>
+#include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QList>
@@ -69,6 +71,28 @@ struct LlmReply {
     int     outputTokens = 0;
 };
 
+// one HTTP request and its answer as they went, for the server log (EDIT-LLM-26). The key is
+// masked and the data of a picture is told by its size
+struct LlmExchange {
+    typedef QList<QPair<QByteArray, QByteArray>> Headers;
+
+    QDateTime  time;
+    QString    url;
+    Headers    requestHeaders;
+    QByteArray request;          // the body
+    int        status = 0;       // 0: no answer came
+    QString    reason;
+    Headers    headers;
+    QByteArray response;         // the bytes as they came, a stream too
+    qint64     firstByte = -1;   // ms after the start
+    qint64     end = -1;
+    QString    note;             // why it ended without a whole answer
+
+    int            size() const { return request.size() + response.size(); }
+    // the exchanges as one text; without the times for a comparison
+    static QString toText(const QList<LlmExchange>& list, bool times = true);
+};
+
 // one request to the server of a profile at a time (EDIT-LLM-12/13): the answer comes as a
 // stream, 429 and 5xx are repeated with a growing pause. The key is read for each request and
 // is in no message (EDIT-LLM-2)
@@ -85,6 +109,8 @@ public:
     // what came is kept; finished() is emitted before the return
     void               stop();
     bool               isRunning() const { return m_running; }
+    // of the last send, the repeated requests too; what came so far while it runs
+    QList<LlmExchange> log();
     // the first pause before a repeated request, ms
     void               setRetryPause(int pause) { m_retryPause = pause; }
 
@@ -111,13 +137,18 @@ private:
     void               finish(LlmReply::State state);
     // the same request in the dialect the refusal asks for; false when it tells of none
     bool               adapt(const QString& refusal);
-    QJsonObject        body() const;
-    QJsonArray         messages() const;
+    // for the log the data of the pictures is left out
+    QJsonObject        body(bool forLog = false) const;
+    QJsonArray         messages(bool forLog) const;
+    void               openExchange(const QString& url, const LlmExchange::Headers& headers);
+    void               updateExchange();
     bool               isChat() const { return m_profile.protocol == LLM_PROTOCOL_CHAT; }
 
     LlmProfile             m_profile;
     LlmRequest             m_request;
     LlmReply               m_reply;
+    QList<LlmExchange>     m_log;
+    QElapsedTimer          m_clock;      // of the last exchange
     QNetworkAccessManager* m_network;
     QNetworkReply*         m_answer = nullptr;
     QTimer                 m_timeout;

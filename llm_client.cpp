@@ -98,7 +98,38 @@ bool tellsTooLong(const QString& text)
     });
 }
 
+void addHeaders(QString* text, const LlmExchange::Headers& headers)
+{
+    for (const QPair<QByteArray, QByteArray>& h: headers) {
+        *text += QString("%1: %2\n").arg(QString::fromLatin1(h.first), QString::fromLatin1(h.second));
+    }
+}
+
 } // namespace
+
+QString LlmExchange::toText(const QList<LlmExchange>& list, bool times)
+{
+    auto seconds = [](qint64 ms) { return QString::number(double(ms) / MS_PER_SECOND, 'f', 1) + " s"; };
+    QString text;
+    for (int i = 0; i < list.size(); i++) {
+        const LlmExchange& e = list.at(i);
+        text += QString("%1===== request %2 =====\n").arg(i ? "\n" : "").arg(i + 1);
+        if (times) text += e.time.toString("yyyy-MM-dd HH:mm:ss.zzz") + "\n";
+        text += QString("POST %1\n").arg(e.url);
+        addHeaders(&text, e.requestHeaders);
+        // the same JSON, only indented
+        text += "\n" + QString::fromUtf8(QJsonDocument::fromJson(e.request).toJson());
+        text += QString("\n===== answer %1 =====\n").arg(i + 1);
+        if (e.status) text += QString("HTTP %1 %2").arg(e.status).arg(e.reason).trimmed() + "\n";
+        if (times && e.firstByte >= 0) text += QString("first bytes after %1\n").arg(seconds(e.firstByte));
+        if (times && e.end >= 0) text += QString("ended after %1\n").arg(seconds(e.end));
+        if (!e.note.isEmpty()) text += QString("(%1)\n").arg(e.note);
+        addHeaders(&text, e.headers);
+        if (!e.response.isEmpty()) text += "\n" + QString::fromUtf8(e.response);
+        if (!text.endsWith('\n')) text += '\n';
+    }
+    return text;
+}
 
 LlmClient::LlmClient(QObject* parent):
     QObject(parent), m_network(new QNetworkAccessManager(this)), m_retryPause(RETRY_PAUSE)
@@ -150,6 +181,7 @@ void LlmClient::send(const LlmRequest& request)
     m_running = true;
     m_request = request;
     m_reply = LlmReply();
+    m_log.clear();
     m_attempt = 0;
     // the caller is told of an error as of an answer, after the return
     m_pause.start(0);
@@ -197,6 +229,9 @@ void LlmClient::post()
         request.setRawHeader(MESSAGES_VERSION_HEADER, MESSAGES_VERSION);
         if (!m_key.isEmpty()) request.setRawHeader("x-api-key", m_key.toUtf8());
     }
+    LlmExchange::Headers headers;
+    for (const QByteArray& name: request.rawHeaderList()) headers << qMakePair(name, request.rawHeader(name));
+    openExchange(url.toString(), headers);
     m_reply.requests++;
     m_answer = m_network->post(request, QJsonDocument(body()).toJson(QJsonDocument::Compact));
     connect(m_answer, &QNetworkReply::readyRead, this, &LlmClient::read);
@@ -204,7 +239,43 @@ void LlmClient::post()
     m_timeout.start(m_profile.timeout * MS_PER_SECOND);
 }
 
-QJsonArray LlmClient::messages() const
+void LlmClient::openExchange(const QString& url, const LlmExchange::Headers& headers)
+{
+    LlmExchange e;
+    e.time = QDateTime::currentDateTime();
+    e.url = url;
+    e.requestHeaders = headers;
+    e.request = QJsonDocument(body(true)).toJson(QJsonDocument::Compact);
+    m_log << e;
+    m_clock.start();
+    updateExchange();
+}
+
+// what is known of the answer so far, the key masked wherever it stands
+void LlmClient::updateExchange()
+{
+    if (m_log.isEmpty()) return;
+    LlmExchange& e = m_log.last();
+    if (m_answer) {
+        e.status = m_answer->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        e.reason = m_answer->attribute(QNetworkRequest::HttpReasonPhraseAttribute).toString();
+        e.headers = m_answer->rawHeaderPairs();
+    }
+    if (m_key.isEmpty()) return;
+    const QByteArray key = m_key.toUtf8();
+    e.request.replace(key, KEY_MASK);
+    e.response.replace(key, KEY_MASK);
+    for (QPair<QByteArray, QByteArray>& h: e.requestHeaders) h.second.replace(key, KEY_MASK);
+    for (QPair<QByteArray, QByteArray>& h: e.headers) h.second.replace(key, KEY_MASK);
+}
+
+QList<LlmExchange> LlmClient::log()
+{
+    if (m_running) updateExchange();
+    return m_log;
+}
+
+QJsonArray LlmClient::messages(bool forLog) const
 {
     QJsonArray list;
     QString role;
@@ -225,7 +296,7 @@ QJsonArray LlmClient::messages() const
         if (m.role != role) close();
         role = m.role;
         for (const LlmPicture& p: m.pictures) {
-            const QString data = QString::fromLatin1(p.data.toBase64());
+            const QString data = forLog ? QString("<%1 bytes>").arg(p.data.size()) : QString::fromLatin1(p.data.toBase64());
             QJsonObject part, source;
             if (isChat()) {
                 source.insert("url", QString("data:%1;base64,%2").arg(p.type, data));
@@ -256,10 +327,10 @@ QJsonArray LlmClient::messages() const
     return list;
 }
 
-QJsonObject LlmClient::body() const
+QJsonObject LlmClient::body(bool forLog) const
 {
     QJsonObject o;
-    QJsonArray list = messages();
+    QJsonArray list = messages(forLog);
     o.insert("model", m_profile.model);
     o.insert("stream", true);
     if (isChat()) {
@@ -291,6 +362,9 @@ void LlmClient::read()
     m_timeout.start(m_profile.timeout * MS_PER_SECOND);
     const int status = m_answer->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     const QByteArray bytes = m_answer->readAll();
+    LlmExchange& exchange = m_log.last();
+    if (exchange.firstByte < 0) exchange.firstByte = m_clock.elapsed();
+    exchange.response += bytes;
     if (status < HTTP_OK || status >= HTTP_REDIRECT) {
         m_whole += bytes;
         return;
@@ -413,6 +487,8 @@ void LlmClient::replied()
 {
     if (m_answer->bytesAvailable()) read();
     if (!m_running) return;
+    m_log.last().end = m_clock.elapsed();
+    updateExchange();
     const int status = m_answer->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     if (!status) {
         fail(tr("no connection to the server: %1").arg(m_answer->errorString()));
@@ -477,6 +553,8 @@ void LlmClient::replay()
     }
     const QJsonValue answer = answers.at(m_replayed++);
     const QJsonObject o = answer.toObject();
+    openExchange(m_profile.url, LlmExchange::Headers());
+    m_log.last().response = answer.isString() ? answer.toString().toUtf8() : QJsonDocument(o).toJson(QJsonDocument::Compact);
     m_reply.requests++;
     m_reply.inputTokens = o.value("input").toInt();
     m_reply.outputTokens = o.value("output").toInt();
@@ -500,6 +578,11 @@ void LlmClient::finish(LlmReply::State state)
 {
     m_timeout.stop();
     m_pause.stop();
+    if (!m_log.isEmpty()) {
+        updateExchange();
+        if (m_log.last().end < 0) m_log.last().end = m_clock.elapsed();
+        m_log.last().note = state == LlmReply::Stopped ? tr("stopped by the user") : m_reply.error;
+    }
     m_key.clear();
     if (m_answer) {
         QNetworkReply* answer = m_answer;

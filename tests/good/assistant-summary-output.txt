@@ -44,4 +44,4 @@ user
     | </item>
 answer
   | Yes.
-requests 5, tokens in 3100, out 41
+requests 5, tokens in 3100, out 41, without a count 2

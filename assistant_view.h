@@ -72,6 +72,7 @@ signals:
     void                  summaryEdited(int message);
     void                  summaryRemoved(int message);
     void                  againRequested();
+    void                  logRequested(int log);
     // a link of an answer
     void                  linkActivated(const QUrl& url);
 
@@ -84,6 +85,7 @@ private:
     void                  activated(const QUrl& url);
     void                  addBlocks(QTextCursor& cursor, int message);
     void                  addSummary(QTextCursor& cursor, int message);
+    void                  addComing(QTextCursor& cursor, const QString& text);
     void                  addMarkdown(QTextCursor& cursor, const QString& text, bool sent);
     void                  addLine(QTextCursor& cursor, const QString& text, const QTextCharFormat& format);
     void                  addLink(QTextCursor& cursor, const QString& text, const QString& action);
@@ -94,6 +96,8 @@ private:
     QString               m_scheme;
     bool                  m_running = false;
     bool                  m_again = false;
+    // the line in place of an answer that has not begun
+    bool                  m_waiting = false;
 };
 
 // near the limit of the model (EDIT-LLM-24)
@@ -148,6 +152,8 @@ signals:
     void                  sendRequested(const QString& text);
     void                  againRequested();
     void                  requestShown();
+    // of one answer
+    void                  logRequested(int log);
     void                  historyRequested();
     void                  modelsRequested();
     void                  profileChosen(const QString& name);

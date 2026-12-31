@@ -326,6 +326,7 @@ QJsonObject AssistantDialog::toJson() const
     o.insert("language", language);
     o.insert("requests", requests);
     o.insert("input_tokens", inputTokens);
+    o.insert("uncounted", uncounted);
     o.insert("output_tokens", outputTokens);
     QJsonArray list;
     for (const AssistantItem& i: items) {
@@ -383,6 +384,7 @@ bool AssistantDialog::fromJson(const QJsonObject& o, AssistantDialog* dialog)
     d.language = o.value("language").toString();
     d.requests = o.value("requests").toInt();
     d.inputTokens = o.value("input_tokens").toInt();
+    d.uncounted = o.value("uncounted").toInt();
     d.outputTokens = o.value("output_tokens").toInt();
     const QJsonArray items = o.value("items").toArray();
     for (const QJsonValue& v: items) {
