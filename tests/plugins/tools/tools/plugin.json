@@ -1,0 +1,88 @@
+{
+  "api": 1,
+  "id": "tools",
+  "name": "Tools",
+  "version": "0.1.0",
+  "description": "actions a model may run",
+  "parameters": [
+    {
+      "id": "events",
+      "label": "Events",
+      "type": "string",
+      "required": true,
+      "description": "separated by spaces"
+    },
+    {
+      "id": "steps",
+      "label": "Steps",
+      "type": "int",
+      "default": "3"
+    },
+    {
+      "id": "key",
+      "label": "Key",
+      "type": "secret",
+      "export": "PLUGIN_TEST_KEY"
+    }
+  ],
+  "actions": [
+    {
+      "id": "simulate",
+      "label": "Simulate...",
+      "result": "log",
+      "tool": "Runs a state machine diagram with the events and prints the states.",
+      "parameters": [
+        "events",
+        "steps",
+        "key"
+      ],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "print",
+        "events: ${param:events}",
+        "--",
+        "print",
+        "steps: ${param:steps}"
+      ]
+    },
+    {
+      "id": "check",
+      "label": "Check",
+      "result": "diagnostics",
+      "tool": "Checks a diagram by the rules of the plugin.",
+      "parameters": [],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "copy",
+        "${plugin_dir}/findings.json",
+        "${diagnostics}"
+      ]
+    },
+    {
+      "id": "broken",
+      "label": "Broken",
+      "result": "log",
+      "tool": "Always fails.",
+      "parameters": [],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "eprint",
+        "no simulator",
+        "--",
+        "exit",
+        "2"
+      ]
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "result": "log",
+      "parameters": [],
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "print",
+        "never"
+      ]
+    }
+  ]
+}

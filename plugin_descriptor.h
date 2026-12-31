@@ -141,6 +141,12 @@ struct PluginAction {
     // false for an action that asks no model: it has no parameter of the llm block
     // (EDIT-LLM-21)
     bool llm = true;
+    // the user gives it documents (EDIT-PLUG-70); a session of protocol 3 with edits changes them
+    // through the editor (EDIT-PLUG-71)
+    bool context = false;
+    bool edits = false;
+    // what the action tells a model, which may run it then (EDIT-PLUG-72); empty: not a tool
+    QString tool;
     // the conditions of the action (EDIT-PLUG-50..54); reason replaces the reason of a
     // failing when token
     PluginRequirements requirements;

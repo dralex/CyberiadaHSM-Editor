@@ -24,6 +24,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QSaveFile>
@@ -31,6 +32,7 @@
 #include <algorithm>
 
 #include "assistant_dialog.h"
+#include "assistant_tools.h"
 
 #define DIALOG_VERSION       1
 #define DIALOG_SUFFIX        ".json"
@@ -41,12 +43,13 @@
 #define PARAGRAPH            "\n\n"
 #define SUMMARY_TITLE        "Summary of the earlier messages:"
 #define OLDER_TEXT           "(%1: an older text, left out)"
+#define NOT_RUN_TEXT         "not run"
 
 namespace {
 
 QStringList kindNames()
 {
-    return QStringList() << "file" << "selection" << "finding" << "dialog";
+    return QStringList() << "file" << "selection" << "finding" << "dialog" << "project";
 }
 
 QStringList messageNames()
@@ -59,12 +62,43 @@ QStringList stateNames()
     return QStringList() << "new" << "changed" << "same";
 }
 
+QStringList callNames()
+{
+    return QStringList() << "done" << "failed" << "proposed" << "applied" << "rejected" << "replaced" << "running";
+}
+
 bool sameContent(const AssistantBlock& a, const AssistantBlock& b)
 {
     return a.text == b.text && a.picture.data == b.picture.data;
 }
 
 } // namespace
+
+QString AssistantCall::stateName(State state)
+{
+    return callNames().at(state);
+}
+
+QString AssistantCall::sentText() const
+{
+    QString state;
+    switch (this->state) {
+    case Running:  return NOT_RUN_TEXT;
+    case Done:
+    case Failed:   return text.isEmpty() ? QString(NOT_RUN_TEXT) : text;
+    case Proposed: state = outdated ? "Not applied: the document was changed before the user decided."
+                                    : "Proposed: it waits for the user. Another edit of this document replaces it."; break;
+    case Applied:  state = QString("Applied. The document is now at the revision %1.").arg(result); break;
+    case Rejected: state = "Not applied: the user rejected it."; break;
+    case Replaced: state = "Not applied: a later edit replaced it."; break;
+    }
+    return state + "\n" + text;
+}
+
+QStringList AssistantDialog::modeNames()
+{
+    return QStringList() << "ask" << "review" << "direct";
+}
 
 AssistantDialog::AssistantDialog():
     id(QUuid::createUuid().toString(QUuid::WithoutBraces)), time(QDateTime::currentDateTime())
@@ -130,6 +164,32 @@ QList<AssistantItem> AssistantDialog::context() const
     return list;
 }
 
+QString AssistantDialog::nameOf(const AssistantItem& item) const
+{
+    if (!project.isEmpty() && !item.path.isEmpty() && item.kind == AssistantItem::File) {
+        const QString name = QDir(project).relativeFilePath(item.path);
+        if (!name.startsWith("..")) return name;
+    }
+    for (const AssistantItem& i: items) {
+        if (i.key == item.key || i.removed || i.title != item.title || item.path.isEmpty()) continue;
+        return QFileInfo(QFileInfo(item.path).path()).fileName() + "/" + item.title;
+    }
+    return item.title;
+}
+
+bool AssistantDialog::openCall(int* message, int* call) const
+{
+    for (int m = messages.size() - 1; m >= 0; m--) {
+        for (int c = messages.at(m).calls.size() - 1; c >= 0; c--) {
+            if (messages.at(m).calls.at(c).state != AssistantCall::Proposed) continue;
+            *message = m;
+            *call = c;
+            return true;
+        }
+    }
+    return false;
+}
+
 const AssistantBlock* AssistantDialog::lastBlock(int key, int first, int* message) const
 {
     for (int i = messages.size() - 1; i >= first; i--) {
@@ -161,7 +221,7 @@ bool AssistantDialog::makeBlocks(AssistantSource* source, const LlmProfile& prof
     };
     AssistantBlock instructions;
     instructions.title = INSTRUCTIONS_TITLE;
-    instructions.text = AssistantContext::instructions(lang);
+    instructions.text = AssistantContext::instructions(lang, mode != Ask, !project.isEmpty());
     add(instructions, 0);
     for (AssistantItem& i: items) {
         if (i.removed) continue;
@@ -175,7 +235,7 @@ bool AssistantDialog::makeBlocks(AssistantSource* source, const LlmProfile& prof
         block.item = i.key;
         block.title = i.title;
         block.picture = content.picture;
-        block.text = AssistantContext::wrap(i.title, content);
+        block.text = AssistantContext::wrap(nameOf(i), content);
         add(block, firstSent());
     }
     return true;
@@ -197,9 +257,15 @@ int AssistantDialog::firstSent() const
 
 int AssistantDialog::summaryLimit() const
 {
-    int kept = 0;
+    // an open proposal is not summarized, nor what comes after its message
+    int end = messages.size(), kept = 0;
+    for (int i = firstSent(); i < messages.size() && end == messages.size(); i++) {
+        for (const AssistantCall& c: messages.at(i).calls) {
+            if (c.isOpen()) end = i;
+        }
+    }
     for (int i = messages.size() - 1; i > firstSent(); i--) {
-        if (messages.at(i).kind == AssistantMessage::User && ++kept == KEPT_MESSAGES) return i;
+        if (messages.at(i).kind == AssistantMessage::User && ++kept >= KEPT_MESSAGES && i < end) return i;
     }
     return 0;
 }
@@ -262,6 +328,15 @@ LlmRequest AssistantDialog::request(const AssistantMessage* next) const
         }
     }
     if (instructions) r.system = instructions->text;
+    r.tools = AssistantTools::tools(mode, !project.isEmpty()) + pluginTools;
+    r.toolNote = AssistantContext::toolNote(language);
+    // a document read again: the last text is the valid one
+    QHash<QString, QString> lastRead;
+    for (const AssistantMessage& m: messages) {
+        for (const AssistantCall& c: m.calls) {
+            if (c.name != ASSISTANT_TOOL_EDIT && c.state == AssistantCall::Done) lastRead.insert(c.name + " " + c.title, c.id);
+        }
+    }
     const int summary = summaryInUse();
     if (summary >= 0) {
         LlmMessage m;
@@ -276,7 +351,24 @@ LlmRequest AssistantDialog::request(const AssistantMessage* next) const
         const bool user = message.kind == AssistantMessage::User;
         m.role = user ? LLM_ROLE_USER : LLM_ROLE_ASSISTANT;
         m.text = user ? messageText(i, message.blocks, message.text, blocks, &m.pictures) : message.text;
-        if (!m.text.isEmpty()) r.messages << m;
+        m.thinking = message.thinking;
+        m.server = message.server;
+        for (const AssistantCall& c: message.calls) {
+            LlmCall call;
+            call.id = c.id;
+            call.name = c.name;
+            call.arguments = c.arguments;
+            m.calls << call;
+        }
+        if (!m.text.isEmpty() || !m.calls.isEmpty()) r.messages << m;
+        for (const AssistantCall& c: message.calls) {
+            LlmMessage result;
+            result.role = LLM_ROLE_TOOL;
+            result.callId = c.id;
+            result.failed = c.state == AssistantCall::Failed;
+            result.text = lastRead.value(c.name + " " + c.title, c.id) == c.id ? c.sentText() : QString(OLDER_TEXT).arg(c.title);
+            r.messages << result;
+        }
     }
     if (next) {
         LlmMessage m;
@@ -299,14 +391,19 @@ LlmRequest AssistantDialog::summaryRequest(int until) const
     }
     for (int i = firstSent(); i < until; i++) {
         const AssistantMessage& message = messages.at(i);
-        if (message.kind == AssistantMessage::Summary || message.text.isEmpty()) continue;
+        if (message.kind == AssistantMessage::Summary || (message.text.isEmpty() && message.calls.isEmpty())) continue;
         m.role = message.kind == AssistantMessage::User ? LLM_ROLE_USER : LLM_ROLE_ASSISTANT;
         QStringList names;
         for (const AssistantBlock& b: message.blocks) {
             // the texts of the items are sent in full anyway: their names are enough
             if (b.item && b.carries()) names << QString("(%1)").arg(b.title);
         }
-        m.text = (names << message.text).join('\n');
+        if (!message.text.isEmpty()) names << message.text;
+        for (const AssistantCall& c: message.calls) {
+            names << QString("(%1 %2)").arg(c.name, c.title);
+            if (c.name == ASSISTANT_TOOL_EDIT) names << c.sentText();
+        }
+        m.text = names.join('\n');
         r.messages << m;
     }
     m.role = LLM_ROLE_USER;
@@ -324,6 +421,8 @@ QJsonObject AssistantDialog::toJson() const
     o.insert("title", title());
     o.insert("profile", profile);
     o.insert("language", language);
+    o.insert("mode", modeNames().at(mode));
+    if (!project.isEmpty()) o.insert("project", project);
     o.insert("requests", requests);
     o.insert("input_tokens", inputTokens);
     o.insert("uncounted", uncounted);
@@ -368,6 +467,26 @@ QJsonObject AssistantDialog::toJson() const
             blocks.append(block);
         }
         if (!blocks.isEmpty()) message.insert("blocks", blocks);
+        QJsonArray calls;
+        for (const AssistantCall& c: m.calls) {
+            QJsonObject call;
+            call.insert("id", c.id);
+            call.insert("name", c.name);
+            call.insert("arguments", c.arguments);
+            call.insert("state", callNames().at(c.state));
+            call.insert("title", c.title);
+            call.insert("text", c.text);
+            if (c.item) call.insert("item", c.item);
+            if (!c.path.isEmpty()) call.insert("path", c.path);
+            if (!c.revision.isEmpty()) call.insert("revision", c.revision);
+            if (!c.result.isEmpty()) call.insert("result", c.result);
+            calls.append(call);
+        }
+        if (!calls.isEmpty()) message.insert("calls", calls);
+        if (!m.thinking.isNull()) {
+            message.insert("thinking", m.thinking);
+            message.insert("server", m.server);
+        }
         list.append(message);
     }
     o.insert("messages", list);
@@ -382,6 +501,9 @@ bool AssistantDialog::fromJson(const QJsonObject& o, AssistantDialog* dialog)
     d.time = QDateTime::fromString(o.value("time").toString(), Qt::ISODate);
     d.profile = o.value("profile").toString();
     d.language = o.value("language").toString();
+    // a dialog of before the modes only asked
+    d.mode = Mode(qMax(0, modeNames().indexOf(o.value("mode").toString())));
+    d.project = o.value("project").toString();
     d.requests = o.value("requests").toInt();
     d.inputTokens = o.value("input_tokens").toInt();
     d.uncounted = o.value("uncounted").toInt();
@@ -427,6 +549,25 @@ bool AssistantDialog::fromJson(const QJsonObject& o, AssistantDialog* dialog)
             b.picture.data = QByteArray::fromBase64(block.value("picture").toString().toLatin1());
             m.blocks << b;
         }
+        for (const QJsonValue& w: message.value("calls").toArray()) {
+            const QJsonObject call = w.toObject();
+            AssistantCall c;
+            const int state = callNames().indexOf(call.value("state").toString());
+            if (state < 0) return false;
+            c.state = AssistantCall::State(state);
+            c.id = call.value("id").toString();
+            c.name = call.value("name").toString();
+            c.arguments = call.value("arguments").toString();
+            c.title = call.value("title").toString();
+            c.text = call.value("text").toString();
+            c.item = call.value("item").toInt();
+            c.path = call.value("path").toString();
+            c.revision = call.value("revision").toString();
+            c.result = call.value("result").toString();
+            m.calls << c;
+        }
+        if (message.contains("thinking")) m.thinking = message.value("thinking");
+        m.server = message.value("server").toString();
         d.messages << m;
     }
     *dialog = d;
@@ -445,7 +586,11 @@ QString AssistantDialog::toMarkdown() const
         if (!names.isEmpty()) parts << QString("*%1: %2*").arg(AssistantContext::tr("Given"), names.join(", "));
         const QString who = m.kind == AssistantMessage::User ? AssistantContext::tr("You") :
             m.kind == AssistantMessage::Answer ? AssistantContext::tr("Assistant") : AssistantContext::tr("Summary");
-        parts << QString("**%1:**").arg(who) << m.text.trimmed();
+        if (!m.text.isEmpty() || m.calls.isEmpty()) parts << QString("**%1:**").arg(who) << m.text.trimmed();
+        for (const AssistantCall& c: m.calls) {
+            parts << QString("*%1 %2*").arg(c.name, c.title);
+            if (c.name == ASSISTANT_TOOL_EDIT) parts << QString("```\n%1\n```").arg(c.sentText());
+        }
         if (!m.error.isEmpty()) parts << QString("*%1*").arg(m.error);
     }
     return parts.join(PARAGRAPH) + "\n";

@@ -24,6 +24,7 @@
 #ifndef PLUGIN_SESSION_VIEW_H
 #define PLUGIN_SESSION_VIEW_H
 
+#include <QJsonValue>
 #include <QList>
 #include <QPointer>
 #include <QTimer>
@@ -60,6 +61,8 @@ public:
 signals:
     // a question is open: the dock is raised
     void          asking();
+    // Show Diff of a proposal (EDIT-PLUG-71)
+    void          diffRequested(const QJsonValue& id);
 
 private slots:
     void          slotState();
@@ -85,6 +88,8 @@ private:
     QLabel*       question;
     QLineEdit*    answerLine;
     QHBoxLayout*  choiceLayout;
+    QPushButton*  answerButton;
+    QPushButton*  declineButton;
     QList<QPushButton*> choices;
 };
 

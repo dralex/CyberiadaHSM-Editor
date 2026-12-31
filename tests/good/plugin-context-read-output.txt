@@ -1,0 +1,20 @@
+== session
+sent initialize
+model kind=supervised
+request context/list
+sent reply items={name=notes.md,path=notes.md,role=file} kind=constructed project=
+request context/read path=notes.md
+sent reply kind=text revision=f0244d50 text=# The traffic light
+
+The light has three states: **red**, *yellow* and green.
+
+- the timer switches the states
+- the button asks for green
+
+request context/read path=hostname
+sent reply code=-32602 message=no document "/etc/hostname" here, there is: notes.md
+request document/edit operations= path=lift.graphml revision=2f12dc07
+sent reply code=-32601 message=unknown method document/edit
+state status=finished
+sent shutdown
+reply shutdown

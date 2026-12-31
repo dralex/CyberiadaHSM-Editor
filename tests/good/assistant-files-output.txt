@@ -2,11 +2,12 @@
 item settings.json
 item blink.cpp
 language ru
+mode review
 user
   | Что в этих файлах?
   block Instructions: new
   block settings.json: new
-    | <item name="settings.json" kind="text">
+    | <item name="settings.json" kind="text" revision="6b4948b1">
     | {
     |     "name": "traffic light",
     |     "period": 1.5e3,
@@ -16,7 +17,7 @@ user
     | }
     | </item>
   block blink.cpp: new
-    | <item name="blink.cpp" kind="text">
+    | <item name="blink.cpp" kind="text" revision="e262d6d1">
     | // the blinking LED of the Arduino course
     | #include <Arduino.h>
     | 

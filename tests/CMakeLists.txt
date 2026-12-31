@@ -1920,6 +1920,7 @@ add_executable(l4
   l4/l4-arch.cpp
   l4/l4-assistant-core.cpp
   l4/l4-assistant.cpp
+  l4/l4-assistant-edits.cpp
   l4/l4-autoreplace.cpp
   l4/l4-calibration.cpp
   l4/l4-checks.cpp
@@ -2021,16 +2022,23 @@ add_l4_test(arch)
 add_l4_test(project)
 add_l4_test(assistant-core)
 add_l4_test(assistant)
+add_l4_test(assistant-edits)
 
 # the dialog with a model (docs/ASSISTANT.md): the answers come from a file, no server is needed
 function(add_assistant_test name input expected_code)
-  cmake_parse_arguments(A "NO_PROFILE;SERVER_LOG" "" "" ${ARGN})
+  cmake_parse_arguments(A "NO_PROFILE;SERVER_LOG" "PROFILE;PLUGINS" "" ${ARGN})
+  if(NOT A_PROFILE)
+    set(A_PROFILE profile)
+  endif()
   set(_options -DDUMP_ASSISTANT=1)
   if(A_SERVER_LOG)
     set(_options -DDUMP_SERVER_LOG=1)
   endif()
   if(NOT A_NO_PROFILE)
-    list(APPEND _options -DLLM_PROFILE=assistant/profile.json)
+    list(APPEND _options -DLLM_PROFILE=assistant/${A_PROFILE}.json)
+  endif()
+  if(A_PLUGINS)
+    list(APPEND _options -DPLUGIN_PATH=${CMAKE_CURRENT_BINARY_DIR}/plugins/${A_PLUGINS})
   endif()
   # the log holds the whole instructions: its content is checked by l4-assistant-core
   if(expected_code EQUAL 0 AND NOT A_SERVER_LOG)
@@ -2057,8 +2065,37 @@ add_assistant_test(files diagrams/lift.graphml 0)
 add_assistant_test(selection diagrams/geometry.graphml 0)
 add_assistant_test(summary diagrams/lift.graphml 0)
 add_assistant_test(log diagrams/lift.graphml 0 SERVER_LOG)
+add_assistant_test(review diagrams/lift.graphml 0 PROFILE edits-profile)
+add_assistant_test(direct diagrams/lift.graphml 0 PROFILE edits-profile)
+add_assistant_test(mode-ask diagrams/lift.graphml 0 PROFILE edits-profile)
+add_assistant_test(project projects/box/box.graphml 0 PROFILE project-profile)
+add_assistant_test(plugins diagrams/lift.graphml 0 PROFILE plugins-profile PLUGINS tools)
+add_assistant_test(no-proposal diagrams/lift.graphml 4)
 add_assistant_test(no-profile diagrams/lift.graphml 4 NO_PROFILE)
 add_assistant_test(no-file diagrams/lift.graphml 4)
+
+# The MCP server: the lines of mcp/<name>.txt go to stdin, the messages are compared with the good
+# file; the edits change a copy of the input, compared with its own good one
+function(add_mcp_test name input)
+  cmake_parse_arguments(M "EDITS" "EXPECTED" "" ${ARGN})
+  add_test(NAME mcp-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${CMAKE_CURRENT_SOURCE_DIR}/${input}
+      -DMESSAGES=${CMAKE_CURRENT_SOURCE_DIR}/mcp/${name}.txt
+      -DGOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/mcp-${name}
+      -DWORK=${CMAKE_CURRENT_BINARY_DIR}/mcp-work/${name}
+      -DEDITS=${M_EDITS}
+      -DEXPECTED=${M_EXPECTED}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunMcpTest.cmake)
+  set_tests_properties(mcp-${name} PROPERTIES TIMEOUT 60 ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_mcp_test(modern diagrams/lift.graphml)
+add_mcp_test(legacy diagrams/lift.graphml)
+add_mcp_test(edits diagrams/lift.graphml EDITS)
+add_mcp_test(project projects/box)
+add_mcp_test(no-file diagrams/none.graphml EXPECTED 1)
 
 # The plugin layer: the batch plugin stage over the example plugins of
 # plugins/<set>/, which all run one helper with no dependencies (see
@@ -2099,7 +2136,7 @@ configure_file(plugins/main/echo/plugin.json
 # good/plugin-<case>-output.graphml with SAVE; the work dir is plugin-work/<case>
 function(add_plugin_test name)
   cmake_parse_arguments(P "DUMP;DUMP_PLUGIN;DUMP_SESSION;DUMP_STACK;DUMP_TABS;DUMP_ACTIONS;LIST;NO_DUMP;SAVE;INSPECT;CLEAN;NOPATH"
-    "INPUT;PLUGIN;SCRIPT;SESSION;EXPECTED;FORBID;SEED;CONFIG;DATA;LLM_PROFILE" "PARAMS;PATHS;ENV;MARKERS" ${ARGN})
+    "INPUT;PLUGIN;SCRIPT;SESSION;EXPECTED;FORBID;SEED;CONFIG;DATA;LLM_PROFILE;EDITS" "PARAMS;PATHS;ENV;MARKERS;CONTEXT" ${ARGN})
   if(NOT DEFINED P_EXPECTED)
     set(P_EXPECTED 0)
   endif()
@@ -2123,7 +2160,11 @@ function(add_plugin_test name)
   endif()
   string(REPLACE "<work>" "${_work}" P_INPUT "${P_INPUT}")
   string(REPLACE "<work>" "${_work}" _vars "${_vars}")
-  foreach(_option INPUT PLUGIN SCRIPT FORBID LLM_PROFILE)
+  if(P_CONTEXT)
+    string(REPLACE ";" "|" _context "${P_CONTEXT}")
+    list(APPEND _vars "-DPLUGIN_CONTEXT=${_context}")
+  endif()
+  foreach(_option INPUT PLUGIN SCRIPT FORBID LLM_PROFILE EDITS)
     if(P_${_option})
       list(APPEND _vars "-D${_option}=${P_${_option}}")
     endif()
@@ -2465,6 +2506,24 @@ add_plugin_test(session-step INPUT diagrams/lift.graphml PLUGIN stepper:step PAT
   SESSION scripts/session-step.session DUMP_PLUGIN DUMP_SESSION)
 add_plugin_test(session-ask INPUT diagrams/lift.graphml PLUGIN asker:run PATHS session
   SESSION scripts/session-ask.session DUMP_PLUGIN DUMP_SESSION)
+# the context of a run and its edits, session protocol 3 (EDIT-PLUG-70/71)
+add_plugin_test(context-list LIST PATHS context)
+add_plugin_test(context-request INPUT diagrams/lift.graphml PLUGIN context:show PATHS context
+  CONTEXT diagrams/geometry.graphml diagrams/lift.graphml DUMP_PLUGIN)
+add_plugin_test(context-none INPUT diagrams/lift.graphml PLUGIN context:none PATHS context DUMP_PLUGIN)
+add_plugin_test(context-apply INPUT diagrams/lift.graphml PLUGIN context:edit PATHS context
+  SESSION scripts/context-apply.session DUMP_PLUGIN DUMP_SESSION DUMP_STACK)
+add_plugin_test(context-reject INPUT diagrams/lift.graphml PLUGIN context:edit PATHS context
+  SESSION scripts/context-reject.session DUMP_SESSION DUMP_STACK)
+add_plugin_test(context-direct INPUT diagrams/lift.graphml PLUGIN context:edit PATHS context EDITS direct
+  SESSION scripts/context-direct.session DUMP_SESSION DUMP_STACK)
+add_plugin_test(context-ask INPUT diagrams/lift.graphml PLUGIN context:edit PATHS context EDITS ask
+  SESSION scripts/context-direct.session DUMP_SESSION DUMP_STACK)
+add_plugin_test(context-read INPUT diagrams/lift.graphml PLUGIN context:read PATHS context
+  CONTEXT texts/notes.md SESSION scripts/context-read.session DUMP_SESSION)
+add_plugin_test(context-project INPUT projects/box/box.graphml PLUGIN context:project PATHS context
+  CONTEXT project SESSION scripts/context-read.session DUMP_SESSION)
+add_plugin_test(context-bad-edits INPUT diagrams/lift.graphml PLUGIN context:show PATHS context EDITS all EXPECTED 1)
 add_plugin_test(session-replaced INPUT diagrams/lift.graphml PLUGIN stepper:run PATHS session DUMP_PLUGIN)
 add_plugin_test(session-no-script INPUT diagrams/lift.graphml PLUGIN stepper:step PATHS session EXPECTED 1)
 add_plugin_test(session-bad-model INPUT diagrams/lift.graphml PLUGIN badmodel:run PATHS session

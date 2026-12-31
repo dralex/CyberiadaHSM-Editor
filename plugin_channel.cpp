@@ -70,11 +70,12 @@ void PluginChannel::reply(const QJsonValue& id, const QJsonValue& result)
     write(message);
 }
 
-void PluginChannel::replyError(const QJsonValue& id, int code, const QString& text)
+void PluginChannel::replyError(const QJsonValue& id, int code, const QString& text, const QJsonValue& data)
 {
     QJsonObject error;
     error.insert("code", code);
     error.insert("message", text);
+    if (!data.isNull()) error.insert("data", data);
     QJsonObject message;
     message.insert("id", id);
     message.insert("error", error);

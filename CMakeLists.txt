@@ -279,6 +279,7 @@ add_library(CyberiadaEditorCore STATIC
   batch_script.h batch_script.cpp
   batch_git.h batch_git.cpp
   batch_assistant.h batch_assistant.cpp
+  batch_mcp.h batch_mcp.cpp
   batch_project.h batch_project.cpp batch_data.h batch_data.cpp
   cyberiadasm_dump.h cyberiadasm_dump.cpp
   cyberiadasm_render.h cyberiadasm_render.cpp
@@ -327,6 +328,7 @@ add_library(CyberiadaEditorCore STATIC
   dialogs/shortcuts_page.h dialogs/shortcuts_page.cpp
   dialogs/autoreplace_page.h dialogs/autoreplace_page.cpp
   dialogs/models_page.h dialogs/models_page.cpp
+  dialogs/plugin_context_box.h dialogs/plugin_context_box.cpp
   dialogs/assistant_history_dialog.h dialogs/assistant_history_dialog.cpp
   dialogs/text_scheme_panel.h dialogs/text_scheme_panel.cpp
   settings_manager.h settings_manager.cpp
@@ -337,6 +339,10 @@ add_library(CyberiadaEditorCore STATIC
   assistant_context.h assistant_context.cpp
   assistant_dialog.h assistant_dialog.cpp
   assistant_loop.h assistant_loop.cpp
+  document_operations.h document_operations.cpp
+  assistant_tools.h assistant_tools.cpp
+  plugin_context.h plugin_context.cpp
+  mcp_server.h mcp_server.cpp
   assistant_view.h assistant_view.cpp
   plugin_descriptor.h plugin_descriptor.cpp
   plugin_conditions.h plugin_conditions.cpp

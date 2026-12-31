@@ -44,7 +44,7 @@ public:
     int         request(const QString& method, const QJsonObject& params = QJsonObject());
     void        notify(const QString& method, const QJsonObject& params = QJsonObject());
     void        reply(const QJsonValue& id, const QJsonValue& result);
-    void        replyError(const QJsonValue& id, int code, const QString& message);
+    void        replyError(const QJsonValue& id, int code, const QString& message, const QJsonValue& data = QJsonValue());
 
     // the compact line of a message, with the newline
     static QByteArray encode(const QJsonObject& message);

@@ -1,11 +1,12 @@
 == assistant
 item lift.graphml
 language en
+mode review
 user
   | when do the  doors close?
   block Instructions: new
   block lift.graphml: new, not sent
-    | <item name="lift.graphml" kind="diagram">
+    | <item name="lift.graphml" kind="diagram" revision="2f12dc07">
     | format: CyberiadaML-Text-0.1
     | meta
     |   standardVersion/ 1.0
@@ -39,7 +40,7 @@ user
   | what is the first state called?
   block Instructions: same
   block lift.graphml: changed
-    | <item name="lift.graphml" kind="diagram">
+    | <item name="lift.graphml" kind="diagram" revision="335547ff">
     | format: CyberiadaML-Text-0.1
     | meta
     |   standardVersion/ 1.0
@@ -68,7 +69,7 @@ user
     |     TIMEOUT -> Waiting / close_doors()
     | </item>
   block notes.md: new, not sent
-    | <item name="notes.md" kind="text">
+    | <item name="notes.md" kind="text" revision="f0244d50">
     | # The traffic light
     | 
     | The light has three states: **red**, *yellow* and green.

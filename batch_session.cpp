@@ -184,11 +184,16 @@ bool runSessionLines(CyberiadaSMEditorWindow& win, const QString& pluginId, cons
                        watch.state.status != status) {
                 fail(QString("the status is %1").arg(watch.state.status));
             }
-        } else if (verb == "answer" || verb == "decline") {
+        } else if (verb == "answer" || verb == "decline" || verb == "apply" || verb == "reject") {
             // a question may still be on its way
             if (!waitFor([&]() { return !live() || !watch.session->questions().isEmpty(); }, SESSION_WAIT_S) ||
                 !live() || watch.session->questions().isEmpty()) {
                 fail("no question is open");
+            } else if (verb == "apply" || verb == "reject") {
+                // an edit of the plugin waits (EDIT-PLUG-71)
+                if (!watch.session->decide(verb == "apply")) fail("the question is no edit");
+            } else if (watch.session->questions().first().proposal) {
+                fail("an edit waits: apply or reject it");
             } else if (verb == "answer") {
                 watch.session->answer(words.join(' '));
             } else {

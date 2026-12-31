@@ -1,0 +1,23 @@
+[
+  {
+    "calls": [
+      {
+        "name": "list",
+        "arguments": {}
+      },
+      {
+        "name": "read",
+        "arguments": {
+          "document": "box-arch.graphml"
+        }
+      },
+      {
+        "name": "read",
+        "arguments": {
+          "document": "../findings/CYBERIADA.md"
+        }
+      }
+    ]
+  },
+  "A box with a button."
+]

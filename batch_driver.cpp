@@ -123,6 +123,11 @@ int runBatchMode(CyberiadaSMEditorApplication& app, const BatchOptions& options)
 		return batchLoadError;
 	}
 
+	if (!win.setPluginContext(options.pluginContext, options.pluginEdits, &error)) {
+		fprintf(stderr, "%s\n", qPrintable(error));
+		return batchUsageError;
+	}
+
 	// the plugin verbs of the script (EDIT-PLUG-61): a failed run ends the batch with 6
 	BatchPluginRuns scriptRuns;
 	scriptRuns.dumping = options.dump || options.dumpPlugin;

@@ -1,0 +1,36 @@
+== plugin
+action: context:none
+result: log
+state: done
+exit: 0
+stdout:
+  {
+      "action": "none",
+      "api": 1,
+      "document": {
+          "format": "cyberiada",
+          "modified": false,
+          "path": "<document_dir>/lift.graphml"
+      },
+      "editor_version": "1.0.0",
+      "input": "<rundir>/input.graphml",
+      "language": "en",
+      "meta": {
+          "regionGeometry": "stored",
+          "standardVersion": "1.0"
+      },
+      "outputs": {
+          "diagnostics": "<rundir>/diagnostics.json",
+          "open": "<rundir>/open.txt",
+          "outdir": "<rundir>",
+          "output": "<rundir>/output.graphml"
+      },
+      "params": {
+      },
+      "plugin": "context",
+      "selection": [
+          "G0"
+      ]
+  }
+== diagnostics
+count: 0

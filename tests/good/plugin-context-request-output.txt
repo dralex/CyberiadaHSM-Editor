@@ -1,0 +1,56 @@
+== plugin
+action: context:show
+result: log
+state: done
+exit: 0
+stdout:
+  {
+      "action": "show",
+      "api": 1,
+      "context": {
+          "items": [
+              {
+                  "file": "<rundir>/context/1.graphml",
+                  "name": "geometry.graphml",
+                  "path": "<document_dir>/geometry.graphml",
+                  "role": "program",
+                  "text": "<rundir>/context/1.txt"
+              },
+              {
+                  "file": "<rundir>/context/2.graphml",
+                  "name": "lift.graphml",
+                  "path": "<document_dir>/lift.graphml",
+                  "role": "program",
+                  "text": "<rundir>/context/2.txt"
+              }
+          ],
+          "kind": "constructed",
+          "project": ""
+      },
+      "document": {
+          "format": "cyberiada",
+          "modified": false,
+          "path": "<document_dir>/lift.graphml"
+      },
+      "editor_version": "1.0.0",
+      "input": "<rundir>/input.graphml",
+      "language": "en",
+      "meta": {
+          "regionGeometry": "stored",
+          "standardVersion": "1.0"
+      },
+      "outputs": {
+          "diagnostics": "<rundir>/diagnostics.json",
+          "open": "<rundir>/open.txt",
+          "outdir": "<rundir>",
+          "output": "<rundir>/output.graphml"
+      },
+      "params": {
+      },
+      "plugin": "context",
+      "selection": [
+          "G0"
+      ]
+  }
+== diagnostics
+count: 0

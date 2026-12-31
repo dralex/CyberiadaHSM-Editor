@@ -30,6 +30,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QList>
+#include <QMap>
 #include <QObject>
 #include <QString>
 #include <QTimer>
@@ -41,20 +42,45 @@ class QNetworkReply;
 
 #define LLM_ROLE_USER       "user"
 #define LLM_ROLE_ASSISTANT  "assistant"
+#define LLM_ROLE_TOOL       "tool"
 
 struct LlmPicture {
     QString    type;             // image/png
     QByteArray data;
 };
 
+// what the model may call: the schema of its arguments
+struct LlmTool {
+    QString     name;
+    QString     description;
+    QJsonObject parameters;
+};
+
+struct LlmCall {
+    QString     id;
+    QString     name;
+    QString     arguments;       // a JSON object as the model wrote it, not checked
+};
+
 struct LlmMessage {
     QString           role;
     QString           text;
     QList<LlmPicture> pictures;
+    // of the assistant; each has an answer, a message of the role tool with its id
+    QList<LlmCall>    calls;
+    QString           callId;
+    bool              failed = false;    // the call of this answer
+    // what the model thought before its calls, as its server wrote it: some servers want it back.
+    // Sent to that server only
+    QJsonValue        thinking;
+    QString           server;
 };
 
 struct LlmRequest {
     QString           system;
+    QList<LlmTool>    tools;
+    // how to write a call in the text, for a server that takes no tools
+    QString           toolNote;
     QList<LlmMessage> messages;
 };
 
@@ -63,6 +89,8 @@ struct LlmReply {
 
     State   state = Done;
     QString text;                // what came, of a stopped and a failed request too
+    QList<LlmCall> calls;        // of an answer that came whole
+    QJsonValue     thinking;
     QString error;
     bool    tooLong = false;     // the server refused the request by its size
     bool    truncated = false;   // the answer reached its limit of tokens
@@ -114,6 +142,9 @@ public:
     // the first pause before a repeated request, ms
     void               setRetryPause(int pause) { m_retryPause = pause; }
 
+    // the server and the model a thinking belongs to
+    static QString     serverOf(const LlmProfile& profile) { return profile.url + " " + profile.model; }
+
     // a server on this computer: no permission is asked and no proxy is used (EDIT-LLM-3)
     static bool        isLocal(const QString& url);
     // a request over HTTPS can be sent; the reason when it cannot
@@ -132,6 +163,11 @@ private:
     void               readWhole(const QByteArray& body);
     void               readUsage(const QJsonObject& usage);
     void               addText(const QString& text);
+    // a part of the call of the index in the stream
+    void               addCall(const QJsonValue& index, const QString& id, const QString& name, const QString& arguments);
+    void               addThinking(const QJsonObject& event);
+    // the calls written in the text of the answer taken out of it
+    void               readTextCalls();
     void               replied();
     void               fail(const QString& error);
     void               finish(LlmReply::State state);
@@ -140,6 +176,9 @@ private:
     // for the log the data of the pictures is left out
     QJsonObject        body(bool forLog = false) const;
     QJsonArray         messages(bool forLog) const;
+    QJsonArray         tools() const;
+    // the calls and their answers as plain text: the request for a server without tools
+    static LlmRequest  withoutTools(const LlmRequest& request);
     void               openExchange(const QString& url, const LlmExchange::Headers& headers);
     void               updateExchange();
     bool               isChat() const { return m_profile.protocol == LLM_PROTOCOL_CHAT; }
@@ -157,6 +196,8 @@ private:
     QByteArray             m_line;       // the end of the stream without its line break
     QByteArray             m_whole;      // an answer that is no stream
     QString                m_problem;    // an error told inside the stream
+    QMap<int, LlmCall>     m_calls;      // of the stream, by the index
+    QMap<int, QJsonObject> m_thoughts;
     int                    m_retryPause;
     int                    m_attempt = 0;
     int                    m_replayed = 0;
@@ -165,6 +206,7 @@ private:
     bool                   m_ended = false;
     bool                   m_completionTokens = false;
     bool                   m_noStreamOptions = false;
+    bool                   m_noTools = false;
 };
 
 Q_DECLARE_METATYPE(LlmReply)

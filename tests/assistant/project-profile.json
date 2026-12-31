@@ -1,0 +1,6 @@
+{
+  "name": "project",
+  "protocol": "replay",
+  "url": "assistant/project.json",
+  "model": "project"
+}

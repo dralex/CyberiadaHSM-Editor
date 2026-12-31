@@ -120,7 +120,9 @@
 
 // Plugin sessions, level 2 (docs/PLUGINS.md, Level 2)
 // the session.version the editor runs; the plugins of the earlier ones run too
-#define SESSION_PROTOCOL_VERSION 2
+#define SESSION_PROTOCOL_VERSION 3
+// the first one with the context and the edits of the documents (EDIT-PLUG-71)
+#define SESSION_PROTOCOL_CONTEXT 3
 #define SESSION_INIT_TIMEOUT_MS  30000
 // a recorded device tells its build in this time, else the build is unknown (EDIT-DATA-4); a board
 // starts again when its port opens
@@ -215,7 +217,13 @@
 #define TEXT_SCHEME_DEFAULT      "white"
 #define TEXT_SCHEME_USER_PREFIX  "user-"
 // the JSON-RPC errors the editor sends
+#define JSONRPC_PARSE_ERROR      (-32700)
+#define JSONRPC_INVALID_REQUEST  (-32600)
 #define JSONRPC_METHOD_NOT_FOUND (-32601)
+#define JSONRPC_INVALID_PARAMS   (-32602)
+// of the editor: a document that cannot be read or edited so, an edit the user refused
+#define JSONRPC_SERVER_ERROR     (-32000)
+#define JSONRPC_REFUSED          (-32001)
 
 // the id of the board of File > New > Architecture...: board, board2, ... (EDIT-ARCH-1)
 #define ARCH_BOARD_ID            "board"

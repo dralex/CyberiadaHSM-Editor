@@ -31,6 +31,7 @@
 #include <QMessageBox>
 #include <QRegExp>
 #include <QToolBar>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QMenu>
 #include <QSignalBlocker>
@@ -117,6 +118,7 @@
 #include "shortcut_map.h"
 #include "system_terminal.h"
 #include "dialogs/plugin_manager_dialog.h"
+#include "dialogs/plugin_context_box.h"
 #include "dialogs/plugin_parameter_dialog.h"
 
 
@@ -2308,14 +2310,7 @@ ComparisonDocument* CyberiadaSMEditorWindow::compareOrigins(const DiffOrigin& ba
         delete diff;
         return nullptr;
     }
-    addTab(diff);
-    if (text) {
-        connect(text->basePane(), &QPlainTextEdit::copyAvailable, this,
-                [this, text](bool) { if (text == active) updateEditActions(); });
-        connect(text->targetPane(), &QPlainTextEdit::copyAvailable, this,
-                [this, text](bool) { if (text == active) updateEditActions(); });
-    }
-    openComparison(diff);
+    addComparison(diff);
     return diff;
 }
 
@@ -3754,6 +3749,18 @@ void CyberiadaSMEditorWindow::slotChangeActivated(QTreeWidgetItem* item)
 }
 
 // a new comparison tab: its list follows its compares and its current row
+void CyberiadaSMEditorWindow::addComparison(ComparisonDocument* diff)
+{
+    addTab(diff);
+    if (TextDiffDocument* text = qobject_cast<TextDiffDocument*>(diff)) {
+        connect(text->basePane(), &QPlainTextEdit::copyAvailable, this,
+                [this, text](bool) { if (text == active) updateEditActions(); });
+        connect(text->targetPane(), &QPlainTextEdit::copyAvailable, this,
+                [this, text](bool) { if (text == active) updateEditActions(); });
+    }
+    openComparison(diff);
+}
+
 void CyberiadaSMEditorWindow::openComparison(ComparisonDocument* diff)
 {
     connect(diff, &ComparisonDocument::compared, this, [this, diff]() { if (diff == active) fillChangeList(); });
@@ -5383,6 +5390,52 @@ QString CyberiadaSMEditorWindow::pluginBaseLabel(const PluginEntry& plugin, cons
     return label;
 }
 
+void CyberiadaSMEditorWindow::setPluginContext(const PluginContextChoice* choice)
+{
+    m_pluginChoice.reset(choice ? new PluginContextChoice(*choice) : nullptr);
+}
+
+PluginContextChoice CyberiadaSMEditorWindow::pluginChoice(EditorDocument* doc) const
+{
+    PluginContextChoice choice;
+    if (m_pluginChoice) choice = *m_pluginChoice;
+    AssistantItem own;
+    QString error;
+    if (choice.items.isEmpty() && assistantItem(doc, &own, &error)) choice.items << own;
+    if (!choice.project.isEmpty()) choice.items = projectItems(choice.project) + choice.items;
+    return choice;
+}
+
+void CyberiadaSMEditorWindow::connectContext(PluginParameterDialog* dialog, PluginContextBox* box)
+{
+    dialog->addContext(box);
+    const AssistantDialog& assistant = m_assistant->dialog();
+    box->assistantButton()->setEnabled(!assistant.context().isEmpty() || !assistant.isEmpty());
+    connect(box, &PluginContextBox::filesRequested, dialog, [this, dialog, box]() {
+        QList<AssistantItem> items;
+        QString error;
+        if (assistantFiles(chooseAssistantFiles(), &items, &error)) box->addItems(items);
+        else QMessageBox::warning(dialog, dialog->windowTitle(), error);
+    });
+    connect(box, &PluginContextBox::assistantRequested, dialog, [this, box]() {
+        const AssistantDialog& given = m_assistant->dialog();
+        QList<AssistantItem> items;
+        for (const AssistantItem& i: given.context()) {
+            // the project is a switch of its own
+            if (i.kind != AssistantItem::Project) items << i;
+        }
+        if (!given.isEmpty()) {
+            AssistantItem item;
+            item.kind = AssistantItem::Dialog;
+            item.title = given.title();
+            item.text = given.toText();
+            items << item;
+        }
+        if (box->projectBox() && !given.project.isEmpty()) box->projectBox()->setChecked(true);
+        box->addItems(items);
+    });
+}
+
 PluginRunner* CyberiadaSMEditorWindow::runPlugin(const QString& pluginId, const QString& actionId,
                                                  const PluginValues& values, QString* error,
                                                  EditorDocument* doc, ComparisonDocument* refresh)
@@ -5404,7 +5457,8 @@ PluginRunner* CyberiadaSMEditorWindow::runPlugin(const QString& pluginId, const 
         return nullptr;
     }
     QList<PluginMetaNote> metaNotes = fillPluginMeta(doc, *action);
-    if (!entry->descriptor.platforms.isEmpty()) metaNotes += writeConstants(doc);
+    // a tool of a model changes nothing (EDIT-PLUG-72)
+    if (!entry->descriptor.platforms.isEmpty() && !m_toolRun) metaNotes += writeConstants(doc);
     QString saveError;
     if (action->needsSavedDocument() && !savePluginDocument(doc, &saveError)) {
         if (error) *error = saveError;
@@ -5425,7 +5479,20 @@ PluginRunner* CyberiadaSMEditorWindow::runPlugin(const QString& pluginId, const 
         }
     }
 
+    PluginContext* documents = nullptr;
+    if (action->context) {
+        QString contextError;
+        documents = new PluginContext(m_assistantSource.data(), pluginChoice(doc));
+        context.documents = documents->block();
+        if (!documents->files(&context.files, &contextError)) {
+            delete documents;
+            if (error) *error = contextError;
+            return nullptr;
+        }
+    }
+
     PluginRunner* run = new PluginRunner(*entry, action->id, values, context, this);
+    if (documents) documents->setParent(run);
     run->mutableResult()->metaNotes = metaNotes;
     doc->setPluginRun(run);
     pluginRuns.insert(run, QPointer<EditorDocument>(doc));
@@ -5435,14 +5502,31 @@ PluginRunner* CyberiadaSMEditorWindow::runPlugin(const QString& pluginId, const 
         setPluginLock(doc, true, false);
         updateEditActions();
     } else if (action->session) {
-        // a session reads the document as it was: select and zoom, no edits (EDIT-PLUG-41)
-        setPluginLock(doc, true, true);
+        // a session reads the document as it was: select and zoom, no edits; one that edits it
+        // through the editor leaves it to the user too (EDIT-PLUG-41/71)
+        if (!action->edits) setPluginLock(doc, true, true);
+        if (documents && entry->descriptor.sessionVersion >= SESSION_PROTOCOL_CONTEXT) {
+            documents->attach(run->session(), action->edits);
+        }
         updateEditActions();
         updateUndoActions();
         connectSession(run, doc);
     }
     connect(run, &PluginRunner::finished, this, &CyberiadaSMEditorWindow::slotPluginFinished);
     emit pluginRunStarted(run, doc);
+    if (documents && action->session && pluginDockWidget) {
+        connect(documents, &PluginContext::logged, run->session(), [run](const QString& text) {
+            emit run->session()->logLine(text, false);
+        });
+        connect(pluginDockWidget->sessionControls(run), &PluginSessionControls::diffRequested, this,
+                [this, documents, run](const QJsonValue& id) {
+                    AssistantDocument document;
+                    DocumentEdit edit;
+                    QString diffError;
+                    if (documents->preview(id, &document, &edit, &diffError)) showProposal(document, edit);
+                    else emit run->session()->logLine(diffError, true);
+                });
+    }
     run->start();
     updatePluginActions();
     return run;
@@ -5497,6 +5581,7 @@ void CyberiadaSMEditorWindow::slotPluginFinished()
     EditorDocument* target = applyPluginResult(run, doc.data());
     if (pluginDockWidget) pluginDockWidget->runFinished(run, target);
     emit pluginRunFinished(run);
+    endAssistantPlugin(run);
     run->deleteLater();
 }
 
@@ -5931,14 +6016,25 @@ void CyberiadaSMEditorWindow::slotPluginTriggered(const QString& pluginId, const
     QList<const PluginParameter*> parameters = entry->descriptor.actionParameters(*action);
     bool dialog = false;
     PluginValues values = pluginValues(*entry, parameters, active, &dialog);
-    if (dialog) {
+    // the documents given are seen before each run (EDIT-PLUG-70)
+    const bool context = action->context;
+    PluginContextChoice choice;
+    if (dialog || context) {
         QString label = action->label;
         if (label.endsWith("...")) label.chop(3);
         PluginParameterDialog dlg(QString("%1 - %2").arg(entry->descriptor.name, label), parameters,
                                   values, tr("Run"), this, active->pluginFacts().machineNames, true,
                                   pluginModels(entry->descriptor));
         connectModels(&dlg, pluginId);
+        PluginContextBox* box = nullptr;
+        if (context) {
+            const QString folder = project().isValid() ? project().folder() : QString();
+            box = new PluginContextBox(pluginChoice(active), folder, project().title(), action->edits, &dlg);
+            box->setObjectName("contextBox");
+            connectContext(&dlg, box);
+        }
         if (dlg.exec() != QDialog::Accepted) return;
+        if (box) choice = box->choice();
         // the plugins may have been scanned anew from the dialog
         entry = PluginRegistry::instance().find(pluginId);
         action = entry ? entry->descriptor.action(actionId) : nullptr;
@@ -5949,7 +6045,10 @@ void CyberiadaSMEditorWindow::slotPluginTriggered(const QString& pluginId, const
         storePluginValues(*entry, parameters, active, values);
     }
     QString error;
-    if (!runPlugin(pluginId, actionId, values, &error) && !error.isEmpty()) {
+    if (context) setPluginContext(&choice);
+    const bool started = runPlugin(pluginId, actionId, values, &error);
+    setPluginContext(nullptr);
+    if (!started && !error.isEmpty()) {
         QMessageBox::warning(this, entry->descriptor.name, error);
     }
 }

@@ -30,7 +30,7 @@
 #define ASSISTANT_LOG_LIMIT   (32 * 1024 * 1024)
 
 AssistantLoop::AssistantLoop(AssistantSource* source, QObject* parent):
-    QObject(parent), m_source(source), m_defaultLanguage("en")
+    QObject(parent), m_source(source), m_tools(source), m_defaultLanguage("en")
 {
     connect(&m_client, &LlmClient::textReceived, this, [this](const QString& text) {
         m_dialog.messages.last().text += text;
@@ -94,6 +94,7 @@ AssistantLoop::Next AssistantLoop::next(const QString& message)
     for (const AssistantBlock& b: m.blocks) {
         if (!b.text.isEmpty() || !b.carries()) n.parts++;
     }
+    m_dialog.pluginTools = m_source->pluginTools();
     n.tokens = AssistantContext::tokens(m_dialog.request(&m));
     return n;
 }
@@ -103,6 +104,7 @@ LlmRequest AssistantLoop::nextRequest(const QString& message, QString* error)
     AssistantMessage m;
     m.text = message;
     if (!m_dialog.makeBlocks(m_source, profile(), languageFor(message), &m.blocks, error)) return LlmRequest();
+    m_dialog.pluginTools = m_source->pluginTools();
     return m_dialog.request(&m);
 }
 
@@ -120,6 +122,8 @@ bool AssistantLoop::ask(const QString& message, QString* error)
     }
     const QString language = languageFor(m.text);
     if (!m_dialog.makeBlocks(m_source, profile(), language, &m.blocks, error)) return false;
+    m_tools.refresh(&m_dialog);
+    m_dialog.pluginTools = m_source->pluginTools();
     const LlmRequest request = m_dialog.request(&m);
     const int size = AssistantContext::tokens(request);
     if (profile().contextSize > 0 && size > profile().contextSize) {
@@ -134,6 +138,8 @@ bool AssistantLoop::ask(const QString& message, QString* error)
     AssistantMessage answer;
     answer.kind = AssistantMessage::Answer;
     m_dialog.messages << answer;
+    m_running = true;
+    m_rounds = 1;
     m_client.send(request);
     emit changed();
     return true;
@@ -155,6 +161,12 @@ bool AssistantLoop::askAgain(QString* error)
     // the documents may have changed: the message is made anew
     const AssistantDialog before = m_dialog;
     m_dialog.messages.removeLast();
+    // after calls: their results stand, the edits among them are made
+    if (m_dialog.messages.last().kind == AssistantMessage::Answer) {
+        m_rounds = 0;
+        goOn();
+        return true;
+    }
     const QString text = m_dialog.messages.takeLast().text;
     if (ask(text, error)) return true;
     m_dialog = before;
@@ -181,9 +193,66 @@ bool AssistantLoop::summarize(QString* error)
     m.kind = AssistantMessage::Summary;
     m.until = until;
     m_dialog.messages << m;
+    m_running = true;
     m_client.send(request);
     emit changed();
     return true;
+}
+
+void AssistantLoop::setMode(AssistantDialog::Mode mode)
+{
+    if (isRunning() || m_dialog.mode == mode) return;
+    m_dialog.mode = mode;
+    emit changed();
+}
+
+void AssistantLoop::setProject(const QString& folder)
+{
+    if (isRunning()) return;
+    m_dialog.project = folder;
+    emit changed();
+}
+
+static AssistantCall* proposal(AssistantDialog* dialog, int message, int call)
+{
+    if (message < 0 || message >= dialog->messages.size()) return nullptr;
+    QList<AssistantCall>& calls = dialog->messages[message].calls;
+    return call >= 0 && call < calls.size() && calls.at(call).state == AssistantCall::Proposed ? &calls[call] : nullptr;
+}
+
+bool AssistantLoop::applyEdit(int message, int call, QString* error)
+{
+    AssistantCall* c = isRunning() ? nullptr : proposal(&m_dialog, message, call);
+    if (!c) {
+        *error = tr("there is no proposal to apply");
+        return false;
+    }
+    AssistantCall applied = *c;
+    const bool done = m_tools.apply(&m_dialog, &applied, error);
+    m_dialog.messages[message].calls[call] = applied;
+    m_tools.refresh(&m_dialog);
+    emit changed();
+    return done;
+}
+
+void AssistantLoop::rejectEdit(int message, int call)
+{
+    AssistantCall* c = isRunning() ? nullptr : proposal(&m_dialog, message, call);
+    if (!c) return;
+    c->state = AssistantCall::Rejected;
+    emit changed();
+}
+
+bool AssistantLoop::previewEdit(int message, int call, AssistantDocument* document, DocumentEdit* edit, QString* error)
+{
+    const AssistantCall* c = proposal(&m_dialog, message, call);
+    if (!c) *error = tr("there is no proposal to show");
+    return c && m_tools.preview(m_dialog, *c, document, edit, error);
+}
+
+void AssistantLoop::refreshEdits()
+{
+    if (!isRunning() && m_tools.refresh(&m_dialog)) emit changed();
 }
 
 void AssistantLoop::useSummary(int message, bool use)
@@ -261,10 +330,100 @@ void AssistantLoop::replied(const LlmReply& reply)
     m_dialog.inputTokens += reply.inputTokens;
     m_dialog.outputTokens += reply.outputTokens;
     if (reply.tooLong) m_refusedBySize = true;
+    if (last.kind == AssistantMessage::Answer && !reply.calls.isEmpty()) {
+        // without the calls a server without tools has in it
+        last.text = reply.text;
+        last.thinking = reply.thinking;
+        last.server = LlmClient::serverOf(profile());
+        for (const LlmCall& c: reply.calls) {
+            AssistantCall call;
+            call.id = c.id;
+            call.name = c.name;
+            call.arguments = c.arguments;
+            last.calls << call;
+        }
+        runCalls(0);
+        return;
+    }
     // a part of a summary is of no use
     if (last.kind == AssistantMessage::Summary && (last.stopped || last.truncated)) {
         last.error = last.stopped ? tr("stopped") : tr("the summary is longer than the answer may be");
     }
+    end();
+}
+
+void AssistantLoop::runCalls(int first)
+{
+    const int number = m_dialog.messages.size() - 1;
+    for (int i = first; i < m_dialog.messages.at(number).calls.size(); i++) {
+        AssistantCall call = m_dialog.messages.at(number).calls.at(i);
+        m_tools.run(&m_dialog, &call, [this, i](bool ok, const QString& text) { endCall(i, ok, text); });
+        m_dialog.messages[number].calls[i] = call;
+        // the next one after its end: a document has one run at a time
+        if (call.state == AssistantCall::Running) {
+            m_waiting = true;
+            emit changed();
+            return;
+        }
+    }
+    goOn();
+}
+
+void AssistantLoop::goOn()
+{
+    AssistantMessage answer;
+    answer.kind = AssistantMessage::Answer;
+    m_dialog.pluginTools = m_source->pluginTools();
+    const LlmRequest request = m_dialog.request();
+    const int size = AssistantContext::tokens(request);
+    if (m_rounds >= profile().requests) {
+        answer.error = tr("the message reached its limit of %n request(s)", nullptr, profile().requests);
+    } else if (profile().contextSize > 0 && size > profile().contextSize) {
+        m_refusedBySize = true;
+        answer.error = tr("the request takes about %1 tokens, the model reads %2").arg(size).arg(profile().contextSize);
+    }
+    m_dialog.messages << answer;
+    if (!answer.error.isEmpty()) {
+        end();
+        return;
+    }
+    m_running = true;
+    m_rounds++;
+    m_client.send(request);
+    emit changed();
+}
+
+void AssistantLoop::endCall(int call, bool ok, const QString& text)
+{
+    AssistantCall& c = m_dialog.messages.last().calls[call];
+    c.state = ok ? AssistantCall::Done : AssistantCall::Failed;
+    c.text = text;
+    m_waiting = false;
+    if (!m_stopped) {
+        runCalls(call + 1);
+        return;
+    }
+    m_stopped = false;
+    AssistantMessage answer;
+    answer.kind = AssistantMessage::Answer;
+    answer.stopped = true;
+    m_dialog.messages << answer;
+    end();
+}
+
+void AssistantLoop::stop()
+{
+    if (!m_waiting) {
+        m_client.stop();
+        return;
+    }
+    m_stopped = true;
+    m_source->stopPlugins();
+}
+
+void AssistantLoop::end()
+{
+    m_running = false;
     emit changed();
     emit finished();
 }

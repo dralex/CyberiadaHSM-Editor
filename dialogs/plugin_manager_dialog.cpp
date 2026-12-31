@@ -116,6 +116,20 @@ void PluginManagerDialog::fill()
             row->setText(columnName, tr("Languages"));
             row->setText(columnState, names.join(", "));
         }
+        // the actions the assistant may run once allowed (EDIT-PLUG-72)
+        QStringList tools;
+        for (const PluginAction& a: e.descriptor.actions) {
+            if (!a.tool.isEmpty()) tools.append(QString(a.label).remove("..."));
+        }
+        if (!tools.isEmpty() && e.usable()) {
+            QTreeWidgetItem* row = new QTreeWidgetItem(item);
+            row->setText(columnName, tr("The assistant may run it"));
+            row->setText(columnState, tools.join(", "));
+            row->setData(columnState, Qt::UserRole, e.descriptor.id);
+            row->setFlags(row->flags() | Qt::ItemIsUserCheckable);
+            row->setCheckState(columnName, SettingsManager::instance().getPluginTools(e.descriptor.id) ? Qt::Checked
+                                                                                                       : Qt::Unchecked);
+        }
         // the actions off by their requires (EDIT-PLUG-54)
         for (const PluginAction& a: e.descriptor.actions) {
             if (!e.unavailable.contains(a.id)) continue;
@@ -137,6 +151,10 @@ void PluginManagerDialog::fill()
 void PluginManagerDialog::slotItemChanged(QTreeWidgetItem* item, int column)
 {
     QString id = item->data(columnName, Qt::UserRole).toString();
+    const QString tools = item->data(columnState, Qt::UserRole).toString();
+    if (column == columnName && !tools.isEmpty()) {
+        SettingsManager::instance().setPluginTools(tools, item->checkState(columnName) == Qt::Checked);
+    }
     if (column != columnName || id.isEmpty()) return;
     SettingsManager::instance().setPluginEnabled(id, item->checkState(columnName) == Qt::Checked);
 }

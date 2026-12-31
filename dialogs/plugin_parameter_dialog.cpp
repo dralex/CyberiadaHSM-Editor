@@ -126,6 +126,13 @@ PluginParameterDialog::PluginParameterDialog(const QString& title,
     resize(pluginDialogWidth(this, qMax(wanted, sizeHint().width())), sizeHint().height());
 }
 
+void PluginParameterDialog::addContext(QWidget* box)
+{
+    QVBoxLayout* column = static_cast<QVBoxLayout*>(layout());
+    column->insertWidget(column->count() - 1, box);
+    resize(width(), sizeHint().height());
+}
+
 QWidget* PluginParameterDialog::createModelRow()
 {
     QWidget* field = new QWidget(this);

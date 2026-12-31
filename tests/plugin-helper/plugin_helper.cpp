@@ -154,6 +154,7 @@ static std::string message(const std::string& json)
 //   result JSON | error JSON   reply to the request
 //   send JSON                  a message of the plugin
 //   ask ID JSON                an ask request with the id and the params
+//   request ID METHOD JSON     any other request
 //   print TEXT | eprint TEXT | sleep MS | exit N
 static bool session(const std::string& path)
 {
@@ -204,6 +205,10 @@ static bool session(const std::string& path)
                 size_t at = rest.find(' ');
                 emitLine("{\"jsonrpc\":\"2.0\",\"id\":" + rest.substr(0, at) +
                          ",\"method\":\"ask\",\"params\":" + rest.substr(at + 1) + "}");
+            } else if (verb == "request") {
+                size_t at = rest.find(' '), end = rest.find(' ', at + 1);
+                emitLine("{\"jsonrpc\":\"2.0\",\"id\":" + rest.substr(0, at) + ",\"method\":\"" +
+                         rest.substr(at + 1, end - at - 1) + "\",\"params\":" + rest.substr(end + 1) + "}");
             } else if (verb == "print") {
                 emitLine(rest);
             } else if (verb == "eprint") {

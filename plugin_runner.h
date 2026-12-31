@@ -42,6 +42,16 @@ class QTemporaryDir;
 class QTextDecoder;
 class PluginSession;
 
+// an item of the context, a file of the run dir (docs/PLUGIN-API.md, The model and the context)
+struct PluginContextFile {
+    // its role, name and path; the runner adds the files
+    QJsonObject entry;
+    QByteArray data;
+    QString suffix;
+    // of a state machine diagram: in CyberiadaML-Text
+    QString text;
+};
+
 // what the window hands to a run: the document as it is now
 struct PluginRunContext {
     std::string input;
@@ -58,6 +68,9 @@ struct PluginRunContext {
     QString extension;
     // the llm block of request.json, empty without a model profile (EDIT-LLM-21)
     QJsonObject llm;
+    // the context block, empty for an action without one (EDIT-PLUG-70)
+    QJsonObject documents;
+    QList<PluginContextFile> files;
 };
 
 struct PluginDiagnostic {

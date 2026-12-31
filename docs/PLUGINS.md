@@ -1,6 +1,6 @@
 # The Plugin System — Architecture
 
-**Document version:** 0.16 (2026-12-20), an output follows its tail; 0.15 (2026-12-18), the plugin
+**Document version:** 0.17 (2027-01-01), the context and the edits of a session, protocol 3; 0.16 (2026-12-20), an output follows its tail; 0.15 (2026-12-18), the plugin
 toolbars in the second row; 0.14 (2026-12-12)
 
 A plugin adds a feature to the editor without rebuilding it: a diagram checker, a code
@@ -692,9 +692,23 @@ The conventions are MCP's, so that a bridge stays cheap:
 * the `log` levels;
 * the replies to `ask`.
 
-MCP fits the reverse direction, planned later: the editor, or a bridge plugin, as an MCP
-server whose tools are the edit verbs and whose resources are the open documents, used by
-an outside agent.
+MCP fits the reverse direction: the editor as an MCP server used by an outside agent,
+`CyberiadaPro --mcp` (`docs/ASSISTANT.md`, The MCP server).
+
+### The context and the edits
+
+```
+ PluginParameterDialog --> PluginContextChoice --> PluginContext ---- files ---> PluginRunner: request.json,
+   PluginContextBox          items, project,         |   ^                        <rundir>/context/
+                             the mode of edits       |   | documentRequested, proposalDecided
+                                                     v   |
+                       AssistantTools <--------------+  PluginSession <--- context/*, document/* --- plugin
+                       (the source: the window)          Question.proposal ---> Show Diff, Apply, Reject
+```
+
+`PluginContext` answers with the tools of the assistant over a dialog of its own (`docs/ASSISTANT.md`), so the
+names, the scope, the revisions and the operations are the same. The contract is in `PLUGIN-API.md`, The
+model and the context.
 
 ### Later
 
@@ -703,9 +717,7 @@ an outside agent.
 * breakpoints on the canvas;
 * a variables view;
 * run marks in the structure tree;
-* simulated platform components;
-* the context and the edits of the open documents for a session, protocol 3 (`docs/ASSISTANT.md`, stage 5);
-* the MCP bridge.
+* simulated platform components.
 
 ## Trust
 

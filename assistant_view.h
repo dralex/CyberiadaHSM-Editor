@@ -54,12 +54,15 @@ public:
     void                  show(const AssistantDialog& dialog, bool running, bool again);
     // to the end of the last answer while it comes
     void                  addText(const QString& text);
+    // a proposal is open at first, the other blocks are closed
     void                  setOpen(int message, int block, bool open);
-    void                  closeBlocks() { m_open.clear(); }
+    bool                  isOpen(int message, int block) const;
+    void                  closeBlocks() { m_toggled.clear(); }
 
     // the address of a link of the transcript itself: use/3
     QString               address(const QString& action) const { return m_scheme + ":" + action; }
     static QString        stateText(const AssistantDialog& dialog, int message, int block);
+    static QString        callState(const AssistantCall& call);
     // 0.9k
     static QString        sizeText(int tokens);
 
@@ -73,6 +76,10 @@ signals:
     void                  summaryRemoved(int message);
     void                  againRequested();
     void                  logRequested(int log);
+    // of a proposal (EDIT-LLM-19)
+    void                  diffRequested(int message, int call);
+    void                  applyRequested(int message, int call);
+    void                  rejectRequested(int message, int call);
     // a link of an answer
     void                  linkActivated(const QUrl& url);
 
@@ -84,6 +91,16 @@ private:
     void                  render();
     void                  activated(const QUrl& url);
     void                  addBlocks(QTextCursor& cursor, int message);
+    void                  addCalls(QTextCursor& cursor, int message);
+    // a row of the blocks: its [+], its name, the size and the state; the text under it
+    struct Row {
+        QString title;
+        QString text;
+        QString state;
+        bool    sent;
+        QList<QPair<QString, QString>> links;
+    };
+    void                  addTable(QTextCursor& cursor, int message, const QList<Row>& rows);
     void                  addSummary(QTextCursor& cursor, int message);
     void                  addComing(QTextCursor& cursor, const QString& text);
     void                  addMarkdown(QTextCursor& cursor, const QString& text, bool sent);
@@ -91,7 +108,7 @@ private:
     void                  addLink(QTextCursor& cursor, const QString& text, const QString& action);
 
     AssistantDialog       m_dialog;
-    QSet<QPair<int, int>> m_open;
+    QSet<QPair<int, int>> m_toggled;
     // an answer cannot name it, so its links are never taken for those of the transcript
     QString               m_scheme;
     bool                  m_running = false;
@@ -134,6 +151,8 @@ public:
     QToolButton*          addButton() const { return m_add; }
     QToolButton*          historyButton() const { return m_history; }
     QComboBox*            profileBox() const { return m_profiles; }
+    QComboBox*            modeBox() const { return m_mode; }
+    QToolButton*          projectButton() const { return m_project; }
     QLabel*               contextLabel() const { return m_context; }
     QString               nextText() const;
     QString               noteText() const;
@@ -142,6 +161,8 @@ public:
     void                  setProfiles(const QStringList& names, const QString& chosen);
     // why the last action was refused; empty hides the line
     void                  setNote(const QString& text);
+    // the project the context may be extended to; empty hides the button (EDIT-LLM-7)
+    void                  setProject(const QString& title);
     // a message to finish and to send
     void                  setMessage(const QString& text);
     // the next request is counted again a little later, while the dock is shown (EDIT-LLM-9)
@@ -155,6 +176,10 @@ signals:
     // of one answer
     void                  logRequested(int log);
     void                  historyRequested();
+    void                  diffRequested(int message, int call);
+    void                  applyRequested(int message, int call);
+    void                  rejectRequested(int message, int call);
+    void                  extendRequested();
     void                  modelsRequested();
     void                  profileChosen(const QString& name);
     void                  summaryRequested();
@@ -175,9 +200,11 @@ private:
     AssistantLoop*        m_loop;
     QToolButton*          m_new;
     QComboBox*            m_profiles;
+    QComboBox*            m_mode;
     QToolButton*          m_history;
     QLabel*               m_context;
     QToolButton*          m_add;
+    QToolButton*          m_project;
     AssistantTranscript*  m_transcript;
     AssistantLimitBar*    m_limitBar;
     QLabel*               m_note;

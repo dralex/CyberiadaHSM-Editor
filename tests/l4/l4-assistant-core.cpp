@@ -117,6 +117,26 @@ public:
 		return true;
 	}
 	QMap<QString, QString> texts;
+
+	// the runs end when the test says so
+	QList<LlmTool> pluginTools() override
+	{
+		LlmTool tool;
+		tool.name = "p-run";
+		return tools ? QList<LlmTool>() << tool : QList<LlmTool>();
+	}
+	bool startPlugin(const QString&, const AssistantItem&, const QJsonObject&,
+					 const std::function<void(bool ok, const QString& text)>& done, QString*) override
+	{
+		runs << done;
+		return true;
+	}
+	void stopPlugins() override
+	{
+		for (const std::function<void(bool ok, const QString& text)>& done: runs) done(false, "cancelled by the user");
+	}
+	bool tools = false;
+	QList<std::function<void(bool ok, const QString& text)>> runs;
 };
 
 class TestAssistantCore: public QObject {
@@ -128,6 +148,9 @@ private slots:
 	void test_whole_answer();
 	void test_retry();
 	void test_dialect();
+	void test_calls();
+	void test_calls_messages();
+	void test_without_tools();
 	void test_failures();
 	void test_key();
 	void test_stop_and_timeout();
@@ -142,6 +165,7 @@ private slots:
 	void test_summary();
 	void test_limit();
 	void test_store();
+	void test_plugins();
 
 private:
 	static LlmProfile profile(const QString& url, const QString& protocol = LLM_PROTOCOL_CHAT);
@@ -333,6 +357,157 @@ void TestAssistantCore::test_dialect()
 	QCOMPARE(body.value("max_completion_tokens").toInt(), 100);
 }
 
+// a request with a tool, a call answered in it and what was thought before
+static LlmRequest withTools(const LlmProfile& p, const QJsonValue& thinking)
+{
+	LlmRequest r;
+	r.system = "rules";
+	r.toolNote = "write a block";
+	LlmTool tool;
+	tool.name = "read";
+	tool.description = "reads";
+	tool.parameters.insert("type", "object");
+	r.tools << tool;
+	LlmMessage m;
+	m.role = LLM_ROLE_USER;
+	m.text = "hello";
+	r.messages << m;
+	LlmMessage a;
+	a.role = LLM_ROLE_ASSISTANT;
+	a.thinking = thinking;
+	a.server = LlmClient::serverOf(p);
+	LlmCall call;
+	call.id = "c1";
+	call.name = "read";
+	call.arguments = R"({"document":"a.md"})";
+	a.calls << call;
+	r.messages << a;
+	LlmMessage result;
+	result.role = LLM_ROLE_TOOL;
+	result.callId = "c1";
+	result.text = "text of a.md";
+	r.messages << result;
+	m.text = "go on";
+	r.messages << m;
+	return r;
+}
+
+static LlmReply sendTools(LlmClient& client, const LlmRequest& request)
+{
+	QSignalSpy spy(&client, &LlmClient::finished);
+	client.send(request);
+	if (spy.isEmpty()) spy.wait(WAIT_MS);
+	return spy.isEmpty() ? LlmReply() : spy.first().first().value<LlmReply>();
+}
+
+// the tools, their calls in pieces and their answers, in each protocol (docs/ASSISTANT.md, The tools)
+void TestAssistantCore::test_calls()
+{
+	ModelServer server;
+	server.answers << ModelServer::stream(QList<QByteArray>()
+		<< R"({"choices":[{"delta":{"reasoning_content":"let me "}}]})" << R"({"choices":[{"delta":{"reasoning_content":"see"}}]})"
+		<< R"({"choices":[{"delta":{"content":"Reading."}}]})"
+		<< R"({"choices":[{"delta":{"tool_calls":[{"index":0,"id":"x1","type":"function","function":{"name":"read","arguments":""}}]}}]})"
+		<< R"({"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\"docu"}}]}}]})"
+		<< R"({"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"ment\":\"b\"}"}}]}}]})"
+		<< R"({"choices":[{"delta":{"tool_calls":[{"index":1,"function":{"name":"list","arguments":"{}"}}]}}]})"
+		<< R"({"choices":[{"delta":{},"finish_reason":"tool_calls"}]})");
+	LlmClient client;
+	const LlmProfile p = profile(server.url());
+	client.setProfile(p);
+	const LlmReply reply = sendTools(client, withTools(p, "thought"));
+	QCOMPARE(reply.error, QString());
+	QCOMPARE(reply.text, QString("Reading."));
+	QCOMPARE(reply.thinking.toString(), QString("let me see"));
+	QCOMPARE(reply.calls.size(), 2);
+	QCOMPARE(reply.calls.at(0).id, QString("x1"));
+	QCOMPARE(reply.calls.at(0).arguments, QString(R"({"document":"b"})"));
+	// a call without an id gets one
+	QVERIFY(reply.calls.at(1).name == "list" && !reply.calls.at(1).id.isEmpty());
+	const QJsonObject body = server.requests.first().body;
+	QCOMPARE(body.value("tools").toArray().first().toObject().value("function").toObject().value("name").toString(), QString("read"));
+	const QJsonArray m = body.value("messages").toArray();
+	QCOMPARE(m.size(), 5);
+	QCOMPARE(m.at(2).toObject().value("reasoning_content").toString(), QString("thought"));
+	QCOMPARE(m.at(2).toObject().value("tool_calls").toArray().first().toObject().value("id").toString(), QString("c1"));
+	QCOMPARE(m.at(3).toObject().value("role").toString(), QString("tool"));
+	QCOMPARE(m.at(3).toObject().value("tool_call_id").toString(), QString("c1"));
+	QCOMPARE(m.at(4).toObject().value("content").toString(), QString("go on"));
+	// what was thought is of its server only
+	server.answers << ModelServer::stream(QList<QByteArray>() << R"({"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]})");
+	LlmProfile other = p;
+	other.model = "other";
+	client.setProfile(other);
+	QCOMPARE(sendTools(client, withTools(p, "thought")).text, QString("ok"));
+	QVERIFY(!QJsonDocument(server.requests.last().body).toJson().contains("thought"));
+}
+
+void TestAssistantCore::test_calls_messages()
+{
+	ModelServer server;
+	server.answers << ModelServer::stream(QList<QByteArray>()
+		<< R"({"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":""}})"
+		<< R"({"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"hm"}})"
+		<< R"({"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"s1"}})"
+		<< R"({"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"t1","name":"read","input":{}}})"
+		<< R"({"type":"content_block_delta","index":1,"delta":{"type":"input_json_delta","partial_json":"{\"document\":"}})"
+		<< R"({"type":"content_block_delta","index":1,"delta":{"type":"input_json_delta","partial_json":"\"b\"}"}})"
+		<< R"({"type":"message_delta","delta":{"stop_reason":"tool_use"}})" << R"({"type":"message_stop"})")
+		<< ModelServer::http("200 OK", R"({"content":[{"type":"tool_use","id":"t2","name":"read","input":{"document":"c"}}]})");
+	LlmClient client;
+	const LlmProfile p = profile(server.url(), LLM_PROTOCOL_MESSAGES);
+	client.setProfile(p);
+	QJsonObject thought;
+	thought.insert("type", "thinking");
+	thought.insert("thinking", "old");
+	LlmReply reply = sendTools(client, withTools(p, QJsonArray() << thought));
+	QCOMPARE(reply.error, QString());
+	QCOMPARE(reply.calls.size(), 1);
+	QCOMPARE(reply.calls.first().arguments, QString(R"({"document":"b"})"));
+	QCOMPARE(reply.thinking.toArray().first().toObject().value("signature").toString(), QString("s1"));
+	const QJsonObject body = server.requests.first().body;
+	QVERIFY(body.value("tools").toArray().first().toObject().contains("input_schema"));
+	const QJsonArray m = body.value("messages").toArray();
+	QCOMPARE(m.size(), 3);
+	const QJsonArray called = m.at(1).toObject().value("content").toArray(), user = m.at(2).toObject().value("content").toArray();
+	QCOMPARE(called.at(0).toObject().value("thinking").toString(), QString("old"));
+	QCOMPARE(called.at(1).toObject().value("type").toString(), QString("tool_use"));
+	// the answer to the call and the next message are one message of the user
+	QCOMPARE(user.at(0).toObject().value("tool_use_id").toString(), QString("c1"));
+	QCOMPARE(user.at(1).toObject().value("text").toString(), QString("go on"));
+	reply = sendTools(client, withTools(p, QJsonValue()));
+	QCOMPARE(reply.calls.first().arguments, QString(R"({"document":"c"})"));
+}
+
+// a server that refuses the tools gets them asked for in the text
+void TestAssistantCore::test_without_tools()
+{
+	ModelServer server;
+	server.answers << ModelServer::http("400 Bad Request", R"({"error":{"message":"this model does not support tools"}})")
+		<< ModelServer::http("200 OK", QJsonDocument::fromJson(R"({"choices":[{"message":{"content":
+			"I read it.\n\n```tool\n{\"tool\": \"read\", \"arguments\": {\"document\": \"b\"}}\n```\n"}}]})").toJson())
+		<< ModelServer::http("200 OK", R"({"choices":[{"message":{"content":"```tool\nnot json\n```"}}]})");
+	LlmClient client;
+	const LlmProfile p = profile(server.url());
+	client.setProfile(p);
+	LlmReply reply = sendTools(client, withTools(p, "thought"));
+	QCOMPARE(reply.error, QString());
+	QCOMPARE(reply.text, QString("I read it."));
+	QCOMPARE(reply.calls.size(), 1);
+	QCOMPARE(reply.calls.first().name, QString("read"));
+	QCOMPARE(reply.calls.first().arguments, QString(R"({"document":"b"})"));
+	const QJsonObject body = server.requests.last().body;
+	QVERIFY(!body.contains("tools"));
+	const QJsonArray m = body.value("messages").toArray();
+	QVERIFY(m.at(0).toObject().value("content").toString().endsWith("write a block"));
+	QVERIFY(m.at(2).toObject().value("content").toString().contains("```tool"));
+	QVERIFY(m.at(3).toObject().value("content").toString().contains("<result of=\"read\">\ntext of a.md\n</result>"));
+	// known from now on, one request; a block that cannot be read is a call to refuse
+	reply = sendTools(client, withTools(p, QJsonValue()));
+	QCOMPARE(reply.requests, 1);
+	QCOMPARE(reply.calls.first().arguments, QString("not json"));
+}
+
 void TestAssistantCore::test_failures()
 {
 	ModelServer server;
@@ -511,9 +686,18 @@ void TestAssistantCore::test_language()
 // the two texts say the same: the same sections, tables, words of the notation
 void TestAssistantCore::test_instructions()
 {
-	const QString en = AssistantContext::instructions("en"), ru = AssistantContext::instructions("ru");
+	QString en = AssistantContext::instructions("en", true, true), ru = AssistantContext::instructions("ru", true, true);
+	// each mode and each context has its own sections, their marks are not sent (EDIT-LLM-19)
+	for (const char* language: { "en", "ru" }) {
+		const QString ask = AssistantContext::instructions(language, false, false);
+		const QString review = AssistantContext::instructions(language, true, false);
+		QVERIFY(!ask.contains("new-transition") && review.contains("new-transition"));
+		QVERIFY(!review.contains("CYBERIADA.md") && AssistantContext::instructions(language, true, true).contains("CYBERIADA.md"));
+		QVERIFY(!en.contains("<!--") && !ask.contains("```tool"));
+		QVERIFY(AssistantContext::toolNote(language).contains("```tool"));
+	}
 	QVERIFY(en.startsWith("# Role") && ru.startsWith(QString::fromUtf8("# Роль")));
-	QCOMPARE(en.count(QRegularExpression("^# ", QRegularExpression::MultilineOption)), 4);
+	QCOMPARE(en.count(QRegularExpression("^# ", QRegularExpression::MultilineOption)), 7);
 	QCOMPARE(en.count(QRegularExpression("^# ", QRegularExpression::MultilineOption)),
 			 ru.count(QRegularExpression("^# ", QRegularExpression::MultilineOption)));
 	QCOMPARE(en.count(QRegularExpression("^- ", QRegularExpression::MultilineOption)),
@@ -522,7 +706,7 @@ void TestAssistantCore::test_instructions()
 	QCOMPARE(en.section("```", 1, 1), ru.section("```", 1, 1));
 	auto words = [](const QString& text) {
 		QStringList list;
-		QRegularExpressionMatchIterator i = QRegularExpression("`([a-z/ .]+)`").globalMatch(text);
+		QRegularExpressionMatchIterator i = QRegularExpression("`([a-z/ .-]+)`").globalMatch(text);
 		while (i.hasNext()) list << i.next().captured(1);
 		return list;
 	};
@@ -530,7 +714,7 @@ void TestAssistantCore::test_instructions()
 	for (const char* language: { "en", "ru" }) {
 		const QString summary = AssistantContext::summaryRequest(language);
 		QVERIFY(!summary.isEmpty() && !summary.contains('#'));
-		QVERIFY(!AssistantContext::instructions(language).contains(summary.left(20)));
+		QVERIFY(!AssistantContext::instructions(language, true, true).contains(summary.left(20)));
 	}
 }
 
@@ -563,7 +747,7 @@ void TestAssistantCore::test_files()
 	QString error;
 	QVERIFY(AssistantContext::readFile(write("a.md", "one\r\ntwo\n"), &content, &error));
 	QCOMPARE(content.text, QString("one\ntwo\n"));
-	QCOMPARE(AssistantContext::wrap("a \"b\"", content), QString("<item name=\"a 'b'\" kind=\"text\">\none\ntwo\n</item>"));
+	QCOMPARE(AssistantContext::wrap("a \"b\"", content), QString("<item name=\"a 'b'\" kind=\"text\" revision=\"d9822126\">\none\ntwo\n</item>"));
 	QVERIFY(!AssistantContext::readFile(write("b.txt", "\xff\xfe"), &content, &error));
 	QVERIFY(!AssistantContext::readFile(write("c.txt", QByteArray("a\0b", 3)), &content, &error));
 	QVERIFY(!AssistantContext::readFile(write("d.graphml", "no xml"), &content, &error));
@@ -786,6 +970,48 @@ void TestAssistantCore::test_store()
 	QVERIFY(!store.load("../answers", &read));
 	// no folder: nothing is kept
 	QVERIFY(AssistantStore(QString()).save(loop.dialog()));
+}
+
+// the calls of plugins: one after another, the next request after the last of them; a stop ends the run (EDIT-PLUG-72)
+void TestAssistantCore::test_plugins()
+{
+	QTemporaryDir dir;
+	TestSource source;
+	source.texts.insert("/x/a.md", "text");
+	source.tools = true;
+	const QByteArray arguments = R"("arguments": {"document": "/x/a.md", "n": 1}})";
+	const QByteArray two = R"({"calls": [{"name": "p-run", )" + arguments + R"(, {"name": "p-run", )" + arguments + "]}";
+	const QJsonArray answers = QJsonDocument::fromJson("[" + two + R"(, "after them", )" + two + "]").array();
+	QCOMPARE(answers.size(), 3);
+	AssistantLoop loop(&source);
+	loop.setProfile(replay(dir, answers));
+	loop.addItem(file("/x/a.md"));
+	QString error;
+	QSignalSpy finished(&loop, &AssistantLoop::finished);
+	QVERIFY(loop.ask("run it", &error));
+	QTRY_COMPARE(source.runs.size(), 1);
+	const AssistantCall call = loop.dialog().messages.at(1).calls.at(0);
+	QCOMPARE(int(call.state), int(AssistantCall::Running));
+	QCOMPARE(call.title, QString("/x/a.md: n=1"));
+	source.runs.at(0)(true, "the result");
+	QVERIFY(loop.isRunning() && finished.isEmpty());
+	QCOMPARE(source.runs.size(), 2);
+	source.runs.at(1)(false, "no simulator");
+	QTRY_COMPARE(finished.size(), 1);
+	QCOMPARE(loop.dialog().messages.last().text, QString("after them"));
+	QCOMPARE(loop.dialog().messages.at(1).calls.at(0).sentText(), QString("the result"));
+	QCOMPARE(int(loop.dialog().messages.at(1).calls.at(1).state), int(AssistantCall::Failed));
+
+	source.runs.clear();
+	QVERIFY(loop.ask("again", &error));
+	QTRY_COMPARE(source.runs.size(), 1);
+	loop.stop();
+	QVERIFY(!loop.isRunning());
+	QCOMPARE(finished.size(), 2);
+	QVERIFY(loop.dialog().messages.last().stopped && loop.canAskAgain());
+	// the second one was not begun
+	QCOMPARE(source.runs.size(), 1);
+	QCOMPARE(loop.dialog().messages.at(loop.dialog().messages.size() - 2).calls.at(1).sentText(), QString("not run"));
 }
 
 #include "l4_runner.h"

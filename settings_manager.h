@@ -243,6 +243,9 @@ public:
                                 const QString& parameter, const QString& value);
     bool getPluginEnabled(const QString& plugin) const;
     void setPluginEnabled(const QString& plugin, bool value);
+    // the assistant may run the actions of the plugin that are tools (EDIT-PLUG-72); no by default
+    bool getPluginTools(const QString& plugin) const;
+    void setPluginTools(const QString& plugin, bool value);
     bool getPluginToolbarVisible(const QString& plugin) const;
     void setPluginToolbarVisible(const QString& plugin, bool value);
     // the interpreter paths of the Preferences by logical name

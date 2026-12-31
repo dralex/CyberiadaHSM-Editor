@@ -1,0 +1,4 @@
+# an edit applied at once, one step of undo (EDIT-LLM-15)
+assistant mode direct
+assistant ask stop on a fault
+undo

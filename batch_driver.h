@@ -91,6 +91,9 @@ struct BatchOptions {
 	// the plugin stage (docs/TESTING.md, Plugins): id[:action] and name=value items
 	QString plugin;
 	QStringList pluginParams;
+	// the documents of an action with a context: files or "project"; what its edits do (EDIT-PLUG-70)
+	QStringList pluginContext;
+	QString pluginEdits;
 	bool listPlugins = false;
 	bool dumpPlugin = false;
 	// a session action runs from this script (EDIT-PLUG-47), the == session dump

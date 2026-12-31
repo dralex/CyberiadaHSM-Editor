@@ -283,15 +283,37 @@ void TestPluginCore::test_parse_session()
             {"id": "b", "label": "B", "argv": ["x"], "record": "simulator"},
             {"id": "c", "label": "C", "argv": ["x"], "record": "radio"}]}})", &error);
     QVERIFY2(error.isEmpty(), qPrintable(error));
-    QCOMPARE(d.sessionVersion, SESSION_PROTOCOL_VERSION);
+    QCOMPARE(d.sessionVersion, 2);
     QCOMPARE(d.action("a")->record, QString(RECORD_DEVICE));
     QCOMPARE(d.action("b")->record, QString(RECORD_SIMULATOR));
     QVERIFY(d.action("c")->record.isEmpty());
     QCOMPARE(d.warnings, QStringList() << "unknown source 'session/actions/c/record/radio'");
 
+    // the edits need the context and the version 3 (EDIT-PLUG-71)
+    const char* edits = R"({"api": 1, "id": "p", "name": "P",
+        "actions": [{"id": "run", "label": "Run", "result": "log", "argv": ["x"], "context": true}],
+        "session": {"version": %1, "actions": [{"id": "a", "label": "A", "argv": ["x"], "context": %2, "edits": true}]}})";
+    d = parsed(QString(edits).arg("3", "true").toUtf8(), &error);
+    QCOMPARE(d.sessionVersion, SESSION_PROTOCOL_CONTEXT);
+    QVERIFY(d.action("run")->context && d.action("a")->context && d.action("a")->edits);
+    QCOMPARE(parsed(QString(edits).arg("2", "true").toUtf8(), &error).sessionVersion, 0);
+    QCOMPARE(parsed(QString(edits).arg("3", "false").toUtf8(), &error).sessionVersion, 0);
+
+    // a tool of a model reads only (EDIT-PLUG-72)
+    const char* tool = R"({"api": 1, "id": "p", "name": "P",
+        "actions": [{"id": "run", "label": "Run", "result": "%1", "argv": ["x"], "tool": "Runs it."%2}]})";
+    QCOMPARE(parsed(QString(tool).arg("log", "").toUtf8(), &error).action("run")->tool, QString("Runs it."));
+    QVERIFY(parsed(QString(tool).arg("diagnostics", "").toUtf8(), &error).action("run"));
+    for (const char* bad: { "document", "machines", "files" }) {
+        parsed(QString(tool).arg(bad, "").toUtf8(), &error);
+        QVERIFY2(error.contains("the tool 'run'"), qPrintable(error));
+    }
+    parsed(QString(tool).arg("log", ", \"save\": true").toUtf8(), &error);
+    QVERIFY2(error.contains("the tool 'run'"), qPrintable(error));
+
     // each broken block keeps the plugin with its one-shot actions
     const char* const broken[][2] = {
-        { R"({"version": 3, "actions": []})", "the session version 3 is not supported" },
+        { R"({"version": 4, "actions": []})", "the session version 4 is not supported" },
         { R"({"version": 0, "actions": []})", "the session version 0 is not supported" },
         { R"({"actions": []})", "the session version is not given" },
         { R"({"version": 1, "actions": [{"id": "s", "label": "S", "argv": ["x"], "replaces": ["nope"]}]})",

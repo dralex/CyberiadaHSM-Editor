@@ -1,0 +1,34 @@
+{
+  "api": 1,
+  "id": "noedits",
+  "name": "No Edits",
+  "version": "0.1.0",
+  "actions": [
+    {
+      "id": "say",
+      "label": "Say",
+      "result": "log",
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "print",
+        "x"
+      ]
+    }
+  ],
+  "session": {
+    "version": 2,
+    "actions": [
+      {
+        "id": "edit",
+        "label": "Edit",
+        "argv": [
+          "${plugin_dir}/../../bin/plugin-helper",
+          "session",
+          "${plugin_dir}/edit.txt"
+        ],
+        "context": true,
+        "edits": true
+      }
+    ]
+  }
+}

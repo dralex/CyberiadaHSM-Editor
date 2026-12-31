@@ -4,7 +4,7 @@
 editor behaviour. This document is used as the root specification for the test systems
 used within the project.
 
-**Document version:** 0.167 (2027-01-01), the server log of the assistant (`EDIT-LLM-26`); 0.166 (2026-12-31), the Assistant dock, the constructed context, the client and the summary implemented (`EDIT-LLM-3..5`, `8..13`, `22..24`, stage 2); 0.165 (2026-12-31), the model profiles and the `llm` block of a plugin implemented (`EDIT-LLM-1`, `2`, `21`, `25`, stage 1); 0.164 (2026-12-31), the summary of a long dialog (`EDIT-LLM-24`); 0.163 (2026-12-31), the language of the instructions of the assistant (`EDIT-LLM-23`); 0.162 (2026-12-31), the language model assistant specified (`EDIT-LLM-1..22`, §4.25); 0.161 (2026-12-28), the calibration implemented (`EDIT-DATA-18..20`, stage 9); 0.160 (2026-12-28), the same specified; 0.159 (2026-12-28), an event of a pin that is a port of the board is not raised (`EDIT-PROJ-13`); 0.158 (2026-12-25), the touch input, the tone and the servo of a pin, a limit several uses share (`EDIT-ARCH-34`); 0.157 (2026-12-25), a diagram with a `do` activity or several regions of a state refused with a clear message (`EDIT-IO-10`); 0.156 (2026-12-25), a drag never reparents an element into its own subtree: the drop target skips the dragged element and its descendants, so a drag over the element's own child resolves to the enclosing collection and the overlapped siblings are cleared, never left overlapping (`EDIT-NODE-6`); 0.155 (2026-12-23), the interactive grow walks the whole ancestor chain, not only the immediate parent, so resizing or moving a deeply nested child grows every container it spills out of and a reopen reproduces the geometry (`EDIT-NODE-2`, `EDIT-NODE-17`); 0.154 (2026-12-22), reopening a document reproduces its geometry: the load-time containment measures a pseudostate by its stored point, not its drawn circle, so a machine with a pseudostate on its border no longer grows by the point radius on reopen (`EDIT-NODE-17`); 0.153 (2026-12-21), the block diagram the default implemented (`EDIT-ARCH-43`, stage 8h4): the implicit view, Create Architecture..., New Project and the Scheme box of New Architecture..., Sync Configuration... reading the block diagram with the active level of the circuit refining it; 0.152 (2026-12-21), Sync Schemes..., Create Circuit... and Create Block Diagram... implemented (`EDIT-ARCH-41`, `42`, stage 8h3): the rows of a read-only tab refused, the pin of a device on any port its block variant leaves out (`EDIT-ARCH-40`), a new block at the nearest free place of the grid; 0.151 (2026-12-21), a circuit refining its block diagram implemented (`EDIT-ARCH-39`, `40`, stage 8h2): the row Drawn From, `update-meta refines` refused; 0.150 (2026-12-21), the block diagram drawn and edited (`EDIT-ARCH-38`, stage 8h1), `new-architecture ... scheme=block` (`EDIT-ARCH-43`); 0.149 (2026-12-21), the block diagram and the circuit specified (`EDIT-ARCH-38..43`, stage 8h), the views of stage 8e withdrawn (`EDIT-ARCH-35..37`); 0.148 (2026-12-21), the names of the programs implemented (`EDIT-DATA-17`, `EDIT-PROJ-19`, stage 8g): the fixes named by their name; 0.147 (2026-12-20), the names of the programs specified (`EDIT-DATA-17`, `EDIT-PROJ-19`, stage 8g): the rows In the programs of the table bound by one cell, the constants of the data written before an action of a platform plugin and kept in the program, PROG-6 of a name declared nowhere, DATA-2 of a lowercase constant, the fixes of the findings in the Diagnostics; 0.146 (2026-12-20), the Interface dock and the aliases implemented (`EDIT-PROJ-16..18`, stage 8f): a note at the pointer in place of the status bar, a double click of a read-only tab shows the uses; the Panels toolbar (`EDIT-UI-9`) marked open, never built; 0.145 (2026-12-20), the Interface dock, the events and the methods of a program with its aliases, specified (`EDIT-PROJ-16..18`, stage 8f, its place in `EDIT-UI-6`, `EDIT-UI-9`); 0.144 (2026-12-20), new text scrolls a plugin output to its tail (`EDIT-PLUG-17`); 0.143 (2026-12-20), the Devices and the Circuit view of an architecture implemented (`EDIT-ARCH-35..37`, stage 8e), Delete of an item of the tree the view hides; 0.142 (2026-12-20), the components of a board and the ports on its pins implemented (`EDIT-ARCH-32..34`, `EDIT-PROJ-15`, stage 8d); 0.141 (2026-12-20), the Devices and the Circuit view of an architecture (`EDIT-ARCH-35..37`), a port and a device on one pin a warning (`EDIT-ARCH-34`), stage 8e; 0.140 (2026-12-20), a junction of two wires removed by a double click, the icon of a junction (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.139 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-33`, `34`, `EDIT-PROJ-15`); 0.138 (2026-12-20), the boards of New Project and New Architecture limited to the one of the platform chosen (`EDIT-PROJ-4`, `EDIT-ARCH-1`); 0.137 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`, with `EDIT-PROJ-7`, `13` and `EDIT-ARCH-17`); 0.136 (2026-12-20), the same specified; 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
+**Document version:** 0.170 (2027-01-01), the plugins as tools of the assistant (`EDIT-PLUG-72`) and the MCP server (`EDIT-LLM-27`, stage 6); 0.169 (2027-01-01), the context of the plugins and the session protocol 3 (`EDIT-PLUG-70`, `71`, stage 5); 0.168 (2027-01-01), the edits of the assistant and the project context implemented (`EDIT-LLM-6`, `7`, `14..20`, stages 3 and 4); 0.167 (2027-01-01), the server log of the assistant (`EDIT-LLM-26`); 0.166 (2026-12-31), the Assistant dock, the constructed context, the client and the summary implemented (`EDIT-LLM-3..5`, `8..13`, `22..24`, stage 2); 0.165 (2026-12-31), the model profiles and the `llm` block of a plugin implemented (`EDIT-LLM-1`, `2`, `21`, `25`, stage 1); 0.164 (2026-12-31), the summary of a long dialog (`EDIT-LLM-24`); 0.163 (2026-12-31), the language of the instructions of the assistant (`EDIT-LLM-23`); 0.162 (2026-12-31), the language model assistant specified (`EDIT-LLM-1..22`, §4.25); 0.161 (2026-12-28), the calibration implemented (`EDIT-DATA-18..20`, stage 9); 0.160 (2026-12-28), the same specified; 0.159 (2026-12-28), an event of a pin that is a port of the board is not raised (`EDIT-PROJ-13`); 0.158 (2026-12-25), the touch input, the tone and the servo of a pin, a limit several uses share (`EDIT-ARCH-34`); 0.157 (2026-12-25), a diagram with a `do` activity or several regions of a state refused with a clear message (`EDIT-IO-10`); 0.156 (2026-12-25), a drag never reparents an element into its own subtree: the drop target skips the dragged element and its descendants, so a drag over the element's own child resolves to the enclosing collection and the overlapped siblings are cleared, never left overlapping (`EDIT-NODE-6`); 0.155 (2026-12-23), the interactive grow walks the whole ancestor chain, not only the immediate parent, so resizing or moving a deeply nested child grows every container it spills out of and a reopen reproduces the geometry (`EDIT-NODE-2`, `EDIT-NODE-17`); 0.154 (2026-12-22), reopening a document reproduces its geometry: the load-time containment measures a pseudostate by its stored point, not its drawn circle, so a machine with a pseudostate on its border no longer grows by the point radius on reopen (`EDIT-NODE-17`); 0.153 (2026-12-21), the block diagram the default implemented (`EDIT-ARCH-43`, stage 8h4): the implicit view, Create Architecture..., New Project and the Scheme box of New Architecture..., Sync Configuration... reading the block diagram with the active level of the circuit refining it; 0.152 (2026-12-21), Sync Schemes..., Create Circuit... and Create Block Diagram... implemented (`EDIT-ARCH-41`, `42`, stage 8h3): the rows of a read-only tab refused, the pin of a device on any port its block variant leaves out (`EDIT-ARCH-40`), a new block at the nearest free place of the grid; 0.151 (2026-12-21), a circuit refining its block diagram implemented (`EDIT-ARCH-39`, `40`, stage 8h2): the row Drawn From, `update-meta refines` refused; 0.150 (2026-12-21), the block diagram drawn and edited (`EDIT-ARCH-38`, stage 8h1), `new-architecture ... scheme=block` (`EDIT-ARCH-43`); 0.149 (2026-12-21), the block diagram and the circuit specified (`EDIT-ARCH-38..43`, stage 8h), the views of stage 8e withdrawn (`EDIT-ARCH-35..37`); 0.148 (2026-12-21), the names of the programs implemented (`EDIT-DATA-17`, `EDIT-PROJ-19`, stage 8g): the fixes named by their name; 0.147 (2026-12-20), the names of the programs specified (`EDIT-DATA-17`, `EDIT-PROJ-19`, stage 8g): the rows In the programs of the table bound by one cell, the constants of the data written before an action of a platform plugin and kept in the program, PROG-6 of a name declared nowhere, DATA-2 of a lowercase constant, the fixes of the findings in the Diagnostics; 0.146 (2026-12-20), the Interface dock and the aliases implemented (`EDIT-PROJ-16..18`, stage 8f): a note at the pointer in place of the status bar, a double click of a read-only tab shows the uses; the Panels toolbar (`EDIT-UI-9`) marked open, never built; 0.145 (2026-12-20), the Interface dock, the events and the methods of a program with its aliases, specified (`EDIT-PROJ-16..18`, stage 8f, its place in `EDIT-UI-6`, `EDIT-UI-9`); 0.144 (2026-12-20), new text scrolls a plugin output to its tail (`EDIT-PLUG-17`); 0.143 (2026-12-20), the Devices and the Circuit view of an architecture implemented (`EDIT-ARCH-35..37`, stage 8e), Delete of an item of the tree the view hides; 0.142 (2026-12-20), the components of a board and the ports on its pins implemented (`EDIT-ARCH-32..34`, `EDIT-PROJ-15`, stage 8d); 0.141 (2026-12-20), the Devices and the Circuit view of an architecture (`EDIT-ARCH-35..37`), a port and a device on one pin a warning (`EDIT-ARCH-34`), stage 8e; 0.140 (2026-12-20), a junction of two wires removed by a double click, the icon of a junction (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.139 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-33`, `34`, `EDIT-PROJ-15`); 0.138 (2026-12-20), the boards of New Project and New Architecture limited to the one of the platform chosen (`EDIT-PROJ-4`, `EDIT-ARCH-1`); 0.137 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c, `EDIT-ARCH-32`, `EDIT-PROJ-15`, with `EDIT-PROJ-7`, `13` and `EDIT-ARCH-17`); 0.136 (2026-12-20), the same specified; 0.135 (2026-12-19), the modules as objects of hsm-to-c D38 (`clock.now()`), a part with no element (`software`, the timer) out of the implicit view and of PROG-4 (`EDIT-PROJ-13`, `EDIT-PROJ-3`); 0.134 (2026-12-19), PROG-3 an error, the events typed in listed in `events/` (`EDIT-PROJ-13`); 0.133 (2026-12-19), a raster export of a diagram too large to draw at full size scaled down uniformly to fit a bounded image so PNG export succeeds for any document, the vector formats kept exact (`EDIT-IO-2`, `EDIT-IO-6`); 0.132 (2026-12-19), a full-geometry architecture drawn at its stored sizes so the drawing reproduces across toolchains, the texts fitting in, with `normalize-geometry` to migrate a file (`EDIT-ARCH-31`); 0.131 (2026-12-18), the data updated from the ontology implemented (stage 8b, `EDIT-DATA-15`, `16`, DATA-16 to DATA-19 in `EDIT-DATA-1`, the mark and the bar of the Project dock in `EDIT-PROJ-2`); 0.130 (2026-12-18), the same specified; 0.129 (2026-12-18), a data description opens as its table from everywhere, a link of a Markdown tab included (`EDIT-DATA-9`); 0.128 (2026-12-18), the new documents on the main toolbar (`EDIT-UI-10`), the toolbars at the top
 in two rows, the plugin ones in the second (`EDIT-UI-11`, `EDIT-PLUG-6`), the Zoom toolbar always whole, in an
 architecture too (`EDIT-TOOL-7`); 0.127 (2026-12-18), Delete on only with something to delete (`EDIT-TOOL-19`), the
 metainformation never deleted (`EDIT-META-2`), the view tools on again after a tab of another kind (`EDIT-DOC-3`); 0.126 (2026-12-18), the black preview of the gestures of an architecture
@@ -940,7 +940,8 @@ the conditions of an action, `EDIT-PLUG-56..59` the modes of an action and the d
 (`docs/MODES.md`), `EDIT-PLUG-60` the languages a plugin brings, `EDIT-PLUG-61..64` the plugin
 runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS.md`),
 `EDIT-PLUG-65` the `open` result (0.94), `EDIT-PLUG-66` the machine parameter (0.95),
-`EDIT-PLUG-67` the platforms (0.110), `EDIT-PLUG-68` the sources of the recordings (0.115).
+`EDIT-PLUG-67` the platforms (0.110), `EDIT-PLUG-68` the sources of the recordings (0.115), `EDIT-PLUG-72` the tools of the assistant (0.170), `EDIT-PLUG-70`, `71` the context and
+the edits of a session (0.169).
 
 - `EDIT-PLUG-1` MUST [A]: the plugins are looked up in `--plugin-path` (which replaces the
   rest), `$CYBERIADA_PRO_PLUGIN_PATH`, the user folder (moved by `$CYBERIADA_PRO_DATA_HOME`,
@@ -1083,7 +1084,7 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   `state` message replaces only the fields it carries; the marks are repainted at most every
   `RUN_MARK_INTERVAL_MS` with the latest values and cleared when the session ends; an export
   draws none. *design*
-- `EDIT-PLUG-41` MUST [A]: a session locks its document: editing, undo and redo are refused,
+- `EDIT-PLUG-41` MUST [A]: a session without `edits` (`EDIT-PLUG-71`) locks its document: editing, undo and redo are refused,
   while selecting, zooming, scrolling, the structure tree and the read-only properties keep
   working. *design*
 - `EDIT-PLUG-42` MUST [A]: the session tab "<document> session" holds the event line, the
@@ -1248,6 +1249,20 @@ runs of the batch script, which the plugin polygon drives (`docs/POLYGON-PLUGINS
   machine of the element a script selected, else the first; `--plugin-param` gives the value
   as is. `machine` on a parameter of another type rejects the descriptor (`EDIT-PLUG-2`).
   *design*
+- `EDIT-PLUG-70` MUST [A]: an action with `context` opens its dialog before each run, with the documents it
+  gets: the one of the action, *Add Files...*, *From the Assistant* (the items of its dialog and the dialog),
+  *Take Out*, the files of the project; they go as the block `context` of `request.json`, copies in the run
+  dir with the edits not saved, of a state machine diagram its CyberiadaML-Text too. In batch
+  `--plugin-context`. *design*
+- `EDIT-PLUG-71` MUST [A]: a session action of protocol 3 with `context` reads and checks the documents of its
+  context by `context/*` and `document/*`, and nothing else; one with `edits` changes them by `document/edit`
+  as the assistant does (`EDIT-LLM-14..20`), and its document is not locked. The user chooses whether the edits
+  wait, are made at once or are not allowed; a waiting one is a question with Show Diff, Apply and Reject, the
+  reply its decision. In batch `--plugin-edits` and the session verbs `apply` and `reject`. *design*
+- `EDIT-PLUG-72` MUST [A]: a one-shot action with `tool` and the result `log` or `diagnostics` is a tool of the assistant
+  once the user allows its plugin in the Plugin Manager, not allowed at first. The model gives the document and the
+  parameters but no secret, file or folder; the run changes nothing, Stop cancels it. `tool` on another action
+  rejects the descriptor. In batch `assistant plugins on`. *design*
 
 ### 4.13 Interface language and preferences — UI
 
@@ -3208,7 +3223,8 @@ is `docs/ARCH.md`. Specified in 0.98, the table and the plots in 0.115. Implemen
 
 The dialog with a language model and what the plugins share of it (`docs/ASSISTANT.md`). Specified in
 0.162; stage 1 implemented: `EDIT-LLM-1`, `2`, `21` (the settings) and `25`; stage 2: `3..5`, `8..13` and
-`22..24`, for the mode Ask over a constructed context.
+`22..24`; stages 3 and 4: `6`, `7`, `14..20`;
+stage 5: the context of `21`.
 
 - `EDIT-LLM-1` MUST [A]: Preferences > Models keeps the profiles of the model servers per user: the
   name, the protocol (`chat-completions`, `messages`), the URL, the model, the key as `env:NAME` or
@@ -3227,10 +3243,10 @@ The dialog with a language model and what the plugins share of it (`docs/ASSISTA
   nothing else. A new dialog has the active document. The selection comes with its document; a tab without a
   file leaves the dialog when it is closed. *design*
 - `EDIT-LLM-6` MUST [A]: a project context starts with `CYBERIADA.md`, the list of its files and the
-  active document; the model reads any file of the project and none outside it, by a link neither.
-  *design*
+  active document; the model reads any file `CYBERIADA.md` lists, the programs its architectures run too, and
+  none outside the work tree, by a link neither. *design*
 - `EDIT-LLM-7` SHOULD [A]: Extend to Project makes a constructed context a project one, the messages
-  kept. *design*
+  kept. The button is seen while a document of the dialog is in a project. *design*
 - `EDIT-LLM-8` MUST [A]: a request takes the current text of each item, the unsaved edits included; a
   changed item replaces its older text. *design*
 - `EDIT-LLM-9` MUST [A]: every part of a request - the instructions, the items, the reads and the edits
@@ -3240,11 +3256,13 @@ The dialog with a language model and what the plugins share of it (`docs/ASSISTA
 - `EDIT-LLM-11` MUST [U]: a state machine diagram is sent in CyberiadaML-Text, with no identifiers and no
   geometry. *TEXT-notation.md*
 - `EDIT-LLM-12` MUST [A]: an answer is shown as it comes; Stop ends the request and keeps what came.
-  A message ends at the limit of the requests of the profile with a note. *design*
+  A message ends at the limit of the requests of the profile with a note; Send Again goes on from the calls
+  done, repeating none. *design*
 - `EDIT-LLM-13` MUST [C]: a failed request - no server, no TLS, a refused key, a broken answer - is
   told in the dialog and changes no document. *design*
 - `EDIT-LLM-14` MUST [A]: the operations of one edit are applied all or none; a refused one names its
-  number, the reason and the nearest names. *design*
+  number, the reason and the nearest names. The answer to a done one tells the lines changed and the new findings
+  of Check. *design*
 - `EDIT-LLM-15` MUST [I]: an applied edit is one undo step, and undo returns the document exactly.
   *design*
 - `EDIT-LLM-16` MUST [U]: an edit obeys the rules of the editor (`EDIT-STRUCT`, `EDIT-SEM`) as the edits
@@ -3252,9 +3270,12 @@ The dialog with a language model and what the plugins share of it (`docs/ASSISTA
 - `EDIT-LLM-17` MUST [I]: an edit places the elements it made and moves no other, but for the growth of
   a container (`EDIT-NODE-2`). *design*
 - `EDIT-LLM-18` MUST [A]: an edit of a revision that is not the current one is refused, a proposal of it
-  is outdated; the document is not locked by a dialog. *design*
+  is outdated until undo brings the revision back; the document is not locked by a dialog. A move on the canvas
+  does not change the revision. *design*
 - `EDIT-LLM-19` MUST [A]: in the mode Ask the model cannot edit; in Review, the default, an edit waits
-  for Apply or Reject and is shown by the diagram diff; in Direct it is applied at once. *design*
+  for Apply or Reject and is shown by the diff tab of its kind; a later one of the document replaces it; in
+  Direct it is applied at once and its elements are selected. An edit of a file not open opens its tab, and saves
+  nothing. *design*
 - `EDIT-LLM-20` MUST [A]: a read-only document and one locked by a plugin refuse the edits. *design*
 - `EDIT-LLM-21` MUST [A]: the `llm` block of a plugin fills its parameters from the profile chosen, and
   `request.json` carries the settings and the context (`PLUGIN-API.md`, The model and the context). The
@@ -3277,6 +3298,10 @@ The dialog with a language model and what the plugins share of it (`docs/ASSISTA
   link, of the dialog by the menu, as a read-only text tab. The key is masked, the data of a picture is told by
   its size. It is in memory only, until another dialog is opened. An answer that has not begun is told as
   waited for; the totals tell the requests whose tokens are not known. *design*
+- `EDIT-LLM-27` MUST [A]: `--mcp` with documents, a `CYBERIADA.md` or its folder serves the tools of the assistant over
+  the standard streams by the Model Context Protocol, without a window: reading ones, and `edit` with `--mcp-edits`,
+  written to the file at once, the view stored in it kept. Nothing out of the scope is given; stdout has the messages
+  only. *design*
 - `EDIT-LLM-25` SHOULD [A]: the first profile is made from the values of a plugin with the `llm` block that
   has a server and a model, one with values set by the user first; once the profiles were stored, an
   empty list stays empty. *design*

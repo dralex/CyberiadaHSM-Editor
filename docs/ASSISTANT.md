@@ -1,6 +1,6 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
+**Document version:** 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
 context, the summary; 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
 TLS on Windows; 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified
 
@@ -56,12 +56,15 @@ itself.
 | Items at the start | chosen by the user; by default the active tab | `CYBERIADA.md`, the list of its files by role, the active tab |
 | Added later | by the user | by the user and by the reads of the model |
 | Scope | the items | the files of the project, the platform, the findings of Check |
-| May edit | the documents among the items | the open documents of the project |
+| May edit | the documents among the items | the files of the project, opened in a tab by the edit |
 | Outside a project | yes | no |
 
 * The constructed context is the base; the project one adds the automatic items and the scope.
 * *Extend to Project* widens the context and keeps the messages. There is no way back: the model has
   read the rest already.
+* The files of a project are those its `CYBERIADA.md` lists by role and the programs its architectures run,
+  inside the work tree; a link out of it is not followed. Other files of the folder are not in the scope.
+* The item `project` is this list, live as the others. The model reads a file of it by `read`, unopened.
 * An item is a file, a tab not saved yet, the selection, a picture, a finding of Check or an earlier
   dialog.
 * An item is **live**: each request takes the current text, the unsaved edits included.
@@ -93,8 +96,10 @@ text sent.
 | Assistant:                                                 |
 |   [+] read: platform events      0.6k                      |
 |   The doors close after 5 s, so I propose ...              |
-|   [-] edit lift.graphml: +1 transition, 1 action changed   |
-|       | new-transition DoorsOpen timer1.TIMEOUT -> Idle    |
+|   [-] edit lift.graphml: new-transition    proposed        |
+|       | Proposed: it waits for the user ...                |
+|       | +     TIMEOUT -> Idle / close_doors()              |
+|       | {"op":"new-transition","source":"DoorsOpen", ...}  |
 |       [Show Diff]  [Apply]  [Reject]                       |
 |------------------------------------------------------------|
 | Next request: 3 parts, about 4.1k           [Show Request] |
@@ -109,9 +114,12 @@ text sent.
 * *Show Request* opens the next request as a read-only text tab, without the key.
 * The context menu of a block takes it out of the later requests.
 
-*New*: About This Document, About the Selection, With Files..., and with stage 4 About the Project. The list of
-the modes comes with stage 3, *Extend to Project* with stage 4: until then every dialog is an Ask about a
-constructed context.
+*New*: About This Document, About the Selection, About the Project, With Files... *Extend to Project* is seen
+while a document of the dialog is in a project and the dialog is not.
+
+* An open proposal is open at first, every other block closed. Its state is *proposed*, *applied*, *rejected*,
+  *replaced* by a later edit of the document, or *outdated*.
+* The answers of one message, one a request, are drawn as one.
 
 * The dock is one for the window and stays when the tabs change; it is closed until it is opened first, and the
   first dialog starts then, about the active document. It stands at the right in a column of its own.
@@ -253,7 +261,7 @@ certificates are those of the system).
 
 ## The edits
 
-The tool `edit` takes a document, the revision it was read at and a list of operations. They are
+The code is `DocumentOperations`: no GUI, a class of operations for a kind of documents. The tool `edit` takes a document, the revision it was read at and a list of operations. They are
 applied to a copy, all or none.
 
 ```
@@ -272,7 +280,7 @@ applied to a copy, all or none.
 
 | Operation | Fields |
 |---|---|
-| `new-state`, `new-pseudostate`, `new-comment`, `new-machine` | parent, kind, name, text, on |
+| `new-state`, `new-pseudostate`, `new-comment`, `new-machine` | parent, kind, name, text, on; entry, exit, of (a submachine) of a state |
 | `new-transition` | source, target, event, guard, flag, action |
 | `set-transition` | transition; the fields to change, source and target included |
 | `set-behaviour`, `delete-behaviour` | element, `entry`, `exit` or event and guard; action |
@@ -284,12 +292,18 @@ applied to a copy, all or none.
   them asked for in a fenced block.
 * An element is named by its full address of `TEXT-notation.md` (`Lift::Moving::Up`; the machine left
   out when the document has one), a transition by its reference. The names are those of the document as
-  read, then those the call itself made. No identifiers.
+  read, then those the call itself made: by their path, or by a label (`"as": "x"`, then `$x`). No identifiers.
+  The quotes and the outer part of a path may be left out where one element only fits.
+* The revision is a hash of the text the model read, an attribute of its `<item>`. The view state and the places
+  are not in the text, so a move on the canvas outdates nothing.
 * No coordinates: the new elements are placed by the geometry update of `libcyberiadaml`, the others
   stay. A document without geometry stays without it.
 * The operations go through the functions of the model the batch verbs use, so the rules of the
   editor (`EDIT-SEM`, `EDIT-STRUCT`) refuse what they refuse a user.
-* A failure tells the operation, the reason and the nearest names.
+* A failure tells the operation, the reason and the nearest names. A done edit tells the lines changed and the
+  findings of Check that were not there before it.
+* A proposal keeps its operations, not its result: Apply runs them on the document as it is then, so it works from
+  History too. One proposal of a document is open at a time.
 
 | Mode | An edit |
 |---|---|
@@ -307,11 +321,63 @@ applied to a copy, all or none.
 |---|---|---|
 | `read` | an item or a file of the scope, with its revision | both |
 | `list` | the files of the project by role | project |
-| `interface` | the events and the methods of the program (`ProgramInterface`) | both, with a platform |
+| `interface` | the events and the methods of the program (`ProgramInterface`) | both; refused without a platform |
 | `check` | the findings of F7 for a document | both |
 | `edit` | the operations above | both, not in Ask |
+| `<plugin>-<action>` | the output or the findings of an action of an allowed plugin | both |
 
-No tool runs a program, uses git or the network, deletes or saves a file.
+No tool of the editor runs a program, uses git or the network, deletes or saves a file. The answers of the tools are in English
+whatever the language of the instructions: a model reads them, the user sees them in the blocks.
+
+```
+ user ---> request ---> answer with calls ---> the tools run ---> request with their results ---> ... ---> answer
+                |                                                      |
+                +---- the limit of the profile, requests per message --+--> a note and [Send Again], which goes on
+```
+
+* A server that refuses the tools gets the calls asked for as ```` ```tool ```` blocks (the section Calls of the
+  instructions); this is found out by its refusal and kept while the profile stays.
+* What a model thought before its calls is sent back to the same server and model only: some require it.
+* A document read again replaces its older reading in the request, as an item does.
+
+### The plugins as tools
+
+An action with `tool` in `plugin.json`, its description for a model, is a tool once the user has checked *The
+assistant may run it* of its plugin in the Plugin Manager (not checked at first; a plugin is a program with the
+rights of the user).
+
+* It only reads: one-shot, the result `log` or `diagnostics`, without `save`, `cwd` and `meta`. What it finds the
+  model changes by `edit`.
+* The model gives `document` and the parameters of the types string, text, int, double, bool and enum. The secrets,
+  the files and the folders are the user's: the stored values are taken, and a required one without a value
+  refuses the call.
+* The calls of an answer go one after another, as a document has one run at a time. Stop cancels the run and leaves
+  the calls after it.
+* A document that is not open is opened in a tab, as for an edit.
+
+### The MCP server
+
+```
+ another agent <--- stdin, stdout: a JSON-RPC message a line ---> CyberiadaPro --mcp <scope>
+                                                                    McpServer ---> AssistantTools ---> files
+```
+
+`CyberiadaPro --mcp [--mcp-edits] <files...>`, or the `CYBERIADA.md` of a project or its folder, gives the tools
+above to a program that speaks the [Model Context Protocol](https://modelcontextprotocol.io/specification). It
+opens no window, asks nothing and ends with its stdin. A client starts it by its settings:
+
+```json
+{"mcpServers": {"cyberiada": {"command": "CyberiadaPro", "args": ["--mcp", "/home/me/box/CYBERIADA.md"]}}}
+```
+
+* The scope is that of a dialog: the documents given or the files of the project.
+* `read`, `check`, `interface`, `list`; `edit` with `--mcp-edits` only, written to the file at once: there is nobody to
+  review it here, the client asks its own user. The file of the disk is the document, a tab of an editor open beside
+  tells of the change as of any other.
+* The plugins are not given: a client runs programs by its own means.
+* The revision 2026-07-28 (each request with its version, `server/discover`), and those with `initialize`:
+  2025-11-25, 2025-06-18, 2024-11-05.
+* `instructions` of the server are ours, with the section Server in place of the role.
 
 ## Trust
 
@@ -328,31 +394,34 @@ No tool runs a program, uses git or the network, deletes or saves a file.
 |---|---|---|
 | the profile | the `llm` block of `plugin.json` fills the parameters of the plugin | the same |
 | the settings, the context | `request.json` | `request.json`; `context/list`, `context/read` |
-| the edits | the result, as now | `document/edit`, `document/check` |
+| the edits | the result, as now | `document/edit`, `document/check`, `document/interface` |
 
-A session with `document/edit` does not lock its document. `llm/complete`, a request sent by the editor
+`PluginContext` answers them by the tools of the assistant. A session action declares its `edits`; it does not
+lock its document, and the user chooses the mode in its dialog. `llm/complete`, a request sent by the editor
 for a plugin without a client, is left for later: the plugins get the key.
 
 ## Batch mode and tests
 
 | Verb | |
 |---|---|
-| `assistant new [files <file>...\|selection\|project]` | a new dialog; `project` with stage 4 |
+| `assistant new [files <file>...\|selection\|project]` | a new dialog |
 | `assistant ask <text>` | sends a message and waits for the end |
-| `assistant mode ask\|review\|direct` | stage 3 |
-| `assistant add\|remove <file>`, `assistant extend` | the context; `extend` with stage 4 |
-| `assistant apply\|reject` | the open proposal, stage 3 |
+| `assistant mode ask\|review\|direct` | what the model may do |
+| `assistant plugins on\|off` | the actions with `tool` of all the plugins found; off at first |
+| `assistant add\|remove <file>`, `assistant extend` | the context |
+| `assistant apply\|reject` | the last open proposal |
 | `assistant summarize` | makes the summary and uses it |
 
 * `--llm-profile <file>`: a profile as JSON, its fields those of the `llm` block of `request.json` with
   `name` and `key`; without it the assistant sends nothing, a plugin uses its own values. The profiles of the
   user are not read.
 * `--dump-assistant`: the context, the messages, the blocks with their texts (the instructions by name), the
-  totals; later the tool calls and the proposals.
+  totals, the calls with their answers and states.
 * `--dump-server-log`: the server log without the times; the answers of `replay` in it are those of the file.
 * The batch mode keeps no dialog and asks for no permission: the profile is given for the run.
 * The protocol `replay` answers from a file, the `url` of the profile: a JSON list, an item per request, a string
-  or `{"text", "error", "too_long", "truncated", "input", "output"}`. The tests need no server and no key. The client itself is tested against a server on localhost.
+  or `{"text", "calls", "error", "too_long", "truncated", "input", "output"}`, a call being
+  `{"name", "arguments"}`. The tests need no server and no key. The client itself is tested against a server on localhost.
 
 ## Code layout
 
@@ -365,9 +434,10 @@ for a plugin without a client, is left for later: the plugins get the key.
 | `assistant_tools.*`, `document_operations.*` | the tools; the operations |
 | `assistant_dialog.*`, `assistant_loop.*` | the dialog and its file; the loop |
 | `assistant_view.*`, `dialogs/assistant_history_dialog.*`, `smeditor_window_assistant.cpp` | the dock; History; the window |
+| `mcp_server.*`, `batch_mcp.*` | the MCP protocol; the mode `--mcp` |
 | `batch_assistant.*` | the verbs, the dump |
 
-All but the page and the last two rows are free of the GUI. The writer of CyberiadaML-Text is a module of
+All but the page, the dock, the window and the batch files are free of the GUI. The writer of CyberiadaML-Text is a module of
 `libcyberiadaml` (`cyb_text.c`), wrapped by `libcyberiadamlpp`:
 
 ```c
@@ -383,11 +453,11 @@ Both are experimental until the notation is approved; the reader comes later.
 | Stage | |
 |---|---|
 | 1, done | the profiles, the `llm` block; `cybersphere-hsm-maker` (its descriptor only) and `cybersphere-agents` (its model is `provider:name`, so it learns to take a URL) moved to them |
-| 2 | the writer in `libcyberiadaml`, the client, the dock, the constructed context, the mode Ask, the summary, OpenSSL 3.5 in the MXE image: done |
-| 3 | the operations of the state machine diagrams, Review and Direct |
-| 4 | the project context |
-| 5 | session protocol 3: the context and the edits for the plugins |
-| 6 | the edits of the architectures, the data and the texts; the plugins as tools; MCP |
+| 2, done | the writer in `libcyberiadaml`, the client, the dock, the constructed context, the mode Ask, the summary, OpenSSL 3.5 in the MXE image |
+| 3, done | the operations of the state machine diagrams, Review and Direct |
+| 4, done | the project context |
+| 5, done | session protocol 3: the context and the edits for the plugins |
+| 6, done | the edits of the architectures, the data and the texts; the plugins as tools; MCP |
 
 `cybersphere-hsm-maker` moves to CyberiadaML-Text on its own, any time after stage 2.
 
@@ -416,3 +486,20 @@ Both are experimental until the notation is approved; the reader comes later.
 * A long dialog is summarized, explicitly: asked by the user, seen and editable before it is used.
 * OpenSSL on Windows, not the TLS of the system: Windows 7 has no TLS 1.3 there. The MSVC build gets it from
   vcpkg.
+
+## Decisions of 0.7
+
+* A proposal is its operations with a revision, not a stored document: the places the user moved the elements to
+  meanwhile are kept.
+* The scope of a project is what `CYBERIADA.md` lists, not its folder: the user sees the whole of it in one block.
+* An edit of a file that is not open opens it in a tab, not saved. The spec before allowed the open ones only; the
+  user decides by Apply anyway, and in Direct sees the tab.
+* The tools are offered in the mode Ask too, but for `edit`.
+
+## Decisions of 0.9
+
+* The plugins as tools only read. A plugin that changes the document locks it and brings its own window of the
+  result; the edits of a model go one way, by `edit` with its review.
+* The permission is of a plugin, not of a run: a question at each call would be answered without reading.
+* The MCP server is a run of its own, not a port of the open editor: no address to guard, and the agent works on
+  files as on the rest of its project.

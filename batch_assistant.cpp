@@ -22,6 +22,7 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QEventLoop>
+#include <QFileInfo>
 #include <QRegularExpression>
 #include <QStringList>
 
@@ -53,11 +54,12 @@ bool runAssistantVerb(CyberiadaSMEditorWindow* win, const QString& line, QString
 	const QStringList args = tokens.mid(2);
 	AssistantLoop* loop = win->assistant();
 	if (verb == "new") {
-		// assistant new [files <file>... | selection]: the active document without them
+		// assistant new [files <file>... | selection | project]: the active document without them
 		const bool files = args.value(0) == "files" && args.size() > 1;
 		const bool selection = args.value(0) == "selection" && args.size() == 1;
+		if (args.value(0) == "project" && args.size() == 1) return win->newProjectAssistant(error);
 		if (!args.isEmpty() && !files && !selection) {
-			*error = "assistant new takes files <file>... or selection";
+			*error = "assistant new takes files <file>..., selection or project";
 			return false;
 		}
 		return win->newAssistant(files ? args.mid(1) : QStringList(), selection, error);
@@ -69,8 +71,41 @@ bool runAssistantVerb(CyberiadaSMEditorWindow* win, const QString& line, QString
 		}
 		return verb == "add" ? win->addToAssistant(args.first(), error) : win->removeFromAssistant(args.first(), error);
 	}
+	if (verb == "mode") {
+		const int mode = AssistantDialog::modeNames().indexOf(args.value(0));
+		if (mode < 0 || args.size() != 1) {
+			*error = "assistant mode takes " + AssistantDialog::modeNames().join(", ");
+			return false;
+		}
+		win->startAssistant();
+		loop->setMode(AssistantDialog::Mode(mode));
+		return true;
+	}
+	if (verb == "plugins") {
+		if (args.size() != 1 || (args.first() != "on" && args.first() != "off")) {
+			*error = "assistant plugins takes on or off";
+			return false;
+		}
+		win->allowPluginTools(args.first() == "on");
+		return true;
+	}
+	if (verb == "extend" || verb == "apply" || verb == "reject") {
+		if (!args.isEmpty()) {
+			*error = QString("assistant %1 takes no argument").arg(verb);
+			return false;
+		}
+		if (verb == "extend") return win->extendAssistant(error);
+		int message = 0, call = 0;
+		if (!loop->dialog().openCall(&message, &call)) {
+			*error = "there is no proposal";
+			return false;
+		}
+		if (verb == "apply") return loop->applyEdit(message, call, error);
+		loop->rejectEdit(message, call);
+		return true;
+	}
 	if (verb != "ask" && verb != "summarize") {
-		*error = "assistant needs new, ask, add, remove or summarize";
+		*error = "assistant needs new, ask, mode, plugins, apply, reject, add, remove, extend or summarize";
 		return false;
 	}
 	if (!win->updateAssistantProfile()) {
@@ -104,6 +139,8 @@ void dumpAssistant(CyberiadaSMEditorWindow* win, std::ostream& os)
 	const QList<AssistantItem> context = d.context();
 	for (const AssistantItem& i: context) os << "item " << i.title.toStdString() << std::endl;
 	if (!d.language.isEmpty()) os << "language " << d.language.toStdString() << std::endl;
+	os << "mode " << AssistantDialog::modeNames().at(d.mode).toStdString() << std::endl;
+	if (!d.project.isEmpty()) os << "project " << QFileInfo(d.project).fileName().toStdString() << std::endl;
 	for (int i = 0; i < d.messages.size(); i++) {
 		const AssistantMessage& m = d.messages.at(i);
 		os << (m.kind == AssistantMessage::User ? "user" : m.kind == AssistantMessage::Answer ? "answer" : "summary");
@@ -118,6 +155,11 @@ void dumpAssistant(CyberiadaSMEditorWindow* win, std::ostream& os)
 			   << (d.isSent(i, b) ? "" : ", not sent") << std::endl;
 			// the instructions are a file of the editor: their name is enough
 			if (block.item && block.carries()) dumpText(block.text, "    ", os);
+		}
+		for (const AssistantCall& c: m.calls) {
+			os << "  call " << c.name.toStdString() << " " << c.title.toStdString() << ": "
+			   << (c.outdated ? "outdated" : AssistantCall::stateName(c.state).toStdString()) << std::endl;
+			dumpText(c.sentText(), "    ", os);
 		}
 	}
 	os << "requests " << d.requests << ", tokens in " << d.inputTokens << ", out " << d.outputTokens;

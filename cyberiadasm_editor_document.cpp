@@ -21,6 +21,7 @@
  *
  * ----------------------------------------------------------------------------- */
 
+#include <QApplication>
 #include <QFileInfo>
 #include <QScrollBar>
 
@@ -237,7 +238,8 @@ bool CyberiadaSMEditorDocument::save(QString* error)
     dropGitFact();
     try {
         m_scene->migrateLabelsToRect();                 // point labels become rects
-        m_model->setEditorView(m_view->viewState());   // persist the current view
+        // persist the current view; without a window it is not the user's (EDIT-LLM-27)
+        if (!qApp->property("keepView").toBool()) m_model->setEditorView(m_view->viewState());
         m_model->saveDocument();
     } catch (const Cyberiada::Exception& e) {
         if (error) *error = QString(e.str().c_str());

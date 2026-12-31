@@ -70,6 +70,8 @@ public:
     PluginValues values() const;
     // the editor widget of a parameter (the tests address it)
     QWidget*     editor(const QString& parameterId) const { return editors.value(parameterId); }
+    // the documents of the run, above the buttons (EDIT-PLUG-70)
+    void         addContext(QWidget* box);
     QPushButton* acceptButton() const { return runButton; }
     QComboBox*   modelBox() const { return modelCombo; }
     // the profile chosen, empty for the default

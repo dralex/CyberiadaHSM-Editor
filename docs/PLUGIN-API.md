@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.28 (2026-12-31), `context_size` in the `llm` block of `request.json`; 0.27 (2026-12-31), the model profiles and `llm` implemented, `--llm-profile`; 0.26 (2026-12-31), the model and the context specified, not implemented; 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+**Document version:** 0.30 (2027-01-01), `tool`; 0.29 (2027-01-01), the context of an action implemented, `edits` of a session and the session protocol 3; 0.28 (2026-12-31), `context_size` in the `llm` block of `request.json`; 0.27 (2026-12-31), the model profiles and `llm` implemented, `--llm-profile`; 0.26 (2026-12-31), the model and the context specified, not implemented; 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
 session protocol 2 (`line`); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
@@ -110,6 +110,7 @@ output" tab of the plugin dock.
 | `session` | no | the session actions (see Sessions); an editor before the sessions ignores it |
 | `languages` | no | the language files the plugin brings (see Languages) |
 | `llm` | no | the parameters a model profile of the editor fills (see The model and the context) |
+| `tool` | — | what the action does, told to a language model: the assistant may run the action once the user allows it in the Plugin Manager. Results `log` and `diagnostics` only, without `save`, `cwd` and `meta`; the model gives the parameters by their `label` and `description`, but not those of the types `secret`, `file` and `dir` |
 | `platforms` | no | the folders of platform descriptions the plugin brings (see Platforms) |
 
 An action:
@@ -129,6 +130,7 @@ An action:
 | `cwd` | `"run"` | the working directory: `run` (the run dir) or `document` (the document's directory; implies `save`) |
 | `toolbar` | `false` | put the action on the plugin toolbar |
 | `llm` | `true` | `false`: the action asks no model (see The model and the context) |
+| `context` | `false` | the user gives the action documents in its dialog (see The model and the context) |
 | `meta` | none | metainformation the action works with, e.g. `{"platformLanguage": "Python"}`; filled in when the document lacks it (see Metainformation) |
 | `icon` | the plugin icon | the action icon for the toolbar and the menu |
 | `description` | none | the tooltip |
@@ -410,9 +412,6 @@ hsm-to-python/
 
 ## The model and the context
 
-*The profiles, `llm` and its block of `request.json` are implemented in 0.27; the context and protocol 3 are
-not yet.*
-
 A plugin that asks a language model takes the server from the profiles of the editor (Preferences >
 Models) instead of its own settings, and may get the context the user has chosen. The `llm` block of
 `plugin.json` names the parameters a profile fills:
@@ -430,8 +429,9 @@ Models) instead of its own settings, and may get the context the user has chosen
 * An editor before 0.27 ignores the block, with a warning, and shows the parameters.
 * An action that asks no model has `"llm": false`: it gets none of these parameters, nor the key.
 
-An action with `"context": true` lets the user add files, pictures and dialogs in its dialog; one started
-from the Assistant gets the context of the dialog. Both are blocks of `request.json`:
+An action with `"context": true` always opens its dialog. There the user sees what it gets: the document of
+the action, the files added, the documents and the dialog of the Assistant taken by one button, the files of
+the project when the document is in one. The profile and the context are blocks of `request.json`:
 
 ```json
 "llm": { "profile": "deepseek", "protocol": "chat-completions",
@@ -454,19 +454,33 @@ from the Assistant gets the context of the dialog. Both are blocks of `request.j
 | Field | Meaning |
 |---|---|
 | `kind` | `constructed`: the items are all there is; `project`: `project` is its folder, its other files may be read |
-| `role` | `ontology`, `architecture`, `program`, `data`, `overview`, `file`, `picture` or `dialog` |
+| `role` | in a project its role in `CYBERIADA.md` (`project` for this file itself), else `architecture`, `program`, `file`; `picture`, `dialog`, `selection`, `finding` |
+| `name` | what the item is called: the path in the project, the file name, a title; no two documents have one |
 | `path` | the file on disk, empty for one not saved |
 | `file` | a copy in the run dir, the unsaved edits included |
 | `text` | of a state machine diagram: the same in CyberiadaML-Text (`docs/TEXT-notation.md` of `cyberiadaml-compat-tests`) |
 
-The key is never in `request.json`. A session of protocol 3 also asks the editor:
+The key is never in `request.json`. A session action with `"context": true` in a block of the version 3 also
+asks the editor:
 
 | Method | Params | Reply |
 |---|---|---|
-| `context/list` | | the items and, of a project, its files |
-| `context/read` | `{path}` | `{text, revision}`; an error outside the context |
-| `document/edit` | `{path, revision, operations}` | `{revision}`, or an error naming the operation; the user may have to apply it first |
-| `document/check` | `{path}` | the findings, as in the diagnostics file |
+| `context/list` | | `{kind, project, items: [{role, name, path}]}`; of a project also `files: [{role, name, path, description}]`, every file it lists |
+| `context/read` | `{path}` | `{kind, text, revision}` as it is now, the edits not saved included; `kind` is `diagram` (in CyberiadaML-Text), `architecture` or `text` |
+| `document/check` | `{path}` | `{findings}`, the array of the diagnostics file; a finding of another file has its `path` |
+| `document/interface` | `{path}` | `{text}`: the events and the methods of a state machine diagram on its platform |
+| `document/edit` | `{path, revision, operations}` | `{revision, text}`: the new revision, the lines changed and the new problems |
+
+* `path` is a path or a name of `context/list`; what is not in the context is the error -32602.
+* `document/edit` needs `"edits": true` of the action; without it the method is unknown (-32601).
+  * The user chooses in the dialog: the edits wait, are made at once, or are not allowed.
+  * A waiting one is shown as a question with *Show Diff*, *Apply* and *Reject*; the reply comes with the
+    decision, so send it as a request and go on reading. A later edit of the same document takes its place.
+  * All operations are made or none. -32000 tells the operation and the reason; so is an edit of an older
+    revision refused: read the document again. -32001: the user rejected it, another edit replaced it, or the
+    session is stopped.
+  * Each edit is one step of undo; nothing is saved.
+* A session with `edits` leaves its document to the user, so read before each edit.
 
 The operations are those of `docs/ASSISTANT.md`, The edits.
 
@@ -710,6 +724,8 @@ CyberiadaPro --batch --plugin-path . --run-plugin hsm-maker:draw \
 | `--run-plugin <id>[:<action>]` | run the action; `:<action>` may be omitted when the plugin has one |
 | `--plugin-param <name>=<value>` | a parameter value, repeatable; `<name>=@<file>` reads it from a file, `@@` stands for a leading `@`; a bool is `true` or `false`; a secret takes `env:NAME` or `file:PATH` |
 | `--llm-profile <file>` | a model profile for the parameters of the `llm` block: a JSON object with `url`, `model` and optional `name`, `protocol`, `key` (`env:NAME` or `file:PATH`), `max_tokens`, `timeout`, `requests`, `effort`, `pictures`; a `--plugin-param` goes before it. Without it the plugin uses its own values |
+| `--plugin-context <file>` | a document for an action with a `context`, repeated; `project` is the project of the document; without it the document of the action |
+| `--plugin-edits <mode>` | the edits of a session: `ask`, not allowed; `review`, the default: the verbs `apply` and `reject` of the session script; `direct`, made at once |
 | `--plugin-path <dir>` | look for plugins in `<dir>` only, repeatable; relative to the current directory; also in the GUI |
 | `--list-plugins` | print the plugins found, their state and why a plugin is disabled or rejected; needs no document |
 | `--dump-plugin` | print only the `== plugin` and `== diagnostics` sections |
@@ -820,8 +836,9 @@ stdin and stdout.
 
 | Field | Meaning |
 |---|---|
-| `session.version` | the session protocol, `1` or `2` (`line`); an editor that does not run this version leaves the session actions out and keeps the other actions. A plugin declaring `1` runs on every editor with sessions and sends `line` only when `initialize` gives `session` 2 |
+| `session.version` | the session protocol, `1`, `2` (`line`) or `3` (the context, `edits`); an editor that does not run this version leaves the session actions out and keeps the other actions. A plugin declaring `1` runs on every editor with sessions and sends `line` only when `initialize` gives `session` 2 |
 | `session.actions` | the session actions, with the fields of an action except `timeout` and `load`; `result` is `log` (the default), `diagnostics` or `files`, taken when the session ends |
+| `edits` | in a session action with `context` of the version 3: `true`, it changes documents by `document/edit` (see The model and the context) |
 | `replaces` | in a session action: the ids of the one-shot actions it supersedes; an editor that runs the sessions hides them from the menu and the toolbar, an older editor shows them, and `--run-plugin` runs them by id everywhere |
 | `record` | in a session action: the session can be recorded by Project > Record Measurements... — `device`, it relays the lines of a board; `simulator`, it runs the program on this computer and takes a scenario as its stream (`stream`, `input`). The plugin brings the platform of the program (`platforms`) and sends the lines of the program as `line` |
 
@@ -837,7 +854,7 @@ stdin and stdout.
 
 * The parameters, the dialog, `save`, `meta`, the variables and `request.json` work as for
   any action. `${input}` is the document at the start, and the document stays locked
-  until the session ends.
+  until the session ends, unless the action has `edits`.
 
 ### The exchange
 
@@ -946,6 +963,7 @@ an agent, the fourth a bridge to a robot.
 | `log` | notification | `{text, level?}` | the output tab; `warning` and `error` in the error colour |
 | `ask` | request | `{text, choices?}` | shows the question; replies `{action: "accept", text}`, `{action: "decline"}` or `{action: "cancel"}` |
 | `diagnostics` | notification | the array of the diagnostics file | replaces the session's findings |
+| `context/*`, `document/*` | request | | the documents of the run, protocol 3 (see The model and the context) |
 | `line` | notification | `{text}` | a line the program printed (a board, a run), protocol 2: the output tab and a recording (`EDIT-DATA-4`); to an editor of protocol 1 send it as `log` |
 
 | `state` field | Meaning |

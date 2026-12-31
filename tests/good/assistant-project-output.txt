@@ -1,0 +1,278 @@
+== assistant
+item CYBERIADA.md
+item project
+item box.graphml
+language en
+mode review
+project box
+user
+  | what is it?
+  block Instructions: new
+  block CYBERIADA.md: new
+    | <item name="CYBERIADA.md" kind="text" revision="0edc63c2">
+    | # The box
+    | 
+    | * [The box on the Uno](box-arch.graphml "architecture") - a button, a lamp, a beeper, a display
+    | * [The program of the box](box.graphml "program") - lights the lamp on a click
+    | </item>
+  block project: new
+    | <item name="project" kind="project">
+    | project:
+    |   CYBERIADA.md - The box
+    | architecture:
+    |   box-arch.graphml - The box on the Uno, a button, a lamp, a beeper, a display
+    | program:
+    |   box.graphml - The program of the box, lights the lamp on a click
+    | </item>
+  block box.graphml: new
+    | <item name="box.graphml" kind="diagram" revision="8c49d5db">
+    | format: CyberiadaML-Text-0.1
+    | meta
+    |   standardVersion/ 1.0
+    |   name/ The box
+    |   platform/ ArduinoUno
+    |   platformLanguage/ C
+    | sm Box
+    |   component ok
+    |     type/ button
+    | 
+    |     name/ The OK button
+    | 
+    |     pin/ 7
+    |   component lamp
+    |     type/ led
+    | 
+    |     pin/ 2
+    |   component beeper
+    |     type/ speaker
+    | 
+    |     pin/ 3
+    |   component display
+    |     type/ lcd1602-i2c
+    |   component led13
+    |     type/ led
+    | 
+    |     activeLow/ 1
+    |   component timer
+    |     type/ timer
+    | 
+    |     tickMs/ 50
+    |   component blink
+    |     type/ countdown
+    |   component constants
+    |     type/ constants
+    | 
+    |     WAIT_MS/ 2000
+    |   initial -> Idle
+    |   state Idle
+    |     entry/
+    |       lamp.off();
+    |       display.print(0, "ready");
+    |     ok.CLICK -> Busy
+    |   state Busy
+    |     entry/
+    |       lamp.on();
+    |       hal_timer_start(WAIT_MS);
+    |     TIME_TICK / beeper.tone(500);
+    |     TIMER_ELAPSED -> Idle
+    | </item>
+answer
+  | 
+  call list : done
+    | project:
+    |   CYBERIADA.md - The box
+    | architecture:
+    |   box-arch.graphml - The box on the Uno, a button, a lamp, a beeper, a display
+    | program:
+    |   box.graphml - The program of the box, lights the lamp on a click
+  call read box-arch.graphml: done
+    | <item name="box-arch.graphml" kind="architecture" revision="e65a2a57">
+    | <?xml version="1.0" encoding="UTF-8"?>
+    | <graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+    |   <data key="gFormat">Cyberiada-GraphML-Architecture-1.0</data>
+    |   <key id="gFormat" for="graphml" attr.name="format" attr.type="string"/>
+    |   <key id="dName" for="graph" attr.name="name" attr.type="string"/>
+    |   <key id="dName" for="node" attr.name="name" attr.type="string"/>
+    |   <key id="dGeometry" for="graph" attr.name="geometry"/>
+    |   <key id="dGeometry" for="node" attr.name="geometry"/>
+    |   <key id="dGeometry" for="edge" attr.name="geometry"/>
+    |   <key id="dSourcePoint" for="edge" attr.name="sourcePoint"/>
+    |   <key id="dTargetPoint" for="edge" attr.name="targetPoint"/>
+    |   <key id="dLabelGeometry" for="edge" attr.name="labelGeometry"/>
+    |   <key id="dNote" for="node" attr.name="note" attr.type="string"/>
+    |   <key id="dVertex" for="node" attr.name="vertex" attr.type="string"/>
+    |   <key id="dData" for="node" attr.name="data" attr.type="string"/>
+    |   <key id="dData" for="edge" attr.name="data" attr.type="string"/>
+    |   <key id="dPivot" for="edge" attr.name="pivot" attr.type="string"/>
+    |   <key id="dChunk" for="edge" attr.name="chunk" attr.type="string"/>
+    |   <key id="dMarkup" for="node" attr.name="markup" attr.type="string"/>
+    |   <key id="dColor" for="node" attr.name="color" attr.type="string"/>
+    |   <key id="dColor" for="edge" attr.name="color" attr.type="string"/>
+    |   <graph id="G" edgedefault="directed">
+    |     <node id="nMeta">
+    |       <data key="dNote">formal</data>
+    |       <data key="dName">CGML_META</data>
+    |       <data key="dData">name/ The box
+    | 
+    | platform/ ArduinoUno
+    | 
+    | geometry/ short</data>
+    |     </node>
+    |     <node id="uno">
+    |       <data key="dName">uno</data>
+    |       <data key="dData">type/ arduino-uno-r3
+    | 
+    | run/ box.graphml
+    | 
+    | timer.tickMs/ 50
+    | 
+    | led13.type/ led
+    | 
+    | blink.type/ countdown</data>
+    |       <graph id="uno:" edgedefault="directed">
+    |         <node id="uno:D7">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">D7</data>
+    |         </node>
+    |         <node id="uno:D2">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">D2</data>
+    |         </node>
+    |         <node id="uno:D3">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">D3</data>
+    |         </node>
+    |         <node id="uno:A4">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">A4</data>
+    |         </node>
+    |         <node id="uno:A5">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">A5</data>
+    |         </node>
+    |       </graph>
+    |     </node>
+    |     <node id="ok">
+    |       <data key="dName">ok</data>
+    |       <data key="dData">type/ button
+    | 
+    | name/ The OK button</data>
+    |       <graph id="ok:" edgedefault="directed">
+    |         <node id="ok:1">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">1</data>
+    |         </node>
+    |         <node id="ok:2">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">2</data>
+    |         </node>
+    |       </graph>
+    |     </node>
+    |     <node id="lamp">
+    |       <data key="dName">lamp</data>
+    |       <data key="dData">type/ led</data>
+    |       <graph id="lamp:" edgedefault="directed">
+    |         <node id="lamp:anode">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">anode</data>
+    |         </node>
+    |         <node id="lamp:cathode">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">cathode</data>
+    |         </node>
+    |       </graph>
+    |     </node>
+    |     <node id="beeper">
+    |       <data key="dName">beeper</data>
+    |       <data key="dData">type/ speaker</data>
+    |       <graph id="beeper:" edgedefault="directed">
+    |         <node id="beeper:IN">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">IN</data>
+    |         </node>
+    |         <node id="beeper:VCC">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">VCC</data>
+    |         </node>
+    |         <node id="beeper:GND">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">GND</data>
+    |         </node>
+    |       </graph>
+    |     </node>
+    |     <node id="display">
+    |       <data key="dName">display</data>
+    |       <data key="dData">type/ lcd1602-i2c
+    | 
+    | address/ 0x27</data>
+    |       <graph id="display:" edgedefault="directed">
+    |         <node id="display:SDA">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">SDA</data>
+    |         </node>
+    |         <node id="display:SCL">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">SCL</data>
+    |         </node>
+    |         <node id="display:VCC">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">VCC</data>
+    |         </node>
+    |         <node id="display:GND">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">GND</data>
+    |         </node>
+    |       </graph>
+    |     </node>
+    |     <node id="vcc">
+    |       <data key="dName">vcc</data>
+    |       <data key="dData">type/ power
+    | 
+    | voltage/ 5 V</data>
+    |       <graph id="vcc:" edgedefault="directed">
+    |         <node id="vcc:1">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">1</data>
+    |         </node>
+    |       </graph>
+    |     </node>
+    |     <node id="gnd">
+    |       <data key="dName">gnd</data>
+    |       <data key="dData">type/ ground</data>
+    |       <graph id="gnd:" edgedefault="directed">
+    |         <node id="gnd:1">
+    |           <data key="dVertex">port</data>
+    |           <data key="dName">1</data>
+    |         </node>
+    |       </graph>
+    |     </node>
+    |     <edge id="w1" source="uno:D7" target="ok:1">
+    |     </edge>
+    |     <edge id="w2" source="ok:2" target="gnd:1">
+    |     </edge>
+    |     <edge id="w3" source="uno:D2" target="lamp:anode">
+    |     </edge>
+    |     <edge id="w4" source="lamp:cathode" target="gnd:1">
+    |     </edge>
+    |     <edge id="w5" source="uno:D3" target="beeper:IN">
+    |     </edge>
+    |     <edge id="w6" source="beeper:VCC" target="vcc:1">
+    |     </edge>
+    |     <edge id="w7" source="beeper:GND" target="gnd:1">
+    |     </edge>
+    |     <edge id="w8" source="uno:A4" target="display:SDA">
+    |     </edge>
+    |     <edge id="w9" source="uno:A5" target="display:SCL">
+    |     </edge>
+    |     <edge id="w10" source="display:VCC" target="vcc:1">
+    |     </edge>
+    |     <edge id="w11" source="display:GND" target="gnd:1">
+    |     </edge>
+    |   </graph>
+    | </graphml>
+    | </item>
+  call read ../findings/CYBERIADA.md: failed
+    | no document "../findings/CYBERIADA.md" here, there is: CYBERIADA.md
+answer
+  | A box with a button.
+requests 2, tokens in 0, out 0, without a count 2

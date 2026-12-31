@@ -28,8 +28,10 @@
 #include <QNetworkProxy>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QRegularExpression>
 #include <QSslSocket>
 #include <QUrl>
+#include <QUuid>
 #include <algorithm>
 
 #include "llm_client.h"
@@ -52,6 +54,7 @@
 #define HTTP_OK                  200
 #define HTTP_REDIRECT            300
 #define HTTP_BAD_REQUEST         400
+#define HTTP_NOT_FOUND           404
 #define HTTP_TOO_LARGE           413
 #define HTTP_UNPROCESSABLE       422
 #define HTTP_TOO_MANY            429
@@ -60,6 +63,11 @@
 #define STREAM_DATA              "data:"
 #define STREAM_END               "[DONE]"
 #define KEY_MASK                 "***"
+
+// a call in the text of a server without tools
+#define TEXT_CALL                "```tool\n%1\n```"
+#define TEXT_CALL_PATTERN        "```tool[ \\t]*\\n(.*?)\\n[ \\t]*```[ \\t]*\\n?"
+#define TEXT_RESULT              "<result of=\"%1\">\n%2\n</result>"
 
 namespace {
 
@@ -152,8 +160,8 @@ LlmClient::~LlmClient()
 void LlmClient::setProfile(const LlmProfile& profile)
 {
     // the dialect found for a server is of that server
-    if (profile.url != m_profile.url || profile.model != m_profile.model) {
-        m_completionTokens = m_noStreamOptions = false;
+    if (serverOf(profile) != serverOf(m_profile)) {
+        m_completionTokens = m_noStreamOptions = m_noTools = false;
         m_replayed = 0;
     }
     m_profile = profile;
@@ -197,6 +205,8 @@ void LlmClient::post()
     m_line.clear();
     m_whole.clear();
     m_problem.clear();
+    m_calls.clear();
+    m_thoughts.clear();
     m_streamed = m_ended = false;
     if (m_profile.protocol == LLM_PROTOCOL_REPLAY) {
         replay();
@@ -275,26 +285,102 @@ QList<LlmExchange> LlmClient::log()
     return m_log;
 }
 
-QJsonArray LlmClient::messages(bool forLog) const
+LlmRequest LlmClient::withoutTools(const LlmRequest& request)
+{
+    LlmRequest r;
+    r.system = request.system + "\n\n" + request.toolNote;
+    QMap<QString, QString> names;
+    for (const LlmMessage& m: request.messages) {
+        LlmMessage t = m;
+        t.calls.clear();
+        QStringList parts;
+        if (!m.text.isEmpty()) parts << m.text;
+        for (const LlmCall& c: m.calls) {
+            QJsonObject call;
+            names.insert(c.id, c.name);
+            call.insert("tool", c.name);
+            call.insert("arguments", QJsonDocument::fromJson(c.arguments.toUtf8()).object());
+            parts << QString(TEXT_CALL).arg(QString::fromUtf8(QJsonDocument(call).toJson(QJsonDocument::Compact)));
+        }
+        t.text = parts.join("\n\n");
+        if (m.role == LLM_ROLE_TOOL) {
+            t.role = LLM_ROLE_USER;
+            t.text = QString(TEXT_RESULT).arg(names.value(m.callId), m.text);
+        }
+        r.messages << t;
+    }
+    return r;
+}
+
+QJsonArray LlmClient::tools() const
 {
     QJsonArray list;
+    for (const LlmTool& t: m_request.tools) {
+        QJsonObject o, tool;
+        o.insert("name", t.name);
+        o.insert("description", t.description);
+        o.insert(isChat() ? "parameters" : "input_schema", t.parameters);
+        if (isChat()) {
+            tool.insert("type", "function");
+            tool.insert("function", o);
+        }
+        list.append(isChat() ? tool : o);
+    }
+    return list;
+}
+
+QJsonArray LlmClient::messages(bool forLog) const
+{
+    QJsonArray list, calls;
     QString role;
     QJsonArray parts;
+    QJsonValue thinking;
     auto close = [&]() {
-        if (parts.isEmpty()) return;
+        if (parts.isEmpty() && calls.isEmpty()) return;
         QJsonObject o;
         o.insert("role", role);
         // a single text goes as a string: every server reads it
-        const QJsonObject only = parts.first().toObject();
-        o.insert("content", parts.size() == 1 && only.contains("text") ? only.value("text") : QJsonValue(parts));
+        const QJsonObject only = parts.isEmpty() ? QJsonObject() : parts.first().toObject();
+        if (parts.isEmpty()) o.insert("content", QJsonValue());
+        else o.insert("content", parts.size() == 1 && only.contains("text") ? only.value("text") : QJsonValue(parts));
+        if (!calls.isEmpty()) o.insert("tool_calls", calls);
+        if (isChat() && thinking.isString()) o.insert("reasoning_content", thinking);
         list.append(o);
-        parts = QJsonArray();
+        parts = calls = QJsonArray();
+        thinking = QJsonValue();
     };
-    for (const LlmMessage& m: m_request.messages) {
-        if (m.text.isEmpty() && m.pictures.isEmpty()) continue;
+    const LlmRequest request = m_noTools ? withoutTools(m_request) : m_request;
+    for (const LlmMessage& m: request.messages) {
+        if (m.role == LLM_ROLE_TOOL) {
+            QJsonObject result;
+            if (isChat()) {
+                close();
+                role.clear();
+                result.insert("role", LLM_ROLE_TOOL);
+                result.insert("tool_call_id", m.callId);
+                result.insert("content", m.text);
+                list.append(result);
+                continue;
+            }
+            // the answers to the calls begin the next message of the user
+            if (role != LLM_ROLE_USER) close();
+            role = LLM_ROLE_USER;
+            result.insert("type", "tool_result");
+            result.insert("tool_use_id", m.callId);
+            result.insert("content", m.text);
+            if (m.failed) result.insert("is_error", true);
+            parts.append(result);
+            continue;
+        }
+        if (m.text.isEmpty() && m.pictures.isEmpty() && m.calls.isEmpty()) continue;
         // the roles alternate: a message after a failed one joins it
         if (m.role != role) close();
         role = m.role;
+        const bool own = !m_noTools && m.server == serverOf(m_profile);
+        if (own && isChat()) thinking = m.thinking;
+        if (own && !isChat()) {
+            for (const QJsonValue& t: m.thinking.toArray()) parts.append(t);
+        }
         for (const LlmPicture& p: m.pictures) {
             const QString data = forLog ? QString("<%1 bytes>").arg(p.data.size()) : QString::fromLatin1(p.data.toBase64());
             QJsonObject part, source;
@@ -311,16 +397,36 @@ QJsonArray LlmClient::messages(bool forLog) const
             }
             parts.append(part);
         }
-        if (m.text.isEmpty()) continue;
-        QJsonObject text = parts.isEmpty() ? QJsonObject() : parts.last().toObject();
-        if (text.contains("text")) {
-            text.insert("text", text.value("text").toString() + "\n\n" + m.text);
-            parts.replace(parts.size() - 1, text);
-        } else {
-            text = QJsonObject();
-            text.insert("type", "text");
-            text.insert("text", m.text);
-            parts.append(text);
+        if (!m.text.isEmpty()) {
+            QJsonObject text = parts.isEmpty() ? QJsonObject() : parts.last().toObject();
+            if (text.contains("text")) {
+                text.insert("text", text.value("text").toString() + "\n\n" + m.text);
+                parts.replace(parts.size() - 1, text);
+            } else {
+                text = QJsonObject();
+                text.insert("type", "text");
+                text.insert("text", m.text);
+                parts.append(text);
+            }
+        }
+        for (const LlmCall& c: m.calls) {
+            QJsonObject call;
+            // what is not an object is refused by every server: the answer to the call tells the problem
+            const QJsonObject arguments = QJsonDocument::fromJson(c.arguments.toUtf8()).object();
+            call.insert("id", c.id);
+            if (isChat()) {
+                QJsonObject function;
+                function.insert("name", c.name);
+                function.insert("arguments", QString::fromUtf8(QJsonDocument(arguments).toJson(QJsonDocument::Compact)));
+                call.insert("type", "function");
+                call.insert("function", function);
+                calls.append(call);
+            } else {
+                call.insert("type", "tool_use");
+                call.insert("name", c.name);
+                call.insert("input", arguments);
+                parts.append(call);
+            }
         }
     }
     close();
@@ -331,13 +437,14 @@ QJsonObject LlmClient::body(bool forLog) const
 {
     QJsonObject o;
     QJsonArray list = messages(forLog);
+    const QString system = m_noTools ? withoutTools(m_request).system : m_request.system;
     o.insert("model", m_profile.model);
     o.insert("stream", true);
     if (isChat()) {
-        QJsonObject system, usage;
-        system.insert("role", "system");
-        system.insert("content", m_request.system);
-        if (!m_request.system.isEmpty()) list.prepend(system);
+        QJsonObject first, usage;
+        first.insert("role", "system");
+        first.insert("content", system);
+        if (!system.isEmpty()) list.prepend(first);
         usage.insert("include_usage", true);
         if (!m_noStreamOptions) o.insert("stream_options", usage);
         if (m_profile.maxTokens > 0) {
@@ -345,7 +452,7 @@ QJsonObject LlmClient::body(bool forLog) const
         }
         if (!m_profile.effort.isEmpty()) o.insert("reasoning_effort", m_profile.effort);
     } else {
-        if (!m_request.system.isEmpty()) o.insert("system", m_request.system);
+        if (!system.isEmpty()) o.insert("system", system);
         o.insert("max_tokens", m_profile.maxTokens > 0 ? m_profile.maxTokens : MESSAGES_TOKENS_DEFAULT);
         if (!m_profile.effort.isEmpty()) {
             QJsonObject output;
@@ -354,6 +461,7 @@ QJsonObject LlmClient::body(bool forLog) const
         }
     }
     o.insert("messages", list);
+    if (!m_noTools && !m_request.tools.isEmpty()) o.insert("tools", tools());
     return o;
 }
 
@@ -411,15 +519,33 @@ void LlmClient::readEvent(const QJsonObject& event)
             m_ended = true;
             m_reply.truncated = reason == "length";
         }
-        addText(choice.value("delta").toObject().value("content").toString());
+        const QJsonObject delta = choice.value("delta").toObject();
+        addThinking(delta);
+        addText(delta.value("content").toString());
+        const QJsonArray calls = delta.value("tool_calls").toArray();
+        for (const QJsonValue& v: calls) {
+            const QJsonObject call = v.toObject(), function = call.value("function").toObject();
+            addCall(call.value("index"), call.value("id").toString(), function.value("name").toString(),
+                    function.value("arguments").toString());
+        }
         return;
     }
     const QString type = event.value("type").toString();
     const QJsonObject delta = event.value("delta").toObject();
     if (type == "message_start") {
         readUsage(event.value("message").toObject().value("usage").toObject());
+    } else if (type == "content_block_start") {
+        const QJsonObject block = event.value("content_block").toObject();
+        const QString kind = block.value("type").toString();
+        if (kind == "tool_use") addCall(event.value("index"), block.value("id").toString(), block.value("name").toString(), QString());
+        else if (kind.contains("thinking")) m_thoughts.insert(event.value("index").toInt(), block);
+        else addText(block.value("text").toString());
     } else if (type == "content_block_delta") {
         addText(delta.value("text").toString());
+        addThinking(event);
+        if (delta.contains("partial_json")) {
+            addCall(event.value("index"), QString(), QString(), delta.value("partial_json").toString());
+        }
     } else if (type == "message_delta") {
         readUsage(event.value("usage").toObject());
         m_reply.truncated = delta.value("stop_reason").toString() == "max_tokens";
@@ -437,13 +563,72 @@ void LlmClient::readWhole(const QByteArray& body)
         const QJsonObject choice = o.value("choices").toArray().first().toObject();
         m_ended = choice.contains("message");
         m_reply.truncated = choice.value("finish_reason").toString() == "length";
-        addText(choice.value("message").toObject().value("content").toString());
+        const QJsonObject message = choice.value("message").toObject();
+        addThinking(message);
+        addText(message.value("content").toString());
+        const QJsonArray calls = message.value("tool_calls").toArray();
+        for (int i = 0; i < calls.size(); i++) {
+            const QJsonObject call = calls.at(i).toObject(), function = call.value("function").toObject();
+            addCall(i, call.value("id").toString(), function.value("name").toString(), function.value("arguments").toString());
+        }
         return;
     }
     m_ended = o.value("content").isArray();
     m_reply.truncated = o.value("stop_reason").toString() == "max_tokens";
     const QJsonArray content = o.value("content").toArray();
-    for (const QJsonValue& part: content) addText(part.toObject().value("text").toString());
+    for (int i = 0; i < content.size(); i++) {
+        const QJsonObject part = content.at(i).toObject();
+        const QString kind = part.value("type").toString();
+        if (kind.contains("thinking")) m_thoughts.insert(i, part);
+        else if (kind == "tool_use") {
+            addCall(i, part.value("id").toString(), part.value("name").toString(),
+                    QString::fromUtf8(QJsonDocument(part.value("input").toObject()).toJson(QJsonDocument::Compact)));
+        } else addText(part.value("text").toString());
+    }
+}
+
+void LlmClient::addCall(const QJsonValue& index, const QString& id, const QString& name, const QString& arguments)
+{
+    // a server that leaves the index out sends each call whole or its parts one after another
+    int i = index.toInt(-1);
+    if (i < 0) i = m_calls.isEmpty() ? 0 : m_calls.lastKey() + (id.isEmpty() && name.isEmpty() ? 0 : 1);
+    LlmCall& c = m_calls[i];
+    if (!id.isEmpty()) c.id = id;
+    if (!name.isEmpty()) c.name = name;
+    c.arguments += arguments;
+}
+
+void LlmClient::addThinking(const QJsonObject& event)
+{
+    if (isChat()) {
+        const QString text = event.value("reasoning_content").toString();
+        if (!text.isEmpty()) m_reply.thinking = m_reply.thinking.toString() + text;
+        return;
+    }
+    const QJsonObject delta = event.value("delta").toObject();
+    if (!m_thoughts.contains(event.value("index").toInt())) return;
+    QJsonObject& block = m_thoughts[event.value("index").toInt()];
+    for (const char* const field: {"thinking", "signature"}) {
+        const QLatin1String name(field);
+        if (delta.contains(name)) block.insert(name, block.value(name).toString() + delta.value(name).toString());
+    }
+}
+
+void LlmClient::readTextCalls()
+{
+    static const QRegularExpression pattern(TEXT_CALL_PATTERN, QRegularExpression::DotMatchesEverythingOption);
+    QRegularExpressionMatchIterator i = pattern.globalMatch(m_reply.text);
+    while (i.hasNext()) {
+        const QString text = i.next().captured(1);
+        const QJsonObject o = QJsonDocument::fromJson(text.toUtf8()).object();
+        LlmCall call;
+        call.name = o.value("tool").toString();
+        // what cannot be read goes as it is: the answer to the call tells the problem
+        call.arguments = o.isEmpty() ? text : QString::fromUtf8(QJsonDocument(o.value("arguments").toObject())
+                                                                .toJson(QJsonDocument::Compact));
+        m_reply.calls << call;
+    }
+    m_reply.text = m_reply.text.remove(pattern).trimmed();
 }
 
 void LlmClient::readUsage(const QJsonObject& usage)
@@ -471,6 +656,11 @@ void LlmClient::addText(const QString& text)
 
 bool LlmClient::adapt(const QString& refusal)
 {
+    if (!m_noTools && !m_request.tools.isEmpty() && refusal.contains("tool", Qt::CaseInsensitive) &&
+        !tellsTooLong(refusal)) {
+        m_noTools = true;
+        return true;
+    }
     if (!isChat()) return false;
     if (!m_completionTokens && m_profile.maxTokens > 0 && refusal.contains("max_completion_tokens")) {
         m_completionTokens = true;
@@ -497,7 +687,8 @@ void LlmClient::replied()
     if (status < HTTP_OK || status >= HTTP_REDIRECT) {
         const QString text = refusalText(m_whole);
         const bool asked = status == HTTP_BAD_REQUEST || status == HTTP_UNPROCESSABLE;
-        if (asked && adapt(QString::fromUtf8(m_whole))) {
+        // a gateway without a model that takes tools tells it as not found
+        if ((asked || status == HTTP_NOT_FOUND) && adapt(QString::fromUtf8(m_whole))) {
             m_answer->deleteLater();
             m_answer = nullptr;
             post();
@@ -538,7 +729,7 @@ void LlmClient::replied()
 }
 
 // the answers of the file one after another, for the tests (docs/TESTING.md): a text or an object
-// with text, error, too_long, truncated, input, output
+// with text, calls, error, too_long, truncated, input, output; a call is {"name", "arguments"}
 void LlmClient::replay()
 {
     QFile file(m_profile.url);
@@ -562,6 +753,12 @@ void LlmClient::replay()
     m_reply.truncated = o.value("truncated").toBool();
     addText(answer.isString() ? answer.toString() : o.value("text").toString());
     if (!m_running) return;
+    const QJsonArray calls = o.value("calls").toArray();
+    for (int i = 0; i < calls.size(); i++) {
+        const QJsonObject call = calls.at(i).toObject();
+        addCall(i, QString(), call.value("name").toString(),
+                QString::fromUtf8(QJsonDocument(call.value("arguments").toObject()).toJson(QJsonDocument::Compact)));
+    }
     if (o.contains("error")) fail(o.value("error").toString());
     else finish(LlmReply::Done);
 }
@@ -593,5 +790,16 @@ void LlmClient::finish(LlmReply::State state)
     }
     m_running = false;
     m_reply.state = state;
+    if (state == LlmReply::Done) {
+        for (const LlmCall& c: m_calls) m_reply.calls << c;
+        if (m_noTools && !m_request.tools.isEmpty()) readTextCalls();
+        for (int i = 0; i < m_reply.calls.size(); i++) {
+            // a server that names no call: unique in the dialog
+            if (m_reply.calls.at(i).id.isEmpty()) m_reply.calls[i].id = "call_" + QUuid::createUuid().toString(QUuid::Id128);
+        }
+        QJsonArray thoughts;
+        for (const QJsonObject& t: m_thoughts) thoughts.append(t);
+        if (!thoughts.isEmpty()) m_reply.thinking = thoughts;
+    }
     emit finished(m_reply);
 }

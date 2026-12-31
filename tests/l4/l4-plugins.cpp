@@ -90,6 +90,7 @@ private slots:
     void test_settings_required();
     void test_machine_dialog();
     void test_manager_switch();
+    void test_manager_tools();
     void test_preferences_interpreter();
     void test_secret_absent();
     void test_untitled_save_cancel();
@@ -664,6 +665,32 @@ static QTreeWidgetItem* managerRow(QTreeWidget* list, const QString& id)
         if (list->topLevelItem(i)->data(0, Qt::UserRole).toString() == id) return list->topLevelItem(i);
     }
     return nullptr;
+}
+
+// the assistant gets the tools of a plugin once it is allowed there, not by itself (EDIT-PLUG-72)
+void TestPlugins::test_manager_tools()
+{
+    CyberiadaSMEditorWindow win;
+    PluginRegistry::instance().setSearchPath(QStringList() << PLUGIN_TEST_DIR "/tools");
+    PluginRegistry::instance().scan();
+    PluginManagerDialog dlg(&win);
+    QTreeWidgetItem* tools = managerRow(dlg.list(), "tools");
+    QVERIFY(tools && tools->childCount() == 1);
+    QCOMPARE(tools->child(0)->checkState(0), Qt::Unchecked);
+    QVERIFY(win.assistantPluginTools().isEmpty());
+    tools->child(0)->setCheckState(0, Qt::Checked);
+    const QList<LlmTool> given = win.assistantPluginTools();
+    QStringList names;
+    for (const LlmTool& t: given) names << t.name;
+    QCOMPARE(names, QStringList() << "tools-simulate" << "tools-check" << "tools-broken");
+    // the secret is not the model's
+    QCOMPARE(given.first().parameters.value("properties").toObject().keys(), QStringList() << "document" << "events" << "steps");
+    QVERIFY(SettingsManager::instance().getPluginEnabled("tools"));
+    SettingsManager::instance().setPluginEnabled("tools", false);
+    PluginRegistry::instance().scan();
+    QVERIFY(win.assistantPluginTools().isEmpty());
+    PluginRegistry::instance().setSearchPath(QStringList() << PLUGIN_TEST_DIR "/main");
+    PluginRegistry::instance().scan();
 }
 
 // the switch of the plugin manager is kept and acts at once: a plugin switched off leaves

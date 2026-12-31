@@ -1,0 +1,7 @@
+== plugins
+context 0.1.0 enabled plugin-path 1
+  session: edit
+  session: read
+  session: project
+noedits 0.1.0 enabled plugin-path 1
+  warning: the session actions are left out: the edits of 'edit' need its context and the session version 3

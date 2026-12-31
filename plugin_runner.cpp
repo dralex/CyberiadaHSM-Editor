@@ -46,6 +46,8 @@
 #define DIAGRAM_EXTENSION ".graphml"
 #define DIAGNOSTICS_FILE  "diagnostics.json"
 #define REQUEST_FILE      "request.json"
+#define CONTEXT_FOLDER      "context"
+#define CONTEXT_TEXT_SUFFIX "txt"
 #define OPEN_FILE         "open.txt"
 
 namespace {
@@ -392,6 +394,21 @@ void PluginRunner::writeRequest(const QString& path) const
     request.insert("selection", selection);
     request.insert("params", params);
     if (!context.llm.isEmpty()) request.insert("llm", context.llm);
+    if (!context.documents.isEmpty()) {
+        QJsonObject documents = context.documents;
+        QJsonArray items;
+        const QDir folder(QDir(runPath).filePath(CONTEXT_FOLDER));
+        for (int i = 0; i < context.files.size(); i++) {
+            const PluginContextFile& f = context.files.at(i);
+            QJsonObject item = f.entry;
+            const QString name = QString::number(i + 1);
+            item.insert("file", folder.filePath(name + "." + f.suffix));
+            if (!f.text.isEmpty()) item.insert("text", folder.filePath(name + "." + CONTEXT_TEXT_SUFFIX));
+            items.append(item);
+        }
+        documents.insert("items", items);
+        request.insert("context", documents);
+    }
     request.insert("outputs", outputs);
     writeFile(path, QJsonDocument(request).toJson(QJsonDocument::Indented));
 }
@@ -441,6 +458,20 @@ bool PluginRunner::stage(QString* error)
         if (!writeFile(QDir(runPath).filePath(i.key()), i.value().toUtf8())) {
             return fail(error, PluginRunner::tr("cannot write a parameter file"));
         }
+    }
+    // the text of a diagram beside its file
+    if (!context.files.isEmpty()) {
+        const QDir folder(QDir(runPath).filePath(CONTEXT_FOLDER));
+        bool written = QDir().mkpath(folder.path());
+        for (int i = 0; i < context.files.size(); i++) {
+            const PluginContextFile& f = context.files.at(i);
+            const QString name = QString::number(i + 1);
+            written = written && writeFile(folder.filePath(name + "." + f.suffix), f.data);
+            if (!f.text.isEmpty()) {
+                written = written && writeFile(folder.filePath(name + "." + CONTEXT_TEXT_SUFFIX), f.text.toUtf8());
+            }
+        }
+        if (!written) return fail(error, PluginRunner::tr("cannot write the context"));
     }
     if (expansion.usesRequest) writeRequest(QDir(runPath).filePath(REQUEST_FILE));
 

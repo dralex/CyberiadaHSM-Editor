@@ -37,9 +37,11 @@
 #include "data_document.h"
 #include "diff_document.h"
 #include "interface_view.h"
+#include "project_checks.h"
 #include "project_model.h"
 #include "repository_service.h"
 #include "text_diff_document.h"
+#include "plugin_context.h"
 #include "plugin_runner.h"
 #include "meta_choice_menu.h"
 #include "record_list.h"
@@ -53,6 +55,7 @@ class QLineEdit;
 class QMenu;
 class QUndoGroup;
 class QTabBar;
+class PluginContextBox;
 class QActionGroup;
 class QTreeWidget;
 class QTreeWidgetItem;
@@ -86,6 +89,9 @@ class AssistantSource;
 class AssistantView;
 struct AssistantItem;
 struct AssistantContent;
+struct AssistantDocument;
+struct AssistantFile;
+struct DocumentEdit;
 struct LlmProfile;
 class MergeDialog;
 class QFileSystemWatcher;
@@ -346,6 +352,19 @@ public:
     AssistantView*          assistantView() const { return m_assistantView; }
     // the current text of an item: of its open tab, else of its file (EDIT-LLM-8)
     bool                    readAssistantItem(AssistantItem* item, AssistantContent* content, QString* error) const;
+    // the documents for the tools (AssistantSource, assistant_context.h)
+    bool                    assistantDocument(const AssistantItem& item, AssistantDocument* document, QString* error) const;
+    bool                    openAssistantItem(const AssistantItem& item, QString* error);
+    bool                    applyAssistantEdit(const AssistantItem& item, const DocumentEdit& edit, const QString& step,
+                                               QString* error);
+    QStringList             checkAssistantItem(const AssistantItem& item, const std::string* changed, QString* error) const;
+    // the findings with the document they are of, null for a text, and its file
+    QList<CheckFinding>     findAssistantItem(const AssistantItem& item, const std::string* changed,
+                                              QSharedPointer<Cyberiada::LocalDocument>* document, QString* file,
+                                              QString* error) const;
+    QJsonArray              assistantFindings(const AssistantItem& item, QString* error) const;
+    QString                 assistantInterface(const AssistantItem& item, QString* error) const;
+    QList<AssistantFile>    assistantProjectFiles(const QString& folder) const;
     // the first dialog, about the active document
     void                    startAssistant();
     // the profile of the dialog, else the default one; false without profiles
@@ -353,6 +372,14 @@ public:
     // a dialog about the files, the selection, or the active document when there is neither
     // (EDIT-LLM-5)
     bool                    newAssistant(const QStringList& files, bool selection, QString* error);
+    void                    showAssistant(const QString& message = QString());
+    // about the project of the active document (EDIT-LLM-6), the dialog extended to its project
+    bool                    newProjectAssistant(QString* error);
+    bool                    extendAssistant(QString* error);
+    // the proposal as a diff tab (EDIT-LLM-19)
+    ComparisonDocument*     showAssistantDiff(int message, int call, QString* error);
+    // the document beside what an edit makes of it
+    ComparisonDocument*     showProposal(const AssistantDocument& document, const DocumentEdit& edit);
     bool                    addToAssistant(const QString& file, QString* error);
     bool                    removeFromAssistant(const QString& file, QString* error);
     // the permission to send the documents of the projects to a server (EDIT-LLM-3)
@@ -442,6 +469,23 @@ public:
     // the keys of the built-in actions (docs/SHORTCUTS.md)
     ShortcutMap*            shortcuts() const { return m_shortcuts; }
 
+    // the documents the next runs of an action with a context get, for the batch mode and the
+    // dialog; none: the document of the action
+    void                    setPluginContext(const PluginContextChoice* choice);
+    // the same by the names of the batch mode: files or "project", ask|review|direct
+    bool                    setPluginContext(const QStringList& files, const QString& edits, QString* error);
+    // for the MCP mode: the documents given so, the source of their contents, the end of an edit:
+    // the tab it opened is closed, after a save if asked
+    QList<AssistantItem>    contextItems() const { return m_pluginChoice ? m_pluginChoice->items : QList<AssistantItem>(); }
+    AssistantSource*        assistantSource() const { return m_assistantSource.data(); }
+    bool                    closeEdited(const QString& path, bool save, QString* error);
+    // the plugin actions the assistant may run (EDIT-PLUG-72); in batch mode those of all plugins or none
+    void                    allowPluginTools(bool on) { m_pluginTools = on; }
+    QList<LlmTool>          assistantPluginTools() const;
+    bool                    startAssistantPlugin(const QString& tool, const AssistantItem& item, const QJsonObject& values,
+                                                 const std::function<void(bool ok, const QString& text)>& done, QString* error);
+    void                    stopAssistantPlugins();
+    void                    endAssistantPlugin(PluginRunner* run);
     // PLUGINS (docs/PLUGINS.md): start an action on the document, the active one by
     // default; nullptr with the reason when it cannot start; the result is applied
     // to the document the run started from (EDIT-PLUG-21); a diff result refreshes the
@@ -457,6 +501,7 @@ public:
     QString                 pluginDisabledReason(const PluginEntry& plugin, const PluginAction& action,
                                                  EditorDocument* doc) const;
     // why it cannot run on any document
+    bool                    isAssistantTool(const PluginEntry& plugin, const PluginAction& action) const;
     QString                 pluginUnusableReason(const PluginEntry& plugin, const PluginAction& action) const;
     // the values a GUI run starts from: the defaults, the stored persistent and
     // document values; needsDialog follows the click rule (EDIT-PLUG-7)
@@ -574,6 +619,8 @@ private:
     // the row of the current change selected in the list (EDIT-MODE-22)
     void                    selectChange(int index);
     // a new comparison tab activated, its list bound to it
+    // in a tab of its own
+    void                    addComparison(ComparisonDocument* diff);
     void                    openComparison(ComparisonDocument* diff);
     // a side of a diff tab as a buffer; a closed source tab keeps the last one
     bool                    originBuffer(const DiffOrigin& origin, const std::string& last,
@@ -612,6 +659,10 @@ private:
     EditorDocument*         openPluginDocuments(PluginResult* r);
     // Models... of the dialog: the Preferences, then the profiles read again (EDIT-LLM-21)
     void                    connectModels(PluginParameterDialog* dialog, const QString& pluginId);
+    // the documents of a run (EDIT-PLUG-70): the one of the action, unless others are chosen
+    PluginContextChoice     pluginChoice(EditorDocument* doc) const;
+    // the box of the plugin dialog
+    void                    connectContext(PluginParameterDialog* dialog, PluginContextBox* box);
     // the tab waits for a replace result, or is read by a session (EDIT-PLUG-22/41)
     void                    setPluginLock(EditorDocument* doc, bool on, bool session);
     // the base label of a diff result: the string values, else the action label (EDIT-PLUG-58)
@@ -920,6 +971,12 @@ private:
     void                    openRepositoryFile(const QString& path);
     // the Assistant dock (EDIT-LLM-4, docs/ASSISTANT.md); its dialog starts when it is first shown
     QScopedPointer<AssistantSource> m_assistantSource;
+    // the documents chosen for the next runs, null for the one of the action
+    QScopedPointer<PluginContextChoice> m_pluginChoice;
+    // the runs of the assistant and what is told their end
+    QMap<PluginRunner*, std::function<void(bool ok, const QString& text)>> m_assistantRuns;
+    bool                    m_pluginTools = false;
+    bool                    m_toolRun = false;       // while one is started
     AssistantLoop*          m_assistant = nullptr;
     AssistantView*          m_assistantView = nullptr;
     QMenu*                  m_newDialogMenu = nullptr;
@@ -927,7 +984,6 @@ private:
     bool                    m_assistantSized = false;
     void                    createAssistantDock();
     void                    initAssistantMenu();
-    void                    showAssistant(const QString& message = QString());
     void                    newAssistantDialog(const QList<AssistantItem>& items);
     // what is given to the model of a tab, of the selection in it; false with the reason
     bool                    assistantItem(EditorDocument* doc, AssistantItem* item, QString* error) const;
@@ -936,6 +992,11 @@ private:
     QStringList             chooseAssistantFiles();
     // a tab without a file is gone with its close
     void                    dropAssistantTab(EditorDocument* doc);
+    // the edited tab of the item before the inspected one, nullptr without one
+    EditorDocument*         assistantTab(const AssistantItem& item) const;
+    // the folder of CYBERIADA.md the dialog may be extended to, empty for none
+    QString                 assistantProject() const;
+    QList<AssistantItem>    projectItems(const QString& folder) const;
     void                    sendToAssistant(const QString& message, bool again);
     bool                    confirmAssistant();
     void                    showAssistantRequest();

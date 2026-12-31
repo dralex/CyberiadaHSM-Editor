@@ -1,0 +1,75 @@
+[
+  {
+    "text": "Running it.",
+    "calls": [
+      {
+        "name": "tools-simulate",
+        "arguments": {
+          "document": "lift.graphml",
+          "events": "CALL ARRIVED"
+        }
+      },
+      {
+        "name": "tools-check",
+        "arguments": {
+          "document": "lift.graphml"
+        }
+      }
+    ]
+  },
+  "It goes through three states.",
+  {
+    "calls": [
+      {
+        "name": "tools-simulate",
+        "arguments": {
+          "document": "lift.graphml"
+        }
+      },
+      {
+        "name": "tools-simulate",
+        "arguments": {
+          "document": "lift.graphml",
+          "events": "X",
+          "steps": "many"
+        }
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "name": "tools-simulate",
+        "arguments": {
+          "document": "lift.graphml",
+          "events": "X",
+          "key": "k"
+        }
+      },
+      {
+        "name": "tools-broken",
+        "arguments": {
+          "document": "lift.graphml"
+        }
+      },
+      {
+        "name": "tools-other",
+        "arguments": {
+          "document": "lift.graphml"
+        }
+      }
+    ]
+  },
+  "Nothing ran.",
+  {
+    "calls": [
+      {
+        "name": "tools-check",
+        "arguments": {
+          "document": "lift.graphml"
+        }
+      }
+    ]
+  },
+  "The plugins are off."
+]

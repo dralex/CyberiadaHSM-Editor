@@ -1,0 +1,11 @@
+# a session over a project: any file of it is read
+on initialize
+  result {"kind":"supervised"}
+  request 1 context/list {}
+  request 2 context/read {"path":"box-arch.graphml"}
+  request 3 document/check {"path":"box.graphml"}
+  request 4 document/interface {"path":"box.graphml"}
+  send {"method":"state","params":{"status":"finished"}}
+on shutdown
+  result {}
+  exit 0

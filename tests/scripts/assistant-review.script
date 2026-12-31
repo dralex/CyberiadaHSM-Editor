@@ -1,0 +1,7 @@
+# an edit is refused with its reason, the next one waits for the user and is applied, the last one is
+# rejected (EDIT-LLM-14/19)
+assistant ask stop on a fault
+assistant apply
+assistant ask is it there?
+assistant ask call it Fault
+assistant reject

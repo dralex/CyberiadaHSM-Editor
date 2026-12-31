@@ -29,6 +29,7 @@
 #include "settings_manager.h"
 #include "fontmanager.h"
 #include "batch_driver.h"
+#include "batch_mcp.h"
 #include "element_library.h"
 #include "platform_catalog.h"
 #include "llm_profiles.h"
@@ -38,6 +39,14 @@
 
 int main(int argc, char *argv[])
 {
+#ifdef Q_OS_LINUX
+	// a server of tools has no window and may have no display (EDIT-LLM-27)
+	for (int i = 1; i < argc; i++) {
+		if (qstrcmp(argv[i], "--mcp") == 0 && !qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) {
+			qputenv("QT_QPA_PLATFORM", "offscreen");
+		}
+	}
+#endif
 	CyberiadaSMEditorApplication app(argc, argv);
 	// name the application so QSettings stores under Cyberiada/<app>, not bare
 	// ~/.config; must precede the first SettingsManager (QSettings) access
@@ -156,6 +165,14 @@ int main(int argc, char *argv[])
 										 "A plugin parameter value in batch mode (@file reads it).",
 										 "name=value");
 	parser.addOption(pluginParamOption);
+	QCommandLineOption pluginContextOption("plugin-context",
+										   "A document for a plugin action with a context in batch mode, or 'project'.",
+										   "file");
+	parser.addOption(pluginContextOption);
+	QCommandLineOption pluginEditsOption("plugin-edits",
+										 "The edits of a plugin session in batch mode: ask, review (default) or direct.",
+										 "mode", "review");
+	parser.addOption(pluginEditsOption);
 	QCommandLineOption llmProfileOption("llm-profile", "The model profile of the assistant and of a plugin in batch mode, a JSON file.",
 										"file");
 	parser.addOption(llmProfileOption);
@@ -177,10 +194,16 @@ int main(int argc, char *argv[])
 	QCommandLineOption dumpActionsOption("dump-actions",
 										 "Print the == actions section: the plugin actions on the active tab.");
 	parser.addOption(dumpActionsOption);
+	QCommandLineOption mcpOption("mcp", "Serve the tools of the assistant over the standard streams (Model Context Protocol) "
+								 "for the documents or for the project of a CYBERIADA.md.");
+	parser.addOption(mcpOption);
+	QCommandLineOption mcpEditsOption("mcp-edits", "With --mcp: allow the edits, written to the files at once.");
+	parser.addOption(mcpEditsOption);
 	parser.addPositionalArgument("files", "The CyberiadaML documents to open (one in batch mode).", "[files...]");
 	parser.process(app);
 
-	bool batch = parser.isSet(batchOption);
+	const bool mcp = parser.isSet(mcpOption);
+	bool batch = parser.isSet(batchOption) || mcp;
 	app.setBatchMode(batch);
 	if (parser.isSet(noTextOption)) {
 		// font metrics differ across Qt versions even with the pinned font;
@@ -239,6 +262,10 @@ int main(int argc, char *argv[])
 		ElementLibrary::instance().setCustomPath(parser.values(elementPathOption));
 		// --platform-path replaces the others and the plugins' (EDIT-PROJ-10)
 		PlatformCatalog::instance().setCustomPath(parser.values(platformPathOption));
+		if (mcp) {
+			LlmProfiles::instance().useOnly(nullptr);
+			return runMcpMode(app, parser.positionalArguments(), parser.isSet(mcpEditsOption));
+		}
 		if (batch) {
 			QStringList args = parser.positionalArguments();
 			// a document file is required unless a script bootstraps the
@@ -307,6 +334,8 @@ int main(int argc, char *argv[])
 			options.dumpServerLog = parser.isSet(dumpServerLogOption);
 			options.plugin = parser.value(pluginOption);
 			options.pluginParams = parser.values(pluginParamOption);
+			options.pluginContext = parser.values(pluginContextOption);
+			options.pluginEdits = parser.value(pluginEditsOption);
 			options.listPlugins = parser.isSet(listPluginsOption);
 			options.dumpPlugin = parser.isSet(dumpPluginOption);
 			options.sessionScript = parser.value(sessionScriptOption);

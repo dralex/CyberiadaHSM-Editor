@@ -1,0 +1,4 @@
+# the edit of the plugin is applied by the user
+apply
+wait finished
+wait ended

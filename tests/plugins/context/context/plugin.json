@@ -1,0 +1,66 @@
+{
+  "api": 1,
+  "id": "context",
+  "name": "Context",
+  "version": "0.1.0",
+  "description": "the documents of a run and their edits",
+  "actions": [
+    {
+      "id": "show",
+      "label": "Show the Request",
+      "result": "log",
+      "context": true,
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "cat",
+        "${request}"
+      ]
+    },
+    {
+      "id": "none",
+      "label": "Without a Context",
+      "result": "log",
+      "argv": [
+        "${plugin_dir}/../../bin/plugin-helper",
+        "cat",
+        "${request}"
+      ]
+    }
+  ],
+  "session": {
+    "version": 3,
+    "actions": [
+      {
+        "id": "edit",
+        "label": "Edit",
+        "argv": [
+          "${plugin_dir}/../../bin/plugin-helper",
+          "session",
+          "${plugin_dir}/edit.txt"
+        ],
+        "context": true,
+        "edits": true
+      },
+      {
+        "id": "read",
+        "label": "Read",
+        "argv": [
+          "${plugin_dir}/../../bin/plugin-helper",
+          "session",
+          "${plugin_dir}/read.txt"
+        ],
+        "context": true
+      },
+      {
+        "id": "project",
+        "label": "Read the Project",
+        "argv": [
+          "${plugin_dir}/../../bin/plugin-helper",
+          "session",
+          "${plugin_dir}/project.txt"
+        ],
+        "context": true
+      }
+    ]
+  }
+}

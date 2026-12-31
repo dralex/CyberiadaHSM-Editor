@@ -1,11 +1,12 @@
 == assistant
 item notes.md
 language en
+mode review
 user, not sent
   | question one
   block Instructions: new
   block notes.md: new, not sent
-    | <item name="notes.md" kind="text">
+    | <item name="notes.md" kind="text" revision="f0244d50">
     | # The traffic light
     | 
     | The light has three states: **red**, *yellow* and green.
@@ -34,7 +35,7 @@ user
   | question four
   block Instructions: same
   block notes.md: new
-    | <item name="notes.md" kind="text">
+    | <item name="notes.md" kind="text" revision="f0244d50">
     | # The traffic light
     | 
     | The light has three states: **red**, *yellow* and green.

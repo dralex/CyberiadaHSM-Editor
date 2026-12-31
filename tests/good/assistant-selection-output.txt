@@ -2,11 +2,12 @@
 item geometry.graphml
 item selection in geometry.graphml
 language ru
+mode review
 user
   | Зачем нужно это состояние?
   block Instructions: new
   block geometry.graphml: new
-    | <item name="geometry.graphml" kind="diagram">
+    | <item name="geometry.graphml" kind="diagram" revision="9a636156">
     | format: CyberiadaML-Text-0.1
     | meta
     |   standardVersion/ 1.0

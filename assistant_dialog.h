@@ -46,12 +46,46 @@ struct AssistantBlock {
     bool       carries() const { return state != Same; }
 };
 
+#define ASSISTANT_TOOL_EDIT "edit"
+
+// a call of a tool in an answer, a block of the dialog too
+struct AssistantCall {
+    enum State {
+        Done, Failed,
+        // of an edit (EDIT-LLM-19): it waits for the user, or the user or another edit decided
+        Proposed, Applied, Rejected, Replaced,
+        // a plugin that has not ended (EDIT-PLUG-72)
+        Running
+    };
+
+    QString    id;
+    QString    name;
+    QString    arguments;        // JSON as the model wrote it
+    State      state = Failed;
+    QString    title;            // of the block: the document and the operations
+    QString    text;             // the answer; of an edit without what became of it
+    int        item = 0;         // the document: an item, or a file of the project
+    QString    path;
+    QString    revision;         // of an edit: the one it is of, and the one it made
+    QString    result;
+    bool       outdated = false; // a proposal, by the document as it is now
+
+    static QString stateName(State state);
+    bool       isOpen() const { return state == Proposed && !outdated; }
+    // the answer exactly as it is sent
+    QString    sentText() const;
+};
+
 struct AssistantMessage {
     enum Kind { User, Answer, Summary };
 
     Kind                  kind = User;
     QString               text;
     QList<AssistantBlock> blocks;            // of the user
+    // of an answer; the answers of one message follow each other
+    QList<AssistantCall>  calls;
+    QJsonValue            thinking;          // for its server only, see LlmMessage
+    QString               server;
     QString               error;             // of an answer: why it failed
     bool                  stopped = false;   // by the user: the text is what came
     bool                  truncated = false;
@@ -64,12 +98,20 @@ struct AssistantMessage {
 
 class AssistantDialog {
 public:
+    enum Mode { Ask, Review, Direct };
+
     AssistantDialog();
+
+    // ask, review, direct
+    static QStringList            modeNames();
 
     QString                       id;
     QDateTime                     time;      // of the last message
     QString                       profile;   // the name
     QString                       language;  // of the instructions, fixed by the first message
+    Mode                          mode = Review;
+    QString                       project;   // the folder of CYBERIADA.md, empty for a constructed context
+    QList<LlmTool>                pluginTools;   // as they are now, not kept
     QList<AssistantItem>          items;
     QList<AssistantMessage>       messages;
     int                           requests = 0;
@@ -88,6 +130,8 @@ public:
     AssistantItem*                item(int key);
     const AssistantItem*          item(int key) const;
     QList<AssistantItem>          context() const;
+    // the name the model knows the item by: of a project the path in it; no two have one
+    QString                       nameOf(const AssistantItem& item) const;
 
     // the blocks of the next message; false with the reason when an item cannot be read
     bool                          makeBlocks(AssistantSource* source, const LlmProfile& profile,
@@ -109,6 +153,9 @@ public:
                                          const QList<AssistantBlock>* next = nullptr) const;
     // the text a block shows, of an unchanged one that of the older block
     const AssistantBlock&         shownBlock(int message, int block) const;
+
+    // the last proposal the user may apply; false without one
+    bool                          openCall(int* message, int* call) const;
 
     QJsonObject                   toJson() const;
     static bool                   fromJson(const QJsonObject& json, AssistantDialog* dialog);

@@ -24,6 +24,9 @@
 #include <QComboBox>
 #include <QContextMenuEvent>
 #include <QHBoxLayout>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLocale>
@@ -62,6 +65,9 @@
 #define ACTION_REMOVE     "remove"
 #define ACTION_AGAIN      "again"
 #define ACTION_LOG        "log"
+#define ACTION_DIFF       "diff"
+#define ACTION_APPLY      "apply"
+#define ACTION_REJECT     "reject"
 #define ACTION_MODELS     "models"
 
 namespace {
@@ -120,9 +126,17 @@ void AssistantTranscript::show(const AssistantDialog& dialog, bool running, bool
 
 void AssistantTranscript::setOpen(int message, int block, bool open)
 {
-    if (open) m_open.insert(qMakePair(message, block));
-    else m_open.remove(qMakePair(message, block));
+    if (open == isOpen(message, block)) return;
+    const QPair<int, int> key(message, block);
+    if (!m_toggled.remove(key)) m_toggled.insert(key);
     render();
+}
+
+bool AssistantTranscript::isOpen(int message, int block) const
+{
+    const QList<AssistantCall>& calls = m_dialog.messages.at(message).calls;
+    const bool first = block < calls.size() && calls.at(block).isOpen();
+    return first != m_toggled.contains(qMakePair(message, block));
 }
 
 void AssistantTranscript::changeEvent(QEvent* event)
@@ -183,34 +197,89 @@ void AssistantTranscript::addMarkdown(QTextCursor& cursor, const QString& text, 
 void AssistantTranscript::addBlocks(QTextCursor& cursor, int message)
 {
     const QList<AssistantBlock>& blocks = m_dialog.messages.at(message).blocks;
-    if (blocks.isEmpty()) return;
+    QList<Row> rows;
+    for (int i = 0; i < blocks.size(); i++) {
+        rows << Row{titleText(blocks.at(i)), m_dialog.shownBlock(message, i).text, stateText(m_dialog, message, i),
+                    m_dialog.isSent(message, i), QList<QPair<QString, QString>>()};
+    }
+    addTable(cursor, message, rows);
+}
+
+QString AssistantTranscript::callState(const AssistantCall& call)
+{
+    switch (call.state) {
+    case AssistantCall::Done:     return QString();
+    case AssistantCall::Failed:   return tr("refused");
+    case AssistantCall::Proposed: return call.outdated ? tr("outdated") : tr("proposed");
+    case AssistantCall::Applied:  return tr("applied");
+    case AssistantCall::Rejected: return tr("rejected");
+    case AssistantCall::Running:  return tr("running");
+    case AssistantCall::Replaced: break;
+    }
+    return tr("replaced");
+}
+
+void AssistantTranscript::addCalls(QTextCursor& cursor, int message)
+{
+    const QList<AssistantCall>& calls = m_dialog.messages.at(message).calls;
+    QList<Row> rows;
+    for (int i = 0; i < calls.size(); i++) {
+        const AssistantCall& c = calls.at(i);
+        Row row{(c.name + " " + c.title).trimmed(), QString(), callState(c), m_dialog.isSent(message), QList<QPair<QString, QString>>()};
+        // what came of it; of an edit then the operations, a line each
+        row.text = c.sentText();
+        const QJsonArray operations = QJsonDocument::fromJson(c.arguments.toUtf8()).object().value("operations").toArray();
+        if (!operations.isEmpty()) row.text += "\n";
+        for (const QJsonValue& o: operations) {
+            row.text += "\n" + QString::fromUtf8(QJsonDocument(o.toObject()).toJson(QJsonDocument::Compact));
+        }
+        if (operations.isEmpty() && c.name == ASSISTANT_TOOL_EDIT) row.text += "\n\n" + c.arguments;
+        const QString place = QString("/%1/%2").arg(message).arg(i);
+        if (c.state == AssistantCall::Proposed && !m_running) {
+            if (c.isOpen()) row.links << qMakePair(tr("[Show Diff]"), ACTION_DIFF + place) << qMakePair(tr("[Apply]"), ACTION_APPLY + place);
+            row.links << qMakePair(tr("[Reject]"), ACTION_REJECT + place);
+        }
+        rows << row;
+    }
+    addTable(cursor, message, rows);
+}
+
+void AssistantTranscript::addTable(QTextCursor& cursor, int message, const QList<Row>& rows)
+{
+    if (rows.isEmpty()) return;
     QTextTableFormat format;
     format.setBorder(0);
     format.setCellSpacing(0);
     format.setCellPadding(BLOCK_PADDING);
     format.setLeftMargin(fontMetrics().height());
-    int row = 0, rows = blocks.size();
-    for (int i = 0; i < blocks.size(); i++) rows += m_open.contains(qMakePair(message, i)) ? 1 : 0;
-    QTextTable* table = cursor.insertTable(rows, BLOCK_COLUMNS, format);
+    int row = 0, count = rows.size();
+    for (int i = 0; i < rows.size(); i++) count += (isOpen(message, i) ? 1 : 0) + (rows.at(i).links.isEmpty() ? 0 : 1);
+    QTextTable* table = cursor.insertTable(count, BLOCK_COLUMNS, format);
     QTextCharFormat grey, code;
     grey.setForeground(palette().color(QPalette::Disabled, QPalette::Text));
     // as in a text tab
     code.setFont(FontManager::instance().editorFont());
-    for (int i = 0; i < blocks.size(); i++) {
-        const bool open = m_open.contains(qMakePair(message, i));
-        const AssistantBlock& shown = m_dialog.shownBlock(message, i);
-        const QTextCharFormat plain = m_dialog.isSent(message, i) ? QTextCharFormat() : grey;
+    for (int i = 0; i < rows.size(); i++) {
+        const bool open = isOpen(message, i);
+        const Row& r = rows.at(i);
+        const QTextCharFormat plain = r.sent ? QTextCharFormat() : grey;
         QTextCursor cell = table->cellAt(row, 0).firstCursorPosition();
         addLink(cell, open ? "[-]" : "[+]", QString(ACTION_BLOCK "/%1/%2").arg(message).arg(i));
-        cell.insertText(titleText(blocks.at(i)), plain);
-        table->cellAt(row, 1).firstCursorPosition().insertText(sizeText(AssistantContext::tokens(shown.text)), plain);
-        table->cellAt(row, 2).firstCursorPosition().insertText(stateText(m_dialog, message, i), plain);
+        cell.insertText(r.title, plain);
+        table->cellAt(row, 1).firstCursorPosition().insertText(sizeText(AssistantContext::tokens(r.text)), plain);
+        table->cellAt(row, 2).firstCursorPosition().insertText(r.state, plain);
         row++;
-        if (!open) continue;
+        if (open) {
+            table->mergeCells(row, 0, 1, BLOCK_COLUMNS);
+            QTextCharFormat text = code;
+            if (!r.sent) text.setForeground(grey.foreground());
+            table->cellAt(row, 0).firstCursorPosition().insertText(r.text, text);
+            row++;
+        }
+        if (r.links.isEmpty()) continue;
         table->mergeCells(row, 0, 1, BLOCK_COLUMNS);
-        QTextCharFormat text = code;
-        if (!m_dialog.isSent(message, i)) text.setForeground(grey.foreground());
-        table->cellAt(row, 0).firstCursorPosition().insertText(shown.text, text);
+        cell = table->cellAt(row, 0).firstCursorPosition();
+        for (const QPair<QString, QString>& link: r.links) addLink(cell, link.first, link.second);
         row++;
     }
     cursor.movePosition(QTextCursor::End);
@@ -283,9 +352,11 @@ void AssistantTranscript::render()
             addBlocks(cursor, i);
             continue;
         }
-        cursor.insertText(tr("Assistant:"), who);
+        // the answers of one message are one
+        const bool first = !i || m_dialog.messages.at(i - 1).kind != AssistantMessage::Answer;
+        if (first) cursor.insertText(tr("Assistant:"), who);
         if (last && m_running) {
-            cursor.insertBlock(QTextBlockFormat(), QTextCharFormat());
+            if (first) cursor.insertBlock(QTextBlockFormat(), QTextCharFormat());
             addComing(cursor, m.text);
             continue;
         }
@@ -295,7 +366,8 @@ void AssistantTranscript::render()
             addLine(cursor, tr("The answer is cut: it reached the limit of the tokens of an answer."), italic);
         }
         if (!m.error.isEmpty()) addLine(cursor, tr("Failed: %1").arg(m.error), italic);
-        if (m.text.isEmpty() && m.error.isEmpty() && !m.stopped) addLine(cursor, tr("The answer has no text."), italic);
+        addCalls(cursor, i);
+        if (m.text.isEmpty() && m.error.isEmpty() && !m.stopped && m.calls.isEmpty()) addLine(cursor, tr("The answer has no text."), italic);
         if (!m.log && !(last && m_again)) continue;
         cursor.insertBlock(QTextBlockFormat(), QTextCharFormat());
         if (last && m_again) addLink(cursor, tr("[Send Again]"), ACTION_AGAIN);
@@ -315,7 +387,7 @@ void AssistantTranscript::activated(const QUrl& url)
     const int message = parts.value(1).toInt();
     if (action == ACTION_BLOCK) {
         const int block = parts.value(2).toInt();
-        setOpen(message, block, !m_open.contains(qMakePair(message, block)));
+        setOpen(message, block, !isOpen(message, block));
     } else if (action == ACTION_USE) {
         emit summaryUsed(message);
     } else if (action == ACTION_EDIT) {
@@ -326,6 +398,12 @@ void AssistantTranscript::activated(const QUrl& url)
         emit againRequested();
     } else if (action == ACTION_LOG) {
         emit logRequested(message);
+    } else if (action == ACTION_DIFF) {
+        emit diffRequested(message, parts.value(2).toInt());
+    } else if (action == ACTION_APPLY) {
+        emit applyRequested(message, parts.value(2).toInt());
+    } else if (action == ACTION_REJECT) {
+        emit rejectRequested(message, parts.value(2).toInt());
     }
 }
 
@@ -392,6 +470,15 @@ AssistantView::AssistantView(AssistantLoop* loop, QWidget* parent):
     m_profiles->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     m_profiles->setMinimumContentsLength(PROFILE_COLUMNS);
     top->addWidget(m_profiles, 1);
+    m_mode = new QComboBox(this);
+    m_mode->setObjectName("assistantModeBox");
+    // in the order of AssistantDialog::Mode
+    m_mode->addItems(QStringList() << tr("Ask") << tr("Review") << tr("Direct"));
+    m_mode->setItemData(AssistantDialog::Ask, tr("The model changes nothing"), Qt::ToolTipRole);
+    m_mode->setItemData(AssistantDialog::Review, tr("The changes wait until you apply them"), Qt::ToolTipRole);
+    m_mode->setItemData(AssistantDialog::Direct, tr("The changes are made at once, undo returns them"), Qt::ToolTipRole);
+    m_mode->setToolTip(tr("What the model may do with the documents"));
+    top->addWidget(m_mode);
     m_history = tool("assistantHistoryButton", tr("History"));
     m_history->setToolTip(tr("The earlier dialogs"));
     top->addWidget(m_history);
@@ -409,6 +496,9 @@ AssistantView::AssistantView(AssistantLoop* loop, QWidget* parent):
     m_add->setToolTip(tr("Add to the dialog"));
     m_add->setPopupMode(QToolButton::InstantPopup);
     context->addWidget(m_add, 0, Qt::AlignTop);
+    m_project = tool("assistantProjectButton", tr("Extend to Project"));
+    m_project->hide();
+    context->addWidget(m_project, 0, Qt::AlignTop);
 
     m_transcript = new AssistantTranscript(this);
     m_transcript->setObjectName("assistantTranscript");
@@ -463,6 +553,9 @@ AssistantView::AssistantView(AssistantLoop* loop, QWidget* parent):
     });
     connect(m_profiles, QOverload<int>::of(&QComboBox::activated), this,
             [this](int index) { emit profileChosen(m_profiles->itemText(index)); });
+    connect(m_mode, QOverload<int>::of(&QComboBox::activated), this,
+            [this](int index) { m_loop->setMode(AssistantDialog::Mode(index)); });
+    connect(m_project, &QToolButton::clicked, this, &AssistantView::extendRequested);
     connect(m_context, &QLabel::linkActivated, this, [this](const QString& link) {
         if (link == ACTION_MODELS) emit modelsRequested();
         else if (!m_loop->isRunning()) m_loop->removeItem(link.toInt());
@@ -479,6 +572,9 @@ AssistantView::AssistantView(AssistantLoop* loop, QWidget* parent):
             Qt::QueuedConnection);
     connect(m_transcript, &AssistantTranscript::againRequested, this, &AssistantView::againRequested,
             Qt::QueuedConnection);
+    connect(m_transcript, &AssistantTranscript::diffRequested, this, &AssistantView::diffRequested, Qt::QueuedConnection);
+    connect(m_transcript, &AssistantTranscript::applyRequested, this, &AssistantView::applyRequested, Qt::QueuedConnection);
+    connect(m_transcript, &AssistantTranscript::rejectRequested, this, &AssistantView::rejectRequested, Qt::QueuedConnection);
     connect(m_transcript, &AssistantTranscript::logRequested, this, &AssistantView::logRequested);
     connect(m_transcript, &AssistantTranscript::linkActivated, this, &AssistantView::linkActivated);
     connect(m_loop, &AssistantLoop::changed, this, &AssistantView::updateDialog);
@@ -518,6 +614,12 @@ void AssistantView::setNote(const QString& text)
     m_note->setVisible(!text.isEmpty());
 }
 
+void AssistantView::setProject(const QString& title)
+{
+    m_project->setVisible(!title.isEmpty());
+    m_project->setToolTip(tr("The model may read the files of the project %1").arg(title));
+}
+
 void AssistantView::setMessage(const QString& text)
 {
     if (!text.isEmpty()) {
@@ -552,6 +654,8 @@ void AssistantView::updateButtons()
     m_history->setEnabled(!running);
     m_profiles->setEnabled(!running && m_profiles->count());
     m_add->setEnabled(!running);
+    m_mode->setEnabled(!running);
+    m_project->setEnabled(!running);
 }
 
 void AssistantView::updateDialog()
@@ -562,6 +666,7 @@ void AssistantView::updateDialog()
         m_transcript->closeBlocks();
         setNote(QString());
     }
+    m_mode->setCurrentIndex(d.mode);
     m_transcript->show(d, m_loop->isRunning(), m_loop->canAskAgain());
     QString totals = tr("%1 in, %2 out, %n request(s)", nullptr, d.requests)
         .arg(AssistantTranscript::sizeText(d.inputTokens), AssistantTranscript::sizeText(d.outputTokens));
@@ -588,6 +693,7 @@ void AssistantView::showEvent(QShowEvent* event)
 void AssistantView::updateNext()
 {
     if (m_loop->isRunning()) return;
+    m_loop->refreshEdits();
     const AssistantLoop::Next next = m_loop->next(m_input->toPlainText());
     m_nextLabel->setFullText(next.error.isEmpty() ?
                              tr("Next request: %n part(s), about %1", nullptr, next.parts)

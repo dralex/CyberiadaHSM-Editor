@@ -109,12 +109,12 @@ PluginSessionControls::PluginSessionControls(PluginRunner* run, const QString& r
     QHBoxLayout* line = new QHBoxLayout();
     answerLine = new QLineEdit(answers);
     choiceLayout = new QHBoxLayout();
-    QPushButton* answer = new QPushButton(tr("Answer"), answers);
-    QPushButton* decline = new QPushButton(tr("Decline"), answers);
+    answerButton = new QPushButton(tr("Answer"), answers);
+    declineButton = new QPushButton(answers);
     line->addWidget(answerLine, 1);
     line->addLayout(choiceLayout);
-    line->addWidget(answer);
-    line->addWidget(decline);
+    line->addWidget(answerButton);
+    line->addWidget(declineButton);
     bar->addLayout(line);
     layout->addWidget(answers);
     answers->hide();
@@ -125,9 +125,9 @@ PluginSessionControls::PluginSessionControls(PluginRunner* run, const QString& r
     connect(pause, &QPushButton::clicked, this, [s]() { if (s) s->pause(); });
     connect(restart, &QPushButton::clicked, this, [s]() { if (s) s->restart(); });
     connect(stop, &QPushButton::clicked, this, [s]() { if (s) s->stop(); });
-    connect(answer, &QPushButton::clicked, this, [this, s]() { if (s) s->answer(answerLine->text()); });
+    connect(answerButton, &QPushButton::clicked, this, [this, s]() { if (s) s->answer(answerLine->text()); });
     connect(answerLine, &QLineEdit::returnPressed, this, [this, s]() { if (s) s->answer(answerLine->text()); });
-    connect(decline, &QPushButton::clicked, this, [s]() { if (s) s->decline(); });
+    connect(declineButton, &QPushButton::clicked, this, [s]() { if (s) s->decline(); });
     if (session) {
         connect(session, &PluginSession::modelReceived, this, &PluginSessionControls::slotState);
         connect(session, &PluginSession::stateChanged, this, &PluginSessionControls::slotState);
@@ -230,9 +230,23 @@ void PluginSessionControls::slotQuestions()
     }
     // one question at a time, the oldest first (EDIT-PLUG-43)
     const PluginSession::Question& q = session->questions().first();
-    question->setText(tr("? %1").arg(q.text));
+    question->setText(q.proposal ? tr("The plugin changes %1").arg(q.text) : tr("? %1").arg(q.text));
     answerLine->clear();
+    answerLine->setVisible(!q.proposal);
+    answerButton->setVisible(!q.proposal);
+    declineButton->setText(q.proposal ? tr("Reject") : tr("Decline"));
     QPointer<PluginSession> s = session;
+    if (q.proposal) {
+        const QJsonValue id = q.id;
+        QPushButton* diff = new QPushButton(tr("Show Diff"), answers);
+        QPushButton* apply = new QPushButton(tr("Apply"), answers);
+        connect(diff, &QPushButton::clicked, this, [this, id]() { emit diffRequested(id); });
+        connect(apply, &QPushButton::clicked, this, [s]() { if (s) s->decide(true); });
+        for (QPushButton* b: { diff, apply }) {
+            choiceLayout->addWidget(b);
+            choices.append(b);
+        }
+    }
     for (const QString& choice: q.choices) {
         QPushButton* b = new QPushButton(choice, answers);
         choiceLayout->addWidget(b);
@@ -240,7 +254,7 @@ void PluginSessionControls::slotQuestions()
         connect(b, &QPushButton::clicked, this, [s, choice]() { if (s) s->answer(choice); });
     }
     answers->show();
-    answerLine->setFocus();
+    if (!q.proposal) answerLine->setFocus();
     emit asking();
 }
 

@@ -51,7 +51,7 @@ const QStringList parameterFields = {
 const QStringList actionFields = {
     "id", "label", "description", "icon", "result", "argv", "exit_ok", "timeout",
     "parameters", "outdir", "load", "save", "cwd", "toolbar", "meta", "requires", "when",
-    "reason", "modes", "llm"
+    "reason", "modes", "llm", "context", "tool"
 };
 const QStringList loadFields = { "strict", "reconstruct" };
 const QStringList sessionFields = { "version", "actions" };
@@ -59,7 +59,7 @@ const QStringList sessionFields = { "version", "actions" };
 const QStringList sessionActionFields = {
     "id", "label", "description", "icon", "result", "argv", "exit_ok",
     "parameters", "outdir", "save", "cwd", "toolbar", "meta", "replaces", "requires", "when",
-    "reason", "modes", "record", "llm"
+    "reason", "modes", "record", "llm", "context", "edits"
 };
 const QStringList requirementFields = { "programs", "env", "plugins" };
 
@@ -409,6 +409,7 @@ bool parseAction(const QJsonValue& value, int index, bool session, PluginAction*
         }
     }
     if (a->exitOk.isEmpty()) a->exitOk.append(0);
+    if (!session && !readString(o, "tool", where, &a->tool, error)) return false;
 
     if (session) {
         a->timeout = 0;
@@ -443,6 +444,8 @@ bool parseAction(const QJsonValue& value, int index, bool session, PluginAction*
     if (!readBool(o, "save", where, &a->save, error)) return false;
     if (!readBool(o, "toolbar", where, &a->toolbar, error)) return false;
     if (!readBool(o, "llm", where, &a->llm, error)) return false;
+    if (!readBool(o, "context", where, &a->context, error)) return false;
+    if (session && !readBool(o, "edits", where, &a->edits, error)) return false;
     QString cwd = "run";
     if (!readString(o, "cwd", where, &cwd, error)) return false;
     if (cwd != "run" && cwd != "document") {
@@ -462,6 +465,11 @@ bool parseAction(const QJsonValue& value, int index, bool session, PluginAction*
             }
             a->meta.append(qMakePair(key, meta.value(key).toString()));
         }
+    }
+    // a tool reads: a model saves, fills and writes nothing by it (EDIT-PLUG-72)
+    if (!a->tool.isEmpty() && (a->save || a->cwdDocument || !a->meta.isEmpty() ||
+                               (a->result != PluginAction::resultLog && a->result != PluginAction::resultDiagnostics))) {
+        return fail(error, QString("the tool '%1' needs the result log or diagnostics, without save, cwd and meta").arg(a->id));
     }
     if (session && o.contains("replaces")) {
         if (!o.value("replaces").isArray()) {
@@ -579,6 +587,10 @@ bool parseSession(const QJsonValue& value, PluginDescriptor* d, QString* error)
         QStringList warnings;
         if (!parseAction(actions.at(i), i, true, &a, &warnings, error)) return false;
         if (d->action(a.id)) return fail(error, QString("the action '%1' is duplicated").arg(a.id));
+        if (a.edits && (!a.context || version < SESSION_PROTOCOL_CONTEXT)) {
+            return fail(error, QString("the edits of '%1' need its context and the session version %2")
+                        .arg(a.id).arg(SESSION_PROTOCOL_CONTEXT));
+        }
         for (const PluginAction& other: list) {
             if (other.id == a.id) return fail(error, QString("the action '%1' is duplicated").arg(a.id));
         }

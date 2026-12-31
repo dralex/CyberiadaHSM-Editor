@@ -896,6 +896,16 @@ void SettingsManager::setPluginEnabled(const QString& plugin, bool value)
     }
 }
 
+bool SettingsManager::getPluginTools(const QString& plugin) const
+{
+    return QSettings().value(pluginKey(plugin, "tools"), false).toBool();
+}
+
+void SettingsManager::setPluginTools(const QString& plugin, bool value)
+{
+    QSettings().setValue(pluginKey(plugin, "tools"), value);
+}
+
 bool SettingsManager::getPluginToolbarVisible(const QString& plugin) const
 {
     return QSettings().value(pluginKey(plugin, "toolbar"), true).toBool();

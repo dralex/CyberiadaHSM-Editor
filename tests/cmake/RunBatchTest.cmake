@@ -5,7 +5,7 @@
 # DUMP_STACK dumps the undo stack, DUMP_TABS adds the tab line to the dump,
 # DUMP_OUTLINE dumps the outline of the active Markdown tab, DUMP_QUANTITIES its framed quantities,
 # DUMP_RECORD the record of the active one, DUMP_CALIBRATION the laws and the last calibration;
-# the plugin cases: PLUGIN_PATH and PLUGIN_PARAMS ('|'-separated), PLUGIN,
+# the plugin cases: PLUGIN_PATH and PLUGIN_PARAMS, PLUGIN_CONTEXT ('|'-separated), EDITS, PLUGIN,
 # LLM_PROFILE, DUMP_ASSISTANT, DUMP_SERVER_LOG, LIST_PLUGINS, DUMP_PLUGIN, DUMP_SESSION and SESSION_SCRIPT (a plugin session),
 # NO_DUMP (stdout without --dump), CLEAN_DIR (a fresh
 # work dir), SEED (src>dst copies before the run, several by |), MARKERS (directories made before
@@ -300,6 +300,15 @@ if(DEFINED PLUGIN)
 endif()
 if(DEFINED LLM_PROFILE)
   list(APPEND _args --llm-profile ${LLM_PROFILE})
+endif()
+if(DEFINED PLUGIN_CONTEXT)
+  string(REPLACE "|" ";" _plugin_context "${PLUGIN_CONTEXT}")
+  foreach(_item ${_plugin_context})
+    list(APPEND _args --plugin-context ${_item})
+  endforeach()
+endif()
+if(DEFINED EDITS)
+  list(APPEND _args --plugin-edits ${EDITS})
 endif()
 if(DEFINED PLUGIN_PARAMS)
   string(REPLACE "|" ";" _plugin_params "${PLUGIN_PARAMS}")

@@ -23,6 +23,7 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
 #include <QMap>
 #include <QRegularExpression>
 #include <QTextCodec>
@@ -62,10 +63,30 @@ QString instructionFile(const QString& language)
     return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()).remove('\r') : QString();
 }
 
-// where the last section, the request of a summary, starts
-int summaryStart(const QString& text)
+// the sections of the instructions sent on a condition
+#define SECTION_EDITS      "edits"
+#define SECTION_ASK        "ask"
+#define SECTION_PROJECT    "project"
+#define SECTION_CALLS      "calls"
+#define SECTION_SERVER     "server"
+#define SECTION_SUMMARY    "summary"
+
+// a heading with the mark of a condition under it; without the mark: the sections always sent
+QString section(const QString& text, const QString& condition)
 {
-    return text.lastIndexOf("\n# ") + 1;
+    static const QRegularExpression mark("^# [^\\n]*\\n<!-- (\\w+) -->\\n");
+    QStringList found;
+    for (int from = 0; from < text.size();) {
+        int to = text.indexOf("\n# ", from);
+        if (to < 0) to = text.size();
+        QString part = text.mid(from, to - from).trimmed();
+        from = to + 1;
+        const QRegularExpressionMatch m = mark.match(part);
+        if (m.captured(1) != condition) continue;
+        if (m.hasMatch()) part.remove(m.capturedStart(1) - 5, m.capturedLength(1) + 10);
+        found << part;
+    }
+    return found.join("\n\n");
 }
 
 } // namespace
@@ -152,20 +173,47 @@ QString AssistantContext::wrap(const QString& title, const AssistantContent& con
     if (!text.isEmpty()) text.append('\n');
     QString name = title;
     name.replace('"', '\'');
-    return QString("<item name=\"%1\" kind=\"%2\">\n").arg(name, content.kind) + text + "</item>";
+    const QString revision = content.isDocument() ? QString(" revision=\"%1\"").arg(DocumentEdit::revision(content.text)) : QString();
+    return QString("<item name=\"%1\" kind=\"%2\"%3>\n").arg(name, content.kind, revision) + text + "</item>";
 }
 
-QString AssistantContext::instructions(const QString& language)
+QString AssistantContext::fileList(const QList<AssistantFile>& files)
+{
+    QStringList lines;
+    QString role;
+    for (const AssistantFile& f: files) {
+        if (f.role != role) lines << f.role + ":";
+        role = f.role;
+        lines << "  " + f.name + (f.description.isEmpty() ? QString() : " - " + f.description.simplified());
+    }
+    return lines.join('\n');
+}
+
+QString AssistantContext::instructions(const QString& language, bool edits, bool project)
 {
     const QString text = instructionFile(language);
-    return text.left(summaryStart(text)).trimmed();
+    QStringList parts;
+    parts << section(text, QString()) << section(text, edits ? SECTION_EDITS : SECTION_ASK);
+    if (project) parts << section(text, SECTION_PROJECT);
+    return parts.join("\n\n");
+}
+
+QString AssistantContext::serverInstructions(bool edits, bool project)
+{
+    // in place of the role, the first section
+    const QString text = instructions("en", edits, project);
+    return section(instructionFile("en"), SECTION_SERVER) + "\n\n" + text.mid(text.indexOf("\n# ") + 1);
+}
+
+QString AssistantContext::toolNote(const QString& language)
+{
+    return section(instructionFile(language), SECTION_CALLS);
 }
 
 QString AssistantContext::summaryRequest(const QString& language)
 {
-    const QString text = instructionFile(language);
     // without its heading
-    return text.mid(summaryStart(text)).section('\n', 1).trimmed();
+    return section(instructionFile(language), SECTION_SUMMARY).section('\n', 1).trimmed();
 }
 
 QString AssistantContext::languageOf(const QString& message)
@@ -193,10 +241,18 @@ QString AssistantContext::languageOf(const QString& message)
 QString AssistantContext::requestText(const LlmRequest& request)
 {
     QString text = QString("===== system =====\n\n%1\n").arg(request.system);
+    if (!request.tools.isEmpty()) {
+        text += "\n===== tools =====\n\n";
+        for (const LlmTool& t: request.tools) {
+            text += QString("%1: %2\n%3\n").arg(t.name, t.description,
+                                                QString::fromUtf8(QJsonDocument(t.parameters).toJson(QJsonDocument::Compact)));
+        }
+    }
     for (const LlmMessage& m: request.messages) {
         text += QString("\n===== %1 =====\n\n").arg(m.role);
         for (const LlmPicture& p: m.pictures) text += QString("(%1, %2 bytes)\n").arg(p.type).arg(p.data.size());
-        text += m.text + "\n";
+        if (!m.text.isEmpty() || m.calls.isEmpty()) text += m.text + "\n";
+        for (const LlmCall& c: m.calls) text += QString("(%1 %2)\n").arg(c.name, c.arguments);
     }
     return text;
 }
@@ -209,6 +265,12 @@ int AssistantContext::tokens(const QString& text)
 int AssistantContext::tokens(const LlmRequest& request)
 {
     int n = tokens(request.system);
-    for (const LlmMessage& m: request.messages) n += tokens(m.text) + m.pictures.size() * PICTURE_TOKENS;
+    for (const LlmTool& t: request.tools) {
+        n += tokens(t.name + t.description + QString::fromUtf8(QJsonDocument(t.parameters).toJson(QJsonDocument::Compact)));
+    }
+    for (const LlmMessage& m: request.messages) {
+        n += tokens(m.text) + m.pictures.size() * PICTURE_TOKENS;
+        for (const LlmCall& c: m.calls) n += tokens(c.name + c.arguments);
+    }
     return n;
 }

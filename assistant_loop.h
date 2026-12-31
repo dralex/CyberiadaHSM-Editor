@@ -28,8 +28,10 @@
 #include <QObject>
 
 #include "assistant_dialog.h"
+#include "assistant_tools.h"
 
-// sends the messages of one dialog, one request at a time, and writes the answers into it;
+// sends the messages of one dialog, one request at a time, and writes the answers into it; the
+// tools an answer calls are run and their results sent, up to the limit of the profile (EDIT-LLM-12);
 // the documents are read when a message is sent (EDIT-LLM-8)
 class AssistantLoop: public QObject {
 Q_OBJECT
@@ -63,11 +65,23 @@ public:
 
     // the answer comes with changed() and finished(); false with the reason when nothing is sent
     bool                   ask(const QString& message, QString* error);
-    // the last message once more, after a failure or a stop
+    // the last message once more, after a failure or a stop; after calls the dialog goes on from them
     bool                   canAskAgain() const;
     bool                   askAgain(QString* error);
-    void                   stop() { m_client.stop(); }
-    bool                   isRunning() const { return m_client.isRunning(); }
+    // the plugins it runs too
+    void                   stop();
+    bool                   isRunning() const { return m_running || m_client.isRunning(); }
+
+    // not while a request runs
+    void                   setMode(AssistantDialog::Mode mode);
+    // the folder of CYBERIADA.md: the project is the scope from now on (EDIT-LLM-7)
+    void                   setProject(const QString& folder);
+    // a proposal of an answer (EDIT-LLM-19)
+    bool                   applyEdit(int message, int call, QString* error);
+    void                   rejectEdit(int message, int call);
+    bool                   previewEdit(int message, int call, AssistantDocument* document, DocumentEdit* edit, QString* error);
+    // the documents were edited: the open proposals may be outdated
+    void                   refreshEdits();
 
     // the HTTP requests and answers of one answer, 0: of the whole dialog, the running one too
     // (EDIT-LLM-26); in memory only, the oldest dropped over a limit
@@ -91,11 +105,22 @@ signals:
 private:
     QString                languageFor(const QString& message) const;
     void                   replied(const LlmReply& reply);
+    // the next request of the message with the results of the calls
+    void                   goOn();
+    void                   end();
+    // the calls of the last answer from this one
+    void                   runCalls(int first);
+    void                   endCall(int call, bool ok, const QString& text);
     void                   keepLog(AssistantMessage* message);
 
     AssistantSource*       m_source;
     AssistantDialog        m_dialog;
     LlmClient              m_client;
+    AssistantTools         m_tools;
+    bool                   m_running = false;
+    bool                   m_waiting = false;   // a plugin runs
+    bool                   m_stopped = false;   // while it ran
+    int                    m_rounds = 0;        // the requests of the message
     QString                m_defaultLanguage;
     bool                   m_refusedBySize = false;
     QMap<int, QList<LlmExchange>> m_logs;   // by the number of the send

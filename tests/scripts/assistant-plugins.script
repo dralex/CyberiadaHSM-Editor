@@ -1,0 +1,7 @@
+# the plugins the user allowed are tools: a run, findings, the refusals; not without the permission
+# (EDIT-PLUG-72)
+assistant plugins on
+assistant ask what does it do on a call?
+assistant ask and without the events?
+assistant plugins off
+assistant ask check it

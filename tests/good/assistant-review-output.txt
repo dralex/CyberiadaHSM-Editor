@@ -1,0 +1,103 @@
+== assistant
+item lift.graphml
+language en
+mode review
+user
+  | stop on a fault
+  block Instructions: new
+  block lift.graphml: new, not sent
+    | <item name="lift.graphml" kind="diagram" revision="2f12dc07">
+    | format: CyberiadaML-Text-0.1
+    | meta
+    |   standardVersion/ 1.0
+    |   transitionOrder/ actionFirst
+    |   eventPropagation/ block
+    | sm Lift
+    |   initial init -> Idle / floor = 1
+    |   state Idle
+    |     entry/ lamp_off()
+    |     CALL [call_floor > floor] -> MovingUp / target = call_floor
+    |     CALL [call_floor < floor] -> MovingDown / target = call_floor
+    |     CALL [call_floor == floor] -> DoorsOpen
+    |   state Moving
+    |     entry/ lamp_on()
+    |     FLOOR_SENSOR [floor == target] -> DoorsOpen / stop_motor()
+    |     state MovingUp
+    |       entry/ motor_up()
+    |       FLOOR_SENSOR [floor != target] -> MovingUp / floor += 1
+    |     state MovingDown
+    |       entry/ motor_down()
+    |       FLOOR_SENSOR [floor != target] -> MovingDown / floor -= 1
+    |   state DoorsOpen
+    |     entry/
+    |       open_doors()
+    |       start_timer()
+    |     TIMEOUT -> Idle / close_doors()
+    | </item>
+answer
+  | One name is wrong.
+  call edit lift.graphml: new-transition: failed
+    | operation 1 (new-transition): no element Idel, there is: Idle. Nothing was changed.
+answer
+  | 
+  call edit lift.graphml: new-state, new-transition: applied
+    | Applied. The document is now at the revision c60be4ba.
+    | The lines changed:
+    | +     FAULT -> Broken
+    | +   state Broken
+    | +     entry/ stop_motor()
+answer
+  | The lift stops on a fault.
+user
+  | is it there?
+  block Instructions: same
+  block lift.graphml: changed
+    | <item name="lift.graphml" kind="diagram" revision="c60be4ba">
+    | format: CyberiadaML-Text-0.1
+    | meta
+    |   standardVersion/ 1.0
+    |   transitionOrder/ actionFirst
+    |   eventPropagation/ block
+    | sm Lift
+    |   initial init -> Idle / floor = 1
+    |   state Idle
+    |     entry/ lamp_off()
+    |     CALL [call_floor > floor] -> MovingUp / target = call_floor
+    |     CALL [call_floor < floor] -> MovingDown / target = call_floor
+    |     CALL [call_floor == floor] -> DoorsOpen
+    |   state Moving
+    |     entry/ lamp_on()
+    |     FLOOR_SENSOR [floor == target] -> DoorsOpen / stop_motor()
+    |     FAULT -> Broken
+    |     state MovingUp
+    |       entry/ motor_up()
+    |       FLOOR_SENSOR [floor != target] -> MovingUp / floor += 1
+    |     state MovingDown
+    |       entry/ motor_down()
+    |       FLOOR_SENSOR [floor != target] -> MovingDown / floor -= 1
+    |   state DoorsOpen
+    |     entry/
+    |       open_doors()
+    |       start_timer()
+    |     TIMEOUT -> Idle / close_doors()
+    |   state Broken
+    |     entry/ stop_motor()
+    | </item>
+answer
+  | It is applied.
+user
+  | call it Fault
+  block Instructions: same
+  block lift.graphml: same
+answer
+  | 
+  call edit lift.graphml: rename: rejected
+    | Not applied: the user rejected it.
+    | The lines changed:
+    | -     FAULT -> Broken
+    | +     FAULT -> Fault
+    | -   state Broken
+    | +   state Fault
+answer
+  | Rejected.
+requests 6, tokens in 0, out 0, without a count 6

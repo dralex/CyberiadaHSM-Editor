@@ -97,6 +97,8 @@ public:
         QJsonValue  id;
         QString     text;
         QStringList choices;
+        // an edit to apply or to reject (EDIT-PLUG-71)
+        bool        proposal = false;
     };
 
     explicit PluginSession(PluginRunner* runner);
@@ -141,6 +143,16 @@ public:
     // the oldest open question; false when there is none
     bool        answer(const QString& text);
     bool        decline();
+    // the oldest open question is a proposal: applied or rejected
+    bool        decide(bool accepted);
+
+    // context/* and document/* are answered through reply; without it they are unknown
+    void        serveDocuments(bool edits) { documentsServed = true; editsServed = edits; }
+    void        reply(const QJsonValue& id, const QJsonObject& result) { channel.reply(id, result); }
+    void        replyError(const QJsonValue& id, int code, const QString& message) { channel.replyError(id, code, message); }
+    // an edit waits as a question; its reply comes with the decision
+    void        propose(const QJsonValue& id, const QString& text);
+    void        withdraw(const QJsonValue& id);
     // cancel the questions, shutdown, close stdin; the runner ends the process
     void        stop();
 
@@ -166,6 +178,8 @@ signals:
     void        logLine(const QString& text, bool isError);
     // a line the program printed, after its logLine (EDIT-DATA-4)
     void        lineReceived(const QString& text);
+    void        documentRequested(const QJsonValue& id, const QString& method, const QJsonObject& params);
+    void        proposalDecided(const QJsonValue& id, bool accepted);
     void        requestDone(int id, bool ok, const QString& message);
 
 private slots:
@@ -208,6 +222,8 @@ private:
     QTimer      marksTimer;
     QElapsedTimer marksClock;
     bool        recording = false;
+    bool        documentsServed = false;
+    bool        editsServed = false;
     QStringList lines;
 };
 

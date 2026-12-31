@@ -26,6 +26,8 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSettings>
@@ -39,32 +41,71 @@
 #include "smeditor_window.h"
 #include "assistant_view.h"
 #include "code_editor.h"
+#include "code_highlighter.h"
 #include "comparison_document.h"
+#include "cyberiadasm_editor_scene.h"
 #include "dialogs/assistant_history_dialog.h"
+#include "diff_document.h"
+#include "document_mode.h"
+#include "execution_context.h"
+#include "gesture_log.h"
 #include "plugin_dock.h"
 #include "plugin_registry.h"
 #include "plugins_menu.h"
+#include "program_interface.h"
+#include "project_checks.h"
 #include "project_files.h"
+#include "project_model.h"
 #include "project_root.h"
 #include "settings_manager.h"
+#include "text_diff_document.h"
 #include "text_document.h"
 
 #define DIALOGS_FOLDER    "assistant"
 #define ALLOWED_KEY       "assistant/allowed"
+// the longest name the servers take, the text of an answer in characters
+#define TOOL_NAME_LENGTH  64
+#define TOOL_TEXT_LIMIT   20000
 #define ALLOWED_SEPARATOR "\t"
 
 namespace {
 
 class WindowSource: public AssistantSource {
 public:
-    explicit WindowSource(const CyberiadaSMEditorWindow* window): m_window(window) {}
+    explicit WindowSource(CyberiadaSMEditorWindow* window): m_window(window) {}
     bool read(AssistantItem* item, AssistantContent* content, QString* error) override
     {
         return m_window->readAssistantItem(item, content, error);
     }
+    bool document(const AssistantItem& item, AssistantDocument* document, QString* error) override
+    {
+        return m_window->assistantDocument(item, document, error);
+    }
+    bool open(const AssistantItem& item, QString* error) override { return m_window->openAssistantItem(item, error); }
+    bool apply(const AssistantItem& item, const DocumentEdit& edit, const QString& step, QString* error) override
+    {
+        return m_window->applyAssistantEdit(item, edit, step, error);
+    }
+    QStringList check(const AssistantItem& item, const std::string* changed, QString* error) override
+    {
+        return m_window->checkAssistantItem(item, changed, error);
+    }
+    QJsonArray findings(const AssistantItem& item, QString* error) override { return m_window->assistantFindings(item, error); }
+    QString programInterface(const AssistantItem& item, QString* error) override
+    {
+        return m_window->assistantInterface(item, error);
+    }
+    QList<LlmTool> pluginTools() override { return m_window->assistantPluginTools(); }
+    bool startPlugin(const QString& tool, const AssistantItem& item, const QJsonObject& values,
+                     const std::function<void(bool ok, const QString& text)>& done, QString* error) override
+    {
+        return m_window->startAssistantPlugin(tool, item, values, done, error);
+    }
+    void stopPlugins() override { m_window->stopAssistantPlugins(); }
+    QList<AssistantFile> files(const QString& folder) override { return m_window->assistantProjectFiles(folder); }
 
 private:
-    const CyberiadaSMEditorWindow* m_window;
+    CyberiadaSMEditorWindow* m_window;
 };
 
 bool isBatch()
@@ -82,6 +123,18 @@ AssistantStore store()
 QString absolutePath(const QString& path)
 {
     return QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+}
+
+// a value a model may give: no path and no reference to a secret
+bool isToolParameter(const PluginParameter& p)
+{
+    return p.type != PluginParameter::typeFile && p.type != PluginParameter::typeDir &&
+        p.type != PluginParameter::typeSecret;
+}
+
+QString toolName(const PluginEntry& entry, const PluginAction& action)
+{
+    return QString(entry.descriptor.id + "-" + action.id).replace('.', '_').left(TOOL_NAME_LENGTH);
 }
 
 } // namespace
@@ -116,6 +169,8 @@ void CyberiadaSMEditorWindow::createAssistantDock()
     // a dialog is kept as soon as it has a message
     connect(m_assistant, &AssistantLoop::changed, this, [this]() {
         if (!m_assistant->isRunning() && !m_assistant->dialog().isEmpty()) store().save(m_assistant->dialog());
+        const QString folder = assistantProject();
+        m_assistantView->setProject(folder.isEmpty() ? QString() : ProjectModel::read(folder).title());
     });
     connect(m_assistantView, &AssistantView::sendRequested, this,
             [this](const QString& text) { sendToAssistant(text, false); });
@@ -140,6 +195,24 @@ void CyberiadaSMEditorWindow::createAssistantDock()
     });
     connect(m_assistantView, &AssistantView::newWithContextRequested, this,
             [this]() { newAssistantDialog(m_assistant->dialog().context()); });
+    connect(m_assistantView, &AssistantView::extendRequested, this, [this]() {
+        QString error;
+        extendAssistant(&error);
+        m_assistantView->setNote(error);
+    });
+    connect(m_assistantView, &AssistantView::diffRequested, this, [this](int message, int call) {
+        QString error;
+        showAssistantDiff(message, call, &error);
+        m_assistantView->setNote(error);
+    });
+    connect(m_assistantView, &AssistantView::applyRequested, this, [this](int message, int call) {
+        QString error;
+        // the text being typed on the canvas is an edit too
+        commitPendingEdit();
+        m_assistant->applyEdit(message, call, &error);
+        m_assistantView->setNote(error);
+    });
+    connect(m_assistantView, &AssistantView::rejectRequested, m_assistant, &AssistantLoop::rejectEdit);
     connect(m_assistantView, &AssistantView::linkActivated, this, [this](const QUrl& url) {
         // the address comes from the model: seen in full before it is opened
         if (url.scheme() != "http" && url.scheme() != "https") return;
@@ -179,6 +252,12 @@ void CyberiadaSMEditorWindow::initAssistantMenu()
         QString error;
         if (report(newAssistant(QStringList(), true, &error), error)) showAssistant();
     });
+    QAction* aboutProject = add(m_newDialogMenu, "actionDialogProject", tr("About the Project"));
+    connect(aboutProject, &QAction::triggered, this, [this, report]() {
+        QString error;
+        if (report(newProjectAssistant(&error), error)) showAssistant();
+    });
+    connect(m_newDialogMenu, &QMenu::aboutToShow, this, [this, aboutProject]() { aboutProject->setEnabled(project().isValid()); });
     connect(add(m_newDialogMenu, "actionDialogFiles", tr("With Files...")), &QAction::triggered, this,
             [this, report]() {
                 const QStringList files = chooseAssistantFiles();
@@ -420,6 +499,11 @@ void CyberiadaSMEditorWindow::dropAssistantTab(EditorDocument* doc)
 
 bool CyberiadaSMEditorWindow::readAssistantItem(AssistantItem* item, AssistantContent* content, QString* error) const
 {
+    if (item->kind == AssistantItem::Project) {
+        content->kind = "project";
+        content->text = AssistantContext::fileList(assistantProjectFiles(QFileInfo(item->path).absolutePath()));
+        return true;
+    }
     if (item->kind == AssistantItem::Finding || item->kind == AssistantItem::Dialog) {
         content->kind = item->kind == AssistantItem::Finding ? "finding" : "dialog";
         content->text = item->text;
@@ -436,10 +520,7 @@ bool CyberiadaSMEditorWindow::readAssistantItem(AssistantItem* item, AssistantCo
         *error = tr("the tab of %1 is closed").arg(item->title);
         return false;
     } else {
-        // the edited one before the inspected one
-        tab = findDocument(item->path, false);
-        if (!tab) tab = findDocument(item->path, true);
-        if (!tab) tab = findTextTab(item->path);
+        tab = assistantTab(*item);
     }
     const CyberiadaSMEditorDocument* diagram = qobject_cast<CyberiadaSMEditorDocument*>(tab);
     const Cyberiada::LocalDocument* document = diagram ? diagram->model()->rootDocument() : nullptr;
@@ -460,6 +541,466 @@ bool CyberiadaSMEditorWindow::readAssistantItem(AssistantItem* item, AssistantCo
         return true;
     }
     return AssistantContext::readFile(item->path, content, error);
+}
+
+EditorDocument* CyberiadaSMEditorWindow::assistantTab(const AssistantItem& item) const
+{
+    if (EditorDocument* tab = qobject_cast<EditorDocument*>(item.tab.data())) return tab;
+    if (item.path.isEmpty()) return nullptr;
+    if (EditorDocument* tab = findDocument(item.path, false)) return tab;
+    if (EditorDocument* tab = findDocument(item.path, true)) return tab;
+    return findTextTab(item.path);
+}
+
+bool CyberiadaSMEditorWindow::assistantDocument(const AssistantItem& item, AssistantDocument* document, QString* error) const
+{
+    AssistantItem read = item;
+    read.kind = AssistantItem::File;
+    if (!readAssistantItem(&read, &document->content, error)) return false;
+    document->file = read.path;
+    EditorDocument* tab = assistantTab(item);
+    if (tab && tab->pluginRun() && !tab->pluginRun()->action().edits) document->locked = "a plugin runs on the document";
+    else if (tab && !tab->isEditable()) document->locked = "the document is read-only";
+    if (!document->content.isDocument()) document->locked = "only diagrams, architectures and texts are edited";
+    if (const CyberiadaSMEditorDocument* diagram = qobject_cast<CyberiadaSMEditorDocument*>(tab)) {
+        bool ok = true;
+        document->buffer = diagram->model()->snapshot(&ok);
+        if (!ok) *error = "the document cannot be written";
+        return ok;
+    }
+    if (document->content.kind == "text") {
+        const QByteArray bytes = document->content.text.toUtf8();
+        document->buffer = std::string(bytes.constData(), size_t(bytes.size()));
+        return true;
+    }
+    if (document->content.kind == "picture") return true;
+    // read as a tab reads it, what the editor would not keep refused (EDIT-IO-10)
+    CyberiadaSMModel closed(nullptr);
+    if (!closed.loadDocument(read.path)) {
+        document->locked = closed.loadError();
+        return true;
+    }
+    document->buffer = closed.snapshot();
+    return true;
+}
+
+bool CyberiadaSMEditorWindow::openAssistantItem(const AssistantItem& item, QString* error)
+{
+    if (assistantTab(item)) return true;
+    if (item.path.isEmpty()) {
+        *error = "the document is closed";
+        return false;
+    }
+    return openFile(item.path, error);
+}
+
+bool CyberiadaSMEditorWindow::applyAssistantEdit(const AssistantItem& item, const DocumentEdit& edit, const QString& step,
+                                                 QString* error)
+{
+    EditorDocument* tab = assistantTab(item);
+    CyberiadaSMEditorDocument* diagram = qobject_cast<CyberiadaSMEditorDocument*>(tab);
+    TextDocument* text = tab ? qobject_cast<TextDocument*>(tab->source()) : nullptr;
+    GestureLog::instance().logAction("# " + step);
+    if (text && text->isEditable()) {
+        text->replaceText(QString::fromUtf8(edit.buffer.data(), int(edit.buffer.size())), step);
+        return true;
+    }
+    bool changed = false;
+    if (!diagram || !diagram->model()->replaceDocument(edit.buffer, step, &changed)) {
+        *error = "the document is read-only";
+        return false;
+    }
+    if (changed && diagram == current && GestureLog::instance().isActive()) {
+        // as of a plugin: no script verb, the log goes on from the new document
+        GestureLog::instance().endSession();
+        GestureLog::instance().startSession(diagram->model());
+    }
+    diagram->scene()->archSelect(edit.elements);
+    return true;
+}
+
+QList<CheckFinding> CyberiadaSMEditorWindow::findAssistantItem(const AssistantItem& item, const std::string* changed,
+                                                                QSharedPointer<Cyberiada::LocalDocument>* document,
+                                                                QString* file, QString* error) const
+{
+    QList<CheckFinding> findings;
+    AssistantDocument now;
+    if (!assistantDocument(item, &now, error)) return findings;
+    *file = now.file;
+    ProjectModel project;
+    const QString root = now.file.isEmpty() ? QString() : projectRoot(now.file);
+    if (!root.isEmpty()) project = ProjectModel::read(root);
+    ProjectChecks checks(projectFiles());
+    if (now.content.kind == "text") {
+        const QString text = changed ? QString::fromUtf8(changed->data(), int(changed->size())) : now.content.text;
+        if (QFileInfo(now.file).suffix().toLower() == "json" && DataModel::isDataDescription(text)) {
+            findings = checks.checkData(text, now.file, project);
+        }
+        return findings;
+    }
+    const std::string& buffer = changed ? *changed : now.buffer;
+    *document = ProjectFiles::decodeDocument(QByteArray(buffer.data(), int(buffer.size())));
+    if (!*document) {
+        *error = "the document cannot be read";
+        return findings;
+    }
+    if ((*document)->is_architecture()) return checks.checkArchitecture(document->data(), now.file);
+    if ((*document)->is_fa() || ExecutionContext::described(document->data())) {
+        findings = checks.checkProgram(document->data(), now.file, project);
+    }
+    if (!(*document)->is_fa()) {
+        for (const Cyberiada::SMFinding& f: (*document)->check_sm()) {
+            CheckFinding finding;
+            finding.element = QString::fromStdString(f.element);
+            finding.message = QString::fromStdString(f.message);
+            findings << finding;
+        }
+    }
+    return findings;
+}
+
+QStringList CyberiadaSMEditorWindow::checkAssistantItem(const AssistantItem& item, const std::string* changed,
+                                                        QString* error) const
+{
+    QStringList list;
+    QSharedPointer<Cyberiada::LocalDocument> document;
+    QString file;
+    const QList<CheckFinding> findings = findAssistantItem(item, changed, &document, &file, error);
+    for (const CheckFinding& f: findings) {
+        const bool own = f.file.isEmpty() || f.file == file;
+        QString place;
+        if (!own) place = QFileInfo(f.file).fileName();
+        else if (document) place = AssistantContext::references(*document, QStringList() << f.element);
+        else place = QString("line %1").arg(f.line);
+        QStringList parts;
+        if (!f.rule.isEmpty()) parts << f.severity + " " + f.rule;
+        if (!place.isEmpty()) parts << place;
+        list << (parts << f.message).join(": ");
+    }
+    return list;
+}
+
+QJsonArray CyberiadaSMEditorWindow::assistantFindings(const AssistantItem& item, QString* error) const
+{
+    QJsonArray list;
+    QSharedPointer<Cyberiada::LocalDocument> document;
+    QString file;
+    const QList<CheckFinding> findings = findAssistantItem(item, nullptr, &document, &file, error);
+    for (const CheckFinding& f: findings) {
+        QJsonObject o;
+        // a finding of the library names no rule: the machine cannot run so
+        o.insert("severity", f.severity.isEmpty() ? QString("error") : f.severity);
+        o.insert("message", f.message);
+        if (!f.rule.isEmpty()) o.insert("rule", f.rule);
+        if (!f.element.isEmpty()) o.insert("element", f.element);
+        if (f.line > 0) o.insert("line", f.line);
+        if (!f.file.isEmpty() && f.file != file) o.insert("path", f.file);
+        list << o;
+    }
+    return list;
+}
+
+QString CyberiadaSMEditorWindow::assistantInterface(const AssistantItem& item, QString* error) const
+{
+    AssistantDocument now;
+    if (!assistantDocument(item, &now, error)) return QString();
+    const QSharedPointer<Cyberiada::LocalDocument> document = now.content.kind != "diagram" ?
+        QSharedPointer<Cyberiada::LocalDocument>() :
+        ProjectFiles::decodeDocument(QByteArray(now.buffer.data(), int(now.buffer.size())));
+    if (!document || !ExecutionContext::described(document.data())) {
+        *error = "only a state machine diagram with a platform has an interface, this document has none";
+        return QString();
+    }
+    const PlatformDescription platform = ExecutionContext::platformOf(document.data(), now.file);
+    const CodeLanguage* language = CodeStyle::instance().find(
+        QString::fromStdString(document->meta().get_string(METAINFORMATION_KEY_PLATFORM_LANGUAGE)));
+    QStringList parts;
+    const Cyberiada::StateMachineList machines = document->get_state_machines();
+    for (const Cyberiada::StateMachine* m: machines) {
+        if (machines.size() > 1) parts << "sm " + QString::fromStdString(m->get_name());
+        parts << AssistantTools::text(ProgramInterface::ofProgram(platform, m, language));
+    }
+    return parts.join('\n');
+}
+
+QList<AssistantFile> CyberiadaSMEditorWindow::assistantProjectFiles(const QString& folder) const
+{
+    QList<AssistantFile> list;
+    const ProjectModel project = ProjectModel::read(folder);
+    if (!project.isValid()) return list;
+    // nothing outside of the work tree, by a link neither (EDIT-LLM-6)
+    const QString tree = workTreeRoot(folder);
+    const QString top = QDir(tree.isEmpty() ? folder : tree).canonicalPath() + "/";
+    auto add = [&](const QString& path, const QString& role, const QString& description) {
+        const QString file = path.isEmpty() ? QString() : absolutePath(path);
+        if (file.isEmpty() || !QFileInfo(file).canonicalFilePath().startsWith(top)) return;
+        for (const AssistantFile& f: list) {
+            if (f.path == file) return;
+        }
+        AssistantFile f;
+        f.path = file;
+        f.name = QDir(folder).relativeFilePath(file);
+        f.role = role;
+        f.description = description;
+        list << f;
+    };
+    add(project.file(), "project", project.title());
+    for (ProjectRole role: projectRoles()) {
+        for (const ProjectEntry& e: project.entries(role)) {
+            add(e.file, projectRoleName(role), e.title + (e.description.isEmpty() ? QString() : ", " + e.description));
+        }
+    }
+    // the programs the architectures run
+    ProjectFiles files = projectFiles();
+    files.read(project);
+    for (const ProjectProgram& p: files.programs()) add(p.file, projectRoleName(ProjectRole::program), QString());
+    return list;
+}
+
+QList<AssistantItem> CyberiadaSMEditorWindow::projectItems(const QString& folder) const
+{
+    AssistantItem file, list;
+    file.path = absolutePath(ProjectModel::read(folder).file());
+    file.title = QFileInfo(file.path).fileName();
+    list.kind = AssistantItem::Project;
+    list.path = file.path;
+    list.title = "project";
+    return QList<AssistantItem>() << file << list;
+}
+
+QString CyberiadaSMEditorWindow::assistantProject() const
+{
+    if (!m_assistant->dialog().project.isEmpty()) return QString();
+    const QList<AssistantItem> context = m_assistant->dialog().context();
+    for (const AssistantItem& i: context) {
+        const QString root = i.path.isEmpty() ? QString() : projectRoot(i.path);
+        if (!root.isEmpty()) return root;
+    }
+    return QString();
+}
+
+bool CyberiadaSMEditorWindow::newProjectAssistant(QString* error)
+{
+    const QString folder = project().isValid() ? project().folder() : QString();
+    if (m_assistant->isRunning()) {
+        *error = tr("the last message is not answered yet");
+        return false;
+    }
+    if (folder.isEmpty()) {
+        *error = tr("the active document is in no project");
+        return false;
+    }
+    QList<AssistantItem> items = projectItems(folder);
+    AssistantItem item;
+    QString none;
+    if (assistantItem(active, &item, &none)) items << item;
+    newAssistantDialog(items);
+    m_assistant->setProject(folder);
+    return true;
+}
+
+bool CyberiadaSMEditorWindow::extendAssistant(QString* error)
+{
+    const QString folder = assistantProject();
+    if (folder.isEmpty() || m_assistant->isRunning()) {
+        *error = folder.isEmpty() ? tr("the documents of the dialog are in no project")
+                                  : tr("the last message is not answered yet");
+        return false;
+    }
+    m_assistant->setProject(folder);
+    const QList<AssistantItem> items = projectItems(folder);
+    for (const AssistantItem& i: items) m_assistant->addItem(i);
+    return true;
+}
+
+bool CyberiadaSMEditorWindow::setPluginContext(const QStringList& files, const QString& edits, QString* error)
+{
+    PluginContextChoice choice;
+    QStringList paths = files;
+    const int mode = AssistantDialog::modeNames().indexOf(edits);
+    if (mode < 0) {
+        *error = QString("the mode %1 is not one of %2").arg(edits, AssistantDialog::modeNames().join(", "));
+        return false;
+    }
+    choice.mode = AssistantDialog::Mode(mode);
+    if (paths.removeAll("project") > 0) {
+        if (!project().isValid()) {
+            *error = tr("the active document is in no project");
+            return false;
+        }
+        choice.project = project().folder();
+    }
+    if (!assistantFiles(paths, &choice.items, error)) return false;
+    setPluginContext(&choice);
+    return true;
+}
+
+bool CyberiadaSMEditorWindow::closeEdited(const QString& path, bool save, QString* error)
+{
+    AssistantItem item;
+    item.path = path;
+    EditorDocument* tab = assistantTab(item);
+    if (!tab) {
+        if (save) *error = "the document is closed";
+        return !save;
+    }
+    const bool saved = !save || savePluginDocument(tab, error);
+    closeDocument(tab, true);
+    return saved;
+}
+
+bool CyberiadaSMEditorWindow::isAssistantTool(const PluginEntry& plugin, const PluginAction& action) const
+{
+    const bool allowed = isBatch() ? m_pluginTools : SettingsManager::instance().getPluginTools(plugin.descriptor.id);
+    return allowed && !action.tool.isEmpty() && pluginUnusableReason(plugin, action).isEmpty();
+}
+
+QList<LlmTool> CyberiadaSMEditorWindow::assistantPluginTools() const
+{
+    QList<LlmTool> tools;
+    const QList<PluginEntry>& entries = PluginRegistry::instance().entries();
+    for (const PluginEntry& e: entries) {
+        for (const PluginAction& a: e.descriptor.actions) {
+            if (!isAssistantTool(e, a)) continue;
+            QJsonObject properties, document, schema;
+            document.insert("type", "string");
+            document.insert("description", "the name of the document, as in <item name>");
+            properties.insert("document", document);
+            const QList<const PluginParameter*> parameters = e.descriptor.actionParameters(a);
+            for (const PluginParameter* p: parameters) {
+                if (!isToolParameter(*p)) continue;
+                QJsonObject field;
+                field.insert("type", p->type == PluginParameter::typeInt ? "integer" :
+                             p->type == PluginParameter::typeDouble ? "number" :
+                             p->type == PluginParameter::typeBool ? "boolean" : "string");
+                if (p->type == PluginParameter::typeEnum) field.insert("enum", QJsonArray::fromStringList(p->choices));
+                field.insert("description", p->label + (p->description.isEmpty() ? QString() : ": " + p->description));
+                properties.insert(p->id, field);
+            }
+            schema.insert("type", "object");
+            schema.insert("properties", properties);
+            schema.insert("required", QJsonArray() << "document");
+            LlmTool tool;
+            tool.name = toolName(e, a);
+            tool.description = a.tool;
+            tool.parameters = schema;
+            tools << tool;
+        }
+    }
+    return tools;
+}
+
+bool CyberiadaSMEditorWindow::startAssistantPlugin(const QString& tool, const AssistantItem& item, const QJsonObject& given,
+                                                   const std::function<void(bool ok, const QString& text)>& done,
+                                                   QString* error)
+{
+    const PluginEntry* entry = nullptr;
+    const PluginAction* action = nullptr;
+    const QList<PluginEntry>& entries = PluginRegistry::instance().entries();
+    for (const PluginEntry& e: entries) {
+        for (const PluginAction& a: e.descriptor.actions) {
+            if (action || !isAssistantTool(e, a) || toolName(e, a) != tool) continue;
+            entry = &e;
+            action = &a;
+        }
+    }
+    if (!action) {
+        *error = "the plugin is not available any more";
+        return false;
+    }
+    if (!openAssistantItem(item, error)) return false;
+    EditorDocument* tab = assistantTab(item);
+    const QList<const PluginParameter*> parameters = entry->descriptor.actionParameters(*action);
+    PluginValues values = pluginValues(*entry, parameters, tab);
+    for (const QString& key: given.keys()) {
+        const PluginParameter* p = nullptr;
+        for (const PluginParameter* q: parameters) {
+            if (q->id == key && isToolParameter(*q)) p = q;
+        }
+        if (!p) {
+            *error = QString("no parameter \"%1\"").arg(key);
+            return false;
+        }
+        const QString value = given.value(key).toVariant().toString();
+        QString reason;
+        if (!pluginCheckValue(*p, value, &reason)) {
+            *error = QString("%1: %2").arg(key, reason);
+            return false;
+        }
+        values.insert(key, value);
+    }
+    const QString missing = pluginMissingValue(entry->descriptor, *action, values);
+    if (!missing.isEmpty()) {
+        *error = QString("the parameter \"%1\" has no value").arg(missing);
+        return false;
+    }
+    m_toolRun = true;
+    PluginRunner* run = runPlugin(entry->descriptor.id, action->id, values, error, tab);
+    m_toolRun = false;
+    if (!run) return false;
+    // one that could not start has ended already
+    if (run->isFinished()) {
+        *error = run->result().error;
+        return false;
+    }
+    m_assistantRuns.insert(run, done);
+    return true;
+}
+
+void CyberiadaSMEditorWindow::endAssistantPlugin(PluginRunner* run)
+{
+    if (!m_assistantRuns.contains(run)) return;
+    const std::function<void(bool ok, const QString& text)> done = m_assistantRuns.take(run);
+    const PluginResult& r = run->result();
+    if (r.state != PluginResult::stateDone) {
+        QStringList reason;
+        reason << (r.state == PluginResult::stateCancelled ? QString("cancelled by the user") : r.error);
+        done(false, (reason + r.stderrTail).join('\n'));
+        return;
+    }
+    QStringList lines;
+    if (run->action().result == PluginAction::resultDiagnostics) {
+        for (const PluginDiagnostic& d: r.diagnostics) {
+            QStringList parts;
+            parts << QString(d.severity + " " + d.rule).trimmed();
+            if (!d.element.isEmpty()) parts << d.element;
+            if (d.line > 0) parts << QString("line %1").arg(d.line);
+            lines << (parts << d.message).join(": ");
+        }
+        if (lines.isEmpty()) lines << "no problems found";
+    } else {
+        lines << r.stdoutText.trimmed();
+    }
+    QString text = lines.join('\n');
+    if (text.size() > TOOL_TEXT_LIMIT) text = text.left(TOOL_TEXT_LIMIT) + "\n(the rest is left out)";
+    done(true, text);
+}
+
+void CyberiadaSMEditorWindow::stopAssistantPlugins()
+{
+    const QList<PluginRunner*> runs = m_assistantRuns.keys();
+    for (PluginRunner* run: runs) run->cancel();
+}
+
+ComparisonDocument* CyberiadaSMEditorWindow::showAssistantDiff(int message, int call, QString* error)
+{
+    AssistantDocument document;
+    DocumentEdit edit;
+    if (!m_assistant->previewEdit(message, call, &document, &edit, error)) return nullptr;
+    return showProposal(document, edit);
+}
+
+ComparisonDocument* CyberiadaSMEditorWindow::showProposal(const AssistantDocument& document, const DocumentEdit& edit)
+{
+    ComparisonDocument* diff = nullptr;
+    if (document.content.kind == "text") diff = new TextDiffDocument(modeForFile(document.file), this);
+    else diff = new DiffDocument(this);
+    // both sides as they are now: Refresh leaves the sides of no tab
+    diff->base().label = QFileInfo(document.file).fileName();
+    diff->target().label = tr("proposal");
+    diff->setSides(document.buffer, edit.buffer);
+    addComparison(diff);
+    return diff;
 }
 
 // a project, the profile and its server: another server asks again

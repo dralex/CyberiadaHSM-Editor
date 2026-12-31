@@ -76,6 +76,23 @@ QString fieldsText(const QJsonObject& o)
     return items.join(' ');
 }
 
+// a path is recorded by its file name, the same on every machine
+QJsonValue withoutFolders(const QJsonValue& v)
+{
+    if (v.isArray()) {
+        QJsonArray list;
+        for (const QJsonValue& item: v.toArray()) list.append(withoutFolders(item));
+        return list;
+    }
+    if (!v.isObject()) return v;
+    QJsonObject o = v.toObject();
+    for (const QString& key: o.keys()) {
+        if (key == "path" || key == "project") o.insert(key, QFileInfo(o.value(key).toString()).fileName());
+        else o.insert(key, withoutFolders(o.value(key)));
+    }
+    return o;
+}
+
 } // namespace
 
 PluginSession::PluginSession(PluginRunner* run):
@@ -133,13 +150,12 @@ void PluginSession::slotSend(const QByteArray& line, const QJsonObject& message)
             // initialize carries the editor version: only its name is recorded
             QJsonObject params = message.value("params").toObject();
             if (message.value("method").toString() == "initialize") params = QJsonObject();
-            // a path is recorded by its file name, the same on every machine
-            if (params.contains("path")) params.insert("path", QFileInfo(params.value("path").toString()).fileName());
+            params = withoutFolders(params).toObject();
             record("sent", message.value("method").toString(), params);
         } else {
             QJsonObject reply = message.value("result").toObject();
             if (message.contains("error")) reply = message.value("error").toObject();
-            record("sent", "reply", reply);
+            record("sent", "reply", withoutFolders(reply).toObject());
         }
     }
     runner->write(line);
@@ -262,7 +278,7 @@ void PluginSession::slotReply(int id, const QJsonValue& result, const QJsonObjec
 void PluginSession::slotRequest(const QJsonValue& id, const QString& method, const QJsonValue& value)
 {
     QJsonObject params = value.toObject();
-    if (recording) record("request", method, params);
+    if (recording) record("request", method, withoutFolders(params).toObject());
     if (method == "ask") {
         Question q;
         q.id = id;
@@ -270,6 +286,12 @@ void PluginSession::slotRequest(const QJsonValue& id, const QString& method, con
         q.choices = strings(params.value("choices"));
         open.append(q);
         emit questionsChanged();
+        return;
+    }
+    // the protocol 3 (docs/PLUGIN-API.md, The model and the context)
+    if (documentsServed && (method.startsWith("context/") || (method.startsWith("document/") &&
+                                                              (editsServed || method != "document/edit")))) {
+        emit documentRequested(id, method, params);
         return;
     }
     channel.replyError(id, JSONRPC_METHOD_NOT_FOUND, QString("unknown method %1").arg(method));
@@ -559,9 +581,38 @@ int PluginSession::saveLog(const QString& path)
     return id;
 }
 
+void PluginSession::propose(const QJsonValue& id, const QString& text)
+{
+    Question q;
+    q.id = id;
+    q.text = text;
+    q.proposal = true;
+    open.append(q);
+    emit questionsChanged();
+}
+
+void PluginSession::withdraw(const QJsonValue& id)
+{
+    for (int i = 0; i < open.size(); i++) {
+        if (open.at(i).id != id) continue;
+        open.removeAt(i);
+        emit questionsChanged();
+        return;
+    }
+}
+
+bool PluginSession::decide(bool accepted)
+{
+    if (open.isEmpty() || !open.first().proposal) return false;
+    const QJsonValue id = open.takeFirst().id;
+    emit questionsChanged();
+    emit proposalDecided(id, accepted);
+    return true;
+}
+
 bool PluginSession::answer(const QString& text)
 {
-    if (open.isEmpty()) return false;
+    if (open.isEmpty() || open.first().proposal) return false;
     Question q = open.takeFirst();
     QJsonObject result;
     result.insert("action", "accept");
@@ -574,6 +625,7 @@ bool PluginSession::answer(const QString& text)
 bool PluginSession::decline()
 {
     if (open.isEmpty()) return false;
+    if (open.first().proposal) return decide(false);
     Question q = open.takeFirst();
     QJsonObject result;
     result.insert("action", "decline");
@@ -590,7 +642,10 @@ void PluginSession::stop()
     // every open question is cancelled first (EDIT-PLUG-43)
     QJsonObject cancel;
     cancel.insert("action", ASK_CANCEL);
-    for (const Question& q: open) channel.reply(q.id, cancel);
+    for (const Question& q: open) {
+        if (q.proposal) channel.replyError(q.id, JSONRPC_REFUSED, "the session is stopped");
+        else channel.reply(q.id, cancel);
+    }
     open.clear();
     emit questionsChanged();
     pending.insert(channel.request("shutdown"), "shutdown");
