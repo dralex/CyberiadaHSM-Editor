@@ -456,7 +456,7 @@ hsm-to-python/
 | `role` | `ontology`, `architecture`, `program`, `data`, `overview`, `file`, `picture` или `dialog` |
 | `path` | файл на диске; пусто, если он не сохранён |
 | `file` | копия в каталоге запуска, с несохранёнными правками |
-| `text` | для диаграммы машины состояний — она же в нотации Cyberiada-Text (`docs/TEXT-notation.md` в `cyberiadaml-compat-tests`) |
+| `text` | для диаграммы машины состояний — она же в нотации CyberiadaML-Text (`docs/TEXT-notation.md` в `cyberiadaml-compat-tests`) |
 
 Ключа в `request.json` нет никогда. Сессия протокола 3 также обращается к редактору:
 

@@ -3233,7 +3233,7 @@ The dialog with a language model and what the plugins share of it (`docs/ASSISTA
   of the model - is a block of the dialog, closed at first, with the exact text sent, its size and
   whether it is new, changed, the same or no longer sent. *design*
 - `EDIT-LLM-10` MUST [A]: Show Request opens the next request as a read-only text tab. *design*
-- `EDIT-LLM-11` MUST [U]: a state machine diagram is sent in Cyberiada-Text, with no identifiers and no
+- `EDIT-LLM-11` MUST [U]: a state machine diagram is sent in CyberiadaML-Text, with no identifiers and no
   geometry. *TEXT-notation.md*
 - `EDIT-LLM-12` MUST [A]: an answer is shown as it comes; Stop ends the request and keeps what came.
   A message ends at the limit of the requests of the profile with a note. *design*

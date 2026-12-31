@@ -452,7 +452,7 @@ from the Assistant gets the context of the dialog. Both are blocks of `request.j
 | `role` | `ontology`, `architecture`, `program`, `data`, `overview`, `file`, `picture` or `dialog` |
 | `path` | the file on disk, empty for one not saved |
 | `file` | a copy in the run dir, the unsaved edits included |
-| `text` | of a state machine diagram: the same in Cyberiada-Text (`docs/TEXT-notation.md` of `cyberiadaml-compat-tests`) |
+| `text` | of a state machine diagram: the same in CyberiadaML-Text (`docs/TEXT-notation.md` of `cyberiadaml-compat-tests`) |
 
 The key is never in `request.json`. A session of protocol 3 also asks the editor:
 

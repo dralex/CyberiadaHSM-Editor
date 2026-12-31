@@ -68,7 +68,7 @@ itself.
 
 | Item | Sent as |
 |---|---|
-| a state machine diagram | Cyberiada-Text (`TEXT-notation.md`) |
+| a state machine diagram | CyberiadaML-Text (`TEXT-notation.md`) |
 | the selection | the references of the elements, after their diagram |
 | an architecture | its CGML without the geometry, until it has a text notation |
 | a text, a data description | the text |
@@ -311,7 +311,7 @@ for a plugin without a client, is left for later: the plugins get the key.
 | `assistant_view.*`, `smeditor_window_assistant.cpp` | the dock; the window |
 | `batch_assistant.*` | the verbs, the dump |
 
-All but the last two rows are free of the GUI. The writer of Cyberiada-Text is a module of
+All but the last two rows are free of the GUI. The writer of CyberiadaML-Text is a module of
 `libcyberiadaml` (`cyb_text.c`, `cyb_text.h`), wrapped by `libcyberiadamlpp`:
 
 ```c
@@ -333,7 +333,7 @@ Both are experimental until the notation is approved; the reader comes later.
 | 5 | session protocol 3: the context and the edits for the plugins |
 | 6 | the edits of the architectures, the data and the texts; the plugins as tools; MCP |
 
-`cybersphere-hsm-maker` moves to Cyberiada-Text on its own, any time after stage 2.
+`cybersphere-hsm-maker` moves to CyberiadaML-Text on its own, any time after stage 2.
 
 ## Decisions of 0.1
 
