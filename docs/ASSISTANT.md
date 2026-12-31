@@ -67,7 +67,7 @@ itself.
 
 | Item | Sent as |
 |---|---|
-| a state machine diagram | CyberiadaML-Text (`TEXT-notation.md`) |
+| a state machine diagram | CyberiadaML-Text (`TEXT-notation.md`), without the view state of the editor |
 | the selection | the references of the elements, after their diagram |
 | an architecture | its CGML without the geometry, until it has a text notation |
 | a text, a data description | the text |
@@ -324,7 +324,7 @@ for a plugin without a client, is left for later: the plugins get the key.
 | `batch_assistant.*` | the verbs, the dump |
 
 All but the page and the last two rows are free of the GUI. The writer of CyberiadaML-Text is a module of
-`libcyberiadaml` (`cyb_text.c`, `cyb_text.h`), wrapped by `libcyberiadamlpp`:
+`libcyberiadaml` (`cyb_text.c`), wrapped by `libcyberiadamlpp`:
 
 ```c
 int cyberiada_encode_text(CyberiadaDocument* doc, int flags, char** buffer, size_t* buffer_size);
@@ -339,7 +339,7 @@ Both are experimental until the notation is approved; the reader comes later.
 | Stage | |
 |---|---|
 | 1, done | the profiles, the `llm` block; `cybersphere-hsm-maker` (its descriptor only) and `cybersphere-agents` (its model is `provider:name`, so it learns to take a URL) moved to them |
-| 2 | the writer in `libcyberiadaml`; OpenSSL 3.5 in the MXE image; the client, the dock, the constructed context, the mode Ask |
+| 2 | the writer in `libcyberiadaml`, done; OpenSSL 3.5 in the MXE image; the client, the dock, the constructed context, the mode Ask |
 | 3 | the operations of the state machine diagrams, Review and Direct |
 | 4 | the project context |
 | 5 | session protocol 3: the context and the edits for the plugins |
