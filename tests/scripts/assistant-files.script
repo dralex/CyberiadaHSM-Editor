@@ -1,0 +1,4 @@
+# files that are not open, one taken out again; the rest of the dialog is a new one
+assistant new files texts/notes.md texts/settings.json texts/blink.cpp
+assistant remove notes.md
+assistant ask Что в этих файлах?

@@ -742,7 +742,7 @@ bool TextDocument::insertBlock(const QString& line, int before, const QString& l
 
 QString TextDocument::title() const
 {
-    return hasFile() ? QFileInfo(m_path).fileName() : tr("untitled");
+    return hasFile() ? QFileInfo(m_path).fileName() : m_title.isEmpty() ? tr("untitled") : m_title;
 }
 
 bool TextDocument::isClean() const

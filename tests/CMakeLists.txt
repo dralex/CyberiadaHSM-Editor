@@ -1918,6 +1918,8 @@ add_l3_test(comment-transition)
 add_executable(l4
   l4/l4_main.cpp
   l4/l4-arch.cpp
+  l4/l4-assistant-core.cpp
+  l4/l4-assistant.cpp
   l4/l4-autoreplace.cpp
   l4/l4-calibration.cpp
   l4/l4-checks.cpp
@@ -2017,6 +2019,42 @@ add_l4_test(implicit)
 add_l4_test(interface)
 add_l4_test(arch)
 add_l4_test(project)
+add_l4_test(assistant-core)
+add_l4_test(assistant)
+
+# the dialog with a model (docs/ASSISTANT.md): the answers come from a file, no server is needed
+function(add_assistant_test name input expected_code)
+  cmake_parse_arguments(A "NO_PROFILE" "" "" ${ARGN})
+  set(_options)
+  if(NOT A_NO_PROFILE)
+    list(APPEND _options -DLLM_PROFILE=assistant/profile.json)
+  endif()
+  if(expected_code EQUAL 0)
+    list(APPEND _options -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/assistant-${name}.out
+                         -DDUMP_GOOD=${CMAKE_CURRENT_SOURCE_DIR}/good/assistant-${name}-output.txt)
+  endif()
+  add_test(NAME assistant-${name}
+    COMMAND ${CMAKE_COMMAND}
+      -DBATCH_BIN=$<TARGET_FILE:CyberiadaPro>
+      -DINPUT=${input}
+      -DSCRIPT=scripts/assistant-${name}.script
+      -DDUMP_ASSISTANT=1
+      -DNO_DUMP=1
+      -DEXPECTED=${expected_code}
+      -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+      ${_options}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunBatchTest.cmake)
+  set_tests_properties(assistant-${name} PROPERTIES
+    TIMEOUT 60
+    ENVIRONMENT "${L0_ENVIRONMENT}")
+endfunction()
+
+add_assistant_test(ask diagrams/lift.graphml 0)
+add_assistant_test(files diagrams/lift.graphml 0)
+add_assistant_test(selection diagrams/geometry.graphml 0)
+add_assistant_test(summary diagrams/lift.graphml 0)
+add_assistant_test(no-profile diagrams/lift.graphml 4 NO_PROFILE)
+add_assistant_test(no-file diagrams/lift.graphml 4)
 
 # The plugin layer: the batch plugin stage over the example plugins of
 # plugins/<set>/, which all run one helper with no dependencies (see
@@ -2626,6 +2664,8 @@ function(_cyb_test_area name out)
     set(area diff)
   elseif(tok STREQUAL "find")
     set(area find)
+  elseif(tok STREQUAL "assistant")
+    set(area assistant)
   elseif(tok MATCHES "^(disk|tabs)$")
     set(area doc)
   elseif(tok STREQUAL "model")

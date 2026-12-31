@@ -74,7 +74,7 @@ if(CMAKE_VERSION VERSION_LESS "3.7.0")
     set(CMAKE_INCLUDE_CURRENT_DIR ON)
 endif()
 
-find_package(Qt5 COMPONENTS Widgets REQUIRED)
+find_package(Qt5 COMPONENTS Widgets Network REQUIRED)
 # the Svg module may live outside the Qt5 tree, so it is looked up on its own;
 # the Qt5 components above must be found first, the Svg config depends on them
 find_package(Qt5Svg REQUIRED)
@@ -168,6 +168,7 @@ add_library(CyberiadaEditorCore STATIC
   smeditor_window_implicit.cpp
   smeditor_window_interface.cpp smeditor_window_sync.cpp smeditor_window_data.cpp smeditor_window_record.cpp
   smeditor_window_calibration.cpp
+  smeditor_window_assistant.cpp
   document_mode.h document_mode.cpp
   editor_document.h editor_document.cpp
   text_document.h text_document.cpp
@@ -277,6 +278,7 @@ add_library(CyberiadaEditorCore STATIC
   batch_driver.h batch_driver.cpp
   batch_script.h batch_script.cpp
   batch_git.h batch_git.cpp
+  batch_assistant.h batch_assistant.cpp
   batch_project.h batch_project.cpp batch_data.h batch_data.cpp
   cyberiadasm_dump.h cyberiadasm_dump.cpp
   cyberiadasm_render.h cyberiadasm_render.cpp
@@ -325,11 +327,17 @@ add_library(CyberiadaEditorCore STATIC
   dialogs/shortcuts_page.h dialogs/shortcuts_page.cpp
   dialogs/autoreplace_page.h dialogs/autoreplace_page.cpp
   dialogs/models_page.h dialogs/models_page.cpp
+  dialogs/assistant_history_dialog.h dialogs/assistant_history_dialog.cpp
   dialogs/text_scheme_panel.h dialogs/text_scheme_panel.cpp
   settings_manager.h settings_manager.cpp
   interface_language.h interface_language.cpp
   gesture_log.h gesture_log.cpp
   llm_profiles.h llm_profiles.cpp
+  llm_client.h llm_client.cpp
+  assistant_context.h assistant_context.cpp
+  assistant_dialog.h assistant_dialog.cpp
+  assistant_loop.h assistant_loop.cpp
+  assistant_view.h assistant_view.cpp
   plugin_descriptor.h plugin_descriptor.cpp
   plugin_conditions.h plugin_conditions.cpp
   plugin_values.h plugin_values.cpp
@@ -365,6 +373,7 @@ target_include_directories(CyberiadaEditorCore PUBLIC
   ${cyberiadamlpp_INCLUDE_DIRS}
   )
 target_link_libraries(CyberiadaEditorCore PUBLIC
+  Qt5::Network
   Qt5::Widgets
   Qt5::Svg
   ${QTPROPERTYBROWSER_LIBRARY}

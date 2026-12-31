@@ -43,11 +43,12 @@
 #define TOKENS_STEP   1024
 #define TIMEOUT_MAX   3600
 #define REQUESTS_MAX  1000
+#define CONTEXT_MAX   10000000
 
 ModelsPage::ModelsPage(QWidget* parent): QWidget(parent)
 {
     QVBoxLayout* layout = new QVBoxLayout(this);
-    QLabel* about = new QLabel(tr("The servers of language models, used by the plugins"), this);
+    QLabel* about = new QLabel(tr("The servers of language models, used by the assistant and the plugins"), this);
     layout->addWidget(about);
     QHBoxLayout* columns = new QHBoxLayout();
     layout->addLayout(columns, 1);
@@ -111,6 +112,9 @@ ModelsPage::ModelsPage(QWidget* parent): QWidget(parent)
     };
     m_maxTokens = spin("modelTokensBox", 0, TOKENS_MAX, TOKENS_STEP);
     m_maxTokens->setSpecialValueText(tr("the server's own"));
+    m_contextSize = spin("modelContextBox", 0, CONTEXT_MAX, TOKENS_STEP);
+    m_contextSize->setSpecialValueText(tr("not known"));
+    m_contextSize->setToolTip(tr("How much the model reads at once; a long dialog is warned of by it"));
     m_timeout = spin("modelTimeoutBox", 1, TIMEOUT_MAX, 10);
     m_timeout->setSuffix(tr(" s"));
     m_requests = spin("modelRequestsBox", 1, REQUESTS_MAX, 1);
@@ -120,9 +124,17 @@ ModelsPage::ModelsPage(QWidget* parent): QWidget(parent)
     m_pictures->setObjectName("modelPicturesBox");
     connect(m_pictures, &QCheckBox::toggled, this, &ModelsPage::fieldChanged);
     limitsForm->addRow(tr("Tokens of an answer"), m_maxTokens);
+    limitsForm->addRow(tr("Tokens of the context"), m_contextSize);
     limitsForm->addRow(tr("Timeout"), m_timeout);
     limitsForm->addRow(tr("Requests per message"), m_requests);
     limitsForm->addRow(tr("Effort"), m_effort);
+    m_instructions = new QComboBox(limits);
+    m_instructions->setObjectName("modelInstructionsBox");
+    m_instructions->addItem(tr("The language of the message"), QString());
+    m_instructions->addItem(tr("English"), "en");
+    m_instructions->addItem(tr("Russian"), "ru");
+    connect(m_instructions, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &ModelsPage::fieldChanged);
+    limitsForm->addRow(tr("Instructions"), m_instructions);
     limitsForm->addRow(QString(), m_pictures);
     limits->hide();
     right->addWidget(limits);
@@ -215,6 +227,8 @@ void ModelsPage::showProfile(int row)
     m_model->setText(p.model);
     m_key->setText(p.key);
     m_maxTokens->setValue(p.maxTokens);
+    m_contextSize->setValue(p.contextSize);
+    m_instructions->setCurrentIndex(qMax(0, m_instructions->findData(p.instructions)));
     m_timeout->setValue(p.timeout);
     m_requests->setValue(p.requests);
     m_effort->setText(p.effort);
@@ -238,6 +252,8 @@ void ModelsPage::fieldChanged()
     p.model = m_model->text().trimmed();
     p.key = m_key->text().trimmed();
     p.maxTokens = m_maxTokens->value();
+    p.contextSize = m_contextSize->value();
+    p.instructions = m_instructions->currentData().toString();
     p.timeout = m_timeout->value();
     p.requests = m_requests->value();
     p.effort = m_effort->text().trimmed();

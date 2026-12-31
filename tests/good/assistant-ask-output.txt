@@ -1,0 +1,81 @@
+== assistant
+item lift.graphml
+language en
+user
+  | when do the  doors close?
+  block Instructions: new
+  block lift.graphml: new, not sent
+    | <item name="lift.graphml" kind="diagram">
+    | format: CyberiadaML-Text-0.1
+    | meta
+    |   standardVersion/ 1.0
+    |   transitionOrder/ actionFirst
+    |   eventPropagation/ block
+    | sm Lift
+    |   initial init -> Idle / floor = 1
+    |   state Idle
+    |     entry/ lamp_off()
+    |     CALL [call_floor > floor] -> MovingUp / target = call_floor
+    |     CALL [call_floor < floor] -> MovingDown / target = call_floor
+    |     CALL [call_floor == floor] -> DoorsOpen
+    |   state Moving
+    |     entry/ lamp_on()
+    |     FLOOR_SENSOR [floor == target] -> DoorsOpen / stop_motor()
+    |     state MovingUp
+    |       entry/ motor_up()
+    |       FLOOR_SENSOR [floor != target] -> MovingUp / floor += 1
+    |     state MovingDown
+    |       entry/ motor_down()
+    |       FLOOR_SENSOR [floor != target] -> MovingDown / floor -= 1
+    |   state DoorsOpen
+    |     entry/
+    |       open_doors()
+    |       start_timer()
+    |     TIMEOUT -> Idle / close_doors()
+    | </item>
+answer
+  | After 5 s, by `timer1.TIMEOUT`.
+user
+  | what is the first state called?
+  block Instructions: same
+  block lift.graphml: changed
+    | <item name="lift.graphml" kind="diagram">
+    | format: CyberiadaML-Text-0.1
+    | meta
+    |   standardVersion/ 1.0
+    |   transitionOrder/ actionFirst
+    |   eventPropagation/ block
+    | sm Lift
+    |   initial init -> Waiting / floor = 1
+    |   state Waiting
+    |     entry/ lamp_off()
+    |     CALL [call_floor > floor] -> MovingUp / target = call_floor
+    |     CALL [call_floor < floor] -> MovingDown / target = call_floor
+    |     CALL [call_floor == floor] -> DoorsOpen
+    |   state Moving
+    |     entry/ lamp_on()
+    |     FLOOR_SENSOR [floor == target] -> DoorsOpen / stop_motor()
+    |     state MovingUp
+    |       entry/ motor_up()
+    |       FLOOR_SENSOR [floor != target] -> MovingUp / floor += 1
+    |     state MovingDown
+    |       entry/ motor_down()
+    |       FLOOR_SENSOR [floor != target] -> MovingDown / floor -= 1
+    |   state DoorsOpen
+    |     entry/
+    |       open_doors()
+    |       start_timer()
+    |     TIMEOUT -> Waiting / close_doors()
+    | </item>
+  block notes.md: new, not sent
+    | <item name="notes.md" kind="text">
+    | # The traffic light
+    | 
+    | The light has three states: **red**, *yellow* and green.
+    | 
+    | - the timer switches the states
+    | - the button asks for green
+    | </item>
+answer
+  | The state is called Waiting now.
+requests 2, tokens in 2400, out 21

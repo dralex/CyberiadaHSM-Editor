@@ -62,6 +62,8 @@ public:
     // the languages changed: a language gone leaves Plain text (EDIT-PLUG-60)
     void             refreshLanguage();
     QString          title() const override;
+    // of a text the editor made itself, while it has no file (EDIT-LLM-10)
+    void             setTitle(const QString& title) { m_title = title; emit titleChanged(); }
     QString          filePath() const override { return m_path; }
     bool             isClean() const override;
     QWidget*         page() const override;
@@ -252,6 +254,7 @@ private:
 
     QString          m_mode;
     QString          m_path;
+    QString          m_title;
     QTextDocument*   m_document;
     CodeEditor*      m_editor;
     MarkdownView*    m_rendered;

@@ -736,7 +736,7 @@ void TestRepository::test_revision_dialog()
 	QCOMPARE(dialog.result(), int(QDialog::Rejected));
 }
 
-// EDIT-GIT-16: the Git menu between View and Plugins, its keys, greyed without a repository
+// EDIT-GIT-16: the Git menu after View, before Assistant and Plugins, its keys, greyed without a repository
 void TestRepository::test_git_menu()
 {
 	CyberiadaSMEditorWindow window;
@@ -747,7 +747,7 @@ void TestRepository::test_git_menu()
 	int at = titles.indexOf("Git");
 	QVERIFY(at > 0);
 	QCOMPARE(titles.at(at - 1), QString("View"));
-	QCOMPARE(titles.at(at + 1), QString("Plugins"));
+	QCOMPARE(titles.mid(at + 1, 2), QStringList() << "Assistant" << "Plugins");
 	QCOMPARE(window.actionGitStage->shortcut(), QKeySequence("Ctrl+Alt+A"));
 	QCOMPARE(window.actionGitCompareHead->shortcut(), QKeySequence("Ctrl+D"));
 	QCOMPARE(window.actionGitCommit->shortcut(), QKeySequence("Ctrl+Shift+K"));

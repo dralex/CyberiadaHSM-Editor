@@ -77,6 +77,8 @@ public:
     // of the File column are relative to it
     void          showDiagnostics(const QList<PluginDiagnostic>& diagnostics, EditorDocument* doc,
                                   const QString& folder = QString());
+    // the current finding as "column: text" lines and the file it is of (EDIT-LLM-5); empty without one
+    QString       currentFinding(QString* file) const;
     // a tab of the findings closes, the other one of its document shows them
     void          moveDiagnostics(const EditorDocument* from, EditorDocument* to)
                       { if (diagnosticsDocument == from) diagnosticsDocument = to; }

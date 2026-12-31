@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.27 (2026-12-31), the model profiles and `llm` implemented, `--llm-profile`; 0.26 (2026-12-31), the model and the context specified, not implemented; 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+**Document version:** 0.28 (2026-12-31), `context_size` in the `llm` block of `request.json`; 0.27 (2026-12-31), the model profiles and `llm` implemented, `--llm-profile`; 0.26 (2026-12-31), the model and the context specified, not implemented; 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
 session protocol 2 (`line`); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
@@ -436,7 +436,8 @@ from the Assistant gets the context of the dialog. Both are blocks of `request.j
 ```json
 "llm": { "profile": "deepseek", "protocol": "chat-completions",
          "url": "https://api.deepseek.com/v1", "model": "deepseek-flash",
-         "max_tokens": 8192, "timeout": 300, "requests": 16, "effort": "", "pictures": false },
+         "max_tokens": 8192, "timeout": 300, "requests": 16, "effort": "", "pictures": false,
+         "context_size": 65536 },
 "context": {
   "kind": "constructed",
   "project": "",

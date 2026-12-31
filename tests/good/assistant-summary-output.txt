@@ -1,0 +1,47 @@
+== assistant
+item notes.md
+language en
+user, not sent
+  | question one
+  block Instructions: new
+  block notes.md: new, not sent
+    | <item name="notes.md" kind="text">
+    | # The traffic light
+    | 
+    | The light has three states: **red**, *yellow* and green.
+    | 
+    | - the timer switches the states
+    | - the button asks for green
+    | </item>
+answer, not sent
+  | After 5 s, by `timer1.TIMEOUT`.
+user
+  | question two
+  block Instructions: same
+  block notes.md: same, not sent
+answer
+  | The state is called Waiting now.
+user
+  | question three
+  block Instructions: same
+  block notes.md: same, not sent
+answer
+  | Nothing else.
+summary of 2, used
+  | - The doors close after 5 s.
+  | - Open: the door sensor.
+user
+  | question four
+  block Instructions: same
+  block notes.md: new
+    | <item name="notes.md" kind="text">
+    | # The traffic light
+    | 
+    | The light has three states: **red**, *yellow* and green.
+    | 
+    | - the timer switches the states
+    | - the button asks for green
+    | </item>
+answer
+  | Yes.
+requests 5, tokens in 3100, out 41

@@ -1,0 +1,6 @@
+{
+  "name": "answers",
+  "protocol": "replay",
+  "url": "assistant/answers.json",
+  "model": "answers"
+}

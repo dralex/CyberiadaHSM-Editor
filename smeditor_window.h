@@ -81,6 +81,12 @@ struct OntologyRow;
 struct ProjectProgram;
 struct SyncRow;
 class HistoryView;
+class AssistantLoop;
+class AssistantSource;
+class AssistantView;
+struct AssistantItem;
+struct AssistantContent;
+struct LlmProfile;
 class MergeDialog;
 class QFileSystemWatcher;
 class QTimer;
@@ -334,6 +340,24 @@ public:
     QString                 noRepositoryReason(EditorDocument* doc) const;
     // the Repository dock (EDIT-GIT-3..8, EDIT-UI-6): its contents, the dock, its View entry
     RepositoryView*         repositoryView() const { return m_repositoryView; }
+    QDockWidget*            assistantDock = nullptr;
+    QAction*                actionAssistant = nullptr;
+    AssistantLoop*          assistant() const { return m_assistant; }
+    AssistantView*          assistantView() const { return m_assistantView; }
+    // the current text of an item: of its open tab, else of its file (EDIT-LLM-8)
+    bool                    readAssistantItem(AssistantItem* item, AssistantContent* content, QString* error) const;
+    // the first dialog, about the active document
+    void                    startAssistant();
+    // the profile of the dialog, else the default one; false without profiles
+    bool                    updateAssistantProfile();
+    // a dialog about the files, the selection, or the active document when there is neither
+    // (EDIT-LLM-5)
+    bool                    newAssistant(const QStringList& files, bool selection, QString* error);
+    bool                    addToAssistant(const QString& file, QString* error);
+    bool                    removeFromAssistant(const QString& file, QString* error);
+    // the permission to send the documents of the projects to a server (EDIT-LLM-3)
+    bool                    isAssistantAllowed() const;
+    void                    allowAssistant();
     QDockWidget*            repositoryDock = nullptr;
     QAction*                actionRepository = nullptr;
     // the work tree the dock shows, nullptr without one
@@ -894,6 +918,29 @@ private:
     void                    updateRepositoryMarks();
     void                    updateRepositoryTitle();
     void                    openRepositoryFile(const QString& path);
+    // the Assistant dock (EDIT-LLM-4, docs/ASSISTANT.md); its dialog starts when it is first shown
+    QScopedPointer<AssistantSource> m_assistantSource;
+    AssistantLoop*          m_assistant = nullptr;
+    AssistantView*          m_assistantView = nullptr;
+    QMenu*                  m_newDialogMenu = nullptr;
+    bool                    m_assistantStarted = false;
+    bool                    m_assistantSized = false;
+    void                    createAssistantDock();
+    void                    initAssistantMenu();
+    void                    showAssistant(const QString& message = QString());
+    void                    newAssistantDialog(const QList<AssistantItem>& items);
+    // what is given to the model of a tab, of the selection in it; false with the reason
+    bool                    assistantItem(EditorDocument* doc, AssistantItem* item, QString* error) const;
+    bool                    assistantSelection(QList<AssistantItem>* items, QString* error) const;
+    bool                    assistantFiles(const QStringList& files, QList<AssistantItem>* items, QString* error) const;
+    QStringList             chooseAssistantFiles();
+    // a tab without a file is gone with its close
+    void                    dropAssistantTab(EditorDocument* doc);
+    void                    sendToAssistant(const QString& message, bool again);
+    bool                    confirmAssistant();
+    void                    showAssistantRequest();
+    void                    showAssistantHistory();
+    void                    explainFinding();
     // the History dock: the query, its rows read only while it is shown
     HistoryView*            m_historyView = nullptr;
     QString                 m_historyPath;

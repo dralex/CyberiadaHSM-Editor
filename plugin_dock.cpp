@@ -462,6 +462,19 @@ QString PluginDock::fixText(const QString& rule, const QString& subject)
     return QString();
 }
 
+QString PluginDock::currentFinding(QString* file) const
+{
+    const QTreeWidgetItem* item = diagnosticsList->currentItem();
+    if (!item) return QString();
+    *file = item->data(columnRule, Qt::UserRole + 1).toString();
+    QStringList lines;
+    for (int column = 0; column < diagnosticsList->columnCount(); column++) {
+        if (item->text(column).isEmpty()) continue;
+        lines << QString("%1: %2").arg(diagnosticsList->headerItem()->text(column), item->text(column));
+    }
+    return lines.join('\n');
+}
+
 void PluginDock::slotDiagnosticMenu(const QPoint& pos)
 {
     QTreeWidgetItem* item = diagnosticsList->itemAt(pos);

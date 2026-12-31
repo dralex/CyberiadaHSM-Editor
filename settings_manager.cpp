@@ -151,6 +151,7 @@ void SettingsManager::load() {
     showProject = s.value("display/showProject", true).toBool();
     projectsFolder = s.value("project/folder").toString();
     showRepository = s.value("display/showRepository", true).toBool();
+    showAssistant = s.value("display/showAssistant", false).toBool();
     // the History is a tab of the Repository dock (EDIT-UI-6, 0.81): the old key goes
     s.remove("display/showHistory");
     repositoryLayout = s.value("git/layout", 0).toInt();
@@ -243,6 +244,7 @@ void SettingsManager::loadDefaults()
     setShowInterface(true);
     setShowProject(true);
     setShowRepository(true);
+    setShowAssistant(false);
     setShowServiceObjects(false);
     setShowComponentComments(false);
     setCompactPins(false);
@@ -474,6 +476,15 @@ void SettingsManager::setShowRepository(bool value)
         showRepository = value;
         QSettings().setValue("display/showRepository", value);
         emit repositoryChanged(value);
+    }
+}
+
+void SettingsManager::setShowAssistant(bool value)
+{
+    if (showAssistant != value) {
+        showAssistant = value;
+        QSettings().setValue("display/showAssistant", value);
+        emit assistantChanged(value);
     }
 }
 

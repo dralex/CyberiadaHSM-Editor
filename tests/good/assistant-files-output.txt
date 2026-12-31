@@ -1,0 +1,36 @@
+== assistant
+item settings.json
+item blink.cpp
+language ru
+user
+  | Что в этих файлах?
+  block Instructions: new
+  block settings.json: new
+    | <item name="settings.json" kind="text">
+    | {
+    |     "name": "traffic light",
+    |     "period": 1.5e3,
+    |     "states": ["red", "yellow", "green"],
+    |     "blink": true,
+    |     "note": null
+    | }
+    | </item>
+  block blink.cpp: new
+    | <item name="blink.cpp" kind="text">
+    | // the blinking LED of the Arduino course
+    | #include <Arduino.h>
+    | 
+    | void setup() {
+    |     pinMode(LED_BUILTIN, OUTPUT);
+    | }
+    | 
+    | void loop() {
+    |     digitalWrite(LED_BUILTIN, HIGH);
+    |     delay(500);
+    |     digitalWrite(LED_BUILTIN, LOW);
+    |     delay(500);
+    | }
+    | </item>
+answer
+  | After 5 s, by `timer1.TIMEOUT`.
+requests 1, tokens in 900, out 12

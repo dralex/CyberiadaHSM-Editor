@@ -1,0 +1,7 @@
+# the active document is given; an edit not saved is sent with the next message, an unchanged file
+# is not sent twice (EDIT-LLM-5/8/9)
+assistant ask when do the  doors close?
+assistant add texts/notes.md
+rename idle Waiting
+assistant ask what is the first state called?
+assistant remove texts/notes.md

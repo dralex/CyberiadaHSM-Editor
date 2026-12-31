@@ -37,6 +37,7 @@
 
 #include "plugin_runner.h"
 #include "diagram_guard.h"
+#include "llm_profiles.h"
 #include "plugin_session.h"
 #include "version.h"
 
@@ -313,19 +314,10 @@ bool PluginRunner::prepareEnvironment(QProcessEnvironment* env, QString* error) 
         QString ref = runValues.value(p->id);
         if (ref.isEmpty()) continue;
         QString secret;
-        if (ref.startsWith("env:")) {
-            QString name = ref.mid(4);
-            if (!qEnvironmentVariableIsSet(name.toLocal8Bit().constData())) {
-                return fail(error, PluginRunner::tr("the secret '%1' is not set: the variable %2 is absent")
-                            .arg(p->id, name));
-            }
-            secret = qEnvironmentVariable(name.toLocal8Bit().constData());
-        } else {
-            QFile f(ref.mid(5));
-            if (!f.open(QIODevice::ReadOnly)) {
-                return fail(error, PluginRunner::tr("the secret '%1' is not set: its file cannot be read").arg(p->id));
-            }
-            secret = QString::fromUtf8(f.readLine()).trimmed();
+        if (!LlmProfile::readKey(ref, &secret)) {
+            return fail(error, ref.startsWith("env:") ?
+                        PluginRunner::tr("the secret '%1' is not set: the variable %2 is absent").arg(p->id, ref.mid(4)) :
+                        PluginRunner::tr("the secret '%1' is not set: its file cannot be read").arg(p->id));
         }
         env->insert(p->exportName, secret);
     }

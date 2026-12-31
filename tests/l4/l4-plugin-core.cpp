@@ -999,10 +999,14 @@ void TestPluginCore::test_llm_profile_file()
     QCOMPARE(p.protocol, QString("chat-completions"));
     QCOMPARE(p.timeout, 5);
     QVERIFY(!p.request().contains("key"));
+    QCOMPARE(p.contextSize, 0);
+    QVERIFY(LlmProfile::parse(R"({"url": "u", "model": "m", "context_size": 65536, "instructions": "ru"})", &p, &error));
+    QCOMPARE(p.request().value("context_size").toInt(), 65536);
+    QCOMPARE(p.instructions, QString("ru"));
     const char* const broken[] = {
         "[]", R"({"model": "m"})", R"({"url": "u"})", R"({"url": "u", "model": "m", "colour": 1})",
         R"({"url": "u", "model": "m", "timeout": -1})", R"({"url": "u", "model": "m", "timeout": 1.5})",
-        R"({"url": "u", "model": "m", "protocol": "soap"})", R"({"url": "u", "model": "m", "key": "s3cr3t"})"
+        R"({"url": "u", "model": "m", "protocol": "soap"})", R"({"url": "u", "model": "m", "instructions": "xx"})", R"({"url": "u", "model": "m", "key": "s3cr3t"})"
     };
     for (const char* json: broken) {
         error.clear();
@@ -1022,6 +1026,8 @@ void TestPluginCore::test_llm_profiles_store()
     a.key = "s3cr3t";
     a.effort = "high";
     a.pictures = true;
+    a.contextSize = 65536;
+    a.instructions = "ru";
     profiles.store(QList<LlmProfile>() << a << profile("a", "two") << profile("", "three"), "a 2");
     const QList<LlmProfile> list = profiles.list();
     QCOMPARE(list.size(), 3);
@@ -1029,6 +1035,9 @@ void TestPluginCore::test_llm_profiles_store()
     QCOMPARE(list.at(2).name, QString("three"));
     QCOMPARE(list.first().effort, QString("high"));
     QVERIFY(list.first().pictures);
+    QCOMPARE(list.first().contextSize, 65536);
+    QCOMPARE(list.first().instructions, QString("ru"));
+    QCOMPARE(list.at(1).contextSize, 0);
     // a key is never stored, only a reference to it (EDIT-LLM-2)
     QVERIFY(list.first().key.isEmpty());
     // the default until one is chosen

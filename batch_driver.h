@@ -84,6 +84,8 @@ struct BatchOptions {
 	// the repository of the active tab and the History dock (EDIT-GIT-22)
 	bool dumpRepository = false;
 	bool dumpHistory = false;
+	// == assistant: the dialog with the model (EDIT-LLM-22)
+	bool dumpAssistant = false;
 	// the plugin stage (docs/TESTING.md, Plugins): id[:action] and name=value items
 	QString plugin;
 	QStringList pluginParams;

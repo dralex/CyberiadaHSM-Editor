@@ -115,4 +115,8 @@
         <file>fonts/cyberiada-mono.ttf</file>
         <file>fonts/cyberiada-mono-bold.ttf</file>
     </qresource>
+    <qresource prefix="/">
+        <file>assistant/en.md</file>
+        <file>assistant/ru.md</file>
+    </qresource>
 </RCC>

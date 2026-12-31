@@ -1,6 +1,7 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
+**Document version:** 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
+context, the summary; 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
 TLS on Windows; 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified
 
 The editor talks to a language model itself: a dialog about a file, a diagram or a project, whose
@@ -108,7 +109,17 @@ text sent.
 * *Show Request* opens the next request as a read-only text tab, without the key.
 * The context menu of a block takes it out of the later requests.
 
-*New*: About This Document, About the Selection, With Files..., About the Project.
+*New*: About This Document, About the Selection, With Files..., and with stage 4 About the Project. The list of
+the modes comes with stage 3, *Extend to Project* with stage 4: until then every dialog is an Ask about a
+constructed context.
+
+* The dock is one for the window and stays when the tabs change; it is closed until it is opened first, and the
+  first dialog starts then, about the active document. It stands at the right in a column of its own.
+* Return sends, Shift+Return starts a new line. A message not sent stays in the input.
+* The selection comes with its document. A comparison and a record are not taken.
+* The item of a tab without a file follows the tab, and its file once it is saved; the tab closed without a file
+  leaves the dialog. A closed tab with a file gives the text of the file.
+* The answers are Markdown. They load no pictures, and a link is opened only after its address was shown.
 
 ## A long dialog
 
@@ -161,19 +172,19 @@ tools, the refusals of the operations. The messages of the user are never transl
 | Assistant (Alt+A) | |
 |---|---|
 | Show Assistant | the dock |
-| New Dialog > | the four kinds above |
+| New Dialog > | the kinds above |
 | Ask about the Selection | adds the selection to the dialog and moves to the input |
 | Explain the Finding | the current row of the Diagnostics |
 | Models... | Preferences > Models |
 
-Alt+A is to be checked against the mnemonics of `SHORTCUTS.md` when the menu is made.
+*Explain the Finding* adds the finding with its document and proposes a message; the user sends it.
 
 ## The profiles
 
 | Field | |
 |---|---|
 | name | shown in the lists, unique |
-| protocol | `chat-completions` or `messages` |
+| protocol | `chat-completions` or `messages`; `replay` in the tests |
 | url, model | |
 | key | `env:NAME` or `file:PATH`; empty for a local server |
 | max tokens, timeout, effort | of one request |
@@ -181,8 +192,6 @@ Alt+A is to be checked against the mnemonics of `SHORTCUTS.md` when the menu is 
 | requests | the limit of one message of the user, the tools included |
 | pictures | the model reads pictures |
 | instructions | their language: auto, English, Russian |
-
-The context size and the instructions come with stage 2: nothing uses them before.
 
 ```
  Preferences > Models: ModelsPage --- a copy --- apply() ---> LlmProfiles ---> QSettings
@@ -202,13 +211,14 @@ work. The proxy of the system is used.
 | Build | TLS |
 |---|---|
 | Linux, macOS | the system one |
-| Windows, MXE (the installer) | OpenSSL linked by the Qt of the image; 3.0.2 today, to be updated to 3.5 |
+| Windows, MXE (the installer) | OpenSSL 3.5 linked by the Qt of the image (3.0.2 in an image built before December 2026) |
 | Windows, MSVC with the Qt of vcpkg | OpenSSL 3.5, linked by default and copied into the zip by `build-toolchain.bat` |
 | Windows, MSVC with the official Qt 5.15.2 | none: it takes OpenSSL 1.1.1 only, no longer supported; HTTP only |
 
-OpenSSL 3.5 is supported until April 2030, 3.0 has not been since September 2026. The Windows builds check
-`QSslSocket::supportsSsl()` and print the version of the library, and a release with the assistant is tried
-once over HTTPS on Windows 10 and Windows 7 (the root certificates are those of the system).
+OpenSSL 3.5 is supported until April 2030, 3.0 has not been since September 2026. The image build puts it over
+the snapshot of MXE; the package build stops without it and prints its version; the MSVC build notes its
+absence. A release with the assistant is tried once over HTTPS on Windows 10 and Windows 7 (the root
+certificates are those of the system).
 
 ## The edits
 
@@ -296,19 +306,21 @@ for a plugin without a client, is left for later: the plugins get the key.
 
 | Verb | |
 |---|---|
-| `assistant new [files <file>...\|selection\|project]` | a new dialog |
+| `assistant new [files <file>...\|selection\|project]` | a new dialog; `project` with stage 4 |
 | `assistant ask <text>` | sends a message and waits for the end |
-| `assistant mode ask\|review\|direct` | |
-| `assistant add\|remove <file>`, `assistant extend` | the context |
-| `assistant apply\|reject` | the open proposal |
+| `assistant mode ask\|review\|direct` | stage 3 |
+| `assistant add\|remove <file>`, `assistant extend` | the context; `extend` with stage 4 |
+| `assistant apply\|reject` | the open proposal, stage 3 |
 | `assistant summarize` | makes the summary and uses it |
 
 * `--llm-profile <file>`: a profile as JSON, its fields those of the `llm` block of `request.json` with
   `name` and `key`; without it the assistant sends nothing, a plugin uses its own values. The profiles of the
   user are not read.
-* `--dump-assistant`: the context, the blocks with their texts, the tool calls, the proposals.
-* The protocol `replay` answers from a file, one answer per request: the tests need no server and no
-  key. The client itself is tested against a server on localhost.
+* `--dump-assistant`: the context, the messages, the blocks with their texts (the instructions by name), the
+  totals; later the tool calls and the proposals.
+* The batch mode keeps no dialog and asks for no permission: the profile is given for the run.
+* The protocol `replay` answers from a file, the `url` of the profile: a JSON list, an item per request, a string
+  or `{"text", "error", "too_long", "truncated", "input", "output"}`. The tests need no server and no key. The client itself is tested against a server on localhost.
 
 ## Code layout
 
@@ -320,7 +332,7 @@ for a plugin without a client, is left for later: the plugins get the key.
 | `assistant_context.*` | the items, the scope |
 | `assistant_tools.*`, `document_operations.*` | the tools; the operations |
 | `assistant_dialog.*`, `assistant_loop.*` | the dialog and its file; the loop |
-| `assistant_view.*`, `smeditor_window_assistant.cpp` | the dock; the window |
+| `assistant_view.*`, `dialogs/assistant_history_dialog.*`, `smeditor_window_assistant.cpp` | the dock; History; the window |
 | `batch_assistant.*` | the verbs, the dump |
 
 All but the page and the last two rows are free of the GUI. The writer of CyberiadaML-Text is a module of
@@ -339,7 +351,7 @@ Both are experimental until the notation is approved; the reader comes later.
 | Stage | |
 |---|---|
 | 1, done | the profiles, the `llm` block; `cybersphere-hsm-maker` (its descriptor only) and `cybersphere-agents` (its model is `provider:name`, so it learns to take a URL) moved to them |
-| 2 | the writer in `libcyberiadaml`, done; OpenSSL 3.5 in the MXE image; the client, the dock, the constructed context, the mode Ask |
+| 2 | the writer in `libcyberiadaml`, the client, the dock, the constructed context, the mode Ask, the summary, OpenSSL 3.5 in the MXE image: done |
 | 3 | the operations of the state machine diagrams, Review and Direct |
 | 4 | the project context |
 | 5 | session protocol 3: the context and the edits for the plugins |

@@ -1,0 +1,32 @@
+== assistant
+item geometry.graphml
+item selection in geometry.graphml
+language ru
+user
+  | Зачем нужно это состояние?
+  block Instructions: new
+  block geometry.graphml: new
+    | <item name="geometry.graphml" kind="diagram">
+    | format: CyberiadaML-Text-0.1
+    | meta
+    |   standardVersion/ 1.0
+    |   name/ test-geometry-1
+    |   transitionOrder/ actionFirst
+    |   eventPropagation/ block
+    | sm "node 0"
+    |   state "node 0"
+    |     state "node 0-0"
+    |       initial -> "node 0-0-1"
+    |       state "node 0-0-1"
+    |         -> "node 0-0-1"
+    |         LABEL -> "node 0-0-2"
+    |       state "node 0-0-2"
+    |     state "node 0-1"
+    | </item>
+  block selection in geometry.graphml: new
+    | <item name="selection in geometry.graphml" kind="selection">
+    | "node 0"::"node 0-0"::"node 0-0-2"
+    | </item>
+answer
+  | After 5 s, by `timer1.TIMEOUT`.
+requests 1, tokens in 900, out 12

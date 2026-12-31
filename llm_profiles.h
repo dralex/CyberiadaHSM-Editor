@@ -34,6 +34,11 @@
 
 struct PluginEntry;
 
+#define LLM_PROTOCOL_CHAT      "chat-completions"
+#define LLM_PROTOCOL_MESSAGES  "messages"
+// the answers of a JSON file named by the url (docs/TESTING.md)
+#define LLM_PROTOCOL_REPLAY    "replay"
+
 // a model server and the limits of one request (EDIT-LLM-1)
 struct LlmProfile {
     QString name;
@@ -47,6 +52,9 @@ struct LlmProfile {
     int requests = 0;            // of one message of the user
     QString effort;
     bool pictures = false;
+    int contextSize = 0;         // tokens; 0: not known
+    // the language of the instructions of the assistant (EDIT-LLM-23): en or ru, empty: by the message
+    QString instructions;
 
     LlmProfile();
 
@@ -57,7 +65,10 @@ struct LlmProfile {
 
     static const QStringList& fieldNames();
     static const QStringList& protocols();
+    static const QStringList& instructionLanguages();
     static bool isKeyReference(const QString& key);
+    // the key of a reference, read when it is used; false when it cannot be read
+    static bool readKey(const QString& reference, QString* key);
     // the profile of --llm-profile; false with the reason
     static bool parse(const QByteArray& json, LlmProfile* out, QString* error);
 };

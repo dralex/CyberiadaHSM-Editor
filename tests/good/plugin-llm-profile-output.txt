@@ -16,6 +16,7 @@ stdout:
       "input": "<rundir>/input.graphml",
       "language": "en",
       "llm": {
+          "context_size": 0,
           "effort": "",
           "max_tokens": 4096,
           "model": "test-model",

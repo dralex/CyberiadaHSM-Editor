@@ -1506,6 +1506,9 @@ void TestPlugins::test_models_page()
     dialog.resize(760, 480);
     list->setCurrentRow(1);
     page->findChild<QToolButton*>("modelLimitsButton")->setChecked(true);
+    QComboBox* language = page->findChild<QComboBox*>("modelInstructionsBox");
+    page->findChild<QSpinBox*>("modelContextBox")->setValue(65536);
+    language->setCurrentIndex(language->findData("ru"));
     QVERIFY(dialog.grab().save(PLUGIN_TEST_DIR "/../models-page.png"));
     // nothing is stored before OK or Apply
     QCOMPARE(profiles.list().size(), 2);
@@ -1516,6 +1519,8 @@ void TestPlugins::test_models_page()
     QCOMPARE(profiles.defaultName(), QString("renamed"));
     QCOMPARE(profiles.choice("ask"), QString("renamed"));
     QCOMPARE(profiles.list().first().key, QString("env:PLUGIN_TEST_SECRET"));
+    QCOMPARE(profiles.list().first().contextSize, 65536);
+    QCOMPARE(profiles.list().first().instructions, QString("ru"));
     QVERIFY(QMetaObject::invokeMethod(&dialog, "slotResetSettings"));
     QCOMPARE(profiles.list().size(), 2);
 }

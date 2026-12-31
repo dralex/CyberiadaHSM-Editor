@@ -1,0 +1,7 @@
+# the summary stands for the first message; the text of the file is sent again (EDIT-LLM-24)
+assistant new files texts/notes.md
+assistant ask question one
+assistant ask question two
+assistant ask question three
+assistant summarize
+assistant ask question four

@@ -44,6 +44,12 @@ useful IDE features.
 
 ![CyberiadaPro. Sample 3](images/gui-sample-3.jpg)
 
+## Assistant
+
+A dialog with a language model about the open diagrams and texts (*Assistant* menu): the server is set in
+*Preferences > Models*, a local one included, and everything sent is seen in the dialog. See
+[docs/ASSISTANT.md](docs/ASSISTANT.md).
+
 ## Plugins
 
 The editor supports plugins (see ![The Plugin Interface](docs/PLUGIN-API.md))

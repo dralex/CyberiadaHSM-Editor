@@ -154,6 +154,9 @@ public:
     void setShowProject(bool value);
     bool getShowRepository() const { return showRepository; }
     void setShowRepository(bool value);
+    // the Assistant dock, closed at first (EDIT-LLM-4)
+    bool getShowAssistant() const { return showAssistant; }
+    void setShowAssistant(bool value);
     int getRepositoryLayout() const { return repositoryLayout; }
     void setRepositoryLayout(int value);
     bool getRepositoryChangedOnly() const { return repositoryChangedOnly; }
@@ -287,6 +290,7 @@ signals:
     void interfaceChanged(bool);
     void projectDockChanged(bool);
     void repositoryChanged(bool);
+    void assistantChanged(bool);
     void serviceObjectsChanged(bool);
     void componentCommentsChanged(bool);
     void compactPinsChanged(bool);
@@ -377,6 +381,7 @@ private:
     bool showProject = true;
     QString projectsFolder;
     bool showRepository = true;
+    bool showAssistant = false;
     int repositoryLayout = 0;
     bool repositoryChangedOnly = false;
     bool repositoryUntracked = true;

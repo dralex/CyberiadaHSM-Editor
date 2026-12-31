@@ -80,6 +80,8 @@ private:
     QLabel*           m_keyNote;
     QToolButton*      m_limits;
     QSpinBox*         m_maxTokens;
+    QSpinBox*         m_contextSize;
+    QComboBox*        m_instructions;
     QSpinBox*         m_timeout;
     QSpinBox*         m_requests;
     QLineEdit*        m_effort;

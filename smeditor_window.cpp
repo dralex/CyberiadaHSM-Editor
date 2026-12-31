@@ -107,6 +107,7 @@
 #include "repository_service.h"
 #include "repository_view.h"
 #include "history_view.h"
+#include "assistant_loop.h"
 #include "dialogs/commit_dialog.h"
 #include "dialogs/revision_dialog.h"
 #include "dialogs/branch_dialog.h"
@@ -339,6 +340,7 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
     actionRedo->setEnabled(false);
     initGitMenu();
     initProjectMenu();
+    initAssistantMenu();
     initShortcuts();
     updateEditActions();
     updateTitle();   // start as a clean "untitled" document
@@ -717,6 +719,7 @@ bool CyberiadaSMEditorWindow::closeDocument(EditorDocument* doc, bool discard)
     // a record is closed with its tab
     RecordDocument* record = qobject_cast<RecordDocument*>(doc);
     if (record && record->isRecording()) stopRecording();
+    if (!other) dropAssistantTab(doc);
     // a stack with steps signals its clean state as it goes
     delete m_tabLinks.take(doc);
     if (other) pluginDockWidget->moveDiagnostics(doc, other);
@@ -4296,6 +4299,7 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     createInterfaceDock();
     createProjectDock();
     createRepositoryDock();
+    createAssistantDock();
 
     actionStructureTree = treeDock->toggleViewAction();
     actionStructureTree->setObjectName("actionStructureTree");
@@ -4312,6 +4316,7 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     menuView->insertAction(actionTransitionText, actionOutline);
     menuView->insertAction(actionTransitionText, actionProject);
     menuView->insertAction(actionTransitionText, actionRepository);
+    menuView->insertAction(actionTransitionText, actionAssistant);
     menuView->insertAction(actionTransitionText, actionClosePanel);
     menuView->insertSeparator(actionTransitionText);
     connect(actionClosePanel, &QAction::triggered, this, &CyberiadaSMEditorWindow::slotClosePanel);
@@ -4322,6 +4327,7 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     outlineDock->installEventFilter(this);
     projectDock->installEventFilter(this);
     repositoryDock->installEventFilter(this);
+    assistantDock->installEventFilter(this);
     // the choice changes by a View entry or a close button only, never by a tab switch
     connect(actionStructureTree, &QAction::triggered, &sm, &SettingsManager::setShowStructureTree);
     connect(actionInterface, &QAction::triggered, &sm, &SettingsManager::setShowInterface);
@@ -4333,6 +4339,7 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     connect(actionOutline, &QAction::triggered, &sm, &SettingsManager::setShowOutline);
     connect(actionProject, &QAction::triggered, &sm, &SettingsManager::setShowProject);
     connect(actionRepository, &QAction::triggered, &sm, &SettingsManager::setShowRepository);
+    connect(actionAssistant, &QAction::triggered, &sm, &SettingsManager::setShowAssistant);
     connect(&sm, &SettingsManager::structureTreeChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     connect(&sm, &SettingsManager::interfaceChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     connect(&sm, &SettingsManager::propertiesChanged, this, &CyberiadaSMEditorWindow::applyDocks);
@@ -4340,6 +4347,7 @@ void CyberiadaSMEditorWindow::initPaneDocks()
     connect(&sm, &SettingsManager::outlineChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     connect(&sm, &SettingsManager::projectDockChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     connect(&sm, &SettingsManager::repositoryChanged, this, &CyberiadaSMEditorWindow::applyDocks);
+    connect(&sm, &SettingsManager::assistantChanged, this, &CyberiadaSMEditorWindow::applyDocks);
     applyDocks();
 }
 
@@ -4387,6 +4395,8 @@ void CyberiadaSMEditorWindow::applyDocks()
     actionRepository->setEnabled(git);
     actionRepository->setToolTip(git ? QString() : GitProcess::unavailableReason());
     repositoryDock->setVisible(git && sm.getShowRepository());
+    // the assistant is in every tab: its dialog does not follow them (EDIT-LLM-4)
+    assistantDock->setVisible(sm.getShowAssistant());
     bindOutline();
 }
 
@@ -4473,6 +4483,7 @@ bool CyberiadaSMEditorWindow::eventFilter(QObject* watched, QEvent* event)
         if (watched == outlineDock) SettingsManager::instance().setShowOutline(false);
         if (watched == projectDock) SettingsManager::instance().setShowProject(false);
         if (watched == repositoryDock) SettingsManager::instance().setShowRepository(false);
+        if (watched == assistantDock) SettingsManager::instance().setShowAssistant(false);
     }
     return QMainWindow::eventFilter(watched, event);
 }
@@ -4905,6 +4916,7 @@ void CyberiadaSMEditorWindow::slotPreferences()
 {
     PreferencesDialog dlg(this, m_shortcuts);
     dlg.exec();
+    updateAssistantProfile();
 }
 
 void CyberiadaSMEditorWindow::slotModels()
@@ -4912,6 +4924,7 @@ void CyberiadaSMEditorWindow::slotModels()
     PreferencesDialog dlg(this, m_shortcuts);
     dlg.showModels();
     dlg.exec();
+    updateAssistantProfile();
 }
 
 void CyberiadaSMEditorWindow::slotAbout()

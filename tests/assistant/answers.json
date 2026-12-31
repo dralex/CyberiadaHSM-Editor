@@ -1,0 +1,7 @@
+[
+  { "text": "After 5 s, by `timer1.TIMEOUT`.", "input": 900, "output": 12 },
+  { "text": "The state is called Waiting now.", "input": 1500, "output": 9 },
+  "Nothing else.",
+  { "text": "- The doors close after 5 s.\n- Open: the door sensor.", "input": 700, "output": 20 },
+  "Yes."
+]

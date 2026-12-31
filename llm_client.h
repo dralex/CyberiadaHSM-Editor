@@ -1,0 +1,141 @@
+/* -----------------------------------------------------------------------------
+ * CyberiadaPro, the Cyberiada State Machine Editor
+ * -----------------------------------------------------------------------------
+ *
+ * The client of the model servers (docs/ASSISTANT.md)
+ *
+ * Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see https://www.gnu.org/licenses/
+ *
+ * ----------------------------------------------------------------------------- */
+
+#ifndef LLM_CLIENT_H
+#define LLM_CLIENT_H
+
+#include <QByteArray>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QList>
+#include <QObject>
+#include <QString>
+#include <QTimer>
+
+#include "llm_profiles.h"
+
+class QNetworkAccessManager;
+class QNetworkReply;
+
+#define LLM_ROLE_USER       "user"
+#define LLM_ROLE_ASSISTANT  "assistant"
+
+struct LlmPicture {
+    QString    type;             // image/png
+    QByteArray data;
+};
+
+struct LlmMessage {
+    QString           role;
+    QString           text;
+    QList<LlmPicture> pictures;
+};
+
+struct LlmRequest {
+    QString           system;
+    QList<LlmMessage> messages;
+};
+
+struct LlmReply {
+    enum State { Done, Stopped, Failed };
+
+    State   state = Done;
+    QString text;                // what came, of a stopped and a failed request too
+    QString error;
+    bool    tooLong = false;     // the server refused the request by its size
+    bool    truncated = false;   // the answer reached its limit of tokens
+    int     requests = 0;        // the repeated ones counted
+    int     inputTokens = 0;     // as the server tells, 0 when it does not
+    int     outputTokens = 0;
+};
+
+// one request to the server of a profile at a time (EDIT-LLM-12/13): the answer comes as a
+// stream, 429 and 5xx are repeated with a growing pause. The key is read for each request and
+// is in no message (EDIT-LLM-2)
+class LlmClient: public QObject {
+Q_OBJECT
+public:
+    explicit LlmClient(QObject* parent = nullptr);
+    ~LlmClient();
+
+    void               setProfile(const LlmProfile& profile);
+    const LlmProfile&  profile() const { return m_profile; }
+    // ends with finished(), always after the return
+    void               send(const LlmRequest& request);
+    // what came is kept; finished() is emitted before the return
+    void               stop();
+    bool               isRunning() const { return m_running; }
+    // the first pause before a repeated request, ms
+    void               setRetryPause(int pause) { m_retryPause = pause; }
+
+    // a server on this computer: no permission is asked and no proxy is used (EDIT-LLM-3)
+    static bool        isLocal(const QString& url);
+    // a request over HTTPS can be sent; the reason when it cannot
+    static bool        supportsTls(QString* reason = nullptr);
+
+signals:
+    void               textReceived(const QString& text);
+    void               finished(const LlmReply& reply);
+
+private:
+    void               post();
+    void               replay();
+    void               read();
+    void               readLine(const QByteArray& line);
+    void               readEvent(const QJsonObject& event);
+    void               readWhole(const QByteArray& body);
+    void               readUsage(const QJsonObject& usage);
+    void               addText(const QString& text);
+    void               replied();
+    void               fail(const QString& error);
+    void               finish(LlmReply::State state);
+    // the same request in the dialect the refusal asks for; false when it tells of none
+    bool               adapt(const QString& refusal);
+    QJsonObject        body() const;
+    QJsonArray         messages() const;
+    bool               isChat() const { return m_profile.protocol == LLM_PROTOCOL_CHAT; }
+
+    LlmProfile             m_profile;
+    LlmRequest             m_request;
+    LlmReply               m_reply;
+    QNetworkAccessManager* m_network;
+    QNetworkReply*         m_answer = nullptr;
+    QTimer                 m_timeout;
+    QTimer                 m_pause;
+    QString                m_key;
+    QByteArray             m_line;       // the end of the stream without its line break
+    QByteArray             m_whole;      // an answer that is no stream
+    QString                m_problem;    // an error told inside the stream
+    int                    m_retryPause;
+    int                    m_attempt = 0;
+    int                    m_replayed = 0;
+    bool                   m_running = false;
+    bool                   m_streamed = false;
+    bool                   m_ended = false;
+    bool                   m_completionTokens = false;
+    bool                   m_noStreamOptions = false;
+};
+
+Q_DECLARE_METATYPE(LlmReply)
+
+#endif

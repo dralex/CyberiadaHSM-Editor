@@ -21,10 +21,12 @@
  *
  * ----------------------------------------------------------------------------- */
 
+#include <QFile>
 #include <QJsonDocument>
 #include <QJsonParseError>
 #include <QSettings>
 #include <cmath>
+#include <cstring>
 
 #include "llm_profiles.h"
 #include "plugin_registry.h"
@@ -35,6 +37,9 @@
 #define DEFAULT_PROFILE_KEY  "models/default"
 #define PLUGINS_KEY          "plugins"
 #define PLUGIN_CHOICE_KEY    "model"
+
+#define KEY_VARIABLE_PREFIX  "env:"
+#define KEY_FILE_PREFIX      "file:"
 
 #define TIMEOUT_DEFAULT      300
 #define REQUESTS_DEFAULT     16
@@ -69,7 +74,13 @@ const QStringList& LlmProfile::fieldNames()
 
 const QStringList& LlmProfile::protocols()
 {
-    static const QStringList names = { "chat-completions", "messages" };
+    static const QStringList names = { LLM_PROTOCOL_CHAT, LLM_PROTOCOL_MESSAGES };
+    return names;
+}
+
+const QStringList& LlmProfile::instructionLanguages()
+{
+    static const QStringList names = { "en", "ru" };
     return names;
 }
 
@@ -98,12 +109,28 @@ QJsonObject LlmProfile::request() const
     o.insert("requests", requests);
     o.insert("effort", effort);
     o.insert("pictures", pictures);
+    o.insert("context_size", contextSize);
     return o;
 }
 
 bool LlmProfile::isKeyReference(const QString& key)
 {
-    return (key.startsWith("env:") && key.size() > 4) || (key.startsWith("file:") && key.size() > 5);
+    return (key.startsWith(KEY_VARIABLE_PREFIX) && key.size() > int(strlen(KEY_VARIABLE_PREFIX))) ||
+        (key.startsWith(KEY_FILE_PREFIX) && key.size() > int(strlen(KEY_FILE_PREFIX)));
+}
+
+bool LlmProfile::readKey(const QString& reference, QString* key)
+{
+    if (!isKeyReference(reference)) return false;
+    if (reference.startsWith(KEY_VARIABLE_PREFIX)) {
+        const QByteArray name = reference.mid(int(strlen(KEY_VARIABLE_PREFIX))).toLocal8Bit();
+        *key = qEnvironmentVariable(name.constData());
+        return qEnvironmentVariableIsSet(name.constData());
+    }
+    QFile f(reference.mid(int(strlen(KEY_FILE_PREFIX))));
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    *key = QString::fromUtf8(f.readLine()).trimmed();
+    return true;
 }
 
 bool LlmProfile::parse(const QByteArray& json, LlmProfile* out, QString* error)
@@ -116,10 +143,11 @@ bool LlmProfile::parse(const QByteArray& json, LlmProfile* out, QString* error)
     LlmProfile p;
     const QMap<QString, QString*> texts = {
         {"name", &p.name}, {"protocol", &p.protocol}, {"url", &p.url}, {"model", &p.model},
-        {"key", &p.key}, {"effort", &p.effort}
+        {"key", &p.key}, {"effort", &p.effort}, {"instructions", &p.instructions}
     };
     const QMap<QString, int*> numbers = {
-        {"max_tokens", &p.maxTokens}, {"timeout", &p.timeout}, {"requests", &p.requests}
+        {"max_tokens", &p.maxTokens}, {"timeout", &p.timeout}, {"requests", &p.requests},
+        {"context_size", &p.contextSize}
     };
     const QJsonObject o = doc.object();
     for (const QString& key: o.keys()) {
@@ -141,7 +169,11 @@ bool LlmProfile::parse(const QByteArray& json, LlmProfile* out, QString* error)
         if (!ok) return fail(error, LlmProfiles::tr("the field '%1' of the model profile is not valid").arg(key));
     }
     if (p.url.isEmpty() || p.model.isEmpty()) return fail(error, LlmProfiles::tr("the model profile has no url or no model"));
-    if (!protocols().contains(p.protocol)) return fail(error, LlmProfiles::tr("the protocol '%1' is unknown").arg(p.protocol));
+    // the answers of a file are for the tests: no such profile is made in the Preferences (EDIT-LLM-22)
+    if (!protocols().contains(p.protocol) && p.protocol != LLM_PROTOCOL_REPLAY) return fail(error, LlmProfiles::tr("the protocol '%1' is unknown").arg(p.protocol));
+    if (!p.instructions.isEmpty() && !instructionLanguages().contains(p.instructions)) {
+        return fail(error, LlmProfiles::tr("the field '%1' of the model profile is not valid").arg("instructions"));
+    }
     // the value may be a key pasted by mistake, so it is not repeated (EDIT-LLM-2)
     if (!p.key.isEmpty() && !isKeyReference(p.key)) {
         return fail(error, LlmProfiles::tr("the key of the model profile is not env:NAME or file:PATH"));
@@ -183,6 +215,8 @@ QList<LlmProfile> LlmProfiles::list() const
         p.requests = s.value("requests", p.requests).toInt();
         p.effort = s.value("effort").toString();
         p.pictures = s.value("pictures", p.pictures).toBool();
+        p.contextSize = s.value("context_size", p.contextSize).toInt();
+        p.instructions = s.value("instructions").toString();
         profiles.append(p);
     }
     s.endArray();
@@ -235,6 +269,8 @@ void LlmProfiles::store(QList<LlmProfile> profiles, const QString& defaultName,
         s.setValue("requests", p.requests);
         s.setValue("effort", p.effort);
         s.setValue("pictures", p.pictures);
+        s.setValue("context_size", p.contextSize);
+        s.setValue("instructions", p.instructions);
     }
     s.endArray();
     s.setValue(DEFAULT_PROFILE_KEY, defaultName);

@@ -38,6 +38,7 @@
 #include "batch_script.h"
 #include "execution_context.h"
 #include "program_edit.h"
+#include "batch_assistant.h"
 #include "batch_git.h"
 #include "batch_data.h"
 #include "batch_project.h"
@@ -1925,12 +1926,16 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 		// the git verbs act on the work tree of the tab, any tab (EDIT-GIT-21)
 		bool gitVerb = isGitVerb(cmd);
 		bool projectVerb = isProjectVerb(cmd);
+		// the dialog is of the window, any tab (EDIT-LLM-22)
+		bool assistantVerb = isAssistantVerb(cmd);
 		bool dataVerb = isDataVerb(win, cmd);
-		bool step = !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !projectVerb && !dataVerb && !isSettingVerb(cmd) && cmd != "undo" &&
+		bool step = !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !assistantVerb && !projectVerb && !dataVerb &&
+			!isSettingVerb(cmd) && cmd != "undo" &&
 			cmd != "redo" && !isGesture(cmd);
 		// a text tab takes the document, the Markdown, the data, the plugin, the git and the setting
 		// verbs only (EDIT-MODE-16, EDIT-MD-12)
-		if (!model && !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !projectVerb && !dataVerb && !isSettingVerb(cmd)) {
+		if (!model && !docVerb && !markdownVerb && !pluginVerb && !gitVerb && !assistantVerb && !projectVerb &&
+			!dataVerb && !isSettingVerb(cmd)) {
 			*error = QString("line %1: the active tab holds no diagram").arg(lineno);
 			return false;
 		}
@@ -1949,6 +1954,8 @@ bool runEditScript(CyberiadaSMEditorWindow* win, const QString& path, QString* e
 				// a verb may read the tabs of the work tree again
 				model = win->getModel();
 				scene = win->getScene();
+			} else if (assistantVerb) {
+				ok = runAssistantVerb(win, trimmed, &message);
 			} else if (markdownVerb) {
 				ok = runMarkdownVerb(win, tokens, &message);
 			} else if (isSettingVerb(cmd)) {

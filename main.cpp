@@ -115,6 +115,8 @@ int main(int argc, char *argv[])
 	parser.addOption(dumpRepositoryOption);
 	QCommandLineOption dumpHistoryOption("dump-history", "Dump the History dock: the commits of the file or the repository asked.");
 	parser.addOption(dumpHistoryOption);
+	QCommandLineOption dumpAssistantOption("dump-assistant", "Dump the dialog of the assistant: its context, messages and blocks.");
+	parser.addOption(dumpAssistantOption);
 	QCommandLineOption reconstructOption("reconstruct", "Reconstruct absent or malformed geometry on load.");
 	parser.addOption(reconstructOption);
 	QCommandLineOption reconstructSMOption("reconstruct-sm", "Reconstruct the absent state machine border too (with --reconstruct).");
@@ -152,7 +154,7 @@ int main(int argc, char *argv[])
 										 "A plugin parameter value in batch mode (@file reads it).",
 										 "name=value");
 	parser.addOption(pluginParamOption);
-	QCommandLineOption llmProfileOption("llm-profile", "The model profile of a plugin in batch mode, a JSON file.",
+	QCommandLineOption llmProfileOption("llm-profile", "The model profile of the assistant and of a plugin in batch mode, a JSON file.",
 										"file");
 	parser.addOption(llmProfileOption);
 	QCommandLineOption pluginPathOption("plugin-path", "Look for the plugins in the folder only.", "dir");
@@ -299,6 +301,7 @@ int main(int argc, char *argv[])
 			options.dumpCalibration = parser.isSet(dumpCalibrationOption);
 			options.dumpRepository = parser.isSet(dumpRepositoryOption);
 			options.dumpHistory = parser.isSet(dumpHistoryOption);
+			options.dumpAssistant = parser.isSet(dumpAssistantOption);
 			options.plugin = parser.value(pluginOption);
 			options.pluginParams = parser.values(pluginParamOption);
 			options.listPlugins = parser.isSet(listPluginsOption);
