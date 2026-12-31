@@ -1,6 +1,7 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified, nothing
+**Document version:** 0.3 (2026-12-31), the summary of a long dialog, TLS on Windows; 0.2 (2026-12-31), the
+language of the instructions; 0.1 (2026-12-31), specified, nothing
 implemented
 
 The editor talks to a language model itself: a dialog about a file, a diagram or a project, whose
@@ -10,7 +11,7 @@ the plugins, so an agent brings only its own logic.
 **The editor owns the connection, the context, the dialog and the edits; an agent owns its loop, its
 prompts and its formats.**
 
-This document is for the developers of the editor. The requirements are `EDIT-LLM-1..23` in
+This document is for the developers of the editor. The requirements are `EDIT-LLM-1..24` in
 `EDITOR-SPEC.md` §4.25; what a plugin gets is in `PLUGIN-API.md`, The model and the context; the text
 a model reads a diagram in is `docs/TEXT-notation.md` of `cyberiadaml-compat-tests`.
 
@@ -110,6 +111,35 @@ text sent.
 
 *New*: About This Document, About the Selection, With Files..., About the Project.
 
+## A long dialog
+
+A dialog near the limit of its model is summarized, in the open: nothing is shortened or dropped unless the
+user asks.
+
+```
+|------------------------------------------------------------|
+| This dialog takes 58k of the 64k tokens of the model.      |
+|   [Summarize...]   [New Dialog with This Context]          |
+|------------------------------------------------------------|
+          | Summarize...: one request, its text shown
+          v
+|   [-] Summary of messages 1-14   0.6k   made by the model  |
+|       | Agreed: the doors close after 5 s (timer1).        |
+|       | Applied: the transition DoorsOpen -> Idle.         |
+|       | Open: the door sensor.                             |
+|       [Use]  [Edit]  [Discard]                             |
+|   messages 1-14                  no longer sent            |
+```
+
+* The bar comes at `ASSISTANT_LIMIT_WARN` of the context size, or when the server refuses a request as too
+  long; a message that would not fit is not sent.
+* The summary is a block as any other: its exact text is seen, it may be edited, and it is sent only after
+  *Use*. The older messages stay in the dialog, marked *no longer sent*; removing the summary sends them
+  again.
+* The last messages of the user and the open proposals are not summarized; nor are the items of the
+  context, which are sent in full.
+* The summary keeps what was agreed, what was applied and what is open, in the language of the dialog.
+
 ## The instructions
 
 The text the editor adds to a request: the role and the rules, the notation, the descriptions of the
@@ -148,6 +178,7 @@ Alt+A is to be checked against the mnemonics of `SHORTCUTS.md` when the menu is 
 | url, model | |
 | key | `env:NAME` or `file:PATH`; empty for a local server |
 | max tokens, timeout, effort | of one request |
+| context size | the limit of the model in tokens; empty when not known |
 | requests | the limit of one message of the user, the tools included |
 | pictures | the model reads pictures |
 | instructions | their language: auto, English, Russian |
@@ -155,8 +186,19 @@ Alt+A is to be checked against the mnemonics of `SHORTCUTS.md` when the menu is 
 The key is read when a request is sent or a plugin starts and is never stored, shown or logged. The
 answers come as a stream; a request is repeated on 429 and 5xx with a growing pause.
 
-HTTPS needs a TLS library of Qt: the system one on Linux and macOS; **the Windows build is not checked
-yet**. Without TLS the profile shows the reason and the servers over HTTP still work.
+HTTPS needs a TLS library of Qt. Without it the profile shows the reason and the servers over HTTP still
+work. The proxy of the system is used.
+
+| Build | TLS |
+|---|---|
+| Linux, macOS | the system one |
+| Windows, MXE (the installer) | OpenSSL linked by the Qt of the image; 3.0.2 today, to be updated to 3.5 |
+| Windows, MSVC with the Qt of vcpkg | OpenSSL 3.5, linked by default and copied into the zip by `build-toolchain.bat` |
+| Windows, MSVC with the official Qt 5.15.2 | none: it takes OpenSSL 1.1.1 only, no longer supported; HTTP only |
+
+OpenSSL 3.5 is supported until April 2030, 3.0 has not been since September 2026. The Windows builds check
+`QSslSocket::supportsSsl()` and print the version of the library, and a release with the assistant is tried
+once over HTTPS on Windows 10 and Windows 7 (the root certificates are those of the system).
 
 ## The edits
 
@@ -249,6 +291,7 @@ for a plugin without a client, is left for later: the plugins get the key.
 | `assistant mode ask\|review\|direct` | |
 | `assistant add\|remove <file>`, `assistant extend` | the context |
 | `assistant apply\|reject` | the open proposal |
+| `assistant summarize` | makes the summary and uses it |
 
 * `--llm-profile <file>`: a profile as JSON; without it the batch sends nothing. The profiles of the
   user are not read.
@@ -284,7 +327,7 @@ Both are experimental until the notation is approved; the reader comes later.
 | Stage | |
 |---|---|
 | 1 | the profiles, the `llm` block; `cybersphere-hsm-maker` (its descriptor only) and `cybersphere-agents` (its model is `provider:name`, so it learns to take a URL) moved to them |
-| 2 | the writer in `libcyberiadaml`; the client, the dock, the constructed context, the mode Ask |
+| 2 | the writer in `libcyberiadaml`; OpenSSL 3.5 in the MXE image; the client, the dock, the constructed context, the mode Ask |
 | 3 | the operations of the state machine diagrams, Review and Direct |
 | 4 | the project context |
 | 5 | session protocol 3: the context and the edits for the plugins |
@@ -312,7 +355,8 @@ Both are experimental until the notation is approved; the reader comes later.
   answers and the new names stay in one language, and the block shown is readable to the user.
 * The new names follow the diagram: a Russian question about an English diagram gives English names.
 
-## Open questions
+## Decisions of 0.3
 
-1. TLS in the Windows build: which library, and its size in the installer.
-2. A long dialog over the limit of the model: stop with a message, or a summary of the older part.
+* A long dialog is summarized, explicitly: asked by the user, seen and editable before it is used.
+* OpenSSL on Windows, not the TLS of the system: Windows 7 has no TLS 1.3 there. The MSVC build gets it from
+  vcpkg.
