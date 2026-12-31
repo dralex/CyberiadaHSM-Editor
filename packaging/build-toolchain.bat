@@ -345,6 +345,8 @@ for %%F in ("%VCPKG_INST%\bin\*.dll") do (
   set "DLL=%%~nxF"
   if /I not "!DLL:~0,3!"=="Qt5" copy /Y "%%~fF" "%STAGE%\" >nul
 )
+rem the TLS of the assistant: the Qt of vcpkg links OpenSSL 3; the official Qt takes 1.1.1 only
+if not exist "%STAGE%\libssl-3*.dll" echo note: no OpenSSL 3 beside the editor: the assistant gets no HTTPS ^(--qtdir vcpkg has it^)
 rem the editor does not embed python: drop the python runtime pulled in by pybind11
 del /Q "%STAGE%\python*.dll" >nul 2>&1
 

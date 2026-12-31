@@ -48,6 +48,23 @@ RUN git clone https://github.com/mxe/mxe.git /opt/mxe \
         cc cmake qtbase qtsvg qttools qttranslations libxml2 pcre2 \
     && rm -rf /opt/mxe/pkg /opt/mxe/.ccache /opt/mxe/log
 
+# the snapshot has OpenSSL 3.0.2, not supported since September 2026: the LTS 3.5 in its place. The
+# interface of 3.x is kept, so the Qt built above takes it; a layer of its own, so an image built before
+# gets it without the compile of MXE
+ARG OPENSSL_VERSION=3.5.10
+ARG OPENSSL_SHA256=809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+RUN cd /opt/mxe \
+    && sed -i \
+        -e "s|^\(\$(PKG)_VERSION *:=\).*|\1 ${OPENSSL_VERSION}|" \
+        -e "s|^\(\$(PKG)_CHECKSUM *:=\).*|\1 ${OPENSSL_SHA256}|" \
+        -e "s|^\(\$(PKG)_URL *:=\).*|\1 https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz|" \
+        src/openssl.mk \
+    && make MXE_TARGETS="${MXE_TARGET}" JOBS="$(nproc)" openssl \
+    && mkdir -p "usr/${MXE_TARGET}/share/licenses/openssl" \
+    && tar -xOf "pkg/openssl-${OPENSSL_VERSION}.tar.gz" "openssl-${OPENSSL_VERSION}/LICENSE.txt" \
+        > "usr/${MXE_TARGET}/share/licenses/openssl/LICENSE.txt" \
+    && rm -rf /opt/mxe/pkg /opt/mxe/.ccache /opt/mxe/log
+
 # the MXE cross tools (x86_64-w64-mingw32.shared-cmake, -gcc, ...) and wine
 ENV PATH="/opt/mxe/usr/bin:${PATH}"
 ENV MXE_TARGET="${MXE_TARGET}"

@@ -180,6 +180,14 @@ pack_editor() {
         done
     done
     [ -z "$missing" ] || die "editor bundle is missing required DLLs:$missing"
+    # the assistant needs HTTPS: Qt5Network imports OpenSSL, 3.5 of the image
+    crypto=$(find "$stage" -maxdepth 1 -name 'libcrypto-3*.dll' | head -n1)
+    [ -n "$crypto" ] || die "the bundle has no OpenSSL: no HTTPS for the assistant"
+    tls=$(grep -a -o -m1 'OpenSSL 3\.[0-9.]*' "$crypto" | head -n1)
+    say "TLS: ${tls:-OpenSSL of an unknown version}"
+    case "$tls" in
+        "OpenSSL 3.0."*) echo "note: this OpenSSL is not supported any more: run packaging/build-windows-image.sh --rebuild" ;;
+    esac
     # the Qt platform plugin is mandatory (a missing one yields a non-runnable
     # editor) so its absence aborts; image formats and styles are nice to have
     cp "$QT_PLUGINS/platforms/qwindows.dll" "$stage/platforms/" 2>/dev/null \
@@ -206,6 +214,10 @@ pack_editor() {
     cp "$ed/3rdparty/jkqtmathtext/LICENSE" "$stage/licenses/jkqtmathtext/"
     cp "$ed/3rdparty/jkqtplotter/LICENSE" "$stage/licenses/jkqtplotter/"
     cp "$ed/3rdparty/jkqtmathtext/jkqtmathtext/resources/xits/OFL.txt" "$stage/licenses/xits/"
+    if [ -f "$MXE_PREFIX/share/licenses/openssl/LICENSE.txt" ]; then
+        mkdir -p "$stage/licenses/openssl"
+        cp "$MXE_PREFIX/share/licenses/openssl/LICENSE.txt" "$stage/licenses/openssl/"
+    fi
 
     # bundle the python tool plugins so the editor lists them under its system
     # plugin folder (next to the exe); running them needs a Python 3.10+ with the

@@ -34,6 +34,9 @@ Build the image once, then build packages as often as needed:
     ./packaging/build-windows-docker.sh --no-pull       # the current checkout
     ./packaging/build-windows-docker.sh --branch devel
 
+The OpenSSL of the image (3.5, `OPENSSL_VERSION`) is a layer of its own after MXE: a new version, or an
+image made before it, takes minutes (`--rebuild`, the other layers come from the cache). The package step prints the version it bundled.
+
 On Windows, the same package step is reachable through the native entry point
 (needs Git Bash or WSL; build the image first):
 
