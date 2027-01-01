@@ -2,7 +2,7 @@
 # -----------------------------------------------------------------------------
 # Build the single CyberiadaPro Windows installer (NSIS) from the editor zip built
 # before by build-windows-docker.sh. The installer installs the editor, Python 3
-# when no suitable one is found, the python plugins (hsm-to-python, hsm-maker, git,
+# when no suitable one is found, the python plugins (hsm-to-python, hsm-to-c,
 # fa-dispatcher) and checks that the editor runs them; nothing is downloaded at install
 # time. The plugins run on the pure-Python cyberiadaml-py: on Windows 10 and newer with
 # Python 3.10-3.14, on Windows 7 SP1-8.1 with Python 3.8 and a pydantic whose core loads
@@ -96,7 +96,6 @@ pull_repo hsm-dispatcher-py
 pull_repo hsm-dispatcher-c
 pull_repo hsm-to-python
 pull_repo hsm-to-c
-pull_repo cybersphere-hsm-maker
 pull_repo fa-dispatcher-py
 
 # apt (as root) adds makensis and poetry-core when the image predates them; the

@@ -1,14 +1,12 @@
 The python plugins of CyberiadaPro on macOS
 ==========================================
 
-This folder holds the pip wheels of four CyberiadaPro plugins and of the
+This folder holds the pip wheels of three CyberiadaPro plugins and of the
 libraries they need (hsm-dispatcher-py, hsm-dispatcher-c, cyberiadaml-py):
 
   hsm-to-python   check the Python code of a diagram, generate its program, run it
   hsm-to-c        generate the C program of a diagram for Arduino Uno, the BBC
                   micro:bit or the console, build it, upload it, run it
-  hsm-maker       draw a diagram from a description or a picture, or change the
-                  open one, with a language model
   fa-dispatcher   run a finite automaton diagram on a tape
 
 They need Python 3.8.1 or newer: the python3 of the Command Line Tools
@@ -42,4 +40,4 @@ Remove
 Quit CyberiadaPro and run in Terminal:
 
     cd ~/Library/"Application Support"/Cyberiada/CyberiadaPro
-    rm -r python plugins/hsm-to-python plugins/hsm-to-c plugins/hsm-maker plugins/fa-dispatcher
+    rm -r python plugins/hsm-to-python plugins/hsm-to-c plugins/fa-dispatcher

@@ -70,7 +70,7 @@ PYREPOS="python3-cyberiadaml:cyberiadaml-py
 PYDANTIC2="python3-cyberiadaml"
 # the tool packages and the id of the editor plugin each one installs
 PLUGINS="python3-hsm-to-python:hsm-to-python python3-hsm-to-c:hsm-to-c
-         python3-cybersphere-hsm-maker:hsm-maker python3-cybersphere-agents:cybersphere-agents
+         python3-cybersphere-agents:cybersphere-agents
          python3-lapki-compiler-plugin:lapki-compiler python3-fa-dispatcher:fa-dispatcher"
 
 export DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
@@ -723,9 +723,9 @@ assert d.send('GO').status == 'fired'\" py/01-flat.graphml"
         "cd h2c-ed/graphs && $B basic.graphml --run-plugin hsm-to-c:scenario \
              --plugin-param scenario=\"\$W/h2c-ed/graphs/basic.in\" --dump-plugin >o.txt &&
          grep -q 'unknown event: NOPE' o.txt && grep -q 'leave busy' o.txt"
-    check editor-maker-notation "$ED $MAKER" \
-        "$B maker/lift.graphml --run-plugin hsm-maker:notation --dump-plugin >out/ed-notation.txt &&
-         grep -q 'state: done' out/ed-notation.txt && grep -q 'machine Lift' out/ed-notation.txt"
+    # the drawing by a model is the editor's own, the package brings the program only
+    check editor-no-maker "$ED $MAKER" \
+        "$B --list-plugins >out/ed-plugins.txt && ! grep -q 'hsm-maker' out/ed-plugins.txt"
     check editor-agents-check "$ED $AGENTS" \
         "$B agents/mini/mini.graphml --run-plugin cybersphere-agents:check --dump-plugin >out/ed-agents.txt &&
          grep -q 'count: 0' out/ed-agents.txt"

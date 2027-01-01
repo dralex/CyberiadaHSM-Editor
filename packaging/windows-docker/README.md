@@ -69,7 +69,7 @@ written to the mounted `/out`):
   libcyberiadaml (the textconv driver of git) with every runtime DLL beside them
   (Qt5 + `platforms/qwindows.dll` and `platforms/qoffscreen.dll` for the batch mode,
   the toolchain libraries, libxml2/pcre2 and their deps, and the MinGW runtime), and
-  the plugins of hsm-to-python, hsm-to-c, hsm-maker and fa-dispatcher in
+  the plugins of hsm-to-python, hsm-to-c and fa-dispatcher in
   `share/cyberiada-pro/plugins` (the repos beside the editor, pulled too);
   `PLATFORM-TOOLS.txt` is `docs/INSTALL.md` of hsm-to-c. The Windows installer is built from it:
   `../build-windows-installer.sh`.

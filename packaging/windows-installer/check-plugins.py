@@ -45,11 +45,11 @@ import subprocess
 import sys
 import tempfile
 
-PLUGINS = ('hsm-to-python', 'hsm-to-c', 'hsm-maker', 'fa-dispatcher')
-MODULES = ('cyberiadaml_py.cml', 'pydantic', 'hsmd', 'gencode', 'hsmc.cli', 'serial', 'hsm_maker',
+PLUGINS = ('hsm-to-python', 'hsm-to-c', 'fa-dispatcher')
+MODULES = ('cyberiadaml_py.cml', 'pydantic', 'hsmd', 'gencode', 'hsmc.cli', 'serial',
            'fad')
 DISTRIBUTIONS = ('cyberiadaml-py', 'pydantic', 'pydantic-core', 'pyserial', 'hsm-dispatcher-py',
-                 'hsm-dispatcher-c', 'hsm-to-python', 'hsm-to-c', 'cybersphere-hsm-maker',
+                 'hsm-dispatcher-c', 'hsm-to-python', 'hsm-to-c',
                  'fa-dispatcher-py')
 TIMEOUT = 120
 
@@ -351,9 +351,6 @@ def main(argv=None):
                 check_run(check, args.editor, env,
                           os.path.join(args.samples, 'basic.graphml'),
                           'hsm-to-c:generate', ('state: done',), work)
-                check_run(check, args.editor, env,
-                          os.path.join(args.samples, 'lift.graphml'),
-                          'hsm-maker:notation', ('state: done', 'machine Lift'), work)
                 check_run(check, args.editor, env,
                           os.path.join(args.samples, 'morse-decoder.graphml'),
                           'fa-dispatcher:test', ('state: done', '8 passed'), work,

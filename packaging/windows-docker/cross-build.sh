@@ -223,8 +223,8 @@ pack_editor() {
     # plugin folder (next to the exe); running them needs a Python 3.10+ with the
     # tool wheels (dist/pyapps), which read the diagrams with the pure-Python
     # cyberiadaml-py, so no binary module is needed. The plugin id is the folder
-    # name, which differs from the repo name for the maker and fa-dispatcher; git is
-    # the editor's own.
+    # name, which differs from the repo name for fa-dispatcher; git and the drawing by
+    # a model are the editor's own.
     # cybersphere-agents and lapki-compiler (its Lapki writer is the binding's) are
     # not in the Windows release.
     # the element library, the system folder next to the exe (ELEMENTS.md)
@@ -232,7 +232,7 @@ pack_editor() {
     cp -a "$ed/elements" "$stage/share/cyberiada-pro/elements"
 
     plugdir="$stage/share/cyberiada-pro/plugins"
-    for spec in "hsm-to-python:hsm-to-python" "cybersphere-hsm-maker:hsm-maker" \
+    for spec in "hsm-to-python:hsm-to-python" \
                 "fa-dispatcher-py:fa-dispatcher" "hsm-to-c:hsm-to-c"; do
         prepo=${spec%%:*}; pid=${spec##*:}
         if [ -d "$SRC/$prepo/editor-plugin" ]; then

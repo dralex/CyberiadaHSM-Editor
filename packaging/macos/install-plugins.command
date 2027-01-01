@@ -85,7 +85,9 @@ pip --upgrade "$@" pyserial
 pip --force-reinstall --no-deps "$@"
 
 echo "Adding the plugins to CyberiadaPro..."
-for cmd in hsm-run hsm-maker fa-run; do
+# the drawing by a model is the editor's own: the plugin of an older release goes
+rm -rf "$DATA/plugins/hsm-maker"
+for cmd in hsm-run fa-run; do
     "$env/bin/$cmd" --install-editor-plugin "$DATA/plugins" >/dev/null || die "$cmd did not add its plugin"
 done
 "$py" -m hsmc plugin "$DATA/plugins" >/dev/null || die "hsm-to-c did not add its plugin"

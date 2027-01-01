@@ -31,9 +31,9 @@ PYTHONS="3.10 3.11 3.12 3.13 3.14"
 # the python packages of the Windows release (not cybersphere-agents, nor
 # lapki-compiler-plugin: its Lapki writer is the binding's)
 REPOS="cyberiadaml-py hsm-dispatcher-py hsm-dispatcher-c hsm-to-python hsm-to-c
-       cybersphere-hsm-maker fa-dispatcher-py"
+       fa-dispatcher-py"
 # the editor plugins the installer pins (keep in sync with cyberiada-pro.nsi)
-PLUGINS="hsm-to-python hsm-to-c hsm-maker fa-dispatcher"
+PLUGINS="hsm-to-python hsm-to-c fa-dispatcher"
 
 say() { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 die() { printf '\033[1;31merror: %s\033[0m\n' "$*" >&2; exit 1; }
@@ -201,7 +201,7 @@ say "the plugin check and its samples"
 cp "$HERE/check-plugins.py" "$WORK/tools/"
 cp "$SRC/hsm-to-python/test/graphs/code_layout.graphml" \
    "$SRC/hsm-to-c/test/graphs/basic.graphml" \
-   "$SRC/cybersphere-hsm-maker/tests/good/lift.graphml" \
+   "$SRC/CyberiadaHSM-Editor/tests/diagrams/lift.graphml" \
    "$SRC/fa-dispatcher-py/examples/morse-decoder.graphml" \
    "$SRC/fa-dispatcher-py/examples/morse-decoder.tests" "$WORK/tools/samples/"
 

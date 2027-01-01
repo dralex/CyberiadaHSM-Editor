@@ -88,7 +88,7 @@ pull_repo libcyberiadamlpp    "$BRANCH"
 pull_repo QtPropertyBrowser   master
 pull_repo CyberiadaHSM-Editor "$BRANCH"
 # the zip carries the folders of their editor plugins
-for repo in hsm-to-python hsm-to-c cybersphere-hsm-maker fa-dispatcher-py; do
+for repo in hsm-to-python hsm-to-c fa-dispatcher-py; do
     if [ -d "$SOURCES/$repo" ]; then pull_repo "$repo" "$BRANCH"; fi
 done
 

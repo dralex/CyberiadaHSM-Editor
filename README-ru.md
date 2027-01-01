@@ -55,7 +55,8 @@ SVG хранит свою исходную диаграмму в метадан�
 
 Диалог с языковой моделью об открытых диаграммах и текстах (меню *Assistant*): сервер, в том числе
 локальный, задаётся в *Preferences > Models*, всё отправляемое видно в диалоге. См.
-[docs/ASSISTANT.md](docs/ASSISTANT.md).
+[docs/ASSISTANT.md](docs/ASSISTANT.md). Он же рисует новые диаграммы по описанию или рисунку; из командной
+строки это делает [HSM Diagram Maker](https://github.com/dralex/cybersphere-hsm-maker).
 
 ## Плагины
 
@@ -65,7 +66,6 @@ SVG хранит свою исходную диаграмму в метадан�
 инструмента и передавать вкладке сравнения базовую ревизию диаграммы.
 Примеры интересных плагинов:
 
-* ![Рисование диаграмм ПРИМС](https://github.com/dralex/cybersphere-hsm-maker): создание диаграмм ПРИМС с использованием языковых больших моделей;
 * ![ПРИМС с Python](https://github.com/dralex/hsm-to-python): запуск диаграмм ПРИМС с кодом на Python;
 * ![Конечные автоматы](https://github.com/kruzhok-team/fa-dispatcher-py/): запуск диаграмм конечных автоматов;
 * ![Генерация кода для ROS2](https://github.com/kruzhok-team/hsm_robot_ros_generator): генерация и проверка кода для нод ROS2 на Python; 

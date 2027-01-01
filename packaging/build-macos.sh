@@ -27,7 +27,7 @@
 # Order: libhtreegeom -> libcyberiadaml -> libcyberiadamlpp -> QtPropertyBrowser
 #        -> CyberiadaHSM-Editor; the plugin wheels: cyberiadaml-py,
 #        hsm-dispatcher-py, hsm-dispatcher-c, hsm-to-python, hsm-to-c,
-#        cybersphere-hsm-maker, fa-dispatcher-py
+#        fa-dispatcher-py
 #
 # Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
 #
@@ -53,8 +53,8 @@ JOBS=$(sysctl -n hw.ncpu 2>/dev/null || echo 2)
 # the python plugins of the release (as on Windows): the repos of their wheels and
 # the plugin ids; macos/install-plugins.command installs them
 PLUGIN_REPOS="cyberiadaml-py hsm-dispatcher-py hsm-dispatcher-c hsm-to-python hsm-to-c
-              cybersphere-hsm-maker fa-dispatcher-py"
-PLUGIN_IDS="hsm-to-python hsm-to-c hsm-maker fa-dispatcher"
+              fa-dispatcher-py"
+PLUGIN_IDS="hsm-to-python hsm-to-c fa-dispatcher"
 
 usage() {
     cat <<EOF

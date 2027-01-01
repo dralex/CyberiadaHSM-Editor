@@ -2,7 +2,7 @@
 ; CyberiadaPro, the Cyberiada State Machine Editor
 ;
 ; The Windows installer: the editor, Python 3 when no suitable one is found, the
-; python plugins (hsm-to-python, hsm-to-c, hsm-maker, fa-dispatcher) and a check that the
+; python plugins (hsm-to-python, hsm-to-c, fa-dispatcher) and a check that the
 ; editor runs them.
 ; The plugins run on the pure-Python cyberiadaml-py everywhere: Windows 10 and newer
 ; with Python 3.10-3.14 and the current pydantic, Windows 7 SP1, 8, 8.1 with Python 3.8
@@ -49,13 +49,13 @@ RequestExecutionLevel admin
 !define PROGID "CyberiadaPro.graphml"
 ; what pip installs (the dispatchers, cyberiadaml-py and pydantic come with them;
 ; pyserial is for the monitor of hsm-to-c)
-!define PIP_PACKAGES "hsm-to-python hsm-to-c cybersphere-hsm-maker fa-dispatcher-py pyserial"
+!define PIP_PACKAGES "hsm-to-python hsm-to-c fa-dispatcher-py pyserial"
 ; on Windows 7-8.1 cyberiadaml-py by name: the plugins leave it out of their
 ; dependencies on a Windows Python below 3.10 (pip would fetch a pydantic-core that
 ; needs Windows 10), the bundled pydantic of Python 3.8 loads there
 !define LEGACY_PIP_PACKAGES "${PIP_PACKAGES} cyberiadaml-py"
 ; what the uninstaller removes (pydantic and pyserial may serve other programs: they
-; stay); the git plugin of the releases before git came into the editor goes too
+; stay); the plugins of git and of HSM Maker of the releases before the editor did their work go too
 !define OUR_PACKAGES "hsm-to-python hsm-to-c hsm-dispatcher-c cybersphere-hsm-maker cybersphere-git-plugin fa-dispatcher-py hsm-dispatcher-py cyberiadaml-py"
 
 Name "CyberiadaPro ${VERSION}"
@@ -129,8 +129,8 @@ LangString SecEditorDesc ${LANG_ENGLISH} "The state machine editor."
 LangString SecEditorDesc ${LANG_RUSSIAN} "Редактор машин состояний."
 LangString SecToolsName ${LANG_ENGLISH} "Python plugins"
 LangString SecToolsName ${LANG_RUSSIAN} "Модули на Python"
-LangString SecToolsDesc ${LANG_ENGLISH} "hsm-to-python (the Python program of a diagram), hsm-to-c (its C program for Arduino Uno, micro:bit and the console; the compilers are installed separately), hsm-maker (diagrams drawn from a description) and fa-dispatcher (finite automata on a tape); installs Python $WantVersion when no Python $WantRange (64-bit) is found."
-LangString SecToolsDesc ${LANG_RUSSIAN} "hsm-to-python (программа на Python по диаграмме), hsm-to-c (программа на C для Arduino Uno, micro:bit и консоли; компиляторы устанавливаются отдельно), hsm-maker (диаграммы по описанию) и fa-dispatcher (конечные автоматы на ленте); устанавливает Python $WantVersion, если не найден Python $WantRange (64-бит)."
+LangString SecToolsDesc ${LANG_ENGLISH} "hsm-to-python (the Python program of a diagram), hsm-to-c (its C program for Arduino Uno, micro:bit and the console; the compilers are installed separately) and fa-dispatcher (finite automata on a tape); installs Python $WantVersion when no Python $WantRange (64-bit) is found."
+LangString SecToolsDesc ${LANG_RUSSIAN} "hsm-to-python (программа на Python по диаграмме), hsm-to-c (программа на C для Arduino Uno, micro:bit и консоли; компиляторы устанавливаются отдельно) и fa-dispatcher (конечные автоматы на ленте); устанавливает Python $WantVersion, если не найден Python $WantRange (64-бит)."
 LangString SecAssocName ${LANG_ENGLISH} "Open .graphml files with CyberiadaPro"
 LangString SecAssocName ${LANG_RUSSIAN} "Открывать файлы .graphml в CyberiadaPro"
 LangString SecAssocDesc ${LANG_ENGLISH} "Makes CyberiadaPro the program of the .graphml files."
@@ -278,14 +278,9 @@ Section "$(SecToolsName)" SecTools
   ${If} $0 != 0
     StrCpy $Problems "$Problems$(PinFailed)$\r$\n"
   ${EndIf}
-  StrCpy $1 "hsm-maker"
-  nsExec::ExecToLog '"$PythonExe" -m hsm_maker --install-editor-plugin "$INSTDIR\${PLUGINS_DIR}"'
-  Pop $0
-  ${If} $0 != 0
-    StrCpy $Problems "$Problems$(PinFailed)$\r$\n"
-  ${EndIf}
-  ; git is the editor's own: the git plugin of an older release would show a second Git
+  ; git and the drawing by a model are the editor's own: the plugins of an older release go
   RMDir /r "$INSTDIR\${PLUGINS_DIR}\git"
+  RMDir /r "$INSTDIR\${PLUGINS_DIR}\hsm-maker"
   StrCpy $1 "fa-dispatcher"
   nsExec::ExecToLog '"$PythonExe" -m fad --install-editor-plugin "$INSTDIR\${PLUGINS_DIR}"'
   Pop $0

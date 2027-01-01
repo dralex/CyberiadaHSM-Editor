@@ -116,7 +116,6 @@ The python plugins (or build with --no-plugins):
     git clone https://github.com/kruzhok-team/hsm-dispatcher-c
     git clone https://github.com/dralex/hsm-to-python
     git clone https://github.com/dralex/hsm-to-c
-    git clone https://github.com/dralex/cybersphere-hsm-maker
     git clone https://github.com/kruzhok-team/fa-dispatcher-py
 
 The geometry library homog2d (one header), inside libhtreegeom:

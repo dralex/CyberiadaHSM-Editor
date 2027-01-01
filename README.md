@@ -48,7 +48,8 @@ useful IDE features.
 
 A dialog with a language model about the open diagrams and texts (*Assistant* menu): the server is set in
 *Preferences > Models*, a local one included, and everything sent is seen in the dialog. See
-[docs/ASSISTANT.md](docs/ASSISTANT.md).
+[docs/ASSISTANT.md](docs/ASSISTANT.md). It draws new diagrams from a description or a picture too;
+[HSM Diagram Maker](https://github.com/dralex/cybersphere-hsm-maker) does it from the command line.
 
 Another agent works on the diagrams by the tools of the assistant: `CyberiadaPro --mcp <files or CYBERIADA.md>` is a
 server of the Model Context Protocol, `--mcp-edits` allows the changes. See
@@ -62,7 +63,6 @@ A plugin may also work on the text tabs, bring the programming languages of its 
 give a diff tab the base revision of a diagram or a text.
 The most interesting plugins are:
 
-* ![HSM Diagram Maker](https://github.com/dralex/cybersphere-hsm-maker): generating HSM diagrams using LLM;
 * ![HSM Python](https://github.com/dralex/hsm-to-python): running HSM diagrams with Python code;
 * [HSM C](https://github.com/dralex/hsm-to-c): C programs of HSM diagrams for Arduino Uno, the BBC micro:bit and
   the console; [what its platforms need](https://github.com/dralex/hsm-to-c/blob/main/docs/INSTALL.md) on Ubuntu, Windows and macOS;

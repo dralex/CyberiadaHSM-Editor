@@ -121,7 +121,7 @@ the pure-Python `cyberiadaml-py`. A binding for another Python, without the edit
 ### The python tools on Windows
 
 The python packages of the Windows release (`hsm-dispatcher-py`, `hsm-to-python`,
-`hsm-to-c` with the C sources of `hsm-dispatcher-c`, `cybersphere-hsm-maker`, `fa-dispatcher-py`;
+`hsm-to-c` with the C sources of `hsm-dispatcher-c`, `fa-dispatcher-py`;
 `cybersphere-agents` and `lapki-compiler-plugin`, whose Lapki writer is the binding's, are
 not in it) read the diagrams with
 `cyberiadaml-py`, the pure-Python
@@ -133,9 +133,8 @@ below). Their wheels are built by this script or, the same files, on
 Linux in `dist/pyapps/`; pip takes `cyberiadaml-py` and the dispatcher from that
 folder, `pydantic` and `pyserial` (the monitor of hsm-to-c) from PyPI:
 
-    py -3 -m pip install --find-links dist\pyapps hsm-to-python hsm-to-c cybersphere-hsm-maker fa-dispatcher-py pyserial
+    py -3 -m pip install --find-links dist\pyapps hsm-to-python hsm-to-c fa-dispatcher-py pyserial
     hsm-run --install-editor-plugin
-    hsm-maker --install-editor-plugin
     fa-run --install-editor-plugin
     py -3 -m hsmc plugin
 
@@ -189,8 +188,8 @@ The installer:
    built before; the build checks its import table. Python 3.8 is the last one for
    Windows 7. The Pythons are found in the PEP 514 registry; the bundled ones are the
    python.org installers of `windows-installer/python.txt`, installed for all users;
-3. installs the python plugins hsm-to-python, hsm-to-c, hsm-maker and fa-dispatcher (not
-   cybersphere-agents, nor lapki-compiler; git is the editor's own)
+3. installs the python plugins hsm-to-python, hsm-to-c and fa-dispatcher (not
+   cybersphere-agents, nor lapki-compiler; git and the drawing by a model are the editor's own)
    into that Python from the bundled wheels, offline: the plugin packages, the
    pure-Python `cyberiadaml-py`, the pinned pydantic wheels of that Windows and pyserial. Then
    it binds the plugins of the editor folder to that Python for every user
@@ -234,7 +233,7 @@ CMake and the official Qt 5.15.2 both by pip, the sibling repos; no Homebrew.
 
 It builds the libraries (with their tests), the editor as a `.app` that `macdeployqt`
 makes self-contained, and the pip wheels of the python plugins (hsm-to-python,
-hsm-to-c, hsm-maker, fa-dispatcher, with `cyberiadaml-py` and the dispatchers, as on Windows).
+hsm-to-c, fa-dispatcher, with `cyberiadaml-py` and the dispatchers, as on Windows).
 It checks that the `.app` loads nothing from outside itself, starts, and finds the
 plugins the wheels install, and that hsm-to-c builds a console program, then puts the app, a link to `Applications`,
 `Install Plugins.command` ([`install-plugins.command`](macos/install-plugins.command)) and
