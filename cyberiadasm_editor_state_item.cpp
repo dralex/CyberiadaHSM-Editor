@@ -339,10 +339,17 @@ qreal CyberiadaSMEditorStateItem::minimumHeight() const
     return std::max((qreal)ELEMENT_MIN_SIZE, (qreal)(2.0 * hh + m_bands.top() + m_bands.bottom()));
 }
 
-QRectF CyberiadaSMEditorStateItem::expandMark() const
+QRectF CyberiadaSMEditorStateItem::collapseMark() const
 {
-    return QRectF(rect().topLeft() + QPointF(COLLAPSED_MARK_MARGIN, COLLAPSED_MARK_MARGIN),
-                  QSizeF(COLLAPSED_MARK_SIZE, COLLAPSED_MARK_SIZE));
+    qreal top = COLLAPSED_MARK_MARGIN;
+    qreal size = COLLAPSED_MARK_SIZE;
+    if (!isCollapsed() && title->isVisible()) {
+        // the minus stays inside a header lower than the plus needs
+        qreal header = title->boundingRect().height();
+        size = std::min(size, header);
+        top = std::min(top, (header - size) / 2.0);
+    }
+    return QRectF(rect().topLeft() + QPointF(COLLAPSED_MARK_MARGIN, top), QSizeF(size, size));
 }
 
 void CyberiadaSMEditorStateItem::setInnerSelected(bool on)
@@ -668,7 +675,6 @@ void CyberiadaSMEditorStateItem::slotServiceObjectsChanged(bool on)
 
 void CyberiadaSMEditorStateItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget){
     Q_UNUSED(option)
-    Q_UNUSED(widget)
 
     QPen pen = QPen(Qt::black, 2, Qt::SolidLine);
     if (Cyberiada::element_has_color(element)) {
@@ -710,14 +716,16 @@ void CyberiadaSMEditorStateItem::paint(QPainter *painter, const QStyleOptionGrap
     }
     painter->drawPath(path);
 
-    if (isCollapsed()) {
-        QRectF mark = expandMark();
+    // the plus is a part of the notation, the minus a control of the view: an
+    // export paints without a widget
+    if (isCollapsed() || (widget && element->has_geometry() && model->canCollapse(element))) {
+        QRectF mark = collapseMark();
         qreal arm = mark.width() / 4.0;
         painter->setPen(QPen(pen.color(), 1, Qt::SolidLine));
         painter->setBrush(Qt::NoBrush);
         painter->drawRect(mark);
         painter->drawLine(mark.center() - QPointF(arm, 0), mark.center() + QPointF(arm, 0));
-        painter->drawLine(mark.center() - QPointF(0, arm), mark.center() + QPointF(0, arm));
+        if (isCollapsed()) painter->drawLine(mark.center() - QPointF(0, arm), mark.center() + QPointF(0, arm));
     }
 
     if (SettingsManager::instance().getShowServiceObjects()) {
@@ -743,9 +751,9 @@ void CyberiadaSMEditorStateItem::startTransition()
 
 void CyberiadaSMEditorStateItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
-    m_expandedByClick = false;
-    m_markPressed = event->button() == Qt::LeftButton && isCollapsed() && isEditable() &&
-        model->canCollapse(element) && expandMark().contains(event->pos());
+    m_toggledByClick = false;
+    m_markPressed = event->button() == Qt::LeftButton && isEditable() &&
+        model->canCollapse(element) && collapseMark().contains(event->pos());
     if (m_markPressed) {
         event->accept();
         return;
@@ -819,7 +827,7 @@ void CyberiadaSMEditorStateItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent 
         return;
     }
     event->accept();
-    if (m_expandedByClick) return;
+    if (m_toggledByClick) return;
     // a double click on the name edits it (the title lets presses fall through, so
     // the box routes the edit); elsewhere on the box it adds a missing action block
     if (title && title->isVisible() && title->sceneBoundingRect().contains(event->scenePos())) {
@@ -838,8 +846,8 @@ void CyberiadaSMEditorStateItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *eve
     if (m_markPressed) {
         m_markPressed = false;
         event->accept();
-        if (expandMark().contains(event->pos())) {
-            m_expandedByClick = model->setCollapsed(model->elementToIndex(element), false);
+        if (collapseMark().contains(event->pos())) {
+            m_toggledByClick = model->setCollapsed(model->elementToIndex(element), !isCollapsed());
         }
         return;
     }

@@ -5381,6 +5381,8 @@ void CyberiadaSMEditorWindow::setPluginLock(EditorDocument* doc, bool on, bool s
         diagram->model()->setLocked(on);
         // a session keeps select and zoom (EDIT-PLUG-41)
         diagram->view()->setInteractive(!on || session);
+        // a locked diagram draws no minus (EDIT-COLL-15)
+        diagram->view()->viewport()->update();
     } else if (TextDocument* text = qobject_cast<TextDocument*>(doc->source())) {
         text->setLocked(on);
     }

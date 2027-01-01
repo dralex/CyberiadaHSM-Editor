@@ -24,6 +24,8 @@
 
 #include <QtTest>
 #include <QGraphicsSceneMouseEvent>
+#include <QPainter>
+#include <QStyleOptionGraphicsItem>
 #include <QUndoStack>
 #include <cmath>
 #include <sstream>
@@ -64,6 +66,7 @@ private slots:
 	void test_links();
 	void test_link_handle();
 	void test_plus();
+	void test_minus();
 	void test_drop();
 	void test_creation();
 	void test_tree_selection();
@@ -512,7 +515,7 @@ void TestCollapse::test_link_handle()
 void TestCollapse::test_plus()
 {
 	// EDIT-COLL-9: a click on the plus expands; the second half of a double click does nothing
-	QPointF plus = item("c")->mapToScene(state("c")->expandMark().center());
+	QPointF plus = item("c")->mapToScene(state("c")->collapseMark().center());
 	QRectF box = item("c")->sceneBoundingRect();
 	int steps = model->undoStack()->count();
 	click(plus);
@@ -532,6 +535,60 @@ void TestCollapse::test_plus()
 	click(plus);
 	QVERIFY(state("c")->isCollapsed());
 	model->setInspected(false);
+}
+
+void TestCollapse::test_minus()
+{
+	// EDIT-COLL-15: a click on the minus of the header collapses, a double click does it once
+	QVERIFY(collapse("c", false));
+	QPointF minus = item("c")->mapToScene(state("c")->collapseMark().center());
+	QRectF box = item("c")->sceneBoundingRect();
+	int steps = model->undoStack()->count();
+	click(minus);
+	QVERIFY(state("c")->isCollapsed());
+	QCOMPARE(model->undoStack()->count(), steps + 1);
+	QCOMPARE(item("c")->sceneBoundingRect(), box);
+	mouse(QEvent::GraphicsSceneMouseDoubleClick, minus, Qt::LeftButton);
+	mouse(QEvent::GraphicsSceneMouseRelease, minus, Qt::NoButton);
+	QVERIFY(state("c")->isCollapsed());
+	QCOMPARE(model->undoStack()->count(), steps + 1);
+	model->undoStack()->undo();
+	QVERIFY(!state("c")->isCollapsed());
+
+	// pressed and dragged off, the state stays
+	drag({minus, minus + QPointF(100, 50)});
+	QVERIFY(!state("c")->isCollapsed());
+	QCOMPARE(item("c")->sceneBoundingRect(), box);
+
+	// drawn in a view, neither in an export nor in a read-only tab
+	scene->clearSelection();
+	QWidget view;
+	auto drawn = [&](QWidget* widget) {
+		QRectF rect = state("c")->rect();
+		QImage image(rect.size().toSize(), QImage::Format_RGB32);
+		image.fill(Qt::white);
+		QPainter painter(&image);
+		painter.translate(-rect.topLeft());
+		QStyleOptionGraphicsItem option;
+		item("c")->paint(&painter, &option, widget);
+		painter.end();
+		QImage blank(image.size(), image.format());
+		blank.fill(Qt::white);
+		QRect mark = state("c")->collapseMark().translated(-rect.topLeft()).toRect();
+		return image.copy(mark) != blank.copy(mark);
+	};
+	QVERIFY(drawn(&view));
+	QVERIFY(!drawn(nullptr));
+	model->setInspected(true);
+	QVERIFY(!drawn(&view));
+	click(minus);
+	QVERIFY(!state("c")->isCollapsed());
+	model->setInspected(false);
+
+	// inside the header, whatever its height
+	QVERIFY(state("c")->collapseMark().bottom() <= state("c")->rect().top() + state("c")->contentInset().top());
+	QVERIFY(collapse("c"));
+	QVERIFY(drawn(nullptr));
 }
 
 void TestCollapse::test_drop()

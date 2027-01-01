@@ -79,7 +79,7 @@ public:
     // drawn without its actions and nested elements, the name centred (EDIT-COLL-1)
     bool isCollapsed() const { return CyberiadaSMModel::isCollapsed(element); }
     // the plus of a collapsed state in the item coordinates: a click expands it
-    QRectF expandMark() const;
+    QRectF collapseMark() const;
     // a hidden element is selected in the tree: a dashed border (EDIT-COLL-12)
     void setInnerSelected(bool on);
 
@@ -164,7 +164,7 @@ private:
     bool m_innerSelected = false;
     // the plus is pressed; the last click expanded the state, so its second half is no double click
     bool m_markPressed = false;
-    bool m_expandedByClick = false;
+    bool m_toggledByClick = false;
 
     StateTitle* title;
     StateAction* entry = nullptr;
