@@ -495,10 +495,12 @@ diagram. Tokens are the mean of a run, in / out:
 
 * A third to a half of the input is saved, one or two requests of a message: the check is not asked for any more. The self-transition drawn as an
   internal one is left in 1 run of 10 of `lift`; HSM Maker makes it in 7.
-* The two misses by a description: an initial action moved into the entry of the state, an action of a transition lost.
-  Five runs do not tell whether it is the spread or the price of the shorter dialog.
-* The coffee machine by its picture is read worse than by HSM Maker: names with a lost
-  underscore, a transition left out. The user compares a picture.
+* The description once more, 20 runs of each: 15 exact before (24.9k in), 17 now (15.6k in). The 3 of 5 is the spread, the
+  shorter dialog costs nothing. What is missed: the action of an initial moved into the entry of its state.
+* The coffee machine by its picture is a matter of the size: 3052 x 1882 pixels, small texts, `=` read as `+=`, underscores lost.
+  9 exact of 20 by the whole picture (the two series), 4 of 10 with more advice in the message, 10 of 10 with the
+  picture and its four overlapping parts, for 56k in and 29k out in place of 19k and 10k. *Open: the editor cuts a large
+  picture itself.*
 * HSM Maker gave no diagram in 2 runs of 20 by a picture, the assistant in none after the change, in 1 before it.
 * More tokens do not make a better diagram by themselves: the assistant sends its instructions, tools and dialog with each
   request; most of it may come from the cache of a server.
