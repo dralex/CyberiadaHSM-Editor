@@ -1,6 +1,6 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
+**Document version:** 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
 context, the summary; 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
 TLS on Windows; 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified
 
@@ -377,7 +377,9 @@ opens no window, asks nothing and ends with its stdin. A client starts it by its
 * The plugins are not given: a client runs programs by its own means.
 * The revision 2026-07-28 (each request with its version, `server/discover`), and those with `initialize`:
   2025-11-25, 2025-06-18, 2024-11-05.
-* `instructions` of the server are ours, with the section Server in place of the role.
+* `instructions` are the sections Server of `assistant/en.md` and the notation, nothing of the dialog or the review. A
+  client may leave them out, so the description of `edit` has the operations itself.
+* For a user: `docs/MCP.md`.
 
 ## Trust
 

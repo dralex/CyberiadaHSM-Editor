@@ -29,7 +29,6 @@
 #include "assistant_tools.h"
 #include "program_interface.h"
 
-#define TOOL_READ       "read"
 #define TOOL_LIST       "list"
 #define TOOL_INTERFACE  "interface"
 #define TOOL_CHECK      "check"
@@ -121,7 +120,7 @@ void addGroup(const InterfaceGroup& group, const QString& prefix, QStringList* l
 QList<LlmTool> AssistantTools::tools(AssistantDialog::Mode mode, bool project)
 {
     QList<LlmTool> list;
-    list << tool(TOOL_READ, "The current text of a document with its revision.", documentSchema())
+    list << tool(ASSISTANT_TOOL_READ, "The current text of a document with its revision.", documentSchema())
          << tool(TOOL_CHECK, "The problems the editor finds in a document.", documentSchema())
          << tool(TOOL_INTERFACE, "The events and the methods a state machine diagram may use on its platform.", documentSchema());
     if (project) {
@@ -232,7 +231,7 @@ void AssistantTools::run(AssistantDialog* dialog, AssistantCall* call,
         edit(dialog, call, arguments);
         return;
     }
-    if (call->name == TOOL_READ) {
+    if (call->name == ASSISTANT_TOOL_READ) {
         AssistantDocument document;
         if (m_source->document(item, &document, &error)) {
             if (document.content.picture.data.isEmpty()) {

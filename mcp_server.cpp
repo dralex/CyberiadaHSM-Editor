@@ -46,6 +46,17 @@ QStringList legacyVersions()
     return QStringList() << "2025-11-25" << "2025-06-18" << "2024-11-05";
 }
 
+// a client may not pass the instructions to its model: a description is enough to call the tool
+QString description(const LlmTool& tool)
+{
+    if (tool.name == ASSISTANT_TOOL_READ) {
+        return tool.description + " A state machine diagram comes as CyberiadaML-Text: a line is an element, the indent is the nesting.";
+    }
+    if (tool.name != ASSISTANT_TOOL_EDIT) return tool.description;
+    return "Changes a document by a list of operations and writes its file at once. Give the revision of the last `read`. "
+        "The operations are applied in the order, all or none.\n\n" + AssistantContext::operations();
+}
+
 } // namespace
 
 McpServer::McpServer(AssistantSource* source, McpDocuments* documents, const AssistantDialog& dialog, QObject* parent):
@@ -144,7 +155,7 @@ void McpServer::request(const QJsonValue& id, const QString& method, const QJson
         for (const LlmTool& t: tools) {
             QJsonObject tool;
             tool.insert("name", t.name);
-            tool.insert("description", t.description);
+            tool.insert("description", description(t));
             tool.insert("inputSchema", t.parameters);
             QJsonObject hints;
             hints.insert("readOnlyHint", t.name != ASSISTANT_TOOL_EDIT);

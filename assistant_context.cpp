@@ -68,7 +68,14 @@ QString instructionFile(const QString& language)
 #define SECTION_ASK        "ask"
 #define SECTION_PROJECT    "project"
 #define SECTION_CALLS      "calls"
-#define SECTION_SERVER     "server"
+#define SECTION_OPERATIONS "operations"
+// those of the MCP server, in English only
+#define SECTION_SERVER         "server"
+#define SECTION_SERVER_EDITS   "server_edits"
+#define SECTION_SERVER_ASK     "server_ask"
+#define SECTION_SERVER_PROJECT "server_project"
+// always sent, the server takes it alone
+#define NOTATION_HEADING   "# Notation\n"
 #define SECTION_SUMMARY    "summary"
 
 // a heading with the mark of a condition under it; without the mark: the sections always sent
@@ -194,15 +201,26 @@ QString AssistantContext::instructions(const QString& language, bool edits, bool
     const QString text = instructionFile(language);
     QStringList parts;
     parts << section(text, QString()) << section(text, edits ? SECTION_EDITS : SECTION_ASK);
+    if (edits) parts << section(text, SECTION_OPERATIONS);
     if (project) parts << section(text, SECTION_PROJECT);
     return parts.join("\n\n");
 }
 
 QString AssistantContext::serverInstructions(bool edits, bool project)
 {
-    // in place of the role, the first section
-    const QString text = instructions("en", edits, project);
-    return section(instructionFile("en"), SECTION_SERVER) + "\n\n" + text.mid(text.indexOf("\n# ") + 1);
+    const QString text = instructionFile("en");
+    const int notation = text.indexOf(NOTATION_HEADING);
+    QStringList parts;
+    parts << section(text, SECTION_SERVER) << section(text, edits ? SECTION_SERVER_EDITS : SECTION_SERVER_ASK);
+    if (project) parts << section(text, SECTION_SERVER_PROJECT);
+    parts << text.mid(notation, text.indexOf("\n# ", notation) - notation).trimmed();
+    return parts.join("\n\n");
+}
+
+QString AssistantContext::operations()
+{
+    // without its heading
+    return section(instructionFile("en"), SECTION_OPERATIONS).section('\n', 1).trimmed();
 }
 
 QString AssistantContext::toolNote(const QString& language)

@@ -47,6 +47,7 @@ struct AssistantBlock {
 };
 
 #define ASSISTANT_TOOL_EDIT "edit"
+#define ASSISTANT_TOOL_READ "read"
 
 // a call of a tool in an answer, a block of the dialog too
 struct AssistantCall {

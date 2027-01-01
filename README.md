@@ -51,7 +51,8 @@ A dialog with a language model about the open diagrams and texts (*Assistant* me
 [docs/ASSISTANT.md](docs/ASSISTANT.md).
 
 Another agent works on the diagrams by the tools of the assistant: `CyberiadaPro --mcp <files or CYBERIADA.md>` is a
-server of the Model Context Protocol, `--mcp-edits` allows the changes.
+server of the Model Context Protocol, `--mcp-edits` allows the changes. See
+[docs/MCP.md](docs/MCP.md).
 
 ## Plugins
 

@@ -136,6 +136,8 @@ public:
     static QString instructions(const QString& language, bool edits, bool project);
     // for another program that calls the tools by the MCP server
     static QString serverInstructions(bool edits, bool project);
+    // of the tool edit, for its description there
+    static QString operations();
     // how to write a call for a server without tools
     static QString toolNote(const QString& language);
     static QString summaryRequest(const QString& language);

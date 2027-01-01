@@ -697,7 +697,7 @@ void TestAssistantCore::test_instructions()
 		QVERIFY(AssistantContext::toolNote(language).contains("```tool"));
 	}
 	QVERIFY(en.startsWith("# Role") && ru.startsWith(QString::fromUtf8("# Роль")));
-	QCOMPARE(en.count(QRegularExpression("^# ", QRegularExpression::MultilineOption)), 7);
+	QCOMPARE(en.count(QRegularExpression("^# ", QRegularExpression::MultilineOption)), 8);
 	QCOMPARE(en.count(QRegularExpression("^# ", QRegularExpression::MultilineOption)),
 			 ru.count(QRegularExpression("^# ", QRegularExpression::MultilineOption)));
 	QCOMPARE(en.count(QRegularExpression("^- ", QRegularExpression::MultilineOption)),
