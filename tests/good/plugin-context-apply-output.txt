@@ -45,6 +45,7 @@ sent reply code=-32001 message=a later edit of the document took its place
 state status=waiting
 sent reply revision=632fcf3c text=The lines changed:
 +   state New
+Checked: no new problems.
 request document/check path=lift.graphml
 sent reply findings=
 state status=finished
