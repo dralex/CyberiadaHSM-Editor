@@ -1,6 +1,6 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.14 (2027-01-01), the strategy followed: the editor draws the diagrams, the runs are processes and agents; 0.13 (2027-01-01), the runs handed over to the plugins, a design; 0.12 (2027-01-01), the dialogs beside their files, the use of the models; 0.11 (2027-01-01), `create`, a new text document; 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
+**Document version:** 0.15 (2027-01-01), the drawing of the diagrams in detail (stage 7); 0.14 (2027-01-01), the strategy followed: the editor draws the diagrams, the runs are processes and agents; 0.13 (2027-01-01), the runs handed over to the plugins, a design; 0.12 (2027-01-01), the dialogs beside their files, the use of the models; 0.11 (2027-01-01), `create`, a new text document; 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
 context, the summary; 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
 TLS on Windows; 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified
 
@@ -12,7 +12,7 @@ the plugins, so an agent brings only its own logic.
 prompts and its formats.**
 
 This document is for the developers of the editor. Why the assistant is a part of it, and where it ends, is in
-`STRATEGY.md`. The requirements are `EDIT-LLM-1..26` in
+`STRATEGY.md`. The requirements are `EDIT-LLM-1..36` in
 `EDITOR-SPEC.md` §4.25; what a plugin gets is in `PLUGIN-API.md`, The model and the context; the text
 a model reads a diagram in is `docs/TEXT-notation.md` of `cyberiadaml-compat-tests`.
 
@@ -406,18 +406,82 @@ rights of the user).
 
 ### The diagrams drawn
 
-*A design, not implemented: stage 7.* A description or a picture into a diagram is a translation between the languages of the
-editor (`STRATEGY.md`), so the assistant draws by itself. It takes over what HSM Maker has more:
+*A design, not implemented: stage 7 (`EDIT-LLM-31..36`).* A description or a picture into a diagram is a translation between the
+languages of the editor (`STRATEGY.md`), so the assistant draws by itself, by the operations of `edit`. There is no second
+format: the model reads CyberiadaML-Text and answers by operations, for a new diagram too.
 
-| | Now | Stage 7 |
+```
+ model                 AssistantTools                                     user
+   | create(lift.graphml, |                                                |
+   |   operations)        |                                                |
+   |--------------------->| DRAFT: a copy of the document, revision r1     |
+   |<- r1, findings ------|   no places yet: laid out as a whole           |
+   | read, check -------->| of the draft                                   |
+   | edit(r1, operations) |                                                |
+   |--------------------->| the draft goes on, revision r2                 |
+   |<- r2, findings ------|                                                |
+   | the answer --------->| one card, one diff from the document --------->| Apply: one undo step
+   |                      |                                                | Reject: the draft is dropped
+```
+
+**The tries** (2027-01-01, `deepseek-flash`, one run each):
+
+| Task | Mode | What came | What is missing |
+|---|---|---|---|
+| `lift` redrawn by guidelines | Direct | right, 6 requests | 2 edits refused: an initial named as its line is read, a transition named without its guard |
+| a coffee machine in an empty machine, 9 states, 15 transitions | Direct | complete, no findings | 1 edit refused: `initial`; the document has no geometry, so the elements lie on each other |
+| the same | Review | complete, 6 requests | the second edit replaced the first, so all the operations were sent again; `check` looked at the document, not at the proposal |
+
+**The draft.** In Review the edits of a document add up:
+
+* The first edit opens a draft, the later ones go on from it; each returns the new revision. `read`, `check` and `interface` give
+  the draft and say so.
+* The card of the draft shows one diff, from the document to the draft. Apply is one undo step, Reject drops all of it. The
+  next edit after either begins from the document.
+* The draft keeps the operations of its edits; Apply runs them in turn on the document. The document changed by the user makes
+  the draft outdated, as a proposal now.
+* In Direct each edit is applied at once, as now.
+
+**The names.** Everything the model reads, it may write back:
+
+| Read | Taken now | To be taken too |
 |---|---|---|
-| a change of a diagram | `edit` | the same |
-| a diagram redrawn by the guidelines of the dialog | `edit`, many operations | one proposal with the diff of the whole diagram |
-| a new diagram | no | `create` with a diagram: a proposal, then a tab, not saved (as a new text) |
-| a picture into a diagram | the model sees the picture | the elements placed as on the picture |
-| the correction | the refused operation told to the model | the findings of Check too, a limited number of rounds |
+| `initial -> Idle`, `initial init -> Idle` | `#initial -> Idle`, `init -> Idle` | the line as read, its container before it: `Ready::initial` |
+| `FLOOR_SENSOR [floor == target] -> DoorsOpen` | with the guard | without it, when one transition only fits; else the refusal gives the guards |
 
-The details are specified before the stage; the plugin of HSM Maker retires after it.
+**The places.** The model gives no coordinates.
+
+| | |
+|---|---|
+| a document without geometry, a new one | the full layout |
+| a document with geometry | the elements keep their places, the new ones are laid out around them, as now |
+| the operation `lay-out` | the full layout again: when the user asks to lay out or to redraw the diagram as a whole |
+
+The routes are orthogonal; `reconstruct_geometry` of `libcyberiadamlpp` has them, the editor does not use them yet.
+
+**A new diagram.** `create` takes a name with the extension `graphml` and the operations instead of the text. The document begins as
+*New diagram* of the menu does; `set-meta` chooses the language and the platform. It is a draft with the diff from an empty one,
+then a tab, not saved (`EDIT-LLM-28`).
+
+**A picture.** The user adds it to the dialog (as now). For a drawn diagram the operation of a new element may have `at`: its box
+in the pixels of the picture, `[left, top, right, bottom]`. The boxes are the seed of `arrange_geometry`: the order, the
+directions and the proportions are of the picture, the sizes and the routes of the layout. The elements without a box are laid in by
+the flow; no box at all gives the full layout. A model that sees no picture is told to say so and to draw nothing.
+
+**The correction.** An edit returns the findings of Check it caused, as now, and the instructions ask to correct them before the
+answer and to compare a drawn picture once more with the diagram. The number of requests of the profile limits it: a draft
+with findings left stays a draft, its card tells them.
+
+**The plugin of HSM Maker** retires from the packages when the stage passes the same tasks: its examples of a description, a
+change and a picture, the results compared with its own. The command line program stays.
+
+| Part | |
+|---|---|
+| 7a | the draft, the names |
+| 7b | the places: the layout of a new drawing, `lay-out`, the orthogonal routes |
+| 7c | `create` of a diagram |
+| 7d | the picture with `at` |
+| 7e | the comparison with HSM Maker, its plugin retires |
 
 ### The runs handed over
 
@@ -639,3 +703,9 @@ Both are experimental until the notation is approved; the reader comes later.
 * The assistant draws all the diagrams; 0.13 gave them to HSM Maker. A description into a diagram needs no other language, process
   or aim, so it is the editor's.
 * A card is for a process or an activity. A translation is a tool, as now.
+
+## Decisions of 0.15
+
+* The operations draw a new diagram too: the tries made a whole one without a fault, and a reader of CyberiadaML-Text would be a
+  second way to change a document, which has to guess what was renamed.
+* The edits of Review add up in a draft instead of replacing each other.
