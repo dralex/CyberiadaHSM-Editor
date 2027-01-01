@@ -24,6 +24,7 @@
 #include <QtTest>
 #include <QAction>
 #include <QComboBox>
+#include <QDir>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLabel>
@@ -37,7 +38,11 @@
 #include "assistant_view.h"
 #include "code_editor.h"
 #include "cyberiadasm_editor_scene.h"
+#include "dialogs/assistant_history_dialog.h"
+#include "dialogs/preferences_dialog.h"
+#include "dialogs/usage_view.h"
 #include "llm_profiles.h"
+#include "llm_usage.h"
 #include "plugin_dock.h"
 #include "settings_manager.h"
 #include "smeditor_window.h"
@@ -67,6 +72,11 @@ private slots:
 	void test_permission();
 	void test_no_profile();
 	void test_kept();
+	void test_kept_elsewhere();
+	void test_kept_project();
+	void test_kept_by_another();
+	void test_usage();
+	void test_usage_report();
 
 private:
 	// a profile that answers from a file, the only one and the default
@@ -85,6 +95,9 @@ void TestAssistant::initTestCase()
 	QVERIFY(settings.isValid());
 	QSettings::setPath(QSettings::defaultFormat(), QSettings::UserScope, settings.path());
 	qputenv("XDG_DATA_HOME", settings.filePath("data").toLocal8Bit());
+	qputenv(DATA_HOME_VARIABLE, settings.filePath("data").toLocal8Bit());
+	// the cases open the files of the tests: no dialog is kept beside them
+	SettingsManager::instance().setKeepDialogs(false);
 }
 
 void TestAssistant::cleanup()
@@ -92,6 +105,7 @@ void TestAssistant::cleanup()
 	SettingsManager::instance().setShowAssistant(false);
 	QSettings().remove("models");
 	QSettings().remove("assistant");
+	SettingsManager::instance().setKeepDialogs(false);
 }
 
 void TestAssistant::profile(const QStringList& answers, int contextSize)
@@ -481,28 +495,271 @@ void TestAssistant::test_no_profile()
 	QVERIFY(!view->sendButton()->isEnabled());
 }
 
-// a dialog is kept with its first message and goes on after a restart (EDIT-LLM-4)
+static void write(const QString& path, const QByteArray& text)
+{
+	QVERIFY(QDir().mkpath(QFileInfo(path).path()));
+	QFile f(path);
+	QVERIFY(f.open(QIODevice::WriteOnly) && f.write(text) == text.size());
+}
+
+// a dialog is kept beside its document with its first message and goes on after a restart; opened
+// only, it is not written (EDIT-LLM-4, 29)
 void TestAssistant::test_kept()
 {
-	profile(QStringList() << "A1");
-	QString id, folder;
+	profile(QStringList() << "A1" << "A2");
+	SettingsManager::instance().setKeepDialogs(true);
+	QTemporaryDir dir;
+	const QString root = QDir(dir.path()).canonicalPath(), dialogs = root + "/.cyberiada/dialogs";
+	write(root + "/notes.md", "the doors");
+	QString file;
 	{
 		CyberiadaSMEditorWindow window;
 		window.show();
-		QVERIFY(window.openFile("texts/notes.md"));
+		QVERIFY(window.openFile(root + "/notes.md"));
 		action(window, "actionShowAssistant")->trigger();
-		folder = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath("assistant");
-		id = window.assistant()->dialog().id;
-		QVERIFY(!QFile::exists(folder + "/" + id + ".json"));
-		ask(window, "a kept question");
-		QVERIFY(QFile::exists(folder + "/" + id + ".json"));
+		QVERIFY(!QFile::exists(root + "/.cyberiada"));
+		ask(window, "A kept: question?");
+		file = window.assistant()->dialog().file;
+		QCOMPARE(QFileInfo(file).path(), dialogs);
+		QVERIFY(file.endsWith("-a-kept-question.json"));
 	}
+	QFile ignore(root + "/.cyberiada/.gitignore");
+	QVERIFY(ignore.open(QIODevice::ReadOnly));
+	QCOMPARE(ignore.readAll(), QByteArray("*\n"));
+	QCOMPARE(SettingsManager::instance().getDialogFolders(), QStringList() << root);
+	// the paths inside follow the folder
+	QFile kept(file);
+	QVERIFY(kept.open(QIODevice::ReadOnly));
+	const QByteArray before = kept.readAll();
+	kept.close();
+	QVERIFY(!before.contains(root.toUtf8()) && before.contains("\"path\":\"notes.md\""));
 	AssistantDialog dialog;
-	QVERIFY(AssistantStore(folder).load(id, &dialog));
+	QVERIFY(AssistantStore::load(file, &dialog));
+	QCOMPARE(dialog.items.first().path, root + "/notes.md");
 	CyberiadaSMEditorWindow window;
-	window.assistant()->setDialog(dialog);
-	QVERIFY(shown(window).contains("a kept question") && shown(window).contains("A1"));
+	QVERIFY(QFile::setPermissions(file, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup));
+	window.openAssistantDialog(dialog);
+	QVERIFY(shown(window).contains("A kept: question?") && shown(window).contains("A1"));
 	QCOMPARE(window.assistant()->next().blocks.last().state, AssistantBlock::Same);
+	QVERIFY(QFile::permissions(file) & QFile::ReadGroup);
+	// another message goes to the same file
+	ask(window, "and more");
+	QCOMPARE(window.assistant()->dialog().file, file);
+	QCOMPARE(AssistantStore::list(QStringList() << dialogs).size(), 1);
+	QVERIFY(AssistantStore::load(file, &dialog));
+	QCOMPARE(dialog.messages.size(), 4);
+}
+
+// off: nothing is written; a folder that cannot be written: the user data folder (EDIT-LLM-29)
+void TestAssistant::test_kept_elsewhere()
+{
+	profile(QStringList() << "A1" << "A2" << "A3");
+	QTemporaryDir dir;
+	const QString root = QDir(dir.path()).canonicalPath(), user = SettingsManager::userDataFolder() + "/assistant";
+	write(root + "/notes.md", "the doors");
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(window.openFile(root + "/notes.md"));
+	action(window, "actionShowAssistant")->trigger();
+	ask(window, "not kept");
+	QVERIFY(window.assistant()->dialog().file.isEmpty() && !QFile::exists(root + "/.cyberiada"));
+	SettingsManager::instance().setKeepDialogs(true);
+	// a file in the place of the folder, as root may write anywhere
+	write(root + "/.cyberiada", "x");
+	ask(window, "kept");
+	QCOMPARE(QFileInfo(window.assistant()->dialog().file).path(), user);
+	// a dialog without a file
+	window.assistant()->setDialog(AssistantDialog());
+	ask(window, "about nothing");
+	QCOMPARE(QFileInfo(window.assistant()->dialog().file).path(), user);
+}
+
+// Extend to Project moves the dialog; the list shows those of the project first (EDIT-LLM-29)
+void TestAssistant::test_kept_project()
+{
+	profile(QStringList() << "A1" << "A2");
+	SettingsManager::instance().setKeepDialogs(true);
+	QTemporaryDir dir, other;
+	const QString root = QDir(dir.path()).canonicalPath(), far = QDir(other.path()).canonicalPath();
+	write(root + "/CYBERIADA.md", "# Box\n\n* [notes](notes.md \"program\")\n");
+	write(root + "/notes.md", "the doors");
+	write(far + "/far.md", "far");
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(window.openFile(far + "/far.md"));
+	action(window, "actionShowAssistant")->trigger();
+	QVERIFY(window.openFile(root + "/notes.md"));
+	AssistantItem item;
+	item.path = root + "/notes.md";
+	item.title = "notes.md";
+	window.assistant()->addItem(item);
+	ask(window, "question");
+	const QString first = window.assistant()->dialog().file;
+	QVERIFY(first.startsWith(far + "/.cyberiada/"));
+	QString error;
+	QVERIFY2(window.extendAssistant(&error), qPrintable(error));
+	const QString moved = window.assistant()->dialog().file;
+	QVERIFY(moved.startsWith(root + "/.cyberiada/dialogs/") && QFile::exists(moved) && !QFile::exists(first));
+	AssistantDialog read;
+	QVERIFY(AssistantStore::load(moved, &read));
+	QCOMPARE(read.project, root);
+	// another dialog, about the other file only
+	AssistantDialog lone;
+	item.path = far + "/far.md";
+	lone.addItem(item);
+	AssistantMessage message;
+	message.text = "lone";
+	lone.messages << message;
+	QVERIFY(AssistantStore::save(&lone, AssistantStore::beside(far)));
+	const QStringList folders = QStringList() << AssistantStore::beside(root) << AssistantStore::beside(far);
+	AssistantHistoryDialog list(folders, root);
+	QCOMPARE(list.list()->topLevelItemCount(), 1);
+	QCOMPARE(list.currentFile(), moved);
+	list.scopeBox()->setCurrentIndex(1);
+	QCOMPARE(list.list()->topLevelItemCount(), 2);
+	QVERIFY(list.grab().save(PLUGIN_TEST_DIR "/../assistant-history.png"));
+	// nothing about the file: all of them
+	QCOMPARE(AssistantHistoryDialog(folders, root + "/none.md").list()->topLevelItemCount(), 2);
+}
+
+// a dialog another user kept: no files out of its folder, no edits without a review (EDIT-LLM-29)
+void TestAssistant::test_kept_by_another()
+{
+	QTemporaryDir dir, other;
+	const QString root = QDir(dir.path()).canonicalPath(), far = QDir(other.path()).canonicalPath();
+	write(root + "/notes.md", "the doors");
+	write(far + "/secret.md", "secret");
+	AssistantDialog dialog;
+	dialog.owner = "another";
+	dialog.mode = AssistantDialog::Direct;
+	const QStringList paths = QStringList() << root + "/notes.md" << far + "/secret.md";
+	for (const QString& path: paths) {
+		AssistantItem item;
+		item.path = path;
+		item.title = QFileInfo(path).fileName();
+		dialog.addItem(item);
+	}
+#ifdef Q_OS_UNIX
+	QVERIFY(QFile::link(far + "/secret.md", root + "/link.md"));
+	AssistantItem link;
+	link.path = root + "/link.md";
+	link.title = "link.md";
+	dialog.addItem(link);
+#endif
+	AssistantMessage message;
+	message.text = "question";
+	dialog.messages << message;
+	QVERIFY(AssistantStore::save(&dialog, AssistantStore::beside(root)));
+	AssistantDialog read;
+	QVERIFY(AssistantStore::load(dialog.file, &read));
+	CyberiadaSMEditorWindow window;
+	window.openAssistantDialog(read);
+	QCOMPARE(titles(window), QStringList() << "notes.md");
+	QCOMPARE(window.assistant()->dialog().mode, AssistantDialog::Review);
+	// the own one is as it was
+	read.owner = SettingsManager::instance().getDialogOwner();
+	window.openAssistantDialog(read);
+	QVERIFY(titles(window).contains("secret.md"));
+	QCOMPARE(window.assistant()->dialog().mode, AssistantDialog::Direct);
+}
+
+static LlmUsageRow usageRow(const QDate& day, const char* server, const char* model, const char* source, qint64 input,
+							qint64 cached, qint64 output)
+{
+	LlmUsageRow r;
+	r.day = day;
+	r.server = server;
+	r.model = model;
+	r.source = source;
+	r.spent.requests = 1;
+	r.spent.input = input;
+	r.spent.cached = cached;
+	r.spent.output = output;
+	return r;
+}
+
+// the use of the models is summed, shown with the totals and the cost, and outlives the dialogs (EDIT-LLM-30)
+void TestAssistant::test_usage()
+{
+	QVERIFY(LlmUsage::reset());
+	QFile f(settings.filePath("answers.json"));
+	profile(QStringList());
+	write(f.fileName(), R"([{"text": "A1", "input": 1000, "cached": 400, "output": 50}, {"text": "A2"}])");
+	const QDate today = QDate::currentDate();
+	{
+		CyberiadaSMEditorWindow window;
+		window.show();
+		action(window, "actionShowAssistant")->trigger();
+		ask(window, "first");
+		ask(window, "second");
+	}
+	QList<LlmUsageRow> rows;
+	QVERIFY(LlmUsage::list(QDate(), &rows));
+	QCOMPARE(rows.size(), 1);
+	QCOMPARE(rows.first().server, QString("answers.json"));
+	QCOMPARE(rows.first().model, QString("m"));
+	QCOMPARE(rows.first().spent.requests, qint64(2));
+	QCOMPARE(rows.first().spent.input, qint64(1000));
+	QCOMPARE(rows.first().spent.cached, qint64(400));
+	QCOMPARE(rows.first().spent.uncounted, qint64(1));
+	QVERIFY(LlmUsage::add(QList<LlmUsageRow>() << usageRow(today, "answers.json", "m", "a-plugin", 2000000, 1000000, 500000)
+						  << usageRow(today, "host", "other", LLM_USAGE_ASSISTANT, 10, 0, 1)
+						  << usageRow(today.addYears(-2), "host", "other", LLM_USAGE_ASSISTANT, 90, 0, 9)));
+	LlmProfile p;
+	p.name = "answers";
+	p.model = "m";
+	p.url = "/other/folder/answers.json";
+	p.priceInput = 2;
+	p.priceCached = 0.5;
+	p.priceOutput = 4;
+	const QLocale l;
+	UsageView view;
+	view.setProfiles(QList<LlmProfile>() << p);
+	QTreeWidget* tree = view.tree();
+	// a model with its two askers, another one, the total
+	QCOMPARE(tree->topLevelItemCount(), 3);
+	QTreeWidgetItem* m = tree->topLevelItem(0);
+	QCOMPARE(m->childCount(), 2);
+	QCOMPARE(m->child(1)->text(0), QString("Assistant"));
+	QCOMPARE(m->text(1), l.toString(3));
+	QCOMPARE(m->text(2), l.toString(2001000));
+	QCOMPARE(m->child(0)->text(5), l.toString(4.5, 'f', 2));
+	QCOMPARE(tree->topLevelItem(1)->text(5), QString());
+	QTreeWidgetItem* total = tree->topLevelItem(2);
+	QCOMPARE(total->text(0), QString("Total"));
+	QCOMPARE(total->text(2), l.toString(2001010));
+	QCOMPARE(total->text(5), l.toString(4.5, 'f', 2) + "+");
+	LlmProfiles::instance().store(QList<LlmProfile>() << p, "answers");
+	PreferencesDialog preferences;
+	preferences.showModels();
+	preferences.resize(760, 600);
+	preferences.show();
+	QVERIFY(preferences.grab().save(PLUGIN_TEST_DIR "/../models-usage.png"));
+	view.periodBox()->setCurrentIndex(view.periodBox()->count() - 1);
+	QCOMPARE(tree->topLevelItem(2)->text(2), l.toString(2001100));
+	// a file of another version is neither read nor written over
+	write(LlmUsage::file(), "{\"version\": 99}");
+	QVERIFY(!LlmUsage::list(QDate(), &rows) && !LlmUsage::add(QList<LlmUsageRow>() << usageRow(today, "h", "m", "p", 1, 0, 1)));
+	QVERIFY(LlmUsage::reset() && LlmUsage::list(QDate(), &rows) && rows.isEmpty());
+}
+
+// what a plugin writes (EDIT-PLUG-73)
+void TestAssistant::test_usage_report()
+{
+	QList<LlmUsageRow> rows;
+	QVERIFY(LlmUsage::readReport(R"({"requests": 2, "input_tokens": 10, "cached_tokens": 50, "output_tokens": 3})",
+								 "https://api.example.com/v1", "m", "maker", &rows));
+	QCOMPARE(rows.size(), 1);
+	QCOMPARE(rows.first().server, QString("api.example.com"));
+	QCOMPARE(rows.first().model, QString("m"));
+	QCOMPARE(rows.first().spent.cached, qint64(10));
+	QVERIFY(LlmUsage::readReport(R"([{"model": "a", "url": "http://localhost:8080/v1", "requests": 1}, {"requests": 0}])",
+								 "", "m", "maker", &rows));
+	QCOMPARE(rows.size(), 2);
+	QCOMPARE(rows.last().server, QString("localhost:8080"));
+	QCOMPARE(rows.last().model, QString("a"));
+	QVERIFY(!LlmUsage::readReport("no", "", "", "maker", &rows));
+	QVERIFY(!LlmUsage::readReport("[1]", "", "", "maker", &rows));
 }
 
 #include "l4_runner.h"

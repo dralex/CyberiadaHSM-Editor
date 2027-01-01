@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.30 (2027-01-01), `tool`; 0.29 (2027-01-01), the context of an action implemented, `edits` of a session and the session protocol 3; 0.28 (2026-12-31), `context_size` in the `llm` block of `request.json`; 0.27 (2026-12-31), the model profiles and `llm` implemented, `--llm-profile`; 0.26 (2026-12-31), the model and the context specified, not implemented; 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+**Document version:** 0.31 (2027-01-01), `CYBERIADA_PRO_USAGE`; 0.30 (2027-01-01), `tool`; 0.29 (2027-01-01), the context of an action implemented, `edits` of a session and the session protocol 3; 0.28 (2026-12-31), `context_size` in the `llm` block of `request.json`; 0.27 (2026-12-31), the model profiles and `llm` implemented, `--llm-profile`; 0.26 (2026-12-31), the model and the context specified, not implemented; 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
 session protocol 2 (`line`); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
@@ -483,6 +483,21 @@ asks the editor:
 * A session with `edits` leaves its document to the user, so read before each edit.
 
 The operations are those of `docs/ASSISTANT.md`, The edits.
+
+### The use of the model
+
+Tell what a run spent, and the editor adds it to the statistics of Preferences > Models. Write the file named by the
+variable `CYBERIADA_PRO_USAGE`, an object or an array of them, one a model:
+
+```json
+{ "requests": 3, "input_tokens": 15200, "cached_tokens": 9000, "output_tokens": 2100 }
+```
+
+* `input_tokens` includes `cached_tokens`, the part the server read from its cache. What is left out is 0.
+* `uncounted`: the requests whose tokens the server did not tell.
+* `model` and `url` are needed when they are not those of the parameters named by the `llm` block.
+* The numbers are of the whole run. Write the file anew after each answer: a cancelled run is counted too.
+* An editor before 0.31 sets no such variable.
 
 ## Metainformation
 

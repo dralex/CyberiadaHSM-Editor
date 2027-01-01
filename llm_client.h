@@ -96,7 +96,11 @@ struct LlmReply {
     bool    truncated = false;   // the answer reached its limit of tokens
     int     requests = 0;        // the repeated ones counted
     int     inputTokens = 0;     // as the server tells, 0 when it does not
+    int     cachedTokens = 0;    // of the input, read from the cache of the server
     int     outputTokens = 0;
+
+    // an answer was made, but its tokens are not known: a stopped one tells them at its end only
+    bool    isUncounted() const { return requests && !inputTokens && (state != Failed || !text.isEmpty()); }
 };
 
 // one HTTP request and its answer as they went, for the server log (EDIT-LLM-26). The key is

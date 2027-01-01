@@ -35,6 +35,7 @@
 #include <QTimer>
 #include <string>
 
+#include "llm_usage.h"
 #include "plugin_registry.h"
 #include "plugin_values.h"
 
@@ -146,6 +147,8 @@ struct PluginResult {
     QList<PluginDiagnostic> diagnostics;
     QList<PluginFileChange> files;
     QList<PluginOpenFile> openFiles;
+    // what the plugin says it asked of the models (EDIT-PLUG-73)
+    QList<LlmUsageRow> usage;
     // the directories a dump prints by name, never as paths (EDIT-PLUG-28)
     QString runDir;
     QString pluginDir;
@@ -232,6 +235,7 @@ private slots:
 
 private:
     bool                 stage(QString* error);
+    void                 readUsage();
     bool                 resolveProgram(const QStringList& arguments, QString* program,
                                         QStringList* programArguments, QString* error) const;
     bool                 prepareEnvironment(QProcessEnvironment* env, QString* error) const;

@@ -22,6 +22,7 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QApplication>
+#include <QDate>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileDialog>
@@ -31,7 +32,6 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSettings>
-#include <QStandardPaths>
 #include <QTextBlock>
 #include <QTextDocumentFragment>
 #include <QToolButton>
@@ -49,6 +49,7 @@
 #include "document_mode.h"
 #include "execution_context.h"
 #include "gesture_log.h"
+#include "llm_usage.h"
 #include "plugin_dock.h"
 #include "plugin_registry.h"
 #include "plugins_menu.h"
@@ -123,11 +124,10 @@ bool isBatch()
     return qApp->property("batchMode").toBool();
 }
 
-// the batch mode keeps no dialog of its own (EDIT-LLM-22)
-AssistantStore store()
+// of the dialogs without a file
+QString userDialogs()
 {
-    return AssistantStore(isBatch() ? QString() : QDir(QStandardPaths::writableLocation(
-                                          QStandardPaths::AppDataLocation)).filePath(DIALOGS_FOLDER));
+    return QDir(SettingsManager::userDataFolder()).filePath(DIALOGS_FOLDER);
 }
 
 QString absolutePath(const QString& path)
@@ -178,9 +178,24 @@ void CyberiadaSMEditorWindow::createAssistantDock()
     });
     // a dialog is kept as soon as it has a message
     connect(m_assistant, &AssistantLoop::changed, this, [this]() {
-        if (!m_assistant->isRunning() && !m_assistant->dialog().isEmpty()) store().save(m_assistant->dialog());
+        keepAssistantDialog();
         const QString folder = assistantProject();
         m_assistantView->setProject(folder.isEmpty() ? QString() : ProjectModel::read(folder).title());
+    });
+    connect(m_assistant, &AssistantLoop::replyCame, this, [this](const LlmReply& reply) {
+        LlmUsageRow row;
+        row.day = QDate::currentDate();
+        row.server = LlmUsage::serverOf(m_assistant->profile().url);
+        row.model = m_assistant->profile().model;
+        row.source = LLM_USAGE_ASSISTANT;
+        row.spent.requests = reply.requests;
+        row.spent.input = reply.inputTokens;
+        row.spent.cached = reply.cachedTokens;
+        row.spent.output = reply.outputTokens;
+        row.spent.uncounted = reply.isUncounted() ? 1 : 0;
+        if (!row.spent.isEmpty() && !LlmUsage::add(QList<LlmUsageRow>() << row)) {
+            qWarning("the use of the model cannot be written to %s", qPrintable(LlmUsage::file()));
+        }
     });
     connect(m_assistantView, &AssistantView::sendRequested, this,
             [this](const QString& text) { sendToAssistant(text, false); });
@@ -817,7 +832,12 @@ bool CyberiadaSMEditorWindow::extendAssistant(QString* error)
                                   : tr("the last message is not answered yet");
         return false;
     }
+    // the file moves to the project (EDIT-LLM-29)
+    const QString file = m_assistant->dialog().file;
+    m_assistant->setFile(QString());
     m_assistant->setProject(folder);
+    if (m_assistant->dialog().file.isEmpty()) m_assistant->setFile(file);
+    else if (!file.isEmpty() && m_assistant->dialog().file != file) AssistantStore::remove(file);
     const QList<AssistantItem> items = projectItems(folder);
     for (const AssistantItem& i: items) m_assistant->addItem(i);
     return true;
@@ -1115,18 +1135,74 @@ void CyberiadaSMEditorWindow::showAssistantText(const QString& title, const QStr
     setCurrentDocument(doc);
 }
 
+// beside the project or the first document, else in the user data folder (EDIT-LLM-29); the batch mode keeps none
+void CyberiadaSMEditorWindow::keepAssistantDialog()
+{
+    SettingsManager& settings = SettingsManager::instance();
+    if (isBatch() || m_assistant->isRunning() || m_assistant->dialog().isEmpty() || !settings.getKeepDialogs()) return;
+    AssistantDialog dialog = m_assistant->dialog();
+    // one only opened is left as it is: it may be of another user
+    const QJsonObject now = dialog.toJson();
+    if (!dialog.file.isEmpty() && now == m_assistantKept) return;
+    dialog.owner = settings.getDialogOwner();
+    QString folder = dialog.project;
+    for (const AssistantItem& i: dialog.items) {
+        if (!folder.isEmpty()) break;
+        if (i.path.isEmpty()) continue;
+        folder = projectRoot(i.path);
+        if (folder.isEmpty()) folder = QFileInfo(i.path).absolutePath();
+    }
+    const bool kept = (!dialog.file.isEmpty() || !folder.isEmpty()) &&
+        AssistantStore::save(&dialog, AssistantStore::beside(folder));
+    if (!kept) {
+        // a folder that cannot be written
+        dialog.file.clear();
+        if (!AssistantStore::save(&dialog, userDialogs())) {
+            m_assistantView->setNote(tr("The dialog is not kept: %1 cannot be written")
+                                     .arg(QDir::toNativeSeparators(userDialogs())));
+            return;
+        }
+    }
+    const QString base = AssistantStore::baseOf(dialog.file);
+    if (!base.isEmpty()) settings.addDialogFolder(base);
+    m_assistant->setFile(dialog.file);
+    m_assistantKept = now;
+}
+
+void CyberiadaSMEditorWindow::openAssistantDialog(AssistantDialog dialog)
+{
+    const QString base = AssistantStore::baseOf(dialog.file);
+    QString note;
+    m_assistantKept = dialog.toJson();
+    if (!base.isEmpty() && dialog.owner != SettingsManager::instance().getDialogOwner()) {
+        const QStringList out = dialog.limitTo(base);
+        note = tr("This dialog was kept by another user.");
+        if (!out.isEmpty()) note += " " + tr("Left out, as they are not in its folder: %1.").arg(out.join(", "));
+    }
+    m_assistant->setDialog(dialog);
+    updateAssistantProfile();
+    m_assistantView->setNote(note);
+}
+
 void CyberiadaSMEditorWindow::showAssistantHistory()
 {
-    AssistantHistoryDialog list(store(), this);
+    QString here = active && active->hasFile() ? absolutePath(active->filePath()) : QString();
+    if (!here.isEmpty() && !projectRoot(here).isEmpty()) here = projectRoot(here);
+    QStringList folders = QStringList() << userDialogs();
+    QStringList bases = SettingsManager::instance().getDialogFolders();
+    // of a folder copied from elsewhere too
+    if (!here.isEmpty()) bases.prepend(QFileInfo(here).isDir() ? here : QFileInfo(here).absolutePath());
+    bases.removeDuplicates();
+    for (const QString& base: bases) folders << AssistantStore::beside(base);
+    AssistantHistoryDialog list(folders, here, this);
     if (list.exec() != QDialog::Accepted) return;
     AssistantDialog dialog;
-    if (!store().load(list.currentId(), &dialog)) {
+    if (!AssistantStore::load(list.currentFile(), &dialog)) {
         QMessageBox::warning(this, tr("Assistant"), tr("The dialog cannot be read"));
         return;
     }
     if (list.choice() == AssistantHistoryDialog::choiceOpen) {
-        m_assistant->setDialog(dialog);
-        updateAssistantProfile();
+        openAssistantDialog(dialog);
         return;
     }
     AssistantItem item;

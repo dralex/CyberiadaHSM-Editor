@@ -2435,6 +2435,10 @@ add_plugin_test(llm-off INPUT diagrams/hierarchy.graphml PLUGIN ask:count PATHS 
   LLM_PROFILE plugins/data/profile.json)
 add_plugin_test(llm-key INPUT diagrams/hierarchy.graphml PLUGIN ask:send PATHS llm
   LLM_PROFILE plugins/data/profile-key.json EXPECTED 1 FORBID s3cr3t)
+# the use of the model the plugin tells, of a failed run too; what cannot be read fails no run (EDIT-PLUG-73)
+add_plugin_test(llm-usage INPUT diagrams/hierarchy.graphml PLUGIN ask:spend PATHS llm DUMP_PLUGIN
+  LLM_PROFILE plugins/data/profile.json ENV PLUGIN_TEST_SECRET=s3cr3t EXPECTED 6)
+add_plugin_test(llm-usage-bad INPUT diagrams/hierarchy.graphml PLUGIN ask:spend-badly PATHS llm DUMP_PLUGIN)
 # the usage errors (EDIT-PLUG-27)
 add_plugin_test(usage-required INPUT diagrams/hierarchy.graphml PLUGIN request EXPECTED 1)
 add_plugin_test(usage-bad-int INPUT diagrams/hierarchy.graphml PLUGIN vars:all PARAMS count=x EXPECTED 1)

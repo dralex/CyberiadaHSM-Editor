@@ -157,6 +157,14 @@ public:
     // the Assistant dock, closed at first (EDIT-LLM-4)
     bool getShowAssistant() const { return showAssistant; }
     void setShowAssistant(bool value);
+    // the dialogs of the assistant are written to files (EDIT-LLM-29); yes by default
+    bool getKeepDialogs() const;
+    void setKeepDialogs(bool value);
+    // the folders with dialogs beside the documents, the last used one first
+    QStringList getDialogFolders() const;
+    void addDialogFolder(const QString& folder);
+    // a random id, which tells the dialogs of this user from those of another
+    QString getDialogOwner();
     int getRepositoryLayout() const { return repositoryLayout; }
     void setRepositoryLayout(int value);
     bool getRepositoryChangedOnly() const { return repositoryChangedOnly; }

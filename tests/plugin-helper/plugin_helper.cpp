@@ -249,6 +249,12 @@ static bool run(const Args& op)
         else if (n == 2) std::cout << (op[2] == value ? "ok" : "mismatch");
         else std::cout << "set (" << std::strlen(value) << " chars)";
         std::cout << std::endl;
+    } else if (name == "usage" && n == 1) {
+        // the use of a model, for the editor
+        const char* path = std::getenv("CYBERIADA_PRO_USAGE");
+        if (!path) return fail("no file for the usage");
+        std::ofstream f(path);
+        if (!(f << op[1])) return fail("cannot write the usage");
     } else if (name == "cat" && n == 1) {
         std::string text;
         if (!readFile(op[1], &text)) return fail("cannot read " + op[1]);

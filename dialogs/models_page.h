@@ -29,12 +29,14 @@
 
 class QCheckBox;
 class QComboBox;
+class QDoubleSpinBox;
 class QLabel;
 class QLineEdit;
 class QListWidget;
 class QPushButton;
 class QSpinBox;
 class QToolButton;
+class UsageView;
 
 // The profiles of the model servers (EDIT-LLM-1, docs/ASSISTANT.md): the page edits
 // a copy, apply() stores it
@@ -65,6 +67,7 @@ private:
     void              insertRow(const Row& row);
     void              updateList();
     void              updateKeyNote();
+    void              updateUsage();
 
     QList<Row>        m_rows;
     int               m_default = 0;
@@ -86,6 +89,11 @@ private:
     QSpinBox*         m_requests;
     QLineEdit*        m_effort;
     QCheckBox*        m_pictures;
+    QDoubleSpinBox*   m_priceInput;
+    QDoubleSpinBox*   m_priceCached;
+    QDoubleSpinBox*   m_priceOutput;
+    QCheckBox*        m_keep;
+    UsageView*        m_usage;
     QPushButton*      m_copy;
     QPushButton*      m_delete;
     QPushButton*      m_makeDefault;

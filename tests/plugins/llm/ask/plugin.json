@@ -20,6 +20,11 @@
       "argv": ["${plugin_dir}/../../bin/plugin-helper", "cat", "${request}", "--",
                "env", "PLUGIN_TEST_KEY", "s3cr3t"] },
     { "id": "count", "label": "Count", "result": "log", "llm": false,
-      "argv": ["${plugin_dir}/../../bin/plugin-helper", "cat", "${request}"] }
+      "argv": ["${plugin_dir}/../../bin/plugin-helper", "cat", "${request}"] },
+    { "id": "spend", "label": "Spend", "result": "log",
+      "argv": ["${plugin_dir}/../../bin/plugin-helper", "usage", "[{\"requests\": 3, \"input_tokens\": 900, \"cached_tokens\": 300, \"output_tokens\": 20}, {\"model\": \"small\", \"url\": \"http://localhost:8080/v1\", \"requests\": 1}]",
+               "--", "exit", "4"] },
+    { "id": "spend-badly", "label": "Spend badly", "result": "log",
+      "argv": ["${plugin_dir}/../../bin/plugin-helper", "usage", "nothing"] }
   ]
 }

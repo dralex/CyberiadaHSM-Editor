@@ -36,6 +36,9 @@
 
 #define DIALOG_VERSION       1
 #define DIALOG_SUFFIX        ".json"
+#define BESIDE_FOLDER        ".cyberiada"
+#define BESIDE_DIALOGS       BESIDE_FOLDER "/dialogs"
+#define NAME_LENGTH          40
 #define TITLE_LENGTH         60
 // the last messages of the user a summary leaves as they are
 #define KEPT_MESSAGES        2
@@ -46,6 +49,47 @@
 #define NOT_RUN_TEXT         "not run"
 
 namespace {
+
+bool isInside(const QString& path, const QString& base)
+{
+    return path == base || path.startsWith(base.endsWith('/') ? base : base + "/");
+}
+
+// "." is the base itself
+QString keptPath(const QString& path, const QString& base)
+{
+    if (base.isEmpty() || !isInside(path, base)) return path;
+    const QString name = QDir(base).relativeFilePath(path);
+    return name.isEmpty() ? "." : name;
+}
+
+QString wholePath(const QString& path, const QString& base)
+{
+    return path.isEmpty() || base.isEmpty() ? path : QDir::cleanPath(QDir(base).absoluteFilePath(path));
+}
+
+// the letters and the digits of the title, for the name of a file
+QString fileTitle(const QString& title)
+{
+    QString name;
+    for (const QChar& c: title.toLower()) {
+        if (name.size() >= NAME_LENGTH) break;
+        if (c.isLetterOrNumber()) name += c;
+        else if (!name.isEmpty() && !name.endsWith('-')) name += '-';
+    }
+    while (name.endsWith('-')) name.chop(1);
+    return name.isEmpty() ? QString("dialog") : name;
+}
+
+// a folder made by the editor is not seen by git until the user deletes the file
+bool makeBeside(const QString& folder)
+{
+    const QDir top(QFileInfo(folder).absolutePath());
+    if (top.exists()) return QDir().mkpath(folder);
+    if (!QDir().mkpath(folder)) return false;
+    QFile ignore(top.filePath(".gitignore"));
+    return ignore.open(QIODevice::WriteOnly) && ignore.write("*\n") > 0;
+}
 
 QStringList kindNames()
 {
@@ -412,17 +456,18 @@ LlmRequest AssistantDialog::summaryRequest(int until) const
     return r;
 }
 
-QJsonObject AssistantDialog::toJson() const
+QJsonObject AssistantDialog::toJson(const QString& base) const
 {
     QJsonObject o;
     o.insert("version", DIALOG_VERSION);
     o.insert("id", id);
+    if (!owner.isEmpty()) o.insert("owner", owner);
     o.insert("time", time.toString(Qt::ISODate));
     o.insert("title", title());
     o.insert("profile", profile);
     o.insert("language", language);
     o.insert("mode", modeNames().at(mode));
-    if (!project.isEmpty()) o.insert("project", project);
+    if (!project.isEmpty()) o.insert("project", keptPath(project, base));
     o.insert("requests", requests);
     o.insert("input_tokens", inputTokens);
     o.insert("uncounted", uncounted);
@@ -433,7 +478,7 @@ QJsonObject AssistantDialog::toJson() const
         item.insert("key", i.key);
         item.insert("kind", kindNames().at(i.kind));
         item.insert("title", i.title);
-        if (!i.path.isEmpty()) item.insert("path", i.path);
+        if (!i.path.isEmpty()) item.insert("path", keptPath(i.path, base));
         if (!i.elements.isEmpty()) item.insert("elements", QJsonArray::fromStringList(i.elements));
         if (!i.text.isEmpty()) item.insert("text", i.text);
         // a tab without a file is not there the next time
@@ -477,7 +522,7 @@ QJsonObject AssistantDialog::toJson() const
             call.insert("title", c.title);
             call.insert("text", c.text);
             if (c.item) call.insert("item", c.item);
-            if (!c.path.isEmpty()) call.insert("path", c.path);
+            if (!c.path.isEmpty()) call.insert("path", keptPath(c.path, base));
             if (!c.revision.isEmpty()) call.insert("revision", c.revision);
             if (!c.result.isEmpty()) call.insert("result", c.result);
             calls.append(call);
@@ -493,17 +538,18 @@ QJsonObject AssistantDialog::toJson() const
     return o;
 }
 
-bool AssistantDialog::fromJson(const QJsonObject& o, AssistantDialog* dialog)
+bool AssistantDialog::fromJson(const QJsonObject& o, AssistantDialog* dialog, const QString& base)
 {
     if (o.value("version").toInt() != DIALOG_VERSION || o.value("id").toString().isEmpty()) return false;
     AssistantDialog d;
     d.id = o.value("id").toString();
+    d.owner = o.value("owner").toString();
     d.time = QDateTime::fromString(o.value("time").toString(), Qt::ISODate);
     d.profile = o.value("profile").toString();
     d.language = o.value("language").toString();
     // a dialog of before the modes only asked
     d.mode = Mode(qMax(0, modeNames().indexOf(o.value("mode").toString())));
-    d.project = o.value("project").toString();
+    d.project = wholePath(o.value("project").toString(), base);
     d.requests = o.value("requests").toInt();
     d.inputTokens = o.value("input_tokens").toInt();
     d.uncounted = o.value("uncounted").toInt();
@@ -517,7 +563,7 @@ bool AssistantDialog::fromJson(const QJsonObject& o, AssistantDialog* dialog)
         i.kind = AssistantItem::Kind(kind);
         i.key = item.value("key").toInt();
         i.title = item.value("title").toString();
-        i.path = item.value("path").toString();
+        i.path = wholePath(item.value("path").toString(), base);
         i.text = item.value("text").toString();
         for (const QJsonValue& e: item.value("elements").toArray()) i.elements << e.toString();
         i.removed = item.value("removed").toBool();
@@ -561,7 +607,7 @@ bool AssistantDialog::fromJson(const QJsonObject& o, AssistantDialog* dialog)
             c.title = call.value("title").toString();
             c.text = call.value("text").toString();
             c.item = call.value("item").toInt();
-            c.path = call.value("path").toString();
+            c.path = wholePath(call.value("path").toString(), base);
             c.revision = call.value("revision").toString();
             c.result = call.value("result").toString();
             m.calls << c;
@@ -606,54 +652,104 @@ QString AssistantDialog::toText() const
     return parts.join(PARAGRAPH);
 }
 
-QString AssistantStore::path(const QString& id) const
+QStringList AssistantDialog::limitTo(const QString& base)
 {
-    // the name of a file of the folder, whatever the dialog says
-    return QDir(m_folder).filePath(QFileInfo(id).fileName() + DIALOG_SUFFIX);
+    QStringList out;
+    // a link inside the folder may lead out of it
+    const QString folder = QFileInfo(base).canonicalFilePath();
+    auto inside = [&folder](const QString& path) {
+        const QString real = QFileInfo(path).canonicalFilePath();
+        return !folder.isEmpty() && !real.isEmpty() && isInside(real, folder);
+    };
+    for (AssistantItem& i: items) {
+        if (i.removed || i.path.isEmpty() || inside(i.path)) continue;
+        i.removed = true;
+        out << i.title;
+    }
+    if (!project.isEmpty() && !inside(project)) project.clear();
+    if (mode == Direct) mode = Review;
+    return out;
 }
 
-QList<AssistantStore::Entry> AssistantStore::list() const
+QString AssistantStore::beside(const QString& folder)
+{
+    return QDir(folder).filePath(BESIDE_DIALOGS);
+}
+
+QString AssistantStore::baseOf(const QString& file)
+{
+    const QString folder = QFileInfo(file).absolutePath();
+    const QString end = "/" BESIDE_DIALOGS;
+    if (!folder.endsWith(end)) return QString();
+    const QString base = folder.left(folder.size() - end.size());
+    return base.isEmpty() ? QString("/") : base;
+}
+
+QList<AssistantStore::Entry> AssistantStore::list(const QStringList& folders)
 {
     QList<Entry> entries;
-    if (m_folder.isEmpty()) return entries;
-    const QStringList names = QDir(m_folder).entryList(QStringList() << "*" DIALOG_SUFFIX, QDir::Files);
-    for (const QString& name: names) {
-        QFile file(QDir(m_folder).filePath(name));
-        if (!file.open(QIODevice::ReadOnly)) continue;
-        const QJsonObject o = QJsonDocument::fromJson(file.readAll()).object();
-        if (o.value("version").toInt() != DIALOG_VERSION) continue;
-        Entry e;
-        e.id = QFileInfo(name).completeBaseName();
-        e.title = o.value("title").toString();
-        e.time = QDateTime::fromString(o.value("time").toString(), Qt::ISODate);
-        entries << e;
+    for (const QString& folder: folders) {
+        const QDir dir(folder);
+        // the path of no folder is the current one
+        if (folder.isEmpty() || !dir.exists()) continue;
+        const QStringList names = dir.entryList(QStringList() << "*" DIALOG_SUFFIX, QDir::Files);
+        for (const QString& name: names) {
+            QFile file(dir.absoluteFilePath(name));
+            if (!file.open(QIODevice::ReadOnly)) continue;
+            const QJsonObject o = QJsonDocument::fromJson(file.readAll()).object();
+            if (o.value("version").toInt() != DIALOG_VERSION) continue;
+            Entry e;
+            e.file = file.fileName();
+            e.title = o.value("title").toString();
+            e.time = QDateTime::fromString(o.value("time").toString(), Qt::ISODate);
+            const QString base = baseOf(e.file);
+            QStringList paths = QStringList() << o.value("project").toString();
+            for (const QJsonValue& i: o.value("items").toArray()) paths << i.toObject().value("path").toString();
+            paths.removeAll(QString());
+            for (const QString& path: paths) e.paths << wholePath(path, base);
+            entries << e;
+        }
     }
     std::sort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b) {
-        return a.time != b.time ? a.time > b.time : a.id < b.id;
+        return a.time != b.time ? a.time > b.time : a.file < b.file;
     });
     return entries;
 }
 
-bool AssistantStore::load(const QString& id, AssistantDialog* dialog) const
+bool AssistantStore::load(const QString& file, AssistantDialog* dialog)
 {
-    QFile file(path(id));
-    if (m_folder.isEmpty() || !file.open(QIODevice::ReadOnly)) return false;
-    return AssistantDialog::fromJson(QJsonDocument::fromJson(file.readAll()).object(), dialog);
+    QFile f(file);
+    if (!f.open(QIODevice::ReadOnly) ||
+        !AssistantDialog::fromJson(QJsonDocument::fromJson(f.readAll()).object(), dialog, baseOf(file))) {
+        return false;
+    }
+    dialog->file = file;
+    return true;
 }
 
-bool AssistantStore::save(const AssistantDialog& dialog) const
+bool AssistantStore::save(AssistantDialog* dialog, const QString& folder)
 {
-    if (m_folder.isEmpty()) return true;
-    if (!QDir().mkpath(m_folder)) return false;
-    QSaveFile file(path(dialog.id));
+    QString path = dialog->file;
+    if (path.isEmpty()) {
+        const QDir dir(folder);
+        const QString name = dialog->time.date().toString(Qt::ISODate) + "-" + fileTitle(dialog->title());
+        path = dir.absoluteFilePath(name + DIALOG_SUFFIX);
+        for (int n = 2; QFileInfo::exists(path); n++) path = dir.absoluteFilePath(QString("%1-%2" DIALOG_SUFFIX).arg(name).arg(n));
+    }
+    const QString base = baseOf(path);
+    const QString place = QFileInfo(path).absolutePath();
+    if (base.isEmpty() ? !QDir().mkpath(place) : !makeBeside(place)) return false;
+    QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly)) return false;
     // the texts of the documents are in it: for its owner only
     file.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
-    file.write(QJsonDocument(dialog.toJson()).toJson(QJsonDocument::Compact));
-    return file.commit();
+    file.write(QJsonDocument(dialog->toJson(base)).toJson(QJsonDocument::Compact));
+    if (!file.commit()) return false;
+    dialog->file = path;
+    return true;
 }
 
-bool AssistantStore::remove(const QString& id) const
+bool AssistantStore::remove(const QString& file)
 {
-    return !m_folder.isEmpty() && QFile::remove(path(id));
+    return QFile::remove(file);
 }

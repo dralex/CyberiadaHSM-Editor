@@ -217,6 +217,9 @@ QList<LlmProfile> LlmProfiles::list() const
         p.pictures = s.value("pictures", p.pictures).toBool();
         p.contextSize = s.value("context_size", p.contextSize).toInt();
         p.instructions = s.value("instructions").toString();
+        p.priceInput = s.value("price_input").toDouble();
+        p.priceCached = s.value("price_cached").toDouble();
+        p.priceOutput = s.value("price_output").toDouble();
         profiles.append(p);
     }
     s.endArray();
@@ -271,6 +274,9 @@ void LlmProfiles::store(QList<LlmProfile> profiles, const QString& defaultName,
         s.setValue("pictures", p.pictures);
         s.setValue("context_size", p.contextSize);
         s.setValue("instructions", p.instructions);
+        s.setValue("price_input", p.priceInput);
+        s.setValue("price_cached", p.priceCached);
+        s.setValue("price_output", p.priceOutput);
     }
     s.endArray();
     s.setValue(DEFAULT_PROFILE_KEY, defaultName);

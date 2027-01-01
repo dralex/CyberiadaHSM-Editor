@@ -108,6 +108,8 @@
 #define PLUGIN_KEEP_VARIABLE    "CYBERIADA_PRO_PLUGIN_KEEP"
 // the interface language a run gets in its environment (EDIT-PLUG-33)
 #define PLUGIN_LANGUAGE_VARIABLE "CYBERIADA_PRO_LANGUAGE"
+// the file a plugin tells its use of a model in (EDIT-PLUG-73)
+#define PLUGIN_USAGE_VARIABLE   "CYBERIADA_PRO_USAGE"
 // the translations of a plugin: <plugin>/i18n/<language>.json (EDIT-UI-4)
 #define PLUGIN_I18N_FOLDER      "i18n"
 // seconds

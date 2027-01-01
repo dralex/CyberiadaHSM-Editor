@@ -328,6 +328,7 @@ add_library(CyberiadaEditorCore STATIC
   dialogs/shortcuts_page.h dialogs/shortcuts_page.cpp
   dialogs/autoreplace_page.h dialogs/autoreplace_page.cpp
   dialogs/models_page.h dialogs/models_page.cpp
+  dialogs/usage_view.h dialogs/usage_view.cpp
   dialogs/plugin_context_box.h dialogs/plugin_context_box.cpp
   dialogs/assistant_history_dialog.h dialogs/assistant_history_dialog.cpp
   dialogs/text_scheme_panel.h dialogs/text_scheme_panel.cpp
@@ -336,6 +337,7 @@ add_library(CyberiadaEditorCore STATIC
   gesture_log.h gesture_log.cpp
   llm_profiles.h llm_profiles.cpp
   llm_client.h llm_client.cpp
+  llm_usage.h llm_usage.cpp
   assistant_context.h assistant_context.cpp
   assistant_dialog.h assistant_dialog.cpp
   assistant_loop.h assistant_loop.cpp

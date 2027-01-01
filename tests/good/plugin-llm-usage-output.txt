@@ -1,0 +1,10 @@
+== plugin
+action: ask:spend
+result: log
+state: failed
+exit: 4
+usage: test-model at localhost:8080, requests 3, tokens in 900, cached 300, out 20
+usage: small at localhost:8080, requests 1, tokens in 0, cached 0, out 0
+error: the exit code 4 is not a success
+== diagnostics
+count: 0

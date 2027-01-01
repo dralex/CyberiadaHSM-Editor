@@ -242,7 +242,7 @@ void TestAssistantCore::test_chat()
 		<< R"({"choices":[{"delta":{"role":"assistant","content":""},"finish_reason":null}],"usage":null})"
 		<< R"({"choices":[{"delta":{"content":"Через "}}]})" << R"({"choices":[{"delta":{"content":"5 s"}}]})"
 		<< R"({"choices":[{"delta":{},"finish_reason":"stop"}]})"
-		<< R"({"choices":[],"usage":{"prompt_tokens":120,"completion_tokens":7}})" << "[DONE]");
+		<< R"({"choices":[],"usage":{"prompt_tokens":120,"completion_tokens":7,"prompt_cache_hit_tokens":64}})" << "[DONE]");
 	LlmClient client;
 	LlmProfile p = profile(server.url() + "/");
 	p.maxTokens = 100;
@@ -256,6 +256,7 @@ void TestAssistantCore::test_chat()
 	QCOMPARE(reply.text, QString::fromUtf8("Через 5 s"));
 	QCOMPARE(parts.size(), 2);
 	QCOMPARE(reply.inputTokens, 120);
+	QCOMPARE(reply.cachedTokens, 64);
 	QCOMPARE(reply.outputTokens, 7);
 	QCOMPARE(reply.requests, 1);
 	QVERIFY(!reply.truncated && !client.isRunning());
@@ -288,6 +289,7 @@ void TestAssistantCore::test_messages()
 	QCOMPARE(reply.error, QString());
 	QCOMPARE(reply.text, QString("After 5 s"));
 	QCOMPARE(reply.inputTokens, 120);
+	QCOMPARE(reply.cachedTokens, 100);
 	QCOMPARE(reply.outputTokens, 9);
 	QVERIFY(reply.truncated);
 	QVERIFY(server.requests.first().head.startsWith("POST /v1/messages "));
@@ -952,25 +954,28 @@ void TestAssistantCore::test_store()
 	selection.elements << "n0" << "n1";
 	loop.removeItem(loop.addItem(selection));
 	QVERIFY(ask(loop, "a question"));
-	AssistantStore store(dir.filePath("dialogs"));
-	QVERIFY(store.list().isEmpty());
-	QVERIFY(store.save(loop.dialog()));
-	QCOMPARE(store.list().size(), 1);
-	QCOMPARE(store.list().first().title, QString("a question"));
-	QVERIFY(!(QFile::permissions(dir.filePath("dialogs/" + loop.dialog().id + ".json")) & QFile::ReadOther));
+	const QStringList folders = QStringList() << QString() << dir.filePath("dialogs");
+	QVERIFY(AssistantStore::list(folders).isEmpty());
+	AssistantDialog kept = loop.dialog();
+	QVERIFY(AssistantStore::save(&kept, folders.last()));
+	QCOMPARE(AssistantStore::list(folders).size(), 1);
+	QCOMPARE(AssistantStore::list(folders).first().title, QString("a question"));
+	QCOMPARE(AssistantStore::list(folders).first().file, kept.file);
+	QVERIFY(!(QFile::permissions(kept.file) & QFile::ReadOther));
+	// the same title on the same day
+	AssistantDialog second = loop.dialog();
+	QVERIFY(AssistantStore::save(&second, folders.last()) && second.file != kept.file && AssistantStore::remove(second.file));
 	AssistantDialog read;
-	QVERIFY(store.load(store.list().first().id, &read));
+	QVERIFY(AssistantStore::load(kept.file, &read));
 	QCOMPARE(read.toJson(), loop.dialog().toJson());
 	QCOMPARE(read.request().messages.first().pictures.size(), 1);
 	QCOMPARE(read.context().size(), 2);
 	QCOMPARE(read.toMarkdown(), QString("# a question\n\n*Given: a, c.png*\n\n**You:**\n\na question\n\n**Assistant:**\n\n**A1**\n"));
 	QCOMPARE(read.toText(), QString("user: a question\n\nassistant: **A1**"));
-	QVERIFY(store.remove(read.id) && store.list().isEmpty() && !store.load(read.id, &read));
-	// a dialog of another version and a name out of the folder are not read
+	QVERIFY(AssistantStore::remove(kept.file) && AssistantStore::list(folders).isEmpty() && !AssistantStore::load(kept.file, &read));
+	// a dialog of another version is not read
 	QVERIFY(!AssistantDialog::fromJson(QJsonObject(), &read));
-	QVERIFY(!store.load("../answers", &read));
-	// no folder: nothing is kept
-	QVERIFY(AssistantStore(QString()).save(loop.dialog()));
+	QVERIFY(!AssistantStore::load(dir.filePath("answers.json"), &read));
 }
 
 // the calls of plugins: one after another, the next request after the last of them; a stop ends the run (EDIT-PLUG-72)

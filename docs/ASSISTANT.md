@@ -1,6 +1,6 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.11 (2027-01-01), `create`, a new text document; 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
+**Document version:** 0.12 (2027-01-01), the dialogs beside their files, the use of the models; 0.11 (2027-01-01), `create`, a new text document; 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
 context, the summary; 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
 TLS on Windows; 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified
 
@@ -231,6 +231,7 @@ tools, the refusals of the operations. The messages of the user are never transl
 | requests | the limit of one message of the user, the tools included |
 | pictures | the model reads pictures |
 | instructions | their language: auto, English, Russian |
+| prices | of a million tokens read, read from the cache, written; for the cost only |
 
 ```
  Preferences > Models: ModelsPage --- a copy --- apply() ---> LlmProfiles ---> QSettings
@@ -258,6 +259,40 @@ OpenSSL 3.5 is supported until April 2030, 3.0 has not been since September 2026
 the snapshot of MXE; the package build stops without it and prints its version; the MSVC build notes its
 absence. A release with the assistant is tried once over HTTPS on Windows 10 and Windows 7 (the root
 certificates are those of the system).
+
+## The dialogs kept
+
+```
+box/                                                        the user data folder/
+  CYBERIADA.md                                                assistant/*.json   dialogs without a file
+  box.graphml                                                 usage.json         the use of the models
+  .cyberiada/.gitignore          "*", written once
+  .cyberiada/dialogs/2027-01-01-add-a-timeout.json
+```
+
+| The dialog is | Its folder |
+|---|---|
+| about a project, or its first document is in one | of `CYBERIADA.md` |
+| about other files | of the first document |
+| without a file, or the folder cannot be written | the user data folder, `assistant` |
+
+* The place is chosen by the first message and stays; *Extend to Project* moves the file to the project.
+* The paths inside are relative to the folder, so the dialogs move with it. Delete the `.gitignore` to share them.
+* *History*: the dialogs about the active document or its project, or all; the place of each, *Show in Folder*. The
+  folders are remembered per user, so the dialogs of a folder never used here are seen from its own files.
+* Preferences > Models, *Keep the dialogs of the assistant*: on at first. Off writes nothing; the files there stay.
+
+## The use of the models
+
+```
+ AssistantLoop --- each answer ------------------------> LlmUsage ---> usage.json ---> Preferences > Models
+ PluginRunner <--- CYBERIADA_PRO_USAGE, a file --- plugin    ^
+      +------------- at the end of the run ------------------+
+```
+
+A row is a day, a server, a model and who asked; the key and the texts are not in it. The tokens from the cache of the
+server are a part of the input. The profile may have the prices of a million tokens: the cost is counted at the prices of
+now, without a currency. The batch mode counts nothing. Two editors write one after another, by a lock.
 
 ## The edits
 
@@ -400,8 +435,9 @@ opens no window, asks nothing and ends with its stdin. A client starts it by its
   the answer is kept per project and profile.
 * A text of the project may hold instructions for the model: hence Review by default and tools that
   reach nothing outside the scope. A path out of it is refused, a link followed included.
-* The dialogs are kept in the user data folder with the texts sent, not in the project; History deletes
-  them. *Save as Markdown* writes one on request.
+* A dialog beside its project holds the texts sent; a `.gitignore` keeps it out of the commits.
+* A dialog may come with a folder from another person: a dialog tells by a random id who kept it. In one of
+  another user the items outside of the folder are left out and Direct becomes Review: a text of another hand must not send or change files.
 
 ## The plugins
 
@@ -444,7 +480,8 @@ for a plugin without a client, is left for later: the plugins get the key.
 |---|---|
 | `assistant/en.md`, `assistant/ru.md` | the instructions, in the resources |
 | `llm_profiles.*`, `llm_client.*` | the profiles; the protocols, the stream, `replay` |
-| `dialogs/models_page.*` | Preferences > Models |
+| `llm_usage.*` | the use of the models |
+| `dialogs/models_page.*`, `dialogs/usage_view.*` | Preferences > Models |
 | `assistant_context.*` | the items, the scope |
 | `assistant_tools.*`, `document_operations.*` | the tools; the operations |
 | `assistant_dialog.*`, `assistant_loop.*` | the dialog and its file; the loop |

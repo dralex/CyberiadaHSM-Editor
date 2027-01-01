@@ -49,6 +49,8 @@ public:
     const AssistantDialog& dialog() const { return m_dialog; }
     // another dialog; not while a request runs
     void                   setDialog(const AssistantDialog& dialog);
+    // where the dialog is kept (EDIT-LLM-29)
+    void                   setFile(const QString& file) { m_dialog.file = file; }
     void                   setProfile(const LlmProfile& profile);
     const LlmProfile&      profile() const { return m_client.profile(); }
     LlmClient*             client() { return &m_client; }
@@ -101,6 +103,8 @@ signals:
     // the text of the last answer grew
     void                   textAdded(const QString& text);
     void                   finished();
+    // each answer of the server, for the use of the model (EDIT-LLM-30)
+    void                   replyCame(const LlmReply& reply);
 
 private:
     QString                languageFor(const QString& message) const;

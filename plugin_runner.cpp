@@ -45,6 +45,7 @@
 #define OUTPUT_NAME       "output"
 #define DIAGRAM_EXTENSION ".graphml"
 #define DIAGNOSTICS_FILE  "diagnostics.json"
+#define USAGE_FILE        "usage.json"
 #define REQUEST_FILE      "request.json"
 #define CONTEXT_FOLDER      "context"
 #define CONTEXT_TEXT_SUFFIX "txt"
@@ -310,6 +311,7 @@ bool PluginRunner::prepareEnvironment(QProcessEnvironment* env, QString* error) 
     }
     // the plugin's own messages may follow the interface language (EDIT-PLUG-33)
     env->insert(PLUGIN_LANGUAGE_VARIABLE, PluginRegistry::instance().language());
+    env->insert(PLUGIN_USAGE_VARIABLE, QDir(runPath).filePath(USAGE_FILE));
     // a secret reaches the child through its export variable only (EDIT-PLUG-10)
     for (const PluginParameter* p: entry.descriptor.actionParameters(action())) {
         if (p->type != PluginParameter::typeSecret) continue;
@@ -854,6 +856,24 @@ void PluginRunner::validate()
     finish(PluginResult::stateDone);
 }
 
+// of a run that failed or was cancelled too: it was paid for
+void PluginRunner::readUsage()
+{
+    QFile f(QDir(runPath).filePath(USAGE_FILE));
+    if (runPath.isEmpty() || !f.exists()) return;
+    const QMap<QString, QString>& fields = entry.descriptor.llm;
+    if (!f.open(QIODevice::ReadOnly) ||
+        !LlmUsage::readReport(f.readAll(), runValues.value(fields.value("url")), runValues.value(fields.value("model")),
+                              entry.descriptor.id, &res.usage)) {
+        res.usage.clear();
+        emit output(PluginRunner::tr("the usage file of the plugin cannot be read") + "\n", true);
+        return;
+    }
+    if (!LlmUsage::add(res.usage)) {
+        emit output(PluginRunner::tr("the use of the model cannot be written to %1").arg(LlmUsage::file()) + "\n", true);
+    }
+}
+
 void PluginRunner::finish(PluginResult::State state, const QString& error)
 {
     if (finishedFlag) return;
@@ -867,6 +887,7 @@ void PluginRunner::finish(PluginResult::State state, const QString& error)
     QStringList lines = stderrText.split('\n', QString::SkipEmptyParts);
     res.stderrTail = lines.mid(qMax(0, lines.size() - PLUGIN_STDERR_TAIL));
     if (process) process->disconnect(this);
+    readUsage();
     // the run dir goes now unless kept for debugging (EDIT-PLUG-26)
     delete runDir;
     runDir = nullptr;

@@ -322,10 +322,8 @@ void AssistantLoop::replied(const LlmReply& reply)
     last.stopped = reply.state == LlmReply::Stopped;
     last.truncated = reply.truncated;
     keepLog(&last);
-    // a stopped answer was paid for, but its count comes at the end only
-    if (reply.requests && !reply.inputTokens && (reply.state != LlmReply::Failed || !reply.text.isEmpty())) {
-        m_dialog.uncounted++;
-    }
+    if (reply.isUncounted()) m_dialog.uncounted++;
+    emit replyCame(reply);
     m_dialog.requests += reply.requests;
     m_dialog.inputTokens += reply.inputTokens;
     m_dialog.outputTokens += reply.outputTokens;

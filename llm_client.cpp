@@ -637,12 +637,16 @@ void LlmClient::readUsage(const QJsonObject& usage)
     if (isChat()) {
         m_reply.inputTokens = usage.value("prompt_tokens").toInt(m_reply.inputTokens);
         m_reply.outputTokens = usage.value("completion_tokens").toInt(m_reply.outputTokens);
+        // the two names the servers have for it
+        m_reply.cachedTokens = usage.value("prompt_tokens_details").toObject().value("cached_tokens")
+            .toInt(usage.value("prompt_cache_hit_tokens").toInt(m_reply.cachedTokens));
         return;
     }
     // the parts read from a cache are told apart
     if (usage.contains("input_tokens")) {
         m_reply.inputTokens = usage.value("input_tokens").toInt() +
             usage.value("cache_creation_input_tokens").toInt() + usage.value("cache_read_input_tokens").toInt();
+        m_reply.cachedTokens = usage.value("cache_read_input_tokens").toInt();
     }
     m_reply.outputTokens = usage.value("output_tokens").toInt(m_reply.outputTokens);
 }
@@ -748,6 +752,7 @@ void LlmClient::replay()
     m_log.last().response = answer.isString() ? answer.toString().toUtf8() : QJsonDocument(o).toJson(QJsonDocument::Compact);
     m_reply.requests++;
     m_reply.inputTokens = o.value("input").toInt();
+    m_reply.cachedTokens = o.value("cached").toInt();
     m_reply.outputTokens = o.value("output").toInt();
     m_reply.tooLong = o.value("too_long").toBool();
     m_reply.truncated = o.value("truncated").toBool();

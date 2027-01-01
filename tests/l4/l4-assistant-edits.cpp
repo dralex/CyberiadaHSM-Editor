@@ -4,7 +4,7 @@
  *
  * The in-process test of the edits a model asks for (see docs/TESTING.md, L4)
  *
- * Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
+ * Copyright (C) 2027 Alexey Fedoseev <aleksey@fedoseev.net>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -125,6 +125,9 @@ void TestAssistantEdits::initTestCase()
 	QVERIFY(settings.isValid());
 	QSettings::setPath(QSettings::defaultFormat(), QSettings::UserScope, settings.path());
 	qputenv("XDG_DATA_HOME", settings.filePath("data").toLocal8Bit());
+	qputenv(DATA_HOME_VARIABLE, settings.filePath("data").toLocal8Bit());
+	// the cases open the files of the tests: no dialog is kept beside them
+	SettingsManager::instance().setKeepDialogs(false);
 	ElementLibrary::instance().setCustomPath(QStringList() << "../elements");
 	PlatformCatalog::instance().setCustomPath(QStringList() << "platforms/good");
 }
@@ -134,6 +137,7 @@ void TestAssistantEdits::cleanup()
 	SettingsManager::instance().setShowAssistant(false);
 	QSettings().remove("models");
 	QSettings().remove("assistant");
+	SettingsManager::instance().setKeepDialogs(false);
 }
 
 static void write(const QString& path, const QByteArray& text)

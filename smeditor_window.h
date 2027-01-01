@@ -26,6 +26,7 @@
 
 #include <QElapsedTimer>
 #include <QPointer>
+#include <QJsonObject>
 #include <QMainWindow>
 #include <QList>
 #include <QSet>
@@ -376,6 +377,8 @@ public:
     // about the project of the active document (EDIT-LLM-6), the dialog extended to its project
     bool                    newProjectAssistant(QString* error);
     bool                    extendAssistant(QString* error);
+    // one kept earlier; of another user with less rights (EDIT-LLM-29)
+    void                    openAssistantDialog(AssistantDialog dialog);
     // the proposal as a diff tab (EDIT-LLM-19)
     ComparisonDocument*     showAssistantDiff(int message, int call, QString* error);
     // the document beside what an edit makes of it
@@ -984,6 +987,8 @@ private:
     AssistantView*          m_assistantView = nullptr;
     QMenu*                  m_newDialogMenu = nullptr;
     bool                    m_assistantStarted = false;
+    // as it was written last
+    QJsonObject             m_assistantKept;
     bool                    m_assistantSized = false;
     void                    createAssistantDock();
     void                    initAssistantMenu();
@@ -1006,6 +1011,7 @@ private:
     void                    showServerLog(int log);
     void                    showAssistantText(const QString& title, const QString& text);
     void                    showAssistantHistory();
+    void                    keepAssistantDialog();
     void                    explainFinding();
     // the History dock: the query, its rows read only while it is shown
     HistoryView*            m_historyView = nullptr;

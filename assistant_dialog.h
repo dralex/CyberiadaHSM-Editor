@@ -110,6 +110,8 @@ public:
     static QStringList            modeNames();
 
     QString                       id;
+    QString                       file;      // it is kept in, empty at first
+    QString                       owner;     // who kept it: SettingsManager::getDialogOwner()
     QDateTime                     time;      // of the last message
     QString                       profile;   // the name
     QString                       language;  // of the instructions, fixed by the first message
@@ -161,8 +163,12 @@ public:
     // the last proposal the user may apply; false without one
     bool                          openCall(int* message, int* call) const;
 
-    QJsonObject                   toJson() const;
-    static bool                   fromJson(const QJsonObject& json, AssistantDialog* dialog);
+    // the files go by their paths from the base when they are in it, else and without one by the whole paths
+    QJsonObject                   toJson(const QString& base = QString()) const;
+    static bool                   fromJson(const QJsonObject& json, AssistantDialog* dialog, const QString& base = QString());
+    // a dialog another user kept: only the files of the base are its items, and it edits nothing by itself;
+    // the titles of the items taken out
+    QStringList                   limitTo(const QString& base);
     QString                       toMarkdown() const;
     // the messages for another dialog, without the texts of the items
     QString                       toText() const;
@@ -175,27 +181,26 @@ private:
                                               QList<LlmPicture>* pictures) const;
 };
 
-// the dialogs kept in a folder, a file each (EDIT-LLM-4)
+// the dialogs kept in folders, a file each (EDIT-LLM-4, 29)
 class AssistantStore {
 public:
     struct Entry {
-        QString   id;
-        QString   title;
-        QDateTime time;
+        QString     file;
+        QString     title;
+        QDateTime   time;
+        QStringList paths;     // the project and the files of its items
     };
 
-    // an empty folder keeps nothing: the batch mode
-    explicit AssistantStore(const QString& folder): m_folder(folder) {}
+    // the folder of the dialogs beside the documents of a folder
+    static QString      beside(const QString& folder);
+    // the other way round; empty for the user data folder
+    static QString      baseOf(const QString& file);
 
-    QList<Entry>  list() const;      // the last one first
-    bool          load(const QString& id, AssistantDialog* dialog) const;
-    bool          save(const AssistantDialog& dialog) const;
-    bool          remove(const QString& id) const;
-
-private:
-    QString       path(const QString& id) const;
-
-    QString       m_folder;
+    static QList<Entry> list(const QStringList& folders);      // the last one first
+    static bool         load(const QString& file, AssistantDialog* dialog);
+    // to the file of the dialog, a new one in the folder when it has none
+    static bool         save(AssistantDialog* dialog, const QString& folder);
+    static bool         remove(const QString& file);
 };
 
 #endif

@@ -55,8 +55,14 @@ struct LlmProfile {
     int contextSize = 0;         // tokens; 0: not known
     // the language of the instructions of the assistant (EDIT-LLM-23): en or ru, empty: by the message
     QString instructions;
+    // of a million tokens read, of them from the cache of the server, and written; 0: not told (EDIT-LLM-30)
+    double priceInput = 0;
+    double priceCached = 0;
+    double priceOutput = 0;
 
     LlmProfile();
+
+    bool hasPrices() const { return priceInput > 0 || priceOutput > 0; }
 
     // the value of a field as text; the fields an llm block may name are fieldNames()
     QString field(const QString& name) const;

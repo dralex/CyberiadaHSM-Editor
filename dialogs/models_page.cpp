@@ -22,6 +22,8 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QCheckBox>
+#include <QDoubleSpinBox>
+#include <QDir>
 #include <QComboBox>
 #include <QFileInfo>
 #include <QFormLayout>
@@ -38,12 +40,16 @@
 
 #include "models_page.h"
 #include "plugin_registry.h"
+#include "settings_manager.h"
+#include "usage_view.h"
 
 #define TOKENS_MAX    1000000
 #define TOKENS_STEP   1024
 #define TIMEOUT_MAX   3600
 #define REQUESTS_MAX  1000
 #define CONTEXT_MAX   10000000
+#define PRICE_MAX     100000
+#define PRICE_DIGITS  4
 
 ModelsPage::ModelsPage(QWidget* parent): QWidget(parent)
 {
@@ -93,7 +99,7 @@ ModelsPage::ModelsPage(QWidget* parent): QWidget(parent)
 
     m_limits = new QToolButton(m_form);
     m_limits->setObjectName("modelLimitsButton");
-    m_limits->setText(tr("Limits"));
+    m_limits->setText(tr("Limits and prices"));
     m_limits->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     m_limits->setAutoRaise(true);
     m_limits->setCheckable(true);
@@ -136,6 +142,23 @@ ModelsPage::ModelsPage(QWidget* parent): QWidget(parent)
     connect(m_instructions, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &ModelsPage::fieldChanged);
     limitsForm->addRow(tr("Instructions"), m_instructions);
     limitsForm->addRow(QString(), m_pictures);
+    auto price = [this, limits](const char* name) {
+        QDoubleSpinBox* box = new QDoubleSpinBox(limits);
+        box->setObjectName(name);
+        box->setDecimals(PRICE_DIGITS);
+        box->setRange(0, PRICE_MAX);
+        box->setSpecialValueText(tr("not told"));
+        box->setToolTip(tr("Of a million tokens, in any currency: for the cost below only"));
+        connect(box, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &ModelsPage::fieldChanged);
+        return box;
+    };
+    m_priceInput = price("modelPriceInputBox");
+    m_priceCached = price("modelPriceCachedBox");
+    m_priceCached->setSpecialValueText(tr("as the input"));
+    m_priceOutput = price("modelPriceOutputBox");
+    limitsForm->addRow(tr("Price of the input"), m_priceInput);
+    limitsForm->addRow(tr("Price of the cached input"), m_priceCached);
+    limitsForm->addRow(tr("Price of the output"), m_priceOutput);
     limits->hide();
     right->addWidget(limits);
     right->addStretch(1);
@@ -158,6 +181,14 @@ ModelsPage::ModelsPage(QWidget* parent): QWidget(parent)
         buttons->addWidget(button);
     }
     buttons->addStretch(1);
+    m_usage = new UsageView(this);
+    layout->addWidget(m_usage, 1);
+    m_keep = new QCheckBox(tr("Keep the dialogs of the assistant"), this);
+    m_keep->setObjectName("keepDialogsBox");
+    m_keep->setToolTip(tr("In the folder .cyberiada/dialogs of the project or of the document, which git does not see; "
+                          "a dialog without a file in %1. Off: nothing new is written, the files there stay.")
+                       .arg(QDir::toNativeSeparators(SettingsManager::userDataFolder())));
+    layout->addWidget(m_keep);
     connect(add, &QPushButton::clicked, this, &ModelsPage::addProfile);
     connect(m_copy, &QPushButton::clicked, this, &ModelsPage::copyProfile);
     connect(m_delete, &QPushButton::clicked, this, &ModelsPage::deleteProfile);
@@ -180,13 +211,18 @@ void ModelsPage::load()
         row.stored = p.name;
         m_rows.append(row);
     }
+    m_keep->setChecked(SettingsManager::instance().getKeepDialogs());
     updateList();
+    updateUsage();
     m_list->setCurrentRow(m_rows.isEmpty() ? -1 : m_default);
     showProfile(m_list->currentRow());
 }
 
 void ModelsPage::apply()
 {
+    if (m_keep->isChecked() != SettingsManager::instance().getKeepDialogs()) {
+        SettingsManager::instance().setKeepDialogs(m_keep->isChecked());
+    }
     // no profile was ever made and none is added: the first one may still be
     if (m_rows.isEmpty() && LlmProfiles::instance().list().isEmpty()) return;
     QList<LlmProfile> list;
@@ -233,6 +269,9 @@ void ModelsPage::showProfile(int row)
     m_requests->setValue(p.requests);
     m_effort->setText(p.effort);
     m_pictures->setChecked(p.pictures);
+    m_priceInput->setValue(p.priceInput);
+    m_priceCached->setValue(p.priceCached);
+    m_priceOutput->setValue(p.priceOutput);
     m_filling = false;
     m_form->setEnabled(found);
     m_copy->setEnabled(found);
@@ -258,8 +297,21 @@ void ModelsPage::fieldChanged()
     p.requests = m_requests->value();
     p.effort = m_effort->text().trimmed();
     p.pictures = m_pictures->isChecked();
+    const bool priced = p.priceInput != m_priceInput->value() || p.priceCached != m_priceCached->value() ||
+        p.priceOutput != m_priceOutput->value();
+    p.priceInput = m_priceInput->value();
+    p.priceCached = m_priceCached->value();
+    p.priceOutput = m_priceOutput->value();
+    if (priced) updateUsage();
     updateList();
     updateKeyNote();
+}
+
+void ModelsPage::updateUsage()
+{
+    QList<LlmProfile> profiles;
+    for (const Row& row: m_rows) profiles << row.profile;
+    m_usage->setProfiles(profiles);
 }
 
 // whether the key can be read, never the key

@@ -25,13 +25,15 @@
 #define ASSISTANT_HISTORY_DIALOG_H
 
 #include <QDialog>
+#include <QList>
 
 #include "assistant_dialog.h"
 
+class QComboBox;
 class QPushButton;
 class QTreeWidget;
 
-// the list of the dialogs (EDIT-LLM-4): one is opened, given to the current dialog, written as
+// the list of the dialogs (EDIT-LLM-4, 29), those about a file or a project first: one is opened, given to the current dialog, written as
 // Markdown or deleted
 class AssistantHistoryDialog : public QDialog
 {
@@ -40,10 +42,12 @@ class AssistantHistoryDialog : public QDialog
 public:
     enum Choice { choiceNone, choiceOpen, choiceAdd };
 
-    explicit AssistantHistoryDialog(const AssistantStore& store, QWidget* parent = nullptr);
+    // here: the folder of a project or a file, empty without one
+    AssistantHistoryDialog(const QStringList& folders, const QString& here, QWidget* parent = nullptr);
 
     Choice       choice() const { return m_choice; }
-    QString      currentId() const;
+    QString      currentFile() const;
+    QComboBox*   scopeBox() const { return m_scope; }
     QTreeWidget* list() const { return m_list; }
 
 private:
@@ -51,12 +55,16 @@ private:
     void         choose(Choice choice);
     void         saveMarkdown();
     void         removeCurrent();
+    void         showFolder();
 
-    AssistantStore m_store;
+    QList<AssistantStore::Entry> m_entries;
+    QString        m_here;
+    QComboBox*     m_scope;
     QTreeWidget*   m_list;
     QPushButton*   m_open;
     QPushButton*   m_add;
     QPushButton*   m_save;
+    QPushButton*   m_show;
     QPushButton*   m_delete;
     Choice         m_choice = choiceNone;
 };

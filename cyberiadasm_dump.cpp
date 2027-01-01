@@ -857,6 +857,10 @@ void dumpPluginRun(const PluginEntry& plugin, const PluginAction& action,
 	if (result.exitCode < 0) os << "-";
 	else os << result.exitCode;
 	os << std::endl;
+	for (const LlmUsageRow& u: result.usage) {
+		os << "usage: " << u.model.toStdString() << " at " << u.server.toStdString() << ", requests " << u.spent.requests
+		   << ", tokens in " << u.spent.input << ", cached " << u.spent.cached << ", out " << u.spent.output << std::endl;
+	}
 	if (result.state == PluginResult::stateDone) {
 		if (action.result == PluginAction::resultReplace) {
 			os << "changes: " << (result.changed ? "yes" : "no") << std::endl;

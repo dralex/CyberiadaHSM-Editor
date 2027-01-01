@@ -1,10 +1,16 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QStandardPaths>
+#include <QUuid>
 #include <cmath>
 
 #include "settings_manager.h"
 #include "markdown_tools.h"
+
+#define KEEP_DIALOGS_KEY    "assistant/keep_dialogs"
+#define DIALOG_FOLDERS_KEY  "assistant/folders"
+#define DIALOG_FOLDERS_MAX  200
+#define DIALOG_OWNER_KEY    "assistant/owner"
 
 
 // the formal comment is drawn in the comment size, so it stores nothing
@@ -894,6 +900,40 @@ void SettingsManager::setPluginEnabled(const QString& plugin, bool value)
         QSettings().setValue(pluginKey(plugin, "enabled"), value);
         emit pluginSwitchesChanged();
     }
+}
+
+bool SettingsManager::getKeepDialogs() const
+{
+    return QSettings().value(KEEP_DIALOGS_KEY, true).toBool();
+}
+
+void SettingsManager::setKeepDialogs(bool value)
+{
+    QSettings().setValue(KEEP_DIALOGS_KEY, value);
+}
+
+QStringList SettingsManager::getDialogFolders() const
+{
+    return QSettings().value(DIALOG_FOLDERS_KEY).toStringList();
+}
+
+void SettingsManager::addDialogFolder(const QString& folder)
+{
+    QStringList folders = getDialogFolders();
+    if (folders.value(0) == folder) return;
+    folders.removeAll(folder);
+    folders.prepend(folder);
+    QSettings().setValue(DIALOG_FOLDERS_KEY, QStringList(folders.mid(0, DIALOG_FOLDERS_MAX)));
+}
+
+QString SettingsManager::getDialogOwner()
+{
+    QString owner = QSettings().value(DIALOG_OWNER_KEY).toString();
+    if (owner.isEmpty()) {
+        owner = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        QSettings().setValue(DIALOG_OWNER_KEY, owner);
+    }
+    return owner;
 }
 
 bool SettingsManager::getPluginTools(const QString& plugin) const

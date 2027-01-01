@@ -1,0 +1,7 @@
+== plugin
+action: ask:spend-badly
+result: log
+state: done
+exit: 0
+== diagnostics
+count: 0
