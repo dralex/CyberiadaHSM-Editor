@@ -15,7 +15,8 @@ plugin ABI.
 
 This document is the editor side. The contract a plugin author follows — the descriptor,
 the variables, the files and the formats — is `PLUGIN-API.md`; the requirements are
-`EDIT-PLUG-1..49` in `EDITOR-SPEC.md` §4.12, the tests the plugin layer of `TESTING.md`.
+`EDIT-PLUG-1..49` in `EDITOR-SPEC.md` §4.12, the tests the plugin layer of `TESTING.md`. What
+belongs to a plugin and what to the editor is in `STRATEGY.md`.
 
 ```
  smeditor_window.cpp, batch_driver.cpp
