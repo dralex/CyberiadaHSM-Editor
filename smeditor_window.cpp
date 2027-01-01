@@ -6010,16 +6010,29 @@ void CyberiadaSMEditorWindow::connectModels(PluginParameterDialog* dialog, const
 void CyberiadaSMEditorWindow::slotPluginTriggered(const QString& pluginId, const QString& actionId)
 {
     commitPendingEdit();
+    QString error;
+    if (startPluginByUser(pluginId, actionId, nullptr, true, &error) || error.isEmpty()) return;
+    const PluginEntry* entry = PluginRegistry::instance().find(pluginId);
+    QMessageBox::warning(this, entry ? entry->descriptor.name : pluginId, error);
+}
+
+PluginRunner* CyberiadaSMEditorWindow::startPluginByUser(const QString& pluginId, const QString& actionId,
+                                                         const PluginValues* given, bool ask, QString* error)
+{
     const PluginEntry* entry = PluginRegistry::instance().find(pluginId);
     const PluginAction* action = entry ? entry->descriptor.action(actionId) : nullptr;
-    if (!action || !active) return;
+    if (!action || !active) return nullptr;
     QList<const PluginParameter*> parameters = entry->descriptor.actionParameters(*action);
     bool dialog = false;
     PluginValues values = pluginValues(*entry, parameters, active, &dialog);
+    if (given) {
+        for (const QString& key: given->keys()) values.insert(key, given->value(key));
+        dialog = true;
+    }
     // the documents given are seen before each run (EDIT-PLUG-70)
     const bool context = action->context;
     PluginContextChoice choice;
-    if (dialog || context) {
+    if (ask && (dialog || context)) {
         QString label = action->label;
         if (label.endsWith("...")) label.chop(3);
         PluginParameterDialog dlg(QString("%1 - %2").arg(entry->descriptor.name, label), parameters,
@@ -6033,24 +6046,21 @@ void CyberiadaSMEditorWindow::slotPluginTriggered(const QString& pluginId, const
             box->setObjectName("contextBox");
             connectContext(&dlg, box);
         }
-        if (dlg.exec() != QDialog::Accepted) return;
+        if (dlg.exec() != QDialog::Accepted) return nullptr;
         if (box) choice = box->choice();
         // the plugins may have been scanned anew from the dialog
         entry = PluginRegistry::instance().find(pluginId);
         action = entry ? entry->descriptor.action(actionId) : nullptr;
-        if (!action) return;
+        if (!action) return nullptr;
         parameters = entry->descriptor.actionParameters(*action);
         values = dlg.values();
         if (dlg.modelBox()) LlmProfiles::instance().setChoice(pluginId, dlg.chosenModel());
         storePluginValues(*entry, parameters, active, values);
     }
-    QString error;
-    if (context) setPluginContext(&choice);
-    const bool started = runPlugin(pluginId, actionId, values, &error);
-    setPluginContext(nullptr);
-    if (!started && !error.isEmpty()) {
-        QMessageBox::warning(this, entry->descriptor.name, error);
-    }
+    if (context && ask) setPluginContext(&choice);
+    PluginRunner* run = runPlugin(pluginId, actionId, values, error);
+    if (context && ask) setPluginContext(nullptr);
+    return run;
 }
 
 void CyberiadaSMEditorWindow::slotPluginSettings(const QString& pluginId)

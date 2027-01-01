@@ -1,0 +1,85 @@
+[
+  {
+    "text": "I prepared a run.",
+    "calls": [
+      {
+        "name": "cards-simulate",
+        "arguments": {
+          "document": "lift.graphml",
+          "events": "CALL"
+        }
+      }
+    ]
+  },
+  "Start it, please.",
+  {
+    "text": "It works. Now the agent.",
+    "calls": [
+      {
+        "name": "cards-agent",
+        "arguments": {
+          "document": "lift.graphml"
+        }
+      }
+    ]
+  },
+  "Start the agent.",
+  {
+    "calls": [
+      {
+        "name": "cards-broken",
+        "arguments": {
+          "document": "lift.graphml"
+        }
+      },
+      {
+        "name": "cards-simulate",
+        "arguments": {
+          "document": "lift.graphml",
+          "events": "X",
+          "where": "/tmp"
+        }
+      },
+      {
+        "name": "cards-simulate",
+        "arguments": {
+          "document": "lift.graphml",
+          "speed": "2"
+        }
+      },
+      {
+        "name": "cards-simulate",
+        "arguments": {
+          "document": "lift.graphml",
+          "events": "X",
+          "server": "http://a.example"
+        }
+      }
+    ]
+  },
+  "One is ready.",
+  {
+    "calls": [
+      {
+        "name": "cards-simulate",
+        "arguments": {
+          "document": "lift.graphml",
+          "events": "Y"
+        }
+      }
+    ]
+  },
+  "As you like.",
+  {
+    "calls": [
+      {
+        "name": "cards-simulate",
+        "arguments": {
+          "document": "lift.graphml",
+          "events": "Z"
+        }
+      }
+    ]
+  },
+  "I cannot run it."
+]

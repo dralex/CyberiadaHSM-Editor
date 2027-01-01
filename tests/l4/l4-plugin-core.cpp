@@ -304,6 +304,12 @@ void TestPluginCore::test_parse_session()
         "actions": [{"id": "run", "label": "Run", "result": "%1", "argv": ["x"], "tool": "Runs it."%2}]})";
     QCOMPARE(parsed(QString(tool).arg("log", "").toUtf8(), &error).action("run")->tool, QString("Runs it."));
     QVERIFY(parsed(QString(tool).arg("diagnostics", "").toUtf8(), &error).action("run"));
+    // the user starts it, or the model: not both (EDIT-PLUG-74)
+    parsed(QString(tool).arg("log", ", \"hand_over\": \"Runs it.\"").toUtf8(), &error);
+    QVERIFY2(error.contains("both tool and hand_over"), qPrintable(error));
+    const char* card = R"({"api": 1, "id": "p", "name": "P",
+        "actions": [{"id": "run", "label": "Run", "result": "diff", "argv": ["x"], "hand_over": "Runs it."}]})";
+    QCOMPARE(parsed(card, &error).action("run")->handOver, QString("Runs it."));
     for (const char* bad: { "document", "machines", "files" }) {
         parsed(QString(tool).arg(bad, "").toUtf8(), &error);
         QVERIFY2(error.contains("the tool 'run'"), qPrintable(error));

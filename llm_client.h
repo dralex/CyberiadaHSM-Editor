@@ -54,6 +54,8 @@ struct LlmTool {
     QString     name;
     QString     description;
     QJsonObject parameters;
+    // the user starts it: a call makes a card (EDIT-LLM-38); not sent
+    bool        handedOver = false;
 };
 
 struct LlmCall {

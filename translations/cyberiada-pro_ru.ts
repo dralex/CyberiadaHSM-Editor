@@ -245,9 +245,37 @@
     </message>
 </context>
 <context>
+    <name>AssistantAnswerDialog</name>
+    <message>
+        <location filename="../dialogs/assistant_answer_dialog.cpp" line="+38"/>
+        <source>%1 asks</source>
+        <translation type="unfinished">%1 спрашивает</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Propose an Answer</source>
+        <translation type="unfinished">Предложить ответ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Send</source>
+        <translation type="unfinished">Отправить</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>The model is asked...</source>
+        <translation type="unfinished">Запрос отправлен модели...</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>The model proposed none of the choices: %1</source>
+        <translation type="unfinished">Модель не предложила ни одного из вариантов: %1</translation>
+    </message>
+</context>
+<context>
     <name>AssistantContext</name>
     <message>
-        <location filename="../assistant_context.cpp" line="+116"/>
+        <location filename="../assistant_context.cpp" line="+117"/>
         <source>the diagram cannot be written as a text: %1</source>
         <translation type="unfinished">диаграмму нельзя записать текстом: %1</translation>
     </message>
@@ -272,12 +300,12 @@
         <translation type="unfinished">%1 — не текст в UTF-8</translation>
     </message>
     <message>
-        <location filename="../assistant_dialog.cpp" line="+278"/>
+        <location filename="../assistant_dialog.cpp" line="+290"/>
         <source>the model of %1 reads no pictures: %2</source>
         <translation type="unfinished">модель профиля %1 не читает картинки: %2</translation>
     </message>
     <message>
-        <location line="+363"/>
+        <location line="+393"/>
         <source>Given</source>
         <translation type="unfinished">Передано</translation>
     </message>
@@ -393,7 +421,7 @@
 <context>
     <name>AssistantLimitBar</name>
     <message>
-        <location filename="../assistant_view.cpp" line="+440"/>
+        <location filename="../assistant_view.cpp" line="+455"/>
         <source>Summarize...</source>
         <translation type="unfinished">Свести...</translation>
     </message>
@@ -406,24 +434,25 @@
 <context>
     <name>AssistantLoop</name>
     <message>
-        <location filename="../assistant_loop.cpp" line="+114"/>
+        <location filename="../assistant_loop.cpp" line="+115"/>
         <location line="+65"/>
+        <location line="+97"/>
         <source>the last message is not answered yet</source>
         <translation type="unfinished">на последнее сообщение ещё нет ответа</translation>
     </message>
     <message>
-        <location line="-59"/>
+        <location line="-156"/>
         <source>the message is empty</source>
         <translation type="unfinished">сообщение пусто</translation>
     </message>
     <message>
         <location line="+11"/>
-        <location line="+250"/>
+        <location line="+330"/>
         <source>the request takes about %1 tokens, the model reads %2</source>
         <translation type="unfinished">запрос занимает около %1 токенов, модель читает %2</translation>
     </message>
     <message>
-        <location line="-223"/>
+        <location line="-303"/>
         <source>the last message is answered</source>
         <translation type="unfinished">на последнее сообщение ответ получен</translation>
     </message>
@@ -433,22 +462,33 @@
         <translation type="unfinished">диалог слишком короткий для сводки</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+50"/>
+        <source>there is no run to start</source>
+        <translation type="unfinished">нет запуска, который можно начать</translation>
+    </message>
+    <message>
+        <location line="+57"/>
         <source>there is no proposal to apply</source>
         <translation type="unfinished">нет предложения, которое можно применить</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>there is no proposal to show</source>
         <translation type="unfinished">нет предложения, которое можно показать</translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+84"/>
+        <location line="+30"/>
         <source>stopped</source>
         <translation type="unfinished">остановлено</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-29"/>
+        <source>the model proposed no answer</source>
+        <translation type="unfinished">модель не предложила ответ</translation>
+    </message>
+    <message>
+        <location line="+29"/>
         <source>the summary is longer than the answer may be</source>
         <translation type="unfinished">сводка длиннее допустимого ответа</translation>
     </message>
@@ -465,7 +505,7 @@
 <context>
     <name>AssistantTools</name>
     <message>
-        <location filename="../assistant_tools.cpp" line="+531"/>
+        <location filename="../assistant_tools.cpp" line="+548"/>
         <location line="+20"/>
         <source>Assistant: %1</source>
         <translation type="unfinished">Ассистент: %1</translation>
@@ -479,7 +519,7 @@
 <context>
     <name>AssistantTranscript</name>
     <message>
-        <location filename="../assistant_view.cpp" line="-357"/>
+        <location filename="../assistant_view.cpp" line="-372"/>
         <source>Instructions</source>
         <translation type="unfinished">Инструкции</translation>
     </message>
@@ -514,12 +554,13 @@
         <translation type="unfinished">отказано</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>outdated</source>
         <translation type="unfinished">устарело</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-3"/>
+        <location line="+3"/>
         <source>proposed</source>
         <translation type="unfinished">предложено</translation>
     </message>
@@ -557,12 +598,23 @@
         <translation type="unfinished">отклонено</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-9"/>
+        <location line="+10"/>
         <source>running</source>
         <translation type="unfinished">идёт</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-12"/>
+        <source>failed</source>
+        <translation type="unfinished">ошибка</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>asks</source>
+        <translation type="unfinished">спрашивает</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>replaced</source>
         <translation type="unfinished">заменено</translation>
     </message>
@@ -578,11 +630,27 @@
     </message>
     <message>
         <location line="+1"/>
+        <location line="+6"/>
         <source>[Reject]</source>
         <translation type="unfinished">[Отклонить]</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+0"/>
+        <source>[Run...]</source>
+        <translation type="unfinished">[Запустить...]</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>[Answer...]</source>
+        <translation type="unfinished">[Ответить...]</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>[Stop]</source>
+        <translation type="unfinished">[Остановить]</translation>
+    </message>
+    <message>
+        <location line="+56"/>
         <source>Summary of the messages 1-%1, made by the model:</source>
         <translation type="unfinished">Сводка сообщений 1-%1, составлена моделью:</translation>
     </message>
@@ -658,7 +726,7 @@
         <translation type="unfinished">[Отправить снова]</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+49"/>
         <source>Send No More</source>
         <translation type="unfinished">Больше не отправлять</translation>
     </message>
@@ -756,7 +824,7 @@
         <translation type="unfinished">Стоп</translation>
     </message>
     <message>
-        <location line="+80"/>
+        <location line="+81"/>
         <source>The model may read the files of the project %1</source>
         <translation type="unfinished">Модель сможет читать файлы проекта %1</translation>
     </message>
@@ -2606,7 +2674,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+55"/>
         <location line="+668"/>
         <location filename="../smeditor_window_arch.cpp" line="+136"/>
-        <location filename="../smeditor_window_assistant.cpp" line="+464"/>
+        <location filename="../smeditor_window_assistant.cpp" line="+476"/>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
@@ -3029,12 +3097,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+261"/>
+        <location line="+274"/>
         <source>Run</source>
         <translation>Запустить</translation>
     </message>
     <message>
-        <location line="-259"/>
+        <location line="-272"/>
         <source>Pause</source>
         <translation>Пауза</translation>
     </message>
@@ -3073,7 +3141,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+1414"/>
         <location line="+239"/>
         <location line="+911"/>
-        <location line="+3260"/>
+        <location line="+3270"/>
         <location filename="../smeditor_window_arch.cpp" line="-246"/>
         <location filename="../smeditor_window_check.cpp" line="+14"/>
         <location filename="../smeditor_window_data.cpp" line="+224"/>
@@ -3087,8 +3155,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-5057"/>
-        <location line="+5058"/>
+        <location line="-5067"/>
+        <location line="+5068"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -3777,10 +3845,10 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Калибровка</translation>
     </message>
     <message>
-        <location filename="../smeditor_window_assistant.cpp" line="-305"/>
-        <location line="+85"/>
+        <location filename="../smeditor_window_assistant.cpp" line="-306"/>
+        <location line="+86"/>
         <location line="+19"/>
-        <location line="+844"/>
+        <location line="+974"/>
         <location line="+36"/>
         <location line="+79"/>
         <location line="+21"/>
@@ -3788,7 +3856,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Ассистент</translation>
     </message>
     <message>
-        <location line="-999"/>
+        <location line="-1129"/>
         <source>Open this address in the browser?
 %1</source>
         <translation type="unfinished">Открыть этот адрес в браузере?
@@ -3901,13 +3969,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+353"/>
+        <location line="+367"/>
         <location line="+21"/>
         <source>the last message is not answered yet</source>
         <translation type="unfinished">на последнее сообщение ещё нет ответа</translation>
     </message>
     <message>
-        <location line="-340"/>
+        <location line="-354"/>
         <source>%1 is not in the dialog</source>
         <translation type="unfinished">%1 нет в диалоге</translation>
     </message>
@@ -3917,7 +3985,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">вкладка %1 закрыта</translation>
     </message>
     <message>
-        <location line="+283"/>
+        <location line="+297"/>
         <location line="+43"/>
         <source>the active document is in no project</source>
         <translation type="unfinished">активный документ не входит в проект</translation>
@@ -3928,7 +3996,17 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">документы диалога не входят в проект</translation>
     </message>
     <message>
-        <location line="+218"/>
+        <location line="+245"/>
+        <source>there is no run to start</source>
+        <translation type="unfinished">нет запуска, который можно начать</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>the document has a proposed edit: apply or reject it first</source>
+        <translation type="unfinished">у документа есть предложенная правка: сначала примените или отклоните её</translation>
+    </message>
+    <message>
+        <location line="+83"/>
         <source>proposal</source>
         <translation type="unfinished">предложение</translation>
     </message>
@@ -8550,8 +8628,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+10"/>
+        <source>The assistant may use it</source>
+        <translation type="unfinished">Ассистент может использовать</translation>
+    </message>
+    <message>
         <source>The assistant may run it</source>
-        <translation type="unfinished">Ассистент может запускать</translation>
+        <translation type="obsolete">Ассистент может запускать</translation>
     </message>
     <message>
         <location line="+11"/>

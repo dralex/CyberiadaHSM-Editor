@@ -494,6 +494,15 @@ public:
     QList<LlmTool>          assistantPluginTools() const;
     bool                    startAssistantPlugin(const QString& tool, const AssistantItem& item, const QJsonObject& values,
                                                  const std::function<void(bool ok, const QString& text)>& done, QString* error);
+    // the tool of an allowed plugin and the values of a model, checked; its plugin and action on demand
+    bool                    assistantPluginValues(const QString& tool, const QJsonObject& given, PluginValues* values,
+                                                  const PluginEntry** plugin, const PluginAction** chosen, QString* error) const;
+    // the run of a card (EDIT-LLM-39): asked for in the dialog of the plugin, in batch with these values;
+    // false without an error when the user cancelled it
+    bool                    runAssistantCard(int message, int call, const PluginValues* batch, QString* error);
+    PluginRunner*           assistantCardRun(int run) const { return m_assistantCards.key(run, nullptr); }
+    // the outcome for the model; false with the reason of a failure
+    bool                    assistantOutcome(PluginRunner* run, QString* text) const;
     void                    stopAssistantPlugins();
     void                    endAssistantPlugin(PluginRunner* run);
     // PLUGINS (docs/PLUGINS.md): start an action on the document, the active one by
@@ -669,6 +678,10 @@ private:
     EditorDocument*         openPluginDocuments(PluginResult* r);
     // Models... of the dialog: the Preferences, then the profiles read again (EDIT-LLM-21)
     void                    connectModels(PluginParameterDialog* dialog, const QString& pluginId);
+    // on the active document, after the dialog of the plugin when it needs one; the values given, those of
+    // a model, go over the stored ones and always show it, except with ask false; null without an error: cancelled
+    PluginRunner*           startPluginByUser(const QString& pluginId, const QString& actionId, const PluginValues* given,
+                                              bool ask, QString* error);
     // the documents of a run (EDIT-PLUG-70): the one of the action, unless others are chosen
     PluginContextChoice     pluginChoice(EditorDocument* doc) const;
     // the box of the plugin dialog
@@ -744,6 +757,7 @@ private slots:
 public slots:
     // a click on a plugin action: the dialog when needed, then the run
     void                    slotPluginTriggered(const QString& pluginId, const QString& actionId);
+    void                    slotAssistantCard(const QString& action, int message, int call);
     void                    slotPluginSettings(const QString& pluginId);
     void                    slotPluginManager();
     // a finding was clicked: select and centre its element (EDIT-PLUG-15)
@@ -985,6 +999,8 @@ private:
     QScopedPointer<PluginContextChoice> m_pluginChoice;
     // the runs of the assistant and what is told their end
     QMap<PluginRunner*, std::function<void(bool ok, const QString& text)>> m_assistantRuns;
+    // the runs of the cards, by the numbers of the loop (EDIT-LLM-38)
+    QMap<PluginRunner*, int> m_assistantCards;
     bool                    m_pluginTools = false;
     bool                    m_toolRun = false;       // while one is started
     AssistantLoop*          m_assistant = nullptr;

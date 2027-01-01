@@ -1,0 +1,42 @@
+{
+  "api": 1,
+  "id": "cards",
+  "name": "Cards",
+  "version": "0.1.0",
+  "description": "runs a model prepares and the user starts",
+  "parameters": [
+    { "id": "events", "label": "Events", "type": "string", "required": true },
+    { "id": "where", "label": "Folder", "type": "dir", "default": "${document_dir}", "create": false },
+    { "id": "server", "label": "Server", "type": "string" }
+  ],
+  "llm": { "url": "server" },
+  "actions": [
+    {
+      "id": "simulate",
+      "label": "Simulate...",
+      "result": "log",
+      "hand_over": "Runs the program of a diagram with the events.",
+      "parameters": ["events", "where", "server"],
+      "argv": ["${plugin_dir}/../../bin/plugin-helper", "print", "events: ${param:events}"]
+    },
+    {
+      "id": "broken",
+      "label": "Broken",
+      "result": "log",
+      "hand_over": "Always fails.",
+      "parameters": [],
+      "argv": ["${plugin_dir}/../../bin/plugin-helper", "eprint", "no board", "--", "exit", "2"]
+    }
+  ],
+  "session": {
+    "version": 1,
+    "actions": [
+      {
+        "id": "agent",
+        "label": "Run the agent",
+        "hand_over": "A task for the agent of the diagram.",
+        "argv": ["${plugin_dir}/../../bin/plugin-helper", "session", "${plugin_dir}/../../session/asker/asker.txt"]
+      }
+    ]
+  }
+}

@@ -109,6 +109,8 @@ public:
     virtual bool startPlugin(const QString&, const AssistantItem&, const QJsonObject&,
                              const std::function<void(bool ok, const QString& text)>&, QString* error) { return none(error); }
     virtual void stopPlugins() {}
+    // the values of a run handed over (EDIT-LLM-39): the user may correct them before it starts
+    virtual bool checkPlugin(const QString&, const QJsonObject&, QString* error) { return none(error); }
     // of the project whose CYBERIADA.md is in the folder: nothing else of the disk is in its scope
     virtual QList<AssistantFile> files(const QString&) { return QList<AssistantFile>(); }
 
@@ -143,6 +145,8 @@ public:
     static QString serverInstructions(bool edits, bool project);
     // of the tool edit, for its description there
     static QString operations();
+    // for the answer to the question of a plugin (EDIT-LLM-41)
+    static QString answerRequest(const QString& language);
     // how to write a call for a server without tools
     static QString toolNote(const QString& language);
     static QString summaryRequest(const QString& language);

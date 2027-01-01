@@ -104,6 +104,7 @@ public:
     explicit PluginSession(PluginRunner* runner);
 
     Phase       phase() const { return currentPhase; }
+    bool        stoppedFlag = false;
     const Model& model() const { return sessionModel; }
     const State& state() const { return currentState; }
     // the state messages received so far: a batch step waits for the next one
@@ -111,6 +112,8 @@ public:
     const QList<HistoryRow>& history() const { return rows; }
     const QList<Question>& questions() const { return open; }
     const QList<PluginDiagnostic>& diagnostics() const { return findings; }
+    // by stop(), not by its own end
+    bool        isStopped() const { return stoppedFlag; }
     bool        hasDiagnostics() const { return findingsReceived; }
     QString     lastUnit() const;
     // the speed of the last Run, else the first one offered

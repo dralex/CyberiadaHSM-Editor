@@ -639,6 +639,7 @@ void PluginSession::stop()
     if (currentPhase == phaseStopping || currentPhase == phaseEnded) return;
     initTimer.stop();
     currentPhase = phaseStopping;
+    stoppedFlag = true;
     // every open question is cancelled first (EDIT-PLUG-43)
     QJsonObject cancel;
     cancel.insert("action", ASK_CANCEL);

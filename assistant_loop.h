@@ -82,6 +82,13 @@ public:
     bool                   applyEdit(int message, int call, QString* error);
     void                   rejectEdit(int message, int call);
     bool                   previewEdit(int message, int call, AssistantDocument* document, DocumentEdit* edit, QString* error);
+    // the cards of the runs handed over (EDIT-LLM-38..40): the number of the run started, 0 with the reason;
+    // its end and its question come by the number, those of a dialog left meanwhile are dropped
+    int                    startCard(int message, int call, QString* error);
+    void                   endCard(int run, bool ok, const QString& text);
+    void                   setQuestion(int run, const QString& question);
+    // the answer to the question of a plugin: answerCame() tells it, the dialog stays as it is (EDIT-LLM-41)
+    bool                   proposeAnswer(const QString& question, QString* error);
     // the documents were edited: the open proposals may be outdated
     void                   refreshEdits();
 
@@ -105,6 +112,7 @@ signals:
     void                   finished();
     // each answer of the server, for the use of the model (EDIT-LLM-30)
     void                   replyCame(const LlmReply& reply);
+    void                   answerCame(const QString& text, const QString& error);
 
 private:
     QString                languageFor(const QString& message) const;
@@ -116,12 +124,16 @@ private:
     void                   runCalls(int first);
     void                   endCall(int call, bool ok, const QString& text);
     void                   keepLog(AssistantMessage* message);
+    void                   count(const LlmReply& reply);
+    AssistantCall*         card(int run);
 
     AssistantSource*       m_source;
     AssistantDialog        m_dialog;
     LlmClient              m_client;
     AssistantTools         m_tools;
     bool                   m_running = false;
+    bool                   m_answering = false; // the request is of proposeAnswer()
+    int                    m_lastRun = 0;
     bool                   m_waiting = false;   // a plugin runs
     bool                   m_stopped = false;   // while it ran
     int                    m_rounds = 0;        // the requests of the message

@@ -24,8 +24,10 @@
 #include <QtTest>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDialogButtonBox>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPlainTextEdit>
@@ -41,7 +43,9 @@
 #include "document_operations.h"
 #include "element_library.h"
 #include "llm_profiles.h"
+#include "dialogs/assistant_answer_dialog.h"
 #include "dialogs/plugin_context_box.h"
+#include "dialogs/plugin_parameter_dialog.h"
 #include "platform_catalog.h"
 #include "plugin_dock.h"
 #include "plugin_registry.h"
@@ -52,6 +56,7 @@
 #include "text_diff_document.h"
 #include "text_document.h"
 
+#define DIALOG_DELAY_MS 200
 #define WAIT_MS 10000
 
 struct Field {
@@ -104,6 +109,8 @@ private slots:
 	void test_picture_places();
 	void test_context_box();
 	void test_plugin_edits();
+	void test_card();
+	void test_card_questions();
 
 private:
 	// the edits of one answer, then "done"
@@ -1163,6 +1170,127 @@ void TestAssistantEdits::test_plugin_edits()
 	QVERIFY(lift->model()->rootDocument()->encode_text().find("state New") != std::string::npos);
 	QCOMPARE(lift->model()->undoStack()->undoText(), QString("Assistant: new-state"));
 	PluginRegistry::instance().setSearchPath(QStringList());
+}
+
+static QJsonObject cardCall(const QString& action, const QString& events = QString())
+{
+	QJsonObject a, o;
+	a.insert("document", "lift.graphml");
+	if (!events.isEmpty()) a.insert("events", events);
+	o.insert("name", "cards-" + action);
+	o.insert("arguments", a);
+	return o;
+}
+
+// the plugins of the cards, allowed for the assistant
+static void allowCards(bool on)
+{
+	PluginRegistry::instance().setSearchPath(on ? QStringList() << PLUGIN_TEST_DIR "/cards" : QStringList());
+	PluginRegistry::instance().scan();
+	SettingsManager::instance().setPluginTools("cards", on);
+}
+
+// the run of a card is started by the user in the dialog of the plugin, its outcome waits for the next
+// message (EDIT-LLM-38..40)
+void TestAssistantEdits::test_card()
+{
+	allowCards(true);
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(window.openDocument("diagrams/lift.graphml"));
+	profile(QJsonArray() << answer(QJsonArray() << edit("lift.graphml", revision(window),
+		QJsonArray() << op("new-state", Fields() << Field("name", "New"))) << cardCall("simulate", "CALL")) << "ok" << "fine");
+	window.showAssistant();
+	QString error;
+	// a proposal of the document is decided on first
+	ask(window, "try it");
+	const auto card = [&window]() { return window.assistant()->dialog().messages.at(1).calls.at(1); };
+	QCOMPARE(card().state, AssistantCall::Offered);
+	QVERIFY(card().sentText().contains("has not run yet"));
+	QVERIFY(shown(window).contains("[Run...]"));
+	QVERIFY(shown(window).contains("events: CALL") && !shown(window).contains("has not run yet"));
+	QVERIFY(!window.runAssistantCard(1, 1, nullptr, &error) && error.contains("proposed edit"));
+	window.assistant()->rejectEdit(1, 0);
+
+	// Cancel leaves the card, the values of the model are in the dialog
+	QString events;
+	const auto press = [&events](QDialogButtonBox::StandardButton button) {
+		QTimer::singleShot(DIALOG_DELAY_MS, qApp, [&events, button]() {
+			PluginParameterDialog* d = qobject_cast<PluginParameterDialog*>(QApplication::activeModalWidget());
+			if (!d) return;
+			events = d->values().value("events");
+			if (button == QDialogButtonBox::Ok) d->accept();
+			else d->reject();
+		});
+	};
+	press(QDialogButtonBox::Cancel);
+	follow(window, "run/1/1");
+	QCOMPARE(events, QString("CALL"));
+	QCOMPARE(card().state, AssistantCall::Offered);
+	const int requests = window.assistant()->dialog().requests;
+	press(QDialogButtonBox::Ok);
+	follow(window, "run/1/1");
+	QTRY_COMPARE_WITH_TIMEOUT(card().state, AssistantCall::Done, WAIT_MS);
+	QVERIFY2(card().text.contains("events: CALL"), qPrintable(card().text));
+	// nothing is sent by itself
+	QCOMPARE(window.assistant()->dialog().requests, requests);
+	const LlmRequest next = window.assistant()->nextRequest("and?", &error);
+	QString told;
+	for (const LlmMessage& m: next.messages) told += m.text;
+	QVERIFY(told.contains("The user ran it."));
+
+	// not followed to its end: the dialog was closed meanwhile
+	AssistantDialog open = window.assistant()->dialog(), kept;
+	open.messages[1].calls[1].state = AssistantCall::Started;
+	QVERIFY(AssistantDialog::fromJson(open.toJson(), &kept));
+	QCOMPARE(kept.messages.at(1).calls.at(1).state, AssistantCall::Failed);
+	QVERIFY(kept.messages.at(1).calls.at(1).canStart());
+	// in Ask there is no run
+	window.assistant()->setMode(AssistantDialog::Ask);
+	for (const LlmTool& t: window.assistant()->nextRequest("x", &error).tools) QVERIFY(!t.handedOver);
+	allowCards(false);
+}
+
+// a question of an agent is on its card; the model proposes, the user sends; Stop ends the run
+// (EDIT-LLM-40/41)
+void TestAssistantEdits::test_card_questions()
+{
+	allowCards(true);
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(window.openDocument("diagrams/lift.graphml"));
+	profile(QJsonArray() << answer(QJsonArray() << cardCall("agent")) << "ready" << "No" << "maybe");
+	window.showAssistant();
+	ask(window, "the agent, please");
+	const auto card = [&window]() { return window.assistant()->dialog().messages.at(1).calls.at(0); };
+	const PluginValues none;
+	QString error;
+	QVERIFY2(window.runAssistantCard(1, 0, &none, &error), qPrintable(error));
+	QTRY_COMPARE_WITH_TIMEOUT(card().question, QString("Open the doors?"), WAIT_MS);
+	QVERIFY(shown(window).contains("asks") && shown(window).contains("[Answer...]"));
+	const int messages = window.assistant()->dialog().messages.size();
+	{
+		AssistantAnswerDialog dialog(window.assistant(), "Cards", card().question, QStringList() << "yes" << "no");
+		QCOMPARE(dialog.answer(), QString("yes"));
+		QPushButton* propose = dialog.findChild<QPushButton*>("answerPropose");
+		QVERIFY(propose->isEnabled());
+		propose->click();
+		QTRY_COMPARE_WITH_TIMEOUT(dialog.answer(), QString("no"), WAIT_MS);
+		// none of the choices: told, the choice stays
+		QTRY_VERIFY_WITH_TIMEOUT(propose->isEnabled(), WAIT_MS);
+		propose->click();
+		QLabel* note = dialog.findChild<QLabel*>("answerNote");
+		QTRY_VERIFY_WITH_TIMEOUT(note->text().contains("maybe"), WAIT_MS);
+		QCOMPARE(dialog.answer(), QString("no"));
+	}
+	QCOMPARE(window.assistant()->dialog().messages.size(), messages);
+	// the card is as it was: only the user answers
+	QCOMPARE(card().question, QString("Open the doors?"));
+	follow(window, "stop/1/0");
+	QTRY_COMPARE_WITH_TIMEOUT(card().state, AssistantCall::Done, WAIT_MS);
+	QVERIFY2(card().text.contains("Stopped by the user"), qPrintable(card().text));
+	QVERIFY(card().question.isEmpty());
+	allowCards(false);
 }
 
 #include "l4_runner.h"

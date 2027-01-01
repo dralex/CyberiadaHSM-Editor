@@ -59,7 +59,9 @@ struct AssistantCall {
         // a plugin that has not ended (EDIT-PLUG-72)
         Running,
         // an edit of a draft that a later one goes on from (EDIT-LLM-31)
-        Joined
+        Joined,
+        // a run handed over (EDIT-LLM-38): it waits for the user, or the user started it
+        Offered, Started
     };
 
     QString    id;
@@ -78,11 +80,16 @@ struct AssistantCall {
     bool       whole = false;    // it laid out the whole diagram
     int        problems = 0;     // the findings of Check the draft has and the document has not
     bool       outdated = false; // a proposal, by the document as it is now
+    bool       card = false;     // a run handed over, in any state
+    int        run = 0;          // of a started card, its number; not kept
+    QString    question;         // the open one of its session; not kept
 
     static QString stateName(State state);
     // it changes a document or makes one: a proposal in Review
     bool       isEdit() const { return name == ASSISTANT_TOOL_EDIT || name == ASSISTANT_TOOL_CREATE; }
     bool       isOpen() const { return state == Proposed && !outdated; }
+    // one that failed may be started again
+    bool       canStart() const { return card && (state == Offered || state == Failed); }
     // the answer exactly as it is sent
     QString    sentText() const;
 };
@@ -171,7 +178,9 @@ public:
     const AssistantBlock&         shownBlock(int message, int block) const;
 
     // the last proposal the user may apply; false without one
-    bool                          openCall(int* message, int* call) const;
+    bool                          openCall(int* message, int* call, AssistantCall::State state = AssistantCall::Proposed) const;
+    // the request of an answer to the question of a plugin: the dialog goes before it (EDIT-LLM-41)
+    LlmRequest                    answerRequest(const QString& question) const;
 
     // the files go by their paths from the base when they are in it, else and without one by the whole paths
     QJsonObject                   toJson(const QString& base = QString()) const;

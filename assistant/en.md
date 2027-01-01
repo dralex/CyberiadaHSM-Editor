@@ -231,3 +231,10 @@ of the dialog, as short lists:
 
 Keep the names of the elements, the files and the numbers exact. Leave out greetings, repetitions and the
 texts of the documents: they are sent separately. Write the summary only.
+
+# Answer to a plugin
+<!-- answer -->
+
+A plugin the user runs asks the question below. Propose the answer the user would give, from the dialog and the documents.
+Write the text of the answer only, in one line, and one of the choices word for word when there are any. Call no tool. When
+nothing in the dialog tells the answer, write a short one that asks for the safest course.

@@ -33,6 +33,11 @@
 #include "assistant_loop.h"
 #include "notice_bar.h"
 
+// of a card, in its links and in cardRequested()
+#define ASSISTANT_CARD_RUN    "run"
+#define ASSISTANT_CARD_STOP   "stop"
+#define ASSISTANT_CARD_ANSWER "answer"
+
 class ElidedLabel;
 class QComboBox;
 class QLabel;
@@ -80,6 +85,8 @@ signals:
     void                  diffRequested(int message, int call);
     void                  applyRequested(int message, int call);
     void                  rejectRequested(int message, int call);
+    // of a card (EDIT-LLM-38): run, stop or answer
+    void                  cardRequested(const QString& action, int message, int call);
     // a link of an answer
     void                  linkActivated(const QUrl& url);
 
@@ -179,6 +186,7 @@ signals:
     void                  diffRequested(int message, int call);
     void                  applyRequested(int message, int call);
     void                  rejectRequested(int message, int call);
+    void                  cardRequested(const QString& action, int message, int call);
     void                  extendRequested();
     void                  modelsRequested();
     void                  profileChosen(const QString& name);

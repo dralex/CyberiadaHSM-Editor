@@ -300,6 +300,7 @@ add_library(CyberiadaEditorCore STATIC
   text_scheme.h text_scheme.cpp
   meta_choice_menu.h meta_choice_menu.cpp
   dialogs/stateactiondialog.h dialogs/stateactiondialog.cpp
+  dialogs/assistant_answer_dialog.h dialogs/assistant_answer_dialog.cpp
   dialogs/multilinetextdialog.h dialogs/multilinetextdialog.cpp
   dialogs/fragmentdialog.h dialogs/fragmentdialog.cpp
   dialogs/about_dialog.h dialogs/about_dialog.cpp

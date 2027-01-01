@@ -1,6 +1,6 @@
 # The Plugin Interface
 
-**Document version:** 0.31 (2027-01-01), `CYBERIADA_PRO_USAGE`; 0.30 (2027-01-01), `tool`; 0.29 (2027-01-01), the context of an action implemented, `edits` of a session and the session protocol 3; 0.28 (2026-12-31), `context_size` in the `llm` block of `request.json`; 0.27 (2026-12-31), the model profiles and `llm` implemented, `--llm-profile`; 0.26 (2026-12-31), the model and the context specified, not implemented; 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
+**Document version:** 0.32 (2027-01-01), `hand_over`; 0.31 (2027-01-01), `CYBERIADA_PRO_USAGE`; 0.30 (2027-01-01), `tool`; 0.29 (2027-01-01), the context of an action implemented, `edits` of a session and the session protocol 3; 0.28 (2026-12-31), `context_size` in the `llm` block of `request.json`; 0.27 (2026-12-31), the model profiles and `llm` implemented, `--llm-profile`; 0.26 (2026-12-31), the model and the context specified, not implemented; 0.25 (2026-12-20), the constants of the data written into a program before an action of a plugin with `platforms`, `names` of a platform read; 0.24 (2026-12-18), the plugin toolbar in the row under the main one; 0.23 (2026-12-17), Settings... with a required value left empty; 0.22 (2026-12-17), `record` and the session protocol 2 implemented, `outcome` of `history` optional; 0.21 (2026-12-17), `record` of a session action; 0.20 (2026-12-16), `platforms`; 0.19 (2026-12-13), plugin contract `api` 1,
 session protocol 2 (`line`); 0.18 (2026-12-12), session protocol 1. In
 Russian: `PLUGIN-API-ru.md`.
 
@@ -110,7 +110,6 @@ output" tab of the plugin dock.
 | `session` | no | the session actions (see Sessions); an editor before the sessions ignores it |
 | `languages` | no | the language files the plugin brings (see Languages) |
 | `llm` | no | the parameters a model profile of the editor fills (see The model and the context) |
-| `tool` | — | what the action does, told to a language model: the assistant may run the action once the user allows it in the Plugin Manager. Results `log` and `diagnostics` only, without `save`, `cwd` and `meta`; the model gives the parameters by their `label` and `description`, but not those of the types `secret`, `file` and `dir` |
 | `platforms` | no | the folders of platform descriptions the plugin brings (see Platforms) |
 
 An action:
@@ -137,6 +136,8 @@ An action:
 | `requires` | none | what the action needs besides the plugin's `requires` (see Conditions) |
 | `when` | none | the document conditions of the action (see Conditions) |
 | `reason` | none | the tooltip when a `when` token fails |
+| `tool` | — | what the action does, told to a language model: the assistant may run the action once the user allows it in the Plugin Manager. Results `log` and `diagnostics` only, without `save`, `cwd` and `meta`; the model gives the parameters by their `label` and `description`, but not those of the types `secret`, `file` and `dir` |
+| `hand_over` | none | what the action does, told to a language model that may only prepare it: the assistant makes a card with the values, the user starts the run, the outcome goes back to the dialog. Any result; for a session action too. Not together with `tool` |
 | `modes` | `["hsm", "fa"]` | the modes of the tabs the action works in (see Modes) |
 
 ## How the editor shows a plugin

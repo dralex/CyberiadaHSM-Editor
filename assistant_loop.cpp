@@ -33,6 +33,7 @@ AssistantLoop::AssistantLoop(AssistantSource* source, QObject* parent):
     QObject(parent), m_source(source), m_tools(source), m_defaultLanguage("en")
 {
     connect(&m_client, &LlmClient::textReceived, this, [this](const QString& text) {
+        if (m_answering) return;
         m_dialog.messages.last().text += text;
         emit textAdded(text);
     });
@@ -220,6 +221,70 @@ static AssistantCall* proposal(AssistantDialog* dialog, int message, int call)
     return call >= 0 && call < calls.size() && calls.at(call).state == AssistantCall::Proposed ? &calls[call] : nullptr;
 }
 
+static AssistantCall* startable(AssistantDialog* dialog, int message, int call)
+{
+    if (message < 0 || message >= dialog->messages.size()) return nullptr;
+    QList<AssistantCall>& calls = dialog->messages[message].calls;
+    return call >= 0 && call < calls.size() && calls.at(call).canStart() ? &calls[call] : nullptr;
+}
+
+int AssistantLoop::startCard(int message, int call, QString* error)
+{
+    AssistantCall* c = isRunning() ? nullptr : startable(&m_dialog, message, call);
+    if (!c) {
+        *error = tr("there is no run to start");
+        return 0;
+    }
+    c->state = AssistantCall::Started;
+    c->text.clear();
+    c->run = ++m_lastRun;
+    const int run = c->run;
+    emit changed();
+    return run;
+}
+
+AssistantCall* AssistantLoop::card(int run)
+{
+    for (AssistantMessage& m: m_dialog.messages) {
+        for (AssistantCall& c: m.calls) {
+            if (c.run == run && c.state == AssistantCall::Started) return &c;
+        }
+    }
+    return nullptr;
+}
+
+void AssistantLoop::endCard(int run, bool ok, const QString& text)
+{
+    AssistantCall* c = card(run);
+    if (!c) return;
+    c->state = ok ? AssistantCall::Done : AssistantCall::Failed;
+    c->text = text;
+    c->question.clear();
+    emit changed();
+}
+
+void AssistantLoop::setQuestion(int run, const QString& question)
+{
+    AssistantCall* c = card(run);
+    if (!c || c->question == question) return;
+    c->question = question;
+    emit changed();
+}
+
+bool AssistantLoop::proposeAnswer(const QString& question, QString* error)
+{
+    if (isRunning()) {
+        *error = tr("the last message is not answered yet");
+        return false;
+    }
+    m_dialog.setTools(m_source);
+    m_running = true;
+    m_answering = true;
+    m_client.send(m_dialog.answerRequest(question));
+    emit changed();
+    return true;
+}
+
 bool AssistantLoop::applyEdit(int message, int call, QString* error)
 {
     AssistantCall* c = isRunning() ? nullptr : proposal(&m_dialog, message, call);
@@ -238,6 +303,7 @@ bool AssistantLoop::applyEdit(int message, int call, QString* error)
 void AssistantLoop::rejectEdit(int message, int call)
 {
     AssistantCall* c = isRunning() ? nullptr : proposal(&m_dialog, message, call);
+    if (!c && !isRunning()) c = startable(&m_dialog, message, call);
     if (!c) return;
     c->state = AssistantCall::Rejected;
     emit changed();
@@ -315,18 +381,33 @@ void AssistantLoop::keepLog(AssistantMessage* message)
     }
 }
 
-void AssistantLoop::replied(const LlmReply& reply)
+void AssistantLoop::count(const LlmReply& reply)
 {
-    AssistantMessage& last = m_dialog.messages.last();
-    last.error = reply.error;
-    last.stopped = reply.state == LlmReply::Stopped;
-    last.truncated = reply.truncated;
-    keepLog(&last);
     if (reply.isUncounted()) m_dialog.uncounted++;
     emit replyCame(reply);
     m_dialog.requests += reply.requests;
     m_dialog.inputTokens += reply.inputTokens;
     m_dialog.outputTokens += reply.outputTokens;
+}
+
+void AssistantLoop::replied(const LlmReply& reply)
+{
+    if (m_answering) {
+        m_answering = false;
+        count(reply);
+        QString error = reply.error;
+        if (reply.state == LlmReply::Stopped) error = tr("stopped");
+        else if (error.isEmpty() && reply.text.trimmed().isEmpty()) error = tr("the model proposed no answer");
+        end();
+        emit answerCame(error.isEmpty() ? reply.text.trimmed() : QString(), error);
+        return;
+    }
+    AssistantMessage& last = m_dialog.messages.last();
+    last.error = reply.error;
+    last.stopped = reply.state == LlmReply::Stopped;
+    last.truncated = reply.truncated;
+    keepLog(&last);
+    count(reply);
     if (reply.tooLong) m_refusedBySize = true;
     if (last.kind == AssistantMessage::Answer && !reply.calls.isEmpty()) {
         // without the calls a server without tools has in it

@@ -1,6 +1,6 @@
 # The Editor and the Plugins — Strategy
 
-**Document version:** 0.1 (2027-01-01), the three kinds of work, the border, the destiny of HSM Maker
+**Document version:** 0.2 (2027-01-01), `hand_over`; 0.1 (2027-01-01), the three kinds of work, the border, the destiny of HSM Maker
 
 What belongs to the editor, what to a plugin, and why. How the plugins work is in `PLUGINS.md`, the assistant in
 `ASSISTANT.md`, the documents of a project in `PROJECT.md`. This document decides only where a new function goes.
@@ -111,7 +111,7 @@ The kind decides it, not the name of the plugin, so a plugin never seen before i
 | | |
 |---|---|
 | HSM Maker | its drawing is in the editor (`ASSISTANT.md`, The diagrams drawn); its plugin is out of the packages, as the one of git. The command line program stays |
-| the descriptor | an action tells its kind, from what and into what, in place of a role. To be specified; the actions of now stay valid |
+| the descriptor | `tool` is a translation the assistant runs, `hand_over` a process or an activity the user starts (`EDIT-PLUG-74`). From what and into what is to be specified; the actions of now stay valid |
 | the menus | may follow the kinds and the routes instead of the names of the plugins. To be discussed |
 | several plugins for one route | the platform of the document chooses; else the user, once. Where the choice is kept is open |
 

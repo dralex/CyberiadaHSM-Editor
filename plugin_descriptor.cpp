@@ -51,7 +51,7 @@ const QStringList parameterFields = {
 const QStringList actionFields = {
     "id", "label", "description", "icon", "result", "argv", "exit_ok", "timeout",
     "parameters", "outdir", "load", "save", "cwd", "toolbar", "meta", "requires", "when",
-    "reason", "modes", "llm", "context", "tool"
+    "reason", "modes", "llm", "context", "tool", "hand_over"
 };
 const QStringList loadFields = { "strict", "reconstruct" };
 const QStringList sessionFields = { "version", "actions" };
@@ -59,7 +59,7 @@ const QStringList sessionFields = { "version", "actions" };
 const QStringList sessionActionFields = {
     "id", "label", "description", "icon", "result", "argv", "exit_ok",
     "parameters", "outdir", "save", "cwd", "toolbar", "meta", "replaces", "requires", "when",
-    "reason", "modes", "record", "llm", "context", "edits"
+    "reason", "modes", "record", "llm", "context", "edits", "hand_over"
 };
 const QStringList requirementFields = { "programs", "env", "plugins" };
 
@@ -410,6 +410,10 @@ bool parseAction(const QJsonValue& value, int index, bool session, PluginAction*
     }
     if (a->exitOk.isEmpty()) a->exitOk.append(0);
     if (!session && !readString(o, "tool", where, &a->tool, error)) return false;
+    if (!readString(o, "hand_over", where, &a->handOver, error)) return false;
+    if (!a->tool.isEmpty() && !a->handOver.isEmpty()) {
+        return fail(error, QString("the action '%1' has both tool and hand_over").arg(a->id));
+    }
 
     if (session) {
         a->timeout = 0;

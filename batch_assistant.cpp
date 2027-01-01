@@ -28,6 +28,8 @@
 
 #include "assistant_loop.h"
 #include "batch_assistant.h"
+#include "plugin_runner.h"
+#include "plugin_session.h"
 #include "smeditor_window.h"
 
 bool isAssistantVerb(const QString& cmd)
@@ -45,6 +47,20 @@ static bool waitForAnswer(AssistantLoop* loop, QString* error)
 	}
 	*error = loop->dialog().messages.last().error;
 	return error->isEmpty();
+}
+
+// the end of a run handed over or its next question (EDIT-LLM-42)
+static void waitForCard(AssistantLoop* loop, int message, int call)
+{
+	const auto waits = [loop, message, call]() {
+		const AssistantCall& c = loop->dialog().messages.at(message).calls.at(call);
+		return c.state == AssistantCall::Started && c.question.isEmpty();
+	};
+	QEventLoop events;
+	QObject::connect(loop, &AssistantLoop::changed, &events, [&events, waits]() {
+		if (!waits()) events.quit();
+	});
+	if (waits()) events.exec();
 }
 
 bool runAssistantVerb(CyberiadaSMEditorWindow* win, const QString& line, QString* error)
@@ -89,6 +105,36 @@ bool runAssistantVerb(CyberiadaSMEditorWindow* win, const QString& line, QString
 		win->allowPluginTools(args.first() == "on");
 		return true;
 	}
+	if (verb == "run") {
+		PluginValues values;
+		for (const QString& arg: args) {
+			if (arg.indexOf('=') < 1) {
+				*error = "assistant run takes parameter=value...";
+				return false;
+			}
+			values.insert(arg.section('=', 0, 0), arg.section('=', 1));
+		}
+		int message = 0, call = 0;
+		if (!loop->dialog().openCall(&message, &call, AssistantCall::Offered)) {
+			*error = "there is no run to start";
+			return false;
+		}
+		if (!win->runAssistantCard(message, call, &values, error)) return false;
+		waitForCard(loop, message, call);
+		return true;
+	}
+	if (verb == "answer") {
+		int message = 0, call = 0;
+		const bool asks = loop->dialog().openCall(&message, &call, AssistantCall::Started) &&
+			!loop->dialog().messages.at(message).calls.at(call).question.isEmpty();
+		PluginRunner* run = asks ? win->assistantCardRun(loop->dialog().messages.at(message).calls.at(call).run) : nullptr;
+		if (!run || !run->session()->answer(line.trimmed().section(QRegularExpression("\\s+"), 2))) {
+			*error = "there is no question to answer so";
+			return false;
+		}
+		waitForCard(loop, message, call);
+		return true;
+	}
 	if (verb == "extend" || verb == "apply" || verb == "reject") {
 		if (!args.isEmpty()) {
 			*error = QString("assistant %1 takes no argument").arg(verb);
@@ -96,7 +142,9 @@ bool runAssistantVerb(CyberiadaSMEditorWindow* win, const QString& line, QString
 		}
 		if (verb == "extend") return win->extendAssistant(error);
 		int message = 0, call = 0;
-		if (!loop->dialog().openCall(&message, &call)) {
+		const bool open = loop->dialog().openCall(&message, &call) ||
+			(verb == "reject" && loop->dialog().openCall(&message, &call, AssistantCall::Offered));
+		if (!open) {
 			*error = "there is no proposal";
 			return false;
 		}
@@ -105,7 +153,7 @@ bool runAssistantVerb(CyberiadaSMEditorWindow* win, const QString& line, QString
 		return true;
 	}
 	if (verb != "ask" && verb != "summarize") {
-		*error = "assistant needs new, ask, mode, plugins, apply, reject, add, remove, extend or summarize";
+		*error = "assistant needs new, ask, mode, plugins, apply, reject, run, answer, add, remove, extend or summarize";
 		return false;
 	}
 	if (!win->updateAssistantProfile()) {

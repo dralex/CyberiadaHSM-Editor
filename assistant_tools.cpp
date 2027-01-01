@@ -281,7 +281,11 @@ void AssistantTools::run(AssistantDialog* dialog, AssistantCall* call,
     const QList<LlmTool> list = tools(dialog->mode, !dialog->project.isEmpty());
     for (const LlmTool& t: list) offered = offered || t.name == call->name;
     bool plugin = false;
-    for (const LlmTool& t: dialog->pluginTools) plugin = plugin || (done && t.name == call->name);
+    for (const LlmTool& t: dialog->pluginTools) {
+        if (!done || t.name != call->name) continue;
+        plugin = true;
+        call->card = t.handedOver;
+    }
     if (!json.isObject()) {
         call->text = QString("the arguments are not a JSON object: %1").arg(parse.errorString());
         return;
@@ -303,6 +307,7 @@ void AssistantTools::run(AssistantDialog* dialog, AssistantCall* call,
     }
     AssistantItem item;
     if (!find(*dialog, name, &item, &error)) {
+        call->card = false;
         call->text = error;
         return;
     }
@@ -315,6 +320,13 @@ void AssistantTools::run(AssistantDialog* dialog, AssistantCall* call,
         QStringList told;
         for (const QString& key: values.keys()) told << key + "=" + values.value(key).toVariant().toString();
         if (!told.isEmpty()) call->title += ": " + told.join(" ");
+        if (call->card) {
+            // one that cannot be started is no card
+            if (m_source->checkPlugin(call->name, values, &error)) call->state = AssistantCall::Offered;
+            else call->card = false;
+            call->text = error;
+            return;
+        }
         if (m_source->startPlugin(call->name, item, values, done, &error)) call->state = AssistantCall::Running;
         else call->text = error;
         return;

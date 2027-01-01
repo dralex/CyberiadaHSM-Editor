@@ -1,0 +1,15 @@
+# the runs handed over: the card, the values of the user, the outcome with the next message, the
+# questions of an agent, a failure, a refusal; none in Ask (EDIT-LLM-38..42)
+assistant plugins on
+assistant ask try it on a call
+assistant run events=CALL2
+assistant ask and now?
+assistant run
+assistant answer yes
+assistant answer to let people out
+assistant ask once more
+assistant run
+assistant ask forget it
+assistant reject
+assistant mode ask
+assistant ask try it again

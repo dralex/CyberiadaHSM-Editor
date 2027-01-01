@@ -27,6 +27,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLocale>
@@ -70,12 +72,26 @@
 #define ACTION_REJECT     "reject"
 #define ACTION_MODELS     "models"
 
+// the values of a call follow its document in the title
+#define CARD_TITLE_END    ": "
+
 namespace {
 
 QString shortTitle(const QString& title)
 {
     if (title.size() <= TITLE_LIMIT) return title;
     return title.left(TITLE_LIMIT / 2) + QChar(0x2026) + title.right(TITLE_LIMIT / 2 - 1);
+}
+
+// the values of a run the model gave, a parameter a line
+QString cardTask(const AssistantCall& call)
+{
+    const QJsonObject values = QJsonDocument::fromJson(call.arguments.toUtf8()).object();
+    QStringList lines;
+    for (const QString& key: values.keys()) {
+        if (key != "document") lines << key + ": " + values.value(key).toVariant().toString();
+    }
+    return lines.join('\n');
 }
 
 QString titleText(const AssistantBlock& block)
@@ -135,7 +151,7 @@ void AssistantTranscript::setOpen(int message, int block, bool open)
 bool AssistantTranscript::isOpen(int message, int block) const
 {
     const QList<AssistantCall>& calls = m_dialog.messages.at(message).calls;
-    const bool first = block < calls.size() && calls.at(block).isOpen();
+    const bool first = block < calls.size() && (calls.at(block).isOpen() || calls.at(block).canStart() || !calls.at(block).question.isEmpty());
     return first != m_toggled.contains(qMakePair(message, block));
 }
 
@@ -209,7 +225,9 @@ QString AssistantTranscript::callState(const AssistantCall& call)
 {
     switch (call.state) {
     case AssistantCall::Done:     return QString();
-    case AssistantCall::Failed:   return tr("refused");
+    case AssistantCall::Failed:   return call.card ? tr("failed") : tr("refused");
+    case AssistantCall::Offered:  return tr("proposed");
+    case AssistantCall::Started:  return call.question.isEmpty() ? tr("running") : tr("asks");
     case AssistantCall::Proposed: {
         QStringList parts(call.outdated ? tr("outdated") : tr("proposed"));
         if (!call.earlier.isEmpty()) parts << tr("%n edit(s)", nullptr, call.earlier.size() + 1);
@@ -247,6 +265,19 @@ void AssistantTranscript::addCalls(QTextCursor& cursor, int message)
         if (c.state == AssistantCall::Proposed && !m_running) {
             if (c.isOpen()) row.links << qMakePair(tr("[Show Diff]"), ACTION_DIFF + place) << qMakePair(tr("[Apply]"), ACTION_APPLY + place);
             row.links << qMakePair(tr("[Reject]"), ACTION_REJECT + place);
+        }
+        if (c.card) {
+            // for the user: the question or the outcome, else the task; the sent text is for the model
+            row.title = c.name + " " + c.title.section(CARD_TITLE_END, 0, 0);
+            row.text = c.question.isEmpty() ? c.text : c.question;
+            if (row.text.isEmpty()) row.text = cardTask(c);
+            if (c.canStart() && !m_running) {
+                row.links << qMakePair(tr("[Run...]"), ASSISTANT_CARD_RUN + place) << qMakePair(tr("[Reject]"), ACTION_REJECT + place);
+            }
+            if (c.state == AssistantCall::Started) {
+                if (!c.question.isEmpty()) row.links << qMakePair(tr("[Answer...]"), ASSISTANT_CARD_ANSWER + place);
+                row.links << qMakePair(tr("[Stop]"), ASSISTANT_CARD_STOP + place);
+            }
         }
         rows << row;
     }
@@ -413,6 +444,8 @@ void AssistantTranscript::activated(const QUrl& url)
         emit applyRequested(message, parts.value(2).toInt());
     } else if (action == ACTION_REJECT) {
         emit rejectRequested(message, parts.value(2).toInt());
+    } else {
+        emit cardRequested(action, message, parts.value(2).toInt());
     }
 }
 
@@ -584,6 +617,7 @@ AssistantView::AssistantView(AssistantLoop* loop, QWidget* parent):
     connect(m_transcript, &AssistantTranscript::diffRequested, this, &AssistantView::diffRequested, Qt::QueuedConnection);
     connect(m_transcript, &AssistantTranscript::applyRequested, this, &AssistantView::applyRequested, Qt::QueuedConnection);
     connect(m_transcript, &AssistantTranscript::rejectRequested, this, &AssistantView::rejectRequested, Qt::QueuedConnection);
+    connect(m_transcript, &AssistantTranscript::cardRequested, this, &AssistantView::cardRequested, Qt::QueuedConnection);
     connect(m_transcript, &AssistantTranscript::logRequested, this, &AssistantView::logRequested);
     connect(m_transcript, &AssistantTranscript::linkActivated, this, &AssistantView::linkActivated);
     connect(m_loop, &AssistantLoop::changed, this, &AssistantView::updateDialog);

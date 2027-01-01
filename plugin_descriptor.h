@@ -147,6 +147,8 @@ struct PluginAction {
     bool edits = false;
     // what the action tells a model, which may run it then (EDIT-PLUG-72); empty: not a tool
     QString tool;
+    // the same of an action the model only prepares: the user starts it (EDIT-PLUG-74)
+    QString handOver;
     // the conditions of the action (EDIT-PLUG-50..54); reason replaces the reason of a
     // failing when token
     PluginRequirements requirements;

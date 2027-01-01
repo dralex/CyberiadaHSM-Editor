@@ -116,14 +116,14 @@ void PluginManagerDialog::fill()
             row->setText(columnName, tr("Languages"));
             row->setText(columnState, names.join(", "));
         }
-        // the actions the assistant may run once allowed (EDIT-PLUG-72)
+        // the actions the assistant may run or prepare once allowed (EDIT-PLUG-72/74)
         QStringList tools;
         for (const PluginAction& a: e.descriptor.actions) {
-            if (!a.tool.isEmpty()) tools.append(QString(a.label).remove("..."));
+            if (!a.tool.isEmpty() || !a.handOver.isEmpty()) tools.append(QString(a.label).remove("..."));
         }
         if (!tools.isEmpty() && e.usable()) {
             QTreeWidgetItem* row = new QTreeWidgetItem(item);
-            row->setText(columnName, tr("The assistant may run it"));
+            row->setText(columnName, tr("The assistant may use it"));
             row->setText(columnState, tools.join(", "));
             row->setData(columnState, Qt::UserRole, e.descriptor.id);
             row->setFlags(row->flags() | Qt::ItemIsUserCheckable);

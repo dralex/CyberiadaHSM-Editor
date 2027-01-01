@@ -1,6 +1,6 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.17 (2027-01-01), fewer requests (`EDIT-LLM-37`), the comparison with HSM Maker repeated; 0.16 (2027-01-01), the drawing implemented (stage 7): `place`, the marks and the states without a box; 0.15 (2027-01-01), the drawing of the diagrams in detail (stage 7); 0.14 (2027-01-01), the strategy followed: the editor draws the diagrams, the runs are processes and agents; 0.13 (2027-01-01), the runs handed over to the plugins, a design; 0.12 (2027-01-01), the dialogs beside their files, the use of the models; 0.11 (2027-01-01), `create`, a new text document; 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
+**Document version:** 0.18 (2027-01-01), the runs handed over (stage 8); 0.17 (2027-01-01), fewer requests (`EDIT-LLM-37`), the comparison with HSM Maker repeated; 0.16 (2027-01-01), the drawing implemented (stage 7): `place`, the marks and the states without a box; 0.15 (2027-01-01), the drawing of the diagrams in detail (stage 7); 0.14 (2027-01-01), the strategy followed: the editor draws the diagrams, the runs are processes and agents; 0.13 (2027-01-01), the runs handed over to the plugins, a design; 0.12 (2027-01-01), the dialogs beside their files, the use of the models; 0.11 (2027-01-01), `create`, a new text document; 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
 context, the summary; 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
 TLS on Windows; 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified
 
@@ -517,15 +517,15 @@ the plugin for who wants it.
 
 ### The runs handed over
 
-*A design, not implemented: stage 8.* The assistant writes the task of a process or of an agent, the user starts it, the
+Stage 8 (`EDIT-LLM-38..42`, `EDIT-PLUG-74`). The assistant writes the task of a process or of an agent, the user starts it, the
 outcome comes back to the dialog.
 
 ```
  user            assistant                 window                         plugin
   | "try it on the  |                         |                              |
   |  slow motor"    |                         |                              |
-  |---------------->| hand_over(action, doc,  |                              |
-  |                 |   values) ------------->| a card: proposed             |
+  |---------------->| <plugin>-<action>       |                              |
+  |                 |   (document, values) -->| a card: proposed             |
   |<------------------------------------------|                              |
   | Run... ---------------------------------->| the dialog of the plugin,    |
   |  (the values may be corrected)            | filled in; OK -------------->| the process
@@ -536,40 +536,77 @@ outcome comes back to the dialog.
 ```
 
 ```
-|   [-] hsm-to-c: Run a scenario             proposed        |
-|       | lift.graphml, scenarios/slow-motor.txt             |
+|   [-] hsm-to-c-scenario lift.graphml       proposed        |
+|       | main: Lift                                         |
 |       [Run...]  [Reject]                                   |
-|   [-] Cybersphere Agents: Run the agent    asks            |
+|   [-] cybersphere-agents-session dev.graphml   asks        |
 |       | May I change the file main.c?                      |
-|       [ yes                                     ] [Send]   |
-|       [Propose an Answer]                                  |
+|       [Answer...]  [Stop]                                  |
 ```
 
-| State of a card | Buttons |
-|---|---|
-| proposed | Run..., Reject |
-| running | Stop |
-| asks | the field of the answer, Send, Propose an Answer, Stop |
-| done | the outcome: the findings, the new files or data, the report |
-| failed, with the reason | Run..., Reject |
-| rejected | |
+**The descriptor.** A one-shot or a session action with `hand_over`, its description for a model, is handed over: any result, with
+`save`, `cwd` and `meta` too, since the user starts it. `tool` stays for what the model runs by itself; an action has one of
+the two. An editor without it ignores the field. There is no field of the kind: a process and an activity get the same card.
+
+**The card** is the call of the tool, so its state is kept and sent with the dialog as the one of an edit:
+
+| State of a card | Buttons | The model reads |
+|---|---|---|
+| proposed | Run..., Reject | the user has not started it yet |
+| running | Stop | it is running |
+| asks | Answer..., Stop | the same |
+| done | | the outcome: the output or the findings, the files made |
+| failed | Run..., Reject | the reason |
+| rejected | | the user rejected it |
 
 * Only the user starts a run, in Direct too. Nothing is sent to the model when it ends: the outcome goes with the next
-  message. No chain of runs is approved at once.
+  message, in place of the answer of the call. No chain of runs is approved at once.
+* Run... always opens the dialog of the plugin: stored values, those of the model over them. What the model may not give (the
+  files, the folders, the secrets, the parameters of the `llm` block: the server and the model) is the user's. Cancel leaves the card as it is.
 * The plugin gets the values and the document. The dialog itself is not given unless the user adds it in the dialog of the
-  plugin: a task is short, seen and correctable.
-* The model gives the values a tool may get (The plugins as tools); the files, the folders and the secrets are the user's.
-* An agent works by its own diagram: the assistant gives it a part of the aim, not the steps. Its edits are reviewed as now.
-* *Propose an Answer* sends the question to the model with the dialog and puts its answer into the field; the user sends it.
-* *Hand Over...* under an answer asks the model for a card. The tool is not offered in Ask.
+  plugin.
+* The document is the one in the tab when the run starts, so a draft is to be applied first: the card refuses to start
+  while its document has an open proposal.
+* The run is an ordinary one: its output, its session and its marks are in the Plugins dock. Closing the editor or Stop ends it.
+  A card of a dialog opened again whose run is gone is failed, *the run was not followed to its end*.
+* The tools are offered once the user allowed the plugin (*The assistant may run it* becomes *The assistant may use it*), and
+  not in Ask. The MCP server gives none.
 
-An action says that it may be handed over by its kind and a description for the model; the form is specified with the kinds of
-the descriptor (`STRATEGY.md`, What follows).
+**The questions.** A question of a session is on the card as well as in the dock. *Answer...* opens a small dialog: the question, its
+choices or a field, and *Propose an Answer*, which asks the model with the dialog and puts its answer into the field. The user
+sends it. The proposal is a request of its own, not a message of the dialog; its use is counted.
+
+```
++- Cybersphere Agents asks ----------------------------------+
+| May I change the file main.c?                              |
+| [ yes, but keep the comments                             ] |
+| [Propose an Answer]                     [Send]  [Cancel]   |
++------------------------------------------------------------+
+```
+
+**The plugins**
+
+| Action | |
+|---|---|
+| `hsm-to-c` scenario; build | a run of the program on this computer by a scenario; a build |
+| `hsm-to-python` run | the program run with its events |
+| `fa-dispatcher` test | the tapes of a tests file |
+| `cybersphere-agents` session | a task for the agent of the diagram |
+
+An upload to a board is not handed over at first: it changes a thing in the world, and the port is the user's anyway.
 
 | Batch | |
 |---|---|
-| `assistant run [parameter=value...]` | starts the open card and waits for its end |
+| `assistant run [parameter=value...]` | starts the open card and waits for its end or its question |
+| `assistant answer <text>` | the answer to the question of the card, then the same wait |
+| `assistant reject` | as for an edit |
 | `--dump-assistant` | the cards with their states and outcomes |
+
+| Part | |
+|---|---|
+| 8a, done | `hand_over`, the card, the run and its outcome |
+| 8b, done | the questions on the card, Propose an Answer |
+| 8c, done | the plugins |
 
 ### The MCP server
 
@@ -626,7 +663,7 @@ for a plugin without a client, is left for later: the plugins get the key.
 | `assistant new [files <file>...\|selection\|project]` | a new dialog |
 | `assistant ask <text>` | sends a message and waits for the end |
 | `assistant mode ask\|review\|direct` | what the model may do |
-| `assistant plugins on\|off` | the actions with `tool` of all the plugins found; off at first |
+| `assistant plugins on\|off` | the actions with `tool` or `hand_over` of all the plugins found; off at first |
 | `assistant add\|remove <file>`, `assistant extend` | the context |
 | `assistant apply\|reject` | the last open proposal |
 | `assistant summarize` | makes the summary and uses it |
@@ -679,7 +716,7 @@ Both are experimental until the notation is approved; the reader comes later.
 | 5, done | session protocol 3: the context and the edits for the plugins |
 | 6, done | the edits of the architectures, the data and the texts; the plugins as tools; MCP |
 | 7, done | the diagrams drawn: the draft, new ones, redrawn ones, by a picture; the plugin of HSM Maker retires |
-| 8, a design | the runs handed over: the card, the processes, an agent with its questions |
+| 8, done | the runs handed over: the card, the processes, an agent with its questions |
 
 ## Decisions of 0.1
 

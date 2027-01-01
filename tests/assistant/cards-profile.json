@@ -1,0 +1,6 @@
+{
+  "name": "cards",
+  "protocol": "replay",
+  "url": "assistant/cards.json",
+  "model": "cards"
+}

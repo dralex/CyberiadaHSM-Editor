@@ -28,6 +28,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QMessageBox>
 #include <QPushButton>
@@ -44,6 +45,7 @@
 #include "code_highlighter.h"
 #include "comparison_document.h"
 #include "cyberiadasm_editor_scene.h"
+#include "dialogs/assistant_answer_dialog.h"
 #include "dialogs/assistant_history_dialog.h"
 #include "diff_document.h"
 #include "document_mode.h"
@@ -52,6 +54,7 @@
 #include "llm_usage.h"
 #include "plugin_dock.h"
 #include "plugin_registry.h"
+#include "plugin_session.h"
 #include "plugins_menu.h"
 #include "program_interface.h"
 #include "project_checks.h"
@@ -67,6 +70,7 @@
 // the longest name the servers take, the text of an answer in characters
 #define TOOL_NAME_LENGTH  64
 #define TOOL_TEXT_LIMIT   20000
+#define HANDED_OVER_NOTE  " A call makes a card: the user starts the run, its outcome comes with a later message."
 #define ALLOWED_SEPARATOR "\t"
 
 namespace {
@@ -114,6 +118,11 @@ public:
         return m_window->startAssistantPlugin(tool, item, values, done, error);
     }
     void stopPlugins() override { m_window->stopAssistantPlugins(); }
+    bool checkPlugin(const QString& tool, const QJsonObject& values, QString* error) override
+    {
+        PluginValues checked;
+        return m_window->assistantPluginValues(tool, values, &checked, nullptr, nullptr, error);
+    }
     QList<AssistantFile> files(const QString& folder) override { return m_window->assistantProjectFiles(folder); }
 
 private:
@@ -137,9 +146,10 @@ QString absolutePath(const QString& path)
 }
 
 // a value a model may give: no path and no reference to a secret
-bool isToolParameter(const PluginParameter& p)
+bool isToolParameter(const PluginEntry& entry, const PluginParameter& p)
 {
-    return p.type != PluginParameter::typeFile && p.type != PluginParameter::typeDir &&
+    // nor the server, the model and the key of its own runs: they come from the profile of the user
+    return !entry.descriptor.llm.values().contains(p.id) && p.type != PluginParameter::typeFile && p.type != PluginParameter::typeDir &&
         p.type != PluginParameter::typeSecret;
 }
 
@@ -239,6 +249,7 @@ void CyberiadaSMEditorWindow::createAssistantDock()
         m_assistantView->setNote(error);
     });
     connect(m_assistantView, &AssistantView::rejectRequested, m_assistant, &AssistantLoop::rejectEdit);
+    connect(m_assistantView, &AssistantView::cardRequested, this, &CyberiadaSMEditorWindow::slotAssistantCard);
     connect(m_assistantView, &AssistantView::linkActivated, this, [this](const QUrl& url) {
         // the address comes from the model: seen in full before it is opened
         if (url.scheme() != "http" && url.scheme() != "https") return;
@@ -929,7 +940,7 @@ bool CyberiadaSMEditorWindow::closeEdited(const QString& path, bool save, QStrin
 bool CyberiadaSMEditorWindow::isAssistantTool(const PluginEntry& plugin, const PluginAction& action) const
 {
     const bool allowed = isBatch() ? m_pluginTools : SettingsManager::instance().getPluginTools(plugin.descriptor.id);
-    return allowed && !action.tool.isEmpty() && pluginUnusableReason(plugin, action).isEmpty();
+    return allowed && !(action.tool.isEmpty() && action.handOver.isEmpty()) && pluginUnusableReason(plugin, action).isEmpty();
 }
 
 QList<LlmTool> CyberiadaSMEditorWindow::assistantPluginTools() const
@@ -945,7 +956,7 @@ QList<LlmTool> CyberiadaSMEditorWindow::assistantPluginTools() const
             properties.insert("document", document);
             const QList<const PluginParameter*> parameters = e.descriptor.actionParameters(a);
             for (const PluginParameter* p: parameters) {
-                if (!isToolParameter(*p)) continue;
+                if (!isToolParameter(e, *p)) continue;
                 QJsonObject field;
                 field.insert("type", p->type == PluginParameter::typeInt ? "integer" :
                              p->type == PluginParameter::typeDouble ? "number" :
@@ -959,7 +970,8 @@ QList<LlmTool> CyberiadaSMEditorWindow::assistantPluginTools() const
             schema.insert("required", QJsonArray() << "document");
             LlmTool tool;
             tool.name = toolName(e, a);
-            tool.description = a.tool;
+            tool.handedOver = a.tool.isEmpty();
+            tool.description = tool.handedOver ? a.handOver + HANDED_OVER_NOTE : a.tool;
             tool.parameters = schema;
             tools << tool;
         }
@@ -967,9 +979,8 @@ QList<LlmTool> CyberiadaSMEditorWindow::assistantPluginTools() const
     return tools;
 }
 
-bool CyberiadaSMEditorWindow::startAssistantPlugin(const QString& tool, const AssistantItem& item, const QJsonObject& given,
-                                                   const std::function<void(bool ok, const QString& text)>& done,
-                                                   QString* error)
+bool CyberiadaSMEditorWindow::assistantPluginValues(const QString& tool, const QJsonObject& given, PluginValues* values,
+                                                    const PluginEntry** plugin, const PluginAction** chosen, QString* error) const
 {
     const PluginEntry* entry = nullptr;
     const PluginAction* action = nullptr;
@@ -985,14 +996,11 @@ bool CyberiadaSMEditorWindow::startAssistantPlugin(const QString& tool, const As
         *error = "the plugin is not available any more";
         return false;
     }
-    if (!openAssistantItem(item, error)) return false;
-    EditorDocument* tab = assistantTab(item);
     const QList<const PluginParameter*> parameters = entry->descriptor.actionParameters(*action);
-    PluginValues values = pluginValues(*entry, parameters, tab);
     for (const QString& key: given.keys()) {
         const PluginParameter* p = nullptr;
         for (const PluginParameter* q: parameters) {
-            if (q->id == key && isToolParameter(*q)) p = q;
+            if (q->id == key && isToolParameter(*entry, *q)) p = q;
         }
         if (!p) {
             *error = QString("no parameter \"%1\"").arg(key);
@@ -1004,8 +1012,25 @@ bool CyberiadaSMEditorWindow::startAssistantPlugin(const QString& tool, const As
             *error = QString("%1: %2").arg(key, reason);
             return false;
         }
-        values.insert(key, value);
+        values->insert(key, value);
     }
+    if (plugin) *plugin = entry;
+    if (chosen) *chosen = action;
+    return true;
+}
+
+bool CyberiadaSMEditorWindow::startAssistantPlugin(const QString& tool, const AssistantItem& item, const QJsonObject& given,
+                                                   const std::function<void(bool ok, const QString& text)>& done,
+                                                   QString* error)
+{
+    const PluginEntry* entry = nullptr;
+    const PluginAction* action = nullptr;
+    PluginValues told;
+    if (!assistantPluginValues(tool, given, &told, &entry, &action, error)) return false;
+    if (!openAssistantItem(item, error)) return false;
+    EditorDocument* tab = assistantTab(item);
+    PluginValues values = pluginValues(*entry, entry->descriptor.actionParameters(*action), tab);
+    for (const QString& key: told.keys()) values.insert(key, told.value(key));
     const QString missing = pluginMissingValue(entry->descriptor, *action, values);
     if (!missing.isEmpty()) {
         *error = QString("the parameter \"%1\" has no value").arg(missing);
@@ -1024,33 +1049,135 @@ bool CyberiadaSMEditorWindow::startAssistantPlugin(const QString& tool, const As
     return true;
 }
 
-void CyberiadaSMEditorWindow::endAssistantPlugin(PluginRunner* run)
+bool CyberiadaSMEditorWindow::assistantOutcome(PluginRunner* run, QString* text) const
 {
-    if (!m_assistantRuns.contains(run)) return;
-    const std::function<void(bool ok, const QString& text)> done = m_assistantRuns.take(run);
     const PluginResult& r = run->result();
+    const bool card = m_assistantCards.contains(run);
     if (r.state != PluginResult::stateDone) {
         QStringList reason;
         reason << (r.state == PluginResult::stateCancelled ? QString("cancelled by the user") : r.error);
-        done(false, (reason + r.stderrTail).join('\n'));
-        return;
+        *text = (reason + r.stderrTail).join('\n');
+        return false;
     }
     QStringList lines;
-    if (run->action().result == PluginAction::resultDiagnostics) {
-        for (const PluginDiagnostic& d: r.diagnostics) {
-            QStringList parts;
-            parts << QString(d.severity + " " + d.rule).trimmed();
-            if (!d.element.isEmpty()) parts << d.element;
-            if (d.line > 0) parts << QString("line %1").arg(d.line);
-            lines << (parts << d.message).join(": ");
-        }
-        if (lines.isEmpty()) lines << "no problems found";
-    } else {
-        lines << r.stdoutText.trimmed();
+    const bool findings = run->action().result == PluginAction::resultDiagnostics;
+    for (const PluginDiagnostic& d: run->session() ? run->session()->diagnostics() : r.diagnostics) {
+        QStringList parts;
+        parts << QString(d.severity + " " + d.rule).trimmed();
+        if (!d.element.isEmpty()) parts << d.element;
+        if (d.line > 0) parts << QString("line %1").arg(d.line);
+        lines << (parts << d.message).join(": ");
     }
-    QString text = lines.join('\n');
-    if (text.size() > TOOL_TEXT_LIMIT) text = text.left(TOOL_TEXT_LIMIT) + "\n(the rest is left out)";
-    done(true, text);
+    if (findings && lines.isEmpty()) lines << "no problems found";
+    if (!findings) lines << r.stdoutText.trimmed();
+    lines.removeAll(QString());
+    *text = lines.join('\n');
+    // the end of a long run has its result, the beginning of a listing its sense
+    if (text->size() > TOOL_TEXT_LIMIT) {
+        *text = card ? "(the beginning is left out)\n" + text->right(TOOL_TEXT_LIMIT)
+                     : text->left(TOOL_TEXT_LIMIT) + "\n(the rest is left out)";
+    }
+    if (!card) return true;
+    QStringList told;
+    const QList<const PluginParameter*> parameters = run->plugin().descriptor.actionParameters(run->action());
+    for (const PluginParameter* p: parameters) {
+        // the user may have corrected them
+        if (isToolParameter(run->plugin(), *p) && !run->values().value(p->id).isEmpty()) told << p->id + "=" + run->values().value(p->id);
+    }
+    QStringList head;
+    if (!told.isEmpty()) head << "Values: " + told.join("; ");
+    if (run->session() && run->session()->isStopped()) head << "Stopped by the user before its end.";
+    if (r.exitCode > 0) head << QString("Exit code: %1").arg(r.exitCode);
+    for (const PluginFileChange& f: r.files) head << "File: " + f.path;
+    if (!text->isEmpty()) head << *text;
+    *text = head.join('\n');
+    return true;
+}
+
+void CyberiadaSMEditorWindow::endAssistantPlugin(PluginRunner* run)
+{
+    if (!m_assistantRuns.contains(run) && !m_assistantCards.contains(run)) return;
+    QString text;
+    const bool ok = assistantOutcome(run, &text);
+    if (m_assistantCards.contains(run)) {
+        m_assistant->endCard(m_assistantCards.take(run), ok, text);
+        return;
+    }
+    m_assistantRuns.take(run)(ok, text);
+}
+
+// the user starts what the model prepared (EDIT-LLM-39)
+bool CyberiadaSMEditorWindow::runAssistantCard(int message, int call, const PluginValues* batch, QString* error)
+{
+    const AssistantDialog& d = m_assistant->dialog();
+    const AssistantCall card = d.messages.value(message).calls.value(call);
+    if (!card.canStart() || m_assistant->isRunning()) {
+        *error = tr("there is no run to start");
+        return false;
+    }
+    for (const AssistantMessage& m: d.messages) {
+        for (const AssistantCall& c: m.calls) {
+            if (c.state != AssistantCall::Proposed || c.item != card.item || c.path != card.path) continue;
+            *error = tr("the document has a proposed edit: apply or reject it first");
+            return false;
+        }
+    }
+    AssistantItem item;
+    if (d.item(card.item)) item = *d.item(card.item);
+    item.path = card.path;
+    QJsonObject given = QJsonDocument::fromJson(card.arguments.toUtf8()).object();
+    given.remove("document");
+    const PluginEntry* entry = nullptr;
+    const PluginAction* action = nullptr;
+    PluginValues told;
+    if (!assistantPluginValues(card.name, given, &told, &entry, &action, error) || !openAssistantItem(item, error)) return false;
+    activateDocument(documents.indexOf(assistantTab(item)));
+    if (batch) {
+        for (const QString& key: batch->keys()) told.insert(key, batch->value(key));
+    }
+    PluginRunner* run = startPluginByUser(entry->descriptor.id, action->id, &told, !batch, error);
+    if (!run) return false;
+    const int number = m_assistant->startCard(message, call, error);
+    m_assistantCards.insert(run, number);
+    if (run->isFinished()) {
+        endAssistantPlugin(run);
+        return true;
+    }
+    if (PluginSession* session = run->session()) {
+        connect(session, &PluginSession::questionsChanged, m_assistant, [this, session, number]() {
+            const QList<PluginSession::Question>& open = session->questions();
+            // an edit to decide on is shown by the dock
+            m_assistant->setQuestion(number, open.isEmpty() || open.first().proposal ? QString() : open.first().text);
+        });
+    }
+    return true;
+}
+
+void CyberiadaSMEditorWindow::slotAssistantCard(const QString& action, int message, int call)
+{
+    QString error;
+    if (action == ASSISTANT_CARD_RUN) {
+        commitPendingEdit();
+        runAssistantCard(message, call, nullptr, &error);
+        m_assistantView->setNote(error);
+        return;
+    }
+    PluginRunner* run = assistantCardRun(m_assistant->dialog().messages.value(message).calls.value(call).run);
+    if (!run) return;
+    if (action == ASSISTANT_CARD_STOP) {
+        // as in the dock: the agent may end its work
+        if (run->session()) run->session()->stop();
+        else run->cancel();
+        return;
+    }
+    const QPointer<PluginSession> session = run->session();
+    if (!session || session->questions().isEmpty() || session->questions().first().proposal) return;
+    const PluginSession::Question question = session->questions().first();
+    AssistantAnswerDialog dialog(m_assistant, run->plugin().descriptor.name, question.text, question.choices, this);
+    // answered in the dock or ended meanwhile
+    connect(session.data(), &PluginSession::questionsChanged, &dialog, &QDialog::reject);
+    connect(session.data(), &QObject::destroyed, &dialog, &QDialog::reject);
+    if (dialog.exec() == QDialog::Accepted && session) session->answer(dialog.answer());
 }
 
 void CyberiadaSMEditorWindow::stopAssistantPlugins()

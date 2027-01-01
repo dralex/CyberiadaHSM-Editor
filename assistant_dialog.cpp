@@ -47,6 +47,7 @@
 #define SUMMARY_TITLE        "Summary of the earlier messages:"
 #define OLDER_TEXT           "(%1: an older text, left out)"
 #define NOT_RUN_TEXT         "not run"
+#define NOT_FOLLOWED_TEXT    "the run was not followed to its end"
 
 namespace {
 
@@ -108,7 +109,7 @@ QStringList stateNames()
 
 QStringList callNames()
 {
-    return QStringList() << "done" << "failed" << "proposed" << "applied" << "rejected" << "replaced" << "running" << "joined";
+    return QStringList() << "done" << "failed" << "proposed" << "applied" << "rejected" << "replaced" << "running" << "joined" << "offered" << "started";
 }
 
 bool sameContent(const AssistantBlock& a, const AssistantBlock& b)
@@ -126,6 +127,15 @@ QString AssistantCall::stateName(State state)
 QString AssistantCall::sentText() const
 {
     QString state;
+    if (card) {
+        switch (this->state) {
+        case Offered:  return "A card was made for the user, who decides on the run and starts it. It has not run yet.";
+        case Started:  return "The user has started it, it is still running.";
+        case Rejected: return "Not run: the user rejected it.";
+        case Done:     return "The user ran it.\n" + text;
+        default:       return "The run failed: " + text;
+        }
+    }
     switch (this->state) {
     case Running:  return NOT_RUN_TEXT;
     case Done:
@@ -138,6 +148,8 @@ QString AssistantCall::sentText() const
     case Rejected: state = earlier.isEmpty() ? "Not applied: the user rejected it."
                                              : "Not applied: the user rejected the whole draft."; break;
     case Replaced: state = "Not applied: a later edit replaced it."; break;
+    case Offered:
+    case Started:  break;
     }
     return state + "\n" + text;
 }
@@ -224,11 +236,11 @@ QString AssistantDialog::nameOf(const AssistantItem& item) const
     return item.title;
 }
 
-bool AssistantDialog::openCall(int* message, int* call) const
+bool AssistantDialog::openCall(int* message, int* call, AssistantCall::State state) const
 {
     for (int m = messages.size() - 1; m >= 0; m--) {
         for (int c = messages.at(m).calls.size() - 1; c >= 0; c--) {
-            if (messages.at(m).calls.at(c).state != AssistantCall::Proposed) continue;
+            if (messages.at(m).calls.at(c).state != state) continue;
             *message = m;
             *call = c;
             return true;
@@ -366,7 +378,10 @@ QString AssistantDialog::messageText(int message, const QList<AssistantBlock>& b
 
 void AssistantDialog::setTools(AssistantSource* source)
 {
-    pluginTools = source->pluginTools();
+    pluginTools.clear();
+    for (const LlmTool& t: source->pluginTools()) {
+        if (!t.handedOver || mode != Ask) pluginTools << t;
+    }
     // the files of a project are not all read for it
     platform = !project.isEmpty();
     for (int i = 0; i < items.size() && !platform; i++) {
@@ -391,7 +406,8 @@ LlmRequest AssistantDialog::request(const AssistantMessage* next) const
     QHash<QString, QString> lastRead;
     for (const AssistantMessage& m: messages) {
         for (const AssistantCall& c: m.calls) {
-            if (!c.isEdit() && c.state == AssistantCall::Done) lastRead.insert(c.name + " " + c.title, c.id);
+            // the same run twice has two outcomes
+            if (!c.isEdit() && !c.card && c.state == AssistantCall::Done) lastRead.insert(c.name + " " + c.title, c.id);
         }
     }
     const int summary = summaryInUse();
@@ -458,13 +474,23 @@ LlmRequest AssistantDialog::summaryRequest(int until) const
         if (!message.text.isEmpty()) names << message.text;
         for (const AssistantCall& c: message.calls) {
             names << QString("(%1 %2)").arg(c.name, c.title);
-            if (c.isEdit()) names << c.sentText();
+            if (c.isEdit() || c.card) names << c.sentText();
         }
         m.text = names.join('\n');
         r.messages << m;
     }
     m.role = LLM_ROLE_USER;
     m.text = AssistantContext::summaryRequest(language);
+    r.messages << m;
+    return r;
+}
+
+LlmRequest AssistantDialog::answerRequest(const QString& question) const
+{
+    LlmRequest r = request();
+    LlmMessage m;
+    m.role = LLM_ROLE_USER;
+    m.text = AssistantContext::answerRequest(language) + PARAGRAPH + question;
     r.messages << m;
     return r;
 }
@@ -541,6 +567,7 @@ QJsonObject AssistantDialog::toJson(const QString& base) const
             if (!c.earlier.isEmpty()) call.insert("earlier", QJsonArray::fromStringList(c.earlier));
             if (c.fresh) call.insert("fresh", true);
             if (c.problems) call.insert("problems", c.problems);
+            if (c.card) call.insert("card", true);
             calls.append(call);
         }
         if (!calls.isEmpty()) message.insert("calls", calls);
@@ -629,6 +656,11 @@ bool AssistantDialog::fromJson(const QJsonObject& o, AssistantDialog* dialog, co
             for (const QJsonValue& e: call.value("earlier").toArray()) c.earlier << e.toString();
             c.fresh = call.value("fresh").toBool() || c.name == ASSISTANT_TOOL_CREATE;
             c.problems = call.value("problems").toInt();
+            c.card = call.value("card").toBool();
+            if (c.state == AssistantCall::Started) {
+                c.state = AssistantCall::Failed;
+                c.text = NOT_FOLLOWED_TEXT;
+            }
             m.calls << c;
         }
         if (message.contains("thinking")) m.thinking = message.value("thinking");

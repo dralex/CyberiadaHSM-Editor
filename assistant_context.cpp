@@ -77,6 +77,7 @@ QString instructionFile(const QString& language)
 // always sent, the server takes it alone
 #define NOTATION_HEADING   "# Notation\n"
 #define SECTION_SUMMARY    "summary"
+#define SECTION_ANSWER     "answer"
 
 // a heading with the mark of a condition under it; without the mark: the sections always sent
 QString section(const QString& text, const QString& condition)
@@ -226,6 +227,11 @@ QString AssistantContext::operations()
 QString AssistantContext::toolNote(const QString& language)
 {
     return section(instructionFile(language), SECTION_CALLS);
+}
+
+QString AssistantContext::answerRequest(const QString& language)
+{
+    return section(instructionFile(language), SECTION_ANSWER).section('\n', 1).trimmed();
 }
 
 QString AssistantContext::summaryRequest(const QString& language)
