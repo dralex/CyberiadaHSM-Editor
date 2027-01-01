@@ -240,7 +240,8 @@ void CyberiadaSMEditorStateItem::updateRegion()
     region->setPos(r.x, r.y);
     m_bands = CyberiadaSMModel::regionMargins(Cyberiada::Rect(0.0, 0.0, width(), height()), r);
     // the action separators bound the bands that hold actions
-    bool lines = !inspector && SettingsManager::instance().getShowText();
+    bool lines = !inspector && SettingsManager::instance().getShowText() && !isCollapsed();
+    region->setVisibleRegon(SettingsManager::instance().getShowServiceObjects() && !isCollapsed());
     region->setTopLine(lines && (entry || !internalActions.empty()));
     region->setBottomLine(lines && exit);
     // the texts fit the bands
@@ -338,6 +339,19 @@ qreal CyberiadaSMEditorStateItem::minimumHeight() const
     return std::max((qreal)ELEMENT_MIN_SIZE, (qreal)(2.0 * hh + m_bands.top() + m_bands.bottom()));
 }
 
+QRectF CyberiadaSMEditorStateItem::expandMark() const
+{
+    return QRectF(rect().topLeft() + QPointF(COLLAPSED_MARK_MARGIN, COLLAPSED_MARK_MARGIN),
+                  QSizeF(COLLAPSED_MARK_SIZE, COLLAPSED_MARK_SIZE));
+}
+
+void CyberiadaSMEditorStateItem::setInnerSelected(bool on)
+{
+    if (m_innerSelected == on) return;
+    m_innerSelected = on;
+    update();
+}
+
 bool CyberiadaSMEditorStateItem::isNameOnly() const
 {
     return !state->has_actions() && !state->is_composite_state();
@@ -350,7 +364,7 @@ void CyberiadaSMEditorStateItem::setTextPosition()
     // a composite's texts fit its stored bands: a font change moves nothing, a
     // text taller than its band is cut (EDIT-NODE-16); a simple state's are
     // whole, and so are those of a state without geometry, which has no bands
-    bool banded = state->is_composite_state() && region != nullptr && state->has_geometry();
+    bool banded = state->is_composite_state() && region != nullptr && state->has_geometry() && !isCollapsed();
     qreal room = m_bands.top();
     auto fit = [&](EditableTextItem* text) {
         text->setBandHeight(banded ? std::max(0.0, double(room)) : -1.0);
@@ -360,7 +374,7 @@ void CyberiadaSMEditorStateItem::setTextPosition()
     QRectF titleRect = title->boundingRect();
     // a bare state (no actions, no children) centres the name in the box; any
     // action or nested state turns it into the top header, with the blocks below
-    if (isNameOnly()) {
+    if (isNameOnly() || isCollapsed()) {
         title->setPos(oldRect.x() + (oldRect.width() - titleRect.width()) / 2,
                       oldRect.y() + (oldRect.height() - titleRect.height()) / 2);
         return;
@@ -474,7 +488,7 @@ void CyberiadaSMEditorStateItem::initializeActions()
     int actionIndex = 0;
     for (std::vector<Cyberiada::Action>::const_iterator i = state->get_actions().begin(); i != state->get_actions().end(); i++) {
         StateAction* action = new StateAction(&(*i), this, m_faSymbols);
-        action->setVisible(SettingsManager::instance().getShowText());
+        action->setVisible(SettingsManager::instance().getShowText() && !isCollapsed());
         Cyberiada::ActionType type = i->get_type();
         if (type == Cyberiada::actionEntry) {
             entry = action;
@@ -647,7 +661,7 @@ void CyberiadaSMEditorStateItem::slotServiceObjectsChanged(bool on)
 {
     // the region border is a decoration: the region geometry does not change
     if (state->is_composite_state()) {
-        region->setVisibleRegon(on);
+        region->setVisibleRegon(on && !isCollapsed());
     }
     update();
 }
@@ -668,6 +682,12 @@ void CyberiadaSMEditorStateItem::paint(QPainter *painter, const QStyleOptionGrap
         mark.setAlpha(RUN_MARK_FILL_ALPHA);
         painter->setBrush(QBrush(mark));
     }
+    if (m_innerSelected && !isSelected()) {
+        SettingsManager& sm = SettingsManager::instance();
+        pen.setColor(sm.getSelectionColor());
+        pen.setWidth(sm.getSelectionBorderWidth());
+        pen.setStyle(Qt::DashLine);
+    }
     if (isSelected() || isHighlighted) {
         SettingsManager& sm = SettingsManager::instance();
         pen.setColor(sm.getSelectionColor());
@@ -684,11 +704,21 @@ void CyberiadaSMEditorStateItem::paint(QPainter *painter, const QStyleOptionGrap
     path.addRoundedRect(tmpRect, ROUNDED_RECT_RADIUS, ROUNDED_RECT_RADIUS);
     // the header separator is drawn only when the name sits in the top header;
     // a bare state shows the name centred with no separating line
-    if (SettingsManager::instance().getShowText() && !isNameOnly()) {
+    if (SettingsManager::instance().getShowText() && !isNameOnly() && !isCollapsed()) {
         qreal titleHeight = title->boundingRect().height();
         painter->drawLine(QPointF(tmpRect.x(), tmpRect.y() + titleHeight), QPointF(tmpRect.right(), tmpRect.y() + titleHeight));
     }
     painter->drawPath(path);
+
+    if (isCollapsed()) {
+        QRectF mark = expandMark();
+        qreal arm = mark.width() / 4.0;
+        painter->setPen(QPen(pen.color(), 1, Qt::SolidLine));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawRect(mark);
+        painter->drawLine(mark.center() - QPointF(arm, 0), mark.center() + QPointF(arm, 0));
+        painter->drawLine(mark.center() - QPointF(0, arm), mark.center() + QPointF(0, arm));
+    }
 
     if (SettingsManager::instance().getShowServiceObjects()) {
         painter->setBrush(Qt::red);
@@ -711,8 +741,21 @@ void CyberiadaSMEditorStateItem::startTransition()
     trans->targetDot()->grabMouse();
 }
 
+void CyberiadaSMEditorStateItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
+{
+    m_expandedByClick = false;
+    m_markPressed = event->button() == Qt::LeftButton && isCollapsed() && isEditable() &&
+        model->canCollapse(element) && expandMark().contains(event->pos());
+    if (m_markPressed) {
+        event->accept();
+        return;
+    }
+    CyberiadaSMEditorAbstractItem::mousePressEvent(event);
+}
+
 void CyberiadaSMEditorStateItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 {
+    if (m_markPressed) return;
     if (creatingOfTrans) {
         creatingOfTrans = false;
         startTransition();
@@ -776,13 +819,15 @@ void CyberiadaSMEditorStateItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent 
         return;
     }
     event->accept();
+    if (m_expandedByClick) return;
     // a double click on the name edits it (the title lets presses fall through, so
     // the box routes the edit); elsewhere on the box it adds a missing action block
     if (title && title->isVisible() && title->sceneBoundingRect().contains(event->scenePos())) {
         title->startEditing();
         return;
     }
-    int type = missingActionType();
+    // the actions of a collapsed state are not drawn
+    int type = isCollapsed() ? -1 : missingActionType();
     if (type >= 0) {
         addAction(Cyberiada::ActionType(type));
     }
@@ -790,6 +835,15 @@ void CyberiadaSMEditorStateItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent 
 
 void CyberiadaSMEditorStateItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 {
+    if (m_markPressed) {
+        m_markPressed = false;
+        event->accept();
+        if (expandMark().contains(event->pos())) {
+            m_expandedByClick = model->setCollapsed(model->elementToIndex(element), false);
+        }
+        return;
+    }
+
     if (creatingOfTrans) {
         // a press without a move leaves nothing behind
         creatingOfTrans = false;
@@ -820,6 +874,15 @@ void CyberiadaSMEditorStateItem::contextMenuEvent(QGraphicsSceneContextMenuEvent
     QAction *addExitAction = menu.addAction(tr("Add exit"));
     QAction *addDoAction = menu.addAction(tr("Add do"));
     QAction *unlinkAction = menu.addAction(tr("Unlink"));
+    bool collapsed = isCollapsed();
+    QAction *collapseAction = nullptr;
+    if (model->canCollapse(element)) {
+        collapseAction = menu.addAction(collapsed ? tr("Expand") : tr("Collapse"));
+    }
+    // the actions of a collapsed state are not drawn
+    for (QAction* action : {addTransitionAction, addEntryAction, addExitAction, addDoAction}) {
+        action->setEnabled(!collapsed);
+    }
 
     if(entry != nullptr) {
         addEntryAction->setEnabled(false);
@@ -830,7 +893,9 @@ void CyberiadaSMEditorStateItem::contextMenuEvent(QGraphicsSceneContextMenuEvent
 
     QAction *selectedAction = menu.exec(event->screenPos());
 
-    if (selectedAction == deleteAction) {
+    if (collapseAction && selectedAction == collapseAction) {
+        model->setCollapsed(model->elementToIndex(element), !collapsed);
+    } else if (selectedAction == deleteAction) {
         model->deleteElement(model->elementToIndex(element));
     } else if (selectedAction == addTransitionAction) {
         addInternalTransition();

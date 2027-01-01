@@ -1,0 +1,22 @@
+== document
+LocalDocument: {Document: {id: '', name: 'M', geometry format: qt, meta: {standard version: '1.0', name: 'M', regionGeometry: 'stored', geometry: 'full'}, elements: {State Machine: {id: 'G', name: 'M', elements: {Formal Comment: {id: 'meta', name: 'CGML_META', body: 'standardVersion/ 1.0
+
+name/ M
+
+regionGeometry/ stored
+
+geometry/ full'}, Initial: {id: 'i', geometry: (20; 100)}, Simple State: {id: 'a', name: 'Idle', geometry: (120; 100; 120; 80)}, Composite State: {id: 'c', name: 'Composite', geometry: (480; 130; 360; 220), elements: {Composite State: {id: 'c1', name: 'InnerA', geometry: (-100; 5; 120; 80), elements: {Simple State: {id: 'c1::n0', name: 'Deep', geometry: (0; 10; 60; 30)}}, region: (0; 13.5; 120; 53)}, Simple State: {id: 'c2', name: 'InnerB', geometry: (90; 5; 120; 80)}, Exit Point: {id: 'x1', name: 'leave', geometry: (180; 55)}}, region: (0; 13.5; 360; 193)}, Simple State: {id: 'b', name: 'Done', geometry: (820; 100; 120; 80)}, Comment: {id: 'n0', body: 'about InnerA', geometry: (200; 400; 160; 60), subjects: {{id: 'n0-c1', type: element, to: 'c1'}}}, Simple State: {id: 'n1', name: 'Short', geometry: (560; 500; 200; 120)}, Transition: {id: 'e0', type: loc, source: 'i', target: 'a'}, Transition: {id: 'e1', type: loc, source: 'a', target: 'c1', action: {trigger: 'GO'}}, Transition: {id: 'e2', type: loc, source: 'c1', target: 'c2', action: {trigger: 'NEXT'}}, Transition: {id: 'e3', type: loc, source: 'c2', target: 'b', action: {trigger: 'OUT'}, polyline: [ (90; -68.5) ]}, Transition: {id: 'e4', type: loc, source: 'c', target: 'c1', action: {trigger: 'OWN'}}, Transition: {id: 'e5', type: loc, source: 'x1', target: 'b', action: {trigger: 'LEAVE'}}}}}, bounding rect: (450; 290; 860; 540)}, file: 'diagrams/collapsed.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-1.0'}
+== scene
+  State Machine: {id: 'G', pos: (0.00; 0.00), rect: (20.00; 20.00; 860.00; 540.00)}
+    Initial: {id: 'i', pos: (20.00; 100.00), rect: (-10.00; -10.00; 20.00; 20.00)}
+    Simple State: {id: 'a', pos: (120.00; 100.00), rect: (-60.00; -40.00; 120.00; 80.00)}
+    Composite State: {id: 'c', pos: (480.00; 130.00), rect: (-180.00; -110.00; 360.00; 220.00), collapsed: yes}
+      Exit Point: {id: 'x1', pos: (180.00; 55.00), rect: (-10.00; -10.00; 20.00; 20.00)}
+    Simple State: {id: 'b', pos: (820.00; 100.00), rect: (-60.00; -40.00; 120.00; 80.00)}
+    Comment: {id: 'n0', pos: (200.00; 400.00), rect: (-80.00; -30.00; 160.00; 60.00)}
+      Subject Link: {index: 0, target: 'c1', from: (#), to: (#)}
+    Simple State: {id: 'n1', pos: (560.00; 500.00), rect: (-100.00; -60.00; 200.00; 120.00)}
+    Transition: {id: 'e0', pos: (0.00; 0.00), rect: (20.00; 90.00; 50.00; 20.00)}
+    Transition: {id: 'e1', pos: (0.00; 0.00), rect: (170.00; 101.19; 140.00; 42.38)}
+    Transition: {id: 'e3', pos: (0.00; 0.00), rect: (650.00; 70.00; 120.00; 32.50)}
+    Transition: {id: 'e5', pos: (0.00; 0.00), rect: (658.52; 125.70; 113.49; 77.56)}

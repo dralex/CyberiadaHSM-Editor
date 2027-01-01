@@ -36,6 +36,9 @@
 #include "cyberiadasm_editor_items.h"
 #include "cyberiada_constants.h"
 
+// the rounding of a point stored on a border
+static const qreal ON_BORDER = 0.05;
+
 QLineF::IntersectType EdgeGeometry::lineIntersect(const QLineF& a, const QLineF& b, QPointF* point)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
@@ -174,6 +177,33 @@ QPointF EdgeGeometry::attachedPoint(const CyberiadaSMEditorAbstractItem* item, c
     bool has = false;
     QPointF p = findIntersectionWithItem(item, centre, to, &has, true);
     return has ? p - centre : QPointF();
+}
+
+QPointF EdgeGeometry::outlineNearest(const CyberiadaSMEditorAbstractItem* item, const QPointF& p)
+{
+    return item ? nearestOnPath(item->sceneTransform().map(item->shape()), p) : p;
+}
+
+bool EdgeGeometry::firstCrossing(const CyberiadaSMEditorAbstractItem* item, const QLineF& segment, QPointF* point)
+{
+    if (!item) return false;
+    QPolygonF border = item->sceneTransform().map(item->shape()).toFillPolygon();
+    qreal nearest = std::numeric_limits<qreal>::max();
+    for (int i = 0; i < border.size(); i++) {
+        QPointF hit;
+        if (lineIntersect(segment, QLineF(border[i], border[(i + 1) % border.size()]), &hit) !=
+            QLineF::BoundedIntersection) continue;
+        qreal distance = QLineF(segment.p1(), hit).length();
+        if (distance < nearest) {
+            nearest = distance;
+            *point = hit;
+        }
+    }
+    if (nearest < std::numeric_limits<qreal>::max()) return true;
+    // a point stored on the border misses it by the rounding
+    if (QLineF(outlineNearest(item, segment.p2()), segment.p2()).length() > ON_BORDER) return false;
+    *point = segment.p2();
+    return true;
 }
 
 // a candidate foot at t of the segment a + t * d within [lo, hi], off the avoided rect

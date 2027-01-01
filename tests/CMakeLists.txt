@@ -1561,6 +1561,7 @@ add_l2_test(edge-points polyline)
 add_l2_test(loop-endpoint-centre polyline)
 add_l2_test(copy-paste empty)
 add_l2_test(set-color empty)
+add_l2_test(collapse collapsed)
 add_l2_test(reconstruct-two-sms two-sms)
 add_l2_test(update-geometry partial-geometry)
 add_l2_test(center geometry)
@@ -1924,6 +1925,7 @@ add_executable(l4
   l4/l4-autoreplace.cpp
   l4/l4-calibration.cpp
   l4/l4-checks.cpp
+  l4/l4-collapse.cpp
   l4/l4-colors.cpp
   l4/l4-data-edit.cpp
   l4/l4-data-table.cpp
@@ -1981,6 +1983,7 @@ endfunction()
 add_l4_test(model)
 add_l4_test(scene)
 add_l4_test(links)
+add_l4_test(collapse)
 add_l4_test(dialog)
 add_l4_test(text)
 add_l4_test(properties)

@@ -104,6 +104,8 @@ public:
     bool isBareLoop() const;
     // re-route a bare loop whose default route another loop of its state changed
     void refreshRoute();
+    // hidden with its ends, or cut at the collapsed state over one (EDIT-COLL-4/5)
+    void updateCovers();
     DotSignal* targetDot();
 
     // the coordinate a Ctrl drag of an endpoint locks to its neighbour
@@ -197,6 +199,19 @@ private:
     void materialiseLoop();
     // the drawn route in scene coordinates, a tracked end at the cursor
     QVector<QPointF> routePoints() const;
+    // the route without the parts under the collapsed states (EDIT-COLL-4): the points
+    // first..last of routePoints() and the cuts beside them
+    struct DrawnRoute {
+        QVector<QPointF> points;
+        int first;
+        int last;
+    };
+    DrawnRoute drawnRoute() const;
+    // the point of the route a handle stands on is drawn
+    bool dotDrawn(const DrawnRoute& route, int index) const;
+    // the cut end dragged: along the border, or after the cursor over another element (EDIT-COLL-7)
+    void moveCutEnd(bool atSource, const QPointF& cursor, const QPointF& p, Qt::KeyboardModifiers mods);
+    void rebindCutEnd(bool atSource, const QPointF& cursor, Qt::KeyboardModifiers mods);
     // the bends a handle is shown on, in scene coordinates
     QVector<QPointF> shownBends() const;
     // the path segment (0-based) that a local point falls on, or -1
@@ -256,6 +271,10 @@ private:
     bool isMouseTraking;
     bool isSourceTraking;
     bool isTargetTraking;
+
+    // the collapsed states over the ends, null over a drawn end
+    QPointer<CyberiadaSMEditorAbstractItem> sourceCover;
+    QPointer<CyberiadaSMEditorAbstractItem> targetCover;
 
     // a press on a segment arms a vertex insertion; the drag creates it and
     // then carries the new vertex (its polyline index)

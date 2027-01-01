@@ -140,6 +140,16 @@ CyberiadaSMEditorWindow::CyberiadaSMEditorWindow(QWidget* parent):
 	QMainWindow(parent)
 {
 	setupUi(this);
+    // the context menu of the element tree (EDIT-COLL-12)
+    actionExpandToShow = new QAction(tr("Expand to Show"), this);
+    actionExpandToShow->setObjectName("actionExpandToShow");
+    actionExpandToShow->setEnabled(false);
+    SMView->addAction(actionExpandToShow);
+    SMView->setContextMenuPolicy(Qt::ActionsContextMenu);
+    connect(actionExpandToShow, &QAction::triggered, this, [this]() {
+        if (current) model()->expandAround(SMView->currentIndex());
+        updateEditActions();
+    });
 
     // the structure tree and the properties are docks at the right (EDIT-UI-6);
     // the plugin dock keeps the full width at the bottom
@@ -4061,6 +4071,7 @@ void CyberiadaSMEditorWindow::updateEditActions()
     // copying changes nothing: a read-only tab is copied from too
     actionCopy->setEnabled(copyable);
     actionDeleteElement->setEnabled(canDelete());
+    actionExpandToShow->setEnabled(!readOnly && scene()->coverOf(model()->indexToElement(SMView->currentIndex())));
     actionPaste->setEnabled(clipboardElement != nullptr && !readOnly && !model()->isArchitecture());
     // centring needs a parent frame: never on the top level (EDIT-TOOL-18); an architecture
     // places by the drags

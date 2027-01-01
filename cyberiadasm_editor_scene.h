@@ -205,6 +205,10 @@ public:
     // a tool for one gesture: the select tool is back with the mouse release
     void  beginTransientTool(ToolType tool);
 
+    // the collapsed state drawn in place of a hidden element, of a hidden end for a
+    // transition; null for a drawn element (EDIT-COLL-12)
+    CyberiadaSMEditorAbstractItem* coverOf(const Cyberiada::Element* element) const;
+
     void addSMItem(Cyberiada::ElementType type);
     CyberiadaSMEditorTransitionItem* addTransition(CyberiadaSMEditorAbstractItem* source, CyberiadaSMEditorAbstractItem* target);
     // draw a transition with a rubber-band line, creating it on release over a
@@ -281,6 +285,19 @@ protected:
     void  keyPressEvent(QKeyEvent* event) override;
 
 private:
+    // hide what the collapsed states cover and cut the lines at their borders (EDIT-COLL-2/4/5)
+    void  applyCollapsed();
+    // of a collection, the outermost collapsed state around it; true when something changed
+    bool  coverItems(const Cyberiada::Element* collection, const Cyberiada::Element* cover);
+    void  updateCoveredMarks();
+    void  setCoveredSelection(const Cyberiada::ID& id);
+    void  updateCoveredSelection();
+    // the document has a collapsed state
+    bool  hasCollapsed = false;
+    // a hidden element selected in the tree and the state with the dashed border
+    Cyberiada::ID coveredSelection;
+    Cyberiada::ID coveredSelectionState;
+
     // the gestures of an architecture (cyberiadasm_editor_scene_arch.cpp, docs/ARCH.md Input):
     // true when the event is taken
     bool  archPress(QGraphicsSceneMouseEvent* event);

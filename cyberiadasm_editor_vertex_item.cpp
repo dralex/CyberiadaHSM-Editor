@@ -36,6 +36,7 @@
 #include "cyberiadasm_editor_state_item.h"
 #include "cyberiadasm_editor_scene.h"
 #include "settings_manager.h"
+#include "edge_geometry.h"
 
 
 /* -----------------------------------------------------------------------------
@@ -259,7 +260,10 @@ void CyberiadaSMEditorVertexItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event
                 if (StateRegion* sr = dynamic_cast<StateRegion*>(parentItem()))
                     container = dynamic_cast<CyberiadaSMEditorAbstractItem*>(sr->parentItem());
             }
-            if (container) {
+            if (container && CyberiadaSMModel::isCollapsed(container->getElement())) {
+                // inside it would be hidden (EDIT-COLL-2)
+                sp = EdgeGeometry::borderNearest(container, sp);
+            } else if (container) {
                 QRectF b = container->sceneBoundingRect();
                 sp.setX(qBound(b.left(), sp.x(), b.right()));
                 sp.setY(qBound(b.top(), sp.y(), b.bottom()));

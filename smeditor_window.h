@@ -907,6 +907,7 @@ private:
     QAction*                actionCheckProject = nullptr;
     QAction*                actionCreateArchitecture = nullptr;
     QAction*                actionOpenCircuit = nullptr;
+    QAction*                actionExpandToShow = nullptr;
     QAction*                actionOpenBlockDiagram = nullptr;
     QAction*                actionSyncSchemes = nullptr;
     QAction*                actionCreateCircuit = nullptr;

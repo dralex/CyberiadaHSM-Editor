@@ -50,6 +50,13 @@ QPointF findIntersectionWithItem(const CyberiadaSMEditorAbstractItem* item,
 QPointF attachedPoint(const CyberiadaSMEditorAbstractItem* item, const QPointF& toward,
                       bool sideWhenCentred = false);
 
+// the point of the drawn outline of a node nearest to a scene point
+QPointF outlineNearest(const CyberiadaSMEditorAbstractItem* item, const QPointF& p);
+
+// the first point of the segment on the border of a rect node, seen from its start; an end lying
+// on the border counts (EDIT-COLL-4)
+bool firstCrossing(const CyberiadaSMEditorAbstractItem* item, const QLineF& segment, QPointF* point);
+
 // put a centre-relative point exactly on the border of a rect of the given
 // half-extents (clamp inside, then snap to the nearest edge)
 void clampOntoBorder(QPointF& p, qreal hw, qreal hh);

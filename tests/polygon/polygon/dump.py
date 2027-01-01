@@ -380,7 +380,7 @@ def parse_document(text):
 
 SCENE_LINE = re.compile(
     r"^( *)(.+?): \{id: '(.*?)', pos: \(([^;]+); ([^)]+)\), "
-    r"rect: \(([^;]+); ([^;]+); ([^;]+); ([^)]+)\)(?:, color: '[^']*')?\}$")
+    r"rect: \(([^;]+); ([^;]+); ([^;]+); ([^)]+)\)(?:, color: '[^']*')?(?:, collapsed: yes)?\}$")
 # a drawn comment link, under its comment (EDIT-EDGE-6/17): the subject index, the
 # target and the scene ends; a fragment link adds its fragment (escaped) and, while
 # drawn, its underline segments in the target frame (EDIT-EDGE-21)

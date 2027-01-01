@@ -263,6 +263,7 @@ bool CyberiadaSMModel::loadDocument(const QString& path, bool reconstruct, bool 
 	// recover loose transition endpoints onto their borders (EDIT-EDGE-1); an
 	// inspected document shows the stored geometry as-is, so it is exempt
 	if (!m_inspected) {
+		clearEmptyMarks();
 		recoverTransitionEndpoints();
 	}
 	endResetModel();
@@ -920,6 +921,84 @@ bool CyberiadaSMModel::setColor(const QModelIndex& index, const QString& color)
 	GestureLog::instance().logAction("set-color " + qid(element) + " " + logEsc(color));
 	emit dataChanged(index, index);
 	return true;
+}
+
+bool CyberiadaSMModel::isCollapsed(const Cyberiada::Element* e)
+{
+	return e && e->get_type() == Cyberiada::elementCompositeState && e->has_children() &&
+		static_cast<const Cyberiada::State*>(e)->is_collapsed();
+}
+
+const Cyberiada::Element* CyberiadaSMModel::collapsedAround(const Cyberiada::Element* e)
+{
+	const Cyberiada::Element* found = nullptr;
+	for (const Cyberiada::Element* p = e ? e->get_parent() : nullptr; p; p = p->get_parent()) {
+		if (isCollapsed(p)) found = p;
+	}
+	return found;
+}
+
+bool CyberiadaSMModel::isWithin(const Cyberiada::Element* e, const Cyberiada::Element* container)
+{
+	for (; e; e = e->get_parent()) {
+		if (e == container) return true;
+	}
+	return false;
+}
+
+bool CyberiadaSMModel::canCollapse(const Cyberiada::Element* e) const
+{
+	// the FA subset has no collapsed states
+	return e && e->get_type() == Cyberiada::elementCompositeState && e->has_children() && !readOnly() && !isFA();
+}
+
+bool CyberiadaSMModel::setCollapsed(const QModelIndex& index, bool on)
+{
+	Cyberiada::Element* element = indexToElement(index);
+	if (!canCollapse(element)) return false;
+	Cyberiada::State* state = static_cast<Cyberiada::State*>(element);
+	if (state->is_collapsed() == on) return true;
+	UndoScope scope(this, on ? tr("collapse") : tr("expand"));
+	state->set_collapsed(on);
+	GestureLog::instance().logAction((on ? "collapse " : "expand ") + qid(element));
+	emit dataChanged(index, index);
+	return true;
+}
+
+bool CyberiadaSMModel::expandAround(const QModelIndex& index)
+{
+	const Cyberiada::Element* element = indexToElement(index);
+	if (!element || readOnly()) return false;
+	std::vector<const Cyberiada::Element*> hidden(1, element);
+	if (element->get_type() == Cyberiada::elementTransition) {
+		// a transition is hidden with its ends
+		const Cyberiada::Transition* t = static_cast<const Cyberiada::Transition*>(element);
+		hidden.push_back(idToElement(QString::fromStdString(t->source_element_id())));
+		hidden.push_back(idToElement(QString::fromStdString(t->target_element_id())));
+	}
+	bool found = false;
+	UndoScope scope(this, tr("expand"));
+	for (const Cyberiada::Element* e : hidden) {
+		for (const Cyberiada::Element* p = e ? e->get_parent() : nullptr; p; p = p->get_parent()) {
+			if (isCollapsed(p) && setCollapsed(elementToIndex(p), false)) found = true;
+		}
+	}
+	return found;
+}
+
+void CyberiadaSMModel::clearEmptyMark(Cyberiada::Element* e)
+{
+	Cyberiada::State* state = dynamic_cast<Cyberiada::State*>(e);
+	if (state && !state->has_children()) state->set_collapsed(false);
+}
+
+void CyberiadaSMModel::clearEmptyMarks()
+{
+	Cyberiada::StateMachineList sms = root->get_state_machines();
+	for (Cyberiada::StateMachine* sm : sms) {
+		const Cyberiada::ElementList states = sm->find_elements_by_type(Cyberiada::elementSimpleState);
+		for (Cyberiada::Element* state : states) clearEmptyMark(state);
+	}
 }
 
 // blank lines separate the action blocks in the document text format, so a
@@ -2728,6 +2807,7 @@ bool CyberiadaSMModel::deleteElement(const QModelIndex &index)
     int row = child_element->index();
     beginRemoveRows(elementToIndex(parent_element), row, row);
     parent_element->remove_element(child_element->get_id());
+    clearEmptyMark(parent_element);
     endRemoveRows();
     deleteDepth--;
     return true;
@@ -3161,6 +3241,7 @@ void CyberiadaSMModel::move(Cyberiada::Element* element, Cyberiada::ElementColle
 
 	beginRemoveRows(parentindex, remove_index, remove_index);
     source_parent->remove_element(element->get_id());
+    clearEmptyMark(source_parent);
 	endRemoveRows();
 
 	int add_index = newElementRow(target_parent);

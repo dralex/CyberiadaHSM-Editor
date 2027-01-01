@@ -275,6 +275,7 @@ void CyberiadaSMEditorScene::slotSelectionChanged() {
         setArchPart(QString());
     }
     if (selectedItems().size() > 0) {
+        setCoveredSelection(Cyberiada::ID());
         // the current element (echoed to the tree and the properties) when several
         // are selected must be chosen in a stable order: selectedItems() follows
         // Qt's QSet<pointer> hashing, which ASLR perturbs run to run, so picking
@@ -335,6 +336,7 @@ void CyberiadaSMEditorScene::slotElementSelected(const QModelIndex& index)
             item->setSelected(true);
             blockSignals(false);
         }
+        setCoveredSelection(item && !item->isVisible() ? element_id : Cyberiada::ID());
 
         // new elements land in the machine the user is working in
         Cyberiada::StateMachine* sm = model->rootDocument()->get_parent_sm(element);
@@ -457,6 +459,7 @@ void CyberiadaSMEditorScene::slotRowsInserted(const QModelIndex& parent, int fir
             // usable element for noteModified() to resolve
             lastModifiedSM = (*i)->get_id();
         }
+        applyCollapsed();
         update();
         return;
     }
@@ -484,6 +487,7 @@ void CyberiadaSMEditorScene::slotRowsInserted(const QModelIndex& parent, int fir
         ci->syncFromModel();
     }
     noteModified(parent);
+    applyCollapsed();
     rebuildSubjectLinks();
     refreshLoops();
     // the new items may sit outside the current scene rect (a from-scratch build):
@@ -517,10 +521,126 @@ void CyberiadaSMEditorScene::slotRowsRemoved(const QModelIndex& parent, int, int
             st->syncFromModel();
         }
     }
+    applyCollapsed();
     rebuildSubjectLinks();
     refreshLoops();
     // the texts of the removed elements went with their items
     noteTextsChanged();
+}
+
+CyberiadaSMEditorAbstractItem* CyberiadaSMEditorScene::coverOf(const Cyberiada::Element* element) const
+{
+    const QGraphicsItem* item = element ? elementIdToItemMap.value(element->get_id()) : nullptr;
+    if (!item || item->isVisible()) return nullptr;
+    if (element->get_type() != Cyberiada::elementTransition) {
+        return CyberiadaSMEditorAbstractItem::coverOf(element, elementIdToItemMap);
+    }
+    const Cyberiada::Transition* t = static_cast<const Cyberiada::Transition*>(element);
+    for (const Cyberiada::ID& id : {t->source_element_id(), t->target_element_id()}) {
+        const Cyberiada::Element* cover =
+            CyberiadaSMModel::collapsedAround(model->idToElement(QString::fromStdString(id)));
+        if (cover) return dynamic_cast<CyberiadaSMEditorAbstractItem*>(elementIdToItemMap.value(cover->get_id()));
+    }
+    return nullptr;
+}
+
+bool CyberiadaSMEditorScene::coverItems(const Cyberiada::Element* collection, const Cyberiada::Element* cover)
+{
+    if (!collection->has_children()) return false;
+    bool changed = false;
+    const Cyberiada::ConstElementList children =
+        static_cast<const Cyberiada::ElementCollection*>(collection)->get_children();
+    for (const Cyberiada::Element* child : children) {
+        QGraphicsItem* item = elementIdToItemMap.value(child->get_id());
+        // a transition follows its ends
+        if (item && child->get_type() != Cyberiada::elementTransition) {
+            bool shown = !cover;
+            if (cover == collection && CyberiadaSMModel::isConnectionPoint(child)) {
+                const CyberiadaSMEditorAbstractItem* state =
+                    dynamic_cast<CyberiadaSMEditorAbstractItem*>(elementIdToItemMap.value(cover->get_id()));
+                QPointF p = item->scenePos();
+                shown = QLineF(p, EdgeGeometry::borderNearest(state, p)).length() <= VERTEX_POINT_RADIUS;
+            }
+            if (item->isVisible() != shown) {
+                item->setVisible(shown);
+                changed = true;
+            }
+        }
+        bool collapsed = CyberiadaSMModel::isCollapsed(child);
+        if (collapsed) hasCollapsed = true;
+        if (coverItems(child, cover ? cover : (collapsed ? child : nullptr))) changed = true;
+    }
+    return changed;
+}
+
+void CyberiadaSMEditorScene::applyCollapsed()
+{
+    if (!model || !model->rootDocument() || model->isArchitecture()) return;
+    const QList<QGraphicsItem*> selected = selectedItems();
+    bool changed = false;
+    hasCollapsed = false;
+    for (const Cyberiada::StateMachine* sm : model->rootDocument()->get_state_machines()) {
+        if (coverItems(sm, nullptr)) changed = true;
+    }
+    for (QGraphicsItem* item : elementIdToItemMap) {
+        if (auto transition = dynamic_cast<CyberiadaSMEditorTransitionItem*>(item)) transition->updateCovers();
+    }
+    // Qt has dropped the hidden items from the selection
+    for (QGraphicsItem* item : selected) {
+        CyberiadaSMEditorAbstractItem* hidden = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
+        CyberiadaSMEditorAbstractItem* cover = hidden ? coverOf(hidden->getElement()) : nullptr;
+        if (cover) cover->setSelected(true);
+    }
+    updateCoveredMarks();
+    updateCoveredSelection();
+    if (changed) noteTextsChanged();
+}
+
+void CyberiadaSMEditorScene::updateCoveredMarks()
+{
+    QMap<CyberiadaSMEditorAbstractItem*, CyberiadaSMEditorAbstractItem::RunMark> marks;
+    for (QGraphicsItem* item : elementIdToItemMap) {
+        CyberiadaSMEditorAbstractItem* hidden = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
+        if (!hidden || hidden->isVisible() || hidden->runMark() == CyberiadaSMEditorAbstractItem::runMarkNone ||
+            hidden->type() == CyberiadaSMEditorAbstractItem::TransitionItem ||
+            hidden->type() == CyberiadaSMEditorAbstractItem::CommentItem) continue;
+        bool run = hidden->runMark() == CyberiadaSMEditorAbstractItem::runMarkActive ||
+            hidden->runMark() == CyberiadaSMEditorAbstractItem::runMarkFired;
+        if (CyberiadaSMEditorAbstractItem* cover = coverOf(hidden->getElement())) {
+            marks.insert(cover, run ? CyberiadaSMEditorAbstractItem::runMarkActive :
+                         CyberiadaSMEditorAbstractItem::runMarkChanged);
+        }
+    }
+    for (QGraphicsItem* item : elementIdToItemMap) {
+        CyberiadaSMEditorAbstractItem* state = dynamic_cast<CyberiadaSMEditorAbstractItem*>(item);
+        if (state) state->setCoveredMark(marks.value(state, CyberiadaSMEditorAbstractItem::runMarkNone));
+    }
+}
+
+void CyberiadaSMEditorScene::setCoveredSelection(const Cyberiada::ID& id)
+{
+    coveredSelection = id;
+    updateCoveredSelection();
+}
+
+void CyberiadaSMEditorScene::updateCoveredSelection()
+{
+    const Cyberiada::Element* element =
+        coveredSelection.empty() ? nullptr : model->idToElement(QString::fromStdString(coveredSelection));
+    CyberiadaSMEditorAbstractItem* cover = coverOf(element);
+    if (element && !cover) {
+        // shown again: still the current one of the tree
+        QGraphicsItem* item = elementIdToItemMap.value(coveredSelection);
+        if (item && selectedItems().isEmpty()) item->setSelected(true);
+    }
+    if (!cover) coveredSelection.clear();
+    Cyberiada::ID state = cover ? cover->getId() : Cyberiada::ID();
+    if (state != coveredSelectionState) {
+        auto old = dynamic_cast<CyberiadaSMEditorStateItem*>(elementIdToItemMap.value(coveredSelectionState));
+        if (old) old->setInnerSelected(false);
+        coveredSelectionState = state;
+    }
+    if (auto item = dynamic_cast<CyberiadaSMEditorStateItem*>(cover)) item->setInnerSelected(true);
 }
 
 void CyberiadaSMEditorScene::setFindMarksShown(bool on)
@@ -588,6 +708,7 @@ void CyberiadaSMEditorScene::slotModelDataChanged(const QModelIndex &topLeft, co
         applyItemZ(current_item, element->get_type());
     }
     if (layoutOfArch && Cyberiada::element_is_comment(element)) archNoteEdited(element);
+    if (hasCollapsed || CyberiadaSMModel::isCollapsed(element)) applyCollapsed();
     // a comment may have changed its subjects; any other change may move a link end
     if (Cyberiada::element_is_comment(element) &&
         subjectLinksStale(static_cast<Cyberiada::Comment*>(element))) {
@@ -720,6 +841,7 @@ void CyberiadaSMEditorScene::rebuildSubjectLinks()
             if (link->getIndex() == s.second) link->setSelected(true);
         }
     }
+    updateSubjectLinks();
 }
 
 void CyberiadaSMEditorScene::updateSubjectLinks()
@@ -778,6 +900,7 @@ void CyberiadaSMEditorScene::slotComponentCommentsChanged(bool show)
             }
         }
     }
+    applyCollapsed();
     rebuildSubjectLinks();
     updateSceneRect();
     update();
@@ -819,6 +942,7 @@ void CyberiadaSMEditorScene::setRunMarks(const QStringList& active, const QStrin
     mark(active, CyberiadaSMEditorAbstractItem::runMarkActive);
     // a state of an internal transition is fired over active
     mark(fired, CyberiadaSMEditorAbstractItem::runMarkFired);
+    updateCoveredMarks();
 }
 
 void CyberiadaSMEditorScene::setDiffMarks(const QMap<QString, CyberiadaSMEditorAbstractItem::RunMark>& marks)
@@ -829,6 +953,7 @@ void CyberiadaSMEditorScene::setDiffMarks(const QMap<QString, CyberiadaSMEditorA
         QString id = QString::fromStdString(element->getElement()->get_id());
         element->setRunMark(marks.value(id, CyberiadaSMEditorAbstractItem::runMarkNone));
     }
+    updateCoveredMarks();
 }
 
 void CyberiadaSMEditorScene::setDiffTextMarks(const QHash<EditableTextItem*, FindRanges>& marks)
@@ -1145,6 +1270,9 @@ void CyberiadaSMEditorScene::loadScene(bool fit)
     }
     clearSelection();
     adoptRegions();
+    coveredSelectionState.clear();
+    applyCollapsed();
+    updateSubjectLinks();
     // the scene rect follows the content (padded for a pan/scroll range), so the
     // view can always reach and frame the objects
     updateSceneRect();
@@ -1483,6 +1611,8 @@ void CyberiadaSMEditorScene::addSMItem(Cyberiada::ElementType type)
                     cItem->type() == CyberiadaSMEditorAbstractItem::CompositeStateItem) {
                     parentCItem = cItem;
                     parentColl = static_cast<Cyberiada::ElementCollection*>(cItem->getElement());
+                    // the new element would be hidden (EDIT-COLL-11)
+                    if (CyberiadaSMModel::isCollapsed(parentColl)) return;
                 }
             }
         }
@@ -1667,6 +1797,8 @@ void CyberiadaSMEditorScene::createByTool(ToolType tool, const QRectF& sceneRect
             break;
         }
     }
+    // the new element would be hidden (EDIT-COLL-11)
+    if (CyberiadaSMModel::isCollapsed(parentColl)) return;
     if (!parentColl) {
         // an entry/exit point needs an existing container with a border; never
         // auto-create a borderless machine for it (the tools are disabled too)

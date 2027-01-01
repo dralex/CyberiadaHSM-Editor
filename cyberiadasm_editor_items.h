@@ -134,8 +134,14 @@ public:
     };
     void setRunMark(RunMark mark);
     RunMark runMark() const { return currentRunMark; }
+    // the mark of an element this collapsed state hides, under its own one (EDIT-COLL-13)
+    void setCoveredMark(RunMark mark);
     // the colour of the mark, invalid without one
     QColor runMarkColor() const;
+
+    // the collapsed state drawn in place of a hidden element, null for a drawn one
+    static CyberiadaSMEditorAbstractItem* coverOf(const Cyberiada::Element* element,
+                                                  const QMap<Cyberiada::ID, QGraphicsItem*>& elementItem);
 
     virtual void syncFromModel();
     virtual void updateSizeToFitChildren(CyberiadaSMEditorAbstractItem* child);
@@ -202,6 +208,7 @@ protected:
     QPointer<CyberiadaSMEditorAbstractItem> prevItemUnderCursor;
     bool isHighlighted;
     RunMark currentRunMark = runMarkNone;
+    RunMark coveredRunMark = runMarkNone;
 
     void resizeRight( const QPointF &pt, Qt::KeyboardModifiers mods);
     void resizeBottom(const QPointF &pt, Qt::KeyboardModifiers mods);

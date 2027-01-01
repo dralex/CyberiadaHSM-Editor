@@ -179,6 +179,7 @@ private:
 		// an architecture: the rows named by their content (docs/ARCH.md, The properties)
 		propArchGroup,
 		propArchString,
+		propCollapsed,
 		propMetaTransitionOrder,
 		propName,
 		propSource,
