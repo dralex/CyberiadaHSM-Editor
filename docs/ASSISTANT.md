@@ -1,6 +1,6 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.12 (2027-01-01), the dialogs beside their files, the use of the models; 0.11 (2027-01-01), `create`, a new text document; 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
+**Document version:** 0.13 (2027-01-01), the runs handed over to the plugins, a design; 0.12 (2027-01-01), the dialogs beside their files, the use of the models; 0.11 (2027-01-01), `create`, a new text document; 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
 context, the summary; 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
 TLS on Windows; 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified
 
@@ -403,6 +403,98 @@ rights of the user).
   the calls after it.
 * A document that is not open is opened in a tab, as for an edit.
 
+### The runs handed over
+
+*A design, not implemented: stages 7 and 8.* The assistant writes the task of a plugin, the user starts the run, the result
+comes back to the dialog. The first case is a diagram redrawn by the guidelines found in the dialog.
+
+```
+ user            assistant                 window                         plugin
+  | "redraw it by   |                         |                              |
+  |  these rules"   |                         |                              |
+  |---------------->| hand_over(action, doc,  |                              |
+  |                 |   task) --------------->| a card: proposed             |
+  |<------------------------------------------|                              |
+  | Run... ---------------------------------->| the dialog of the plugin,    |
+  |  (the task may be corrected)              | filled in; OK -------------->| its own model,
+  |                 |                         | the document is locked       | rounds, checks
+  |  the dialog with the model may go on      |<------ the new diagram ------|
+  |<-- the card: done, the lines changed -----|                              |
+  | Show Diff, Apply or Reject -------------->| one undo step                |
+  | the next message ->| the outcome and the  |                              |
+  |                 | diagram as it is now    |                              |
+```
+
+```
+| You: redraw the lift by these guidelines                   |
+| Assistant:                                                 |
+|   I would group the door states and name the events ...    |
+|   [-] HSM Maker: Change the diagram        proposed        |
+|       | lift.graphml                                       |
+|       | Group DoorsOpen and DoorsClosing into Doors.       |
+|       | Keep the names of the events. ...                  |
+|       [Run...]  [Reject]                                   |
+|   [-] HSM Maker: Change the diagram        done, 24 s      |
+|       | + state Doors                                      |
+|       | 1 request, 3.1k in, 0.9k out                       |
+|       [Show Diff]  [Apply]  [Reject]                       |
+```
+
+| State of a card | Buttons |
+|---|---|
+| proposed | Run..., Reject |
+| running | Stop |
+| done, of a changed document | Show Diff, Apply, Reject; in Direct it is applied at once |
+| done, of a new document | Open: a new tab, not saved, and an item of the dialog |
+| failed, with the reason | Run..., Reject |
+| applied, rejected, replaced by a later card of the document | |
+
+* Only the user starts a run, in Direct too. Nothing is sent to the model when it ends: the outcome goes with the next
+  message.
+* The plugin gets the task and the document. The dialog itself is not given unless the user adds it in the dialog of
+  the plugin: the task is short, seen and correctable.
+* *Hand Over...* under an answer asks the model for a card.
+* The tool is not offered in Ask.
+
+An action says that it takes a task and by which of its text parameters:
+
+```json
+{ "id": "change", "result": "replace", "context": true,
+  "handoff": { "task": "change", "description": "Changes a state machine diagram by a description" } }
+```
+
+The model gives the task and the parameters a tool may get (The plugins as tools); the files, the folders and the secrets
+are the user's. No permission in the Plugin Manager is needed, as each run has one.
+
+**Who draws.** The state machine diagrams are drawn by the plugin with such an action, HSM Maker:
+
+| | HSM Maker is there | It is not |
+|---|---|---|
+| a new diagram | a card | the assistant says what to install |
+| a change of a diagram, a small one too | a card | `edit` |
+| a diagram it refuses: a `do/` activity, several regions | `edit` | `edit` |
+| an architecture, the data, a text | `edit`, `create` | the same |
+
+`edit` stays for the sessions of the plugins and the MCP server: they have no HSM Maker.
+
+**An agent** (stage 8) is a card of the same kind: the task, the diagram of the agent, its workspace. It works on by its own
+diagram; the assistant gives the goal, not the steps. A question of the agent is shown in the dialog too:
+
+```
+|   [-] Cybersphere Agents: Run the agent    asks            |
+|       | May I change the file main.c?                      |
+|       [ yes                                     ] [Send]   |
+|       [Propose an Answer]                                  |
+```
+
+*Propose an Answer* sends the question to the model with the dialog and puts its answer into the field; the user sends it.
+
+| Batch | |
+|---|---|
+| `assistant run [parameter=value...]` | starts the open card and waits for its end |
+| `assistant apply`, `assistant reject` | as for an edit |
+| `--dump-assistant` | the cards with their states and results |
+
 ### The MCP server
 
 ```
@@ -510,6 +602,8 @@ Both are experimental until the notation is approved; the reader comes later.
 | 4, done | the project context |
 | 5, done | session protocol 3: the context and the edits for the plugins |
 | 6, done | the edits of the architectures, the data and the texts; the plugins as tools; MCP |
+| 7, a design | the runs handed over: the card, `handoff`, HSM Maker draws the state machine diagrams |
+| 8, a design | an agent started from the dialog, its questions with a proposed answer |
 
 `cybersphere-hsm-maker` moves to CyberiadaML-Text on its own, any time after stage 2.
 
@@ -555,3 +649,11 @@ Both are experimental until the notation is approved; the reader comes later.
 * The permission is of a plugin, not of a run: a question at each call would be answered without reading.
 * The MCP server is a run of its own, not a port of the open editor: no address to guard, and the agent works on
   files as on the rest of its project.
+
+## Decisions of 0.13
+
+* A plugin is a sub-agent with the user between: the assistant writes the task, the user starts each run.
+* The first case is a diagram redrawn by the guidelines of the dialog.
+* HSM Maker draws all the state machine diagrams, so that one tool with its own rounds and checks is responsible for them.
+* The user answers the questions of an agent; the assistant may propose the answer.
+* No chain of runs approved at once.
