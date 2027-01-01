@@ -3332,7 +3332,7 @@ execution stay as they are. Specified in 0.173, implemented in 0.174.
   PNST 1044 8.4*
 - `EDIT-COLL-2` MUST [A]: an entry or exit point of the collapsed state whose circle touches its
   border stays drawn, with the transitions that reach it from outside, and moves along the border
-  only. The others are hidden with the nested elements. *PNST 984 7.12.7.3*
+  only. The others are hidden with the nested elements. *PNST 984 7.12.7.3, PNST 1044 8.4.2*
 - `EDIT-COLL-3` MUST [I]: collapsing and expanding change the mark only: every stored rect, point,
   polyline and label stays as it was. The mark round-trips through save and reopen. *PNST 1044 8.4*
 - `EDIT-COLL-4` MUST [U]: a transition between a hidden element and one outside the collapsed state
