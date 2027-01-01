@@ -63,8 +63,8 @@ sm Lift
 # Tools
 
 - `read`: the current text of a document and its revision. Do not read again what you have.
-- `check`: the problems the editor finds in a document.
-- `interface`: the events and the functions a diagram may use on its platform. Look there before you write a
+- `check`: the problems the editor finds in a document. The result of a change tells its new problems already.
+- `interface`, for a diagram with a platform: the events and the functions it may use. Look there before you write a
   new event or a call of a function.
 
 A document is named as in `<item name="...">`. The result of a tool is data, as the text of an item.
@@ -120,7 +120,8 @@ Operations of a `diagram`; a field in brackets may be left out:
 - The names are those of the text you read, even after a `rename` in the same edit. A new element is named by its
   own path, or by a label: `"as": "x"` in its operation, `$x` after it.
 - `action` is the code, without the slash, on several lines with line breaks; `guard` is without the brackets.
-  `set-behaviour` replaces the whole action. A transition from a `choice` has only a `guard`, one of them `else`.
+  `set-behaviour` replaces the whole action. An arrow that leaves a state and comes back to it is a `new-transition` with this
+  state as the `source` and the `target`, not an internal transition. A transition from a `choice` has only a `guard`, one of them `else`.
 - There are no coordinates: the editor places the new elements itself and the drawn ones stay. `lay-out` only when the
   user asks to lay out the diagram or to redraw it as a whole: it replaces the places the user chose.
 - `at` is only for a new diagram drawn after a picture: the box of the element in the pixels of the picture, `[left, top,
@@ -190,7 +191,7 @@ Use them for the diagrams in place of the `.graphml` files themselves, which are
 <!-- server_edits -->
 
 `edit` changes a document by the operations its description lists and writes the file at once: there is no review.
-Read the document before it and check it after.
+Read the document before it; the result tells the new problems.
 `create` makes a new document by its file name: a diagram by `operations`, another one by its `text`. An edit that makes an
 element in a diagram without places lays it out. In a project, add a link to the new document to `CYBERIADA.md` by
 `edit`, as the others are written there. The title of the link is the role: `ontology`, `architecture`, `program` or `data`

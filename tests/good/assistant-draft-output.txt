@@ -42,6 +42,7 @@ answer
     | The lines changed:
     | +   state Broken
     | +     entry/ stop_motor()
+    | Checked: no new problems.
 answer
   | 
   call edit lift.graphml: new-transition: failed
@@ -52,6 +53,7 @@ answer
     | Applied. The document is now at the revision c60be4ba.
     | The lines changed:
     | +     FAULT -> Broken
+    | Checked: no new problems.
 answer
   | Two edits, one draft.
 user
@@ -76,6 +78,7 @@ answer
     |     entry/ lamp_on()
     |     BUTTON -> Off
     | 
+    | Checked: no new problems.
 answer
   | The lamp is drawn.
 requests 6, tokens in 0, out 0, without a count 6

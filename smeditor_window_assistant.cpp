@@ -102,6 +102,7 @@ public:
         return m_window->checkAssistantItem(item, changed, error);
     }
     QJsonArray findings(const AssistantItem& item, QString* error) override { return m_window->assistantFindings(item, error); }
+    bool hasInterface(const AssistantItem& item) override { return m_window->hasAssistantInterface(item); }
     QString programInterface(const AssistantItem& item, const std::string* changed, QString* error) override
     {
         return m_window->assistantInterface(item, changed, error);
@@ -738,14 +739,28 @@ QJsonArray CyberiadaSMEditorWindow::assistantFindings(const AssistantItem& item,
     return list;
 }
 
+// a diagram with a platform, null for another document
+static QSharedPointer<Cyberiada::LocalDocument> describedDocument(const AssistantDocument& document)
+{
+    if (document.content.kind != "diagram") return QSharedPointer<Cyberiada::LocalDocument>();
+    const QSharedPointer<Cyberiada::LocalDocument> d =
+        ProjectFiles::decodeDocument(QByteArray(document.buffer.data(), int(document.buffer.size())));
+    return d && ExecutionContext::described(d.data()) ? d : QSharedPointer<Cyberiada::LocalDocument>();
+}
+
+bool CyberiadaSMEditorWindow::hasAssistantInterface(const AssistantItem& item) const
+{
+    AssistantDocument now;
+    QString error;
+    return changedDocument(item, nullptr, &now, &error) && describedDocument(now);
+}
+
 QString CyberiadaSMEditorWindow::assistantInterface(const AssistantItem& item, const std::string* changed, QString* error) const
 {
     AssistantDocument now;
     if (!changedDocument(item, changed, &now, error)) return QString();
-    const QSharedPointer<Cyberiada::LocalDocument> document = now.content.kind != "diagram" ?
-        QSharedPointer<Cyberiada::LocalDocument>() :
-        ProjectFiles::decodeDocument(QByteArray(now.buffer.data(), int(now.buffer.size())));
-    if (!document || !ExecutionContext::described(document.data())) {
+    const QSharedPointer<Cyberiada::LocalDocument> document = describedDocument(now);
+    if (!document) {
         *error = "only a state machine diagram with a platform has an interface, this document has none";
         return QString();
     }

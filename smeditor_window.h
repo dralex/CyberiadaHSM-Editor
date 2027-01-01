@@ -367,6 +367,7 @@ public:
                                               QSharedPointer<Cyberiada::LocalDocument>* document, QString* file,
                                               QString* error) const;
     QJsonArray              assistantFindings(const AssistantItem& item, QString* error) const;
+    bool                    hasAssistantInterface(const AssistantItem& item) const;
     QString                 assistantInterface(const AssistantItem& item, const std::string* changed, QString* error) const;
     QList<AssistantFile>    assistantProjectFiles(const QString& folder) const;
     // the first dialog, about the active document

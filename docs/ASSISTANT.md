@@ -1,6 +1,6 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.16 (2027-01-01), the drawing implemented (stage 7): `place`, the marks and the states without a box; 0.15 (2027-01-01), the drawing of the diagrams in detail (stage 7); 0.14 (2027-01-01), the strategy followed: the editor draws the diagrams, the runs are processes and agents; 0.13 (2027-01-01), the runs handed over to the plugins, a design; 0.12 (2027-01-01), the dialogs beside their files, the use of the models; 0.11 (2027-01-01), `create`, a new text document; 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
+**Document version:** 0.17 (2027-01-01), fewer requests (`EDIT-LLM-37`), the comparison with HSM Maker repeated; 0.16 (2027-01-01), the drawing implemented (stage 7): `place`, the marks and the states without a box; 0.15 (2027-01-01), the drawing of the diagrams in detail (stage 7); 0.14 (2027-01-01), the strategy followed: the editor draws the diagrams, the runs are processes and agents; 0.13 (2027-01-01), the runs handed over to the plugins, a design; 0.12 (2027-01-01), the dialogs beside their files, the use of the models; 0.11 (2027-01-01), `create`, a new text document; 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
 context, the summary; 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
 TLS on Windows; 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified
 
@@ -483,21 +483,25 @@ the flow; no box at all gives the full layout. `place` gives the box of an eleme
 answer and to compare a drawn picture once more with the diagram. The number of requests of the profile limits it: a draft
 with findings left stays a draft, its card tells them.
 
-**Against HSM Maker** (2027-01-01, `deepseek-flash`; the likeness to the document the picture was exported from, by its
-`tools/likeness.py`: elements, transitions, order of the pairs):
+**Against HSM Maker** (2027-01-01, `deepseek-flash`). Exact: the same states, transitions and actions as in the reference
+diagram. Tokens are the mean of a run, in / out:
 
-| Task | HSM Maker | The assistant |
-|---|---|---|
-| the coffee machine by a description | accepted in round 2, 4.7k in, 4.9k out | no findings, 29k in, 5.9k out |
-| `lift` changed by guidelines | accepted in round 2, 4.8k in, 3.7k out | no findings after its correction, 66k in, 10k out |
-| the picture of `lift` | 6 of 6, 6 of 8, 1.0 | 6 of 6, 6 of 8, 1.0 |
-| the picture of the coffee machine | 11 of 11, 15 of 15, 0.89; its boxes not read | 10 and 11 of 11, 14 and 15 of 15, 1.0 and 0.98 |
+| Task | HSM Maker | | The assistant, before `EDIT-LLM-37` | | The assistant | |
+|---|---|---|---|---|---|---|
+| a diagram by a description | 5 of 5 | 2.9k / 2.5k | 5 of 5 | 21.9k / 4.4k | 3 of 5 | 14.9k / 6.4k |
+| a change of `lift` | 5 of 5 | 2.3k / 1.7k | 5 of 5 | 16.9k / 1.4k | 5 of 5 | 8.6k / 1.5k |
+| the picture of `lift` | 2 of 10 | 9.8k / 23.6k | 5 of 10 | 46.7k / 18.0k | 8 of 10 | 30.7k / 13.9k |
+| the picture of the coffee machine | 7 of 10 | 11.0k / 28.4k | 3 of 10 | 38.5k / 9.2k | 4 of 10 | 18.4k / 9.6k |
 
-* One run each, the coffee machine by its picture twice. A second run of the picture of `lift` ended at the limit of 110 s;
-  earlier runs of the same day had 8 of 8 there. Differences of one element or transition are within the spread of the runs.
-* The assistant reads more: the instructions, the tools and the dialog go with each request. Most of it may come from the
-  cache of a server.
-* A mistake of reading a picture is still possible, one arrow or one name: the user compares it.
+* A third to a half of the input is saved, one or two requests of a message: the check is not asked for any more. The self-transition drawn as an
+  internal one is left in 1 run of 10 of `lift`; HSM Maker makes it in 7.
+* The two misses by a description: an initial action moved into the entry of the state, an action of a transition lost.
+  Five runs do not tell whether it is the spread or the price of the shorter dialog.
+* The coffee machine by its picture is read worse than by HSM Maker: names with a lost
+  underscore, a transition left out. The user compares a picture.
+* HSM Maker gave no diagram in 2 runs of 20 by a picture, the assistant in none after the change, in 1 before it.
+* More tokens do not make a better diagram by themselves: the assistant sends its instructions, tools and dialog with each
+  request; most of it may come from the cache of a server.
 
 **The plugin of HSM Maker** is out of the packages, as the one of git: of its deb, of the Windows zip and installer, of the
 macOS image. The command line program stays, in its deb and its wheel; `hsm-maker --install-editor-plugin` of the wheel adds

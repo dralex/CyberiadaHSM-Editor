@@ -125,6 +125,7 @@ public:
     Mode                          mode = Review;
     QString                       project;   // the folder of CYBERIADA.md, empty for a constructed context
     QList<LlmTool>                pluginTools;   // as they are now, not kept
+    bool                          platform = true;   // the same: a document has an interface to ask for
     QList<AssistantItem>          items;
     QList<AssistantMessage>       messages;
     int                           requests = 0;
@@ -150,6 +151,8 @@ public:
     bool                          makeBlocks(AssistantSource* source, const LlmProfile& profile,
                                              const QString& language, QList<AssistantBlock>* blocks,
                                              QString* error);
+    // what the next request offers besides the tools of the mode
+    void                          setTools(AssistantSource* source);
     // the request with the next message, or without one
     LlmRequest                    request(const AssistantMessage* next = nullptr) const;
 

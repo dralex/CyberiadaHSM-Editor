@@ -364,6 +364,16 @@ QString AssistantDialog::messageText(int message, const QList<AssistantBlock>& b
     return parts.join(PARAGRAPH);
 }
 
+void AssistantDialog::setTools(AssistantSource* source)
+{
+    pluginTools = source->pluginTools();
+    // the files of a project are not all read for it
+    platform = !project.isEmpty();
+    for (int i = 0; i < items.size() && !platform; i++) {
+        platform = !items.at(i).removed && items.at(i).kind == AssistantItem::File && source->hasInterface(items.at(i));
+    }
+}
+
 LlmRequest AssistantDialog::request(const AssistantMessage* next) const
 {
     LlmRequest r;
@@ -375,7 +385,7 @@ LlmRequest AssistantDialog::request(const AssistantMessage* next) const
         }
     }
     if (instructions) r.system = instructions->text;
-    r.tools = AssistantTools::tools(mode, !project.isEmpty()) + pluginTools;
+    r.tools = AssistantTools::tools(mode, !project.isEmpty(), platform) + pluginTools;
     r.toolNote = AssistantContext::toolNote(language);
     // a document read again: the last text is the valid one
     QHash<QString, QString> lastRead;

@@ -94,7 +94,7 @@ AssistantLoop::Next AssistantLoop::next(const QString& message)
     for (const AssistantBlock& b: m.blocks) {
         if (!b.text.isEmpty() || !b.carries()) n.parts++;
     }
-    m_dialog.pluginTools = m_source->pluginTools();
+    m_dialog.setTools(m_source);
     n.tokens = AssistantContext::tokens(m_dialog.request(&m));
     return n;
 }
@@ -104,7 +104,7 @@ LlmRequest AssistantLoop::nextRequest(const QString& message, QString* error)
     AssistantMessage m;
     m.text = message;
     if (!m_dialog.makeBlocks(m_source, profile(), languageFor(message), &m.blocks, error)) return LlmRequest();
-    m_dialog.pluginTools = m_source->pluginTools();
+    m_dialog.setTools(m_source);
     return m_dialog.request(&m);
 }
 
@@ -123,7 +123,7 @@ bool AssistantLoop::ask(const QString& message, QString* error)
     const QString language = languageFor(m.text);
     if (!m_dialog.makeBlocks(m_source, profile(), language, &m.blocks, error)) return false;
     m_tools.refresh(&m_dialog);
-    m_dialog.pluginTools = m_source->pluginTools();
+    m_dialog.setTools(m_source);
     const LlmRequest request = m_dialog.request(&m);
     const int size = AssistantContext::tokens(request);
     if (profile().contextSize > 0 && size > profile().contextSize) {
@@ -371,7 +371,7 @@ void AssistantLoop::goOn()
 {
     AssistantMessage answer;
     answer.kind = AssistantMessage::Answer;
-    m_dialog.pluginTools = m_source->pluginTools();
+    m_dialog.setTools(m_source);
     const LlmRequest request = m_dialog.request();
     const int size = AssistantContext::tokens(request);
     if (m_rounds >= profile().requests) {

@@ -96,6 +96,7 @@ private slots:
 	void test_project();
 	void test_scope();
 	void test_interface();
+	void test_interface_offered();
 	void test_create();
 	void test_create_direct();
 	void test_create_diagram();
@@ -589,10 +590,10 @@ void TestAssistantEdits::test_draft_problems()
 	window.showAssistant();
 	ask(window, "add");
 	QVERIFY2(last(window).problems > 0 && last(window).text.contains("New problems"), qPrintable(last(window).text));
-	QVERIFY(shown(window).contains("new problem"));
+	QVERIFY(shown(window).contains("new problem(s)"));
 	ask(window, "correct");
 	QVERIFY2(last(window).state == AssistantCall::Proposed && last(window).problems == 0, qPrintable(last(window).text));
-	QVERIFY(!shown(window).contains("new problem"));
+	QVERIFY(!shown(window).contains("new problem(s)"));
 }
 
 void TestAssistantEdits::test_direct()
@@ -1071,6 +1072,30 @@ void TestAssistantEdits::test_interface()
 	QCOMPARE(calls.at(1).state, AssistantCall::Done);
 	// what the edit breaks is told with it
 	QVERIFY2(calls.at(2).text.contains("New problems:") && calls.at(2).text.contains("nobody.PRESSED"), qPrintable(calls.at(2).text));
+}
+
+// without a platform there is no interface to ask for (EDIT-LLM-37)
+void TestAssistantEdits::test_interface_offered()
+{
+	const QStringList files = QStringList() << "projects/box/box.graphml" << "diagrams/lift.graphml";
+	for (const QString& file: files) {
+		CyberiadaSMEditorWindow window;
+		window.show();
+		QVERIFY(window.openDocument(file));
+		profile(QJsonArray() << answer(QJsonArray() << edit(QFileInfo(file).fileName(), revision(window),
+			QJsonArray() << op("new-comment", Fields() << Field("text", "x")))) << "ok");
+		window.showAssistant();
+		QString error;
+		const LlmRequest request = window.assistant()->nextRequest("x", &error);
+		int offered = 0;
+		for (const LlmTool& t: request.tools) offered += t.name == "interface";
+		QCOMPARE(offered, file.contains("box") ? 1 : 0);
+		// the result of Check comes with the edit
+		ask(window, "note it");
+		QVERIFY2(last(window).text.endsWith("Checked: no new problems."), qPrintable(last(window).text));
+		// the next window begins without the dock
+		SettingsManager::instance().setShowAssistant(false);
+	}
 }
 
 // the documents of a plugin run are chosen in its dialog (EDIT-PLUG-70)

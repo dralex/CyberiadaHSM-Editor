@@ -38,8 +38,9 @@ public:
     // drafts: the edits of Review add up (EDIT-LLM-31), else a later one takes the place of the one before it
     explicit AssistantTools(AssistantSource* source, bool drafts = true): m_source(source), m_drafts(drafts) {}
 
-    // of a mode and a context: no edit in Ask, no list outside a project (EDIT-LLM-19)
-    static QList<LlmTool> tools(AssistantDialog::Mode mode, bool project);
+    // of a mode and a context: no edit in Ask, no list outside a project (EDIT-LLM-19), no interface
+    // without a platform (EDIT-LLM-37)
+    static QList<LlmTool> tools(AssistantDialog::Mode mode, bool project, bool platform = true);
     // the call answered: its state and its text; an edit waits in Review and is applied in Direct
     // A plugin is Running after it: done tells its end
     void                  run(AssistantDialog* dialog, AssistantCall* call,

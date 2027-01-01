@@ -46,6 +46,7 @@ answer
     | +     FAULT -> Broken
     | +   state Broken
     | +     entry/ stop_motor()
+    | Checked: no new problems.
 answer
   | The lift stops on a fault.
 requests 3, tokens in 0, out 0, without a count 3

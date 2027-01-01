@@ -101,6 +101,8 @@ public:
     virtual QStringList check(const AssistantItem&, const std::string*, QString* error) { none(error); return QStringList(); }
     // the same as in the diagnostics file of a plugin (docs/PLUGIN-API.md)
     virtual QJsonArray findings(const AssistantItem&, QString* error) { none(error); return QJsonArray(); }
+    // a diagram with a platform: without one the tool is not offered (EDIT-LLM-37)
+    virtual bool hasInterface(const AssistantItem&) { return true; }
     virtual QString programInterface(const AssistantItem&, const std::string*, QString* error) { none(error); return QString(); }
     // the actions of the plugins the user allowed (EDIT-PLUG-72); one started tells its end later
     virtual QList<LlmTool> pluginTools() { return QList<LlmTool>(); }

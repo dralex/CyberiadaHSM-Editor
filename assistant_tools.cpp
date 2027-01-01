@@ -188,12 +188,14 @@ bool resolve(const AssistantDialog& dialog, const QString& name, QString* path)
 
 } // namespace
 
-QList<LlmTool> AssistantTools::tools(AssistantDialog::Mode mode, bool project)
+QList<LlmTool> AssistantTools::tools(AssistantDialog::Mode mode, bool project, bool platform)
 {
     QList<LlmTool> list;
     list << tool(ASSISTANT_TOOL_READ, "The current text of a document with its revision.", documentSchema())
-         << tool(TOOL_CHECK, "The problems the editor finds in a document.", documentSchema())
-         << tool(TOOL_INTERFACE, "The events and the methods a state machine diagram may use on its platform.", documentSchema());
+         << tool(TOOL_CHECK, "The problems the editor finds in a document.", documentSchema());
+    if (platform) {
+        list << tool(TOOL_INTERFACE, "The events and the methods a state machine diagram may use on its platform.", documentSchema());
+    }
     if (project) {
         list << tool(TOOL_LIST, "The files of the project by their roles.", schema(QJsonObject(), QStringList()));
     }
@@ -433,6 +435,7 @@ void AssistantTools::decide(AssistantDialog* dialog, AssistantCall* call, const 
     for (const QString& f: after) {
         if (!before.contains(f) && !found.contains(f)) found << f;
     }
+    const bool checked = error.isEmpty();
     error.clear();
     const QString lines = edit.lastLines();
     if (call->name == ASSISTANT_TOOL_CREATE) {
@@ -446,6 +449,8 @@ void AssistantTools::decide(AssistantDialog* dialog, AssistantCall* call, const 
     // an arranged one keeps its places: the boxes are of that edit only
     call->whole = edit.laidOut && !edit.arranged;
     if (!found.isEmpty()) call->text += "\nNew problems:\n" + found.join('\n');
+    // a text has no rules to check
+    else if (checked && isDiagram(call->path)) call->text += "\nChecked: no new problems.";
     // Check knows the form only, not the likeness: a model that is not asked here leaves it out (EDIT-LLM-35)
     bool picture = false;
     const QList<AssistantItem> context = dialog->context();
