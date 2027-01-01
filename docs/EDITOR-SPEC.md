@@ -3340,10 +3340,8 @@ execution stay as they are. Specified in 0.173, implemented in 0.174.
   border point nearest to its hidden end when nothing crosses. With nested collapsed states the
   outermost one cuts. *PNST 1044 8.4.2*
 - `EDIT-COLL-5` MUST [U]: a transition is hidden when one of its ends is nested in a collapsed state
-  and the other is nested in the same state or is that state itself; a drag of a drawn end never
-  makes such a transition. *PNST 1044 8.4.2*, but for the
-  transition of a state and its own nested element, which the standard draws as a loop: it would read
-  as a self-transition. *design*
+  and the other is nested in the same state or is that state itself. *PNST 1044 8.4.2* A drag of a
+  drawn end never makes such a transition. *design*
 - `EDIT-COLL-6` MUST [A]: a label whose place is inside the collapsed state is drawn at the middle of
   the drawn part of its transition; the stored place is kept until the label is moved or edited.
   *design*
