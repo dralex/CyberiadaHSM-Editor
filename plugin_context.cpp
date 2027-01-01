@@ -35,7 +35,7 @@
 #define KIND_PROJECT     "project"
 
 PluginContext::PluginContext(AssistantSource* source, const PluginContextChoice& choice, QObject* parent):
-    QObject(parent), m_source(source), m_tools(source)
+    QObject(parent), m_source(source), m_tools(source, false)
 {
     m_dialog.mode = choice.mode;
     m_dialog.project = choice.project;
@@ -184,7 +184,7 @@ void PluginContext::slotRequest(const QJsonValue& id, const QString& method, con
     } else if (method == "document/check") {
         result.insert("findings", m_source->findings(item, &error));
     } else if (method == "document/interface") {
-        result.insert("text", m_source->programInterface(item, &error));
+        result.insert("text", m_source->programInterface(item, nullptr, &error));
     } else {
         m_session->replyError(id, JSONRPC_METHOD_NOT_FOUND, QString("unknown method %1").arg(method));
         return;

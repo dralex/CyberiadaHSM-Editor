@@ -94,14 +94,14 @@ public:
     virtual bool open(const AssistantItem&, QString*) { return true; }
     // one undo step of the name in the tab of the document
     virtual bool apply(const AssistantItem&, const DocumentEdit&, const QString&, QString* error) { return none(error); }
-    // a new text in a tab of a file that is not there yet: the user saves it (EDIT-LLM-28)
+    // a new document in a tab of a file that is not there yet: the user saves it (EDIT-LLM-28, 34)
     virtual bool create(const QString&, const DocumentEdit&, const QString&, QString* error) { return none(error); }
     virtual bool isOpen(const QString&) { return false; }
     // the findings of Check, of the document or of what an edit would make of it
     virtual QStringList check(const AssistantItem&, const std::string*, QString* error) { none(error); return QStringList(); }
     // the same as in the diagnostics file of a plugin (docs/PLUGIN-API.md)
     virtual QJsonArray findings(const AssistantItem&, QString* error) { none(error); return QJsonArray(); }
-    virtual QString programInterface(const AssistantItem&, QString* error) { none(error); return QString(); }
+    virtual QString programInterface(const AssistantItem&, const std::string*, QString* error) { none(error); return QString(); }
     // the actions of the plugins the user allowed (EDIT-PLUG-72); one started tells its end later
     virtual QList<LlmTool> pluginTools() { return QList<LlmTool>(); }
     virtual bool startPlugin(const QString&, const AssistantItem&, const QJsonObject&,

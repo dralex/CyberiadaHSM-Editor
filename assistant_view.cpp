@@ -210,7 +210,13 @@ QString AssistantTranscript::callState(const AssistantCall& call)
     switch (call.state) {
     case AssistantCall::Done:     return QString();
     case AssistantCall::Failed:   return tr("refused");
-    case AssistantCall::Proposed: return call.outdated ? tr("outdated") : tr("proposed");
+    case AssistantCall::Proposed: {
+        QStringList parts(call.outdated ? tr("outdated") : tr("proposed"));
+        if (!call.earlier.isEmpty()) parts << tr("%n edit(s)", nullptr, call.earlier.size() + 1);
+        if (call.problems) parts << tr("%n new problem(s)", nullptr, call.problems);
+        return parts.join(", ");
+    }
+    case AssistantCall::Joined:   return tr("in the draft");
     case AssistantCall::Applied:  return tr("applied");
     case AssistantCall::Rejected: return tr("rejected");
     case AssistantCall::Running:  return tr("running");
@@ -233,7 +239,7 @@ void AssistantTranscript::addCalls(QTextCursor& cursor, int message)
         for (const QJsonValue& o: operations) {
             row.text += "\n" + QString::fromUtf8(QJsonDocument(o.toObject()).toJson(QJsonDocument::Compact));
         }
-        if (c.name == ASSISTANT_TOOL_CREATE) {
+        if (c.name == ASSISTANT_TOOL_CREATE && operations.isEmpty()) {
             row.text += "\n\n" + QJsonDocument::fromJson(c.arguments.toUtf8()).object().value("text").toString();
         }
         if (operations.isEmpty() && c.name == ASSISTANT_TOOL_EDIT) row.text += "\n\n" + c.arguments;

@@ -57,7 +57,9 @@ struct AssistantCall {
         // of an edit (EDIT-LLM-19): it waits for the user, or the user or another edit decided
         Proposed, Applied, Rejected, Replaced,
         // a plugin that has not ended (EDIT-PLUG-72)
-        Running
+        Running,
+        // an edit of a draft that a later one goes on from (EDIT-LLM-31)
+        Joined
     };
 
     QString    id;
@@ -68,8 +70,13 @@ struct AssistantCall {
     QString    text;             // the answer; of an edit without what became of it
     int        item = 0;         // the document: an item, or a file of the project
     QString    path;
-    QString    revision;         // of an edit: the one it is of, and the one it made
+    // of an edit: the one of the document it is of, and the one it made; of a proposal that of its draft
+    QString    revision;
     QString    result;
+    QStringList earlier;         // of a proposal: the arguments of the edits its draft began with
+    bool       fresh = false;    // the draft makes the document
+    bool       whole = false;    // it laid out the whole diagram
+    int        problems = 0;     // the findings of Check the draft has and the document has not
     bool       outdated = false; // a proposal, by the document as it is now
 
     static QString stateName(State state);

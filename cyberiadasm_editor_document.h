@@ -96,6 +96,8 @@ public:
     // File > New: an empty document with a clean history
     void                     clear();
 
+    // a new diagram gets the file it is to be saved to, as TextDocument::followFile
+    void                     followFile(const QString& path);
     // the absolute file path, empty for an untitled document
     QString                  filePath() const override;
     // the file basename, else the title of the source of an inspected snapshot,

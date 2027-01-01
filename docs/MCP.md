@@ -1,6 +1,6 @@
 # The Diagrams for Other Agents (MCP)
 
-**Document version:** 0.2 (2027-01-01), `create`
+**Document version:** 0.3 (2027-01-01), a new diagram by `create`; 0.2 (2027-01-01), `create`
 
 An agent that speaks the Model Context Protocol reads, checks and changes the diagrams by the tools of CyberiadaPro.
 This is the guide for its user; how the server works inside is in `ASSISTANT.md`, The MCP server.
@@ -45,7 +45,7 @@ path as `command`.
 | `interface` | the events and the functions of the platform of a diagram |
 | `list` | the files of the project by role; with a project only |
 | `edit` | the changes by operations; with `--mcp-edits` only |
-| `create` | a new text document, Markdown for one, by its name in the folder of the project or of the first file; with `--mcp-edits` only. An existing file is never written over |
+| `create` | a new document, a state machine diagram by the operations of `edit` or a text, by its name in the folder of the project or of the first file; with `--mcp-edits` only. An existing file is never written over |
 
 The server tells the agent the notation and the operations itself. `CYBERIADA.md` is what it learns of the project, so
 describe the project there (`PROJECT.md`).

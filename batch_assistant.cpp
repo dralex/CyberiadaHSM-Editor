@@ -158,7 +158,10 @@ void dumpAssistant(CyberiadaSMEditorWindow* win, std::ostream& os)
 		}
 		for (const AssistantCall& c: m.calls) {
 			os << "  call " << c.name.toStdString() << " " << c.title.toStdString() << ": "
-			   << (c.outdated ? "outdated" : AssistantCall::stateName(c.state).toStdString()) << std::endl;
+			   << (c.outdated ? "outdated" : AssistantCall::stateName(c.state).toStdString());
+			if (c.state == AssistantCall::Proposed && !c.earlier.isEmpty()) os << ", edits " << c.earlier.size() + 1;
+			if (c.state == AssistantCall::Proposed && c.problems) os << ", problems " << c.problems;
+			os << std::endl;
 			dumpText(c.sentText(), "    ", os);
 		}
 	}

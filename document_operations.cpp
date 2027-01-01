@@ -26,6 +26,7 @@
 #include <QHash>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QScopedPointer>
 #include <algorithm>
 #include <set>
@@ -43,8 +44,11 @@
 #define NEAREST_PART      2
 #define TITLE_KINDS       3
 #define LABEL_MARK        '$'
+// left, top, right, bottom
+#define BOX_SIDES         4
+#define LAY_OUT           "lay-out"
 
-QString DocumentEdit::lines() const
+QString DocumentEdit::difference(const QString& before, const QString& after)
 {
     const QStringList a = TextDiff::splitLines(before), b = TextDiff::splitLines(after);
     QStringList list;
@@ -83,6 +87,35 @@ int distance(const QString& a, const QString& b)
 
 #define ARROW " -> "
 
+// a line of the notation or an address made of one (EDIT-LLM-32): the kind before a name is left out, one
+// without a name gets its mark: "initial -> Idle / n = 0" is "#initial -> Idle"
+QString endAsRead(const QString& text)
+{
+    static const QStringList kinds = QStringList() << "deep history" << "history" << "initial" << "final" << "terminate"
+                                                   << "choice" << "entry point" << "exit point" << "state" << "submachine" << "sm";
+    const int cut = text.lastIndexOf("::");
+    const QString path = cut < 0 ? QString() : text.left(cut + 2), last = text.mid(path.size()).trimmed();
+    for (const QString& k: kinds) {
+        if (last == k) return path + "#" + QString(k).replace(' ', '-');
+        if (last.startsWith(k + " ")) return path + last.mid(k.size() + 1).section(" of ", 0, 0).trimmed();
+    }
+    return path + last;
+}
+
+QString asRead(const QString& text)
+{
+    const int arrow = text.indexOf(ARROW);
+    if (arrow < 0) return endAsRead(text);
+    const QString target = text.mid(arrow + int(sizeof(ARROW)) - 1);
+    return endAsRead(text.left(arrow)) + ARROW + endAsRead(target.section(" / ", 0, 0));
+}
+
+QString withoutGuard(const QString& transition)
+{
+    static const QRegularExpression guard("\\s*\\[.*\\](?=.*" ARROW ")");
+    return QString(transition).remove(guard);
+}
+
 // a reference without the quotes and the paths: Up CALL -> Down
 QString bareName(const QString& reference)
 {
@@ -112,6 +145,19 @@ public:
         if (!v.isArray() && !v.toString().isEmpty()) l << v.toString();
         return l;
     }
+    // of a list of finite numbers, else empty
+    QList<double> numbers(const char* field) const
+    {
+        QList<double> l;
+        const QJsonValue value = m_object.value(QLatin1String(field));
+        // some models write the list as a string
+        const QJsonArray values = value.isString() ? QJsonDocument::fromJson(value.toString().toUtf8()).array() : value.toArray();
+        for (const QJsonValue& v: values) {
+            if (!v.isDouble() || !qIsFinite(v.toDouble())) return QList<double>();
+            l << v.toDouble();
+        }
+        return l;
+    }
     bool        flag(const char* field) const { return m_object.value(QLatin1String(field)).toBool(); }
     bool        fields(const QStringList& required, const QStringList& allowed, QString* error) const
     {
@@ -139,6 +185,8 @@ public:
     virtual ~Editor() {}
     virtual bool load(const std::string& buffer, QString* error) = 0;
     virtual bool run(const Operation& op, QString* error) = 0;
+    // the next edit of a draft begins: its names are of the text as it is now, which is told
+    virtual QString next(QString* error) = 0;
     // the end of the edit: the places of the new elements, the checks
     virtual bool finish(DocumentEdit* edit, QString* error) = 0;
     virtual QStringList operations() const = 0;
@@ -160,13 +208,13 @@ QStringList brokenRules(const Cyberiada::Document* document)
 
 class DiagramEditor: public Editor {
 public:
-    explicit DiagramEditor(const QString& file): m_model(nullptr), m_file(file) {}
+    explicit DiagramEditor(const QString& file, bool anew): m_model(nullptr), m_file(file), m_anew(anew) {}
 
     QStringList operations() const override
     {
         return QStringList() << "new-state" << "new-pseudostate" << "new-comment" << "new-machine" << "new-transition"
                              << "set-transition" << "set-behaviour" << "delete-behaviour" << "rename" << "move"
-                             << "delete" << "set-text" << "set-meta";
+                             << "delete" << "set-text" << "set-meta" << LAY_OUT << "place";
     }
 
     bool load(const std::string& buffer, QString* error) override
@@ -178,8 +226,30 @@ public:
             *error = "the document is empty";
             return false;
         }
-        m_before = contentText(m_model, error);
-        m_broken = brokenRules(doc);
+        if (buffer.empty()) {
+            // named as its file until the edit names it
+            m_first = QString::fromStdString(m_model.newStateMachine(QFileInfo(m_file).completeBaseName().toStdString())->get_id());
+            m_new = m_created = true;
+        } else {
+            m_before = contentText(m_model, error);
+            m_broken = brokenRules(doc);
+        }
+        m_places = m_anew || !doc->has_geometry();
+        collectNames();
+        return true;
+    }
+
+    QString next(QString* error) override
+    {
+        m_labels.clear();
+        m_first.clear();
+        collectNames();
+        return contentText(m_model, error);
+    }
+
+    void collectNames()
+    {
+        m_names.clear();
         // the names of the document as it was read stay valid whatever the operations rename
         const Cyberiada::StateMachineList machines = m_model.rootDocument()->get_state_machines();
         for (const Cyberiada::StateMachine* sm: machines) {
@@ -190,7 +260,6 @@ public:
             const QString name = QString::fromStdString(sm->get_name());
             if (!m_names.contains(name)) m_names.insert(name, QString::fromStdString(sm->get_id()));
         }
-        return true;
     }
 
     bool run(const Operation& op, QString* error) override
@@ -201,8 +270,19 @@ public:
         if (name == "new-comment") return newComment(op, error);
         if (name == "new-machine") {
             if (!op.fields(QStringList() << "name", QStringList() << "as", error)) return false;
+            Cyberiada::Element* first = m_first.isEmpty() ? nullptr : m_model.idToElement(m_first);
+            m_first.clear();
+            if (first) {
+                const QModelIndex index = m_model.elementToIndex(first);
+                return refused(op.text("name").toStdString() == first->get_name() || m_model.updateTitle(index, op.text("name")),
+                               "the name is empty", error) && made(first, op, error);
+            }
             Cyberiada::StateMachine* sm = m_model.newStateMachine(op.text("name").toStdString());
             return made(sm, op, error);
+        }
+        if (name == LAY_OUT) {
+            m_anew = true;
+            return op.fields(QStringList(), QStringList(), error);
         }
         if (name == "new-transition") return newTransition(op, error);
         if (name == "set-transition") return setTransition(op, error);
@@ -224,6 +304,13 @@ public:
                 return refused(m_model.removeMetainformation(m_model.documentIndex(), meta), "this parameter stays", error);
             }
             return refused(m_model.updateMetainformation(m_model.documentIndex(), meta, value), "no such parameter", error);
+        }
+        if (name == "place") {
+            if (!op.fields(QStringList() << "element" << "at", QStringList(), error)) return false;
+            const Cyberiada::Element* e = find(op.text("element"), error);
+            if (!e || !place(QString::fromStdString(e->get_id()), op, error)) return false;
+            if (!m_boxes.contains(QString::fromStdString(e->get_id()))) *error = "\"at\" is [left, top, right, bottom], numbers";
+            return error->isEmpty();
         }
         // the rest act on one element
         const char* field = "element";
@@ -276,9 +363,18 @@ public:
 
     bool finish(DocumentEdit* edit, QString* error) override
     {
-        // a document that is drawn gets places for the new elements, the others keep theirs (EDIT-LLM-17)
+        // a document that is drawn gets places for the new elements, the others keep theirs (EDIT-LLM-17);
+        // one that is not is laid out as a whole (EDIT-LLM-33)
         const Cyberiada::LocalDocument* doc = m_model.rootDocument();
-        if (m_created && doc->has_geometry() && !m_model.updateGeometry()) {
+        const Cyberiada::LayoutRouting routing = Cyberiada::layoutRoutingOrthogonal;
+        const bool whole = m_anew || !m_boxes.isEmpty() || (m_created && !doc->has_geometry());
+        bool placed = true;
+        if (whole && !m_boxes.isEmpty()) placed = m_model.arrangeGeometry(m_boxes, routing, m_new);
+        else if (whole) placed = m_model.reconstructGeometry(routing, m_new);
+        else if (m_created) placed = m_model.updateGeometry(routing);
+        edit->laidOut = whole;
+        edit->arranged = whole && !m_boxes.isEmpty();
+        if (!placed) {
             *error = "the new elements could not be placed";
             return false;
         }
@@ -346,8 +442,22 @@ private:
         if (!e) return refused(false, "the rules of the diagram do not allow this element here", error);
         const QString id = QString::fromStdString(e->get_id());
         m_created = true;
+        m_first.clear();
         touch(id);
         if (op.has("as")) m_labels.insert(op.text("as"), id);
+        return !op.has("at") || place(id, op, error);
+    }
+
+    // where the element is on the picture it is drawn from, a box that is none is left to the layout (EDIT-LLM-35)
+    bool place(const QString& id, const Operation& op, QString* error)
+    {
+        if (!m_places) {
+            *error = "\"at\" is for a diagram that has no places yet: leave it out";
+            return false;
+        }
+        const QList<double> box = op.numbers("at");
+        if (box.size() != BOX_SIDES) return true;
+        m_boxes.insert(id, QRectF(QPointF(box.at(0), box.at(1)), QPointF(box.at(2), box.at(3))).normalized());
         return true;
     }
 
@@ -386,6 +496,7 @@ private:
             if (found.size() == 1) e = m_model.idToElement(found.first());
             if (found.size() > 1) reason = QString("%1 names several elements: write the path").arg(reference);
         }
+        if (!e && reason.isEmpty()) e = findAsRead(text, &reason);
         if (!e && reason.isEmpty()) {
             reason = QString("no element %1").arg(reference);
             const QStringList near = DocumentOperations::nearest(text, m_names.keys());
@@ -393,6 +504,40 @@ private:
         }
         if (!e) *error = reason;
         return e;
+    }
+
+    // the line of the text instead of the address, or a transition without its guard (EDIT-LLM-32)
+    Cyberiada::Element* findAsRead(const QString& text, QString* reason)
+    {
+        const QString line = asRead(text).remove('"');
+        QStringList found, guarded, ids;
+        for (QHash<QString, QString>::const_iterator i = m_names.constBegin(); i != m_names.constEnd(); ++i) {
+            const QString name = QString(i.key()).remove('"');
+            if (name == line) return m_model.idToElement(i.value());
+            const bool transition = name.contains(ARROW);
+            if (transition != line.contains(ARROW)) continue;
+            if (transition ? bareName(name) == bareName(line) : name.endsWith("::" + line)) found << i.value();
+            if (transition && !line.contains('[') && bareName(withoutGuard(name)) == bareName(line)) {
+                guarded << i.key();
+                ids << i.value();
+            }
+        }
+        // one this edit made
+        if (found.isEmpty() && guarded.isEmpty()) {
+            try {
+                return m_model.rootDocument()->find_element_by_reference(asRead(text).toStdString());
+            } catch (const Cyberiada::Exception&) {
+                return nullptr;
+            }
+        }
+        if (found.isEmpty() && guarded.size() > 1) {
+            guarded.sort();
+            *reason = QString("%1 is one of several, write the guard: %2").arg(text, guarded.join("; "));
+            return nullptr;
+        }
+        if (found.isEmpty()) found = ids;
+        if (found.size() > 1) *reason = QString("%1 names several elements: write the path").arg(text);
+        return found.size() == 1 ? m_model.idToElement(found.first()) : nullptr;
     }
 
     Cyberiada::ElementCollection* parentOf(const Operation& op, QString* error)
@@ -416,7 +561,7 @@ private:
 
     bool newState(const Operation& op, QString* error)
     {
-        if (!op.fields(QStringList() << "name", QStringList() << "parent" << "entry" << "exit" << "of" << "as", error)) return false;
+        if (!op.fields(QStringList() << "name", QStringList() << "parent" << "entry" << "exit" << "of" << "as" << "at", error)) return false;
         Cyberiada::ElementCollection* parent = parentOf(op, error);
         if (!parent) return false;
         const QString name = op.text("name");
@@ -450,7 +595,7 @@ private:
 
     bool newPseudostate(const Operation& op, QString* error)
     {
-        if (!op.fields(QStringList() << "kind", QStringList() << "parent" << "name" << "as", error)) return false;
+        if (!op.fields(QStringList() << "kind", QStringList() << "parent" << "name" << "as" << "at", error)) return false;
         Cyberiada::ElementCollection* parent = parentOf(op, error);
         if (!parent) return false;
         const QString kind = op.text("kind");
@@ -483,7 +628,7 @@ private:
 
     bool newComment(const Operation& op, QString* error)
     {
-        if (!op.fields(QStringList() << "text", QStringList() << "parent" << "on" << "as", error)) return false;
+        if (!op.fields(QStringList() << "text", QStringList() << "parent" << "on" << "as" << "at", error)) return false;
         Cyberiada::ElementCollection* parent = parentOf(op, error);
         if (!parent) return false;
         Cyberiada::Comment* c = m_model.newComment(parent, op.text("text").toStdString());
@@ -660,7 +805,12 @@ private:
     QHash<QString, QString> m_names;     // the references of the start to the ids
     QHash<QString, QString> m_labels;
     QStringList             m_touched;
+    QMap<QString, QRectF>   m_boxes;     // of the new elements on a picture
+    QString                 m_first;     // the machine of a new diagram, not named by the edit yet
     bool                    m_created = false;
+    bool                    m_new = false;
+    bool                    m_places = false;   // no element had a place
+    bool                    m_anew;
 };
 
 class ArchitectureEditor: public Editor {
@@ -685,6 +835,8 @@ public:
         m_broken = broken();
         return true;
     }
+
+    QString next(QString* error) override { return contentText(m_model, error); }
 
     bool run(const Operation& op, QString* error) override
     {
@@ -802,6 +954,8 @@ public:
 
     QStringList operations() const override { return QStringList() << "replace" << "insert" << "set-text"; }
 
+    QString next(QString*) override { return m_text; }
+
     bool load(const std::string& buffer, QString*) override
     {
         m_before = m_text = QString::fromUtf8(buffer.data(), int(buffer.size()));
@@ -912,39 +1066,45 @@ QString DocumentOperations::title(const QJsonArray& operations)
 }
 
 bool DocumentOperations::apply(const QString& kind, const std::string& buffer, const QString& file,
-                               const QJsonArray& operations, DocumentEdit* edit, QString* error)
+                               const QList<QJsonArray>& edits, bool anew, DocumentEdit* edit, QString* error)
 {
     QScopedPointer<Editor> editor;
     error->clear();
-    if (kind == "diagram") editor.reset(new DiagramEditor(file));
+    if (kind == "diagram") editor.reset(new DiagramEditor(file, anew));
     else if (kind == "architecture") editor.reset(new ArchitectureEditor(file));
     else if (kind == "text") editor.reset(new TextEditor(file));
     if (!editor) {
         *error = QString("a document of the kind %1 is not edited").arg(kind);
         return false;
     }
-    if (operations.isEmpty()) {
+    for (const QJsonArray& operations: edits) {
+        if (!operations.isEmpty()) continue;
         *error = "no operations";
         return false;
     }
+    QString between;
     try {
         if (!editor->load(buffer, error)) return false;
-        for (int i = 0; i < operations.size(); i++) {
-            const Operation op(operations.at(i).toObject());
-            QString reason;
-            bool done = false;
-            if (!editor->operations().contains(op.name())) {
-                reason = QString("a %1 has no such operation, it has: %2").arg(kind, editor->operations().join(", "));
-            } else {
-                try {
-                    done = editor->run(op, &reason);
-                } catch (const Cyberiada::Exception& e) {
-                    reason = QString::fromStdString(e.str());
+        for (int n = 0; n < edits.size(); n++) {
+            const QJsonArray& operations = edits.at(n);
+            if (n > 0) between = editor->next(error);
+            for (int i = 0; i < operations.size(); i++) {
+                const Operation op(operations.at(i).toObject());
+                QString reason;
+                bool done = false;
+                if (!editor->operations().contains(op.name())) {
+                    reason = QString("a %1 has no such operation, it has: %2").arg(kind, editor->operations().join(", "));
+                } else {
+                    try {
+                        done = editor->run(op, &reason);
+                    } catch (const Cyberiada::Exception& e) {
+                        reason = QString::fromStdString(e.str());
+                    }
                 }
+                if (done) continue;
+                *error = QString("operation %1 (%2): %3. Nothing was changed.").arg(i + 1).arg(op.name(), reason);
+                return false;
             }
-            if (done) continue;
-            *error = QString("operation %1 (%2): %3. Nothing was changed.").arg(i + 1).arg(op.name(), reason);
-            return false;
         }
         if (!editor->finish(edit, error)) {
             if (error->isEmpty()) *error = "the changed document cannot be written";
@@ -954,7 +1114,13 @@ bool DocumentOperations::apply(const QString& kind, const std::string& buffer, c
         *error = QString::fromStdString(e.str());
         return false;
     }
-    if (!edit->changes()) {
+    edit->between = edits.size() > 1 ? between : edit->before;
+    bool same = edits.size() > 1 && between == edit->after;
+    for (const QJsonValue& o: edits.last()) {
+        const QString op = o.toObject().value("op").toString();
+        same = same && op != LAY_OUT && op != "place";
+    }
+    if (same || !edit->changes()) {
         *error = "the operations change nothing";
         *edit = DocumentEdit();
         return false;

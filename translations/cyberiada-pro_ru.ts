@@ -272,12 +272,12 @@
         <translation type="unfinished">%1 — не текст в UTF-8</translation>
     </message>
     <message>
-        <location filename="../assistant_dialog.cpp" line="+275"/>
+        <location filename="../assistant_dialog.cpp" line="+278"/>
         <source>the model of %1 reads no pictures: %2</source>
         <translation type="unfinished">модель профиля %1 не читает картинки: %2</translation>
     </message>
     <message>
-        <location line="+357"/>
+        <location line="+363"/>
         <source>Given</source>
         <translation type="unfinished">Передано</translation>
     </message>
@@ -393,7 +393,7 @@
 <context>
     <name>AssistantLimitBar</name>
     <message>
-        <location filename="../assistant_view.cpp" line="+434"/>
+        <location filename="../assistant_view.cpp" line="+440"/>
         <source>Summarize...</source>
         <translation type="unfinished">Свести...</translation>
     </message>
@@ -465,13 +465,13 @@
 <context>
     <name>AssistantTools</name>
     <message>
-        <location filename="../assistant_tools.cpp" line="+414"/>
-        <location line="+15"/>
+        <location filename="../assistant_tools.cpp" line="+531"/>
+        <location line="+20"/>
         <source>Assistant: %1</source>
         <translation type="unfinished">Ассистент: %1</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+42"/>
         <source>The document was changed after this edit was proposed</source>
         <translation type="unfinished">Документ был изменён после того, как эта правка была предложена</translation>
     </message>
@@ -479,7 +479,7 @@
 <context>
     <name>AssistantTranscript</name>
     <message>
-        <location filename="../assistant_view.cpp" line="-351"/>
+        <location filename="../assistant_view.cpp" line="-357"/>
         <source>Instructions</source>
         <translation type="unfinished">Инструкции</translation>
     </message>
@@ -514,7 +514,7 @@
         <translation type="unfinished">отказано</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>outdated</source>
         <translation type="unfinished">устарело</translation>
     </message>
@@ -522,6 +522,29 @@
         <location line="+0"/>
         <source>proposed</source>
         <translation type="unfinished">предложено</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n edit(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n правка</numerusform>
+            <numerusform>%n правки</numerusform>
+            <numerusform>%n правок</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n new problem(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n новая ошибка</numerusform>
+            <numerusform>%n новые ошибки</numerusform>
+            <numerusform>%n новых ошибок</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>in the draft</source>
+        <translation type="unfinished">в черновике</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1334,17 +1357,17 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorDocument</name>
     <message>
-        <location filename="../cyberiadasm_editor_document.cpp" line="+157"/>
+        <location filename="../cyberiadasm_editor_document.cpp" line="+158"/>
         <source>%1 has unsaved edits: save it before renaming it</source>
         <translation>В %1 есть несохранённые правки: сохраните его перед переименованием</translation>
     </message>
     <message>
-        <location line="+103"/>
+        <location line="+105"/>
         <source>the implicit view is written by Create Architecture</source>
         <translation type="unfinished">неявная архитектура записывается командой «Создать архитектуру»</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+46"/>
         <source>untitled</source>
         <translation>без имени</translation>
     </message>
@@ -3757,7 +3780,7 @@ Ctrl+клик мыши — открыть</translation>
         <location filename="../smeditor_window_assistant.cpp" line="-305"/>
         <location line="+85"/>
         <location line="+19"/>
-        <location line="+823"/>
+        <location line="+844"/>
         <location line="+36"/>
         <location line="+79"/>
         <location line="+21"/>
@@ -3765,7 +3788,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Ассистент</translation>
     </message>
     <message>
-        <location line="-978"/>
+        <location line="-999"/>
         <source>Open this address in the browser?
 %1</source>
         <translation type="unfinished">Открыть этот адрес в браузере?
@@ -3878,13 +3901,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+340"/>
+        <location line="+353"/>
         <location line="+21"/>
         <source>the last message is not answered yet</source>
         <translation type="unfinished">на последнее сообщение ещё нет ответа</translation>
     </message>
     <message>
-        <location line="-327"/>
+        <location line="-340"/>
         <source>%1 is not in the dialog</source>
         <translation type="unfinished">%1 нет в диалоге</translation>
     </message>
@@ -3894,7 +3917,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">вкладка %1 закрыта</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+283"/>
         <location line="+43"/>
         <source>the active document is in no project</source>
         <translation type="unfinished">активный документ не входит в проект</translation>
@@ -3905,7 +3928,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">документы диалога не входят в проект</translation>
     </message>
     <message>
-        <location line="+210"/>
+        <location line="+218"/>
         <source>proposal</source>
         <translation type="unfinished">предложение</translation>
     </message>
@@ -3983,7 +4006,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMModel</name>
     <message>
-        <location filename="../cyberiadasm_model.cpp" line="+236"/>
+        <location filename="../cyberiadasm_model.cpp" line="+237"/>
         <source>XML graphml error:
 </source>
         <translation>Ошибка XML в файле graphml:
@@ -4009,17 +4032,18 @@ Ctrl+клик мыши — открыть</translation>
         <translation>правка</translation>
     </message>
     <message>
-        <location line="+110"/>
+        <location line="+153"/>
+        <location line="+36"/>
         <source>geometry reconstruction</source>
         <translation>восстановление геометрии</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="-26"/>
         <source>geometry update</source>
         <translation>обновление геометрии</translation>
     </message>
     <message>
-        <location line="+287"/>
+        <location line="+341"/>
         <source>id</source>
         <translation>идентификатор</translation>
     </message>
@@ -4058,12 +4082,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>геометрия</translation>
     </message>
     <message>
-        <location line="-1009"/>
+        <location line="-1090"/>
         <source>document type</source>
         <translation>тип документа</translation>
     </message>
     <message>
-        <location line="+292"/>
+        <location line="+373"/>
         <source>comment geometry</source>
         <translation>геометрия комментария</translation>
     </message>
@@ -6016,7 +6040,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>только чтение</translation>
     </message>
     <message>
-        <location filename="../cyberiadasm_editor_document.cpp" line="-190"/>
+        <location filename="../cyberiadasm_editor_document.cpp" line="-199"/>
         <source>block</source>
         <translation type="unfinished">структурная</translation>
     </message>

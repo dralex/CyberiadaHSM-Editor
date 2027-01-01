@@ -28,6 +28,7 @@
 #include <QRegularExpression>
 #include <QDebug>
 #include <QFile>
+#include <QFileInfo>
 
 #include <cmath>
 #include <algorithm>
@@ -483,58 +484,139 @@ bool CyberiadaSMModel::newArchitecture(const QString& name, const QString& platf
 	return true;
 }
 
-bool CyberiadaSMModel::reconstructGeometry()
+static bool isState(const Cyberiada::Element* element);
+
+// the part of the states that hold their texts on a picture taken for a seed: the rest is let grow
+static const double SEED_FIT = 0.75;
+// around the elements of a state whose own box is not told, of its height
+static const double SEED_MARGIN = 0.02;
+
+// the box of the element and of all the states around the told ones: one left without it is drawn far too large
+static QRectF seedOf(const Cyberiada::Element* element, QMap<QString, QRectF>* places)
 {
-	if (machineReadOnly() || !root) return false;
+	const QString id = QString::fromStdString(element->get_id());
+	QRectF inner;
+	if (const Cyberiada::ElementCollection* c = dynamic_cast<const Cyberiada::ElementCollection*>(element)) {
+		for (const Cyberiada::Element* child: c->get_children()) inner |= seedOf(child, places);
+	}
+	if (places->contains(id)) return places->value(id);
+	if (!isState(element) || inner.isEmpty()) return inner;
+	const double margin = inner.height() * SEED_MARGIN;
+	places->insert(id, inner.adjusted(-margin, -margin, margin, margin));
+	return places->value(id);
+}
+
+void CyberiadaSMModel::followFile(const QString& file)
+{
+	filePath = QFileInfo(file).absoluteFilePath();
+	fileFormat = Cyberiada::formatCyberiada10;
+	if (root) root->set_file(filePath.toStdString(), fileFormat);
+}
+
+bool CyberiadaSMModel::layOut(const QString& undoText, const QString& verb, bool frame, const std::function<void(bool)>& layout)
+{
 	// rebuild the state machine border only when it was explicitly present, so a
 	// single frameless machine stays frameless (read before the geometry is
 	// cleaned); a document with several machines gets every border from the
 	// library anyway, the machines placed side by side (EDIT-NODE-4)
-	bool reconstruct_sm = false;
 	Cyberiada::StateMachineList sms = root->get_state_machines();
-	if (!sms.empty()) {
-		reconstruct_sm = true;
-		for (Cyberiada::StateMachineList::const_iterator sm = sms.begin(); sm != sms.end(); sm++)
-			if (!(*sm)->has_geometry()) { reconstruct_sm = false; break; }
+	bool reconstruct_sm = !sms.empty();
+	for (Cyberiada::StateMachineList::const_iterator sm = sms.begin(); sm != sms.end(); sm++) {
+		if (!(*sm)->has_geometry()) { reconstruct_sm = false; break; }
 	}
-	UndoScope scope(this, tr("geometry reconstruction"));
+	UndoScope scope(this, undoText);
 	beginResetModel();
 	try {
-		root->reconstruct_geometry(reconstruct_sm);
+		layout(reconstruct_sm || frame);
 	} catch (const Cyberiada::Exception&) {
 		endResetModel();
 		return false;
 	}
 	markRegionsStored();
 	endResetModel();
-	GestureLog::instance().logAction("reconstruct");
+	GestureLog::instance().logAction(verb);
 	return true;
 }
 
-bool CyberiadaSMModel::updateGeometry()
+bool CyberiadaSMModel::reconstructGeometry(Cyberiada::LayoutRouting routing, bool frame)
+{
+	if (machineReadOnly() || !root) return false;
+	return layOut(tr("geometry reconstruction"), "reconstruct", frame, [this, routing](bool reconstruct_sm) {
+		root->reconstruct_geometry(reconstruct_sm, routing);
+	});
+}
+
+bool CyberiadaSMModel::updateGeometry(Cyberiada::LayoutRouting routing)
 {
 	if (readOnly() || !root) return false;
 	// the drawn elements keep their places, the geometry-less ones are laid
 	// out around them (EDIT-NODE-4); the same border rule as the reconstruction
-	bool reconstruct_sm = false;
-	Cyberiada::StateMachineList sms = root->get_state_machines();
-	if (!sms.empty()) {
-		reconstruct_sm = true;
-		for (Cyberiada::StateMachineList::const_iterator sm = sms.begin(); sm != sms.end(); sm++)
-			if (!(*sm)->has_geometry()) { reconstruct_sm = false; break; }
+	return layOut(tr("geometry update"), "update-geometry", false, [this, routing](bool reconstruct_sm) {
+		root->update_geometry(reconstruct_sm, routing);
+	});
+}
+
+// the layout pushes apart what lies on each other and the rest with it: a mark told on a state beside it is left
+// to the flow
+static void clearMarks(const Cyberiada::ElementCollection* parent, QMap<QString, QRectF>* places)
+{
+	const Cyberiada::ConstElementList children = parent->get_children();
+	for (const Cyberiada::Element* mark: children) {
+		const QString id = QString::fromStdString(mark->get_id());
+		if (const Cyberiada::ElementCollection* c = dynamic_cast<const Cyberiada::ElementCollection*>(mark)) clearMarks(c, places);
+		if (!mark->has_point_geometry() || !places->contains(id)) continue;
+		for (const Cyberiada::Element* state: children) {
+			if (isState(state) && places->value(QString::fromStdString(state->get_id())).intersects(places->value(id))) {
+				places->remove(id);
+				break;
+			}
+		}
 	}
-	UndoScope scope(this, tr("geometry update"));
-	beginResetModel();
-	try {
-		root->update_geometry(reconstruct_sm);
-	} catch (const Cyberiada::Exception&) {
-		endResetModel();
-		return false;
-	}
-	markRegionsStored();
-	endResetModel();
-	GestureLog::instance().logAction("update-geometry");
-	return true;
+}
+
+bool CyberiadaSMModel::arrangeGeometry(const QMap<QString, QRectF>& boxes, Cyberiada::LayoutRouting routing, bool frame)
+{
+	if (machineReadOnly() || !root) return false;
+	return layOut(tr("geometry reconstruction"), "reconstruct", frame, [&](bool reconstruct_sm) {
+		root->reconstruct_geometry(reconstruct_sm, routing);
+		QMap<QString, QRectF> places = boxes;
+		for (const Cyberiada::StateMachine* sm: root->get_state_machines()) {
+			seedOf(sm, &places);
+			clearMarks(sm, &places);
+		}
+		// so large that most of the states hold their texts
+		QList<double> factors;
+		for (QMap<QString, QRectF>::const_iterator i = places.constBegin(); i != places.constEnd(); ++i) {
+			const Cyberiada::Element* e = idToElement(i.key());
+			if (!e || !isState(e) || i.value().width() < 1.0 || i.value().height() < 1.0) continue;
+			const Cyberiada::Rect r = static_cast<const Cyberiada::ElementCollection*>(e)->get_geometry_rect();
+			factors << qMax(r.width / i.value().width(), r.height / i.value().height());
+		}
+		std::sort(factors.begin(), factors.end());
+		const double factor = factors.isEmpty() ? 1.0 : factors.at(qMax(0, int(std::ceil(SEED_FIT * factors.size())) - 1));
+		// the places are of the page
+		root->clean_geometry();
+		root->set_geometry(Cyberiada::geometryFormatLegacyYED);
+		for (QMap<QString, QRectF>::const_iterator i = places.constBegin(); i != places.constEnd(); ++i) {
+			Cyberiada::Element* e = idToElement(i.key());
+			if (!e) continue;
+			const QRectF r(i.value().topLeft() * factor, i.value().size() * factor);
+			if (e->has_point_geometry()) {
+				static_cast<Cyberiada::Vertex*>(e)->update_geometry(Cyberiada::Point(r.center().x(), r.center().y()));
+			} else if (r.width() < 1.0 || r.height() < 1.0) {
+				continue;
+			} else if (Cyberiada::ElementCollection* c = dynamic_cast<Cyberiada::ElementCollection*>(e)) {
+				c->update_geometry(Cyberiada::Rect(r.x(), r.y(), r.width(), r.height()));
+			} else if (Cyberiada::Comment* c = dynamic_cast<Cyberiada::Comment*>(e)) {
+				c->update_geometry(Cyberiada::Rect(r.x(), r.y(), r.width(), r.height()));
+			} else if (Cyberiada::ChoicePseudostate* c = dynamic_cast<Cyberiada::ChoicePseudostate*>(e)) {
+				c->update_geometry(Cyberiada::Rect(r.x(), r.y(), r.width(), r.height()));
+			}
+		}
+		root->convert_geometry(Cyberiada::geometryFormatQt);
+		root->arrange_geometry(reconstruct_sm, routing);
+		root->convert_geometry(Cyberiada::geometryFormatQt);
+	});
 }
 
 bool CyberiadaSMModel::regionsStored() const

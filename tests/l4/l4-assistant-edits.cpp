@@ -79,10 +79,13 @@ private slots:
 	void test_refusals_data();
 	void test_refusals();
 	void test_names();
+	void test_names_as_read();
 	void test_places();
 	void test_architecture();
 	void test_text();
 	void test_review();
+	void test_draft();
+	void test_draft_problems();
 	void test_direct();
 	void test_ask();
 	void test_outdated();
@@ -95,6 +98,9 @@ private slots:
 	void test_interface();
 	void test_create();
 	void test_create_direct();
+	void test_create_diagram();
+	void test_layout();
+	void test_picture_places();
 	void test_context_box();
 	void test_plugin_edits();
 
@@ -316,6 +322,44 @@ void TestAssistantEdits::test_names()
 	QVERIFY(edit.after.contains("NEXT -> \"node 0-0-2\""));
 }
 
+// a line of the text names its element, a transition without its guard the only one it may be (EDIT-LLM-32)
+void TestAssistantEdits::test_names_as_read()
+{
+	const std::string buffer = bufferOf("diagrams/lift.graphml");
+	DocumentEdit edit;
+	QString error;
+	auto change = [&](const char* name, const std::string& from) {
+		return DocumentOperations::apply("diagram", from, QString(), QJsonArray() << op("set-transition", Fields()
+			<< Field("transition", name) << Field("action", "changed()")), &edit, &error);
+	};
+	for (const char* name: { "initial init -> Idle", "initial init -> Idle / floor = 1" }) {
+		QVERIFY2(change(name, buffer), qPrintable(error));
+		QVERIFY2(edit.after.contains("initial init -> Idle / changed()"), qPrintable(edit.after));
+	}
+	for (const char* name: { "Moving FLOOR_SENSOR -> DoorsOpen", "state Moving FLOOR_SENSOR -> DoorsOpen",
+							 "Moving FLOOR_SENSOR [floor == target] -> DoorsOpen / stop_motor()" }) {
+		QVERIFY2(change(name, buffer), qPrintable(error));
+		QVERIFY2(edit.after.contains("FLOOR_SENSOR [floor == target] -> DoorsOpen / changed()"), qPrintable(edit.after));
+	}
+	// several with the same ends and event: the guards are told
+	const QJsonArray two = QJsonArray() << op("new-transition", Fields() << Field("source", "Idle") << Field("target", "DoorsOpen")
+												 << Field("event", "CALL") << Field("guard", "alarm"));
+	QVERIFY2(DocumentOperations::apply("diagram", buffer, QString(), two, &edit, &error), qPrintable(error));
+	const std::string both = edit.buffer;
+	QVERIFY(!change("Idle CALL -> DoorsOpen", both));
+	QVERIFY2(error.contains("write the guard") && error.contains("[alarm]") && error.contains("[call_floor == floor]"), qPrintable(error));
+	// without a name, in its container too
+	const QJsonArray inner = QJsonArray() << op("new-pseudostate", Fields() << Field("kind", "initial") << Field("parent", "Moving"));
+	QVERIFY2(DocumentOperations::apply("diagram", buffer, QString(), inner, &edit, &error), qPrintable(error));
+	for (const char* name: { "Moving::initial", "initial", "Moving::#initial" }) {
+		const std::string start = edit.buffer;
+		DocumentEdit next;
+		QVERIFY2(DocumentOperations::apply("diagram", start, QString(), QJsonArray() << op("new-transition", Fields() << Field("source", name)
+											   << Field("target", "MovingUp")), &next, &error), qPrintable(error));
+		QVERIFY2(next.after.contains("    initial -> MovingUp"), qPrintable(next.after));
+	}
+}
+
 static Cyberiada::Rect onPage(const Cyberiada::Element* e)
 {
 	Cyberiada::Rect r = static_cast<const Cyberiada::ElementCollection*>(e)->get_geometry_rect();
@@ -333,7 +377,7 @@ static Cyberiada::Rect onPage(const Cyberiada::Element* e)
 	return r;
 }
 
-// the new elements get places, the others keep theirs; a document without geometry stays so (EDIT-LLM-17)
+// the new elements get places, the others keep theirs; a document without geometry is laid out (EDIT-LLM-17, 33)
 void TestAssistantEdits::test_places()
 {
 	const QJsonArray operations = QJsonArray() << op("new-state", Fields() << Field("name", "New"))
@@ -363,7 +407,15 @@ void TestAssistantEdits::test_places()
 	QVERIFY2(DocumentOperations::apply("diagram", bufferOf("diagrams/lift.graphml"), QString(),
 									   QJsonArray() << op("new-state", Fields() << Field("name", "New")), &edit, &error), qPrintable(error));
 	after.restoreSnapshot(edit.buffer);
-	QVERIFY(!after.rootDocument()->has_geometry());
+	QVERIFY(edit.laidOut && after.rootDocument()->has_geometry());
+	for (const Cyberiada::Element* e: after.rootDocument()->get_state_machines().front()->find_elements_by_type(Cyberiada::elementSimpleState)) {
+		QVERIFY(e->has_geometry());
+	}
+	// an edit that makes nothing leaves it so
+	QVERIFY2(DocumentOperations::apply("diagram", bufferOf("diagrams/lift.graphml"), QString(),
+									   QJsonArray() << op("rename", Fields() << Field("element", "Idle") << Field("name", "Rest")), &edit, &error), qPrintable(error));
+	after.restoreSnapshot(edit.buffer);
+	QVERIFY(!edit.laidOut && !after.rootDocument()->has_geometry());
 }
 
 void TestAssistantEdits::test_architecture()
@@ -417,28 +469,26 @@ void TestAssistantEdits::test_review()
 	window.show();
 	QVERIFY(window.openDocument("diagrams/geometry.graphml"));
 	const QString start = revision(window);
-	const QJsonArray first = QJsonArray() << edit("geometry.graphml", start, QJsonArray() << op("new-state", Fields() << Field("name", "Old")));
 	const QJsonArray second = QJsonArray() << edit("geometry.graphml", start, QJsonArray() << op("new-state", Fields() << Field("name", "New")));
-	profile(QJsonArray() << answer(first) << answer(second) << "done" << "well");
+	profile(QJsonArray() << "I look" << answer(second) << "done" << "well");
 	bool ok = false;
 	const std::string before = window.getModel()->snapshot(&ok);
 	window.showAssistant();
 	QCOMPARE(window.assistantView()->modeBox()->currentIndex(), int(AssistantDialog::Review));
+	ask(window, "look");
 	ask(window, "add");
 	QVERIFY(window.getModel()->snapshot(&ok) == before);
 	const QList<AssistantMessage>& messages = window.assistant()->dialog().messages;
-	QCOMPARE(messages.size(), 4);
-	QCOMPARE(messages.at(1).calls.first().state, AssistantCall::Replaced);
-	QCOMPARE(messages.at(2).calls.first().state, AssistantCall::Proposed);
-	// the open proposal is seen, the replaced one closed
-	QVERIFY(shown(window).contains("+   state New") && !shown(window).contains("+   state Old"));
-	QCOMPARE(shown(window).count("Assistant:"), 1);
+	QCOMPARE(messages.size(), 5);
+	QCOMPARE(messages.at(3).calls.first().state, AssistantCall::Proposed);
+	QVERIFY(shown(window).contains("+   state New"));
+	QCOMPARE(shown(window).count("Assistant:"), 2);
 	const int tabs = window.documentCount();
-	follow(window, "diff/2/0");
+	follow(window, "diff/3/0");
 	DiffDocument* diff = qobject_cast<DiffDocument*>(window.currentTab());
 	QVERIFY(diff && window.documentCount() == tabs + 1);
 	QCOMPARE(diff->changes().size(), 1);
-	follow(window, "apply/2/0");
+	follow(window, "apply/3/0");
 	QCOMPARE(window.assistantView()->noteText(), QString());
 	QCOMPARE(last(window).state, AssistantCall::Applied);
 	QVERIFY(window.openFile("diagrams/geometry.graphml"));
@@ -452,6 +502,97 @@ void TestAssistantEdits::test_review()
 	// the next request tells what became of it
 	ask(window, "and");
 	QVERIFY(window.assistant()->nextRequest("x", new QString).messages.at(4).text.startsWith("Applied."));
+}
+
+// the revision the edits make of the active diagram
+static QString drafted(CyberiadaSMEditorWindow& window, const QList<QJsonArray>& edits)
+{
+	DocumentEdit edit;
+	QString error;
+	if (!DocumentOperations::apply("diagram", window.getModel()->snapshot(), QString(), edits, false, &edit, &error)) return error;
+	return DocumentEdit::revision(edit.after);
+}
+
+// the edits of a document add up: one diff, one step, all of it rejected (EDIT-LLM-31)
+void TestAssistantEdits::test_draft()
+{
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(window.openDocument("diagrams/geometry.graphml"));
+	const QString start = revision(window), name = "geometry.graphml";
+	const QJsonArray one = QJsonArray() << op("new-state", Fields() << Field("name", "One"));
+	const QJsonArray two = QJsonArray() << op("new-transition", Fields() << Field("source", "One") << Field("target", "node 0-1") << Field("event", "GO"))
+		<< op("rename", Fields() << Field("element", "One") << Field("name", "First"));
+	const QString r1 = drafted(window, QList<QJsonArray>() << one), r2 = drafted(window, QList<QJsonArray>() << one << two);
+	QVERIFY2(r1.size() == r2.size() && r1 != r2, qPrintable(r2));
+	QJsonObject read;
+	read.insert("document", name);
+	profile(QJsonArray() << answer(QJsonArray() << edit(name, start, one) << edit(name, start, two) << call("read", read) << call("check", read))
+			<< answer(QJsonArray() << edit(name, r1, two)) << "done" << "well" << answer(QJsonArray() << edit(name, start, one)) << "again", 9);
+	bool ok = false;
+	const std::string before = window.getModel()->snapshot(&ok);
+	window.showAssistant();
+	ask(window, "add");
+	QVERIFY(window.getModel()->snapshot(&ok) == before);
+	const QList<AssistantMessage>& messages = window.assistant()->dialog().messages;
+	const QList<AssistantCall> calls = messages.at(1).calls;
+	QCOMPARE(calls.at(0).state, AssistantCall::Joined);
+	QVERIFY(calls.at(0).sentText().contains(r1));
+	QVERIFY2(calls.at(1).state == AssistantCall::Failed && calls.at(1).text.contains("draft at the revision " + r1), qPrintable(calls.at(1).text));
+	QVERIFY(calls.at(2).text.contains("revision=\"" + r1) && calls.at(2).text.contains("state One") && calls.at(2).text.startsWith("Of the draft"));
+	QVERIFY(calls.at(3).text.startsWith("Of the draft"));
+	const AssistantCall open = last(window);
+	QCOMPARE(open.state, AssistantCall::Proposed);
+	QCOMPARE(open.revision, start);
+	QCOMPARE(open.result, r2);
+	QCOMPARE(open.earlier.size(), 1);
+	// the lines of this edit for the model, the whole difference for the user
+	QVERIFY(open.text.contains("+   state First") && open.text.contains("-   state One"));
+	QVERIFY(shown(window).contains("2 edit") && shown(window).contains("in the draft") && shown(window).count("[Apply]") == 1);
+	AssistantDocument document;
+	DocumentEdit edit;
+	QString error;
+	QVERIFY2(window.assistant()->previewEdit(2, 0, &document, &edit, &error), qPrintable(error));
+	QVERIFY(edit.lines().contains("+   state First") && !edit.lines().contains("One") && !edit.lines().contains("\n- "));
+	// it is kept with its edits
+	AssistantDialog kept;
+	QVERIFY(AssistantDialog::fromJson(window.assistant()->dialog().toJson(), &kept));
+	QVERIFY(kept.messages.at(2).calls.first().earlier == open.earlier && kept.messages.at(1).calls.first().state == AssistantCall::Joined);
+	follow(window, "apply/2/0");
+	QVERIFY2(window.openFile("diagrams/geometry.graphml"), "the diagram");
+	QCOMPARE(revision(window), r2);
+	QCOMPARE(window.getModel()->undoStack()->count(), 1);
+	window.getModel()->undoStack()->undo();
+	QVERIFY(window.getModel()->snapshot(&ok) == before);
+	// after the decision the next one begins from the document
+	ask(window, "and");
+	ask(window, "once more");
+	QVERIFY(last(window).state == AssistantCall::Proposed && last(window).earlier.isEmpty());
+	follow(window, QString("reject/%1/0").arg(messages.size() - 2));
+	QCOMPARE(last(window).state, AssistantCall::Rejected);
+	QVERIFY(window.getModel()->snapshot(&ok) == before);
+}
+
+// what the draft has wrong is on its card, what a later edit of it corrected is not (EDIT-LLM-36)
+void TestAssistantEdits::test_draft_problems()
+{
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(window.openDocument("diagrams/lift.graphml"));
+	// two completion transitions that do not exclude each other
+	const QJsonArray wrong = QJsonArray() << op("new-transition", Fields() << Field("source", "Idle") << Field("target", "Moving"))
+		<< op("new-transition", Fields() << Field("source", "Idle") << Field("target", "DoorsOpen"));
+	const QJsonArray right = QJsonArray() << op("set-transition", Fields() << Field("transition", "Idle -> Moving") << Field("event", "GO"));
+	const QString r1 = drafted(window, QList<QJsonArray>() << wrong);
+	profile(QJsonArray() << answer(QJsonArray() << edit("lift.graphml", revision(window), wrong)) << "done"
+			<< answer(QJsonArray() << edit("lift.graphml", r1, right)) << "corrected");
+	window.showAssistant();
+	ask(window, "add");
+	QVERIFY2(last(window).problems > 0 && last(window).text.contains("New problems"), qPrintable(last(window).text));
+	QVERIFY(shown(window).contains("new problem"));
+	ask(window, "correct");
+	QVERIFY2(last(window).state == AssistantCall::Proposed && last(window).problems == 0, qPrintable(last(window).text));
+	QVERIFY(!shown(window).contains("new problem"));
 }
 
 void TestAssistantEdits::test_direct()
@@ -505,7 +646,7 @@ void TestAssistantEdits::test_outdated()
 			<< "ok");
 	window.showAssistant();
 	ask(window, "rename");
-	QVERIFY(last(window).state == AssistantCall::Failed && last(window).text.contains("read it again"));
+	QVERIFY(last(window).state == AssistantCall::Failed && last(window).text.contains("go on from it"));
 	CyberiadaSMModel* model = window.getModel();
 	QVERIFY(model->updateTitle(model->elementToIndex(model->idToElement("moving")), "Going"));
 	window.assistantView()->updateNext();
@@ -622,7 +763,7 @@ void TestAssistantEdits::test_create()
 		<< qMakePair(QString("notes.md"), QString("exists already")) << qMakePair(QString("../out.md"), QString("inside the folder"))
 		<< qMakePair(outside.filePath("out.md"), QString("inside the folder")) << qMakePair(QString("link/out.md"), QString("inside the folder"))
 		<< qMakePair(QString(".git/x.md"), QString("inside the folder")) << qMakePair(QString("a:b.md"), QString("inside the folder"))
-		<< qMakePair(QString("lift.graphml"), QString("not a text document")) << qMakePair(QString("run.exe"), QString("not a text document"))
+		<< qMakePair(QString("lift.graphml"), QString("made by `operations`")) << qMakePair(QString("run.exe"), QString("not a document of the editor"))
 		<< qMakePair(QString("notes.md/x.md"), QString("inside the folder"));
 	QJsonArray calls;
 	for (const QPair<QString, QString>& r: refused) calls << make(r.first);
@@ -694,6 +835,159 @@ void TestAssistantEdits::test_create_direct()
 	QCOMPARE(text->diskStatus(), EditorDocument::diskOk);
 	write(dir.filePath("new.md"), "of the user\n");
 	QCOMPARE(checkDiskState(text->diskState(), text->filePath(), nullptr), DiskCheck::changed);
+}
+
+static QString strictly(const QString& path)
+{
+	CyberiadaSMModel model(nullptr);
+	return model.loadDocument(path, false, false, true) ? QString() : model.loadError();
+}
+
+// a new diagram by its operations, in a draft and at once, saved by the user in a folder of its own (EDIT-LLM-34)
+void TestAssistantEdits::test_create_diagram()
+{
+	const QJsonArray draw = QJsonArray() << op("set-meta", Fields() << Field("name", "platformLanguage") << Field("value", "C"))
+		<< op("new-machine", Fields() << Field("name", "Lamp"))
+		<< op("new-state", Fields() << Field("name", "Off") << Field("entry", "lamp_off();"))
+		<< op("new-state", Fields() << Field("name", "On") << Field("entry", "lamp_on();"))
+		<< op("new-pseudostate", Fields() << Field("kind", "initial"))
+		<< op("new-transition", Fields() << Field("source", "initial") << Field("target", "Off"));
+	const QJsonArray more = QJsonArray() << op("new-transition", Fields() << Field("source", "Off") << Field("target", "On") << Field("event", "BUTTON"))
+		<< op("new-transition", Fields() << Field("source", "On") << Field("target", "Off") << Field("event", "BUTTON"));
+	QTemporaryDir dir;
+	write(dir.filePath("notes.md"), "notes\n");
+	const QString file = QFileInfo(dir.path()).absoluteFilePath() + "/hsm/lamp.graphml";
+	DocumentEdit made;
+	QString error;
+	QVERIFY2(DocumentOperations::apply("diagram", std::string(), file, draw, &made, &error), qPrintable(error));
+	QVERIFY2(made.before.isEmpty() && made.after.contains("sm Lamp\n") && made.after.count("sm ") == 1, qPrintable(made.after));
+	QJsonObject o, read;
+	o.insert("document", "hsm/lamp.graphml");
+	o.insert("operations", draw);
+	read.insert("document", "hsm/lamp.graphml");
+	for (const AssistantDialog::Mode mode: { AssistantDialog::Review, AssistantDialog::Direct }) {
+		CyberiadaSMEditorWindow window;
+		window.show();
+		QVERIFY(window.openFile(dir.filePath("notes.md")));
+		profile(QJsonArray() << answer(QJsonArray() << call("create", o) << call("read", read) << call("check", read))
+				<< answer(QJsonArray() << edit("hsm/lamp.graphml", DocumentEdit::revision(made.after), more)) << "drawn");
+		window.showAssistant();
+		window.assistant()->setMode(mode);
+		ask(window, "draw a lamp");
+		const QList<AssistantMessage>& messages = window.assistant()->dialog().messages;
+		QVERIFY2(messages.at(1).calls.at(1).text.contains("sm Lamp"), qPrintable(messages.at(1).calls.at(0).text + messages.at(1).calls.at(1).text));
+		QCOMPARE(messages.at(1).calls.at(2).state, AssistantCall::Done);
+		if (mode == AssistantDialog::Review) {
+			QVERIFY2(last(window).state == AssistantCall::Proposed && last(window).fresh, qPrintable(last(window).text));
+			QCOMPARE(window.documentCount(), 1);
+			QVERIFY2(window.showAssistantDiff(2, 0, &error), qPrintable(error));
+			QVERIFY2(window.assistant()->applyEdit(2, 0, &error), qPrintable(error));
+		}
+		QVERIFY2(last(window).state == AssistantCall::Applied, qPrintable(last(window).text));
+		CyberiadaSMEditorDocument* diagram = window.currentDocument();
+		QVERIFY(diagram && diagram->filePath() == file && !diagram->isClean() && !QFileInfo(file).exists());
+		const QString text = QString::fromStdString(diagram->model()->rootDocument()->encode_text());
+		QVERIFY2(text.contains("platformLanguage/ C") && text.count("BUTTON") == 2, qPrintable(text));
+		// each element has a place, no two states the same
+		const Cyberiada::StateMachine* sm = diagram->model()->rootDocument()->get_state_machines().front();
+		const Cyberiada::ConstElementList states = sm->find_elements_by_type(Cyberiada::elementSimpleState);
+		QCOMPARE(int(states.size()), 2);
+		const Cyberiada::Rect a = onPage(states.front()), b = onPage(states.back());
+		QVERIFY(a.valid && b.valid && (qAbs(a.x - b.x) > a.width / 2 || qAbs(a.y - b.y) > a.height / 2));
+		QVERIFY2(diagram->save(&error), qPrintable(error));
+		QCOMPARE(strictly(file), QString());
+		QVERIFY(QFile::remove(file));
+		// the next window opens with no dialog of its empty diagram
+		SettingsManager::instance().setShowAssistant(false);
+	}
+}
+
+// a drawn diagram is laid out anew only by its operation, one step of undo (EDIT-LLM-33)
+void TestAssistantEdits::test_layout()
+{
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(window.openDocument("diagrams/geometry.graphml"));
+	profile(QJsonArray() << answer(QJsonArray() << edit("geometry.graphml", revision(window), QJsonArray() << op("lay-out", Fields()))) << "done");
+	bool ok = false;
+	const std::string before = window.getModel()->snapshot(&ok);
+	window.showAssistant();
+	ask(window, "lay it out");
+	QCOMPARE(last(window).state, AssistantCall::Proposed);
+	QVERIFY2(last(window).text.contains("laid out anew"), qPrintable(last(window).text));
+	follow(window, "apply/1/0");
+	QVERIFY(window.openFile("diagrams/geometry.graphml"));
+	QVERIFY(window.getModel()->snapshot(&ok) != before);
+	window.getModel()->undoStack()->undo();
+	QVERIFY(window.getModel()->snapshot(&ok) == before);
+}
+
+// the boxes of a picture give the order of the elements; a bad one is left to the layout (EDIT-LLM-35)
+void TestAssistantEdits::test_picture_places()
+{
+	auto box = [](double l, double t, double r, double b) { return QJsonValue(QJsonArray() << l << t << r << b); };
+	// B is drawn left of A, C under both: the flow alone would say otherwise
+	const QJsonArray draw = QJsonArray()
+		<< op("new-state", Fields() << Field("name", "A") << Field("at", box(300, 20, 400, 80)))
+		<< op("new-state", Fields() << Field("name", "B") << Field("at", box(20, 20, 120, 80)))
+		<< op("new-state", Fields() << Field("name", "C") << Field("at", box(160, 200, 260, 260)))
+		<< op("new-state", Fields() << Field("name", "D") << Field("at", QJsonArray() << 1 << "x"))
+		<< op("new-pseudostate", Fields() << Field("kind", "initial") << Field("at", box(345, 0, 355, 8)))
+		<< op("new-transition", Fields() << Field("source", "initial") << Field("target", "A"))
+		<< op("new-transition", Fields() << Field("source", "A") << Field("target", "B") << Field("event", "X"))
+		<< op("new-transition", Fields() << Field("source", "B") << Field("target", "C") << Field("event", "Y"))
+		<< op("new-transition", Fields() << Field("source", "C") << Field("target", "D") << Field("event", "Z"));
+	DocumentEdit edit;
+	QString error;
+	QVERIFY2(DocumentOperations::apply("diagram", std::string(), "p.graphml", draw, &edit, &error), qPrintable(error));
+	QVERIFY(edit.arranged);
+	CyberiadaSMModel model(nullptr);
+	model.restoreSnapshot(edit.buffer);
+	QMap<QString, Cyberiada::Rect> places;
+	for (const Cyberiada::Element* e: model.rootDocument()->get_state_machines().front()->find_elements_by_type(Cyberiada::elementSimpleState)) {
+		places.insert(QString::fromStdString(e->get_name()), onPage(e));
+	}
+	QCOMPARE(places.size(), 4);
+	QVERIFY(places.value("B").x < places.value("A").x);
+	QVERIFY(places.value("C").y > places.value("A").y && places.value("C").y > places.value("B").y);
+	QVERIFY(places.value("D").valid);
+	// a state around others is where they are without a box of its own
+	QJsonArray nested = QJsonArray() << op("new-state", Fields() << Field("name", "Out"));
+	for (const QJsonValue& v: draw) {
+		QJsonObject o = v.toObject();
+		if (o.contains("name") && o.value("name").toString() != "C") o.insert("parent", "Out");
+		nested << o;
+	}
+	DocumentEdit inner;
+	QVERIFY2(DocumentOperations::apply("diagram", std::string(), "p.graphml", nested, &inner, &error), qPrintable(error));
+	model.restoreSnapshot(inner.buffer);
+	QMap<QString, Cyberiada::Rect> around;
+	for (const Cyberiada::ElementType t: { Cyberiada::elementSimpleState, Cyberiada::elementCompositeState }) {
+		for (const Cyberiada::Element* e: model.rootDocument()->get_state_machines().front()->find_elements_by_type(t)) {
+			around.insert(QString::fromStdString(e->get_name()), onPage(e));
+		}
+	}
+	QVERIFY(around.value("B").x < around.value("A").x && around.value("C").y > around.value("Out").y);
+	// the boxes may come after the elements, in the next edit of the draft
+	QJsonArray plain, boxes;
+	for (const QJsonValue& v: draw) {
+		QJsonObject o = v.toObject();
+		if (o.contains("at") && o.contains("name") && o.value("name").toString() != "D") {
+			boxes << op("place", Fields() << Field("element", o.value("name")) << Field("at", o.value("at")));
+		}
+		o.remove("at");
+		plain << o;
+	}
+	DocumentEdit later;
+	QVERIFY2(DocumentOperations::apply("diagram", std::string(), "p.graphml", QList<QJsonArray>() << plain << boxes, false, &later, &error),
+			 qPrintable(error));
+	QVERIFY(later.arranged && later.after == edit.after);
+	QVERIFY(!DocumentOperations::apply("diagram", std::string(), "p.graphml", QJsonArray() << op("new-state", Fields() << Field("name", "A"))
+		<< op("place", Fields() << Field("element", "A") << Field("at", "here")), &later, &error) && error.contains("numbers"));
+	// a drawn diagram has its places
+	QVERIFY(!DocumentOperations::apply("diagram", edit.buffer, "p.graphml", QJsonArray()
+		<< op("new-state", Fields() << Field("name", "E") << Field("at", box(0, 0, 10, 10))), &edit, &error));
+	QVERIFY2(error.contains("leave it out"), qPrintable(error));
 }
 
 // the project as the context: its description, the list and any file of it (EDIT-LLM-6/7)

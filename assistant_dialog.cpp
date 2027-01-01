@@ -108,7 +108,7 @@ QStringList stateNames()
 
 QStringList callNames()
 {
-    return QStringList() << "done" << "failed" << "proposed" << "applied" << "rejected" << "replaced" << "running";
+    return QStringList() << "done" << "failed" << "proposed" << "applied" << "rejected" << "replaced" << "running" << "joined";
 }
 
 bool sameContent(const AssistantBlock& a, const AssistantBlock& b)
@@ -130,10 +130,13 @@ QString AssistantCall::sentText() const
     case Running:  return NOT_RUN_TEXT;
     case Done:
     case Failed:   return text.isEmpty() ? QString(NOT_RUN_TEXT) : text;
-    case Proposed: state = outdated ? "Not applied: the document was changed before the user decided."
-                                    : "Proposed: it waits for the user. Another edit of this document replaces it."; break;
+    case Proposed: if (outdated) { state = "Not applied: the document was changed before the user decided."; break; }
+                   // the words stay when the draft goes on: the server need not read them anew
+    case Joined:   state = QString("In the draft, which is now at the revision %1. The user decides on the draft as a whole.").arg(result);
+                   break;
     case Applied:  state = QString("Applied. The document is now at the revision %1.").arg(result); break;
-    case Rejected: state = "Not applied: the user rejected it."; break;
+    case Rejected: state = earlier.isEmpty() ? "Not applied: the user rejected it."
+                                             : "Not applied: the user rejected the whole draft."; break;
     case Replaced: state = "Not applied: a later edit replaced it."; break;
     }
     return state + "\n" + text;
@@ -525,6 +528,9 @@ QJsonObject AssistantDialog::toJson(const QString& base) const
             if (!c.path.isEmpty()) call.insert("path", keptPath(c.path, base));
             if (!c.revision.isEmpty()) call.insert("revision", c.revision);
             if (!c.result.isEmpty()) call.insert("result", c.result);
+            if (!c.earlier.isEmpty()) call.insert("earlier", QJsonArray::fromStringList(c.earlier));
+            if (c.fresh) call.insert("fresh", true);
+            if (c.problems) call.insert("problems", c.problems);
             calls.append(call);
         }
         if (!calls.isEmpty()) message.insert("calls", calls);
@@ -610,6 +616,9 @@ bool AssistantDialog::fromJson(const QJsonObject& o, AssistantDialog* dialog, co
             c.path = wholePath(call.value("path").toString(), base);
             c.revision = call.value("revision").toString();
             c.result = call.value("result").toString();
+            for (const QJsonValue& e: call.value("earlier").toArray()) c.earlier << e.toString();
+            c.fresh = call.value("fresh").toBool() || c.name == ASSISTANT_TOOL_CREATE;
+            c.problems = call.value("problems").toInt();
             m.calls << c;
         }
         if (message.contains("thinking")) m.thinking = message.value("thinking");

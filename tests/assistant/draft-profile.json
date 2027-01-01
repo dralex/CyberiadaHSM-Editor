@@ -1,0 +1,6 @@
+{
+  "name": "draft",
+  "protocol": "replay",
+  "url": "assistant/draft.json",
+  "model": "draft"
+}

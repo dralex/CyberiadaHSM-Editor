@@ -22,6 +22,7 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QApplication>
+#include <QDir>
 #include <QFileInfo>
 #include <QScrollBar>
 
@@ -238,6 +239,8 @@ bool CyberiadaSMEditorDocument::save(QString* error)
     dropGitFact();
     try {
         m_scene->migrateLabelsToRect();                 // point labels become rects
+        // a new diagram may be in a new folder (EDIT-LLM-34)
+        QDir().mkpath(QFileInfo(filePath()).absolutePath());
         // persist the current view; without a window it is not the user's (EDIT-LLM-27)
         if (!qApp->property("keepView").toBool()) m_model->setEditorView(m_view->viewState());
         m_model->saveDocument();
@@ -276,6 +279,13 @@ bool CyberiadaSMEditorDocument::saveAs(const QString& path, Cyberiada::DocumentF
     announceTitle();
     if (!renamed.isEmpty()) emit boundariesRenamed(renamed);
     return true;
+}
+
+void CyberiadaSMEditorDocument::followFile(const QString& path)
+{
+    m_model->followFile(path);
+    rememberDisk();
+    announceTitle();
 }
 
 void CyberiadaSMEditorDocument::clear()

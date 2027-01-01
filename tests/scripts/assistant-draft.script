@@ -1,0 +1,7 @@
+# the second edit of the old revision is refused, the one of the draft goes on from it, both are applied as one
+# step; a new diagram by its operations (EDIT-LLM-31/32/34)
+assistant ask stop on a fault
+assistant apply
+undo
+assistant ask draw a lamp
+assistant apply

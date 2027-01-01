@@ -30,6 +30,7 @@
 #include <QIcon>
 #include <QDateTime>
 #include <QMarginsF>
+#include <QRectF>
 #include <cyberiada/cyberiadamlpp.h>
 
 class CyberiadaSMModel: public QAbstractItemModel {
@@ -45,8 +46,13 @@ public:
 	bool                                loadDocument(const QString& path, bool reconstruct = false,
 	                                                 bool reconstruct_sm = false, bool strict = false);
 	// strip the whole geometry and rebuild it from scratch as one atomic undo step
-	bool                                reconstructGeometry();
-	bool                                updateGeometry();
+	// (frame: with the border of the machine where it has none)
+	bool                                reconstructGeometry(Cyberiada::LayoutRouting routing = Cyberiada::layoutRoutingPolyline,
+	                                                        bool frame = false);
+	bool                                updateGeometry(Cyberiada::LayoutRouting routing = Cyberiada::layoutRoutingPolyline);
+	// the same, arranged as the boxes of the elements on a picture, by their ids (EDIT-LLM-35)
+	bool                                arrangeGeometry(const QMap<QString, QRectF>& boxes, Cyberiada::LayoutRouting routing,
+	                                                    bool frame = false);
 	const QString&                      loadError() const { return lastLoadError; }
 	// the file identity (empty for a new document)
 	const QString&                      documentPath() const { return filePath; }
@@ -54,6 +60,8 @@ public:
 	// one it was made from (EDIT-ARCH-16)
 	const QString&                      baseFile() const { return filePath.isEmpty() ? m_baseFile : filePath; }
 	void                                setBaseFile(const QString& file) { m_baseFile = file; }
+	// a new document of a file that is not there yet: the user saves it (EDIT-LLM-34)
+	void                                followFile(const QString& file);
 	void                                saveDocument(bool round = false);
 	void                                saveAsDocument(const QString& path, Cyberiada::DocumentFormat f,
 	                                                   bool round, bool skip_geometry,
@@ -436,6 +444,9 @@ private:
 	std::string                         undoBefore;
 	bool                                undoBeforeOk;
 	bool                                m_growing = false;   // growToFitChildren re-entrancy guard
+	// one undo step of a layout of the library, called with whether the machines have borders
+	bool                                layOut(const QString& undoText, const QString& verb, bool frame,
+	                                           const std::function<void(bool)>& layout);
 	// set the marker of the stored regions (EDIT-NODE-15), no signal
 	void                                markRegionsStored();
 	bool                                locked = false;

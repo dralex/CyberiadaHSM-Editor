@@ -355,6 +355,9 @@ public:
     bool                    readAssistantItem(AssistantItem* item, AssistantContent* content, QString* error) const;
     // the documents for the tools (AssistantSource, assistant_context.h)
     bool                    assistantDocument(const AssistantItem& item, AssistantDocument* document, QString* error) const;
+    // the same with what an edit would make of it
+    bool                    changedDocument(const AssistantItem& item, const std::string* changed, AssistantDocument* document,
+                                            QString* error) const;
     bool                    openAssistantItem(const AssistantItem& item, QString* error);
     bool                    applyAssistantEdit(const AssistantItem& item, const DocumentEdit& edit, const QString& step,
                                                QString* error);
@@ -364,7 +367,7 @@ public:
                                               QSharedPointer<Cyberiada::LocalDocument>* document, QString* file,
                                               QString* error) const;
     QJsonArray              assistantFindings(const AssistantItem& item, QString* error) const;
-    QString                 assistantInterface(const AssistantItem& item, QString* error) const;
+    QString                 assistantInterface(const AssistantItem& item, const std::string* changed, QString* error) const;
     QList<AssistantFile>    assistantProjectFiles(const QString& folder) const;
     // the first dialog, about the active document
     void                    startAssistant();

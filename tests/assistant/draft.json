@@ -1,0 +1,107 @@
+[
+  {
+    "calls": [
+      {
+        "name": "edit",
+        "arguments": {
+          "document": "lift.graphml",
+          "revision": "2f12dc07",
+          "operations": [
+            {
+              "op": "new-state",
+              "name": "Broken",
+              "entry": "stop_motor()"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "name": "edit",
+        "arguments": {
+          "document": "lift.graphml",
+          "revision": "2f12dc07",
+          "operations": [
+            {
+              "op": "new-transition",
+              "source": "Moving",
+              "target": "Broken",
+              "event": "FAULT"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "name": "edit",
+        "arguments": {
+          "document": "lift.graphml",
+          "revision": "0e8e60c1",
+          "operations": [
+            {
+              "op": "new-transition",
+              "source": "Moving",
+              "target": "Broken",
+              "event": "FAULT"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "Two edits, one draft.",
+  {
+    "calls": [
+      {
+        "name": "create",
+        "arguments": {
+          "document": "lamp.graphml",
+          "operations": [
+            {
+              "op": "new-machine",
+              "name": "Lamp"
+            },
+            {
+              "op": "new-pseudostate",
+              "kind": "initial",
+              "name": "start"
+            },
+            {
+              "op": "new-state",
+              "name": "Off"
+            },
+            {
+              "op": "new-state",
+              "name": "On",
+              "entry": "lamp_on()"
+            },
+            {
+              "op": "new-transition",
+              "source": "start",
+              "target": "Off"
+            },
+            {
+              "op": "new-transition",
+              "source": "Off",
+              "target": "On",
+              "event": "BUTTON"
+            },
+            {
+              "op": "new-transition",
+              "source": "On",
+              "target": "Off",
+              "event": "BUTTON"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "The lamp is drawn."
+]

@@ -35,7 +35,8 @@ class AssistantTools {
     Q_DECLARE_TR_FUNCTIONS(AssistantTools)
 
 public:
-    explicit AssistantTools(AssistantSource* source): m_source(source) {}
+    // drafts: the edits of Review add up (EDIT-LLM-31), else a later one takes the place of the one before it
+    explicit AssistantTools(AssistantSource* source, bool drafts = true): m_source(source), m_drafts(drafts) {}
 
     // of a mode and a context: no edit in Ask, no list outside a project (EDIT-LLM-19)
     static QList<LlmTool> tools(AssistantDialog::Mode mode, bool project);
@@ -66,12 +67,19 @@ private:
     void                  create(AssistantDialog* dialog, AssistantCall* call, const QJsonObject& arguments);
     // the file of the name in the folder of the project or of the first document; false with the reason
     bool                  newFile(const AssistantDialog& dialog, const QString& name, QString* path, QString* error);
-    bool                  newText(const AssistantCall& call, AssistantDocument* document, DocumentEdit* edit, QString* error);
+    // the open draft of the document with what it makes of it; null without one that is of the document as it is
+    AssistantCall*        draft(AssistantDialog* dialog, const AssistantItem& item, AssistantDocument* document,
+                                DocumentEdit* edit);
+    // whether the edits of this message laid out the whole diagram: the next one does so again
+    static bool           isLaidOut(const AssistantDialog& dialog, const AssistantCall& call);
+    // what the edit does, for the model, and its state
+    void                  decide(AssistantDialog* dialog, AssistantCall* call, const AssistantItem& item, const DocumentEdit& edit);
     bool                  finishNew(AssistantDialog* dialog, AssistantCall* call, const DocumentEdit& edit, QString* error);
-    void                  propose(AssistantDialog* dialog, AssistantCall* call);
+    void                  propose(AssistantDialog* dialog, AssistantCall* call, AssistantCall::State before);
     bool                  finish(const AssistantItem& item, AssistantCall* call, const DocumentEdit& edit, QString* error);
 
     AssistantSource*      m_source;
+    bool                  m_drafts;
 };
 
 #endif

@@ -110,7 +110,7 @@ The kind decides it, not the name of the plugin, so a plugin never seen before i
 
 | | |
 |---|---|
-| HSM Maker | its drawing moves into the editor (`ASSISTANT.md`, stage 7); then its plugin retires, as the one of git did. The command line program stays |
+| HSM Maker | its drawing is in the editor (`ASSISTANT.md`, The diagrams drawn); its plugin is out of the packages, as the one of git. The command line program stays |
 | the descriptor | an action tells its kind, from what and into what, in place of a role. To be specified; the actions of now stay valid |
 | the menus | may follow the kinds and the routes instead of the names of the plugins. To be discussed |
 | several plugins for one route | the platform of the document chooses; else the user, once. Where the choice is kept is open |

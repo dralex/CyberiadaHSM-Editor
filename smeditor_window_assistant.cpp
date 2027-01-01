@@ -102,9 +102,9 @@ public:
         return m_window->checkAssistantItem(item, changed, error);
     }
     QJsonArray findings(const AssistantItem& item, QString* error) override { return m_window->assistantFindings(item, error); }
-    QString programInterface(const AssistantItem& item, QString* error) override
+    QString programInterface(const AssistantItem& item, const std::string* changed, QString* error) override
     {
-        return m_window->assistantInterface(item, error);
+        return m_window->assistantInterface(item, changed, error);
     }
     QList<LlmTool> pluginTools() override { return m_window->assistantPluginTools(); }
     bool startPlugin(const QString& tool, const AssistantItem& item, const QJsonObject& values,
@@ -609,6 +609,20 @@ bool CyberiadaSMEditorWindow::assistantDocument(const AssistantItem& item, Assis
     return true;
 }
 
+bool CyberiadaSMEditorWindow::changedDocument(const AssistantItem& item, const std::string* changed,
+                                              AssistantDocument* document, QString* error) const
+{
+    // a new one of a draft is no file yet
+    if (changed && !assistantTab(item) && !QFileInfo(item.path).exists()) {
+        document->file = item.path;
+        document->content.kind = modeForFile(item.path) == MODE_HSM ? "diagram" : "text";
+    } else if (!assistantDocument(item, document, error)) {
+        return false;
+    }
+    if (changed) document->buffer = *changed;
+    return true;
+}
+
 bool CyberiadaSMEditorWindow::openAssistantItem(const AssistantItem& item, QString* error)
 {
     if (assistantTab(item)) return true;
@@ -650,21 +664,20 @@ QList<CheckFinding> CyberiadaSMEditorWindow::findAssistantItem(const AssistantIt
 {
     QList<CheckFinding> findings;
     AssistantDocument now;
-    if (!assistantDocument(item, &now, error)) return findings;
+    if (!changedDocument(item, changed, &now, error)) return findings;
     *file = now.file;
     ProjectModel project;
     const QString root = now.file.isEmpty() ? QString() : projectRoot(now.file);
     if (!root.isEmpty()) project = ProjectModel::read(root);
     ProjectChecks checks(projectFiles());
     if (now.content.kind == "text") {
-        const QString text = changed ? QString::fromUtf8(changed->data(), int(changed->size())) : now.content.text;
+        const QString text = QString::fromUtf8(now.buffer.data(), int(now.buffer.size()));
         if (QFileInfo(now.file).suffix().toLower() == "json" && DataModel::isDataDescription(text)) {
             findings = checks.checkData(text, now.file, project);
         }
         return findings;
     }
-    const std::string& buffer = changed ? *changed : now.buffer;
-    *document = ProjectFiles::decodeDocument(QByteArray(buffer.data(), int(buffer.size())));
+    *document = ProjectFiles::decodeDocument(QByteArray(now.buffer.data(), int(now.buffer.size())));
     if (!*document) {
         *error = "the document cannot be read";
         return findings;
@@ -725,10 +738,10 @@ QJsonArray CyberiadaSMEditorWindow::assistantFindings(const AssistantItem& item,
     return list;
 }
 
-QString CyberiadaSMEditorWindow::assistantInterface(const AssistantItem& item, QString* error) const
+QString CyberiadaSMEditorWindow::assistantInterface(const AssistantItem& item, const std::string* changed, QString* error) const
 {
     AssistantDocument now;
-    if (!assistantDocument(item, &now, error)) return QString();
+    if (!changedDocument(item, changed, &now, error)) return QString();
     const QSharedPointer<Cyberiada::LocalDocument> document = now.content.kind != "diagram" ?
         QSharedPointer<Cyberiada::LocalDocument>() :
         ProjectFiles::decodeDocument(QByteArray(now.buffer.data(), int(now.buffer.size())));
@@ -870,6 +883,14 @@ bool CyberiadaSMEditorWindow::createAssistantText(const QString& path, const Doc
 {
     AssistantItem item;
     item.path = path;
+    if (modeForFile(path) == MODE_HSM) {
+        CyberiadaSMEditorDocument* diagram = newDocument();
+        diagram->followFile(path);
+        setCurrentDocument(diagram);
+        if (!applyAssistantEdit(item, edit, step, error)) return false;
+        slotFitContent();
+        return true;
+    }
     TextDocument* text = newTextDocument(modeForFile(path));
     if (!text->followFile(path, error)) return false;
     setCurrentDocument(text);
