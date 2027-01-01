@@ -21,12 +21,15 @@
  *
  * ----------------------------------------------------------------------------- */
 
+#include <QDir>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 
 #include "assistant_tools.h"
+#include "document_mode.h"
 #include "program_interface.h"
 
 #define TOOL_LIST       "list"
@@ -76,6 +79,15 @@ QJsonObject editSchema()
     return schema(properties, QStringList() << "document" << "revision" << "operations");
 }
 
+QJsonObject createSchema()
+{
+    QJsonObject p;
+    p.insert("document", field("string", "the name of the new file with its extension, `docs/lift.md`: relative to the folder of the "
+                                         "project, without one to that of the first document"));
+    p.insert("text", field("string", "the whole text of the document"));
+    return schema(p, QStringList() << "document" << "text");
+}
+
 LlmTool tool(const char* name, const char* description, const QJsonObject& parameters)
 {
     LlmTool t;
@@ -115,6 +127,27 @@ void addGroup(const InterfaceGroup& group, const QString& prefix, QStringList* l
     for (const InterfaceGroup& g: group.groups) addGroup(g, prefix + (group.rows.isEmpty() ? "" : "  "), lines);
 }
 
+// where the new files go: the project, or beside the first document
+QString folderOf(const AssistantDialog& dialog)
+{
+    if (!dialog.project.isEmpty()) return dialog.project;
+    const QList<AssistantItem> context = dialog.context();
+    for (const AssistantItem& i: context) {
+        if (i.kind == AssistantItem::File && !i.path.isEmpty()) return QFileInfo(i.path).absolutePath();
+    }
+    return QString();
+}
+
+// the path of a name relative to that folder and inside it
+bool resolve(const AssistantDialog& dialog, const QString& name, QString* path)
+{
+    const QString folder = folderOf(dialog);
+    const QString clean = QDir::cleanPath(name);
+    if (folder.isEmpty() || name.isEmpty() || QDir::isAbsolutePath(clean) || clean == ".." || clean.startsWith("../")) return false;
+    *path = QDir::cleanPath(QDir(folder).absoluteFilePath(clean));
+    return true;
+}
+
 } // namespace
 
 QList<LlmTool> AssistantTools::tools(AssistantDialog::Mode mode, bool project)
@@ -127,7 +160,8 @@ QList<LlmTool> AssistantTools::tools(AssistantDialog::Mode mode, bool project)
         list << tool(TOOL_LIST, "The files of the project by their roles.", schema(QJsonObject(), QStringList()));
     }
     if (mode != AssistantDialog::Ask) {
-        list << tool(ASSISTANT_TOOL_EDIT, "Changes a document by a list of operations, described in the instructions.", editSchema());
+        list << tool(ASSISTANT_TOOL_EDIT, "Changes a document by a list of operations, described in the instructions.", editSchema())
+             << tool(ASSISTANT_TOOL_CREATE, "Makes a new text document: Markdown, a program or a data file, not a diagram.", createSchema());
     }
     return list;
 }
@@ -146,7 +180,9 @@ bool AssistantTools::find(const AssistantDialog& dialog, const QString& name, As
     for (const AssistantItem& i: context) {
         if (i.kind != AssistantItem::File) continue;
         const QString known = dialog.nameOf(i);
-        if (known == name) {
+        QString made;
+        // one made in a folder is known by its name there too
+        if (known == name || (!i.path.isEmpty() && resolve(dialog, name, &made) && made == i.path)) {
             *item = i;
             return true;
         }
@@ -199,7 +235,7 @@ void AssistantTools::run(AssistantDialog* dialog, AssistantCall* call,
         return;
     }
     if (!offered && !plugin) {
-        call->text = call->name == ASSISTANT_TOOL_EDIT ? QString("the user has forbidden changes: describe the change instead")
+        call->text = call->isEdit() ? QString("the user has forbidden changes: describe the change instead")
                                                         : QString("there is no tool \"%1\"").arg(call->name);
         return;
     }
@@ -207,6 +243,10 @@ void AssistantTools::run(AssistantDialog* dialog, AssistantCall* call,
         const QList<AssistantFile> files = m_source->files(dialog->project);
         call->text = AssistantContext::fileList(files);
         call->state = AssistantCall::Done;
+        return;
+    }
+    if (call->name == ASSISTANT_TOOL_CREATE) {
+        create(dialog, call, arguments);
         return;
     }
     AssistantItem item;
@@ -288,6 +328,11 @@ void AssistantTools::edit(AssistantDialog* dialog, AssistantCall* call, const QJ
         call->text = error;
         return;
     }
+    propose(dialog, call);
+}
+
+void AssistantTools::propose(AssistantDialog* dialog, AssistantCall* call)
+{
     // one proposal of a document at a time: they are of one revision
     for (AssistantMessage& m: dialog->messages) {
         for (AssistantCall& c: m.calls) {
@@ -297,6 +342,85 @@ void AssistantTools::edit(AssistantDialog* dialog, AssistantCall* call, const QJ
         }
     }
     call->state = AssistantCall::Proposed;
+}
+
+bool AssistantTools::newFile(const AssistantDialog& dialog, const QString& name, QString* path, QString* error)
+{
+    // what no file system or only some of them take; a hidden file or folder is not a document
+    static const QRegularExpression bad("[\\x00-\\x1f\\\\:*?\"<>|]|(^|/)\\.[^./]|[. ](/|$)");
+    if (folderOf(dialog).isEmpty()) {
+        *error = "no document here has a folder: ask the user to save one first";
+        return false;
+    }
+    if (bad.match(name).hasMatch() || !resolve(dialog, name, path)) {
+        *error = QString("\"%1\" is not a name inside the folder").arg(name);
+        return false;
+    }
+    if (!isDocumentFile(*path) || modeForFile(*path) == MODE_HSM) {
+        *error = QString("\"%1\" is not a text document: it needs an extension as .md").arg(name);
+        return false;
+    }
+    if (QFileInfo(*path).exists() || QFileInfo(*path).isSymLink() || m_source->isOpen(*path)) {
+        *error = QString("\"%1\" exists already: change it by `edit`").arg(name);
+        return false;
+    }
+    // the folders that are there: no link leads out
+    QFileInfo parent(QFileInfo(*path).absolutePath());
+    while (!parent.exists()) parent = QFileInfo(parent.absolutePath());
+    const QString top = QDir(folderOf(dialog)).canonicalPath();
+    if (!parent.isDir() || !(parent.canonicalFilePath() + "/").startsWith(top.endsWith('/') ? top : top + "/")) {
+        *error = QString("\"%1\" is not a name inside the folder").arg(name);
+        return false;
+    }
+    return true;
+}
+
+bool AssistantTools::newText(const AssistantCall& call, AssistantDocument* document, DocumentEdit* edit, QString* error)
+{
+    document->content.kind = "text";
+    document->file = call.path;
+    QJsonObject text;
+    text.insert("op", "set-text");
+    text.insert("text", argumentsOf(call).value("text").toString());
+    if (text.value("text").toString().trimmed().isEmpty()) {
+        *error = "the text is empty";
+        return false;
+    }
+    return DocumentOperations::apply("text", std::string(), call.path, QJsonArray() << text, edit, error);
+}
+
+void AssistantTools::create(AssistantDialog* dialog, AssistantCall* call, const QJsonObject& arguments)
+{
+    AssistantDocument document;
+    DocumentEdit edit;
+    QString error;
+    if (!newFile(*dialog, arguments.value("document").toString(), &call->path, &call->text)) {
+        call->path.clear();
+        return;
+    }
+    call->title = QDir(folderOf(*dialog)).relativeFilePath(call->path);
+    if (!newText(*call, &document, &edit, &call->text)) return;
+    const int lines = edit.after.trimmed().count('\n') + 1;
+    call->text = QString("A new document, %1 line%2.").arg(lines).arg(lines > 1 ? "s" : "");
+    if (dialog->mode == AssistantDialog::Direct) {
+        if (!finishNew(dialog, call, edit, &error)) call->text = error;
+        return;
+    }
+    propose(dialog, call);
+}
+
+bool AssistantTools::finishNew(AssistantDialog* dialog, AssistantCall* call, const DocumentEdit& edit, QString* error)
+{
+    if (!m_source->create(call->path, edit, tr("Assistant: %1").arg(call->title), error)) return false;
+    // the dialog goes on with it
+    AssistantItem item;
+    item.path = call->path;
+    item.title = QFileInfo(call->path).fileName();
+    call->item = dialog->addItem(item);
+    call->state = AssistantCall::Applied;
+    call->outdated = false;
+    call->result = DocumentEdit::revision(edit.after);
+    return true;
 }
 
 bool AssistantTools::finish(const AssistantItem& item, AssistantCall* call, const DocumentEdit& edit, QString* error)
@@ -340,6 +464,10 @@ bool AssistantTools::preview(const AssistantDialog& dialog, const AssistantCall&
                              DocumentEdit* edit, QString* error)
 {
     AssistantItem item;
+    if (call.name == ASSISTANT_TOOL_CREATE) {
+        QString path;
+        return newFile(dialog, argumentsOf(call).value("document").toString(), &path, error) && newText(call, document, edit, error);
+    }
     if (!target(dialog, call, document, &item, error)) return false;
     if (document->revision() != call.revision) {
         *error = tr("The document was changed after this edit was proposed");
@@ -354,6 +482,9 @@ bool AssistantTools::apply(AssistantDialog* dialog, AssistantCall* call, QString
     AssistantDocument document;
     AssistantItem item;
     DocumentEdit edit;
+    if (call->name == ASSISTANT_TOOL_CREATE) {
+        return preview(*dialog, *call, &document, &edit, error) && finishNew(dialog, call, edit, error);
+    }
     if (!open(*dialog, *call, error)) return false;
     // the operations again: the places the user moved the elements to since are kept
     if (!preview(*dialog, *call, &document, &edit, error) || !target(*dialog, *call, &document, &item, error)) return false;
@@ -369,7 +500,7 @@ bool AssistantTools::refresh(AssistantDialog* dialog)
             AssistantDocument document;
             AssistantItem item;
             QString error;
-            const bool outdated = !target(*dialog, c, &document, &item, &error) || document.revision() != c.revision;
+            const bool outdated = c.name == ASSISTANT_TOOL_CREATE ? QFileInfo(c.path).exists() || m_source->isOpen(c.path) : !target(*dialog, c, &document, &item, &error) || document.revision() != c.revision;
             changed = changed || outdated != c.outdated;
             c.outdated = outdated;
         }

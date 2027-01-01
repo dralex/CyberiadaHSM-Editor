@@ -86,6 +86,16 @@ public:
     {
         return m_window->applyAssistantEdit(item, edit, step, error);
     }
+    bool create(const QString& path, const DocumentEdit& edit, const QString& step, QString* error) override
+    {
+        return m_window->createAssistantText(path, edit, step, error);
+    }
+    bool isOpen(const QString& path) override
+    {
+        AssistantItem item;
+        item.path = path;
+        return m_window->assistantTab(item) != nullptr;
+    }
     QStringList check(const AssistantItem& item, const std::string* changed, QString* error) override
     {
         return m_window->checkAssistantItem(item, changed, error);
@@ -833,6 +843,17 @@ bool CyberiadaSMEditorWindow::setPluginContext(const QStringList& files, const Q
     if (!assistantFiles(paths, &choice.items, error)) return false;
     setPluginContext(&choice);
     return true;
+}
+
+bool CyberiadaSMEditorWindow::createAssistantText(const QString& path, const DocumentEdit& edit, const QString& step,
+                                                  QString* error)
+{
+    AssistantItem item;
+    item.path = path;
+    TextDocument* text = newTextDocument(modeForFile(path));
+    if (!text->followFile(path, error)) return false;
+    setCurrentDocument(text);
+    return applyAssistantEdit(item, edit, step, error);
 }
 
 bool CyberiadaSMEditorWindow::closeEdited(const QString& path, bool save, QString* error)

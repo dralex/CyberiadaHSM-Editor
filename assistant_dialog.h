@@ -48,6 +48,7 @@ struct AssistantBlock {
 
 #define ASSISTANT_TOOL_EDIT "edit"
 #define ASSISTANT_TOOL_READ "read"
+#define ASSISTANT_TOOL_CREATE "create"
 
 // a call of a tool in an answer, a block of the dialog too
 struct AssistantCall {
@@ -72,6 +73,8 @@ struct AssistantCall {
     bool       outdated = false; // a proposal, by the document as it is now
 
     static QString stateName(State state);
+    // it changes a document or makes one: a proposal in Review
+    bool       isEdit() const { return name == ASSISTANT_TOOL_EDIT || name == ASSISTANT_TOOL_CREATE; }
     bool       isOpen() const { return state == Proposed && !outdated; }
     // the answer exactly as it is sent
     QString    sentText() const;

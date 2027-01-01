@@ -1,6 +1,6 @@
 # The Diagrams for Other Agents (MCP)
 
-**Document version:** 0.1 (2027-01-01)
+**Document version:** 0.2 (2027-01-01), `create`
 
 An agent that speaks the Model Context Protocol reads, checks and changes the diagrams by the tools of CyberiadaPro.
 This is the guide for its user; how the server works inside is in `ASSISTANT.md`, The MCP server.
@@ -45,6 +45,7 @@ path as `command`.
 | `interface` | the events and the functions of the platform of a diagram |
 | `list` | the files of the project by role; with a project only |
 | `edit` | the changes by operations; with `--mcp-edits` only |
+| `create` | a new text document, Markdown for one, by its name in the folder of the project or of the first file; with `--mcp-edits` only. An existing file is never written over |
 
 The server tells the agent the notation and the operations itself. `CYBERIADA.md` is what it learns of the project, so
 describe the project there (`PROJECT.md`).
@@ -67,6 +68,7 @@ An agent that also works on files may change a `.graphml` by hand and break it. 
 * The server sees the files, not the editor open beside: save there before the agent works. The editor tells when a
   file of an open tab was changed on the disk.
 * An edit of a document changed since it was read is refused: the agent reads it again.
+* A file made by `create` is in the scope until the server ends; to keep it there, give it a role in `CYBERIADA.md`.
 * The files outside of the scope and the plugins are not available.
 
 ## When it does not work

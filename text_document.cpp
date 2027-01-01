@@ -22,6 +22,7 @@
  * ----------------------------------------------------------------------------- */
 
 #include <QDesktopServices>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
@@ -836,6 +837,8 @@ bool TextDocument::save(QString* error)
 {
     if (!hasFile()) return false;
     dropGitFact();
+    // a new text may be in a new folder (EDIT-LLM-28)
+    QDir().mkpath(QFileInfo(m_path).absolutePath());
     if (!write(m_path, error)) return false;
     m_undo->setClean();
     rememberDisk();

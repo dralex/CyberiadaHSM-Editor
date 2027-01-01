@@ -1,6 +1,6 @@
 # The Language Model Assistant — Architecture
 
-**Document version:** 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
+**Document version:** 0.11 (2027-01-01), `create`, a new text document; 0.10 (2027-01-01), the operations in the description of `edit` of the MCP server, its own instructions; 0.9 (2027-01-01), stage 6 implemented: the plugins as tools, the MCP server; 0.8 (2027-01-01), stage 5 implemented: the context and the edits of the plugins; 0.7 (2027-01-01), stages 3 and 4 implemented: the edits with Review and Direct, the project context; 0.6 (2027-01-01), the server log; 0.5 (2026-12-31), the dialog of stage 2 implemented: the client, the dock, the constructed
 context, the summary; 0.4 (2026-12-31), stage 1 implemented; 0.3 (2026-12-31), the summary of a long dialog,
 TLS on Windows; 0.2 (2026-12-31), the language of the instructions; 0.1 (2026-12-31), specified
 
@@ -324,7 +324,20 @@ applied to a copy, all or none.
 | `interface` | the events and the methods of the program (`ProgramInterface`) | both; refused without a platform |
 | `check` | the findings of F7 for a document | both |
 | `edit` | the operations above | both, not in Ask |
+| `create` | a new text document of a name | both, not in Ask |
 | `<plugin>-<action>` | the output or the findings of an action of an allowed plugin | both |
+
+`create` takes the file name and the whole text: Markdown, a program or a data file, not a diagram.
+
+* The name is relative to the folder of the project, in a constructed context to that of its first document; its folders
+  may be new. Refused: a name outside the folder, by a link too, a hidden one, an extension the editor does not open as
+  text, and a file or an open tab that is there already.
+* A proposal in Review, with its text in the block and Show Diff. Apply, or Direct at once, makes a tab of the file; the
+  disk is changed by the user's save only. The dialog goes on with the document as its item.
+* The file is looked for again on Apply: one that came meanwhile makes the proposal outdated. One that came before the
+  save is asked about, as any file changed on the disk.
+* The project lists the file once `CYBERIADA.md` has a link to it with one of its roles: the instructions ask for an
+  `edit`. A text of no role gets a link without a title, which is for the reader only.
 
 No tool of the editor runs a program, uses git or the network, deletes or saves a file. The answers of the tools are in English
 whatever the language of the instructions: a model reads them, the user sees them in the blocks.
@@ -371,7 +384,7 @@ opens no window, asks nothing and ends with its stdin. A client starts it by its
 ```
 
 * The scope is that of a dialog: the documents given or the files of the project.
-* `read`, `check`, `interface`, `list`; `edit` with `--mcp-edits` only, written to the file at once: there is nobody to
+* `read`, `check`, `interface`, `list`; `edit` and `create` with `--mcp-edits` only, written to the file at once: there is nobody to
   review it here, the client asks its own user. The file of the disk is the document, a tab of an editor open beside
   tells of the change as of any other.
 * The plugins are not given: a client runs programs by its own means.

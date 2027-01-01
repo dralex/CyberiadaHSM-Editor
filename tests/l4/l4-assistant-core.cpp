@@ -353,6 +353,7 @@ void TestAssistantCore::test_dialect()
 	QCOMPARE(send(client).text, QString("ok"));
 	QCOMPARE(send(client).requests, 1);
 	const QJsonObject body = server.requests.last().body;
+	QVERIFY2(body.contains("max_completion_tokens"), server.requests.last().head + "\n" + QJsonDocument(body).toJson());
 	QVERIFY(!body.contains("max_tokens") && !body.contains("stream_options"));
 	QCOMPARE(body.value("max_completion_tokens").toInt(), 100);
 }

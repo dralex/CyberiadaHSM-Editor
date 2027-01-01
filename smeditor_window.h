@@ -478,6 +478,9 @@ public:
     // the tab it opened is closed, after a save if asked
     QList<AssistantItem>    contextItems() const { return m_pluginChoice ? m_pluginChoice->items : QList<AssistantItem>(); }
     AssistantSource*        assistantSource() const { return m_assistantSource.data(); }
+    EditorDocument*         assistantTab(const AssistantItem& item) const;
+    // a tab of a file that is not there yet, its text one undo step
+    bool                    createAssistantText(const QString& path, const DocumentEdit& edit, const QString& step, QString* error);
     bool                    closeEdited(const QString& path, bool save, QString* error);
     // the plugin actions the assistant may run (EDIT-PLUG-72); in batch mode those of all plugins or none
     void                    allowPluginTools(bool on) { m_pluginTools = on; }
@@ -993,7 +996,6 @@ private:
     // a tab without a file is gone with its close
     void                    dropAssistantTab(EditorDocument* doc);
     // the edited tab of the item before the inspected one, nullptr without one
-    EditorDocument*         assistantTab(const AssistantItem& item) const;
     // the folder of CYBERIADA.md the dialog may be extended to, empty for none
     QString                 assistantProject() const;
     QList<AssistantItem>    projectItems(const QString& folder) const;

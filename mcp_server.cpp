@@ -52,6 +52,7 @@ QString description(const LlmTool& tool)
     if (tool.name == ASSISTANT_TOOL_READ) {
         return tool.description + " A state machine diagram comes as CyberiadaML-Text: a line is an element, the indent is the nesting.";
     }
+    if (tool.name == ASSISTANT_TOOL_CREATE) return tool.description + " Its file is written at once.";
     if (tool.name != ASSISTANT_TOOL_EDIT) return tool.description;
     return "Changes a document by a list of operations and writes its file at once. Give the revision of the last `read`. "
         "The operations are applied in the order, all or none.\n\n" + AssistantContext::operations();
@@ -158,7 +159,7 @@ void McpServer::request(const QJsonValue& id, const QString& method, const QJson
             tool.insert("description", description(t));
             tool.insert("inputSchema", t.parameters);
             QJsonObject hints;
-            hints.insert("readOnlyHint", t.name != ASSISTANT_TOOL_EDIT);
+            hints.insert("readOnlyHint", t.name != ASSISTANT_TOOL_EDIT && t.name != ASSISTANT_TOOL_CREATE);
             hints.insert("openWorldHint", false);
             tool.insert("annotations", hints);
             list << tool;
@@ -202,7 +203,7 @@ void McpServer::call(const QJsonValue& id, const QJsonObject& params, bool moder
     m_tools.run(&m_dialog, &c);
     QString text = c.sentText(), error;
     bool failed = c.state == AssistantCall::Failed;
-    if (c.name == ASSISTANT_TOOL_EDIT && !m_documents->finish(c.path, c.state == AssistantCall::Applied, &error)) {
+    if (c.isEdit() && !m_documents->finish(c.path, c.state == AssistantCall::Applied, &error)) {
         failed = true;
         text = "The edit is not saved: " + error;
     }

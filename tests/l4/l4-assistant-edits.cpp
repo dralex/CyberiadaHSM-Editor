@@ -37,6 +37,7 @@
 #include "assistant_view.h"
 #include "cyberiadasm_editor_scene.h"
 #include "diff_document.h"
+#include "disk_state.h"
 #include "document_operations.h"
 #include "element_library.h"
 #include "llm_profiles.h"
@@ -92,6 +93,8 @@ private slots:
 	void test_project();
 	void test_scope();
 	void test_interface();
+	void test_create();
+	void test_create_direct();
 	void test_context_box();
 	void test_plugin_edits();
 
@@ -131,6 +134,13 @@ void TestAssistantEdits::cleanup()
 	SettingsManager::instance().setShowAssistant(false);
 	QSettings().remove("models");
 	QSettings().remove("assistant");
+}
+
+static void write(const QString& path, const QByteArray& text)
+{
+	QFile f(path);
+	QVERIFY(f.open(QIODevice::WriteOnly));
+	f.write(text);
 }
 
 void TestAssistantEdits::profile(const QJsonArray& answers, int requests)
@@ -586,6 +596,102 @@ void TestAssistantEdits::test_kept()
 	QVERIFY(window.getModel()->rootDocument()->encode_text().find("state New") != std::string::npos);
 }
 
+// a new text is named by the model, made on Apply and saved by the user; a file that is there is never
+// written over (EDIT-LLM-28)
+void TestAssistantEdits::test_create()
+{
+	QTemporaryDir dir, outside;
+	write(dir.filePath("CYBERIADA.md"), "# P\n\n* [notes](notes.md \"ontology\")\n");
+	write(dir.filePath("notes.md"), "notes\n");
+	QVERIFY(QFile::link(outside.path(), dir.filePath("link")));
+	auto make = [](const QString& name, const QString& text = "# Lift\n\nText.\n") {
+		QJsonObject o;
+		o.insert("document", name);
+		o.insert("text", text);
+		return call("create", o);
+	};
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(window.openFile(dir.filePath("CYBERIADA.md")));
+	// the names refused, each with its reason
+	const QList<QPair<QString, QString>> refused = QList<QPair<QString, QString>>()
+		<< qMakePair(QString("notes.md"), QString("exists already")) << qMakePair(QString("../out.md"), QString("inside the folder"))
+		<< qMakePair(outside.filePath("out.md"), QString("inside the folder")) << qMakePair(QString("link/out.md"), QString("inside the folder"))
+		<< qMakePair(QString(".git/x.md"), QString("inside the folder")) << qMakePair(QString("a:b.md"), QString("inside the folder"))
+		<< qMakePair(QString("lift.graphml"), QString("not a text document")) << qMakePair(QString("run.exe"), QString("not a text document"))
+		<< qMakePair(QString("notes.md/x.md"), QString("inside the folder"));
+	QJsonArray calls;
+	for (const QPair<QString, QString>& r: refused) calls << make(r.first);
+	calls << make("empty.md", " ");
+	profile(QJsonArray() << answer(calls) << "no" << answer(QJsonArray() << make("docs/lift.md")) << "made"
+			<< answer(QJsonArray() << make("late.md")) << "late");
+	window.showAssistant();
+	window.assistantView()->projectButton()->click();
+	ask(window, "refused");
+	const QList<AssistantCall> answers = window.assistant()->dialog().messages.at(1).calls;
+	for (int i = 0; i < refused.size(); i++) {
+		QVERIFY2(answers.at(i).state == AssistantCall::Failed && answers.at(i).text.contains(refused.at(i).second),
+				 qPrintable(refused.at(i).first + ": " + answers.at(i).text));
+	}
+	QVERIFY(answers.last().text.contains("empty"));
+
+	// a proposal: nothing yet, then a tab not saved, then the file with its folder
+	ask(window, "describe the lift");
+	QCOMPARE(last(window).state, AssistantCall::Proposed);
+	QCOMPARE(last(window).title, QString("docs/lift.md"));
+	QCOMPARE(window.documentCount(), 1);
+	QString error;
+	const int message = window.assistant()->dialog().messages.size() - 2;
+	QVERIFY(window.showAssistantDiff(message, 0, &error));
+	QVERIFY2(window.assistant()->applyEdit(message, 0, &error), qPrintable(error));
+	TextDocument* text = window.currentText();
+	const QString path = QFileInfo(dir.path()).canonicalFilePath() + "/docs/lift.md";
+	QVERIFY(text && QFileInfo(text->filePath()).fileName() == "lift.md");
+	QCOMPARE(text->mode(), QString(MODE_MARKDOWN));
+	QCOMPARE(text->text(), QString("# Lift\n\nText.\n"));
+	QVERIFY(!text->isClean() && !QFileInfo(path).exists() && !QFileInfo(dir.filePath("docs")).exists());
+	// the dialog knows it
+	QCOMPARE(window.assistant()->dialog().context().last().title, QString("lift.md"));
+	QVERIFY2(text->save(&error), qPrintable(error));
+	QVERIFY(text->isClean() && QFileInfo(path).exists());
+
+	// the file came while the proposal waited: it is outdated and not applied
+	ask(window, "one more");
+	QCOMPARE(last(window).state, AssistantCall::Proposed);
+	write(dir.filePath("late.md"), "of the user\n");
+	window.assistant()->refreshEdits();
+	QVERIFY(last(window).outdated);
+	QVERIFY(!window.assistant()->applyEdit(window.assistant()->dialog().messages.size() - 2, 0, &error));
+	QVERIFY2(error.contains("exists already"), qPrintable(error));
+}
+
+// Direct makes the tab at once, beside the first document; a file that came before the save is asked about
+void TestAssistantEdits::test_create_direct()
+{
+	QTemporaryDir dir;
+	write(dir.filePath("notes.md"), "notes\n");
+	CyberiadaSMEditorWindow window;
+	window.show();
+	QVERIFY(window.openFile(dir.filePath("notes.md")));
+	QJsonObject o, read;
+	o.insert("document", "new.md");
+	o.insert("text", "new\n");
+	read.insert("document", "new.md");
+	profile(QJsonArray() << answer(QJsonArray() << call("create", o) << call("create", o) << call("read", read)) << "ok");
+	window.showAssistant();
+	window.assistant()->setMode(AssistantDialog::Direct);
+	ask(window, "make it");
+	const QList<AssistantCall> calls = window.assistant()->dialog().messages.at(1).calls;
+	QCOMPARE(calls.at(0).state, AssistantCall::Applied);
+	QVERIFY(calls.at(1).state == AssistantCall::Failed && calls.at(1).text.contains("exists already"));
+	QVERIFY2(calls.at(2).state == AssistantCall::Done && calls.at(2).text.contains("new\n"), qPrintable(calls.at(2).text));
+	TextDocument* text = window.currentText();
+	QCOMPARE(text->text(), QString("new\n"));
+	QCOMPARE(text->diskStatus(), EditorDocument::diskOk);
+	write(dir.filePath("new.md"), "of the user\n");
+	QCOMPARE(checkDiskState(text->diskState(), text->filePath(), nullptr), DiskCheck::changed);
+}
+
 // the project as the context: its description, the list and any file of it (EDIT-LLM-6/7)
 void TestAssistantEdits::test_project()
 {
@@ -620,11 +726,6 @@ void TestAssistantEdits::test_project()
 void TestAssistantEdits::test_scope()
 {
 	QTemporaryDir dir, outside;
-	auto write = [](const QString& path, const QByteArray& text) {
-		QFile f(path);
-		QVERIFY(f.open(QIODevice::WriteOnly));
-		f.write(text);
-	};
 	write(outside.filePath("secret.md"), "secret\n");
 	write(dir.filePath("notes.md"), "notes\n");
 	write(dir.filePath("CYBERIADA.md"), "# P\n\n* [notes](notes.md \"ontology\")\n* [link](link.md \"ontology\")\n");

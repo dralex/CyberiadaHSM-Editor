@@ -94,6 +94,9 @@ public:
     virtual bool open(const AssistantItem&, QString*) { return true; }
     // one undo step of the name in the tab of the document
     virtual bool apply(const AssistantItem&, const DocumentEdit&, const QString&, QString* error) { return none(error); }
+    // a new text in a tab of a file that is not there yet: the user saves it (EDIT-LLM-28)
+    virtual bool create(const QString&, const DocumentEdit&, const QString&, QString* error) { return none(error); }
+    virtual bool isOpen(const QString&) { return false; }
     // the findings of Check, of the document or of what an edit would make of it
     virtual QStringList check(const AssistantItem&, const std::string*, QString* error) { none(error); return QStringList(); }
     // the same as in the diagnostics file of a plugin (docs/PLUGIN-API.md)

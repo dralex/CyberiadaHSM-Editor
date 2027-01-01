@@ -29,7 +29,8 @@
 class ProgramInterface;
 
 // one table of the tools for the dialog, the plugins and MCP. They reach the documents of the
-// source only; none runs a program, uses git or the network, deletes or saves a file
+// source only; none runs a program, uses git or the network, deletes or saves a file;
+// a new one is a tab until the user saves it
 class AssistantTools {
     Q_DECLARE_TR_FUNCTIONS(AssistantTools)
 
@@ -62,6 +63,12 @@ private:
                                  AssistantItem* item, QString* error);
     bool                  open(const AssistantDialog& dialog, const AssistantCall& call, QString* error);
     void                  edit(AssistantDialog* dialog, AssistantCall* call, const QJsonObject& arguments);
+    void                  create(AssistantDialog* dialog, AssistantCall* call, const QJsonObject& arguments);
+    // the file of the name in the folder of the project or of the first document; false with the reason
+    bool                  newFile(const AssistantDialog& dialog, const QString& name, QString* path, QString* error);
+    bool                  newText(const AssistantCall& call, AssistantDocument* document, DocumentEdit* edit, QString* error);
+    bool                  finishNew(AssistantDialog* dialog, AssistantCall* call, const DocumentEdit& edit, QString* error);
+    void                  propose(AssistantDialog* dialog, AssistantCall* call);
     bool                  finish(const AssistantItem& item, AssistantCall* call, const DocumentEdit& edit, QString* error);
 
     AssistantSource*      m_source;

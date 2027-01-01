@@ -233,6 +233,9 @@ void AssistantTranscript::addCalls(QTextCursor& cursor, int message)
         for (const QJsonValue& o: operations) {
             row.text += "\n" + QString::fromUtf8(QJsonDocument(o.toObject()).toJson(QJsonDocument::Compact));
         }
+        if (c.name == ASSISTANT_TOOL_CREATE) {
+            row.text += "\n\n" + QJsonDocument::fromJson(c.arguments.toUtf8()).object().value("text").toString();
+        }
         if (operations.isEmpty() && c.name == ASSISTANT_TOOL_EDIT) row.text += "\n\n" + c.arguments;
         const QString place = QString("/%1/%2").arg(message).arg(i);
         if (c.state == AssistantCall::Proposed && !m_running) {

@@ -334,7 +334,7 @@ LlmRequest AssistantDialog::request(const AssistantMessage* next) const
     QHash<QString, QString> lastRead;
     for (const AssistantMessage& m: messages) {
         for (const AssistantCall& c: m.calls) {
-            if (c.name != ASSISTANT_TOOL_EDIT && c.state == AssistantCall::Done) lastRead.insert(c.name + " " + c.title, c.id);
+            if (!c.isEdit() && c.state == AssistantCall::Done) lastRead.insert(c.name + " " + c.title, c.id);
         }
     }
     const int summary = summaryInUse();
@@ -401,7 +401,7 @@ LlmRequest AssistantDialog::summaryRequest(int until) const
         if (!message.text.isEmpty()) names << message.text;
         for (const AssistantCall& c: message.calls) {
             names << QString("(%1 %2)").arg(c.name, c.title);
-            if (c.name == ASSISTANT_TOOL_EDIT) names << c.sentText();
+            if (c.isEdit()) names << c.sentText();
         }
         m.text = names.join('\n');
         r.messages << m;
@@ -589,7 +589,7 @@ QString AssistantDialog::toMarkdown() const
         if (!m.text.isEmpty() || m.calls.isEmpty()) parts << QString("**%1:**").arg(who) << m.text.trimmed();
         for (const AssistantCall& c: m.calls) {
             parts << QString("*%1 %2*").arg(c.name, c.title);
-            if (c.name == ASSISTANT_TOOL_EDIT) parts << QString("```\n%1\n```").arg(c.sentText());
+            if (c.isEdit()) parts << QString("```\n%1\n```").arg(c.sentText());
         }
         if (!m.error.isEmpty()) parts << QString("*%1*").arg(m.error);
     }
