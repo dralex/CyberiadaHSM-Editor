@@ -73,6 +73,8 @@ public:
     QPointF sourceEnd() const;
     QPointF targetEnd() const;
     QPainterPath path() const;
+    // the collapsed state over the target, which cuts the link; null for a drawn target (EDIT-COLL-8)
+    CyberiadaSMEditorAbstractItem* targetCover() const { return cover; }
     // the underline of a fragment in the drawn target text, a segment per line, in
     // scene coordinates; empty when the fragment is not drawn (EDIT-EDGE-21)
     QVector<QLineF> underline() const;
@@ -123,6 +125,9 @@ private:
     CyberiadaSMEditorAbstractItem* targetItem() const;
     QPointF frameCentre() const;
     QPointF commentCentre() const;
+    // the target end before a collapsed state cuts the link
+    QPointF fullTargetEnd() const;
+    QVector<QPointF> routePoints() const;
     // follow the comment, the target node (the frame of a transition target) and the
     // other end of a commented transition
     void connectEnds();
@@ -134,6 +139,7 @@ private:
     DotSignal* dots[2] = { nullptr, nullptr };
     QList<QPointer<CyberiadaSMEditorAbstractItem>> connectedEnds;
     Cyberiada::ID connectedTarget;
+    QPointer<CyberiadaSMEditorAbstractItem> cover;
     // the end being dragged (0 the source, 1 the target, -1 none) and where it is
     int dragging = -1;
     QPointF dragPoint;

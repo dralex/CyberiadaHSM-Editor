@@ -43,6 +43,9 @@
 #include "subject_fragment.h"
 #include "edge_geometry.h"
 
+// a bend stored on the border of a collapsed state is the cut itself
+static const qreal CUT_TOLERANCE = 0.5;
+
 using EdgeGeometry::lineIntersect;
 
 /* -----------------------------------------------------------------------------
@@ -641,14 +644,74 @@ QVector<QPointF> CyberiadaSMEditorTransitionItem::routePoints() const
         points.append(route.tp + c);
         return points;
     }
-    points.append(isSourceTraking ? prevPosition : sourcePoint() + sourceCenter());
+    points.append(isSourceTraking && !sourceCover ? prevPosition : sourcePoint() + sourceCenter());
     if (transition->has_polyline()) {
         for (const auto& point : transition->get_geometry_polyline()) {
             points.append(QPointF(point.x, point.y) + sourceCenter());
         }
     }
-    points.append(isTargetTraking ? prevPosition : targetPoint() + targetCenter());
+    points.append(isTargetTraking && !targetCover ? prevPosition : targetPoint() + targetCenter());
     return points;
+}
+
+CyberiadaSMEditorTransitionItem::DrawnRoute CyberiadaSMEditorTransitionItem::drawnRoute() const
+{
+    const QVector<QPointF> full = routePoints();
+    const int end = full.size() - 1;
+    DrawnRoute route;
+    route.first = 0;
+    route.last = end;
+    QPointF from = full.first(), to = full.last();
+    if (sourceCover) {
+        // seen from the other end: the last crossing on the way out
+        from = EdgeGeometry::outlineNearest(sourceCover, full.first());
+        route.first = 1;
+        for (int i = end; i > 0; i--) {
+            if (!EdgeGeometry::firstCrossing(sourceCover, QLineF(full[i], full[i - 1]), &from)) continue;
+            route.first = i;
+            break;
+        }
+    }
+    if (targetCover) {
+        to = EdgeGeometry::outlineNearest(targetCover, full.last());
+        route.last = end - 1;
+        QPointF previous = from;
+        for (int i = qMax(1, route.first); i <= end; i++) {
+            if (EdgeGeometry::firstCrossing(targetCover, QLineF(previous, full[i]), &to)) {
+                route.last = i - 1;
+                break;
+            }
+            previous = full[i];
+        }
+    }
+    if (sourceCover) route.points.append(isSourceTraking ? prevPosition : from);
+    for (int i = route.first; i <= route.last; i++) route.points.append(full[i]);
+    if (targetCover) route.points.append(isTargetTraking ? prevPosition : to);
+    return route;
+}
+
+bool CyberiadaSMEditorTransitionItem::dotDrawn(const DrawnRoute& route, int index) const
+{
+    return index == 0 || index == listDots.size() - 1 || (index >= route.first && index <= route.last);
+}
+
+void CyberiadaSMEditorTransitionItem::updateCovers()
+{
+    CyberiadaSMEditorAbstractItem* ends[] = { source(), target() };
+    if (!ends[0] || !ends[1]) return;
+    const Cyberiada::Element* from = ends[0]->getElement();
+    const Cyberiada::Element* to = ends[1]->getElement();
+    const Cyberiada::Element* aroundSource = CyberiadaSMModel::collapsedAround(from);
+    const Cyberiada::Element* aroundTarget = CyberiadaSMModel::collapsedAround(to);
+    setVisible(!(aroundSource && CyberiadaSMModel::isWithin(to, aroundSource)) &&
+               !(aroundTarget && CyberiadaSMModel::isWithin(from, aroundTarget)));
+    CyberiadaSMEditorAbstractItem* newSourceCover = coverOf(from, elementIdToItemMap);
+    CyberiadaSMEditorAbstractItem* newTargetCover = coverOf(to, elementIdToItemMap);
+    if (!newSourceCover && !newTargetCover && !sourceCover && !targetCover) return;
+    prepareGeometryChange();
+    sourceCover = newSourceCover;
+    targetCover = newTargetCover;
+    refreshRoute();
 }
 
 QVector<QPointF> CyberiadaSMEditorTransitionItem::shownBends() const
@@ -672,6 +735,7 @@ void CyberiadaSMEditorTransitionItem::refreshRoute()
     updateDots();
     setDotsPosition();
     updateActionPosition();
+    setLabelDotsPosition();
     update();
 }
 
@@ -686,7 +750,7 @@ QPainterPath CyberiadaSMEditorTransitionItem::path() const
     MY_ASSERT(model);
     QPainterPath path = QPainterPath();
     // a polyline point by point; a bare self-loop by its default route (EDIT-EDGE-22)
-    QVector<QPointF> points = routePoints();
+    QVector<QPointF> points = drawnRoute().points;
     path.moveTo(points.first());
     for (int i = 1; i < points.size(); i++) {
         path.lineTo(points[i]);
@@ -721,7 +785,7 @@ void CyberiadaSMEditorTransitionItem::drawArrow(QPainter* painter)
     painter->setPen(pen);
 
     // the tangent of the last segment, into the target
-    QVector<QPointF> points = routePoints();
+    QVector<QPointF> points = drawnRoute().points;
     QPointF p1 = points.at(points.size() - 2);
     QPointF p2 = points.last();
     QLineF line(p1, p2);
@@ -838,6 +902,13 @@ void CyberiadaSMEditorTransitionItem::migrateLabelToRect()
 void CyberiadaSMEditorTransitionItem::updateActionPosition() {
     if (!actionItem) return;
 
+    // a label whose place a collapsed state covers moves to the drawn part (EDIT-COLL-6)
+    auto place = [this](const QPointF& centre) {
+        bool covered = (sourceCover && sourceCover->borderRect().contains(centre)) ||
+            (targetCover && targetCover->borderRect().contains(centre));
+        actionItem->setPos((covered ? path().pointAtPercent(0.5) : centre) - actionItem->boundingRect().center());
+    };
+
     // while the user drags the label, leave it where the drag puts it: a reflow
     // triggered mid-drag must not snap it back to the auto midpoint. While the user
     // types, leave the top-left where it is so the box grows downward.
@@ -849,7 +920,7 @@ void CyberiadaSMEditorTransitionItem::updateActionPosition() {
         const Cyberiada::Rect& lr = transition->get_label_rect();
         actionItem->setTextWidth(lr.width);
         QPointF centre = QPointF(lr.x, lr.y) + sourceCenter();
-        actionItem->setPos(centre - actionItem->boundingRect().center());
+        place(centre);
         update();
         return;
     }
@@ -858,7 +929,7 @@ void CyberiadaSMEditorTransitionItem::updateActionPosition() {
     if (transition->has_geometry_label_point()) {
         const Cyberiada::Point& lp = transition->get_label_point();
         actionItem->setTextWidth(-1);
-        actionItem->setPos(QPointF(lp.x, lp.y) + sourceCenter() - actionItem->boundingRect().center());
+        place(QPointF(lp.x, lp.y) + sourceCenter());
         update();
         return;
     }
@@ -884,6 +955,12 @@ void CyberiadaSMEditorTransitionItem::updateActionPosition() {
             away = QPointF((mid.x() < c.x() ? -1 : 1) * (bb.width() / 2.0 + LOOP_LABEL_GAP), 0);
         }
         actionItem->setPos(mid + away - bb.center());
+        update();
+        return;
+    }
+    if (sourceCover || targetCover) {
+        QVector<QPointF> drawn = drawnRoute().points;
+        place((drawn.at(drawn.size() - 2) + drawn.last()) / 2);
         update();
         return;
     }
@@ -983,6 +1060,10 @@ void CyberiadaSMEditorTransitionItem::slotMoveDot(QGraphicsItem *signalOwner, qr
 
     for(int i = 0; i < listDots.size(); i++){
         if(listDots.at(i) == signalOwner){
+            if ((i == 0 && sourceCover) || (i == listDots.size() - 1 && targetCover)) {
+                moveCutEnd(i == 0, cursor, p, mods);
+                return;
+            }
             // first point
             if(i == 0) {
                 QPointF nextPoint = targetPoint() + targetCenter();
@@ -1003,6 +1084,8 @@ void CyberiadaSMEditorTransitionItem::slotMoveDot(QGraphicsItem *signalOwner, qr
                 }
 
                 CyberiadaSMEditorAbstractItem* cItem = itemUnderCursor(cursor);
+                // the transition would be hidden whole (EDIT-COLL-5)
+                if (cItem && targetCover && CyberiadaSMModel::isWithin(cItem->getElement(), targetCover->getElement())) return;
                 if (cItem) {
                     QPointF newPoint;
                     bool hasIntersections = false;
@@ -1087,6 +1170,8 @@ void CyberiadaSMEditorTransitionItem::slotMoveDot(QGraphicsItem *signalOwner, qr
                 }
 
                 CyberiadaSMEditorAbstractItem* cItem = itemUnderCursor(cursor);
+                // the transition would be hidden whole (EDIT-COLL-5)
+                if (cItem && sourceCover && CyberiadaSMModel::isWithin(cItem->getElement(), sourceCover->getElement())) return;
                 if (cItem) {
                     QPointF newPoint;
                     bool hasIntersections = false;
@@ -1178,6 +1263,87 @@ void CyberiadaSMEditorTransitionItem::slotMoveDot(QGraphicsItem *signalOwner, qr
     }
 }
 
+void CyberiadaSMEditorTransitionItem::moveCutEnd(bool atSource, const QPointF& cursor, const QPointF& p,
+                                                 Qt::KeyboardModifiers mods)
+{
+    CyberiadaSMEditorAbstractItem* cover = atSource ? sourceCover : targetCover;
+    CyberiadaSMEditorAbstractItem* over = itemUnderCursor(cursor);
+    // the collapsed state and the states around it leave the end on the border
+    bool follow = over && !CyberiadaSMModel::isWithin(cover->getElement(), over->getElement());
+    (atSource ? isSourceTraking : isTargetTraking) = follow;
+    if (follow) {
+        setDotsPosition();
+        update();
+        return;
+    }
+
+    DrawnRoute route = drawnRoute();
+    QPointF neighbour = atSource ? route.points.at(1) : route.points.at(route.points.size() - 2);
+    QPointF cut;
+    LockedAxis locked = LockNone;
+    QPointF q = p;
+    if (mods & Qt::ControlModifier) {
+        // the drawn segment stays horizontal or vertical (EDIT-TOOL-10)
+        locked = qAbs(p.x() - neighbour.x()) <= qAbs(p.y() - neighbour.y()) ? LockX : LockY;
+        if (locked == LockX) q.setX(neighbour.x());
+        else                 q.setY(neighbour.y());
+    }
+    if (locked == LockNone || !EdgeGeometry::firstCrossing(cover, QLineF(neighbour, q), &cut)) {
+        cut = snapAlongBorder(cover, EdgeGeometry::outlineNearest(cover, q), mods, locked);
+        // the far side is reached by the near one only
+        EdgeGeometry::firstCrossing(cover, QLineF(neighbour, cut), &cut);
+    }
+
+    // the point of the cut: a bend lying there moves, else a new one takes the place
+    const QVector<QPointF> full = routePoints();
+    const int hidden = atSource ? route.first - 1 : route.last + 1;
+    const QPointF drawn = atSource ? route.points.first() : route.points.last();
+    Cyberiada::Polyline pol;
+    if (transition->has_polyline()) pol = transition->get_geometry_polyline();
+    QPointF rel = cut - sourceCenter();
+    Cyberiada::Point point(rel.x(), rel.y());
+    if (hidden > 0 && hidden < full.size() - 1 && QLineF(full.at(hidden), drawn).length() < CUT_TOLERANCE) {
+        pol.at(size_t(hidden - 1)) = point;
+    } else {
+        pol.insert(pol.begin() + (atSource ? route.first - 1 : route.last), point);
+    }
+    model->updateGeometry(model->elementToIndex(element), pol);
+}
+
+void CyberiadaSMEditorTransitionItem::rebindCutEnd(bool atSource, const QPointF& cursor, Qt::KeyboardModifiers mods)
+{
+    CyberiadaSMEditorAbstractItem* over = itemUnderCursor(cursor);
+    DrawnRoute route = drawnRoute();
+    QPointF p = snapToGrid(cursor, mods);
+    QPointF neighbour = atSource ? route.points.at(1) : route.points.at(route.points.size() - 2);
+    bool hit = false;
+    QPointF end = over ? snappedIntersection(over, p, neighbour, &hit, mods, LockNone) : QPointF();
+    if (hit) {
+        if (atSource) setSource(over);
+        else          setTarget(over);
+    }
+    if (!hit || (atSource ? source() : target()) != over) {
+        // refused: the end is back on the border
+        refreshRoute();
+        return;
+    }
+    // the bends under the collapsed state led to the end left there
+    if (transition->has_polyline()) {
+        Cyberiada::Polyline pol = transition->get_geometry_polyline();
+        if (atSource) pol.erase(pol.begin(), pol.begin() + qMin(route.first - 1, int(pol.size())));
+        else          pol.resize(size_t(qMin(route.last, int(pol.size()))));
+        model->updateGeometry(model->elementToIndex(element), pol);
+    }
+    if (source() == target()) {
+        seedDefaultLoop(p - sourceCenter(), mods);
+    } else if (atSource) {
+        setSourcePoint(end - sourceCenter());
+    } else {
+        setTargetPoint(end - targetCenter());
+    }
+    setDotsPosition();
+}
+
 QPointF CyberiadaSMEditorTransitionItem::snapAlongBorder(const CyberiadaSMEditorAbstractItem* item,
                                                          const QPointF& p, Qt::KeyboardModifiers mods,
                                                          LockedAxis locked) const
@@ -1237,11 +1403,23 @@ bool CyberiadaSMEditorTransitionItem::isAncestorOf(CyberiadaSMEditorAbstractItem
 
 void CyberiadaSMEditorTransitionItem::slotMouseReleaseDot(QGraphicsItem *signalOwner, QPointF p)
 {
+    bool rebindSource = isSourceTraking && sourceCover;
+    bool rebindTarget = isTargetTraking && targetCover;
     isSourceTraking = false;
     isTargetTraking = false;
     vertexDragDot = nullptr;
 
     if (model->readOnly()) { return; }
+
+    if (rebindSource || rebindTarget) {
+        DotSignal* cut = dynamic_cast<DotSignal*>(signalOwner);
+        rebindCutEnd(rebindSource, p, cut ? cut->modifiers() : Qt::NoModifier);
+        return;
+    }
+    if (sourceCover || targetCover) {
+        // a bend dragged under the collapsed state loses its handle now
+        setDotsPosition();
+    }
 
     // a single-drag transition draw (or a quick drag-to-release) seeds a
     // self-loop and delivers no move to the grabbed endpoint dot, so the loop
@@ -1352,7 +1530,8 @@ int CyberiadaSMEditorTransitionItem::segmentAt(const QPointF& localPos) const
         QLineF checkableLine(oldPath.elementAt(i), oldPath.elementAt(i+1));
         if(lineIntersect(checkableLine, checkLineFirst, 0) == 1 ||
            lineIntersect(checkableLine, checkLineSecond, 0) == 1){
-            return i;
+            // the drawn part starts on the segment the collapsed state cuts
+            return sourceCover ? drawnRoute().first - 1 + i : i;
         }
     }
     return -1;
@@ -1377,7 +1556,9 @@ void CyberiadaSMEditorTransitionItem::contextMenuEvent(QGraphicsSceneContextMenu
 
     // offer to remove a polyline vertex when the click is on an interior dot
     int vertexDot = -1;
+    DrawnRoute route = drawnRoute();
     for (int i = 1; i < listDots.size() - 1; i++) {
+        if (!dotDrawn(route, i)) continue;
         if (QLineF(listDots.at(i)->scenePos(), event->scenePos()).length() <= 6.0) {
             vertexDot = i;
             break;
@@ -1506,9 +1687,7 @@ void CyberiadaSMEditorTransitionItem::hoverLeaveEvent(QGraphicsSceneHoverEvent *
 void CyberiadaSMEditorTransitionItem::initializeDots()
 {
     // a handle on every point of the shown route, the bends of a bare loop included
-    QPainterPath linePath = path();
-    for(int i = 0; i < linePath.elementCount(); i++) {
-        QPointF point = linePath.elementAt(i);
+    for (const QPointF& point : routePoints()) {
         DotSignal *dot = new DotSignal(point, this);
         connect(dot, &DotSignal::signalMove, this, &CyberiadaSMEditorTransitionItem::slotMoveDot);
         connect(dot, &DotSignal::signalMouseRelease, this, &CyberiadaSMEditorTransitionItem::slotMouseReleaseDot);
@@ -1554,8 +1733,9 @@ void CyberiadaSMEditorTransitionItem::updateDots()
 
 void CyberiadaSMEditorTransitionItem::showDots()
 {
-    foreach( DotSignal* dot, listDots ) {
-        dot->setVisible(true);
+    DrawnRoute route = drawnRoute();
+    for (int i = 0; i < listDots.size(); i++) {
+        listDots.at(i)->setVisible(dotDrawn(route, i));
     }
     // the label handles appear only when the label carries visible text
     bool showLabel = actionItem && actionItem->isVisible() &&
@@ -1583,6 +1763,16 @@ void CyberiadaSMEditorTransitionItem::setDotsPosition()
     if (points.size() == listDots.size()) {
         for (int i = 0; i < points.size(); i++) {
             listDots.at(i)->setPos(points.at(i));
+        }
+        if (!sourceCover && !targetCover) return;
+        DrawnRoute route = drawnRoute();
+        listDots.first()->setPos(route.points.first());
+        listDots.last()->setPos(route.points.last());
+        bool shown = listDots.first()->isVisible();
+        for (int i = 1; i < listDots.size() - 1; i++) {
+            // the dragged handle stays with the mouse
+            if (scene() && scene()->mouseGrabberItem() == listDots.at(i)) continue;
+            listDots.at(i)->setVisible(shown && dotDrawn(route, i));
         }
         return;
     }

@@ -146,13 +146,33 @@ void CyberiadaSMEditorAbstractItem::setRunMark(RunMark mark)
     }
 }
 
+void CyberiadaSMEditorAbstractItem::setCoveredMark(RunMark mark)
+{
+    if (coveredRunMark != mark) {
+        coveredRunMark = mark;
+        update();
+    }
+}
+
+CyberiadaSMEditorAbstractItem* CyberiadaSMEditorAbstractItem::coverOf(
+    const Cyberiada::Element* element, const QMap<Cyberiada::ID, QGraphicsItem*>& elementItem)
+{
+    const Cyberiada::Element* cover = CyberiadaSMModel::collapsedAround(element);
+    if (!cover) return nullptr;
+    const QGraphicsItem* item = elementItem.value(element->get_id());
+    // an entry or exit point on the border is drawn (EDIT-COLL-2)
+    if (item && item->isVisible()) return nullptr;
+    return dynamic_cast<CyberiadaSMEditorAbstractItem*>(elementItem.value(cover->get_id()));
+}
+
 QColor CyberiadaSMEditorAbstractItem::runMarkColor() const
 {
-    if (currentRunMark == runMarkActive) return QColor(RUN_ACTIVE_COLOR);
-    if (currentRunMark == runMarkFired) return QColor(RUN_FIRED_COLOR);
-    if (currentRunMark == runMarkAdded) return QColor(DIFF_ADDED_COLOR);
-    if (currentRunMark == runMarkRemoved) return QColor(DIFF_REMOVED_COLOR);
-    if (currentRunMark == runMarkChanged) return QColor(DIFF_CHANGED_COLOR);
+    RunMark mark = currentRunMark != runMarkNone ? currentRunMark : coveredRunMark;
+    if (mark == runMarkActive) return QColor(RUN_ACTIVE_COLOR);
+    if (mark == runMarkFired) return QColor(RUN_FIRED_COLOR);
+    if (mark == runMarkAdded) return QColor(DIFF_ADDED_COLOR);
+    if (mark == runMarkRemoved) return QColor(DIFF_REMOVED_COLOR);
+    if (mark == runMarkChanged) return QColor(DIFF_CHANGED_COLOR);
     return QColor();
 }
 
@@ -746,6 +766,8 @@ CyberiadaSMEditorAbstractItem *CyberiadaSMEditorAbstractItem::collectionUnderIte
         // `this` let a composite's own child win as the drop target, the model
         // then refused the reparent and no sibling push cleared the drag (P-32)
         if (isAncestorOf(cItem)) { continue; }
+        // nothing lands in a collapsed state (EDIT-COLL-11)
+        if (CyberiadaSMModel::isCollapsed(cItem->getElement())) { continue; }
 
         if (cItem->type() == CyberiadaSMEditorAbstractItem::StateItem ||
             cItem->type() == CyberiadaSMEditorAbstractItem::CompositeStateItem ||

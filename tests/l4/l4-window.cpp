@@ -68,6 +68,7 @@ private slots:
 	void test_recent_files();
 	void test_menu_refactor();
 	void test_edit_action_gating();
+	void test_hidden_element();
 	void test_zoom_toolbar();
 	void test_center_actions();
 	void test_delete_component_formal_from_tree();
@@ -495,6 +496,34 @@ void TestWindow::test_edit_action_gating()
 		QVERIFY(!window->actionCopy->isEnabled());
 		QCOMPARE(window->actionDeleteElement->isEnabled(), bordered);
 	}
+}
+
+// EDIT-COLL-12: an element a collapsed state hides is selected in the tree; it is deleted and
+// expanded to from there, not copied
+void TestWindow::test_hidden_element()
+{
+	QVERIFY(window->openDocument("diagrams/collapsed.graphml"));
+	CyberiadaSMModel* model = window->getModel();
+	QAction* show = window->findChild<QAction*>("actionExpandToShow");
+	QVERIFY(show && window->SMView->actions().contains(show));
+	window->SMView->setCurrentIndex(model->elementToIndex(model->idToElement("a")));
+	QVERIFY(!show->isEnabled());
+	QVERIFY(window->actionCopy->isEnabled());
+	window->SMView->setCurrentIndex(model->elementToIndex(model->idToElement("c1")));
+	QVERIFY(show->isEnabled());
+	QVERIFY(window->getScene()->selectedItems().isEmpty());
+	QVERIFY(!window->actionCopy->isEnabled() && !window->actionCut->isEnabled());
+	QVERIFY(window->actionDeleteElement->isEnabled());
+	show->trigger();
+	QCOMPARE(window->getScene()->selectedIds(), QStringList("c1"));
+	QVERIFY(!show->isEnabled());
+	QVERIFY(window->actionCopy->isEnabled());
+	model->undoStack()->undo();
+	QVERIFY(CyberiadaSMModel::isCollapsed(model->idToElement("c")));
+	window->SMView->setCurrentIndex(model->elementToIndex(model->idToElement("c2")));
+	window->actionDeleteElement->trigger();
+	QVERIFY(!model->idToElement("c2"));
+	model->undoStack()->setClean();
 }
 
 // EDIT-TOOL-7: the Zoom toolbar is shown at the top with the Zoom tool, in a diagram and in an

@@ -28,6 +28,9 @@
 
 // Geometry constants
 #define ROUNDED_RECT_RADIUS 10
+// the plus of a collapsed state: clear of the border zone that moves the state (EDIT-COLL-1)
+#define COLLAPSED_MARK_MARGIN 9
+#define COLLAPSED_MARK_SIZE   12
 // how far a point of the drawn (flattened) rounded corner may lie off the true arc
 #define ARC_TOLERANCE       0.5
 #define VERTEX_POINT_RADIUS 10

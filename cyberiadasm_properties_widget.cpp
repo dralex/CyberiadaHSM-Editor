@@ -91,6 +91,7 @@ CyberiadaSMPropertiesWidget::CyberiadaSMPropertiesWidget(QWidget *parent):
 		{propMetaStandardVersion,  propEditorString,            tr("Standard Version", "Property name")},
 		{propMetaTransitionOrder,  propEditorTransitionOrder,   tr("Transition Order", "Property name")},
 		{propName,                 propEditorString,            tr("Name", "Property name")},
+		{propCollapsed,            propEditorFlag,              tr("Collapsed", "Property name")},
 		{propSubmachineRef,        propEditorString,            tr("Submachine", "Property name")},
 		{propSource,               propEditorSourceElementLink, tr("Source", "Property name")},
 		{propSubjectTarget,        propEditorSubjectElementLink, tr("Subject Target", "Property name")},
@@ -876,6 +877,10 @@ void CyberiadaSMPropertiesWidget::slotPropertyChanged(QtProperty* p)
                 if (cp.name == propSubmachineRef) {
                     model->updateSubmachineReference(i, propertyString(p));
                 }
+                if (cp.name == propCollapsed) {
+                    model->setCollapsed(i, boolManager->value(p));
+                    return;
+                }
 
             if (type == Cyberiada::elementSimpleState || type == Cyberiada::elementCompositeState) {
                 const Cyberiada::State* state = static_cast<const Cyberiada::State*>(element);
@@ -1215,6 +1220,14 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 				QtProperty* ref_prop = constructProperty(propSubmachineRef);
 				stringManager->setValue(ref_prop, QString(sub->get_submachine_reference().c_str()));
 				element_group_prop->addSubProperty(ref_prop);
+			}
+
+			// a state without nested elements has nothing to hide (EDIT-COLL-9)
+			if (type == Cyberiada::elementCompositeState && element->has_children()) {
+				QtProperty* collapsed_prop = constructProperty(propCollapsed);
+				boolManager->setValue(collapsed_prop, CyberiadaSMModel::isCollapsed(element));
+				element_group_prop->addSubProperty(collapsed_prop);
+				if (!model->canCollapse(element)) disableRow(collapsed_prop);
 			}
 
 			if (type == Cyberiada::elementSimpleState || type == Cyberiada::elementCompositeState) {
@@ -1895,6 +1908,10 @@ void CyberiadaSMPropertiesWidget::updateElement()
     } else {
         QtProperty* element_id_prop = findQtProperty(element_group_prop, findPropertyStruct(propID).propName);
         stringManager->setValue(element_id_prop, QString(element->get_id().c_str()));
+
+        if (QtProperty* collapsed_prop = findQtProperty(element_group_prop, findPropertyStruct(propCollapsed).propName)) {
+            boolManager->setValue(collapsed_prop, CyberiadaSMModel::isCollapsed(element));
+        }
 
         if (type == Cyberiada::elementTransition) {
             const Cyberiada::Transition* trans = static_cast<const Cyberiada::Transition*>(element);

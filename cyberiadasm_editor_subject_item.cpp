@@ -246,6 +246,34 @@ QModelIndex CyberiadaSMEditorSubjectItem::commentIndex() const
 QPointF CyberiadaSMEditorSubjectItem::targetEnd() const
 {
     if (dragging == 1) return dragPoint;
+    return cover ? routePoints().last() : fullTargetEnd();
+}
+
+QVector<QPointF> CyberiadaSMEditorSubjectItem::routePoints() const
+{
+    QVector<QPointF> points;
+    points.append(sourceEnd());
+    for (const Cyberiada::Point& v : subject().get_geometry_polyline()) {
+        points.append(toQPoint(v) + commentCentre());
+    }
+    if (dragging == 1 || !cover) {
+        points.append(targetEnd());
+        return points;
+    }
+    points.append(fullTargetEnd());
+    QPointF cut;
+    for (int i = 1; i < points.size(); i++) {
+        if (!EdgeGeometry::firstCrossing(cover, QLineF(points[i - 1], points[i]), &cut)) continue;
+        points.resize(i);
+        points.append(cut);
+        return points;
+    }
+    points.last() = EdgeGeometry::outlineNearest(cover, points.last());
+    return points;
+}
+
+QPointF CyberiadaSMEditorSubjectItem::fullTargetEnd() const
+{
     if (!hasSubject()) return QPointF();
     const Cyberiada::CommentSubject& s = subject();
     if (s.has_fragment()) {
@@ -298,7 +326,8 @@ QPointF CyberiadaSMEditorSubjectItem::sourceEnd() const
         return p;
     }
     const Cyberiada::Polyline& pl = s.get_geometry_polyline();
-    QPointF toward = !pl.empty() ? toQPoint(pl.front()) + commentCentre() : targetEnd();
+    QPointF toward = !pl.empty() ? toQPoint(pl.front()) + commentCentre() :
+        (dragging == 1 ? dragPoint : fullTargetEnd());
     return EdgeGeometry::attachedPoint(commentItem(), toward, true) + borderCentre(commentItem());
 }
 
@@ -306,11 +335,9 @@ QPainterPath CyberiadaSMEditorSubjectItem::path() const
 {
     QPainterPath p;
     if (!hasSubject() || !commentItem() || !targetNode()) return p;
-    p.moveTo(sourceEnd());
-    for (const Cyberiada::Point& v : subject().get_geometry_polyline()) {
-        p.lineTo(toQPoint(v) + commentCentre());
-    }
-    p.lineTo(targetEnd());
+    const QVector<QPointF> points = routePoints();
+    p.moveTo(points.first());
+    for (int i = 1; i < points.size(); i++) p.lineTo(points[i]);
     return p;
 }
 
@@ -372,6 +399,10 @@ void CyberiadaSMEditorSubjectItem::updatePath()
     const Cyberiada::Element* target = subject().get_element();
     if (target && target->get_id() != connectedTarget) connectEnds();
     prepareGeometryChange();
+    const CyberiadaSMEditorAbstractItem* from = commentItem();
+    const CyberiadaSMEditorTransitionItem* line = targetTransition();
+    setVisible((!from || from->isVisible()) && (!line || line->isVisible()));
+    cover = line || !target ? nullptr : CyberiadaSMEditorAbstractItem::coverOf(target, elementIdToItemMap);
     refreshDots();
     update();
 }
@@ -411,6 +442,8 @@ CyberiadaSMEditorAbstractItem* CyberiadaSMEditorSubjectItem::retargetUnder(const
         Cyberiada::Element* el = ci->getElement();
         if (!el) continue;   // a pin not stored: its block
         if (el == comment || el == s.get_element()) return nullptr;
+        // the cut end is not moved along the border (EDIT-COLL-8)
+        if (cover && CyberiadaSMModel::isWithin(cover->getElement(), el)) return nullptr;
         if (!placedAnyway(el) && !el->has_geometry()) return nullptr;
         return model->subjectAllowed(comment, el, s.get_type(), fragment) ? ci : nullptr;
     }
@@ -420,7 +453,7 @@ CyberiadaSMEditorAbstractItem* CyberiadaSMEditorSubjectItem::retargetUnder(const
 QPointF CyberiadaSMEditorSubjectItem::dragEnd(int end, const QPointF& p) const
 {
     if (end == 0) return EdgeGeometry::borderNearest(commentItem(), p);
-    if (retargetUnder(p)) return p;
+    if (retargetUnder(p) || cover) return p;
     if (CyberiadaSMEditorTransitionItem* t = targetTransition()) {
         return EdgeGeometry::nearestOnPath(t->mapToScene(t->path()), p, 0.0, t->labelSceneRect());
     }
@@ -476,8 +509,8 @@ void CyberiadaSMEditorSubjectItem::slotReleaseDot(QGraphicsItem* owner, QPointF 
         }
         return;
     }
-    if (type != Cyberiada::commentSubjectElement) {
-        // a fragment keeps no target point: only a retarget moves its end
+    if (type != Cyberiada::commentSubjectElement || cover) {
+        // a fragment keeps no target point: only a retarget moves its end; a cut one likewise
         updatePath();
         return;
     }

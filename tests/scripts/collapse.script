@@ -1,0 +1,20 @@
+# the document opens with c collapsed; a comment outside is linked to its nested state
+new-comment G about InnerA
+move n0 200 400 160 60
+new-subject n0 c1
+# expanded and collapsed again with a collapsed state inside: only the marks change
+expand c
+new-state c1 0 10 60 30 Deep
+collapse c1
+collapse c
+# the last nested element takes the mark with it
+new-state G 560 500 200 120 Short
+new-state n1 0 10 60 30 Last
+collapse n1
+delete n1::n0
+# the cut end of e3 slides along the right border as a polyline point
+click 745 114
+press 660 131
+drag 664 110
+drag 670 80
+release 670 80

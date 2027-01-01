@@ -76,6 +76,13 @@ public:
     // centred in the box; adding any action or child moves it to the top header
     bool isNameOnly() const;
 
+    // drawn without its actions and nested elements, the name centred (EDIT-COLL-1)
+    bool isCollapsed() const { return CyberiadaSMModel::isCollapsed(element); }
+    // the plus of a collapsed state in the item coordinates: a click expands it
+    QRectF expandMark() const;
+    // a hidden element is selected in the tree: a dashed border (EDIT-COLL-12)
+    void setInnerSelected(bool on);
+
     StateRegion* getRegion();
     // create the region on demand when the state turned composite: it gets the
     // region computed from its texts (EDIT-NODE-15)
@@ -147,12 +154,18 @@ private slots:
 protected:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
+    void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
     void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
     void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override;
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
 
 private:
+    bool m_innerSelected = false;
+    // the plus is pressed; the last click expanded the state, so its second half is no double click
+    bool m_markPressed = false;
+    bool m_expandedByClick = false;
+
     StateTitle* title;
     StateAction* entry = nullptr;
     StateAction* exit = nullptr;

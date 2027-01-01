@@ -156,6 +156,7 @@ static void dumpSubjectLinks(CyberiadaSMEditorScene* scene, const Cyberiada::Ele
 {
 	QList<CyberiadaSMEditorSubjectItem*> links = scene->subjectLinks(comment->get_id());
 	for (CyberiadaSMEditorSubjectItem* link : links) {
+		if (!link->isVisible()) continue;
 		const Cyberiada::Element* target = link->subject().get_element();
 		QPointF from = inDumpFrame(scene, comment, link->sourceEnd());
 		QPointF to = inDumpFrame(scene, target, link->targetEnd());
@@ -272,7 +273,8 @@ static void dumpSceneElement(CyberiadaSMEditorScene* scene, Cyberiada::Element* 
 {
 	Cyberiada::ID id = element->get_id();
 	QGraphicsItem* item = scene->getMap().value(id, NULL);
-	if (item && element->get_type() != Cyberiada::elementRoot) {
+	// what a collapsed state hides is not drawn (EDIT-COLL-14)
+	if (item && item->isVisible() && element->get_type() != Cyberiada::elementRoot) {
 		QPointF p = item->pos();
 		QRectF r = item->boundingRect();
 		double v[6] = { p.x(), p.y(), r.x(), r.y(), r.width(), r.height() };
@@ -289,6 +291,7 @@ static void dumpSceneElement(CyberiadaSMEditorScene* scene, Cyberiada::Element* 
 		if (Cyberiada::element_has_color(element)) {
 			color = ", color: '" + Cyberiada::element_get_color(element) + "'";
 		}
+		if (CyberiadaSMModel::isCollapsed(element)) color += ", collapsed: yes";
 		os << std::string(size_t(depth) * 2, ' ')
 		   << elementTypeName(element->get_type())
 		   << ": {id: '" << id << "', " << geometry.toStdString() << color << "}" << std::endl;

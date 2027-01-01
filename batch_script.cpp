@@ -451,7 +451,7 @@ static bool runCommand(CyberiadaSMModel* model, const QStringList& tokens, QStri
 	if (cmd != "rename" && cmd != "move" && cmd != "center" && cmd != "reparent" && cmd != "delete" &&
 		cmd != "new-action" && cmd != "update-action" && cmd != "delete-action" &&
 		cmd != "update-comment" && cmd != "update-id" && cmd != "polyline" &&
-		cmd != "label" && cmd != "set-color" &&
+		cmd != "label" && cmd != "set-color" && cmd != "collapse" && cmd != "expand" &&
 		cmd != "new-subject" && cmd != "delete-subject" && cmd != "subject-points" &&
 		cmd != "subject-polyline" && cmd != "retarget-subject") {
 		*error = "unknown command '" + cmd + "'";
@@ -470,6 +470,13 @@ static bool runCommand(CyberiadaSMModel* model, const QStringList& tokens, QStri
 			return false;
 		}
 		return model->updateTitle(index, title);
+	} else if (cmd == "collapse" || cmd == "expand") {
+		if (tokens.size() != 2) { *error = cmd + " takes an element id only"; return false; }
+		if (!model->setCollapsed(index, cmd == "collapse")) {
+			*error = "cannot " + cmd + " '" + tokens.at(1) + "'";
+			return false;
+		}
+		return true;
 	} else if (cmd == "set-color") {
 		QString color = restOfLine(tokens, 2);
 		if (!model->setColor(index, color)) { *error = "cannot colour '" + tokens.at(1) + "'"; return false; }

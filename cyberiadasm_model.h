@@ -144,6 +144,17 @@ public:
     // the transition label box (position + size); an invalid rect resets it to auto-placement
     bool                                updateLabel(const QModelIndex& index, const Cyberiada::Rect& label_rect);
     bool                                setColor(const QModelIndex& index, const QString& color);
+    // the decomposition of a composite state hidden or shown (EDIT-COLL-9)
+    bool                                canCollapse(const Cyberiada::Element* e) const;
+    bool                                setCollapsed(const QModelIndex& index, bool on);
+    // expand every collapsed state around the element in one undo step (EDIT-COLL-12)
+    bool                                expandAround(const QModelIndex& index);
+    // drawn collapsed: the mark of a state without nested elements means nothing (EDIT-COLL-1)
+    static bool                         isCollapsed(const Cyberiada::Element* e);
+    // the outermost collapsed state the element is nested in, or null
+    static const Cyberiada::Element*    collapsedAround(const Cyberiada::Element* e);
+    // the element is the container or is nested in it
+    static bool                         isWithin(const Cyberiada::Element* e, const Cyberiada::Element* container);
     bool                                updateParent(const QModelIndex& index, const Cyberiada::ID& new_parent_id);
     // grow the parent collection of a moved element so it contains all its rect
     // children (a programmatic move leaves a child outside, unlike an interactive
@@ -418,6 +429,9 @@ private:
 	bool                                setDocumentChoice(const QString& key, const QString& value,
 	                                                      const QString& undoText);
 	void                                move(Cyberiada::Element* element, Cyberiada::ElementCollection* target_parent);
+	// a state without nested elements keeps no collapsed mark (EDIT-COLL-10)
+	void                                clearEmptyMark(Cyberiada::Element* e);
+	void                                clearEmptyMarks();
 	// a reparent across state machines leaves the moved subtree's transitions in the
 	// source machine: restore EDIT-STRUCT-4 by deleting every edge that no longer sits
 	// in the single machine of both its (still-resolvable) ends.

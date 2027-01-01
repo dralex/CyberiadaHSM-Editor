@@ -421,7 +421,7 @@
 <context>
     <name>AssistantLimitBar</name>
     <message>
-        <location filename="../assistant_view.cpp" line="+455"/>
+        <location filename="../assistant_view.cpp" line="+473"/>
         <source>Summarize...</source>
         <translation type="unfinished">Свести...</translation>
     </message>
@@ -519,7 +519,7 @@
 <context>
     <name>AssistantTranscript</name>
     <message>
-        <location filename="../assistant_view.cpp" line="-372"/>
+        <location filename="../assistant_view.cpp" line="-374"/>
         <source>Instructions</source>
         <translation type="unfinished">Инструкции</translation>
     </message>
@@ -630,7 +630,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>[Reject]</source>
         <translation type="unfinished">[Отклонить]</translation>
     </message>
@@ -1443,22 +1443,22 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorScene</name>
     <message>
-        <location filename="../cyberiadasm_editor_scene.cpp" line="+1457"/>
-        <location line="+35"/>
+        <location filename="../cyberiadasm_editor_scene.cpp" line="+1585"/>
+        <location line="+37"/>
         <location line="+152"/>
-        <location line="+35"/>
+        <location line="+37"/>
         <source>New State Machine</source>
         <translation>Новая машина состояний</translation>
     </message>
     <message>
-        <location line="-212"/>
+        <location line="-216"/>
         <source>Create new state machine</source>
         <translation>Создание машины состояний</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+116"/>
-        <location line="+155"/>
+        <location line="+118"/>
+        <location line="+157"/>
         <location line="+240"/>
         <source>Parameters error:
 </source>
@@ -1466,28 +1466,28 @@ Ctrl+клик мыши — открыть</translation>
 </translation>
     </message>
     <message>
-        <location line="-442"/>
-        <location line="+160"/>
+        <location line="-444"/>
+        <location line="+162"/>
         <source>New state</source>
         <translation>Новое состояние</translation>
     </message>
     <message>
-        <location line="-126"/>
-        <location line="+134"/>
+        <location line="-128"/>
+        <location line="+136"/>
         <location line="+216"/>
         <location filename="../cyberiadasm_editor_scene_arch.cpp" line="+920"/>
         <source>New comment</source>
         <translation>Новый комментарий</translation>
     </message>
     <message>
-        <location line="-346"/>
-        <location line="+133"/>
+        <location line="-348"/>
+        <location line="+135"/>
         <source>New formal comment</source>
         <translation>Новый формальный комментарий</translation>
     </message>
     <message>
-        <location line="-125"/>
-        <location line="+155"/>
+        <location line="-127"/>
+        <location line="+157"/>
         <source>Create new element</source>
         <translation>Создание элемента</translation>
     </message>
@@ -1505,7 +1505,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorStateItem</name>
     <message>
-        <location filename="../cyberiadasm_editor_state_item.cpp" line="+817"/>
+        <location filename="../cyberiadasm_editor_state_item.cpp" line="+871"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
@@ -1534,11 +1534,21 @@ Ctrl+клик мыши — открыть</translation>
         <source>Unlink</source>
         <translation>Вывести из составного состояния</translation>
     </message>
+    <message>
+        <location line="+4"/>
+        <source>Expand</source>
+        <translation type="unfinished">Развернуть</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Collapse</source>
+        <translation type="unfinished">Свернуть</translation>
+    </message>
 </context>
 <context>
     <name>CyberiadaSMEditorSubjectItem</name>
     <message>
-        <location filename="../cyberiadasm_editor_subject_item.cpp" line="+532"/>
+        <location filename="../cyberiadasm_editor_subject_item.cpp" line="+565"/>
         <source>Delete Link</source>
         <translation>Удалить связь с предметом комментирования</translation>
     </message>
@@ -1556,7 +1566,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorTransitionItem</name>
     <message>
-        <location filename="../cyberiadasm_editor_transition_item.cpp" line="+1389"/>
+        <location filename="../cyberiadasm_editor_transition_item.cpp" line="+1570"/>
         <source>Delete point</source>
         <translation>Удалить точку</translation>
     </message>
@@ -1564,7 +1574,7 @@ Ctrl+клик мыши — открыть</translation>
 <context>
     <name>CyberiadaSMEditorWindow</name>
     <message>
-        <location filename="../smeditor_window.cpp" line="+260"/>
+        <location filename="../smeditor_window.cpp" line="+270"/>
         <source>Output panel</source>
         <translation>Панель вывода</translation>
     </message>
@@ -1707,7 +1717,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">у вкладки записей нет другого режима</translation>
     </message>
     <message>
-        <location line="+1061"/>
+        <location line="+1062"/>
         <source>Undo</source>
         <translation>Отменить</translation>
     </message>
@@ -1831,8 +1841,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>нет документа</translation>
     </message>
     <message>
-        <location line="-2098"/>
-        <location line="+2108"/>
+        <location line="-2099"/>
+        <location line="+2109"/>
         <source>a plugin is running on the document</source>
         <translation>для документа выполняется плагин</translation>
     </message>
@@ -1841,8 +1851,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="vanished">в режиме инспектора документ доступен только для чтения</translation>
     </message>
     <message>
-        <location line="-2074"/>
-        <location line="+2111"/>
+        <location line="-2075"/>
+        <location line="+2112"/>
         <location filename="../smeditor_window_implicit.cpp" line="-32"/>
         <source>the document cannot be encoded</source>
         <translation>не удалось сериализовать документ</translation>
@@ -1875,7 +1885,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Плагин: %1</translation>
     </message>
     <message>
-        <location line="-2646"/>
+        <location line="-2647"/>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
@@ -1885,13 +1895,13 @@ Ctrl+клик мыши — открыть</translation>
         <translation>режим %1 недоступен</translation>
     </message>
     <message>
-        <location line="+2124"/>
+        <location line="+2125"/>
         <source>the inspection tab is read-only</source>
         <translation>вкладка инспекции доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-2103"/>
-        <location line="+2104"/>
+        <location line="-2104"/>
+        <location line="+2105"/>
         <location filename="../smeditor_window_arch.cpp" line="+330"/>
         <location line="+501"/>
         <location filename="../smeditor_window_implicit.cpp" line="+121"/>
@@ -1899,7 +1909,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>вкладка доступна только для чтения</translation>
     </message>
     <message>
-        <location line="-3266"/>
+        <location line="-3267"/>
         <source>History</source>
         <translation>История</translation>
     </message>
@@ -2540,14 +2550,14 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <location line="+5"/>
-        <location line="+2306"/>
+        <location line="+2307"/>
         <location line="+7"/>
         <location filename="../smeditor_window_arch.cpp" line="-31"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location line="-2299"/>
+        <location line="-2300"/>
         <source>Compare with a Revision</source>
         <translation>Сравнение с ревизией</translation>
     </message>
@@ -2569,7 +2579,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation type="unfinished">Исправление</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="-142"/>
+        <source>Expand to Show</source>
+        <translation type="unfinished">Развернуть и показать</translation>
+    </message>
+    <message>
+        <location line="+168"/>
         <source>Open the Circuit</source>
         <translation type="unfinished">Открыть принципиальную схему</translation>
     </message>
@@ -2648,7 +2663,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Автомат не нарушает ни одного правила EXT-FA.</translation>
     </message>
     <message>
-        <location filename="../smeditor_window.cpp" line="+946"/>
+        <location filename="../smeditor_window.cpp" line="+947"/>
         <source>%1: not an element of a finite automaton</source>
         <translation>%1: не элемент конечного автомата</translation>
     </message>
@@ -2670,22 +2685,22 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 (*%2)</translation>
     </message>
     <message>
-        <location line="-723"/>
+        <location line="-724"/>
         <location line="+55"/>
-        <location line="+668"/>
+        <location line="+669"/>
         <location filename="../smeditor_window_arch.cpp" line="+136"/>
         <location filename="../smeditor_window_assistant.cpp" line="+476"/>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
     <message>
-        <location line="-2887"/>
+        <location line="-2888"/>
         <location line="+1218"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location line="+1283"/>
+        <location line="+1284"/>
         <source>Element</source>
         <translation>Элемент</translation>
     </message>
@@ -2695,7 +2710,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Изменение</translation>
     </message>
     <message>
-        <location line="-1184"/>
+        <location line="-1185"/>
         <source>a diff tab is opened by Document &gt; Compare with...</source>
         <translation>вкладку сравнения открывает «Документ &gt; Сравнить с...»</translation>
     </message>
@@ -2993,7 +3008,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Граф CyberiadaML (*.graphml)</translation>
     </message>
     <message>
-        <location line="+97"/>
+        <location line="+98"/>
         <source>%1: not an element of an architecture</source>
         <translation>%1: не элемент архитектуры</translation>
     </message>
@@ -3137,11 +3152,11 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Сохранить журнал...</translation>
     </message>
     <message>
-        <location line="-5468"/>
+        <location line="-5469"/>
         <location line="+1414"/>
         <location line="+239"/>
         <location line="+911"/>
-        <location line="+3270"/>
+        <location line="+3271"/>
         <location filename="../smeditor_window_arch.cpp" line="-246"/>
         <location filename="../smeditor_window_check.cpp" line="+14"/>
         <location filename="../smeditor_window_data.cpp" line="+224"/>
@@ -3155,8 +3170,8 @@ Ctrl+клик мыши — открыть</translation>
         <translation>%1 - Параметры</translation>
     </message>
     <message>
-        <location line="-5067"/>
-        <location line="+5068"/>
+        <location line="-5068"/>
+        <location line="+5069"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -4105,7 +4120,7 @@ Ctrl+клик мыши — открыть</translation>
 </translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+151"/>
         <source>edit</source>
         <translation>правка</translation>
     </message>
@@ -4141,7 +4156,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>цвет</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+161"/>
         <location line="+69"/>
         <location line="+29"/>
         <location line="+51"/>
@@ -4149,9 +4164,9 @@ Ctrl+клик мыши — открыть</translation>
         <translation>действие</translation>
     </message>
     <message>
-        <location line="-560"/>
+        <location line="-638"/>
         <location line="+22"/>
-        <location line="+569"/>
+        <location line="+647"/>
         <location line="+19"/>
         <location line="+114"/>
         <location line="+14"/>
@@ -4160,7 +4175,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>геометрия</translation>
     </message>
     <message>
-        <location line="-1090"/>
+        <location line="-1168"/>
         <source>document type</source>
         <translation>тип документа</translation>
     </message>
@@ -4175,7 +4190,18 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Архитектура</translation>
     </message>
     <message>
-        <location line="+546"/>
+        <location line="+230"/>
+        <source>collapse</source>
+        <translation type="unfinished">сворачивание</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+19"/>
+        <source>expand</source>
+        <translation type="unfinished">разворачивание</translation>
+    </message>
+    <message>
+        <location line="+375"/>
         <location line="+18"/>
         <source>label</source>
         <translation>подпись</translation>
@@ -4192,12 +4218,12 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+43"/>
-        <location line="+1859"/>
+        <location line="+1861"/>
         <source>reparent</source>
         <translation>смена родителя</translation>
     </message>
     <message>
-        <location line="-1783"/>
+        <location line="-1785"/>
         <source>comment</source>
         <translation>комментарий</translation>
     </message>
@@ -4282,7 +4308,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>удаление</translation>
     </message>
     <message>
-        <location line="+850"/>
+        <location line="+852"/>
         <source>paste</source>
         <translation>вставка</translation>
     </message>
@@ -4351,13 +4377,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1743"/>
+        <location line="+1756"/>
         <source>Element</source>
         <comment>Property name</comment>
         <translation>Элемент</translation>
     </message>
     <message>
-        <location line="-1742"/>
+        <location line="-1755"/>
         <location line="+21"/>
         <source>Geometry</source>
         <comment>Property name</comment>
@@ -4438,7 +4464,7 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1447"/>
+        <location line="+1460"/>
         <location line="+36"/>
         <location line="+1"/>
         <source>ID</source>
@@ -4446,7 +4472,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Идентификатор</translation>
     </message>
     <message>
-        <location line="-1483"/>
+        <location line="-1496"/>
         <source>Markup</source>
         <comment>Property name</comment>
         <translation>Разметка</translation>
@@ -4477,19 +4503,25 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>Collapsed</source>
+        <comment>Property name</comment>
+        <translation type="unfinished">Свёрнуто</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Submachine</source>
         <comment>Property name</comment>
         <translation>Вложенная машина состояний</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1736"/>
+        <location line="+1748"/>
         <source>Source</source>
         <comment>Property name</comment>
         <translation>Исходная вершина</translation>
     </message>
     <message>
-        <location line="-1735"/>
+        <location line="-1747"/>
         <source>Subject Target</source>
         <comment>Property name</comment>
         <translation>Цель предмета комментирования</translation>
@@ -4502,13 +4534,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1735"/>
+        <location line="+1747"/>
         <source>Target</source>
         <comment>Property name</comment>
         <translation>Целевая вершина</translation>
     </message>
     <message>
-        <location line="-1734"/>
+        <location line="-1746"/>
         <source>Trigger</source>
         <comment>Property name</comment>
         <translation>Событие</translation>
@@ -4838,7 +4870,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Редакториовать текст</translation>
     </message>
     <message>
-        <location line="+479"/>
+        <location line="+483"/>
         <source>Scheme</source>
         <comment>Property name</comment>
         <translation type="unfinished">Тип схемы</translation>
@@ -4872,7 +4904,7 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Время диаграммы</translation>
     </message>
     <message>
-        <location line="+282"/>
+        <location line="+290"/>
         <source>event</source>
         <translation type="unfinished">событие</translation>
     </message>
@@ -10481,12 +10513,12 @@ Ctrl+клик мыши — открыть</translation>
         <translation>Открытие машины состояний</translation>
     </message>
     <message>
-        <location filename="../cyberiadasm_editor_state_item.cpp" line="+57"/>
+        <location filename="../cyberiadasm_editor_state_item.cpp" line="+64"/>
         <source>Warning</source>
         <translation>Предупреждение</translation>
     </message>
     <message>
-        <location filename="../cyberiadasm_editor_transition_item.cpp" line="+446"/>
+        <location filename="../cyberiadasm_editor_transition_item.cpp" line="+455"/>
         <source>Reset label position</source>
         <translation>Сбросить положение подписи</translation>
     </message>
