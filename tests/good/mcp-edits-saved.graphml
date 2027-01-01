@@ -45,7 +45,7 @@ eventPropagation/ block</data>
       <data key="dVertex">initial</data>
       <data key="dName">init</data>
       <data key="dGeometry">
-        <point x="20.000000" y="551.130952"/>
+        <point x="1247.202381" y="30.000000"/>
       </data>
     </node>
     <node id="idle">
@@ -54,7 +54,7 @@ eventPropagation/ block</data>
 lamp_off()
 </data>
       <data key="dGeometry">
-        <rect x="256.000000" y="451.130952" width="300.000000" height="200.000000"/>
+        <rect x="1097.202381" y="216.000000" width="300.000000" height="200.000000"/>
       </data>
     </node>
     <node id="moving">
@@ -63,11 +63,11 @@ lamp_off()
 lamp_on()
 </data>
       <data key="dGeometry">
-        <rect x="962.000000" y="20.000000" width="340.000000" height="566.000000"/>
+        <rect x="10.000000" y="592.000000" width="1382.000000" height="326.000000"/>
       </data>
       <graph id="moving:" edgedefault="directed">
         <data key="dGeometry">
-          <rect x="10.000000" y="86.000000" width="320.000000" height="470.000000"/>
+          <rect x="10.000000" y="86.000000" width="1362.000000" height="230.000000"/>
         </data>
         <node id="up">
           <data key="dName">MovingUp</data>
@@ -84,7 +84,7 @@ motor_up()
 motor_down()
 </data>
           <data key="dGeometry">
-            <rect x="10.000000" y="260.000000" width="300.000000" height="200.000000"/>
+            <rect x="701.000000" y="20.000000" width="300.000000" height="200.000000"/>
           </data>
         </node>
       </graph>
@@ -96,7 +96,7 @@ open_doors()
 start_timer()
 </data>
       <data key="dGeometry">
-        <rect x="1748.000000" y="454.460317" width="300.000000" height="200.000000"/>
+        <rect x="1161.984127" y="1094.000000" width="300.000000" height="200.000000"/>
       </data>
     </node>
     <node id="n1">
@@ -105,7 +105,7 @@ start_timer()
 stop_motor()
 </data>
       <data key="dGeometry">
-        <rect x="1748.000000" y="160.000000" width="300.000000" height="200.000000"/>
+        <rect x="488.000000" y="1094.000000" width="300.000000" height="200.000000"/>
       </data>
     </node>
     <edge id="t0" source="n0" target="idle">
@@ -116,10 +116,10 @@ floor = 1
         <point x="0.000000" y="0.000000"/>
       </data>
       <data key="dTargetPoint">
-        <point x="0.000000" y="100.000000"/>
+        <point x="150.000000" y="0.000000"/>
       </data>
       <data key="dLabelGeometry">
-        <rect x="70.000000" y="5.000000" width="106.000000" height="56.000000"/>
+        <rect x="5.000000" y="70.000000" width="106.000000" height="56.000000"/>
       </data>
     </edge>
     <edge id="t1" source="idle" target="up">
@@ -127,17 +127,17 @@ floor = 1
 target = call_floor
 </data>
       <data key="dGeometry">
-        <point x="320.000000" y="40.000000"/>
-        <point x="320.000000" y="-225.130952"/>
+        <point x="60.000000" y="220.000000"/>
+        <point x="-917.202381" y="220.000000"/>
       </data>
       <data key="dSourcePoint">
-        <point x="300.000000" y="40.000000"/>
+        <point x="60.000000" y="200.000000"/>
       </data>
       <data key="dTargetPoint">
-        <point x="0.000000" y="100.000000"/>
+        <point x="150.000000" y="0.000000"/>
       </data>
       <data key="dLabelGeometry">
-        <rect x="365.000000" y="-220.130952" width="276.000000" height="56.000000"/>
+        <rect x="-912.202381" y="260.000000" width="276.000000" height="56.000000"/>
       </data>
     </edge>
     <edge id="t2" source="idle" target="down">
@@ -145,37 +145,37 @@ target = call_floor
 target = call_floor
 </data>
       <data key="dGeometry">
-        <point x="340.000000" y="80.000000"/>
-        <point x="340.000000" y="14.869048"/>
+        <point x="120.000000" y="240.000000"/>
+        <point x="-226.202381" y="240.000000"/>
       </data>
       <data key="dSourcePoint">
-        <point x="300.000000" y="80.000000"/>
+        <point x="120.000000" y="200.000000"/>
       </data>
       <data key="dTargetPoint">
-        <point x="0.000000" y="100.000000"/>
+        <point x="150.000000" y="0.000000"/>
       </data>
       <data key="dLabelGeometry">
-        <rect x="365.000000" y="19.869048" width="276.000000" height="56.000000"/>
+        <rect x="-221.202381" y="260.000000" width="276.000000" height="56.000000"/>
       </data>
     </edge>
     <edge id="t3" source="idle" target="doors">
       <data key="dData">CALL [call_floor == floor]/</data>
       <data key="dGeometry">
-        <point x="320.000000" y="120.000000"/>
-        <point x="320.000000" y="159.250000"/>
-        <point x="676.000000" y="159.250000"/>
-        <point x="676.000000" y="174.869048"/>
-        <point x="1452.000000" y="174.869048"/>
-        <point x="1452.000000" y="103.329365"/>
+        <point x="180.000000" y="240.000000"/>
+        <point x="311.750000" y="240.000000"/>
+        <point x="311.750000" y="346.000000"/>
+        <point x="334.797619" y="346.000000"/>
+        <point x="334.797619" y="838.000000"/>
+        <point x="214.781746" y="838.000000"/>
       </data>
       <data key="dSourcePoint">
-        <point x="300.000000" y="120.000000"/>
+        <point x="180.000000" y="200.000000"/>
       </data>
       <data key="dTargetPoint">
-        <point x="0.000000" y="100.000000"/>
+        <point x="150.000000" y="0.000000"/>
       </data>
       <data key="dLabelGeometry">
-        <rect x="360.000000" y="164.250000" width="286.000000" height="36.000000"/>
+        <rect x="316.750000" y="270.000000" width="286.000000" height="36.000000"/>
       </data>
     </edge>
     <edge id="t4" source="moving" target="doors">
@@ -183,17 +183,17 @@ target = call_floor
 stop_motor()
 </data>
       <data key="dGeometry">
-        <point x="746.000000" y="377.333333"/>
-        <point x="746.000000" y="484.460317"/>
+        <point x="921.333333" y="462.000000"/>
+        <point x="1226.984127" y="462.000000"/>
       </data>
       <data key="dSourcePoint">
-        <point x="340.000000" y="377.333333"/>
+        <point x="921.333333" y="326.000000"/>
       </data>
       <data key="dTargetPoint">
-        <point x="0.000000" y="50.000000"/>
+        <point x="75.000000" y="0.000000"/>
       </data>
       <data key="dLabelGeometry">
-        <rect x="400.000000" y="382.333333" width="326.000000" height="56.000000"/>
+        <rect x="926.333333" y="386.000000" width="326.000000" height="56.000000"/>
       </data>
     </edge>
     <edge id="t5" source="up" target="up">
@@ -201,17 +201,17 @@ stop_motor()
 floor += 1
 </data>
       <data key="dGeometry">
-        <point x="140.000000" y="210.000000"/>
-        <point x="160.000000" y="210.000000"/>
+        <point x="310.000000" y="90.000000"/>
+        <point x="310.000000" y="110.000000"/>
       </data>
       <data key="dSourcePoint">
-        <point x="140.000000" y="200.000000"/>
+        <point x="300.000000" y="90.000000"/>
       </data>
       <data key="dTargetPoint">
-        <point x="160.000000" y="200.000000"/>
+        <point x="300.000000" y="110.000000"/>
       </data>
       <data key="dLabelGeometry">
-        <rect x="-13.000000" y="225.000000" width="326.000000" height="56.000000"/>
+        <rect x="325.000000" y="72.000000" width="326.000000" height="56.000000"/>
       </data>
     </edge>
     <edge id="t6" source="down" target="down">
@@ -219,17 +219,17 @@ floor += 1
 floor -= 1
 </data>
       <data key="dGeometry">
-        <point x="140.000000" y="210.000000"/>
-        <point x="160.000000" y="210.000000"/>
+        <point x="310.000000" y="90.000000"/>
+        <point x="310.000000" y="110.000000"/>
       </data>
       <data key="dSourcePoint">
-        <point x="140.000000" y="200.000000"/>
+        <point x="300.000000" y="90.000000"/>
       </data>
       <data key="dTargetPoint">
-        <point x="160.000000" y="200.000000"/>
+        <point x="300.000000" y="110.000000"/>
       </data>
       <data key="dLabelGeometry">
-        <rect x="-13.000000" y="225.000000" width="326.000000" height="56.000000"/>
+        <rect x="325.000000" y="72.000000" width="326.000000" height="56.000000"/>
       </data>
     </edge>
     <edge id="t7" source="doors" target="idle">
@@ -237,35 +237,35 @@ floor -= 1
 close_doors()
 </data>
       <data key="dGeometry">
-        <point x="-20.000000" y="150.000000"/>
-        <point x="-20.000000" y="236.920635"/>
-        <point x="-1172.000000" y="236.920635"/>
-        <point x="-1172.000000" y="156.670635"/>
+        <point x="225.000000" y="-20.000000"/>
+        <point x="577.968254" y="-20.000000"/>
+        <point x="577.968254" y="-658.000000"/>
+        <point x="175.218254" y="-658.000000"/>
       </data>
       <data key="dSourcePoint">
-        <point x="0.000000" y="150.000000"/>
+        <point x="225.000000" y="0.000000"/>
       </data>
       <data key="dTargetPoint">
-        <point x="300.000000" y="160.000000"/>
+        <point x="240.000000" y="200.000000"/>
       </data>
       <data key="dLabelGeometry">
-        <rect x="-296.000000" y="241.920635" width="146.000000" height="56.000000"/>
+        <rect x="582.968254" y="-116.000000" width="146.000000" height="56.000000"/>
       </data>
     </edge>
     <edge id="moving-n1" source="moving" target="n1">
       <data key="dData">FAULT/</data>
       <data key="dGeometry">
-        <point x="746.000000" y="188.666667"/>
-        <point x="746.000000" y="240.000000"/>
+        <point x="460.666667" y="462.000000"/>
+        <point x="628.000000" y="462.000000"/>
       </data>
       <data key="dSourcePoint">
-        <point x="340.000000" y="188.666667"/>
+        <point x="460.666667" y="326.000000"/>
       </data>
       <data key="dTargetPoint">
-        <point x="0.000000" y="100.000000"/>
+        <point x="150.000000" y="0.000000"/>
       </data>
       <data key="dLabelGeometry">
-        <rect x="525.000000" y="193.666667" width="76.000000" height="36.000000"/>
+        <rect x="465.666667" y="396.000000" width="76.000000" height="36.000000"/>
       </data>
     </edge>
   </graph>
