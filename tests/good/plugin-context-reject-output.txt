@@ -35,6 +35,7 @@ sent reply code=-32000 message=operation 1 (delete): no element Idel, there is: 
 request document/edit operations={name=Old,op=new-state} path=lift.graphml revision=2f12dc07
 request document/edit operations={name=New,op=new-state} path=lift.graphml revision=2f12dc07
 sent reply code=-32001 message=a later edit of the document took its place
+state status=waiting
 sent reply code=-32001 message=the user rejected the edit
 request document/check path=lift.graphml
 sent reply findings=

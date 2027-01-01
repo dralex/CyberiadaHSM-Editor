@@ -1,4 +1,6 @@
 # the edit of the plugin is refused
+# both edits have come
+wait waiting
 reject
 wait finished
 wait ended

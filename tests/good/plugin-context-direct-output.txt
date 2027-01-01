@@ -37,6 +37,7 @@ sent reply revision=9683fcdd text=The lines changed:
 +   state Old
 request document/edit operations={name=New,op=new-state} path=lift.graphml revision=2f12dc07
 sent reply code=-32000 message=the document is not at the revision "2f12dc07", it was changed: read it again
+state status=waiting
 request document/check path=lift.graphml
 sent reply findings=
 state status=finished

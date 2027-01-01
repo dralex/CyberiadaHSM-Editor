@@ -36,6 +36,7 @@ request document/edit operations={name=Old,op=new-state} path=lift.graphml revis
 sent reply code=-32000 message=the user has forbidden changes: describe the change instead
 request document/edit operations={name=New,op=new-state} path=lift.graphml revision=2f12dc07
 sent reply code=-32000 message=the user has forbidden changes: describe the change instead
+state status=waiting
 request document/check path=lift.graphml
 sent reply findings=
 state status=finished

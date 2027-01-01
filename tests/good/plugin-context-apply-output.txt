@@ -42,6 +42,7 @@ sent reply code=-32000 message=operation 1 (delete): no element Idel, there is: 
 request document/edit operations={name=Old,op=new-state} path=lift.graphml revision=2f12dc07
 request document/edit operations={name=New,op=new-state} path=lift.graphml revision=2f12dc07
 sent reply code=-32001 message=a later edit of the document took its place
+state status=waiting
 sent reply revision=632fcf3c text=The lines changed:
 +   state New
 request document/check path=lift.graphml
