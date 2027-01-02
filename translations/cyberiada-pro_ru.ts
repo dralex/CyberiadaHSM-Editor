@@ -43,57 +43,57 @@
     <message>
         <location filename="../dialogs/alias_dialog.cpp" line="+42"/>
         <source>Add Alias</source>
-        <translation type="unfinished">Добавление псевдонима</translation>
+        <translation>Добавление псевдонима</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Rename Alias</source>
-        <translation type="unfinished">Переименование псевдонима</translation>
+        <translation>Переименование псевдонима</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Change Event</source>
-        <translation type="unfinished">Изменение события</translation>
+        <translation>Изменение события</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Name:</source>
-        <translation type="unfinished">Имя:</translation>
+        <translation>Имя:</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Event:</source>
-        <translation type="unfinished">Событие:</translation>
+        <translation>Событие:</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Add</source>
-        <translation type="unfinished">Добавить</translation>
+        <translation>Добавить</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Rename</source>
-        <translation type="unfinished">Переименовать</translation>
+        <translation>Переименовать</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Change</source>
-        <translation type="unfinished">Изменить</translation>
+        <translation>Изменить</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>No trigger has the event</source>
-        <translation type="unfinished">Нет триггеров с этим событием</translation>
+        <translation>Нет триггеров с этим событием</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Use it in the trigger of the event</source>
-        <translation type="unfinished">Использовать в триггере события</translation>
+        <translation>Использовать в триггере события</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>Use it in the %n triggers of the event</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Использовать в %n триггере события</numerusform>
             <numerusform>Использовать в %n триггерах события</numerusform>
             <numerusform>Использовать в %n триггерах события</numerusform>
@@ -105,47 +105,47 @@
     <message>
         <location filename="../arch_edit.cpp" line="+218"/>
         <source>the platform %1 has at most %2 of &apos;%3&apos;</source>
-        <translation type="unfinished">на платформе %1 не больше %2 типа «%3»</translation>
+        <translation>на платформе %1 не больше %2 типа «%3»</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>a port needs a pin</source>
-        <translation type="unfinished">порту нужен вывод</translation>
+        <translation>порту нужен вывод</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the board %1 has no pin &apos;%2&apos;</source>
-        <translation type="unfinished">у платы %1 нет вывода «%2»</translation>
+        <translation>у платы %1 нет вывода «%2»</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>the pin %1 is no %2 pin</source>
-        <translation type="unfinished">вывод %1 не поддерживает %2</translation>
+        <translation>вывод %1 не поддерживает %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>the pin %1 has the port &apos;%2&apos;</source>
-        <translation type="unfinished">на выводе %1 уже порт «%2»</translation>
+        <translation>на выводе %1 уже порт «%2»</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>the name &apos;%1&apos; is not a formal name</source>
-        <translation type="unfinished">имя «%1» не формальное</translation>
+        <translation>имя «%1» не формальное</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&apos;%1&apos; is a component of the platform %2</source>
-        <translation type="unfinished">«%1» — компонент платформы %2</translation>
+        <translation>«%1» — компонент платформы %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>the architecture has an element &apos;%1&apos;</source>
-        <translation type="unfinished">в архитектуре есть элемент «%1»</translation>
+        <translation>в архитектуре есть элемент «%1»</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>the board %1 has a part &apos;%2&apos;</source>
-        <translation type="unfinished">у платы %1 уже есть часть «%2»</translation>
+        <translation>у платы %1 уже есть часть «%2»</translation>
     </message>
     <message>
         <source>the board %1 has a timer &apos;%2&apos;</source>
@@ -177,17 +177,17 @@
     <message>
         <location line="-27"/>
         <source>New timer</source>
-        <translation type="unfinished">Новый таймер</translation>
+        <translation>Новый таймер</translation>
     </message>
     <message>
         <location line="-345"/>
         <source>part</source>
-        <translation type="unfinished">часть</translation>
+        <translation>часть</translation>
     </message>
     <message>
         <location line="+380"/>
         <source>Double click to add</source>
-        <translation type="unfinished">Двойной щелчок добавляет</translation>
+        <translation>Двойной щелчок добавляет</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -241,7 +241,7 @@
     <message>
         <location line="+42"/>
         <source>the file is not a block diagram</source>
-        <translation type="unfinished">файл не является структурной схемой</translation>
+        <translation>файл не является структурной схемой</translation>
     </message>
 </context>
 <context>
@@ -249,27 +249,27 @@
     <message>
         <location filename="../dialogs/assistant_answer_dialog.cpp" line="+38"/>
         <source>%1 asks</source>
-        <translation type="unfinished">%1 спрашивает</translation>
+        <translation>%1 спрашивает</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Propose an Answer</source>
-        <translation type="unfinished">Предложить ответ</translation>
+        <translation>Предложить ответ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Send</source>
-        <translation type="unfinished">Отправить</translation>
+        <translation>Отправить</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>The model is asked...</source>
-        <translation type="unfinished">Запрос отправлен модели...</translation>
+        <translation>Запрос отправлен модели...</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>The model proposed none of the choices: %1</source>
-        <translation type="unfinished">Модель не предложила ни одного из вариантов: %1</translation>
+        <translation>Модель не предложила ни одного из вариантов: %1</translation>
     </message>
 </context>
 <context>
@@ -277,52 +277,52 @@
     <message>
         <location filename="../assistant_context.cpp" line="+117"/>
         <source>the diagram cannot be written as a text: %1</source>
-        <translation type="unfinished">диаграмму нельзя записать текстом: %1</translation>
+        <translation>диаграмму нельзя представить в виде текста: %1</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>%1 cannot be read</source>
-        <translation type="unfinished">не удаётся прочитать %1</translation>
+        <translation>не удаётся прочитать %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 is too large</source>
-        <translation type="unfinished">%1: слишком большой файл</translation>
+        <translation>%1: слишком большой файл</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>%1 cannot be read as a diagram</source>
-        <translation type="unfinished">%1 не читается как диаграмма</translation>
+        <translation>%1 не читается как диаграмма</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1 is not a text in UTF-8</source>
-        <translation type="unfinished">%1 — не текст в UTF-8</translation>
+        <translation>%1 — не текст в UTF-8</translation>
     </message>
     <message>
         <location filename="../assistant_dialog.cpp" line="+290"/>
         <source>the model of %1 reads no pictures: %2</source>
-        <translation type="unfinished">модель профиля %1 не читает картинки: %2</translation>
+        <translation>модель профиля %1 не читает картинки: %2</translation>
     </message>
     <message>
         <location line="+393"/>
         <source>Given</source>
-        <translation type="unfinished">Передано</translation>
+        <translation>Передано</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>You</source>
-        <translation type="unfinished">Вы</translation>
+        <translation>Вы</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Assistant</source>
-        <translation type="unfinished">Ассистент</translation>
+        <translation>Ассистент</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Summary</source>
-        <translation type="unfinished">Сводка</translation>
+        <translation>Сводка</translation>
     </message>
 </context>
 <context>
@@ -330,92 +330,92 @@
     <message>
         <location filename="../dialogs/assistant_history_dialog.cpp" line="+49"/>
         <source>Earlier Dialogs</source>
-        <translation type="unfinished">Прошлые диалоги</translation>
+        <translation>Прошлые диалоги</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>About %1</source>
-        <translation type="unfinished">О программе %1</translation>
+        <translation>О программе %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>All the dialogs</source>
-        <translation type="unfinished">Все диалоги</translation>
+        <translation>Все диалоги</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Dialog</source>
-        <translation type="unfinished">Диалог</translation>
+        <translation>Диалог</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Time</source>
-        <translation type="unfinished">Время</translation>
+        <translation>Время</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Place</source>
-        <translation type="unfinished">Место</translation>
+        <translation>Место</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Open</source>
-        <translation type="unfinished">Открыть</translation>
+        <translation>Открыть</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Add to the Current Dialog</source>
-        <translation type="unfinished">Добавить в текущий диалог</translation>
+        <translation>Добавить в текущий диалог</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save as Markdown...</source>
-        <translation type="unfinished">Сохранить как Markdown...</translation>
+        <translation>Сохранить как Markdown...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show in Folder</source>
-        <translation type="unfinished">Показать в папке</translation>
+        <translation>Показать в папке</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete</source>
-        <translation type="unfinished">Удалить</translation>
+        <translation>Удалить</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>the user data folder</source>
-        <translation type="unfinished">папка данных пользователя</translation>
+        <translation>папка данных пользователя</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>The dialog cannot be read</source>
-        <translation type="unfinished">Не удаётся прочитать диалог</translation>
+        <translation>Не удаётся прочитать диалог</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Save as Markdown</source>
-        <translation type="unfinished">Сохранить как Markdown</translation>
+        <translation>Сохранить как Markdown</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Markdown (*.md)</source>
-        <translation type="unfinished">Markdown (*.md)</translation>
+        <translation>Markdown (*.md)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 cannot be written</source>
-        <translation type="unfinished">не удаётся записать %1</translation>
+        <translation>не удаётся записать %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Delete the dialog &quot;%1&quot;?</source>
-        <translation type="unfinished">Удалить диалог «%1»?</translation>
+        <translation>Удалить диалог «%1»?</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 cannot be deleted</source>
-        <translation type="unfinished">%1 не удаляется</translation>
+        <translation>%1 не удаляется</translation>
     </message>
 </context>
 <context>
@@ -423,12 +423,12 @@
     <message>
         <location filename="../assistant_view.cpp" line="+473"/>
         <source>Summarize...</source>
-        <translation type="unfinished">Свести...</translation>
+        <translation>Свести...</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>New Dialog with This Context</source>
-        <translation type="unfinished">Новый диалог с этим контекстом</translation>
+        <translation>Новый диалог с этим контекстом</translation>
     </message>
 </context>
 <context>
@@ -438,64 +438,64 @@
         <location line="+65"/>
         <location line="+97"/>
         <source>the last message is not answered yet</source>
-        <translation type="unfinished">на последнее сообщение ещё нет ответа</translation>
+        <translation>на последнее сообщение ещё нет ответа</translation>
     </message>
     <message>
         <location line="-156"/>
         <source>the message is empty</source>
-        <translation type="unfinished">сообщение пусто</translation>
+        <translation>сообщение пусто</translation>
     </message>
     <message>
         <location line="+11"/>
         <location line="+330"/>
         <source>the request takes about %1 tokens, the model reads %2</source>
-        <translation type="unfinished">запрос занимает около %1 токенов, модель читает %2</translation>
+        <translation>запрос занимает около %1 токенов, модель читает %2</translation>
     </message>
     <message>
         <location line="-303"/>
         <source>the last message is answered</source>
-        <translation type="unfinished">на последнее сообщение ответ получен</translation>
+        <translation>на последнее сообщение ответ получен</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>the dialog is too short to summarize</source>
-        <translation type="unfinished">диалог слишком короткий для сводки</translation>
+        <translation>диалог слишком короткий для сводки</translation>
     </message>
     <message>
         <location line="+50"/>
         <source>there is no run to start</source>
-        <translation type="unfinished">нет запуска, который можно начать</translation>
+        <translation>нечего запускать</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>there is no proposal to apply</source>
-        <translation type="unfinished">нет предложения, которое можно применить</translation>
+        <translation>нет предложения, которое можно применить</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>there is no proposal to show</source>
-        <translation type="unfinished">нет предложения, которое можно показать</translation>
+        <translation>нет предложения, которое можно показать</translation>
     </message>
     <message>
         <location line="+84"/>
         <location line="+30"/>
         <source>stopped</source>
-        <translation type="unfinished">остановлено</translation>
+        <translation>остановлено</translation>
     </message>
     <message>
         <location line="-29"/>
         <source>the model proposed no answer</source>
-        <translation type="unfinished">модель не предложила ответ</translation>
+        <translation>модель не предложила ответ</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>the summary is longer than the answer may be</source>
-        <translation type="unfinished">сводка длиннее допустимого ответа</translation>
+        <translation>сводка длиннее допустимого ответа</translation>
     </message>
     <message numerus="yes">
         <location line="+30"/>
         <source>the message reached its limit of %n request(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>сообщение достигло предела в %n запрос</numerusform>
             <numerusform>сообщение достигло предела в %n запроса</numerusform>
             <numerusform>сообщение достигло предела в %n запросов</numerusform>
@@ -508,12 +508,12 @@
         <location filename="../assistant_tools.cpp" line="+548"/>
         <location line="+20"/>
         <source>Assistant: %1</source>
-        <translation type="unfinished">Ассистент: %1</translation>
+        <translation>Ассистент: %1</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>The document was changed after this edit was proposed</source>
-        <translation type="unfinished">Документ был изменён после того, как эта правка была предложена</translation>
+        <translation>Документ был изменён после того, как эта правка была предложена</translation>
     </message>
 </context>
 <context>
@@ -521,53 +521,53 @@
     <message>
         <location filename="../assistant_view.cpp" line="-374"/>
         <source>Instructions</source>
-        <translation type="unfinished">Инструкции</translation>
+        <translation>Инструкции</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>%1k</source>
-        <translation type="unfinished">%1 тыс.</translation>
+        <translation>%1 тыс.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>no longer sent</source>
-        <translation type="unfinished">больше не отправляется</translation>
+        <translation>больше не отправляется</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>new</source>
-        <translation type="unfinished">новая</translation>
+        <translation>новый</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>changed</source>
-        <translation type="unfinished">изменён</translation>
+        <translation>изменён</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>same as before</source>
-        <translation type="unfinished">без изменений</translation>
+        <translation>без изменений</translation>
     </message>
     <message>
         <location line="+96"/>
         <source>refused</source>
-        <translation type="unfinished">отказано</translation>
+        <translation>отказано</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>outdated</source>
-        <translation type="unfinished">устарело</translation>
+        <translation>устарело</translation>
     </message>
     <message>
         <location line="-3"/>
         <location line="+3"/>
         <source>proposed</source>
-        <translation type="unfinished">предложено</translation>
+        <translation>предложено</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n edit(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n правка</numerusform>
             <numerusform>%n правки</numerusform>
             <numerusform>%n правок</numerusform>
@@ -576,7 +576,7 @@
     <message numerus="yes">
         <location line="+1"/>
         <source>%n new problem(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n новая ошибка</numerusform>
             <numerusform>%n новые ошибки</numerusform>
             <numerusform>%n новых ошибок</numerusform>
@@ -585,150 +585,150 @@
     <message>
         <location line="+3"/>
         <source>in the draft</source>
-        <translation type="unfinished">в черновике</translation>
+        <translation>в черновике</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>applied</source>
-        <translation type="unfinished">применено</translation>
+        <translation>применено</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>rejected</source>
-        <translation type="unfinished">отклонено</translation>
+        <translation>отклонено</translation>
     </message>
     <message>
         <location line="-9"/>
         <location line="+10"/>
         <source>running</source>
-        <translation type="unfinished">идёт</translation>
+        <translation>идёт</translation>
     </message>
     <message>
         <location line="-12"/>
         <source>failed</source>
-        <translation type="unfinished">ошибка</translation>
+        <translation>ошибка</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>asks</source>
-        <translation type="unfinished">спрашивает</translation>
+        <translation>спрашивает</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>replaced</source>
-        <translation type="unfinished">заменено</translation>
+        <translation>заменено</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>[Show Diff]</source>
-        <translation type="unfinished">[Показать разницу]</translation>
+        <translation>[Показать разницу]</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>[Apply]</source>
-        <translation type="unfinished">[Применить]</translation>
+        <translation>[Применить]</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+8"/>
         <source>[Reject]</source>
-        <translation type="unfinished">[Отклонить]</translation>
+        <translation>[Отклонить]</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>[Run...]</source>
-        <translation type="unfinished">[Запустить...]</translation>
+        <translation>[Запустить...]</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>[Answer...]</source>
-        <translation type="unfinished">[Ответить...]</translation>
+        <translation>[Ответить...]</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>[Stop]</source>
-        <translation type="unfinished">[Остановить]</translation>
+        <translation>[Остановить]</translation>
     </message>
     <message>
         <location line="+56"/>
         <source>Summary of the messages 1-%1, made by the model:</source>
-        <translation type="unfinished">Сводка сообщений 1-%1, составлена моделью:</translation>
+        <translation>Сводка сообщений 1-%1, составлена моделью:</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>[Use]</source>
-        <translation type="unfinished">[Использовать]</translation>
+        <translation>[Использовать]</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>[Edit]</source>
-        <translation type="unfinished">[Изменить]</translation>
+        <translation>[Изменить]</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>[Remove]</source>
-        <translation type="unfinished">[Убрать]</translation>
+        <translation>[Убрать]</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>[Discard]</source>
-        <translation type="unfinished">[Отбросить]</translation>
+        <translation>[Отбросить]</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+66"/>
         <source>[Server Log]</source>
-        <translation type="unfinished">[Журнал сервера]</translation>
+        <translation>[Журнал сервера]</translation>
     </message>
     <message>
         <location line="-65"/>
         <source>in use, the messages 1-%1 are no longer sent</source>
-        <translation type="unfinished">используется, сообщения 1-%1 больше не отправляются</translation>
+        <translation>используется, сообщения 1-%1 больше не отправляются</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Waiting for the answer...</source>
-        <translation type="unfinished">Ожидание ответа...</translation>
+        <translation>Ожидание ответа...</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>You: </source>
-        <translation type="unfinished">Вы: </translation>
+        <translation>Вы: </translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Assistant:</source>
-        <translation type="unfinished">Ассистент:</translation>
+        <translation>Ассистент:</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Stopped.</source>
-        <translation type="unfinished">Остановлено.</translation>
+        <translation>Остановлено.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The answer is cut: it reached the limit of the tokens of an answer.</source>
-        <translation type="unfinished">Ответ обрезан: достигнут предел токенов ответа.</translation>
+        <translation>Ответ обрезан: достигнут предел токенов ответа.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Failed: %1</source>
-        <translation type="unfinished">Ошибка: %1</translation>
+        <translation>Ошибка: %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The answer has no text.</source>
-        <translation type="unfinished">В ответе нет текста.</translation>
+        <translation>В ответе нет текста.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>[Send Again]</source>
-        <translation type="unfinished">[Отправить снова]</translation>
+        <translation>[Отправить снова]</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>Send No More</source>
-        <translation type="unfinished">Больше не отправлять</translation>
+        <translation>Больше не отправлять</translation>
     </message>
 </context>
 <context>
@@ -736,112 +736,112 @@
     <message>
         <location line="+43"/>
         <source>New</source>
-        <translation type="unfinished">Новый</translation>
+        <translation>Новый</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New dialog</source>
-        <translation type="unfinished">Новый диалог</translation>
+        <translation>Новый диалог</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The model that answers</source>
-        <translation type="unfinished">Отвечающая модель</translation>
+        <translation>Отвечающая модель</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Ask</source>
-        <translation type="unfinished">Вопрос</translation>
+        <translation>Вопрос</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Review</source>
-        <translation type="unfinished">Проверка</translation>
+        <translation>Проверка</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Direct</source>
-        <translation type="unfinished">Сразу</translation>
+        <translation>Сразу</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The model changes nothing</source>
-        <translation type="unfinished">Модель ничего не изменяет</translation>
+        <translation>Модель ничего не изменяет</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The changes wait until you apply them</source>
-        <translation type="unfinished">Изменения ждут, пока вы их не примените</translation>
+        <translation>Изменения ждут, пока вы их не примените</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The changes are made at once, undo returns them</source>
-        <translation type="unfinished">Изменения вносятся сразу, отмена их возвращает</translation>
+        <translation>Изменения вносятся сразу, отмена их возвращает</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>What the model may do with the documents</source>
-        <translation type="unfinished">Что модель может делать с документами</translation>
+        <translation>Что модель может делать с документами</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>History</source>
-        <translation type="unfinished">История</translation>
+        <translation>История</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The earlier dialogs</source>
-        <translation type="unfinished">Прошлые диалоги</translation>
+        <translation>Прошлые диалоги</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Add to the dialog</source>
-        <translation type="unfinished">Добавить в диалог</translation>
+        <translation>Добавить в диалог</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Extend to Project</source>
-        <translation type="unfinished">Расширить до проекта</translation>
+        <translation>Расширить до проекта</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Show Request</source>
-        <translation type="unfinished">Показать запрос</translation>
+        <translation>Показать запрос</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Message: Return sends, Shift+Return starts a new line</source>
-        <translation type="unfinished">Сообщение: Enter отправляет, Shift+Enter начинает новую строку</translation>
+        <translation>Сообщение: Enter отправляет, Shift+Enter начинает новую строку</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Send</source>
-        <translation type="unfinished">Отправить</translation>
+        <translation>Отправить</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Stop</source>
-        <translation type="unfinished">Стоп</translation>
+        <translation>Стоп</translation>
     </message>
     <message>
         <location line="+81"/>
         <source>The model may read the files of the project %1</source>
-        <translation type="unfinished">Модель сможет читать файлы проекта %1</translation>
+        <translation>Модель сможет читать файлы проекта %1</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>No model is set up: Models...</source>
-        <translation type="unfinished">Модель не настроена: Модели...</translation>
+        <translation>Модель не настроена: Модели...</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>No documents are given to the model</source>
-        <translation type="unfinished">Документы модели не переданы</translation>
+        <translation>Документы модели не переданы</translation>
     </message>
     <message numerus="yes">
         <location line="+27"/>
         <source>%1 in, %2 out, %n request(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1 получено моделью, %2 в ответах, %n запрос</numerusform>
             <numerusform>%1 получено моделью, %2 в ответах, %n запроса</numerusform>
             <numerusform>%1 получено моделью, %2 в ответах, %n запросов</numerusform>
@@ -850,7 +850,7 @@
     <message numerus="yes">
         <location line="+2"/>
         <source>, %n without a count</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>, %n без счёта</numerusform>
             <numerusform>, %n без счёта</numerusform>
             <numerusform>, %n без счёта</numerusform>
@@ -859,12 +859,12 @@
     <message>
         <location line="+2"/>
         <source>The server tells the tokens at the end of an answer: those of a stopped one are not known</source>
-        <translation type="unfinished">Сервер сообщает токены в конце ответа: у остановленного они неизвестны</translation>
+        <translation>Сервер сообщает токены в конце ответа: у остановленного они неизвестны</translation>
     </message>
     <message numerus="yes">
         <location line="+24"/>
         <source>Next request: %n part(s), about %1</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Следующий запрос: %n часть, около %1</numerusform>
             <numerusform>Следующий запрос: %n части, около %1</numerusform>
             <numerusform>Следующий запрос: %n частей, около %1</numerusform>
@@ -873,22 +873,22 @@
     <message>
         <location line="+6"/>
         <source>This dialog takes about %1 of the %2 tokens of the model.</source>
-        <translation type="unfinished">Диалог занимает около %1 из %2 токенов модели.</translation>
+        <translation>Диалог занимает около %1 из %2 токенов модели.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This dialog is too long for the model.</source>
-        <translation type="unfinished">Диалог слишком длинный для модели.</translation>
+        <translation>Диалог слишком длинный для модели.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Summary</source>
-        <translation type="unfinished">Сводка</translation>
+        <translation>Сводка</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>The text sent in place of the older messages</source>
-        <translation type="unfinished">Текст, отправляемый вместо старых сообщений</translation>
+        <translation>Текст, отправляемый вместо старых сообщений</translation>
     </message>
 </context>
 <context>
@@ -919,37 +919,37 @@
     <message>
         <location filename="../board_parts.cpp" line="+66"/>
         <source>digital input</source>
-        <translation type="unfinished">цифровой вход</translation>
+        <translation>цифровой вход</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>digital output</source>
-        <translation type="unfinished">цифровой выход</translation>
+        <translation>цифровой выход</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>analog input</source>
-        <translation type="unfinished">аналоговый вход</translation>
+        <translation>аналоговый вход</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>PWM output</source>
-        <translation type="unfinished">выход ШИМ</translation>
+        <translation>выход ШИМ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>touch input</source>
-        <translation type="unfinished">вход касания</translation>
+        <translation>вход касания</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>tone</source>
-        <translation type="unfinished">тон</translation>
+        <translation>тон</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>servo</source>
-        <translation type="unfinished">сервопривод</translation>
+        <translation>сервопривод</translation>
     </message>
 </context>
 <context>
@@ -957,17 +957,17 @@
     <message>
         <location filename="../execution_context.cpp" line="+284"/>
         <source>%1 is on %2</source>
-        <translation type="unfinished">%1 на %2</translation>
+        <translation>%1 на %2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 is on the supply</source>
-        <translation type="unfinished">%1 на питании</translation>
+        <translation>%1 на питании</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 is on the ground</source>
-        <translation type="unfinished">%1 на земле</translation>
+        <translation>%1 на земле</translation>
     </message>
 </context>
 <context>
@@ -1008,47 +1008,47 @@
     <message>
         <location filename="../calibration.cpp" line="+205"/>
         <source>choose what to find</source>
-        <translation type="unfinished">выберите, что находить</translation>
+        <translation>выберите, что находить</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 has no value</source>
-        <translation type="unfinished">%1 не имеет значения</translation>
+        <translation>%1 не имеет значения</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>the points needed: %1, ready: %2</source>
-        <translation type="unfinished">нужно точек: %1, готово: %2</translation>
+        <translation>нужно точек: %1, готово: %2</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>the points do not tell %1</source>
-        <translation type="unfinished">по этим точкам нельзя определить %1</translation>
+        <translation>по этим точкам нельзя определить %1</translation>
     </message>
     <message>
         <location line="+61"/>
         <source>no uncertainty: the points have no scatter around the law</source>
-        <translation type="unfinished">погрешности нет: точки не отклоняются от закона</translation>
+        <translation>погрешности нет: точки не отклоняются от закона</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>not checked: untick a point to check the law by it</source>
-        <translation type="unfinished">не проверено: снимите отметку с точки, чтобы проверить по ней закон</translation>
+        <translation>не проверено: снимите отметку с точки, чтобы проверить по ней закон</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the uncertainty is without the error of the reference instrument</source>
-        <translation type="unfinished">погрешность не включает погрешность эталонного прибора</translation>
+        <translation>погрешность не включает погрешность эталонного прибора</translation>
     </message>
     <message>
         <location line="+82"/>
         <source>its format is not %1</source>
-        <translation type="unfinished">его формат не %1</translation>
+        <translation>его формат не %1</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>it has no law or no result</source>
-        <translation type="unfinished">в нём нет закона или результата</translation>
+        <translation>в нём нет закона или результата</translation>
     </message>
 </context>
 <context>
@@ -1056,148 +1056,148 @@
     <message>
         <location filename="../dialogs/calibration_dialog.cpp" line="+80"/>
         <source>Calibration</source>
-        <translation type="unfinished">Калибровка</translation>
+        <translation>Калибровка</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Calibration of %1</source>
-        <translation type="unfinished">Калибровка %1</translation>
+        <translation>Калибровка %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Law</source>
-        <translation type="unfinished">&amp;Закон</translation>
+        <translation>&amp;Закон</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Find</source>
-        <translation type="unfinished">Найти</translation>
+        <translation>Найти</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Record</source>
-        <translation type="unfinished">З&amp;апись</translation>
+        <translation>З&amp;апись</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Shown</source>
-        <translation type="unfinished">&amp;Показана</translation>
+        <translation>&amp;Показана</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>No record has the columns of the law</source>
-        <translation type="unfinished">Ни в одной записи нет столбцов закона</translation>
+        <translation>Ни в одной записи нет столбцов закона</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The points with a reference are drawn here</source>
-        <translation type="unfinished">Здесь рисуются точки с показаниями эталона</translation>
+        <translation>Здесь рисуются точки с показаниями эталона</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&amp;Add Point</source>
-        <translation type="unfinished">&amp;Добавить точку</translation>
+        <translation>&amp;Добавить точку</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Remo&amp;ve Point</source>
-        <translation type="unfinished">&amp;Удалить точку</translation>
+        <translation>&amp;Удалить точку</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Ro&amp;ws</source>
-        <translation type="unfinished">&amp;Строки</translation>
+        <translation>&amp;Строки</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Drag over the plot of the record while the input is steady</source>
-        <translation type="unfinished">Проведите по графику записи там, где вход постоянен</translation>
+        <translation>Проведите по графику записи там, где вход постоянен</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Quantity</source>
-        <translation type="unfinished">Величина</translation>
+        <translation>Величина</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Now</source>
-        <translation type="unfinished">Сейчас</translation>
+        <translation>Сейчас</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Found</source>
-        <translation type="unfinished">Найдено</translation>
+        <translation>Найдено</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply</source>
-        <translation type="unfinished">Применить</translation>
+        <translation>Применить</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>no law can be used: the list of the laws tells why</source>
-        <translation type="unfinished">ни один закон не подходит: причины — в списке законов</translation>
+        <translation>ни один закон не подходит: причины — в списке законов</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the ontology has no law</source>
-        <translation type="unfinished">в онтологии нет законов</translation>
+        <translation>в онтологии нет законов</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the ontology has no law that finds %1</source>
-        <translation type="unfinished">в онтологии нет закона, по которому находится %1</translation>
+        <translation>в онтологии нет закона, по которому находится %1</translation>
     </message>
     <message>
         <location line="+113"/>
         <location line="+102"/>
         <source>(table %1)</source>
-        <translation type="unfinished">(таблица %1)</translation>
+        <translation>(таблица %1)</translation>
     </message>
     <message>
         <location line="-25"/>
         <source>drag over the plot to select steady rows</source>
-        <translation type="unfinished">проведите по графику, чтобы выбрать строки с постоянным входом</translation>
+        <translation>проведите по графику, чтобы выбрать строки с постоянным входом</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Record</source>
-        <translation type="unfinished">Запись</translation>
+        <translation>Запись</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Rows</source>
-        <translation type="unfinished">Строки</translation>
+        <translation>Строки</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Deviation</source>
-        <translation type="unfinished">Отклонение</translation>
+        <translation>Отклонение</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>%1 rows, deviation %2</source>
-        <translation type="unfinished">строк: %1, отклонение %2</translation>
+        <translation>строк: %1, отклонение %2</translation>
     </message>
     <message>
         <location line="+59"/>
         <source>not a number: %1</source>
-        <translation type="unfinished">не число: %1</translation>
+        <translation>не число: %1</translation>
     </message>
     <message>
         <location line="+86"/>
         <source>the law</source>
-        <translation type="unfinished">закон</translation>
+        <translation>закон</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the points</source>
-        <translation type="unfinished">точки</translation>
+        <translation>точки</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the checks</source>
-        <translation type="unfinished">проверки</translation>
+        <translation>проверки</translation>
     </message>
 </context>
 <context>
@@ -1206,67 +1206,67 @@
         <location filename="../calibration.cpp" line="+53"/>
         <location line="+6"/>
         <source>%1 is no quantity</source>
-        <translation type="unfinished">%1 не описана как величина</translation>
+        <translation>%1 не описана как величина</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 is on both sides</source>
-        <translation type="unfinished">%1 есть в обеих частях</translation>
+        <translation>%1 есть в обеих частях</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>no record has a column of %1</source>
-        <translation type="unfinished">ни в одной записи нет столбца %1</translation>
+        <translation>ни в одной записи нет столбца %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 is computed by the programs: it has no value</source>
-        <translation type="unfinished">%1 вычисляют программы: у неё нет значения</translation>
+        <translation>%1 вычисляют программы: у неё нет значения</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 has no value</source>
-        <translation type="unfinished">%1 не имеет значения</translation>
+        <translation>%1 не имеет значения</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>the unit of %1 is unknown</source>
-        <translation type="unfinished">единица величины %1 неизвестна</translation>
+        <translation>единица величины %1 неизвестна</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the law has no observed quantity</source>
-        <translation type="unfinished">в законе нет наблюдаемой величины</translation>
+        <translation>в законе нет наблюдаемой величины</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the law has no measured quantity to find</source>
-        <translation type="unfinished">в законе нет измеряемой величины, которую можно найти</translation>
+        <translation>в законе нет измеряемой величины, которую можно найти</translation>
     </message>
     <message>
         <location line="+76"/>
         <source>no record %1</source>
-        <translation type="unfinished">нет записи %1</translation>
+        <translation>нет записи %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1: the rows are 1-%2</source>
-        <translation type="unfinished">%1: строки 1-%2</translation>
+        <translation>%1: строки 1-%2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: no table %2</source>
-        <translation type="unfinished">%1: нет таблицы %2</translation>
+        <translation>%1: нет таблицы %2</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>%1 has no column of %2</source>
-        <translation type="unfinished">в %1 нет столбца %2</translation>
+        <translation>в %1 нет столбца %2</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>the rows have no values of %1</source>
-        <translation type="unfinished">в строках нет значений %1</translation>
+        <translation>в строках нет значений %1</translation>
     </message>
 </context>
 <context>
@@ -1289,8 +1289,7 @@
     <message>
         <location line="+1"/>
         <source>Fill as you type at %1 characters is off: click to switch it on</source>
-        <translation>Перенос при достижении строки в %1 символов выключен: кликните
-, чтобы включить</translation>
+        <translation>Перенос при достижении строки в %1 символов выключен: кликните, чтобы включить</translation>
     </message>
     <message>
         <location line="+242"/>
@@ -1363,42 +1362,42 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../dialogs/create_architecture_dialog.cpp" line="+50"/>
         <source>Create Architecture</source>
-        <translation type="unfinished">Создать архитектуру</translation>
+        <translation>Создать архитектуру</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Program:</source>
-        <translation type="unfinished">Программа:</translation>
+        <translation>Программа:</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>File:</source>
-        <translation type="unfinished">Файл:</translation>
+        <translation>Файл:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Link it in %1 as &quot;%2&quot;</source>
-        <translation type="unfinished">Добавить ссылку в %1 с ролью «%2»</translation>
+        <translation>Добавить ссылку в %1 с ролью «%2»</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Create</source>
-        <translation type="unfinished">Создать</translation>
+        <translation>Создать</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>The program is in no project</source>
-        <translation type="unfinished">Программа не входит в проект</translation>
+        <translation>Программа не входит в проект</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The file is not in the folder of the project</source>
-        <translation type="unfinished">Файл находится вне папки проекта</translation>
+        <translation>Файл находится вне папки проекта</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>CyberiadaML graph (*.graphml)</source>
-        <translation type="unfinished">Граф CyberiadaML (*.graphml)</translation>
+        <translation>Граф CyberiadaML (*.graphml)</translation>
     </message>
 </context>
 <context>
@@ -1406,12 +1405,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../record_store.cpp" line="+102"/>
         <source>cannot make the folder %1</source>
-        <translation type="unfinished">не удалось создать папку %1</translation>
+        <translation>не удалось создать папку %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>the file %1 exists</source>
-        <translation type="unfinished">файл %1 уже есть</translation>
+        <translation>файл %1 уже есть</translation>
     </message>
 </context>
 <context>
@@ -1432,7 +1431,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+105"/>
         <source>the implicit view is written by Create Architecture</source>
-        <translation type="unfinished">неявная архитектура записывается командой «Создать архитектуру»</translation>
+        <translation>неявная архитектура записывается командой «Создать архитектуру»</translation>
     </message>
     <message>
         <location line="+46"/>
@@ -1537,12 +1536,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+4"/>
         <source>Expand</source>
-        <translation type="unfinished">Развернуть</translation>
+        <translation>Развернуть</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Collapse</source>
-        <translation type="unfinished">Свернуть</translation>
+        <translation>Свернуть</translation>
     </message>
 </context>
 <context>
@@ -1689,32 +1688,32 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+181"/>
         <source>a table of data is opened by Document &gt; Open as Table</source>
-        <translation type="unfinished">таблицу данных открывает команда Документ &gt; Открыть как таблицу</translation>
+        <translation>таблицу данных открывает команда Документ &gt; Открыть как таблицу</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>a table of data has no other mode</source>
-        <translation type="unfinished">у таблицы данных нет других режимов</translation>
+        <translation>у таблицы данных нет других режимов</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>a record is opened by its file</source>
-        <translation type="unfinished">запись открывается своим файлом</translation>
+        <translation>запись открывается своим файлом</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>a record has no other mode</source>
-        <translation type="unfinished">у записи нет других режимов</translation>
+        <translation>у записи нет других режимов</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>the records are opened by Project &gt; Records</source>
-        <translation type="unfinished">записи открываются командой Проект &gt; Записи</translation>
+        <translation>записи открываются командой Проект &gt; Записи</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the records have no other mode</source>
-        <translation type="unfinished">у вкладки записей нет другого режима</translation>
+        <translation>у вкладки записей нет другого режима</translation>
     </message>
     <message>
         <location line="+1062"/>
@@ -2576,42 +2575,42 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="-2466"/>
         <source>Fix</source>
-        <translation type="unfinished">Исправление</translation>
+        <translation>Исправление</translation>
     </message>
     <message>
         <location line="-142"/>
         <source>Expand to Show</source>
-        <translation type="unfinished">Развернуть и показать</translation>
+        <translation>Развернуть и показать</translation>
     </message>
     <message>
         <location line="+168"/>
         <source>Open the Circuit</source>
-        <translation type="unfinished">Открыть принципиальную схему</translation>
+        <translation>Открыть принципиальную схему</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open the Block Diagram</source>
-        <translation type="unfinished">Открыть структурную схему</translation>
+        <translation>Открыть структурную схему</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Sync Schemes...</source>
-        <translation type="unfinished">Синхронизировать схемы...</translation>
+        <translation>Синхронизировать схемы...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Create Circuit...</source>
-        <translation type="unfinished">Создать принципиальную схему...</translation>
+        <translation>Создать принципиальную схему...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Create Block Diagram...</source>
-        <translation type="unfinished">Создать структурную схему...</translation>
+        <translation>Создать структурную схему...</translation>
     </message>
     <message>
         <location line="+120"/>
         <source>The data gives these lines, they stay: %1</source>
-        <translation type="unfinished">Эти строки задаёт описание данных, они остаются: %1</translation>
+        <translation>Эти строки задаёт описание данных, они остаются: %1</translation>
     </message>
     <message>
         <location line="+2317"/>
@@ -2770,7 +2769,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../smeditor_window_check.cpp" line="-13"/>
         <source>The data description has no findings.</source>
-        <translation type="unfinished">В описании данных замечаний нет.</translation>
+        <translation>В описании данных замечаний нет.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -2785,23 +2784,23 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+8"/>
         <source>The architecture has no findings.</source>
-        <translation type="unfinished">У архитектуры замечаний нет.</translation>
+        <translation>У архитектуры замечаний нет.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The program has no findings.</source>
-        <translation type="unfinished">У программы замечаний нет.</translation>
+        <translation>У программы замечаний нет.</translation>
     </message>
     <message>
         <location line="+8"/>
         <location filename="../smeditor_window_project.cpp" line="+25"/>
         <source>Check Project</source>
-        <translation type="unfinished">Проверить проект</translation>
+        <translation>Проверить проект</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>The project has no findings.</source>
-        <translation type="unfinished">У проекта замечаний нет.</translation>
+        <translation>У проекта замечаний нет.</translation>
     </message>
     <message>
         <location filename="../smeditor_window.cpp" line="+153"/>
@@ -2955,7 +2954,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+19"/>
         <source>The editor does not support: %1</source>
-        <translation type="unfinished">Редактор не поддерживает: %1</translation>
+        <translation>Редактор не поддерживает: %1</translation>
     </message>
     <message>
         <location line="+16"/>
@@ -3051,7 +3050,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+323"/>
         <source>delete</source>
-        <translation type="unfinished">удаление</translation>
+        <translation>удаление</translation>
     </message>
     <message>
         <location line="+175"/>
@@ -3244,91 +3243,91 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+2"/>
         <source>New architecture</source>
-        <translation type="unfinished">Новая архитектура</translation>
+        <translation>Новая архитектура</translation>
     </message>
     <message>
         <location line="+98"/>
         <source>the active tab is no saved architecture</source>
-        <translation type="unfinished">на активной вкладке нет сохраненной архитектуры</translation>
+        <translation>на активной вкладке нет сохраненной архитектуры</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+137"/>
         <source>no circuit implements this block diagram</source>
-        <translation type="unfinished">эту структурную схему не реализует ни одна принципиальная схема</translation>
+        <translation>эту структурную схему не реализует ни одна принципиальная схема</translation>
     </message>
     <message>
         <location line="-137"/>
         <source>the circuit implements no block diagram</source>
-        <translation type="unfinished">принципиальная схема не реализует структурную</translation>
+        <translation>принципиальная схема не реализует структурную</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>the active tab is no architecture</source>
-        <translation type="unfinished">на активной вкладке нет архитектуры</translation>
+        <translation>на активной вкладке нет архитектуры</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+73"/>
         <source>Save the architecture first: the new file names it.</source>
-        <translation type="unfinished">Сначала сохраните архитектуру: по ее имени называется новый файл.</translation>
+        <translation>Сначала сохраните архитектуру: по ее имени называется новый файл.</translation>
     </message>
     <message>
         <location line="-65"/>
         <source>a circuit is made of a block diagram</source>
-        <translation type="unfinished">принципиальная схема создается по структурной</translation>
+        <translation>принципиальная схема создается по структурной</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>a circuit implements the block diagram already</source>
-        <translation type="unfinished">структурную схему уже реализует принципиальная</translation>
+        <translation>структурную схему уже реализует принципиальная</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>a block diagram is made of a circuit</source>
-        <translation type="unfinished">структурная схема создается по принципиальной</translation>
+        <translation>структурная схема создается по принципиальной</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the circuit is read-only: it gets implements/</source>
-        <translation type="unfinished">принципиальная схема только для чтения, а в нее записывается implements/</translation>
+        <translation>принципиальная схема только для чтения, а в нее записывается блок implements/</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the circuit implements a block diagram already</source>
-        <translation type="unfinished">принципиальная схема уже реализует структурную</translation>
+        <translation>принципиальная схема уже реализует структурную</translation>
     </message>
     <message>
         <location line="+39"/>
         <location line="+4"/>
         <location line="+5"/>
         <source>Sync Schemes</source>
-        <translation type="unfinished">Синхронизировать схемы</translation>
+        <translation>Синхронизировать схемы</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>The block diagram and the circuit agree.</source>
-        <translation type="unfinished">Структурная и принципиальная схемы согласованы.</translation>
+        <translation>Структурная и принципиальная схемы согласованы.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Create Circuit</source>
-        <translation type="unfinished">Создать принципиальную схему</translation>
+        <translation>Создать принципиальную схему</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Create Block Diagram</source>
-        <translation type="unfinished">Создать структурную схему</translation>
+        <translation>Создать структурную схему</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Block diagram:</source>
-        <translation type="unfinished">Структурная схема:</translation>
+        <translation>Структурная схема:</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Circuit:</source>
-        <translation type="unfinished">Принципиальная схема:</translation>
+        <translation>Принципиальная схема:</translation>
     </message>
     <message>
         <location line="+158"/>
@@ -3350,17 +3349,17 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+0"/>
         <location line="+7"/>
         <source>New Timer</source>
-        <translation type="unfinished">Новый таймер</translation>
+        <translation>Новый таймер</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>the platform %1 has no port for the pin %2</source>
-        <translation type="unfinished">у платформы %1 нет порта для вывода %2</translation>
+        <translation>у платформы %1 нет порта для вывода %2</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>The pin is of %1 too: a program may use both.</source>
-        <translation type="unfinished">Вывод занят и %1: программа может использовать оба.</translation>
+        <translation>Вывод занят и %1: программа может использовать оба.</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -3375,28 +3374,28 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+65"/>
         <source>no board</source>
-        <translation type="unfinished">без платы</translation>
+        <translation>без платы</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>No platforms are described: switch on or install a plugin that brings them, such as HSM to C.</source>
-        <translation type="unfinished">Платформы не описаны: включите или установите плагин, который их добавляет, например HSM to C.</translation>
+        <translation>Платформы не описаны: включите или установите плагин, который их добавляет, например HSM to C.</translation>
     </message>
     <message>
         <location line="+65"/>
         <location line="+16"/>
         <source>Renamed Ports</source>
-        <translation type="unfinished">Переименованные порты</translation>
+        <translation>Переименованные порты</translation>
     </message>
     <message>
         <location line="-15"/>
         <source>The ports of %1 have other names now: %2. Rename them in %3 too?</source>
-        <translation type="unfinished">Порты %1 переименованы: %2. Переименовать их и в %3?</translation>
+        <translation>Порты %1 переименованы: %2. Переименовать их и в %3?</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>The ports are not renamed:</source>
-        <translation type="unfinished">Порты не переименованы:</translation>
+        <translation>Порты не переименованы:</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -3417,17 +3416,17 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+15"/>
         <source>Block diagram</source>
-        <translation type="unfinished">Структурная схема</translation>
+        <translation>Структурная схема</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Circuit</source>
-        <translation type="unfinished">Принципиальная схема</translation>
+        <translation>Принципиальная схема</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Scheme:</source>
-        <translation type="unfinished">Схема:</translation>
+        <translation>Схема:</translation>
     </message>
     <message>
         <location line="-154"/>
@@ -3460,7 +3459,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+2"/>
         <source>New project</source>
-        <translation type="unfinished">Новый проект</translation>
+        <translation>Новый проект</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -3482,7 +3481,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+3"/>
         <location filename="../smeditor_window_record.cpp" line="-37"/>
         <source>Records</source>
-        <translation type="unfinished">Записи</translation>
+        <translation>Записи</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -3492,32 +3491,32 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+4"/>
         <source>Create Architecture...</source>
-        <translation type="unfinished">Создать архитектуру...</translation>
+        <translation>Создать архитектуру...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Update Data...</source>
-        <translation type="unfinished">Обновить данные...</translation>
+        <translation>Обновить данные...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Update the data from the ontology</source>
-        <translation type="unfinished">Обновить данные по онтологии</translation>
+        <translation>Обновить данные по онтологии</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Sync Configuration...</source>
-        <translation type="unfinished">Синхронизировать конфигурацию...</translation>
+        <translation>Синхронизировать конфигурацию...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Sync the programs with the architecture and the data</source>
-        <translation type="unfinished">Синхронизировать программы с архитектурой и данными</translation>
+        <translation>Синхронизировать программы с архитектурой и данными</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Record Measurements...</source>
-        <translation type="unfinished">Записать измерения...</translation>
+        <translation>Записать измерения...</translation>
     </message>
     <message>
         <location line="+74"/>
@@ -3550,47 +3549,47 @@ Ctrl+клик мыши — открыть</translation>
         <location filename="../smeditor_window_implicit.cpp" line="-134"/>
         <location line="+73"/>
         <source>the program has no platform with a board</source>
-        <translation type="unfinished">у программы нет платформы с платой</translation>
+        <translation>у программы нет платформы с платой</translation>
     </message>
     <message>
         <location line="-19"/>
         <location line="+9"/>
         <location line="+2"/>
         <source>Create Architecture</source>
-        <translation type="unfinished">Создать архитектуру</translation>
+        <translation>Создать архитектуру</translation>
     </message>
     <message>
         <location line="-10"/>
         <location line="+22"/>
         <source>Save the program first: its architecture names the file.</source>
-        <translation type="unfinished">Сначала сохраните программу: архитектура ссылается на ее файл.</translation>
+        <translation>Сначала сохраните программу: архитектура ссылается на ее файл.</translation>
     </message>
     <message>
         <location filename="../smeditor_window_arch.cpp" line="-525"/>
         <location filename="../smeditor_window_implicit.cpp" line="+14"/>
         <source>cannot write %1: %2</source>
-        <translation type="unfinished">не удалось записать %1: %2</translation>
+        <translation>не удалось записать %1: %2</translation>
     </message>
     <message>
         <location line="+9"/>
         <location filename="../smeditor_window_implicit.cpp" line="+6"/>
         <source>The link is not added to %1: %2</source>
-        <translation type="unfinished">Ссылка не добавлена в %1: %2</translation>
+        <translation>Ссылка не добавлена в %1: %2</translation>
     </message>
     <message>
         <location filename="../smeditor_window_implicit.cpp" line="+15"/>
         <source>the file is not in the folder of the project</source>
-        <translation type="unfinished">файл находится вне папки проекта</translation>
+        <translation>файл находится вне папки проекта</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>architecture link</source>
-        <translation type="unfinished">ссылка на архитектуру</translation>
+        <translation>ссылка на архитектуру</translation>
     </message>
     <message>
         <location filename="../smeditor_window_sync.cpp" line="+67"/>
         <source>the program is read-only</source>
-        <translation type="unfinished">программа открыта только для чтения</translation>
+        <translation>программа открыта только для чтения</translation>
     </message>
     <message>
         <location filename="../smeditor_window_arch.cpp" line="-62"/>
@@ -3599,265 +3598,265 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+178"/>
         <source>Cannot open %1:
 %2</source>
-        <translation type="unfinished">Не удалось открыть %1:
+        <translation>Не удалось открыть %1:
 %2
  {1:?} {2?}</translation>
     </message>
     <message>
         <location filename="../smeditor_window_sync.cpp" line="-200"/>
         <source>the architecture is read-only</source>
-        <translation type="unfinished">архитектура открыта только для чтения</translation>
+        <translation>архитектура открыта только для чтения</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>%1 was not changed as shown</source>
-        <translation type="unfinished">%1: показанные изменения внесены не полностью</translation>
+        <translation>%1: показанные изменения внесены не полностью</translation>
     </message>
     <message>
         <location line="+90"/>
         <source>The project has no data description</source>
-        <translation type="unfinished">В проекте нет описания данных</translation>
+        <translation>В проекте нет описания данных</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The data has no row of %1</source>
-        <translation type="unfinished">В описании данных нет строки %1</translation>
+        <translation>В описании данных нет строки %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The program cannot be changed</source>
-        <translation type="unfinished">Программу нельзя изменить</translation>
+        <translation>Программу нельзя изменить</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The program has the constants of the data</source>
-        <translation type="unfinished">В программе уже есть константы описания данных</translation>
+        <translation>В программе уже есть константы описания данных</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>The finding has no fix</source>
-        <translation type="unfinished">У замечания нет исправления</translation>
+        <translation>У замечания нет исправления</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Declare %1</source>
-        <translation type="unfinished">Объявить %1</translation>
+        <translation>Объявить %1</translation>
     </message>
     <message>
         <location line="+13"/>
         <location line="+7"/>
         <source>Sync Configuration</source>
-        <translation type="unfinished">Синхронизировать конфигурацию</translation>
+        <translation>Синхронизировать конфигурацию</translation>
     </message>
     <message>
         <location line="-6"/>
         <source>The programs agree with the architecture and the data.</source>
-        <translation type="unfinished">Программы соответствуют архитектуре и данным.</translation>
+        <translation>Программы соответствуют архитектуре и данным.</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>%1 cannot be read: the new quantities are not shown</source>
-        <translation type="unfinished">%1 не читается: новые величины не показаны</translation>
+        <translation>%1 не читается: новые величины не показаны</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>the data description is read-only</source>
-        <translation type="unfinished">описание данных только для чтения</translation>
+        <translation>описание данных только для чтения</translation>
     </message>
     <message>
         <location line="+19"/>
         <location line="+21"/>
         <location line="+9"/>
         <source>Update Data</source>
-        <translation type="unfinished">Обновить данные</translation>
+        <translation>Обновить данные</translation>
     </message>
     <message>
         <location line="-29"/>
         <source>%1 was not changed:
 %2</source>
-        <translation type="unfinished">%1 не изменен:
+        <translation>%1 не изменен:
 %2</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>The data agrees with the ontology.</source>
-        <translation type="unfinished">Данные согласованы с онтологией.</translation>
+        <translation>Данные согласованы с онтологией.</translation>
     </message>
     <message>
         <location filename="../smeditor_window_data.cpp" line="-163"/>
         <source>Open as Table</source>
-        <translation type="unfinished">Открыть как таблицу</translation>
+        <translation>Открыть как таблицу</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open as Text</source>
-        <translation type="unfinished">Открыть как текст</translation>
+        <translation>Открыть как текст</translation>
     </message>
     <message>
         <location line="+124"/>
         <location line="+14"/>
         <source>the active tab is no data description</source>
-        <translation type="unfinished">активная вкладка — не описание данных</translation>
+        <translation>активная вкладка — не описание данных</translation>
     </message>
     <message>
         <location filename="../smeditor_window_record.cpp" line="-279"/>
         <source>the program names no platform</source>
-        <translation type="unfinished">в программе не указана платформа</translation>
+        <translation>в программе не указана платформа</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>no plugin brings the platform %1</source>
-        <translation type="unfinished">ни один плагин не содержит платформу %1</translation>
+        <translation>ни один плагин не содержит платформу %1</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>the plugin %1 records no device</source>
-        <translation type="unfinished">плагин %1 не записывает данные устройства</translation>
+        <translation>плагин %1 не записывает данные устройства</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the plugin %1 has no simulator</source>
-        <translation type="unfinished">в плагине %1 нет симулятора</translation>
+        <translation>в плагине %1 нет симулятора</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>the project is not in a git repository</source>
-        <translation type="unfinished">проект не находится в репозитории git</translation>
+        <translation>проект не находится в репозитории git</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>%1 is not saved</source>
-        <translation type="unfinished">%1 не сохранен</translation>
+        <translation>%1 не сохранен</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 was never committed</source>
-        <translation type="unfinished">%1 не закоммичен ни разу</translation>
+        <translation>%1 не закоммичен ни разу</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 changed since the last commit</source>
-        <translation type="unfinished">%1 изменен после последнего коммита</translation>
+        <translation>%1 изменен после последнего коммита</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>another recording goes on</source>
-        <translation type="unfinished">уже идет другая запись</translation>
+        <translation>уже идет другая запись</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>a recording needs a project</source>
-        <translation type="unfinished">для записи нужен проект</translation>
+        <translation>для записи нужен проект</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>the project has no store this editor can write</source>
-        <translation type="unfinished">в проекте нет хранилища, в которое редактор может писать</translation>
+        <translation>в проекте нет хранилища, в которое редактор может писать</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the project has no store %1 this editor can write</source>
-        <translation type="unfinished">в проекте нет хранилища %1, в которое редактор может писать</translation>
+        <translation>в проекте нет хранилища %1, в которое редактор может писать</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>no such file %1</source>
-        <translation type="unfinished">нет файла %1</translation>
+        <translation>нет файла %1</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>cannot read %1: %2</source>
-        <translation type="unfinished">не удалось прочитать %1: %2</translation>
+        <translation>не удалось прочитать %1: %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 is a record already</source>
-        <translation type="unfinished">%1 уже является записью</translation>
+        <translation>%1 уже является записью</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>git knows no revision %1</source>
-        <translation type="unfinished">в git нет ревизии %1</translation>
+        <translation>в git нет ревизии %1</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>the records are of a project</source>
-        <translation type="unfinished">записи есть только у проекта</translation>
+        <translation>записи есть только у проекта</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>Export the plot</source>
-        <translation type="unfinished">Экспорт графика</translation>
+        <translation>Экспорт графика</translation>
     </message>
     <message>
         <location line="+32"/>
         <location line="+19"/>
         <location line="+15"/>
         <source>Record Measurements</source>
-        <translation type="unfinished">Запись измерений</translation>
+        <translation>Запись измерений</translation>
     </message>
     <message>
         <location line="-15"/>
         <source>The project has no program.</source>
-        <translation type="unfinished">В проекте нет программы.</translation>
+        <translation>В проекте нет программы.</translation>
     </message>
     <message>
         <location filename="../smeditor_window_interface.cpp" line="-140"/>
         <source>Interface</source>
-        <translation type="unfinished">Интерфейс</translation>
+        <translation>Интерфейс</translation>
     </message>
     <message>
         <location line="+91"/>
         <source>a method is inserted into a text that is being edited</source>
-        <translation type="unfinished">метод вставляется в редактируемый текст</translation>
+        <translation>метод вставляется в редактируемый текст</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>no program uses %1</source>
-        <translation type="unfinished">ни одна программа не использует %1</translation>
+        <translation>ни одна программа не использует %1</translation>
     </message>
     <message>
         <location line="+71"/>
         <source>%1 is not in use</source>
-        <translation type="unfinished">%1 не используется</translation>
+        <translation>%1 не используется</translation>
     </message>
     <message>
         <location filename="../smeditor_window_calibration.cpp" line="+45"/>
         <source>a calibration needs a project</source>
-        <translation type="unfinished">для калибровки нужен проект</translation>
+        <translation>для калибровки нужен проект</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>the project has no data description</source>
-        <translation type="unfinished">в проекте нет описания данных</translation>
+        <translation>в проекте нет описания данных</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>the calibration found nothing to apply</source>
-        <translation type="unfinished">калибровка не нашла того, что можно применить</translation>
+        <translation>калибровка не нашла того, что можно применить</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>%1 cannot be changed</source>
-        <translation type="unfinished">%1 нельзя изменить</translation>
+        <translation>%1 нельзя изменить</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Cannot write %1:
 %2</source>
-        <translation type="unfinished">Не удалось записать %1:
+        <translation>Не удалось записать %1:
 %2</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Calibrate</source>
-        <translation type="unfinished">Калибровка</translation>
+        <translation>Калибровка</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+7"/>
         <source>Calibration</source>
-        <translation type="unfinished">Калибровка</translation>
+        <translation>Калибровка</translation>
     </message>
     <message>
         <location filename="../smeditor_window_assistant.cpp" line="-306"/>
@@ -3868,232 +3867,232 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+79"/>
         <location line="+21"/>
         <source>Assistant</source>
-        <translation type="unfinished">Ассистент</translation>
+        <translation>Ассистент</translation>
     </message>
     <message>
         <location line="-1129"/>
         <source>Open this address in the browser?
 %1</source>
-        <translation type="unfinished">Открыть этот адрес в браузере?
+        <translation>Открыть этот адрес в браузере?
 %1</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&amp;Assistant</source>
-        <translation type="unfinished">&amp;Ассистент</translation>
+        <translation>&amp;Ассистент</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Show Assistant</source>
-        <translation type="unfinished">Показать ассистента</translation>
+        <translation>Показать ассистента</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>New Dialog</source>
-        <translation type="unfinished">Новый диалог</translation>
+        <translation>Новый диалог</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>About This Document</source>
-        <translation type="unfinished">Об этом документе</translation>
+        <translation>Об этом документе</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>About the Selection</source>
-        <translation type="unfinished">О выделенном</translation>
+        <translation>О выделенном</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>About the Project</source>
-        <translation type="unfinished">О проекте</translation>
+        <translation>О проекте</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>With Files...</source>
-        <translation type="unfinished">С файлами...</translation>
+        <translation>С файлами...</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Ask about the Selection</source>
-        <translation type="unfinished">Спросить о выделенном</translation>
+        <translation>Спросить о выделенном</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Explain the Finding</source>
-        <translation type="unfinished">Объяснить замечание</translation>
+        <translation>Объяснить замечание</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Show Server Log</source>
-        <translation type="unfinished">Показать журнал сервера</translation>
+        <translation>Показать журнал сервера</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Models...</source>
-        <translation type="unfinished">Модели...</translation>
+        <translation>Модели...</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>This Document</source>
-        <translation type="unfinished">Этот документ</translation>
+        <translation>Этот документ</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The Selection</source>
-        <translation type="unfinished">Выделенное</translation>
+        <translation>Выделенное</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Files...</source>
-        <translation type="unfinished">Файлы...</translation>
+        <translation>Файлы...</translation>
     </message>
     <message>
         <location line="+85"/>
         <source>this tab is neither a diagram nor a text</source>
-        <translation type="unfinished">эта вкладка — не диаграмма и не текст</translation>
+        <translation>эта вкладка — не диаграмма и не текст</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>nothing is selected in the diagram</source>
-        <translation type="unfinished">на диаграмме ничего не выделено</translation>
+        <translation>на диаграмме ничего не выделено</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>selection in %1</source>
-        <translation type="unfinished">выделенное в %1</translation>
+        <translation>выделенное в %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>nothing is selected in the text</source>
-        <translation type="unfinished">в тексте ничего не выделено</translation>
+        <translation>в тексте ничего не выделено</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>lines %1-%2 of %3</source>
-        <translation type="unfinished">строки %1-%2 из %3</translation>
+        <translation>строки %1-%2 из %3</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Add to the Dialog</source>
-        <translation type="unfinished">Добавить в диалог</translation>
+        <translation>Добавить в диалог</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Diagrams, texts and pictures (%1)</source>
-        <translation type="unfinished">Диаграммы, тексты и картинки (%1)</translation>
+        <translation>Диаграммы, тексты и картинки (%1)</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+367"/>
         <location line="+21"/>
         <source>the last message is not answered yet</source>
-        <translation type="unfinished">на последнее сообщение ещё нет ответа</translation>
+        <translation>на последнее сообщение ещё нет ответа</translation>
     </message>
     <message>
         <location line="-354"/>
         <source>%1 is not in the dialog</source>
-        <translation type="unfinished">%1 нет в диалоге</translation>
+        <translation>%1 нет в диалоге</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>the tab of %1 is closed</source>
-        <translation type="unfinished">вкладка %1 закрыта</translation>
+        <translation>вкладка %1 закрыта</translation>
     </message>
     <message>
         <location line="+297"/>
         <location line="+43"/>
         <source>the active document is in no project</source>
-        <translation type="unfinished">активный документ не входит в проект</translation>
+        <translation>активный документ не входит в проект</translation>
     </message>
     <message>
         <location line="-27"/>
         <source>the documents of the dialog are in no project</source>
-        <translation type="unfinished">документы диалога не входят в проект</translation>
+        <translation>документы диалога не входят в проект</translation>
     </message>
     <message>
         <location line="+245"/>
         <source>there is no run to start</source>
-        <translation type="unfinished">нет запуска, который можно начать</translation>
+        <translation>нет запуска, который можно начать</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>the document has a proposed edit: apply or reject it first</source>
-        <translation type="unfinished">у документа есть предложенная правка: сначала примените или отклоните её</translation>
+        <translation>у документа есть предложенная правка: сначала примените или отклоните её</translation>
     </message>
     <message>
         <location line="+83"/>
         <source>proposal</source>
-        <translation type="unfinished">предложение</translation>
+        <translation>предложение</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>The dialog will be sent to %1, the model %2.</source>
-        <translation type="unfinished">Диалог будет отправлен на %1, модель %2.</translation>
+        <translation>Диалог будет отправлен на %1, модель %2.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>With the documents: %1.</source>
-        <translation type="unfinished">С документами: %1.</translation>
+        <translation>С документами: %1.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>You are asked once for this project and this model. Every request is seen in the dialog.</source>
-        <translation type="unfinished">Вопрос задаётся один раз для этого проекта и этой модели. Каждый запрос виден в диалоге.</translation>
+        <translation>Вопрос задаётся один раз для этого проекта и этой модели. Каждый запрос виден в диалоге.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Send</source>
-        <translation type="unfinished">Отправить</translation>
+        <translation>Отправить</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>request</source>
-        <translation type="unfinished">запрос</translation>
+        <translation>запрос</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Nothing was sent in this dialog since it was opened. The server log is not kept.</source>
-        <translation type="unfinished">С открытия этого диалога ничего не отправлялось. Журнал сервера не хранится.</translation>
+        <translation>С открытия этого диалога ничего не отправлялось. Журнал сервера не хранится.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>server log</source>
-        <translation type="unfinished">журнал сервера</translation>
+        <translation>журнал сервера</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>The dialog is not kept: %1 cannot be written</source>
-        <translation type="unfinished">Диалог не сохранен: %1 не записывается</translation>
+        <translation>Диалог не сохранен: %1 не записывается</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>This dialog was kept by another user.</source>
-        <translation type="unfinished">Этот диалог сохранил другой пользователь.</translation>
+        <translation>Этот диалог сохранил другой пользователь.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Left out, as they are not in its folder: %1.</source>
-        <translation type="unfinished">Исключены, так как они не в его папке: %1.</translation>
+        <translation>Исключены, так как они не в его папке: %1.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>The dialog cannot be read</source>
-        <translation type="unfinished">Не удаётся прочитать диалог</translation>
+        <translation>Не удаётся прочитать диалог</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Choose a finding in the Diagnostics first</source>
-        <translation type="unfinished">Сначала выберите замечание в диагностике</translation>
+        <translation>Сначала выберите замечание в диагностике</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>finding</source>
-        <translation type="unfinished">замечание</translation>
+        <translation>замечание</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Explain this finding and how to fix it.</source>
-        <translation type="unfinished">Объясни это замечание и как его исправить.</translation>
+        <translation>Объясни это замечание и как его исправить.</translation>
     </message>
 </context>
 <context>
@@ -4192,13 +4191,13 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+230"/>
         <source>collapse</source>
-        <translation type="unfinished">сворачивание</translation>
+        <translation>сворачивание</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+19"/>
         <source>expand</source>
-        <translation type="unfinished">разворачивание</translation>
+        <translation>разворачивание</translation>
     </message>
     <message>
         <location line="+375"/>
@@ -4505,7 +4504,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+1"/>
         <source>Collapsed</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Свёрнуто</translation>
+        <translation>Свёрнуто</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -4873,23 +4872,23 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+483"/>
         <source>Scheme</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Тип схемы</translation>
+        <translation>Тип схемы</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>block diagram</source>
-        <translation type="unfinished">структурная схема</translation>
+        <translation>структурная схема</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>circuit</source>
-        <translation type="unfinished">принципиальная схема</translation>
+        <translation>принципиальная схема</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Implements</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Реализует</translation>
+        <translation>Реализует</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -4906,23 +4905,23 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+290"/>
         <source>event</source>
-        <translation type="unfinished">событие</translation>
+        <translation>событие</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>method</source>
-        <translation type="unfinished">метод</translation>
+        <translation>метод</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>method, returns %1</source>
-        <translation type="unfinished">метод, возвращает %1</translation>
+        <translation>метод, возвращает %1</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Execution Context</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Контекст исполнения</translation>
+        <translation>Контекст исполнения</translation>
     </message>
     <message>
         <source>module, any event</source>
@@ -4932,17 +4931,17 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+3"/>
         <location line="+213"/>
         <source>module</source>
-        <translation type="unfinished">модуль</translation>
+        <translation>модуль</translation>
     </message>
     <message>
         <location line="-213"/>
         <source>module, events typed in</source>
-        <translation type="unfinished">модуль, вводимые события</translation>
+        <translation>модуль, вводимые события</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>state machine</source>
-        <translation type="unfinished">машина состояний</translation>
+        <translation>машина состояний</translation>
     </message>
     <message>
         <location line="+149"/>
@@ -5032,26 +5031,26 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+154"/>
         <source>In the Programs</source>
         <comment>Property name</comment>
-        <translation type="unfinished">В программах</translation>
+        <translation>В программах</translation>
     </message>
     <message>
         <location line="-219"/>
         <source>Timer</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Таймер</translation>
+        <translation>Таймер</translation>
     </message>
     <message>
         <location line="-34"/>
         <location line="+58"/>
         <source>Board</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Плата</translation>
+        <translation>Плата</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Description</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Описание</translation>
+        <translation>Описание</translation>
     </message>
     <message>
         <location line="+199"/>
@@ -5081,7 +5080,7 @@ Ctrl+клик мыши — открыть</translation>
         <location line="-324"/>
         <source>Alias</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Второе имя</translation>
+        <translation>Второе имя</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -5108,64 +5107,64 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+56"/>
         <source>Pin</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Вывод</translation>
+        <translation>Вывод</translation>
     </message>
     <message>
         <location line="-21"/>
         <source>Component</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Компонент</translation>
+        <translation>Компонент</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Port of the Board</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Порт платы</translation>
+        <translation>Порт платы</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Hardware</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Оборудование</translation>
+        <translation>Оборудование</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Use</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Назначение</translation>
+        <translation>Назначение</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Used</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Используется</translation>
+        <translation>Используется</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>yes</source>
-        <translation type="unfinished">да</translation>
+        <translation>да</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>no</source>
-        <translation type="unfinished">нет</translation>
+        <translation>нет</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Every %1</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Каждый %1</translation>
+        <translation>Каждый %1</translation>
     </message>
     <message>
         <location line="+79"/>
         <source>Drawn From</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Взято из</translation>
+        <translation>Взято из</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The block diagram owns the title, the parameters and the settings: Document &gt; Open the Block Diagram to change them</source>
-        <translation type="unfinished">Заголовок, параметры и настройки принадлежат структурной схеме: чтобы изменить их, выберите «Документ &gt; Открыть структурную схему»</translation>
+        <translation>Заголовок, параметры и настройки принадлежат структурной схеме: чтобы изменить их, выберите «Документ &gt; Открыть структурную схему»</translation>
     </message>
     <message>
         <location line="+127"/>
@@ -5195,17 +5194,17 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../data_description.cpp" line="+59"/>
         <source>not a JSON object</source>
-        <translation type="unfinished">не объект JSON</translation>
+        <translation>не объект JSON</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>the tab is read-only</source>
-        <translation type="unfinished">вкладка доступна только для чтения</translation>
+        <translation>вкладка доступна только для чтения</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>the text is not valid JSON</source>
-        <translation type="unfinished">текст не является правильным JSON</translation>
+        <translation>текст не является правильным JSON</translation>
     </message>
 </context>
 <context>
@@ -5213,12 +5212,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../data_document.cpp" line="+157"/>
         <source>The text is not valid JSON, line %1: %2</source>
-        <translation type="unfinished">Текст не является правильным JSON, строка %1: %2</translation>
+        <translation>Текст не является правильным JSON, строка %1: %2</translation>
     </message>
     <message>
         <location line="+101"/>
         <source>Calibrate...</source>
-        <translation type="unfinished">Калибровать...</translation>
+        <translation>Калибровать...</translation>
     </message>
 </context>
 <context>
@@ -5227,146 +5226,146 @@ Ctrl+клик мыши — открыть</translation>
         <location filename="../data_edit.cpp" line="+72"/>
         <location line="+11"/>
         <source>the text is not valid JSON</source>
-        <translation type="unfinished">текст не является правильным JSON</translation>
+        <translation>текст не является правильным JSON</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>&apos;%1&apos; is not a name of letters, digits and _</source>
-        <translation type="unfinished">&apos;%1&apos; — имя должно состоять из букв, цифр и _</translation>
+        <translation>&apos;%1&apos; — имя должно состоять из букв, цифр и подчеркивания</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>no quantity &apos;%1&apos;</source>
-        <translation type="unfinished">нет величины &apos;%1&apos;</translation>
+        <translation>нет величины &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>no code name &apos;%1&apos;</source>
-        <translation type="unfinished">нет имени в коде &apos;%1&apos;</translation>
+        <translation>нет имени в коде &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>the %1 &apos;%2&apos; is not one of: %3</source>
-        <translation type="unfinished">%1 &apos;%2&apos;: допустимы только %3</translation>
+        <translation>%1 &apos;%2&apos;: допустимы только %3</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>&apos;%1&apos; is not a number</source>
-        <translation type="unfinished">&apos;%1&apos; — не число</translation>
+        <translation>&apos;%1&apos; — не число</translation>
     </message>
     <message>
         <location line="+21"/>
         <location line="+14"/>
         <source>the quantity &apos;%1&apos; is there already</source>
-        <translation type="unfinished">величина &apos;%1&apos; уже есть</translation>
+        <translation>величина &apos;%1&apos; уже есть</translation>
     </message>
     <message>
         <location line="+18"/>
         <location line="+79"/>
         <source>a quantity of the kind %1 has no value</source>
-        <translation type="unfinished">у величины вида %1 не бывает значения</translation>
+        <translation>у величины вида %1 не бывает значения</translation>
     </message>
     <message>
         <location line="-72"/>
         <source>only a given quantity takes a parameter of the architecture</source>
-        <translation type="unfinished">параметр архитектуры бывает только у величины given</translation>
+        <translation>параметр архитектуры бывает только у величины given</translation>
     </message>
     <message>
         <location line="+13"/>
         <location line="+61"/>
         <source>a negative uncertainty</source>
-        <translation type="unfinished">погрешность отрицательна</translation>
+        <translation>погрешность отрицательна</translation>
     </message>
     <message>
         <location line="-44"/>
         <source>&apos;%1&apos; is not a range: 0 ... 1023</source>
-        <translation type="unfinished">&apos;%1&apos; — не диапазон вида 0 ... 1023</translation>
+        <translation>&apos;%1&apos; — не диапазон вида 0 ... 1023</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is more than %2</source>
-        <translation type="unfinished">%1 больше, чем %2</translation>
+        <translation>%1 больше, чем %2</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>a quantity has no field &apos;%1&apos;</source>
-        <translation type="unfinished">у величины нет поля &apos;%1&apos;</translation>
+        <translation>у величины нет поля &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>a quantity needs its %1</source>
-        <translation type="unfinished">у величины должно быть поле %1</translation>
+        <translation>у величины должно быть поле %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&apos;%1&apos; is not &lt;element&gt;.&lt;parameter&gt;</source>
-        <translation type="unfinished">&apos;%1&apos; — не &lt;элемент&gt;.&lt;параметр&gt;</translation>
+        <translation>&apos;%1&apos; — не &lt;элемент&gt;.&lt;параметр&gt;</translation>
     </message>
     <message>
         <location line="-105"/>
         <location line="+106"/>
         <location line="+74"/>
         <source>unknown unit &apos;%1&apos;</source>
-        <translation type="unfinished">неизвестная единица &apos;%1&apos;</translation>
+        <translation>неизвестная единица &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="-48"/>
         <location line="+14"/>
         <source>the code name &apos;%1&apos; is there already</source>
-        <translation type="unfinished">имя в коде &apos;%1&apos; уже есть</translation>
+        <translation>имя в коде &apos;%1&apos; уже есть</translation>
     </message>
     <message>
         <location line="-12"/>
         <location line="+41"/>
         <source>a column has no type</source>
-        <translation type="unfinished">у колонки нет типа</translation>
+        <translation>у колонки нет типа</translation>
     </message>
     <message>
         <location line="-16"/>
         <source>a code name has no field &apos;%1&apos;</source>
-        <translation type="unfinished">у имени в коде нет поля &apos;%1&apos;</translation>
+        <translation>у имени в коде нет поля &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>a code name needs its %1</source>
-        <translation type="unfinished">у имени в коде должно быть поле %1</translation>
+        <translation>у имени в коде должно быть поле %1</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>%1 is not a unit of %2 (%3)</source>
-        <translation type="unfinished">единица %1 не подходит величине %2 (%3)</translation>
+        <translation>единица %1 не подходит величине %2 (%3)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>the scale is 0</source>
-        <translation type="unfinished">масштаб равен 0</translation>
+        <translation>масштаб равен 0</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>no store &apos;%1&apos;</source>
-        <translation type="unfinished">нет хранилища &apos;%1&apos;</translation>
+        <translation>нет хранилища &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+16"/>
         <location line="+29"/>
         <source>a store needs its %1</source>
-        <translation type="unfinished">у хранилища должно быть поле %1</translation>
+        <translation>у хранилища должно быть поле %1</translation>
     </message>
     <message>
         <location line="-28"/>
         <location line="+11"/>
         <source>the store &apos;%1&apos; is there already</source>
-        <translation type="unfinished">хранилище &apos;%1&apos; уже есть</translation>
+        <translation>хранилище &apos;%1&apos; уже есть</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>a store has no field &apos;%1&apos;</source>
-        <translation type="unfinished">у хранилища нет поля &apos;%1&apos;</translation>
+        <translation>у хранилища нет поля &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>a description without stores has the store &apos;%1&apos;</source>
-        <translation type="unfinished">у описания без хранилищ есть хранилище &apos;%1&apos;</translation>
+        <translation>у описания без хранилищ есть хранилище &apos;%1&apos;</translation>
     </message>
 </context>
 <context>
@@ -5374,7 +5373,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../data_document.cpp" line="-211"/>
         <source>Show</source>
-        <translation type="unfinished">Показать</translation>
+        <translation>Показать</translation>
     </message>
 </context>
 <context>
@@ -5382,7 +5381,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../data_view.cpp" line="+165"/>
         <source>Folder of the Store</source>
-        <translation type="unfinished">Папка хранилища</translation>
+        <translation>Папка хранилища</translation>
     </message>
 </context>
 <context>
@@ -5390,155 +5389,155 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../data_model.cpp" line="+235"/>
         <source>not a JSON object</source>
-        <translation type="unfinished">не объект JSON</translation>
+        <translation>не объект JSON</translation>
     </message>
     <message>
         <location line="+83"/>
         <location line="+87"/>
         <source>%1: not an object</source>
-        <translation type="unfinished">%1: не объект</translation>
+        <translation>%1: не объект</translation>
     </message>
     <message>
         <location line="-82"/>
         <source>%1: the field &apos;%2&apos; twice</source>
-        <translation type="unfinished">%1: поле &apos;%2&apos; задано дважды</translation>
+        <translation>%1: поле &apos;%2&apos; задано дважды</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1: unknown field &apos;%2&apos;</source>
-        <translation type="unfinished">%1: неизвестное поле &apos;%2&apos;</translation>
+        <translation>%1: неизвестное поле &apos;%2&apos;</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>%1: no field &apos;%2&apos;</source>
-        <translation type="unfinished">%1: нет поля &apos;%2&apos;</translation>
+        <translation>%1: нет поля &apos;%2&apos;</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1: &apos;%2&apos; is empty</source>
-        <translation type="unfinished">%1: поле &apos;%2&apos; пустое</translation>
+        <translation>%1: поле &apos;%2&apos; пустое</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: &apos;%2&apos; is not a string</source>
-        <translation type="unfinished">%1: &apos;%2&apos; не строка</translation>
+        <translation>%1: &apos;%2&apos; не строка</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>%1: &apos;%2&apos; is not a number</source>
-        <translation type="unfinished">%1: «%2» не является числом</translation>
+        <translation>%1: «%2» не является числом</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>%1: the %2 &apos;%3&apos; is not one of: %4</source>
-        <translation type="unfinished">%1: %2 &apos;%3&apos; не из списка: %4</translation>
+        <translation>%1: %2 &apos;%3&apos; не из списка: %4</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+1"/>
         <source>the description</source>
-        <translation type="unfinished">описание</translation>
+        <translation>описание</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the format &apos;%1&apos; is not known: %2 is</source>
-        <translation type="unfinished">формат &apos;%1&apos; неизвестен, известен %2</translation>
+        <translation>формат &apos;%1&apos; неизвестен, известен %2</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>no section &apos;%1&apos;</source>
-        <translation type="unfinished">нет раздела &apos;%1&apos;</translation>
+        <translation>нет раздела &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>%1: &apos;%2&apos; is there twice</source>
-        <translation type="unfinished">%1: &apos;%2&apos; встречается дважды</translation>
+        <translation>%1: &apos;%2&apos; встречается дважды</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>the quantity &apos;%1&apos; is not a name of letters, digits and _</source>
-        <translation type="unfinished">величина &apos;%1&apos;: имя должно состоять из букв, цифр и _</translation>
+        <translation>величина &apos;%1&apos;: имя должно состоять из букв, цифр и _</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>%1: a negative uncertainty</source>
-        <translation type="unfinished">%1: отрицательная погрешность</translation>
+        <translation>%1: отрицательная погрешность</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>%1: the range is not [min, max]</source>
-        <translation type="unfinished">%1: диапазон должен иметь вид [min, max]</translation>
+        <translation>%1: диапазон должен иметь вид [min, max]</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>%1: &apos;%2&apos; is not &lt;element&gt;.&lt;parameter&gt;</source>
-        <translation type="unfinished">%1: &apos;%2&apos; не имеет вида &lt;элемент&gt;.&lt;параметр&gt;</translation>
+        <translation>%1: &apos;%2&apos; не имеет вида &lt;элемент&gt;.&lt;параметр&gt;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1: only a given quantity has &apos;from&apos;</source>
-        <translation type="unfinished">%1: поле &apos;from&apos; бывает только у величины given</translation>
+        <translation>%1: поле &apos;from&apos; бывает только у величины given</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1: both &apos;value&apos; and &apos;from&apos;</source>
-        <translation type="unfinished">%1: заданы и &apos;value&apos;, и &apos;from&apos;</translation>
+        <translation>%1: заданы и &apos;value&apos;, и &apos;from&apos;</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1: a quantity of the kind %2 has no value</source>
-        <translation type="unfinished">%1: у величины вида %2 не бывает значения</translation>
+        <translation>%1: у величины вида %2 не бывает значения</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1: the symbol %2 is of %3 too</source>
-        <translation type="unfinished">%1: символ %2 уже у величины %3</translation>
+        <translation>%1: символ %2 уже у величины %3</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>the code name &apos;%1&apos; is not a name of letters, digits and _</source>
-        <translation type="unfinished">имя в коде &apos;%1&apos; должно состоять из букв, цифр и _</translation>
+        <translation>имя в коде &apos;%1&apos; должно состоять из букв, цифр и _</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1: no quantity &apos;%2&apos;</source>
-        <translation type="unfinished">%1: нет величины &apos;%2&apos;</translation>
+        <translation>%1: нет величины &apos;%2&apos;</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>the constant &apos;%1&apos; is not in upper case: it is a macro of C that replaces each identifier of its name</source>
-        <translation type="unfinished">константа «%1» записана не заглавными буквами: это макрос C, он заменяет каждый идентификатор с таким именем</translation>
+        <translation>константа «%1» записана не заглавными буквами: это макрос C, он заменяет каждый идентификатор с таким именем</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1: unknown type &apos;%2&apos;</source>
-        <translation type="unfinished">%1: неизвестный тип &apos;%2&apos;</translation>
+        <translation>%1: неизвестный тип &apos;%2&apos;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1: the scale is 0</source>
-        <translation type="unfinished">%1: масштаб равен 0</translation>
+        <translation>%1: масштаб равен 0</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>the store %1: the driver &apos;%2&apos; is not one of: %3</source>
-        <translation type="unfinished">хранилище %1: драйвер &apos;%2&apos; не из списка: %3</translation>
+        <translation>хранилище %1: драйвер &apos;%2&apos; не из списка: %3</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>the store %1 has no path</source>
-        <translation type="unfinished">у хранилища %1 нет пути</translation>
+        <translation>у хранилища %1 нет пути</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+9"/>
         <source>%1: unknown unit &apos;%2&apos;</source>
-        <translation type="unfinished">%1: неизвестная единица &apos;%2&apos;</translation>
+        <translation>%1: неизвестная единица &apos;%2&apos;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1: %2 is not a unit of %3 (%4)</source>
-        <translation type="unfinished">%1: единица %2 не подходит величине %3 (%4)</translation>
+        <translation>%1: единица %2 не подходит величине %3 (%4)</translation>
     </message>
 </context>
 <context>
@@ -5546,12 +5545,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../data_context.cpp" line="+133"/>
         <source>%1: the column %2</source>
-        <translation type="unfinished">%1: колонка %2</translation>
+        <translation>%1: колонка %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 %2, out of sync: %3 here</source>
-        <translation type="unfinished">%1 %2, не синхронизировано: здесь %3</translation>
+        <translation>%1 %2, не синхронизировано: здесь %3</translation>
     </message>
 </context>
 <context>
@@ -5559,12 +5558,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../data_properties_view.cpp" line="+82"/>
         <source>Make Default</source>
-        <translation type="unfinished">Сделать основным</translation>
+        <translation>Сделать основным</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Remove</source>
-        <translation type="unfinished">Удалить</translation>
+        <translation>Удалить</translation>
     </message>
 </context>
 <context>
@@ -5572,72 +5571,72 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../data_stores_model.cpp" line="+61"/>
         <source>Property</source>
-        <translation type="unfinished">Свойство</translation>
+        <translation>Свойство</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Value</source>
-        <translation type="unfinished">Значение</translation>
+        <translation>Значение</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Format</source>
-        <translation type="unfinished">Формат</translation>
+        <translation>Формат</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stores</source>
-        <translation type="unfinished">Хранилища</translation>
+        <translation>Хранилища</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>(default)</source>
-        <translation type="unfinished">(основное)</translation>
+        <translation>(основное)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Driver</source>
-        <translation type="unfinished">Драйвер</translation>
+        <translation>Драйвер</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Path</source>
-        <translation type="unfinished">Путь</translation>
+        <translation>Путь</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Records</source>
-        <translation type="unfinished">Записи</translation>
+        <translation>Записи</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>+ new store</source>
-        <translation type="unfinished">+ новое хранилище</translation>
+        <translation>+ новое хранилище</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>new store</source>
-        <translation type="unfinished">новое хранилище</translation>
+        <translation>новое хранилище</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>rename store</source>
-        <translation type="unfinished">переименование хранилища</translation>
+        <translation>переименование хранилища</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>edit store</source>
-        <translation type="unfinished">правка хранилища</translation>
+        <translation>правка хранилища</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>default store</source>
-        <translation type="unfinished">основное хранилище</translation>
+        <translation>основное хранилище</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>delete store</source>
-        <translation type="unfinished">удаление хранилища</translation>
+        <translation>удаление хранилища</translation>
     </message>
 </context>
 <context>
@@ -5645,103 +5644,103 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../data_table_model.cpp" line="+75"/>
         <source>Id</source>
-        <translation type="unfinished">Идентификатор</translation>
+        <translation>Идентификатор</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Symbol</source>
-        <translation type="unfinished">Символ</translation>
+        <translation>Символ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Title</source>
-        <translation type="unfinished">Название</translation>
+        <translation>Название</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Value</source>
-        <translation type="unfinished">Значение</translation>
+        <translation>Значение</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unit</source>
-        <translation type="unfinished">Единица</translation>
+        <translation>Единица</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Kind</source>
-        <translation type="unfinished">Вид</translation>
+        <translation>Вид</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Programs</source>
-        <translation type="unfinished">Программы</translation>
+        <translation>Программы</translation>
     </message>
     <message>
         <location line="+74"/>
         <source>+ new quantity</source>
-        <translation type="unfinished">+ новая величина</translation>
+        <translation>+ новая величина</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>In the programs</source>
-        <translation type="unfinished">В программах</translation>
+        <translation>В программах</translation>
     </message>
     <message>
         <location line="+83"/>
         <source>+ new code name</source>
-        <translation type="unfinished">+ новое имя в коде</translation>
+        <translation>+ новое имя в коде</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>new quantity</source>
-        <translation type="unfinished">новая величина</translation>
+        <translation>новая величина</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>new code name</source>
-        <translation type="unfinished">новое имя в коде</translation>
+        <translation>новое имя в коде</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>rename quantity</source>
-        <translation type="unfinished">переименование величины</translation>
+        <translation>переименование величины</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+6"/>
         <source>edit quantity</source>
-        <translation type="unfinished">правка величины</translation>
+        <translation>правка величины</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>describe name</source>
-        <translation type="unfinished">описать имя</translation>
+        <translation>описать имя</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>rename code name</source>
-        <translation type="unfinished">переименование имени в коде</translation>
+        <translation>переименование имени в коде</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>edit code name</source>
-        <translation type="unfinished">правка имени в коде</translation>
+        <translation>правка имени в коде</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>delete rows</source>
-        <translation type="unfinished">удаление строк</translation>
+        <translation>удаление строк</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>delete code name</source>
-        <translation type="unfinished">удаление имени в коде</translation>
+        <translation>удаление имени в коде</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>delete quantity</source>
-        <translation type="unfinished">удаление величины</translation>
+        <translation>удаление величины</translation>
     </message>
 </context>
 <context>
@@ -5749,103 +5748,103 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../dialogs/data_update_dialog.cpp" line="+58"/>
         <source>Update Data from the Ontology</source>
-        <translation type="unfinished">Обновление данных по онтологии</translation>
+        <translation>Обновление данных по онтологии</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Changes</source>
-        <translation type="unfinished">Изменения</translation>
+        <translation>Изменения</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Quantity</source>
-        <translation type="unfinished">Величина</translation>
+        <translation>Величина</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Change</source>
-        <translation type="unfinished">Изменение</translation>
+        <translation>Изменение</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Now</source>
-        <translation type="unfinished">Сейчас</translation>
+        <translation>Сейчас</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>New</source>
-        <translation type="unfinished">Новое</translation>
+        <translation>Новое</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+23"/>
         <source>Section</source>
-        <translation type="unfinished">Раздел</translation>
+        <translation>Раздел</translation>
     </message>
     <message>
         <location line="-23"/>
         <source>Data Description</source>
-        <translation type="unfinished">Описание данных</translation>
+        <translation>Описание данных</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>New quantities</source>
-        <translation type="unfinished">Новые величины</translation>
+        <translation>Новые величины</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add to</source>
-        <translation type="unfinished">Добавить в</translation>
+        <translation>Добавить в</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Symbol</source>
-        <translation type="unfinished">Символ</translation>
+        <translation>Символ</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Id</source>
-        <translation type="unfinished">Идентификатор</translation>
+        <translation>Идентификатор</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Title</source>
-        <translation type="unfinished">Название</translation>
+        <translation>Название</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Kind</source>
-        <translation type="unfinished">Вид</translation>
+        <translation>Вид</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Value</source>
-        <translation type="unfinished">Значение</translation>
+        <translation>Значение</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Unit</source>
-        <translation type="unfinished">Единица</translation>
+        <translation>Единица</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Apply</source>
-        <translation type="unfinished">Применить</translation>
+        <translation>Применить</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Variable: %1</source>
-        <translation type="unfinished">Переменная: %1</translation>
+        <translation>Переменная: %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Constant: %1</source>
-        <translation type="unfinished">Постоянная: %1</translation>
+        <translation>Константа: %1</translation>
     </message>
     <message>
         <location line="+78"/>
         <source>A variable has no value: it is observed or computed</source>
-        <translation type="unfinished">У переменной нет значения: ее измеряют или вычисляют</translation>
+        <translation>У переменной нет заданного значения: ее измеряют или вычисляют</translation>
     </message>
 </context>
 <context>
@@ -5853,17 +5852,17 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../diagram_guard.cpp" line="+37"/>
         <source>several regions of the state &apos;%1&apos;</source>
-        <translation type="unfinished">несколько областей состояния «%1»</translation>
+        <translation>несколько областей состояния «%1»</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>the do activity of the state &apos;%1&apos;</source>
-        <translation type="unfinished">поведение исполнения (do) состояния «%1»</translation>
+        <translation>поведение исполнения (do) состояния «%1»</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>The editor does not support</source>
-        <translation type="unfinished">Редактор не поддерживает</translation>
+        <translation>Редактор не поддерживает</translation>
     </message>
 </context>
 <context>
@@ -6057,17 +6056,17 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <source>table</source>
-        <translation type="unfinished">таблица</translation>
+        <translation>таблица</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>record</source>
-        <translation type="unfinished">запись</translation>
+        <translation>запись</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>records</source>
-        <translation type="unfinished">записи</translation>
+        <translation>записи</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6107,17 +6106,17 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <source>Data description table</source>
-        <translation type="unfinished">Таблица описания данных</translation>
+        <translation>Таблица описания данных</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Record</source>
-        <translation type="unfinished">Запись</translation>
+        <translation>Запись</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Records</source>
-        <translation type="unfinished">Записи</translation>
+        <translation>Записи</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6137,7 +6136,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+81"/>
         <source>implicit</source>
-        <translation type="unfinished">неявная</translation>
+        <translation>неявная</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -6152,7 +6151,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../cyberiadasm_editor_document.cpp" line="-199"/>
         <source>block</source>
-        <translation type="unfinished">структурная</translation>
+        <translation>структурная</translation>
     </message>
 </context>
 <context>
@@ -6328,12 +6327,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+14"/>
         <source>outside a passive part</source>
-        <translation type="unfinished">не у пассивного элемента</translation>
+        <translation>не у пассивного элемента</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>not two ports of the kind pin</source>
-        <translation type="unfinished">не два порта вида pin</translation>
+        <translation>не два порта, относящихся к выводам</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -6684,32 +6683,32 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../implicit_architecture.cpp" line="+113"/>
         <source>%1 exists</source>
-        <translation type="unfinished">%1 уже существует</translation>
+        <translation>%1 уже существует</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>no folder %1</source>
-        <translation type="unfinished">нет папки %1</translation>
+        <translation>нет папки %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 is no name of a diagram (.graphml)</source>
-        <translation type="unfinished">%1 — не имя файла диаграммы (.graphml)</translation>
+        <translation>%1 — не имя файла диаграммы (.graphml)</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>the program has no platform with a board</source>
-        <translation type="unfinished">у программы нет платформы с платой</translation>
+        <translation>у программы нет платформы с платой</translation>
     </message>
     <message>
         <location line="+133"/>
         <source>the board has no pin %1</source>
-        <translation type="unfinished">у платы нет вывода %1</translation>
+        <translation>у платы нет вывода %1</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>the block diagram draws no line of %1</source>
-        <translation type="unfinished">структурная схема не рисует линию %1</translation>
+        <translation>структурная схема не рисует линию %1</translation>
     </message>
 </context>
 <context>
@@ -6717,17 +6716,17 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../implicit_bar.cpp" line="+35"/>
         <source>Create Architecture...</source>
-        <translation type="unfinished">Создать архитектуру...</translation>
+        <translation>Создать архитектуру...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The architecture as %1 tells it, read-only</source>
-        <translation type="unfinished">Архитектура по программе %1, только чтение</translation>
+        <translation>Архитектура по программе %1, только чтение</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Not shown: %1</source>
-        <translation type="unfinished">Не показано: %1</translation>
+        <translation>Не показано: %1</translation>
     </message>
 </context>
 <context>
@@ -7088,77 +7087,77 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../interface_view.cpp" line="+53"/>
         <source>Aliases</source>
-        <translation type="unfinished">Псевдонимы</translation>
+        <translation>Псевдонимы</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Parts</source>
-        <translation type="unfinished">Части</translation>
+        <translation>Части</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Platform</source>
-        <translation type="unfinished">Платформа</translation>
+        <translation>Платформа</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Typed in</source>
-        <translation type="unfinished">Вводимые</translation>
+        <translation>Вводимые</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unknown</source>
-        <translation type="unfinished">Неизвестные</translation>
+        <translation>Неизвестные</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Used</source>
-        <translation type="unfinished">Используемые</translation>
+        <translation>Используемые</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Filter</source>
-        <translation type="unfinished">Фильтр</translation>
+        <translation>Фильтр</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Show Uses</source>
-        <translation type="unfinished">Показать использование</translation>
+        <translation>Показать использование</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add Alias...</source>
-        <translation type="unfinished">Добавить псевдоним...</translation>
+        <translation>Добавить псевдоним...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Rename...</source>
-        <translation type="unfinished">Переименовать...</translation>
+        <translation>Переименовать...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change Event...</source>
-        <translation type="unfinished">Изменить событие...</translation>
+        <translation>Изменить событие...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete</source>
-        <translation type="unfinished">Удалить</translation>
+        <translation>Удалить</translation>
     </message>
     <message>
         <location line="+102"/>
         <source>Change to %1</source>
-        <translation type="unfinished">Заменить на %1</translation>
+        <translation>Заменить на %1</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>1 use</source>
-        <translation type="unfinished">1 использование</translation>
+        <translation>1 использование</translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n uses</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n использование</numerusform>
             <numerusform>%n использования</numerusform>
             <numerusform>%n использований</numerusform>
@@ -7167,18 +7166,18 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+5"/>
         <source>as %1</source>
-        <translation type="unfinished">как %1</translation>
+        <translation>как %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 in %2</source>
         <comment>START in instrument</comment>
-        <translation type="unfinished">%1 в %2</translation>
+        <translation>%1 в %2</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>runs %1</source>
-        <translation type="unfinished">выполняет %1</translation>
+        <translation>выполняет %1</translation>
     </message>
 </context>
 <context>
@@ -7278,63 +7277,63 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../llm_client.cpp" line="+151"/>
         <source>no answer from the server in %1 s</source>
-        <translation type="unfinished">сервер не ответил за %1 с</translation>
+        <translation>сервер не ответил за %1 с</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>HTTPS is not available: Qt was built for %1, which is not found</source>
-        <translation type="unfinished">HTTPS недоступен: Qt собрана с %1, эта библиотека не найдена</translation>
+        <translation>HTTPS недоступен: Qt собрана с %1, эта библиотека не найдена</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>the address of the server is not valid: %1</source>
-        <translation type="unfinished">неверный адрес сервера: %1</translation>
+        <translation>неверный адрес сервера: %1</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>the key %1 cannot be read</source>
-        <translation type="unfinished">не удаётся прочитать ключ %1</translation>
+        <translation>не удаётся прочитать ключ %1</translation>
     </message>
     <message>
         <location line="+278"/>
         <location line="+224"/>
         <source>the answer of the server cannot be read</source>
-        <translation type="unfinished">не удаётся прочитать ответ сервера</translation>
+        <translation>не удаётся прочитать ответ сервера</translation>
     </message>
     <message>
         <location line="-41"/>
         <source>no connection to the server: %1</source>
-        <translation type="unfinished">нет соединения с сервером: %1</translation>
+        <translation>нет соединения с сервером: %1</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>the server refused the request (%1): %2</source>
-        <translation type="unfinished">сервер отклонил запрос (%1): %2</translation>
+        <translation>сервер отклонил запрос (%1): %2</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>the connection was lost: %1</source>
-        <translation type="unfinished">соединение потеряно: %1</translation>
+        <translation>соединение потеряно: %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the answer of the server ended early</source>
-        <translation type="unfinished">ответ сервера оборвался</translation>
+        <translation>ответ сервера прервался</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>the file of the answers cannot be read: %1</source>
-        <translation type="unfinished">не удаётся прочитать файл ответов: %1</translation>
+        <translation>не удаётся прочитать файл ответов: %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>the file of the answers has no more of them</source>
-        <translation type="unfinished">в файле ответов больше нет ответов</translation>
+        <translation>в файле ответов больше нет ответов</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>stopped by the user</source>
-        <translation type="unfinished">остановлено пользователем</translation>
+        <translation>остановлено пользователем</translation>
     </message>
 </context>
 <context>
@@ -7342,38 +7341,38 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../llm_profiles.cpp" line="+141"/>
         <source>the model profile is not a JSON object</source>
-        <translation type="unfinished">профиль модели не является объектом JSON</translation>
+        <translation>профиль модели не является объектом JSON</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>the model profile has an unknown field &apos;%1&apos;</source>
-        <translation type="unfinished">в профиле модели неизвестное поле «%1»</translation>
+        <translation>в профиле модели неизвестное поле «%1»</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+6"/>
         <source>the field &apos;%1&apos; of the model profile is not valid</source>
-        <translation type="unfinished">недопустимое значение поля «%1» в профиле модели</translation>
+        <translation>недопустимое значение поля «%1» в профиле модели</translation>
     </message>
     <message>
         <location line="-4"/>
         <source>the model profile has no url or no model</source>
-        <translation type="unfinished">в профиле модели не задан url или model</translation>
+        <translation>в профиле модели не задан url или model</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the protocol &apos;%1&apos; is unknown</source>
-        <translation type="unfinished">неизвестный протокол «%1»</translation>
+        <translation>неизвестный протокол «%1»</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>the key of the model profile is not env:NAME or file:PATH</source>
-        <translation type="unfinished">ключ в профиле модели задан не как env:NAME или file:PATH</translation>
+        <translation>ключ в профиле модели задан не как env:NAME или file:PATH</translation>
     </message>
     <message>
         <location line="+67"/>
         <source>model</source>
-        <translation type="unfinished">модель</translation>
+        <translation>модель</translation>
     </message>
 </context>
 <context>
@@ -7634,38 +7633,38 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../dialogs/models_page.cpp" line="+57"/>
         <source>The servers of language models, used by the assistant and the plugins</source>
-        <translation type="unfinished">Серверы языковых моделей для ассистента и плагинов</translation>
+        <translation>Серверы языковых моделей для ассистента и плагинов</translation>
     </message>
     <message>
         <location line="+32"/>
         <location line="+236"/>
         <source>env:NAME or file:PATH</source>
-        <translation type="unfinished">env:ИМЯ или file:ПУТЬ</translation>
+        <translation>env:ИМЯ или file:ПУТЬ</translation>
     </message>
     <message>
         <location line="-232"/>
         <source>Name</source>
-        <translation type="unfinished">Имя</translation>
+        <translation>Имя</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Protocol</source>
-        <translation type="unfinished">Протокол</translation>
+        <translation>Протокол</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Server</source>
-        <translation type="unfinished">Сервер</translation>
+        <translation>Сервер</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Model</source>
-        <translation type="unfinished">Модель</translation>
+        <translation>Модель</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>API key</source>
-        <translation type="unfinished">Ключ API</translation>
+        <translation>Ключ API</translation>
     </message>
     <message>
         <source>Limits</source>
@@ -7674,182 +7673,182 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+5"/>
         <source>Limits and prices</source>
-        <translation type="unfinished">Ограничения и цены</translation>
+        <translation>Ограничения и цены</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>the server&apos;s own</source>
-        <translation type="unfinished">по умолчанию сервера</translation>
+        <translation>по умолчанию сервера</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>not known</source>
-        <translation type="unfinished">не известно</translation>
+        <translation>не известно</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>How much the model reads at once; a long dialog is warned of by it</source>
-        <translation type="unfinished">Сколько модель читает за раз; по нему предупреждается о длинном диалоге</translation>
+        <translation>Сколько модель читает за раз: для предупреждений о длинном диалоге</translation>
     </message>
     <message>
         <location line="+2"/>
         <source> s</source>
-        <translation type="unfinished"> с</translation>
+        <translation> с</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The reasoning effort as the server names it; empty: not sent</source>
-        <translation type="unfinished">Глубина рассуждений, как её называет сервер; пусто — не передаётся</translation>
+        <translation>Глубина рассуждений, как её называет сервер; если пусто, то не передаётся</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The model reads pictures</source>
-        <translation type="unfinished">Модель читает рисунки</translation>
+        <translation>Модель читает рисунки</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Tokens of an answer</source>
-        <translation type="unfinished">Токенов в ответе</translation>
+        <translation>Токенов в ответе</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tokens of the context</source>
-        <translation type="unfinished">Токены контекста</translation>
+        <translation>Токены контекста</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Timeout</source>
-        <translation type="unfinished">Время ожидания</translation>
+        <translation>Время ожидания</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Requests per message</source>
-        <translation type="unfinished">Запросов на сообщение</translation>
+        <translation>Запросов на сообщение</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Effort</source>
-        <translation type="unfinished">Глубина рассуждений</translation>
+        <translation>Глубина рассуждений</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The language of the message</source>
-        <translation type="unfinished">Язык сообщения</translation>
+        <translation>Язык сообщения</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>English</source>
-        <translation type="unfinished">Английский</translation>
+        <translation>Английский</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Russian</source>
-        <translation type="unfinished">Русский</translation>
+        <translation>Русский</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Instructions</source>
-        <translation type="unfinished">Инструкции</translation>
+        <translation>Инструкции</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>not told</source>
-        <translation type="unfinished">не указана</translation>
+        <translation>не указана</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Of a million tokens, in any currency: for the cost below only</source>
-        <translation type="unfinished">За миллион токенов, в любой валюте: только для стоимости ниже</translation>
+        <translation>За миллион токенов, в любой валюте: только для стоимости ниже</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>as the input</source>
-        <translation type="unfinished">как у входа</translation>
+        <translation>как у входа</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Price of the input</source>
-        <translation type="unfinished">Цена входа</translation>
+        <translation>Цена входа</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Price of the cached input</source>
-        <translation type="unfinished">Цена входа из кэша</translation>
+        <translation>Цена входа из кэша</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Price of the output</source>
-        <translation type="unfinished">Цена выхода</translation>
+        <translation>Цена выхода</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Add</source>
-        <translation type="unfinished">Добавить</translation>
+        <translation>Добавить</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copy</source>
-        <translation type="unfinished">Копировать</translation>
+        <translation>Копировать</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete</source>
-        <translation type="unfinished">Удалить</translation>
+        <translation>Удалить</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Make Default</source>
-        <translation type="unfinished">Сделать основным</translation>
+        <translation>Сделать основным</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Keep the dialogs of the assistant</source>
-        <translation type="unfinished">Хранить диалоги ассистента</translation>
+        <translation>Хранить диалоги ассистента</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>In the folder .cyberiada/dialogs of the project or of the document, which git does not see; a dialog without a file in %1. Off: nothing new is written, the files there stay.</source>
-        <translation type="unfinished">В папке .cyberiada/dialogs проекта или документа, git ее не видит; диалог без файла - в %1. Выключено: новое не записывается, прежние файлы остаются.</translation>
+        <translation>В папке .cyberiada/dialogs проекта или документа, git ее не видит; диалог без файла - в %1. Выключено: новое не записывается, прежние файлы остаются.</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>%1 (default)</source>
-        <translation type="unfinished">%1 (по умолчанию)</translation>
+        <translation>%1 (по умолчанию)</translation>
     </message>
     <message>
         <location line="+73"/>
         <source>no key: a local server</source>
-        <translation type="unfinished">без ключа: локальный сервер</translation>
+        <translation>без ключа: локальный сервер</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>the variable is not set</source>
-        <translation type="unfinished">переменная не задана</translation>
+        <translation>переменная не задана</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the variable is set</source>
-        <translation type="unfinished">переменная задана</translation>
+        <translation>переменная задана</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the file is found</source>
-        <translation type="unfinished">файл найден</translation>
+        <translation>файл найден</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>the file cannot be read</source>
-        <translation type="unfinished">файл не читается</translation>
+        <translation>файл не читается</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>New model</source>
-        <translation type="unfinished">Новая модель</translation>
+        <translation>Новая модель</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>%1 copy</source>
-        <translation type="unfinished">%1, копия</translation>
+        <translation>%1, копия</translation>
     </message>
 </context>
 <context>
@@ -7857,27 +7856,27 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../dialogs/new_port_dialog.cpp" line="+40"/>
         <source>New Port</source>
-        <translation type="unfinished">Новый порт</translation>
+        <translation>Новый порт</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Pin:</source>
-        <translation type="unfinished">Вывод:</translation>
+        <translation>Вывод:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Id:</source>
-        <translation type="unfinished">Идентификатор:</translation>
+        <translation>Идентификатор:</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Use:</source>
-        <translation type="unfinished">Назначение:</translation>
+        <translation>Назначение:</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Add</source>
-        <translation type="unfinished">Добавить</translation>
+        <translation>Добавить</translation>
     </message>
 </context>
 <context>
@@ -7979,57 +7978,57 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../ontology_symbols.cpp" line="+122"/>
         <source>section</source>
-        <translation type="unfinished">раздел</translation>
+        <translation>раздел</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>value</source>
-        <translation type="unfinished">значение</translation>
+        <translation>значение</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>symbol</source>
-        <translation type="unfinished">символ</translation>
+        <translation>символ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>gone</source>
-        <translation type="unfinished">исчезла</translation>
+        <translation>исчезла</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>new</source>
-        <translation type="unfinished">новая</translation>
+        <translation>новая</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>%1: the ontology has it in %2</source>
-        <translation type="unfinished">%1: в онтологии она в %2</translation>
+        <translation>%1: в онтологии она в %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: no value, the ontology gives %2</source>
-        <translation type="unfinished">%1: нет значения, в онтологии %2</translation>
+        <translation>%1: нет значения, в онтологии %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: %2, the ontology gives %3</source>
-        <translation type="unfinished">%1: %2, в онтологии %3</translation>
+        <translation>%1: %2, в онтологии %3</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: the symbol %2 is %3 in the ontology</source>
-        <translation type="unfinished">%1: символ %2 в онтологии теперь %3</translation>
+        <translation>%1: символ %2 в онтологии теперь %3</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: the ontology has no symbol %2</source>
-        <translation type="unfinished">%1: в онтологии нет символа %2</translation>
+        <translation>%1: в онтологии нет символа %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>no quantity for %1</source>
-        <translation type="unfinished">нет величины для %1</translation>
+        <translation>нет величины для %1</translation>
     </message>
 </context>
 <context>
@@ -8037,32 +8036,32 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+229"/>
         <source>change %1 or the text</source>
-        <translation type="unfinished">измените %1 или текст</translation>
+        <translation>измените %1 или текст</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>the ontology has no symbol %1</source>
-        <translation type="unfinished">в онтологии нет символа %1</translation>
+        <translation>в онтологии нет символа %1</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>%1, new in its section: %2</source>
-        <translation type="unfinished">%1, новые в ее разделе: %2</translation>
+        <translation>%1, новые в ее разделе: %2</translation>
     </message>
     <message>
         <location line="+50"/>
         <source>Choose the kind and the unit of %1</source>
-        <translation type="unfinished">Выберите вид и единицу %1</translation>
+        <translation>Выберите вид и единицу %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Choose the kind of %1</source>
-        <translation type="unfinished">Выберите вид %1</translation>
+        <translation>Выберите вид %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Choose the unit of %1</source>
-        <translation type="unfinished">Выберите единицу %1</translation>
+        <translation>Выберите единицу %1</translation>
     </message>
 </context>
 <context>
@@ -8164,27 +8163,27 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../platform_catalog.cpp" line="+81"/>
         <source>cannot read the file: %1</source>
-        <translation type="unfinished">не удалось прочитать файл: %1</translation>
+        <translation>не удалось прочитать файл: %1</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>not a JSON object</source>
-        <translation type="unfinished">не объект JSON</translation>
+        <translation>не объект JSON</translation>
     </message>
     <message>
         <location line="+269"/>
         <source>the platform &apos;%1&apos; in the folder &apos;%2&apos;</source>
-        <translation type="unfinished">платформа «%1» в папке «%2»</translation>
+        <translation>платформа «%1» в папке «%2»</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>the HAL of the platform &apos;%1&apos;, not &apos;%2&apos;</source>
-        <translation type="unfinished">HAL платформы «%1», а не «%2»</translation>
+        <translation>HAL платформы «%1», а не «%2»</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>no id</source>
-        <translation type="unfinished">нет поля id</translation>
+        <translation>нет поля id</translation>
     </message>
 </context>
 <context>
@@ -8192,22 +8191,22 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../record_series.cpp" line="+60"/>
         <source>row</source>
-        <translation type="unfinished">строка</translation>
+        <translation>строка</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>n = %1, mean %2</source>
-        <translation type="unfinished">n = %1, среднее %2</translation>
+        <translation>n = %1, среднее %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>n = %1, mean %2, sd %3</source>
-        <translation type="unfinished">n = %1, среднее %2, ст. откл. %3</translation>
+        <translation>n = %1, среднее %2, ст. откл. %3</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>number</source>
-        <translation type="unfinished">число</translation>
+        <translation>число</translation>
     </message>
 </context>
 <context>
@@ -8341,7 +8340,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../plugin_context.cpp" line="+262"/>
         <source>there is no proposal to show</source>
-        <translation type="unfinished">нет предложения, которое можно показать</translation>
+        <translation>нет предложения, которое можно показать</translation>
     </message>
 </context>
 <context>
@@ -8349,52 +8348,52 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../dialogs/plugin_context_box.cpp" line="+43"/>
         <source>The plugin gets</source>
-        <translation type="unfinished">Плагин получает</translation>
+        <translation>Плагин получает</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Add Files...</source>
-        <translation type="unfinished">Добавить файлы...</translation>
+        <translation>Добавить файлы...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>From the Assistant</source>
-        <translation type="unfinished">Из «Ассистента»</translation>
+        <translation>Из «Ассистента»</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The documents of the dialog and the dialog itself</source>
-        <translation type="unfinished">Документы беседы и сама беседа</translation>
+        <translation>Документы диалога и сам диалог</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Take Out</source>
-        <translation type="unfinished">Убрать</translation>
+        <translation>Убрать</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The files of the project %1</source>
-        <translation type="unfinished">Файлы проекта %1</translation>
+        <translation>Файлы проекта %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>are not allowed</source>
-        <translation type="unfinished">запрещены</translation>
+        <translation>запрещены</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>wait until you apply them</source>
-        <translation type="unfinished">ждут, пока вы их не примените</translation>
+        <translation>ждут, пока вы их не примените</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>are made at once</source>
-        <translation type="unfinished">вносятся сразу</translation>
+        <translation>вносятся сразу</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Its changes</source>
-        <translation type="unfinished">Его изменения</translation>
+        <translation>Его изменения</translation>
     </message>
 </context>
 <context>
@@ -8450,7 +8449,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+0"/>
         <source>File</source>
-        <translation type="unfinished">Файл</translation>
+        <translation>Файл</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -8534,12 +8533,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+4"/>
         <source>%1/ %2 is written: %3</source>
-        <translation type="unfinished">%1/ %2 записана: %3</translation>
+        <translation>%1/ %2 записана: %3</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1/ %2 is not written: the program is read-only</source>
-        <translation type="unfinished">%1/ %2 не записана: программа только для чтения</translation>
+        <translation>%1/ %2 не записана: программа только для чтения</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -8598,17 +8597,17 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+11"/>
         <source>Write the Constants</source>
-        <translation type="unfinished">Записать константы</translation>
+        <translation>Записать константы</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Declare %1 in Global Initialization</source>
-        <translation type="unfinished">Объявить %1 в Global Initialization</translation>
+        <translation>Задать %1 при инициализации (в Global Initialization)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Describe %1 in the Data</source>
-        <translation type="unfinished">Описать %1 в данных</translation>
+        <translation>Описать %1 в данных</translation>
     </message>
     <message>
         <location line="+51"/>
@@ -8661,7 +8660,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+10"/>
         <source>The assistant may use it</source>
-        <translation type="unfinished">Ассистент может использовать</translation>
+        <translation>Ассистент может использовать</translation>
     </message>
     <message>
         <source>The assistant may run it</source>
@@ -8678,17 +8677,17 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../dialogs/plugin_parameter_dialog.cpp" line="+91"/>
         <source>Model</source>
-        <translation type="unfinished">Модель</translation>
+        <translation>Модель</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>Models...</source>
-        <translation type="unfinished">Модели...</translation>
+        <translation>Модели...</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>%1 (default)</source>
-        <translation type="unfinished">%1 (по умолчанию)</translation>
+        <translation>%1 (по умолчанию)</translation>
     </message>
     <message>
         <location line="+118"/>
@@ -8698,7 +8697,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+56"/>
         <source>the profile has no value for &apos;%1&apos;</source>
-        <translation type="unfinished">в профиле не задано значение «%1»</translation>
+        <translation>в профиле не задано значение «%1»</translation>
     </message>
 </context>
 <context>
@@ -8879,7 +8878,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+15"/>
         <source>cannot write the context</source>
-        <translation type="unfinished">не удалось записать контекст</translation>
+        <translation>не удалось записать контекст</translation>
     </message>
     <message>
         <location line="+45"/>
@@ -8916,7 +8915,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+33"/>
         <source>the editor does not support the output document: %1</source>
-        <translation type="unfinished">редактор не поддерживает выходной документ: %1</translation>
+        <translation>редактор не поддерживает формат выходного документа: %1</translation>
     </message>
     <message>
         <location line="+28"/>
@@ -8936,12 +8935,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+35"/>
         <source>the usage file of the plugin cannot be read</source>
-        <translation type="unfinished">файл расхода плагина не читается</translation>
+        <translation>файл статистики плагина не читается</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>the use of the model cannot be written to %1</source>
-        <translation type="unfinished">расход модели не записывается в %1</translation>
+        <translation>статистика модели не записывается в %1</translation>
     </message>
     <message>
         <location line="-110"/>
@@ -9089,7 +9088,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+121"/>
         <source>The plugin changes %1</source>
-        <translation type="unfinished">Плагин изменяет %1</translation>
+        <translation>Плагин изменяет %1</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -9169,17 +9168,17 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+4"/>
         <source>Reject</source>
-        <translation type="unfinished">Отклонить</translation>
+        <translation>Отклонить</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show Diff</source>
-        <translation type="unfinished">Показать разницу</translation>
+        <translation>Показать разницу</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Apply</source>
-        <translation type="unfinished">Применить</translation>
+        <translation>Применить</translation>
     </message>
 </context>
 <context>
@@ -9554,7 +9553,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+4"/>
         <source>Models</source>
-        <translation type="unfinished">Модели</translation>
+        <translation>Модели</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9592,34 +9591,34 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../program_edit.cpp" line="+176"/>
         <source>the document is read-only</source>
-        <translation type="unfinished">документ доступен только для чтения</translation>
+        <translation>документ доступен только для чтения</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>the alias &apos;%1&apos; names one event</source>
-        <translation type="unfinished">псевдоним «%1» должен обозначать одно событие</translation>
+        <translation>псевдоним «%1» должен обозначать одно событие</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&apos;%1&apos; is the alias of an alias, &apos;%2&apos;</source>
-        <translation type="unfinished">«%1» обозначает другой псевдоним, «%2»</translation>
+        <translation>«%1» обозначает другой псевдоним, «%2»</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>a transition of an initial vertex and of a choice has no event</source>
-        <translation type="unfinished">у перехода из начального состояния и из выбора нет события</translation>
+        <translation>у перехода из начальной вершины и из выбора нет события</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+5"/>
         <location line="+71"/>
         <source>&apos;%1&apos; is not a name of an event</source>
-        <translation type="unfinished">«%1» не имя события</translation>
+        <translation>«%1» не имя события</translation>
     </message>
     <message>
         <location line="-68"/>
         <source>select a transition or a state for the event</source>
-        <translation type="unfinished">выберите переход или состояние для события</translation>
+        <translation>выберите переход или состояние для события</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -9627,19 +9626,19 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+11"/>
         <location line="+13"/>
         <source>alias</source>
-        <translation type="unfinished">псевдоним</translation>
+        <translation>псевдоним</translation>
     </message>
     <message>
         <location line="-27"/>
         <location line="+12"/>
         <location line="+11"/>
         <source>no alias &apos;%1&apos;</source>
-        <translation type="unfinished">нет псевдонима «%1»</translation>
+        <translation>нет псевдонима «%1»</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>event</source>
-        <translation type="unfinished">событие</translation>
+        <translation>событие</translation>
     </message>
 </context>
 <context>
@@ -9647,27 +9646,27 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../program_events.cpp" line="+148"/>
         <source>&apos;%1&apos; is not a C identifier</source>
-        <translation type="unfinished">«%1» не идентификатор C</translation>
+        <translation>«%1» не идентификатор C</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the name &apos;%1&apos; is reserved</source>
-        <translation type="unfinished">имя «%1» зарезервировано</translation>
+        <translation>имя «%1» зарезервировано</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&apos;%1&apos; is an event of %2</source>
-        <translation type="unfinished">«%1» – событие модуля %2</translation>
+        <translation>«%1» – событие модуля %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&apos;%1&apos; is listed in events/ of %2</source>
-        <translation type="unfinished">«%1» есть в events/ модуля %2</translation>
+        <translation>«%1» есть в events/ модуля %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&apos;%1&apos; is an alias of %2</source>
-        <translation type="unfinished">«%1» – псевдоним события %2</translation>
+        <translation>«%1» – псевдоним события %2</translation>
     </message>
 </context>
 <context>
@@ -9675,12 +9674,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../program_names.cpp" line="+85"/>
         <source>%1 (ontology)</source>
-        <translation type="unfinished">%1 (онтология)</translation>
+        <translation>%1 (онтология)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>new %1</source>
-        <translation type="unfinished">новая величина %1</translation>
+        <translation>новая величина %1</translation>
     </message>
 </context>
 <context>
@@ -9692,275 +9691,275 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../project_checks.cpp" line="+251"/>
         <source>the document names no platform</source>
-        <translation type="unfinished">платформа в документе не указана</translation>
+        <translation>платформа в документе не указана</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the platform %1 has no description</source>
-        <translation type="unfinished">у платформы %1 нет описания</translation>
+        <translation>у платформы %1 нет описания</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the description of the platform %1 is broken</source>
-        <translation type="unfinished">описание платформы %1 содержит ошибки</translation>
+        <translation>описание платформы %1 содержит ошибки</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the platform %1 is described for %2, not for %3</source>
-        <translation type="unfinished">платформа %1 описана для языка %2, а не %3</translation>
+        <translation>платформа %1 описана для языка %2, а не %3</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1: the parts and the events are not checked</source>
-        <translation type="unfinished">%1: части и события не проверяются</translation>
+        <translation>%1: части и события не проверяются</translation>
     </message>
     <message>
         <location filename="../implicit_architecture.cpp" line="-53"/>
         <location filename="../project_checks.cpp" line="+61"/>
         <source>the element library has no type &apos;%1&apos;</source>
-        <translation type="unfinished">в библиотеке элементов нет типа «%1»</translation>
+        <translation>в библиотеке элементов нет типа «%1»</translation>
     </message>
     <message>
         <location filename="../project_checks.cpp" line="-180"/>
         <source>no architecture that runs the program has the part %1 (%2)</source>
-        <translation type="unfinished">ни в одной архитектуре, исполняющей программу, нет части %1 (%2)</translation>
+        <translation>ни в одной архитектуре, исполняющей программу, нет части %1 (%2)</translation>
     </message>
     <message>
         <location line="+196"/>
         <source>the definition of the type &apos;%1&apos; is broken</source>
-        <translation type="unfinished">определение типа «%1» содержит ошибки</translation>
+        <translation>определение типа «%1» содержит ошибки</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>the type &apos;%1&apos; has no port &apos;%2&apos;</source>
-        <translation type="unfinished">у типа «%1» нет порта «%2»</translation>
+        <translation>у типа «%1» нет порта «%2»</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>the type &apos;%1&apos; has no parameter &apos;%2&apos;</source>
-        <translation type="unfinished">у типа «%1» нет параметра «%2»</translation>
+        <translation>у типа «%1» нет параметра «%2»</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+431"/>
         <source>%1: &apos;%2&apos; is not one of: %3</source>
-        <translation type="unfinished">%1: «%2» не входит в список: %3</translation>
+        <translation>%1: «%2» не входит в список: %3</translation>
     </message>
     <message>
         <location line="-427"/>
         <source>%1: &apos;%2&apos; is not a number</source>
-        <translation type="unfinished">%1: «%2» не является числом</translation>
+        <translation>%1: «%2» не является числом</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: &apos;%2&apos; is not a number of %3</source>
-        <translation type="unfinished">%1: «%2» не является числом в единицах %3</translation>
+        <translation>%1: «%2» не является числом в единицах %3</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1: &apos;%2&apos; is out of %3</source>
-        <translation type="unfinished">%1: «%2» вне диапазона %3</translation>
+        <translation>%1: «%2» вне диапазона %3</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>the parameter &apos;%1&apos; is not set</source>
-        <translation type="unfinished">параметр «%1» не задан</translation>
+        <translation>параметр «%1» не задан</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>a system needs its architecture/</source>
-        <translation type="unfinished">системе нужна запись architecture/</translation>
+        <translation>системе нужна запись architecture/</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>architecture/ %1: %2</source>
-        <translation type="unfinished">architecture/ %1: %2</translation>
+        <translation>architecture/ %1: %2</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>%1 has no boundary port &apos;%2&apos;</source>
-        <translation type="unfinished">в %1 нет внешнего порта «%2»</translation>
+        <translation>в %1 нет внешнего порта «%2»</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>the system is on the level %1, its diagram is of the level %2</source>
-        <translation type="unfinished">система находится на уровне %1, а ее диаграмма относится к уровню %2</translation>
+        <translation>система находится на уровне %1, а ее диаграмма относится к уровню %2</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>the scheme &apos;%1&apos; is neither %2 nor %3</source>
-        <translation type="unfinished">схема &apos;%1&apos; не является ни %2, ни %3</translation>
+        <translation>схема &apos;%1&apos; не является ни %2, ни %3</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>a block diagram implements nothing</source>
-        <translation type="unfinished">структурная схема ничего не реализует</translation>
+        <translation>структурная схема ничего не реализует</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>a block diagram has no %1: it is of the circuit</source>
-        <translation type="unfinished">в структурной схеме нет элемента %1: он относится к принципиальной схеме</translation>
+        <translation>в структурной схеме нет элемента %1: он относится к принципиальной схеме</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>a block diagram has no junctions</source>
-        <translation type="unfinished">в структурной схеме нет узлов соединения</translation>
+        <translation>в структурной схеме нет узлов соединения</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>the block diagram is implemented by %1</source>
-        <translation type="unfinished">структурную схему реализуют %1</translation>
+        <translation>структурную схему реализуют %1</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>implements/ %1: %2</source>
-        <translation type="unfinished">implements/ %1: %2</translation>
+        <translation>implements/ %1: %2</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>the block diagram is of the platform &apos;%1&apos;, the circuit of &apos;%2&apos;</source>
-        <translation type="unfinished">структурная схема относится к платформе &apos;%1&apos;, принципиальная — к &apos;%2&apos;</translation>
+        <translation>структурная схема относится к платформе &apos;%1&apos;, принципиальная — к &apos;%2&apos;</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>the block diagram is implemented by %1 too</source>
-        <translation type="unfinished">структурную схему реализует также %1</translation>
+        <translation>структурную схему реализует также %1</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>%1 is of the block diagram, which owns it</source>
-        <translation type="unfinished">%1 принадлежит структурной схеме</translation>
+        <translation>%1 принадлежит структурной схеме</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>%1 is not in the circuit %2</source>
-        <translation type="unfinished">%1 нет в принципиальной схеме %2</translation>
+        <translation>%1 нет в принципиальной схеме %2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 is of the type &apos;%2&apos; here, of &apos;%3&apos; in the block diagram</source>
-        <translation type="unfinished">%1 здесь типа &apos;%2&apos;, а в структурной схеме — типа &apos;%3&apos;</translation>
+        <translation>%1 здесь типа &apos;%2&apos;, а в структурной схеме — типа &apos;%3&apos;</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1.%2 is on %3 here, on %4 in the block diagram</source>
-        <translation type="unfinished">%1.%2 здесь подключён к %3, а в структурной схеме — к %4</translation>
+        <translation>%1.%2 здесь подключён к %3, а в структурной схеме — к %4</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>no pin</source>
-        <translation type="unfinished">никакому выводу</translation>
+        <translation>никакому выводу</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 is not in the block diagram %2</source>
-        <translation type="unfinished">%1 нет в структурной схеме %2</translation>
+        <translation>%1 нет в структурной схеме %2</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>the data link %1 is not in the circuit</source>
-        <translation type="unfinished">линии данных %1 нет в принципиальной схеме</translation>
+        <translation>линии данных %1 нет в принципиальной схеме</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>the data link %1 is not in the block diagram</source>
-        <translation type="unfinished">линии данных %1 нет в структурной схеме</translation>
+        <translation>линии данных %1 нет в структурной схеме</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>run/ %1: no such file</source>
-        <translation type="unfinished">run/ %1: нет такого файла</translation>
+        <translation>run/ %1: нет такого файла</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>run/ %1: %2</source>
-        <translation type="unfinished">run/ %1: %2</translation>
+        <translation>run/ %1: %2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>run/ %1 has no state machine</source>
-        <translation type="unfinished">run/ %1: в файле нет машины состояний</translation>
+        <translation>run/ %1: в файле нет машины состояний</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>run/ %1 names no platform, the architecture is of %2</source>
-        <translation type="unfinished">run/ %1: платформа не указана, а архитектура относится к %2</translation>
+        <translation>run/ %1: платформа не указана, а архитектура относится к %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>run/ %1 is of the platform %2, the architecture names none</source>
-        <translation type="unfinished">run/ %1: платформа %2, а в архитектуре платформа не указана</translation>
+        <translation>run/ %1: платформа %2, а в архитектуре платформа не указана</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>run/ %1 is of the platform %2, the architecture of %3</source>
-        <translation type="unfinished">run/ %1: платформа %2, а архитектура относится к %3</translation>
+        <translation>run/ %1: платформа %2, а архитектура относится к %3</translation>
     </message>
     <message>
         <location line="+42"/>
         <location line="+1"/>
         <source>%1 (%2) cannot be wired to %3 (%4)</source>
-        <translation type="unfinished">%1 (%2) нельзя соединить с %3 (%4)</translation>
+        <translation>%1 (%2) нельзя соединить с %3 (%4)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 and %2 are on levels that are not neighbours</source>
-        <translation type="unfinished">%1 и %2 находятся на несоседних уровнях</translation>
+        <translation>%1 и %2 находятся на несоседних уровнях</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>%1 (%2) and %3 (%4) are in one net</source>
-        <translation type="unfinished">%1 (%2) и %3 (%4) находятся в одной сети</translation>
+        <translation>%1 (%2) и %3 (%4) находятся в одной сети</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>the junction has one wire</source>
-        <translation type="unfinished">у соединительной точки одно соединение</translation>
+        <translation>у соединительной точки одно соединение</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>the junction has no wires</source>
-        <translation type="unfinished">у соединительной точки нет соединений</translation>
+        <translation>у соединительной точки нет соединений</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>the wire is drawn through %1</source>
-        <translation type="unfinished">провод проходит через %1</translation>
+        <translation>провод проходит через %1</translation>
     </message>
     <message>
         <location line="+208"/>
         <source>%1.%2 is linked to no %2 of the board</source>
-        <translation type="unfinished">%1.%2 не соединён ни с одним %2 платы</translation>
+        <translation>%1.%2 не соединён ни с одним %2 платы</translation>
     </message>
     <message>
         <location line="+74"/>
         <source>%1 is declared nowhere: not in the program, the data or the platform %2</source>
-        <translation type="unfinished">%1 нигде не объявлено: ни в программе, ни в данных, ни в платформе %2</translation>
+        <translation>%1 нигде не объявлено: ни в программе, ни в данных, ни в платформе %2</translation>
     </message>
     <message>
         <location line="+73"/>
         <source>the alias &apos;%1&apos; is given twice</source>
-        <translation type="unfinished">псевдоним «%1» задан дважды</translation>
+        <translation>псевдоним «%1» задан дважды</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the alias &apos;%1&apos; names one event</source>
-        <translation type="unfinished">псевдоним «%1» должен обозначать одно событие</translation>
+        <translation>псевдоним «%1» должен обозначать одно событие</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&apos;%1&apos; is the alias of an alias, &apos;%2&apos;</source>
-        <translation type="unfinished">«%1» обозначает другой псевдоним, «%2»</translation>
+        <translation>«%1» обозначает другой псевдоним, «%2»</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>the alias &apos;%1&apos; of %2</source>
-        <translation type="unfinished">псевдоним «%1»: %2</translation>
+        <translation>псевдоним «%1»: %2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>no trigger uses the alias &apos;%1&apos;</source>
-        <translation type="unfinished">ни один триггер не использует псевдоним «%1»</translation>
+        <translation>ни один триггер не использует псевдоним «%1»</translation>
     </message>
     <message>
         <source>%1: the platform %2 has no timer type &apos;%3&apos;</source>
@@ -9977,150 +9976,150 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="-265"/>
         <source>the board of the platform %1 is %2</source>
-        <translation type="unfinished">плата платформы %1 — %2</translation>
+        <translation>плата платформы %1 — %2</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1: only a board has settings of the platform</source>
-        <translation type="unfinished">%1: параметры платформы есть только у платы</translation>
+        <translation>%1: параметры платформы есть только у платы</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>%1: the platform %2 has no component &apos;%3&apos;</source>
-        <translation type="unfinished">%1: у платформы %2 нет компонента «%3»</translation>
+        <translation>%1: у платформы %2 нет компонента «%3»</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1: the component &apos;%2&apos; has no parameter &apos;%3&apos;</source>
-        <translation type="unfinished">%1: у компонента «%2» нет параметра «%3»</translation>
+        <translation>%1: у компонента «%2» нет параметра «%3»</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>the platform %1 has no driver of the type &apos;%2&apos;</source>
-        <translation type="unfinished">у платформы %1 нет драйвера типа «%2»</translation>
+        <translation>у платформы %1 нет драйвера типа «%2»</translation>
     </message>
     <message>
         <location line="-121"/>
         <location line="+127"/>
         <source>the name &apos;%1&apos; is of a component of the platform %2</source>
-        <translation type="unfinished">имя «%1» занято компонентом платформы %2</translation>
+        <translation>имя «%1» занято компонентом платформы %2</translation>
     </message>
     <message>
         <location line="-142"/>
         <source>%1: the component of the platform %2 is of the type &apos;%3&apos;, not &apos;%4&apos;</source>
-        <translation type="unfinished">%1: компонент платформы %2 имеет тип «%3», а не «%4»</translation>
+        <translation>%1: компонент платформы %2 имеет тип «%3», а не «%4»</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>%1: the platform %2 has no timer and no port of the type &apos;%3&apos;</source>
-        <translation type="unfinished">%1: у платформы %2 нет ни таймера, ни порта типа «%3»</translation>
+        <translation>%1: у платформы %2 нет ни таймера, ни порта типа «%3»</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>the name &apos;%1&apos; of a part is of an element too</source>
-        <translation type="unfinished">имя «%1» части платы есть и у элемента</translation>
+        <translation>имя «%1» части платы есть и у элемента</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>the name &apos;%1&apos; of a part is of one on the board %2 too</source>
-        <translation type="unfinished">имя «%1» части платы есть и на плате %2</translation>
+        <translation>имя «%1» части платы есть и на плате %2</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>%1: the platform %2 has at most %3 of &apos;%4&apos;</source>
-        <translation type="unfinished">%1: на платформе %2 не больше %3 типа «%4»</translation>
+        <translation>%1: на платформе %2 не больше %3 типа «%4»</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1 has no pin</source>
-        <translation type="unfinished">у %1 нет вывода</translation>
+        <translation>у %1 нет вывода</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: the board %2 has no pin &apos;%3&apos;</source>
-        <translation type="unfinished">%1: у платы %2 нет вывода «%3»</translation>
+        <translation>%1: у платы %2 нет вывода «%3»</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 needs a pin with %2, %3 has none</source>
-        <translation type="unfinished">%1 нужен вывод с %2, у %3 его нет</translation>
+        <translation>%1 нужен вывод с %2, у %3 его нет</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+19"/>
         <source>%1 is used by %2 and %3</source>
-        <translation type="unfinished">%1 используют %2 и %3</translation>
+        <translation>%1 используют %2 и %3</translation>
     </message>
     <message>
         <location line="-11"/>
         <source>%1 is used by the port %2 and by %3</source>
-        <translation type="unfinished">%1 используют порт %2 и %3</translation>
+        <translation>%1 используют порт %2 и %3</translation>
     </message>
     <message>
         <location line="+96"/>
         <source>%1: none of the ports %2 is wired to a pin of the board</source>
-        <translation type="unfinished">%1: ни один из портов %2 не соединен с выводом платы</translation>
+        <translation>%1: ни один из портов %2 не соединен с выводом платы</translation>
     </message>
     <message>
         <location line="+43"/>
         <source>%1.%2 is wired to no pin of the board</source>
-        <translation type="unfinished">%1.%2 не соединен с выводом платы</translation>
+        <translation>%1.%2 не соединен с выводом платы</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1.%2 is wired to several pins: %3</source>
-        <translation type="unfinished">%1.%2 соединен с несколькими выводами: %3</translation>
+        <translation>%1.%2 соединен с несколькими выводами: %3</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1.%2 needs a pin with %3, %4 has none</source>
-        <translation type="unfinished">%1.%2 требует вывод с возможностью %3, у %4 ее нет</translation>
+        <translation>%1.%2 требует вывод с возможностью %3, у %4 ее нет</translation>
     </message>
     <message>
         <location line="-30"/>
         <source>%1 is used by %2.%3 and %4.%5</source>
-        <translation type="unfinished">%1 используют %2.%3 и %4.%5</translation>
+        <translation>%1 используют %2.%3 и %4.%5</translation>
     </message>
     <message>
         <location line="+47"/>
         <source>the automaton is not checked: %1</source>
-        <translation type="unfinished">автомат не проверен: %1</translation>
+        <translation>автомат не проверен: %1</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>the component &apos;%1&apos; has no type/</source>
-        <translation type="unfinished">у компонента «%1» нет записи type/</translation>
+        <translation>у компонента «%1» нет записи type/</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>one typed in is listed in events/ of %1</source>
-        <translation type="unfinished">событие, вводимое строкой, перечисляется в events/ компонента %1</translation>
+        <translation>событие, вводимое строкой, перечисляется в events/ компонента %1</translation>
     </message>
     <message>
         <location filename="../implicit_architecture.cpp" line="-20"/>
         <location filename="../project_checks.cpp" line="-52"/>
         <source>the platform %1 has no component type &apos;%2&apos;</source>
-        <translation type="unfinished">у платформы %1 нет типа компонента «%2»</translation>
+        <translation>у платформы %1 нет типа компонента «%2»</translation>
     </message>
     <message>
         <location filename="../project_checks.cpp" line="+36"/>
         <source>%1: the program has no part &apos;%2&apos;</source>
-        <translation type="unfinished">%1: в программе нет части «%2»</translation>
+        <translation>%1: в программе нет части «%2»</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1: the part &apos;%2&apos; (%3) has no event &apos;%4&apos;</source>
-        <translation type="unfinished">%1: у части «%2» (%3) нет события «%4»</translation>
+        <translation>%1: у части «%2» (%3) нет события «%4»</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>%1: nothing of the platform %2 raises the event</source>
-        <translation type="unfinished">%1: ничто в платформе %2 не порождает это событие</translation>
+        <translation>%1: ничто в платформе %2 не порождает это событие</translation>
     </message>
     <message>
         <location line="-4"/>
         <source>%1 is not raised: the pin %2 is of &apos;%3&apos;</source>
-        <translation type="unfinished">%1 не порождается: вывод %2 занят портом «%3»</translation>
+        <translation>%1 не порождается: вывод %2 занят портом «%3»</translation>
     </message>
     <message>
         <source>%1: %2 is not an architecture of the project</source>
@@ -10157,102 +10156,102 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../project_checks_data.cpp" line="+141"/>
         <source>the quantity &apos;%1&apos; is in %2 too</source>
-        <translation type="unfinished">величина &apos;%1&apos; есть и в %2</translation>
+        <translation>величина &apos;%1&apos; есть и в %2</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1: the symbol %2 is of %3 in %4 too</source>
-        <translation type="unfinished">%1: символ %2 уже у величины %3 в %4</translation>
+        <translation>%1: символ %2 уже у величины %3 в %4</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>the code name &apos;%1&apos; is in %2 too</source>
-        <translation type="unfinished">имя в коде &apos;%1&apos; есть и в %2</translation>
+        <translation>имя в коде &apos;%1&apos; есть и в %2</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>%1: %2 is out of the range %3 ... %4</source>
-        <translation type="unfinished">%1: %2 вне диапазона %3 ... %4</translation>
+        <translation>%1: %2 вне диапазона %3 ... %4</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1: a constant without a value</source>
-        <translation type="unfinished">%1: постоянная без значения</translation>
+        <translation>%1: константа без значения</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1: no source file %2</source>
-        <translation type="unfinished">%1: нет файла источника %2</translation>
+        <translation>%1: нет файла источника %2</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>%1: no record %2</source>
-        <translation type="unfinished">%1: нет записи %2</translation>
+        <translation>%1: нет записи %2</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>%1: no ontology file %2</source>
-        <translation type="unfinished">%1: нет файла онтологии %2</translation>
+        <translation>%1: нет файла онтологии %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1: no heading for %2</source>
-        <translation type="unfinished">%1: нет заголовка для %2</translation>
+        <translation>%1: нет заголовка для %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1: %2 has no symbol %3</source>
-        <translation type="unfinished">%1: в %2 нет символа %3</translation>
+        <translation>%1: в %2 нет символа %3</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>no quantity for %1</source>
-        <translation type="unfinished">нет величины для %1</translation>
+        <translation>нет величины для %1</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>%1: %2 does not fit %3 of %4 bits</source>
-        <translation type="unfinished">%1: %2 не помещается в %3 (%4 бит)</translation>
+        <translation>%1: %2 не помещается в %3 (%4 бит)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: %2 does not fit %3 of %4 bits on %5</source>
-        <translation type="unfinished">%1: %2 не помещается в %3 (%4 бит на %5)</translation>
+        <translation>%1: %2 не помещается в %3 (%4 бит на %5)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>%1: a constant of the %2 quantity %3</source>
-        <translation type="unfinished">%1: константа величины %3 вида %2</translation>
+        <translation>%1: константа величины %3 вида %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: the quantity %2 has no value</source>
-        <translation type="unfinished">%1: у величины %2 нет значения</translation>
+        <translation>%1: у величины %2 нет значения</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>%1: %2 is %3 %4, more than %5 from %6</source>
-        <translation type="unfinished">%1: %2 - это %3 %4, отличие от %6 больше %5</translation>
+        <translation>%1: %2 - это %3 %4, отличие от %6 больше %5</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1: no program uses the constant</source>
-        <translation type="unfinished">%1: константу не использует ни одна программа</translation>
+        <translation>%1: константу не использует ни одна программа</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>%1: no program has the variable</source>
-        <translation type="unfinished">%1: переменной нет ни в одной программе</translation>
+        <translation>%1: переменной нет ни в одной программе</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>%1 is not declared, %2 has it as %3</source>
-        <translation type="unfinished">%1 не объявлена, в %2 ее тип %3</translation>
+        <translation>%1 не объявлена, в %2 ее тип %3</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 is declared as %2, %3 has it as %4</source>
-        <translation type="unfinished">%1 объявлена как %2, в %3 ее тип %4</translation>
+        <translation>%1 объявлена как %2, в %3 ее тип %4</translation>
     </message>
     <message>
         <source>%1 is not among the constants, %2 gives %3</source>
@@ -10265,27 +10264,27 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="-177"/>
         <source>%1: %2 is no calibration: %3</source>
-        <translation type="unfinished">%1: %2 не калибровка: %3</translation>
+        <translation>%1: %2 не калибровка: %3</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1: %2 did not find it</source>
-        <translation type="unfinished">%1: калибровка %2 её не находила</translation>
+        <translation>%1: калибровка %2 её не находила</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1: the calibration found %2</source>
-        <translation type="unfinished">%1: калибровка нашла %2</translation>
+        <translation>%1: калибровка нашла %2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1: the ontology has the law %2 of the calibration no more</source>
-        <translation type="unfinished">%1: закона %2, по которому калибровали, в онтологии больше нет</translation>
+        <translation>%1: закона %2, по которому калибровали, в онтологии больше нет</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1: calibrated with %2 = %3 %4</source>
-        <translation type="unfinished">%1: при калибровке было %2 = %3 %4</translation>
+        <translation>%1: при калибровке было %2 = %3 %4</translation>
     </message>
 </context>
 <context>
@@ -10293,47 +10292,47 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../project_files.cpp" line="+118"/>
         <source>the file cannot be read as a diagram</source>
-        <translation type="unfinished">файл не читается как диаграмма</translation>
+        <translation>файл не читается как диаграмма</translation>
     </message>
     <message>
         <location line="+177"/>
         <source>%1: %2 is not an architecture of the project</source>
-        <translation type="unfinished">%1: %2 не архитектура проекта</translation>
+        <translation>%1: %2 не архитектура проекта</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>%1: &apos;%2&apos; is in %3 and in %4, name the file</source>
-        <translation type="unfinished">%1: &apos;%2&apos; есть и в %3, и в %4, укажите файл</translation>
+        <translation>%1: &apos;%2&apos; есть и в %3, и в %4, укажите файл</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1: no architecture of the project has the element &apos;%2&apos;</source>
-        <translation type="unfinished">%1: ни в одной архитектуре проекта нет элемента &apos;%2&apos;</translation>
+        <translation>%1: ни в одной архитектуре проекта нет элемента &apos;%2&apos;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: %2 has no element &apos;%3&apos;</source>
-        <translation type="unfinished">%1: в %2 нет элемента &apos;%3&apos;</translation>
+        <translation>%1: в %2 нет элемента &apos;%3&apos;</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1: the element &apos;%2&apos; (%3) has no parameter &apos;%4&apos;</source>
-        <translation type="unfinished">%1: у элемента &apos;%2&apos; (%3) нет параметра &apos;%4&apos;</translation>
+        <translation>%1: у элемента &apos;%2&apos; (%3) нет параметра &apos;%4&apos;</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1: %2 is not set</source>
-        <translation type="unfinished">%1: параметр %2 не задан</translation>
+        <translation>%1: параметр %2 не задан</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1: %2 is &apos;%3&apos;, not a number</source>
-        <translation type="unfinished">%1: %2 равен &apos;%3&apos;, это не число</translation>
+        <translation>%1: %2 равен &apos;%3&apos;, это не число</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1: %2 is &apos;%3&apos;, the quantity is in %4</source>
-        <translation type="unfinished">%1: %2 равен &apos;%3&apos;, а величина измеряется в %4</translation>
+        <translation>%1: %2 равен &apos;%3&apos;, а величина измеряется в %4</translation>
     </message>
 </context>
 <context>
@@ -10497,12 +10496,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <source>out of sync</source>
-        <translation type="unfinished">не синхронно</translation>
+        <translation>не синхронизированно</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>outdated</source>
-        <translation type="unfinished">устарело</translation>
+        <translation>устарело</translation>
     </message>
 </context>
 <context>
@@ -10608,7 +10607,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../quantity_symbols.cpp" line="+92"/>
         <source>Ctrl+click to open %1</source>
-        <translation type="unfinished">Ctrl+щелчок открывает %1</translation>
+        <translation>Ctrl+щелчок открывает %1</translation>
     </message>
 </context>
 <context>
@@ -10616,37 +10615,37 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../record.cpp" line="+292"/>
         <source>the file does not start with %1</source>
-        <translation type="unfinished">файл не начинается с %1</translation>
+        <translation>файл не начинается с %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>the record is of another version: %1</source>
-        <translation type="unfinished">запись другой версии: %1</translation>
+        <translation>запись другой версии: %1</translation>
     </message>
     <message>
         <location line="+55"/>
         <source>the revision of the program is unknown</source>
-        <translation type="unfinished">ревизия программы неизвестна</translation>
+        <translation>ревизия программы неизвестна</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the program was built from files that were not committed</source>
-        <translation type="unfinished">программа собрана из незакоммиченных файлов</translation>
+        <translation>программа собрана из незакоммиченных файлов</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the program was built at %1, the project was at %2</source>
-        <translation type="unfinished">программа собрана на ревизии %1, проект был на ревизии %2</translation>
+        <translation>программа собрана на ревизии %1, проект был на ревизии %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>the device ran %1, not %2</source>
-        <translation type="unfinished">на устройстве работала программа %1, а не %2</translation>
+        <translation>на устройстве работала программа %1, а не %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>no entry of the data for the columns: %1</source>
-        <translation type="unfinished">в описании данных нет столбцов: %1</translation>
+        <translation>в описании данных нет столбцов: %1</translation>
     </message>
 </context>
 <context>
@@ -10654,12 +10653,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../record_document.cpp" line="+53"/>
         <source>Stop</source>
-        <translation type="unfinished">Стоп</translation>
+        <translation>Стоп</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>started %1</source>
-        <translation type="unfinished">начало %1</translation>
+        <translation>начало %1</translation>
     </message>
 </context>
 <context>
@@ -10667,17 +10666,17 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+13"/>
         <source>Changed since %1:</source>
-        <translation type="unfinished">Изменены после %1:</translation>
+        <translation>Изменены после %1:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compare</source>
-        <translation type="unfinished">Сравнить</translation>
+        <translation>Сравнить</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Compare %1</source>
-        <translation type="unfinished">Сравнить %1</translation>
+        <translation>Сравнить %1</translation>
     </message>
 </context>
 <context>
@@ -10685,108 +10684,108 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../dialogs/record_dialog.cpp" line="+51"/>
         <source>Record Measurements</source>
-        <translation type="unfinished">Запись измерений</translation>
+        <translation>Запись измерений</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Program</source>
-        <translation type="unfinished">Программа</translation>
+        <translation>Программа</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Device</source>
-        <translation type="unfinished">Устройство</translation>
+        <translation>Устройство</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Simulator</source>
-        <translation type="unfinished">Симулятор</translation>
+        <translation>Симулятор</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+7"/>
         <source>Import</source>
-        <translation type="unfinished">Импорт</translation>
+        <translation>Импорт</translation>
     </message>
     <message>
         <location line="-1"/>
         <source>Scenario</source>
-        <translation type="unfinished">Сценарий</translation>
+        <translation>Сценарий</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Scenarios (*.in);;All files (*)</source>
-        <translation type="unfinished">Сценарии (*.in);;Все файлы (*)</translation>
+        <translation>Сценарии (*.in);;Все файлы (*)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tables (*.csv *.txt *.log);;All files (*)</source>
-        <translation type="unfinished">Таблицы (*.csv *.txt *.log);;Все файлы (*)</translation>
+        <translation>Таблицы (*.csv *.txt *.log);;Все файлы (*)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The revision of the program that printed the file</source>
-        <translation type="unfinished">Ревизия программы, которая напечатала файл</translation>
+        <translation>Ревизия программы, которая напечатала файл</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>build</source>
-        <translation type="unfinished">сборка</translation>
+        <translation>сборка</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Store</source>
-        <translation type="unfinished">Хранилище</translation>
+        <translation>Хранилище</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Note</source>
-        <translation type="unfinished">Примечание</translation>
+        <translation>Примечание</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Commit...</source>
-        <translation type="unfinished">Коммит...</translation>
+        <translation>Коммит...</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Project</source>
-        <translation type="unfinished">Проект</translation>
+        <translation>Проект</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Record</source>
-        <translation type="unfinished">Записать</translation>
+        <translation>Записать</translation>
     </message>
     <message>
         <location line="+94"/>
         <source>the one in the file</source>
-        <translation type="unfinished">указанная в файле</translation>
+        <translation>указанная в файле</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>unknown</source>
-        <translation type="unfinished">неизвестна</translation>
+        <translation>неизвестна</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>%1 %2 committed</source>
-        <translation type="unfinished">%1 %2 закоммичен</translation>
+        <translation>%1 %2 закоммичен</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>Choose the scenario</source>
-        <translation type="unfinished">Выберите сценарий</translation>
+        <translation>Выберите сценарий</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Choose the file to import</source>
-        <translation type="unfinished">Выберите файл для импорта</translation>
+        <translation>Выберите файл для импорта</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The project has no store this editor can write</source>
-        <translation type="unfinished">В проекте нет хранилища, в которое редактор может писать</translation>
+        <translation>В проекте нет хранилища, в которое редактор может писать</translation>
     </message>
 </context>
 <context>
@@ -10794,12 +10793,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../record_document.cpp" line="+68"/>
         <source>1 row</source>
-        <translation type="unfinished">1 строка</translation>
+        <translation>1 строка</translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n rows</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n строка</numerusform>
             <numerusform>%n строки</numerusform>
             <numerusform>%n строк</numerusform>
@@ -10811,43 +10810,43 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../record_list.cpp" line="+70"/>
         <source>Changed since %1: %2</source>
-        <translation type="unfinished">Изменено с %1: %2</translation>
+        <translation>Изменено с %1: %2</translation>
     </message>
     <message>
         <location line="+69"/>
         <location line="+114"/>
         <source>%1 records are drawn together at most</source>
-        <translation type="unfinished">Вместе рисуется не больше %1 записей</translation>
+        <translation>Вместе рисуется не больше %1 записей</translation>
     </message>
     <message>
         <location line="-97"/>
         <source>Program</source>
-        <translation type="unfinished">Программа</translation>
+        <translation>Программа</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Started</source>
-        <translation type="unfinished">Начало</translation>
+        <translation>Начало</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Rows</source>
-        <translation type="unfinished">Строки</translation>
+        <translation>Строки</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Build</source>
-        <translation type="unfinished">Сборка</translation>
+        <translation>Сборка</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Source</source>
-        <translation type="unfinished">Источник</translation>
+        <translation>Источник</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Note</source>
-        <translation type="unfinished">Примечание</translation>
+        <translation>Примечание</translation>
     </message>
 </context>
 <context>
@@ -10856,32 +10855,32 @@ Ctrl+клик мыши — открыть</translation>
         <location filename="../record_plot.cpp" line="+372"/>
         <location line="+141"/>
         <source>The editor is built without the plots</source>
-        <translation type="unfinished">Редактор собран без графиков</translation>
+        <translation>Редактор собран без графиков</translation>
     </message>
     <message>
         <location line="-137"/>
         <source>Tick a record to draw it</source>
-        <translation type="unfinished">Отметьте запись, чтобы нарисовать ее</translation>
+        <translation>Отметьте запись, чтобы нарисовать ее</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The ticked records have no values of these axes</source>
-        <translation type="unfinished">В отмеченных записях нет значений этих осей</translation>
+        <translation>В отмеченных записях нет значений этих осей</translation>
     </message>
     <message>
         <location line="+109"/>
         <source>%1 to %2 %3</source>
-        <translation type="unfinished">от %1 до %2 %3</translation>
+        <translation>от %1 до %2 %3</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>The plot is empty</source>
-        <translation type="unfinished">График пуст</translation>
+        <translation>График пуст</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Cannot write %1</source>
-        <translation type="unfinished">Не удалось записать %1</translation>
+        <translation>Не удалось записать %1</translation>
     </message>
 </context>
 <context>
@@ -10889,77 +10888,77 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../record_properties_view.cpp" line="+37"/>
         <source>Property</source>
-        <translation type="unfinished">Свойство</translation>
+        <translation>Свойство</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Value</source>
-        <translation type="unfinished">Значение</translation>
+        <translation>Значение</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Copy</source>
-        <translation type="unfinished">Копировать</translation>
+        <translation>Копировать</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Id</source>
-        <translation type="unfinished">Идентификатор</translation>
+        <translation>Идентификатор</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Build</source>
-        <translation type="unfinished">Сборка</translation>
+        <translation>Сборка</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Project</source>
-        <translation type="unfinished">Проект</translation>
+        <translation>Проект</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Program</source>
-        <translation type="unfinished">Программа</translation>
+        <translation>Программа</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Architecture</source>
-        <translation type="unfinished">Архитектура</translation>
+        <translation>Архитектура</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Data</source>
-        <translation type="unfinished">Данные</translation>
+        <translation>Данные</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Source</source>
-        <translation type="unfinished">Источник</translation>
+        <translation>Источник</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Started</source>
-        <translation type="unfinished">Начало</translation>
+        <translation>Начало</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stopped</source>
-        <translation type="unfinished">Конец</translation>
+        <translation>Конец</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Note</source>
-        <translation type="unfinished">Примечание</translation>
+        <translation>Примечание</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Columns</source>
-        <translation type="unfinished">Столбцы</translation>
+        <translation>Столбцы</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Constants</source>
-        <translation type="unfinished">Постоянные</translation>
+        <translation>Постоянные</translation>
     </message>
 </context>
 <context>
@@ -10967,12 +10966,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../record_rows_model.cpp" line="+113"/>
         <source>A summary row of the device</source>
-        <translation type="unfinished">Итоговая строка устройства</translation>
+        <translation>Итоговая строка устройства</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The data description has no entry of the column</source>
-        <translation type="unfinished">В описании данных нет этого столбца</translation>
+        <translation>В описании данных нет этого столбца</translation>
     </message>
 </context>
 <context>
@@ -10980,22 +10979,22 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../recorder.cpp" line="+91"/>
         <source>the simulator takes no scenario</source>
-        <translation type="unfinished">симулятор не принимает сценарий</translation>
+        <translation>симулятор не принимает сценарий</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>the program printed nothing</source>
-        <translation type="unfinished">программа ничего не напечатала</translation>
+        <translation>программа ничего не напечатала</translation>
     </message>
     <message>
         <location line="+142"/>
         <source>the file is empty</source>
-        <translation type="unfinished">файл пуст</translation>
+        <translation>файл пуст</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>nothing was recorded</source>
-        <translation type="unfinished">ничего не записано</translation>
+        <translation>ничего не записано</translation>
     </message>
 </context>
 <context>
@@ -11003,62 +11002,62 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../records_document.cpp" line="+79"/>
         <source>lines</source>
-        <translation type="unfinished">линии</translation>
+        <translation>линии</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>points</source>
-        <translation type="unfinished">точки</translation>
+        <translation>точки</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>histogram</source>
-        <translation type="unfinished">гистограмма</translation>
+        <translation>гистограмма</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fit</source>
-        <translation type="unfinished">Вписать</translation>
+        <translation>Вписать</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show everything (a double click of the plot)</source>
-        <translation type="unfinished">Показать все (двойной щелчок по графику)</translation>
+        <translation>Показать все (двойной щелчок по графику)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>X</source>
-        <translation type="unfinished">X</translation>
+        <translation>X</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Y</source>
-        <translation type="unfinished">Y</translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location line="+125"/>
         <source>the row</source>
-        <translation type="unfinished">номер строки</translation>
+        <translation>номер строки</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>no record with rows is drawn</source>
-        <translation type="unfinished">не отмечена ни одна запись со строками</translation>
+        <translation>не отмечена ни одна запись со строками</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the records have no %1, only %2</source>
-        <translation type="unfinished">в записях нет %1, есть только %2</translation>
+        <translation>в записях нет %1, есть только %2</translation>
     </message>
     <message>
         <location line="-161"/>
         <source>Calibrate...</source>
-        <translation type="unfinished">Калибровать...</translation>
+        <translation>Калибровать...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Find the quantities of a law of the ontology by a reference instrument</source>
-        <translation type="unfinished">Найти величины закона из онтологии по эталонному прибору</translation>
+        <translation>Найти величины закона из онтологии по эталонному прибору</translation>
     </message>
 </context>
 <context>
@@ -11237,7 +11236,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="-46"/>
         <source>git knows no revision %1</source>
-        <translation type="unfinished">в git нет ревизии %1</translation>
+        <translation>в git нет ревизии %1</translation>
     </message>
 </context>
 <context>
@@ -11893,12 +11892,12 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+8"/>
         <source>Route Again</source>
-        <translation type="unfinished">Проложить заново</translation>
+        <translation>Проложить заново</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Drop the bends of the selected wires and route them round the blocks</source>
-        <translation type="unfinished">Убрать изгибы выбранных проводов и провести их в обход блоков</translation>
+        <translation>Убрать изгибы выбранных линий и провести их в обход блоков</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -12253,22 +12252,22 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../scheme_sync.cpp" line="+310"/>
         <source>(new)</source>
-        <translation type="unfinished">(новый)</translation>
+        <translation>(новый)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>(renamed)</source>
-        <translation type="unfinished">(переименован)</translation>
+        <translation>(переименован)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>type</source>
-        <translation type="unfinished">тип</translation>
+        <translation>тип</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>pin</source>
-        <translation type="unfinished">вывод</translation>
+        <translation>вывод</translation>
     </message>
 </context>
 <context>
@@ -12278,63 +12277,63 @@ Ctrl+клик мыши — открыть</translation>
         <location line="+27"/>
         <location line="+33"/>
         <source>the type %1 is not in the element library</source>
-        <translation type="unfinished">типа %1 нет в библиотеке элементов</translation>
+        <translation>типа %1 нет в библиотеке элементов</translation>
     </message>
     <message>
         <location line="-46"/>
         <location line="+71"/>
         <source>%1 on %2</source>
-        <translation type="unfinished">%1 на %2</translation>
+        <translation>%1 на %2</translation>
     </message>
     <message>
         <location line="-54"/>
         <source>%1 is not of %2</source>
-        <translation type="unfinished">%1 нет у типа %2</translation>
+        <translation>%1 нет у типа %2</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>behind %1</source>
-        <translation type="unfinished">через %1</translation>
+        <translation>через %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1.%2 is on the line of a bus</source>
-        <translation type="unfinished">%1.%2 подключен линией шины</translation>
+        <translation>%1.%2 подключен линией шины</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1.%2 is on no pin in the circuit</source>
-        <translation type="unfinished">%1.%2 не подключен к выводу на принципиальной схеме</translation>
+        <translation>%1.%2 не подключен к выводу на принципиальной схеме</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1.%2 is on several pins in the circuit</source>
-        <translation type="unfinished">%1.%2 подключен к нескольким выводам на принципиальной схеме</translation>
+        <translation>%1.%2 подключен к нескольким выводам на принципиальной схеме</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>%1, %2: %3</source>
-        <translation type="unfinished">%1, %2: %3</translation>
+        <translation>%1, %2: %3</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>sync schemes</source>
-        <translation type="unfinished">синхронизация схем</translation>
+        <translation>синхронизация схем</translation>
     </message>
     <message>
         <location line="+64"/>
         <source>the line to %1: %2</source>
-        <translation type="unfinished">линия к %1: %2</translation>
+        <translation>линия к %1: %2</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>no line to a board</source>
-        <translation type="unfinished">нет линии к плате</translation>
+        <translation>нет линии к плате</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>create block diagram</source>
-        <translation type="unfinished">создание структурной схемы</translation>
+        <translation>создание структурной схемы</translation>
     </message>
 </context>
 <context>
@@ -12342,47 +12341,47 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../dialogs/schemes_dialog.cpp" line="+32"/>
         <source>Sync Schemes</source>
-        <translation type="unfinished">Синхронизировать схемы</translation>
+        <translation>Синхронизировать схемы</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>File</source>
-        <translation type="unfinished">Файл</translation>
+        <translation>Файл</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Element</source>
-        <translation type="unfinished">Элемент</translation>
+        <translation>Элемент</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>What</source>
-        <translation type="unfinished">Что</translation>
+        <translation>Что</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Now</source>
-        <translation type="unfinished">Сейчас</translation>
+        <translation>Сейчас</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>New</source>
-        <translation type="unfinished">Новое</translation>
+        <translation>Новое</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Source</source>
-        <translation type="unfinished">Источник</translation>
+        <translation>Источник</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Apply</source>
-        <translation type="unfinished">Применить</translation>
+        <translation>Применить</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>From %1</source>
-        <translation type="unfinished">Из %1</translation>
+        <translation>Из %1</translation>
     </message>
 </context>
 <context>
@@ -12504,7 +12503,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../dialogs/sync_dialog.cpp" line="+32"/>
         <source>Sync Configuration</source>
-        <translation type="unfinished">Синхронизировать конфигурацию</translation>
+        <translation>Синхронизировать конфигурацию</translation>
     </message>
     <message>
         <source>Program</source>
@@ -12513,42 +12512,42 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <source>Component</source>
-        <translation type="unfinished">Компонент</translation>
+        <translation>Компонент</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Parameter</source>
-        <translation type="unfinished">Параметр</translation>
+        <translation>Параметр</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Now</source>
-        <translation type="unfinished">Сейчас</translation>
+        <translation>Сейчас</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>File</source>
-        <translation type="unfinished">Файл</translation>
+        <translation>Файл</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>New</source>
-        <translation type="unfinished">Новое</translation>
+        <translation>Новое</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Source</source>
-        <translation type="unfinished">Исходная вершина</translation>
+        <translation>Исходная вершина</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>From %1</source>
-        <translation type="unfinished">Из %1</translation>
+        <translation>Из %1</translation>
     </message>
     <message>
         <location line="-19"/>
         <source>Apply</source>
-        <translation type="unfinished">Применить</translation>
+        <translation>Применить</translation>
     </message>
 </context>
 <context>
@@ -12556,61 +12555,61 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../sync_engine.cpp" line="+263"/>
         <source>%1 is %2 in %3 and %4 in %5</source>
-        <translation type="unfinished">%1: в %3 это %2, а в %5 — %4</translation>
+        <translation>%1: в %3 это %2, а в %5 — %4</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+318"/>
         <source>%1 gives %2, %3 gives %4</source>
-        <translation type="unfinished">%1 дает %2, %3 дает %4</translation>
+        <translation>%1 дает %2, %3 дает %4</translation>
     </message>
     <message>
         <location line="-201"/>
         <source>a component of the board, not used by the program</source>
-        <translation type="unfinished">компонент платы, программа его не использует</translation>
+        <translation>компонент платы, программа его не использует</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>the element %1 on the same pins</source>
-        <translation type="unfinished">элемент %1 на тех же выводах</translation>
+        <translation>элемент %1 на тех же выводах</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 on the same pin</source>
-        <translation type="unfinished">%1 на том же выводе</translation>
+        <translation>%1 на том же выводе</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1, the only one missing</source>
-        <translation type="unfinished">%1, единственный недостающий</translation>
+        <translation>%1, единственный недостающий</translation>
     </message>
     <message>
         <location line="+11"/>
         <location line="+96"/>
         <source>the element %1</source>
-        <translation type="unfinished">элемент %1</translation>
+        <translation>элемент %1</translation>
     </message>
     <message>
         <location line="-95"/>
         <source>%1, not used by the program</source>
-        <translation type="unfinished">%1, программа его не использует</translation>
+        <translation>%1, программа его не использует</translation>
     </message>
     <message>
         <location line="+49"/>
         <location line="+17"/>
         <source>declared in %1</source>
-        <translation type="unfinished">объявлен в %1</translation>
+        <translation>объявлен в %1</translation>
     </message>
     <message>
         <location line="-17"/>
         <location line="+17"/>
         <source>declared in %1, not used</source>
-        <translation type="unfinished">объявлен в %1, не используется</translation>
+        <translation>объявлен в %1, не используется</translation>
     </message>
     <message>
         <location line="-12"/>
         <source>used by %1</source>
-        <translation type="unfinished">использует %1</translation>
+        <translation>использует %1</translation>
     </message>
     <message>
         <source>the element %1, not used by the program</source>
@@ -12619,7 +12618,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+139"/>
         <source>sync configuration</source>
-        <translation type="unfinished">синхронизация конфигурации</translation>
+        <translation>синхронизация конфигурации</translation>
     </message>
 </context>
 <context>
@@ -12627,67 +12626,67 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="-547"/>
         <source>(new)</source>
-        <translation type="unfinished">(новый)</translation>
+        <translation>(новый)</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>(renamed)</source>
-        <translation type="unfinished">(переименован)</translation>
+        <translation>(переименован)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1: %2</source>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 is not among the constants, %2 gives %3</source>
-        <translation type="unfinished">%1 нет среди констант, %2 дает %3</translation>
+        <translation>%1 нет среди констант, %2 дает %3</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1/ %2 is out of sync, %3 gives %4</source>
-        <translation type="unfinished">%1/ %2 не синхронизировано, %3 дает %4</translation>
+        <translation>%1/ %2 не синхронизировано, %3 дает %4</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>the board %1 of %2 has no part %3 (%4)</source>
-        <translation type="unfinished">на плате %1 в %2 нет части %3 (%4)</translation>
+        <translation>на плате %1 в %2 нет части %3 (%4)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1, the program does not use it</source>
-        <translation type="unfinished">%1, программа ее не использует</translation>
+        <translation>%1, программа ее не использует</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>the program has no part %1 (%2) of %3</source>
-        <translation type="unfinished">в программе нет части %1 (%2) из %3</translation>
+        <translation>в программе нет части %1 (%2) из %3</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the program does not use the part %1 (%2) of %3</source>
-        <translation type="unfinished">программа не использует часть %1 (%2) из %3</translation>
+        <translation>программа не использует часть %1 (%2) из %3</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>the part %1 is named %2 in %3</source>
-        <translation type="unfinished">часть %1 называется %2 в %3</translation>
+        <translation>часть %1 называется %2 в %3</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1, %2/: %3</source>
-        <translation type="unfinished">%1, %2/: %3</translation>
+        <translation>%1, %2/: %3</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 has no %2/, %3 gives %4</source>
-        <translation type="unfinished">у %1 нет %2/, %3 дает %4</translation>
+        <translation>у %1 нет %2/, %3 дает %4</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1: %2/ %3 is out of sync, %4 gives %5</source>
-        <translation type="unfinished">%1: %2/ %3 не синхронизировано, %4 дает %5</translation>
+        <translation>%1: %2/ %3 не синхронизировано, %4 дает %5</translation>
     </message>
 </context>
 <context>
@@ -12713,37 +12712,37 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location filename="../tex_expression.cpp" line="+139"/>
         <source>%1 is not read</source>
-        <translation type="unfinished">%1 не разобрать</translation>
+        <translation>%1 не разобрать</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the formula is not complete</source>
-        <translation type="unfinished">формула не закончена</translation>
+        <translation>формула не закончена</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>%1: brackets are needed after /</source>
-        <translation type="unfinished">%1: после / нужны скобки</translation>
+        <translation>%1: после / нужны скобки</translation>
     </message>
     <message>
         <location line="+99"/>
         <source>%1: brackets are needed after %2</source>
-        <translation type="unfinished">%1: после %2 нужны скобки</translation>
+        <translation>%1: после %2 нужны скобки</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>the law has no value here</source>
-        <translation type="unfinished">закон здесь не имеет значения</translation>
+        <translation>закон здесь не имеет значения</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>%1 and %2 are multiplied: one of them must be known</source>
-        <translation type="unfinished">%1 и %2 перемножаются: одна из них должна быть известна</translation>
+        <translation>%1 и %2 перемножаются: одна из них должна быть известна</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>the law is not linear in %1</source>
-        <translation type="unfinished">закон не линеен по %1</translation>
+        <translation>закон не линеен по %1</translation>
     </message>
 </context>
 <context>
@@ -12942,7 +12941,7 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+1"/>
         <source>Quantity frame</source>
-        <translation type="unfinished">Рамка величины</translation>
+        <translation>Рамка величины</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -13045,17 +13044,17 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+7"/>
         <source>Frame in the Markdown view</source>
-        <translation type="unfinished">Рамки в просмотре Markdown</translation>
+        <translation>Рамки в просмотре Markdown</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Frame in the source</source>
-        <translation type="unfinished">Рамки в исходном тексте</translation>
+        <translation>Рамки в исходном тексте</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Formalised quantities</source>
-        <translation type="unfinished">Формализованные величины</translation>
+        <translation>Формализованные величины</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -13157,109 +13156,109 @@ int main() { return printf(&quot;%d&quot;, 42); }
     <message>
         <location filename="../dialogs/usage_view.cpp" line="+72"/>
         <source>Assistant</source>
-        <translation type="unfinished">Ассистент</translation>
+        <translation>Ассистент</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+109"/>
         <location line="+5"/>
         <source>The use of the models</source>
-        <translation type="unfinished">Расход моделей</translation>
+        <translation>Расход моделей</translation>
     </message>
     <message>
         <location line="-111"/>
         <source>Today</source>
-        <translation type="unfinished">Сегодня</translation>
+        <translation>Сегодня</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>The last 7 days</source>
-        <translation type="unfinished">Последние 7 дней</translation>
+        <translation>Последние 7 дней</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>This month</source>
-        <translation type="unfinished">Этот месяц</translation>
+        <translation>Этот месяц</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>This year</source>
-        <translation type="unfinished">Этот год</translation>
+        <translation>Этот год</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>All the time</source>
-        <translation type="unfinished">За все время</translation>
+        <translation>За все время</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reset...</source>
-        <translation type="unfinished">Сбросить...</translation>
+        <translation>Сбросить...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Model</source>
-        <translation type="unfinished">Модель</translation>
+        <translation>Модель</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Requests</source>
-        <translation type="unfinished">Запросы</translation>
+        <translation>Запросы</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Tokens in</source>
-        <translation type="unfinished">Токены на входе</translation>
+        <translation>Токены на входе</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>of them cached</source>
-        <translation type="unfinished">из них из кэша</translation>
+        <translation>из них из кэша</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tokens out</source>
-        <translation type="unfinished">Токены на выходе</translation>
+        <translation>Токены на выходе</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Cost</source>
-        <translation type="unfinished">Стоимость</translation>
+        <translation>Стоимость</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The part of the input the server read from its cache</source>
-        <translation type="unfinished">Часть входа, которую сервер прочитал из своего кэша</translation>
+        <translation>Часть входа, которую сервер прочитал из своего кэша</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>By the prices of the profile, in their currency</source>
-        <translation type="unfinished">По ценам профиля, в их валюте</translation>
+        <translation>По ценам профиля, в их валюте</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>%1 at %2</source>
-        <translation type="unfinished">%1 на %2</translation>
+        <translation>%1 на %2</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Total</source>
-        <translation type="unfinished">Всего</translation>
+        <translation>Всего</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1 cannot be read, nothing is counted</source>
-        <translation type="unfinished">%1 не читается, расход не считается</translation>
+        <translation>%1 не читается, расход не считается</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Nothing was asked in this time.</source>
-        <translation type="unfinished">За это время запросов не было.</translation>
+        <translation>За это время запросов не было.</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>The servers did not tell the tokens of %n request(s).</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Серверы не сообщили токены %n запроса.</numerusform>
             <numerusform>Серверы не сообщили токены %n запросов.</numerusform>
             <numerusform>Серверы не сообщили токены %n запросов.</numerusform>
@@ -13268,17 +13267,17 @@ int main() { return printf(&quot;%d&quot;, 42); }
     <message>
         <location line="+1"/>
         <source>+: some models have no prices.</source>
-        <translation type="unfinished">+: у некоторых моделей нет цен.</translation>
+        <translation>+: у некоторых моделей нет цен.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Delete the statistics of all the models, of all the time?</source>
-        <translation type="unfinished">Удалить статистику всех моделей за все время?</translation>
+        <translation>Удалить статистику всех моделей за все время?</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 cannot be deleted</source>
-        <translation type="unfinished">%1 не удаляется</translation>
+        <translation>%1 не удаляется</translation>
     </message>
 </context>
 </TS>
