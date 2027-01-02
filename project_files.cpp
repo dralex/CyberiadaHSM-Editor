@@ -47,9 +47,9 @@ const char* const RULE_FROM = "DATA-4";
 
 const char* const LANGUAGE_C = "c";
 
-// the diagrams of a folder; the record of a refining circuit in its text
+// the diagrams of a folder; the record of an implementing circuit in its text
 const char* const GRAPHML_PATTERN = "*.graphml";
-const char* const REFINES_MARK = ARCH_META_REFINES "/";
+const char* const IMPLEMENTS_MARK = ARCH_META_IMPLEMENTS "/";
 
 inline QString str(const std::string& s)
 {
@@ -121,15 +121,15 @@ const Cyberiada::Document* ProjectFiles::document(const QString& path, QString* 
 
 static QStringList entriesOf(const ProjectModel& project, ProjectRole role);
 
-QString ProjectFiles::refinedFile(const Cyberiada::Document* document, const QString& file)
+QString ProjectFiles::implementedFile(const Cyberiada::Document* document, const QString& file)
 {
     if (!document || !document->is_architecture() || archSchemeOf(document) != ArchScheme::Circuit) return QString();
-    const QString refines = QString::fromStdString(document->meta().get_string(ARCH_META_REFINES));
-    if (refines.isEmpty() || (file.isEmpty() && QFileInfo(refines).isRelative())) return QString();
-    return file.isEmpty() ? clean(refines) : beside(file, refines);
+    const QString implements = QString::fromStdString(document->meta().get_string(ARCH_META_IMPLEMENTS));
+    if (implements.isEmpty() || (file.isEmpty() && QFileInfo(implements).isRelative())) return QString();
+    return file.isEmpty() ? clean(implements) : beside(file, implements);
 }
 
-QStringList ProjectFiles::refiningCircuits(const QString& blockDiagram)
+QStringList ProjectFiles::implementingCircuits(const QString& blockDiagram)
 {
     QStringList circuits;
     if (blockDiagram.isEmpty()) return circuits;
@@ -150,10 +150,10 @@ QStringList ProjectFiles::refiningCircuits(const QString& blockDiagram)
         // a file of the disk without the record is passed unread
         if (!(tabs && tabs(candidate))) {
             QFile f(candidate);
-            if (!f.open(QIODevice::ReadOnly) || !f.readAll().contains(REFINES_MARK)) continue;
+            if (!f.open(QIODevice::ReadOnly) || !f.readAll().contains(IMPLEMENTS_MARK)) continue;
         }
         QString error;
-        if (refinedFile(document(candidate, &error), candidate) == target) circuits << candidate;
+        if (implementedFile(document(candidate, &error), candidate) == target) circuits << candidate;
     }
     return circuits;
 }

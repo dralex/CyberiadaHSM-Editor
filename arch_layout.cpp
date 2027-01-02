@@ -158,7 +158,7 @@ QPointF ArchLayout::nearestBorder(const QPointF& point, const QSizeF& size, QStr
 
 bool ArchLayout::referencesChanged() const
 {
-    if (!ownRefinement.current()) return true;
+    if (!ownImplemented.current()) return true;
     for (const ArchElementPlace& place : places) {
         if (!place.reference.current()) return true;
     }
@@ -259,7 +259,7 @@ bool ArchElementPlace::has(const QString& part) const
 }
 
 ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& textMetrics, bool fit,
-                       const ArchRefinement* refinement):
+                       const ArchImplemented* implemented):
     metrics(textMetrics), fitToText(fit)
 {
     const Cyberiada::Architecture* architecture = document ? document->get_architecture() : nullptr;
@@ -273,10 +273,10 @@ ArchLayout::ArchLayout(const Cyberiada::Document* document, const ArchMetrics& t
     }
     own = ExecutionContext::platformOf(document, file);
     ownScheme = archSchemeOf(document);
-    const std::string refines = document->meta().get_string(ARCH_META_REFINES);
-    if (ownScheme == ArchScheme::Circuit && !refines.empty()) {
-        ownRefinement = refinement ? *refinement
-                                   : ArchReferences::instance().refinement(file, QString::fromStdString(refines));
+    const std::string implements = document->meta().get_string(ARCH_META_IMPLEMENTS);
+    if (ownScheme == ArchScheme::Circuit && !implements.empty()) {
+        ownImplemented = implemented ? *implemented
+                                   : ArchReferences::instance().implemented(file, QString::fromStdString(implements));
     }
     placeCollection(architecture, -1);
     // a level before its content: the scene point is the sum down the parents
@@ -437,8 +437,8 @@ void ArchLayout::placeCollection(const Cyberiada::ElementCollection* collection,
                 place.block = ownScheme == ArchScheme::Block && blockDevice(definition);
                 // a circuit element is the circuit's alone
                 if (!definition || !definition->circuit()) {
-                    place.owner = ownRefinement.element(QString::fromStdString(element->get_id()));
-                    if (place.owner) place.ownerFile = ownRefinement.file;
+                    place.owner = ownImplemented.element(QString::fromStdString(element->get_id()));
+                    if (place.owner) place.ownerFile = ownImplemented.file;
                 }
                 const Cyberiada::ArchElement* records = place.records();
                 if (place.board()) {

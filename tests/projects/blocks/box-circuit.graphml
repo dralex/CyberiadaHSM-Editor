@@ -18,7 +18,7 @@ platform/ ArduinoUno
 
 scheme/ circuit
 
-refines/ box-blocks.graphml
+implements/ box-blocks.graphml
 
 geometry/ short</data>
     </node>

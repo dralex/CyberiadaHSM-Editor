@@ -73,11 +73,11 @@ struct ArchReference {
     QString levelText() const;
 };
 
-// the block diagram a circuit refines (refines/) as found on the disk, or as given by a check
+// the block diagram a circuit implements (implements/) as found on the disk, or as given by a check
 // (docs/ARCH.md, The block diagram and the circuit); the places of the circuit point into it
-struct ArchRefinement {
+struct ArchImplemented {
     enum State {
-        // no refines/
+        // no implements/
         None,
         Read,
         Unsaved,
@@ -104,7 +104,7 @@ struct ArchRefinement {
     // the element of the id in the block diagram, nullptr when it has none
     const Cyberiada::ArchElement* element(const QString& id) const;
     // the block diagram of the document, as given (as edited in a tab)
-    static ArchRefinement given(const Cyberiada::Document* document, const QString& file);
+    static ArchImplemented given(const Cyberiada::Document* document, const QString& file);
 };
 
 // the boundary elements of the saved document that now have another id (old to new), by the
@@ -124,15 +124,15 @@ public:
 
     // base: the file holding the reference, empty when it has none; file: as written
     ArchReference reference(const QString& base, const QString& file);
-    // the block diagram written in refines/ of the file base
-    ArchRefinement refinement(const QString& base, const QString& file);
+    // the block diagram written in implements/ of the file base
+    ArchImplemented implemented(const QString& base, const QString& file);
 
 private:
     ArchReferences() = default;
     ArchReference read(const QString& path);
 
     QHash<QString, ArchReference> cache;
-    QHash<QString, ArchRefinement> refinements;
+    QHash<QString, ArchImplemented> implementedFiles;
     // the definitions the kinds were read with
     int libraryState = -1;
     // the files being read now, the outer one first

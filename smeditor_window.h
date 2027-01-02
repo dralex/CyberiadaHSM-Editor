@@ -168,8 +168,8 @@ public:
     // the active tab; its diagram, null for a text tab, and the diagram's parts
     EditorDocument*         currentTab() const { return active; }
     CyberiadaSMEditorDocument* currentDocument() const { return current; }
-    // the other file of the pair of schemes of the active tab: the block diagram a circuit refines,
-    // the circuit refining a block diagram; empty for none (EDIT-ARCH-39)
+    // the other file of the pair of schemes of the active tab: the block diagram a circuit implements,
+    // the circuit implementing a block diagram; empty for none (EDIT-ARCH-39)
     QString                    archPairFile();
     TextDocument*           currentText() const { return qobject_cast<TextDocument*>(active); }
     // the table of a data description (smeditor_window_data.cpp, EDIT-DATA-9)

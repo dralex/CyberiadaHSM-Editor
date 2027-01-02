@@ -1195,11 +1195,11 @@ bool ArchEditor::setMark(const QString& name, const QString& value, QString* err
     }, error);
 }
 
-bool ArchEditor::setRefines(const QString& file, QString* error)
+bool ArchEditor::setImplements(const QString& file, QString* error)
 {
     if (!editable(error)) return false;
     if (archSchemeOf(document()) == ArchScheme::Block) {
-        *error = "a block diagram refines nothing (ARCH-17)";
+        *error = "a block diagram implements nothing (ARCH-17)";
         return false;
     }
     QString path = file.trimmed();
@@ -1213,13 +1213,13 @@ bool ArchEditor::setRefines(const QString& file, QString* error)
     }
     if (!path.isEmpty() && !own.isEmpty() &&
         QDir::cleanPath(QFileInfo(own).absoluteDir().absoluteFilePath(path)) == QDir::cleanPath(QFileInfo(own).absoluteFilePath())) {
-        *error = "a circuit does not refine itself";
+        *error = "a circuit does not implement itself";
         return false;
     }
-    if (str(document()->meta().get_string(ARCH_META_REFINES)) == path) return true;
-    return change("refines", [&]() {
-        if (path.isEmpty()) document()->meta().remove_string(ARCH_META_REFINES);
-        else document()->meta().set_string(ARCH_META_REFINES, toStd(path));
+    if (str(document()->meta().get_string(ARCH_META_IMPLEMENTS)) == path) return true;
+    return change("implements", [&]() {
+        if (path.isEmpty()) document()->meta().remove_string(ARCH_META_IMPLEMENTS);
+        else document()->meta().set_string(ARCH_META_IMPLEMENTS, toStd(path));
         document()->update_metainfo_element();
         return true;
     }, error);
@@ -1289,8 +1289,8 @@ QString ArchEditor::ownedProblem(const QString& id) const
 {
     const Cyberiada::Document* doc = document();
     if (!doc || archSchemeOf(doc) != ArchScheme::Circuit) return QString();
-    const QString refines = str(doc->meta().get_string(ARCH_META_REFINES));
-    if (refines.isEmpty()) return QString();
+    const QString implements = str(doc->meta().get_string(ARCH_META_IMPLEMENTS));
+    if (implements.isEmpty()) return QString();
     QString element = id;
     const Cyberiada::Element* found = find(id);
     // <board>.<part>: a part id has no dot
@@ -1302,9 +1302,9 @@ QString ArchEditor::ownedProblem(const QString& id) const
     const QString type = str(static_cast<const Cyberiada::ArchElement*>(found)->get_element_type());
     const ElementDefinition* definition = ElementLibrary::instance().definition(type);
     if (definition && definition->circuit()) return QString();
-    const ArchRefinement refinement = ArchReferences::instance().refinement(model->documentPath(), refines);
-    if (!refinement.element(element)) return QString();
-    return "'" + element + "' is drawn from the block diagram " + QFileInfo(refinement.file).fileName() +
+    const ArchImplemented implemented = ArchReferences::instance().implemented(model->documentPath(), implements);
+    if (!implemented.element(element)) return QString();
+    return "'" + element + "' is drawn from the block diagram " + QFileInfo(implemented.file).fileName() +
         ": change it there (EDIT-ARCH-39)";
 }
 

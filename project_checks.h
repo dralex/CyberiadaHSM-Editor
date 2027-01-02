@@ -113,10 +113,10 @@ private:
     void                boardSettings(const PlatformDescription& platform, const ArchElementPlace& place);
     void                drivenElements(const PlatformDescription& platform, const ArchLayout& layout,
                                        const ArchNets& nets);
-    // ARCH-17 and ARCH-18: the scheme, refines/ and the pair (docs/ARCH.md, The block diagram and
+    // ARCH-17 and ARCH-18: the scheme, implements/ and the pair (docs/ARCH.md, The block diagram and
     // the circuit)
     void                schemes(const Cyberiada::Document* document, const ArchLayout& layout);
-    // ARCH-18 of a block diagram and the circuit refining it, as edited, each pair once
+    // ARCH-18 of a block diagram and the circuit implementing it, as edited, each pair once
     void                pair(const Cyberiada::Document* blocks, const QString& blocksFile,
                              const Cyberiada::Document* circuit, const QString& circuitFile);
     void                events(const PlatformDescription& platform, const Cyberiada::StateMachine* machine);

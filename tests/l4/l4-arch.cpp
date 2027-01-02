@@ -125,7 +125,7 @@ private slots:
 	void test_port_dialog();
 	void test_platform_changed();
 	void test_block_diagram();
-	void test_circuit_refines();
+	void test_circuit_implements();
 
 private:
 	QGraphicsItem* item(const char* id);
@@ -2327,17 +2327,17 @@ void TestArch::test_platform_changed()
 	QCOMPARE(components().first(), QString("led13"));
 }
 
-// EDIT-ARCH-39: a circuit refining its block diagram draws the records of the block diagram and
+// EDIT-ARCH-39: a circuit implementing its block diagram draws the records of the block diagram and
 // refuses their edits; a line of the block diagram asks for the circuit
-void TestArch::test_circuit_refines()
+void TestArch::test_circuit_implements()
 {
 	CyberiadaSMModel circuit(nullptr);
 	CyberiadaSMEditorScene canvas(&circuit, nullptr);
 	QVERIFY(circuit.loadDocument("projects/blocks/box-circuit.graphml"));
 	canvas.loadScene();
 	const ArchLayout* layout = canvas.archLayout();
-	QVERIFY(layout->scheme() == ArchScheme::Circuit && layout->refinement().current());
-	QCOMPARE(QFileInfo(layout->refinement().file).fileName(), QString("box-blocks.graphml"));
+	QVERIFY(layout->scheme() == ArchScheme::Circuit && layout->implemented().current());
+	QCOMPARE(QFileInfo(layout->implemented().file).fileName(), QString("box-blocks.graphml"));
 	const ArchElementPlace* ok = layout->element("ok");
 	QVERIFY(ok->owner && ok->records() == ok->owner);
 	QCOMPARE(QString::fromStdString(ok->records()->get_title()), QString("The OK button"));
@@ -2345,7 +2345,7 @@ void TestArch::test_circuit_refines()
 	QCOMPARE(layout->element("uno")->records()->get_run(), std::string("box.graphml"));
 	// the run program by the folder of the block diagram
 	QCOMPARE(layout->element("uno")->recordPath("box.graphml"),
-	         QFileInfo(layout->refinement().file).absolutePath() + "/box.graphml");
+	         QFileInfo(layout->implemented().file).absolutePath() + "/box.graphml");
 
 	// the edits of what the block diagram owns refused, of the rest done
 	ArchEditor editor(&circuit, ArchElementItem::metrics());
@@ -2354,8 +2354,8 @@ void TestArch::test_circuit_refines()
 	QCOMPARE(error, QString("'ok' is drawn from the block diagram box-blocks.graphml: change it there (EDIT-ARCH-39)"));
 	QVERIFY(!editor.remove("uno.blink", &error));
 	QVERIFY(error.startsWith("'uno' is drawn from the block diagram"));
-	QVERIFY(!editor.setRefines("box-circuit.graphml", &error));
-	QCOMPARE(error, QString("a circuit does not refine itself"));
+	QVERIFY(!editor.setImplements("box-circuit.graphml", &error));
+	QCOMPARE(error, QString("a circuit does not implement itself"));
 	QVERIFY(editor.setParameter("R1", "R", "330 Ohm", &error));
 
 	// the timer chip of the board: refused, not renamed
@@ -2370,12 +2370,12 @@ void TestArch::test_circuit_refines()
 	QCOMPARE(refused.count(), 2);
 	QVERIFY(refused.first().value(0).toString().startsWith("'uno' is drawn from the block diagram"));
 
-	// the Properties: Refines editable, the rows of an owned element read-only
+	// the Properties: Implements editable, the rows of an owned element read-only
 	view->setModel(&circuit);
 	view->setScene(&canvas);
 	view->slotElementSelected(circuit.documentIndex());
-	QCOMPARE(row("Refines"), QString("box-blocks.graphml"));
-	QVERIFY(view->isArchEditRow(property("Refines")));
+	QCOMPARE(row("Implements"), QString("box-blocks.graphml"));
+	QVERIFY(view->isArchEditRow(property("Implements")));
 	view->slotElementSelected(circuit.elementToIndex(circuit.idToElement("ok")));
 	QCOMPARE(row("Drawn From"), QString("box-blocks.graphml"));
 	QCOMPARE(row("Title"), QString("The OK button"));

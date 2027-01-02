@@ -160,7 +160,7 @@ public:
     static ExecutionContext ofArchitecture(const PlatformDescription& platform, const ArchLayout& layout,
                                            const ArchNets& nets);
     // what the programs see of a driven element; its type has a driver. A block diagram has no wiring:
-    // the values of it (activeLow/) come from the element of the circuit refining it, wired, else none
+    // the values of it (activeLow/) come from the element of the circuit implementing it, wired, else none
     static ContextInstance instanceOf(const PlatformComponent& driver, const ArchElementPlace& place,
                                       const BoardPins& pins, const ArchElementPlace* wired = nullptr,
                                       const BoardPins* wiredPins = nullptr);

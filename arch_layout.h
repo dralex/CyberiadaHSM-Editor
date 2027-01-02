@@ -121,7 +121,7 @@ struct ArchElementPlace {
     QString title;
     // the document of its architecture/; a system takes its ports from it
     ArchReference reference;
-    // of a refining circuit, but a circuit element: the element of its id in the block diagram,
+    // of an implementing circuit, but a circuit element: the element of its id in the block diagram,
     // which owns its records (the title, the parameters, run/, architecture/, the settings)
     const Cyberiada::ArchElement* owner = nullptr;
     // the file of the owner, absolute
@@ -191,17 +191,17 @@ public:
     // fitToText: grow a block with stored geometry to its texts (for a bake or an edit that
     // persists the drawn size); by default a stored block keeps its stored size, the texts
     // fit into it, so a font change moves nothing (as the HSM screen stores its geometry)
-    // refinement: the block diagram of a refining circuit as edited (a check); by default it is read
+    // implemented: the block diagram of an implementing circuit as edited (a check); by default it is read
     // from the disk as saved
     explicit ArchLayout(const Cyberiada::Document* document, const ArchMetrics& metrics = ArchMetrics(),
-                        bool fitToText = false, const ArchRefinement* refinement = nullptr);
+                        bool fitToText = false, const ArchImplemented* implemented = nullptr);
 
     // the platform of the document, not readable when it has no description
     const PlatformDescription& platform() const { return own; }
     // a block diagram draws the block variants of the definitions (ElementDefinition::blockDiagram)
     ArchScheme scheme() const { return ownScheme; }
-    // the block diagram of refines/; the state None for a block diagram and a circuit without it
-    const ArchRefinement& refinement() const { return ownRefinement; }
+    // the block diagram of implements/; the state None for a block diagram and a circuit without it
+    const ArchImplemented& implemented() const { return ownImplemented; }
     // of the document, empty when it has none
     const QString& documentFile() const { return file; }
     // the elements and the levels in the document order
@@ -289,7 +289,7 @@ private:
     QString file;
     PlatformDescription own;
     ArchScheme ownScheme = ArchScheme::Circuit;
-    ArchRefinement ownRefinement;
+    ArchImplemented ownImplemented;
     QList<ArchElementPlace> places;
     QHash<QString, int> placeIndex;
     // the level of each place, note and junction: -1 at the root

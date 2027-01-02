@@ -1,6 +1,6 @@
 # The Architecture Mode and the Project Services — Architecture
 
-**Document version:** 0.54 (2026-12-28), the calibration implemented (stage 9); 0.53 (2026-12-28), the same specified; 0.52 (2026-12-28), PROG-3 of an event whose pin is a port of the board; 0.51 (2026-12-25), the touch, tone and servo ports, `limitGroup`; 0.50 (2026-12-21), a board given its records by Sync Schemes... and Create Block Diagram... stored at the fit of its texts (`setRecords()` grows it as `setRun()` does); 0.49 (2026-12-21), the block diagram the default implemented (stage 8h4, stage 8h done): the implicit view, Create Architecture..., New Project and New Architecture... make one, Sync Configuration... reads the block diagram with the active level of its circuit; 0.48 (2026-12-21), Sync Schemes..., Create Circuit... and Create Block Diagram... implemented (stage 8h3): `SchemePair`, `SchemeSync`, the rows of a read-only tab refused, the pin of a device on any port its block variant leaves out, a new block at the nearest free place of the grid; 0.47 (2026-12-21), the circuit refining a block diagram implemented (stage 8h2): `ArchRefinement`, the records drawn through the owner, ARCH-17 and ARCH-18 in the file of their element, Open the Circuit and Open the Block Diagram, a line opening the circuit; 0.46 (2026-12-21), the block diagram drawn and edited (stage 8h1): the block variants of the definitions, the bus ports and their checks, the views of stage 8e removed with their code; 0.45 (2026-12-21), the block diagram and the circuit specified (stage 8h, `EDIT-ARCH-38..43`): two files of one system, `scheme/`, `refines/`, ARCH-17, ARCH-18, Sync Schemes..., Create Circuit..., Create Block Diagram...; the Devices and the Circuit view of stage 8e withdrawn; 0.44 (2026-12-21), the names of the programs implemented (stage 8g): the variables of the formal comments only, the files of `Init Scripts` read, the fixes named by their name; 0.43 (2026-12-20), the names of the programs (stage 8g): PROG-6 of a name declared nowhere, ProgramNames, the constants of the data written before an action of a platform plugin and kept in the program, the fixes of the findings; 0.42 (2026-12-20), the Interface dock of a program and of an architecture implemented (stage 8f, `EDIT-PROJ-16..18`): a note at the pointer tells why nothing is inserted (no status bar), a method without arguments leaves the cursor after the parentheses, a double click of a read-only tab shows the uses; 0.41 (2026-12-20), the interface of a program and of an architecture, the aliases of the events specified (stage 8f, `EDIT-PROJ-16..18`, PROG-5); 0.40 (2026-12-20), the Devices and the Circuit view implemented (stage 8e, `EDIT-ARCH-35..37`): the hidden contacts exactly, the lines of two devices joined without a board, Delete of a hidden item; 0.39 (2026-12-20), the components of a board and the ports on its pins implemented (stage 8d, `EDIT-ARCH-32..34`, `EDIT-PROJ-15`): the timers added by a double click, the settings of a built-in in the sync; 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
+**Document version:** 0.55 (2027-01-02), `refines/` renamed `implements/`, the verb `set-implements`; 0.54 (2026-12-28), the calibration implemented (stage 9); 0.53 (2026-12-28), the same specified; 0.52 (2026-12-28), PROG-3 of an event whose pin is a port of the board; 0.51 (2026-12-25), the touch, tone and servo ports, `limitGroup`; 0.50 (2026-12-21), a board given its records by Sync Schemes... and Create Block Diagram... stored at the fit of its texts (`setRecords()` grows it as `setRun()` does); 0.49 (2026-12-21), the block diagram the default implemented (stage 8h4, stage 8h done): the implicit view, Create Architecture..., New Project and New Architecture... make one, Sync Configuration... reads the block diagram with the active level of its circuit; 0.48 (2026-12-21), Sync Schemes..., Create Circuit... and Create Block Diagram... implemented (stage 8h3): `SchemePair`, `SchemeSync`, the rows of a read-only tab refused, the pin of a device on any port its block variant leaves out, a new block at the nearest free place of the grid; 0.47 (2026-12-21), the circuit refining a block diagram implemented (stage 8h2): `ArchRefinement`, the records drawn through the owner, ARCH-17 and ARCH-18 in the file of their element, Open the Circuit and Open the Block Diagram, a line opening the circuit; 0.46 (2026-12-21), the block diagram drawn and edited (stage 8h1): the block variants of the definitions, the bus ports and their checks, the views of stage 8e removed with their code; 0.45 (2026-12-21), the block diagram and the circuit specified (stage 8h, `EDIT-ARCH-38..43`): two files of one system, `scheme/`, `refines/`, ARCH-17, ARCH-18, Sync Schemes..., Create Circuit..., Create Block Diagram...; the Devices and the Circuit view of stage 8e withdrawn; 0.44 (2026-12-21), the names of the programs implemented (stage 8g): the variables of the formal comments only, the files of `Init Scripts` read, the fixes named by their name; 0.43 (2026-12-20), the names of the programs (stage 8g): PROG-6 of a name declared nowhere, ProgramNames, the constants of the data written before an action of a platform plugin and kept in the program, the fixes of the findings; 0.42 (2026-12-20), the Interface dock of a program and of an architecture implemented (stage 8f, `EDIT-PROJ-16..18`): a note at the pointer tells why nothing is inserted (no status bar), a method without arguments leaves the cursor after the parentheses, a double click of a read-only tab shows the uses; 0.41 (2026-12-20), the interface of a program and of an architecture, the aliases of the events specified (stage 8f, `EDIT-PROJ-16..18`, PROG-5); 0.40 (2026-12-20), the Devices and the Circuit view implemented (stage 8e, `EDIT-ARCH-35..37`): the hidden contacts exactly, the lines of two devices joined without a board, Delete of a hidden item; 0.39 (2026-12-20), the components of a board and the ports on its pins implemented (stage 8d, `EDIT-ARCH-32..34`, `EDIT-PROJ-15`): the timers added by a double click, the settings of a built-in in the sync; 0.38 (2026-12-20), the devices and the ports, the Devices and the Circuit view specified (stage 8e, `EDIT-ARCH-35..37`), a port beside a device on one pin a warning; 0.37 (2026-12-20), a junction of two wires removed by a double click, its icon (`EDIT-ARCH-10`, `EDIT-ARCH-21`); 0.36 (2026-12-20), the components of a board, gray until they are added, and the ports on its pins specified (stage 8d, `EDIT-ARCH-32..34`); 0.35 (2026-12-20), the boards of New Architecture and New Project limited to the one of the platform chosen (`EDIT-ARCH-1`, `EDIT-PROJ-4`); 0.34 (2026-12-20), the timers of a board, synced both ways, implemented (stage 8c); 0.33 (2026-12-20), the same specified; 0.32 (2026-12-19), the modules as objects (hsm-to-c D38), the `software` parts out of the implicit view and of PROG-4; 0.31 (2026-12-19), PROG-3 an error as hsm-to-c D37: the events typed in listed in `events/`; 0.30 (2026-12-18), stage 8b, the data updated from the ontology, done; 0.29 (2026-12-18), the button of a new architecture on the main toolbar (`EDIT-UI-10`); 0.28 (2026-12-18), the black preview of the gestures (`EDIT-ARCH-30`); 0.27
 (2026-12-18), the alias of a port drawn after its name; the platforms of New Architecture and
 New Project with their boards, `(none)`, a board choosing its platform, a line when none is described (`EDIT-ARCH-1`,
 `EDIT-ARCH-4`, `EDIT-PROJ-4`); 0.26 (2026-12-17), the end segments of a wire dragged, the blocks resized, Route Again, the fit of
@@ -528,7 +528,7 @@ Every edit is one undo step (the document snapshot, as in HSM).
 | the title | `set-title <id> [<text>]` | `name/`; none removes it |
 | a parameter | `set-param <id> <name> [<value>]` | a parameter of the definition, or a board's `<component>.<parameter>`: a choice of its list; a number with the unit of the definition (an SI prefix allowed: `22 kOhm`) within `min`..`max`; else a text; none, or the default, removes the record; a level: `level` (a formal name) and `time` (seconds, `10 ms`) |
 | run | `set-run <id> [<file>]` | a board: `run/` relative to the architecture; none removes it |
-| the block diagram | `set-refines [<file>]` | a circuit: `refines/` relative to it, not itself; none removes it; `update-meta refines` is refused |
+| the block diagram | `set-implements [<file>]` | a circuit: `implements/` relative to it, not itself; none removes it; `update-meta implements` is refused |
 | the sub-architecture | `set-architecture <id> [<file>]` | `architecture/` relative to the document, not the document itself; none removes it; the wired ports stay stored, unknown when the new document has no such boundary port |
 | move | `move <id> <x> <y> [<w> <h>]` (as HSM) | an element or a comment: its centre relative to its parent, the size kept or given, no smaller than it is drawn at (its stored ports as after a resize); the stored polylines keep their source end and come back into a row or a column at the other; a junction: its point |
 | a port | `move-port <id>.<port> <x> <y>` | relative to the element's centre: the nearest point of its border; the port stored |
@@ -827,7 +827,7 @@ The sync of The timers of a board, for the three kinds:
 ## The block diagram and the circuit
 
 A system is drawn in two files (stage 8h, ARCH-extension 3.4, after GOST 2.701): the **block
-diagram** of what the programs use, and the **circuit** that refines it. The block diagram is the
+diagram** of what the programs use, and the **circuit** that implements it. The block diagram is the
 master.
 
 ```
@@ -836,7 +836,7 @@ master.
    lamp     type/ led  name/ Лампа                lamp.anode ── uno.D5
    display  type/ lcd1602-i2c  address/ 0x27      display.I2C ── uno.I2C
         │  the same ids and types
-        ▼  refines/ box-blocks.graphml
+        ▼  implements/ box-blocks.graphml
  box-circuit.graphml [arch]          scheme/ circuit
    uno, lamp, display: the type only  R1 type/ resistor  R/ 220 Ohm
    lamp.anode ── R1.1   R1.2 ── uno.D5   lamp.cathode ── ⏚   display.SDA ── uno.A4   display.VCC ── 5V
@@ -850,13 +850,13 @@ master.
 | the active level (an LED's cathode on its pin) | none | given by the wiring |
 | levels, comments | its own | its own |
 
-* A document without `scheme/` is a circuit, and without `refines/` it is complete, as before
+* A document without `scheme/` is a circuit, and without `implements/` it is complete, as before
   stage 8h: the architectures of hsm-box and of the voltmeter open unchanged.
-* The metainformation Properties show Scheme, read-only, and of a circuit Refines (a file chosen
-  as `architecture/` is, the verb `set-refines`). A scheme is chosen by New Architecture... and
+* The metainformation Properties show Scheme, read-only, and of a circuit Implements (a file chosen
+  as `architecture/` is, the verb `set-implements`). A scheme is chosen by New Architecture... and
   changed by Create Block Diagram... only.
 * Document > Open the Circuit, in a circuit Open the Block Diagram, opens the other file of the
-  pair, greyed when there is none. The circuit of a block diagram is the architecture with `refines/`
+  pair, greyed when there is none. The circuit of a block diagram is the architecture with `implements/`
   of it: among the architecture entries of its project, else of its folder.
 
 **The block diagram** (ELEMENTS.md, Presentation):
@@ -883,7 +883,7 @@ master.
 * A double click on a line opens the circuit with the parts its net passes selected, with its wire
   when there are none.
 
-**A circuit that refines a block diagram:**
+**A circuit that implements a block diagram:**
 
 * It stores the types, the ports, the wires and the circuit elements. What the block diagram owns
   is drawn from it, read-only: the titles and the parameters of the devices, the chip of the
@@ -928,14 +928,14 @@ the block diagram lacks and a pin that differs on the circuit's.
   Configuration... does. A row of a read-only tab cannot be applied, nor a new element of the block
   diagram when the circuit is read-only: its records leave the circuit.
 
-**Create Circuit...** (a block diagram no circuit refines) asks for the file, by default
-`<name>-circuit.graphml` beside it, and writes `scheme/ circuit`, `refines/`, the platform, the name
+**Create Circuit...** (a block diagram no circuit implements) asks for the file, by default
+`<name>-circuit.graphml` beside it, and writes `scheme/ circuit`, `implements/`, the platform, the name
 and the rows *To the circuit* of every element. **Create Block Diagram...** (a circuit without
-`refines/`) writes `<name>-blocks.graphml` with `scheme/ block`: every element but the circuit ones,
+`implements/`) writes `<name>-blocks.graphml` with `scheme/ block`: every element but the circuit ones,
 at the centres it has in the circuit, one overlapping those placed before it moved to the nearest
 free place of the grid, with lines
 to the pins its nets reach, and moves there the records the block diagram owns; the circuit gets
-`refines/` as one undo step of its tab, left unsaved. Both refuse a file that exists, link the new
+`implements/` as one undo step of its tab, left unsaved. Both refuse a file that exists, link the new
 file in `CYBERIADA.md` as `architecture` (an option, on; the block diagram before the circuit's
 entry, the circuit after the block diagram's) and open it.
 
@@ -955,14 +955,14 @@ tooltips, its title under it). `BoardPins::bus()` gives the pins of the board's 
 port is linked to; ARCH-12 and ARCH-13 check them. `ArchEditor` refuses a circuit element and a
 junction in a block diagram, the scene hides their tools (`hasArchElement`, `hasTool`).
 
-**The code** (8h2): `ArchRefinement` (`arch_reference.h`) is the block diagram a circuit refines, read
-once per file stamp by `ArchReferences::refinement()` or given by the checks as it is edited.
-`ArchLayout` takes it for a circuit with `refines/`; `ArchElementPlace::owner` is its element of the
+**The code** (8h2): `ArchImplemented` (`arch_reference.h`) is the block diagram a circuit implements, read
+once per file stamp by `ArchReferences::implemented()` or given by the checks as it is edited.
+`ArchLayout` takes it for a circuit with `implements/`; `ArchElementPlace::owner` is its element of the
 same id for every element but a circuit one, `records()` the owner's records or the element's own,
 `recordPath()` a file of them relative to its file. The items, the Properties (the row Drawn From,
 the owned rows read-only), the execution context and the dump read through `records()`.
-`ArchEditor::ownedProblem()` refuses the edits and the gestures of what is owned, `setRefines()` sets
-the record. `ProjectFiles::refiningCircuits()` finds the circuits of a block diagram among the
+`ArchEditor::ownedProblem()` refuses the edits and the gestures of what is owned, `setImplements()` sets
+the record. `ProjectFiles::implementingCircuits()` finds the circuits of a block diagram among the
 architecture entries of its project, else in its folder; `ProjectChecks::schemes()` reports ARCH-17,
 `pair()` ARCH-18 in the file of the element.
 
@@ -974,8 +974,8 @@ cathode of an LED for the anode: the driver takes either, ARCH-extension 4.5). `
 the rows of Sync Schemes... and applies those of a file to its model as one undo step through
 `ArchEditor` (`setType()`, `setRecords()`, which grows a board to its texts, `removeRecords()`); the new devices of a circuit are placed
 by `ImplicitArchitecture::place()`, then each one overlapping those before it goes to the nearest free
-place of the grid. `createCircuit()` and `createBlockDiagram()` fill an empty model, `refineBy()` gives
-the circuit `refines/` and takes its records. The dialog is `SchemesDialog` on `TickedRowsDialog`,
+place of the grid. `createCircuit()` and `createBlockDiagram()` fill an empty model, `implementBy()` gives
+the circuit `implements/` and takes its records. The dialog is `SchemesDialog` on `TickedRowsDialog`,
 the base of `SyncDialog` too; Create Circuit... and Create Block Diagram... reuse
 `CreateArchitectureDialog`, and `linkArchitecture()` puts the link before or after the entry of the
 other file.
@@ -985,12 +985,12 @@ drawn as (itself, its bus port, else the only plain port it folds into), shared 
 `ImplicitArchitecture`, which draws its wires that way (the cathode of an LED on its anode, an LCD on
 the bus port of the board) in a document of `scheme/ block`; New Project and New Architecture...
 (its Scheme box, the block diagram first) make one too. `BoardPins` of a block diagram gives no
-wiring; `SyncEngine` skips a circuit with `refines/` and reads the wiring values of a block diagram's
-devices from the elements of the circuit refining it (`ExecutionContext::instanceOf()` with the
+wiring; `SyncEngine` skips a circuit with `implements/` and reads the wiring values of a block diagram's
+devices from the elements of the circuit implementing it (`ExecutionContext::instanceOf()` with the
 place and the `BoardPins` of the circuit), none without one.
 
 **Later, for the robots:** the chain grows upwards and sideways. A robot diagram (drive, see,
-signal) is refined by the block diagram of its parts (the motors on M1 and M3, the sensors on D1
+signal) is implemented by the block diagram of its parts (the motors on M1 and M3, the sensors on D1
 and D2), that by the circuit and by a kinematic scheme (`scheme/ kinematic`). A block of the robot
 realised by several parts (drive by the two motors) needs a record of its own (`realizes/`), designed
 with the robot level.
@@ -1300,7 +1300,7 @@ findings `{rule, severity, file, element, line, column, message}`.
 | ARCH-14 | error | a driven element, a timer or a port named as a module or a built-in instance; a timer or a port named as an element or as one of another board |
 | ARCH-15 | error | a connection of two levels that are not neighbours; a `system` in a level of another kind than the `level/` of its diagram |
 | ARCH-16 | error | `architecture/` missing, unreadable, of another kind or in a cycle; a `system` without it; a stored port the architecture has not |
-| ARCH-17 | error | `scheme/` neither `block` nor `circuit`; `refines/` in a block diagram, or naming a file missing, unreadable, no block diagram, of another platform, or refined by another circuit; a circuit element or a junction in a block diagram; a bus port of an element without the bus; a record of a refining circuit that its block diagram owns |
+| ARCH-17 | error | `scheme/` neither `block` nor `circuit`; `implements/` in a block diagram, or naming a file missing, unreadable, no block diagram, of another platform, or implemented by another circuit; a circuit element or a junction in a block diagram; a bus port of an element without the bus; a record of an implementing circuit that its block diagram owns |
 | ARCH-18 | error | an element of a block diagram and of its circuit of other types; the pin of a device in the circuit (behind the parts in series, on any port its block variant leaves out) other than the one of its line; a data link of one only |
 | ARCH-18 | warning | an element of the block diagram the circuit lacks, an element of the circuit but a circuit element the block diagram lacks: the other one is being drawn |
 | `arch-board` | warning | a board that is not the one of the platform |
@@ -1430,8 +1430,8 @@ the architecture and the board, `file()` is the one it changes.
 * A renamed element renames its instance: an instance the architecture lacks and an element the
   program lacks, of one type on the same pins, are one row *(renamed)*. The uses in the texts of the
   program are left to the author and found by the checks.
-* The architecture of a program is the block diagram with `run/` of it, or a circuit without `refines/`.
-  The active level is computed from the circuit that refines the block diagram; without one nothing is
+* The architecture of a program is the block diagram with `run/` of it, or a circuit without `implements/`.
+  The active level is computed from the circuit that implements the block diagram; without one nothing is
   computed and the line of the author stays.
 * The parts of a program are those on the pins of the board that runs it; a part on no numbered pin is
   of the only board with `run/`. The architecture and the program are of one described platform, else
@@ -1572,9 +1572,9 @@ The format and the interface are in [DATA.md](DATA.md), The calibration. No clas
 | `project architecture` | Project > Architecture: the architecture that runs the active program, its implicit view, or the first entry |
 | `project create-architecture [<file>] [link=no]` | Create Architecture... of the active program or view; the file by default `<program>-arch.graphml` beside it |
 | `new-architecture [<platform> [<board type>]] [scheme=block]` | a new architecture, a circuit unless `scheme=block` is given (the dialog offers the block diagram first) |
-| `set-refines [<file>]` | `refines/` of a circuit, relative to it; none removes it; refused in a block diagram |
+| `set-implements [<file>]` | `implements/` of a circuit, relative to it; none removes it; refused in a block diagram |
 | `sync-schemes [dry-run]` | Sync Schemes...: prints the rows (`== schemes`, or `none`), one a line: `[x] <file> <element> <what>: <now> -> <new> (<source>)`, `[ ]` not ticked, `[-]` one that cannot be applied with its reason; without `dry-run` applies the ticked ones |
-| `create-circuit [<file>] [link=no]`, `create-block-diagram [<file>] [link=no]` | Create Circuit... of a block diagram, Create Block Diagram... of a circuit without `refines/`; the file by default `<name>-circuit.graphml`, `<name>-blocks.graphml` beside it |
+| `create-circuit [<file>] [link=no]`, `create-block-diagram [<file>] [link=no]` | Create Circuit... of a block diagram, Create Block Diagram... of a circuit without `implements/`; the file by default `<name>-circuit.graphml`, `<name>-blocks.graphml` beside it |
 | `new-architecture`, `new-element`, `new-part`, `rename-element`, `set-title`, `set-param`, `set-run`, `set-architecture`, `move-port`, `new-wire`, `rewire`, `route`, `new-junction`, `new-level`, `update-meta level|time` (the level of the diagram); `move`, `delete` and the comment verbs as in HSM | the edits (Editing) |
 | `project sync [dry-run]` | prints the rows (`== sync`, or `none`), one a line: `[x] <file> <component> <parameter>: <now> -> <new> (<source>)`, `[ ]` not ticked, `[-]` one that cannot be applied with its reason; without `dry-run` applies the ticked ones |
 | `open-table`, `new-quantity`, `set-quantity`, ... | the edits of a data description (DATA.md, The batch verbs of the data) |
@@ -1641,7 +1641,7 @@ Each stage is planned on request; the code waits for the specs it depends on.
 | 8e | the Devices and the Circuit view (`EDIT-ARCH-35..37`); done, withdrawn by 8h | 8d |
 | 8f | the Interface dock and the aliases (The interface of a program, `EDIT-PROJ-16..18`): 8f1 `CGML_COMPONENT aliases` in hsm-to-c (D41); 8f2 the aliases in the context, PROG-5, the verbs, the dump; 8f3 the dock of a program; 8f4 of an architecture; done | 6, 7c, 8c |
 | 8g | the names of the programs (DATA.md, `EDIT-DATA-17`, `EDIT-PROJ-19`): 8g1 `names` of the platforms in hsm-to-c; 8g2 the known names of `ProgramCode`, PROG-6, DATA-2 of the case, `ProgramNames`, the constants written and kept, the verbs, the dumps; 8g3 the rows In the programs of the table; 8g4 the constants before a platform plugin, the fixes of the findings; done | 7c, 7d, 8b |
-| 8h | the block diagram and the circuit (The block diagram and the circuit, `EDIT-ARCH-38..43`): 8h1 the field `block` and the bus ports of the library, the block diagram drawn and edited, the views of 8e removed; 8h2 `refines/`, the records drawn from the block diagram, ARCH-17, ARCH-18; 8h3 Sync Schemes..., Create Circuit..., Create Block Diagram...; 8h4 the implicit view, Create Architecture, New Project and Sync Configuration on the block diagram; done | 8e, 8g |
+| 8h | the block diagram and the circuit (The block diagram and the circuit, `EDIT-ARCH-38..43`): 8h1 the field `block` and the bus ports of the library, the block diagram drawn and edited, the views of 8e removed; 8h2 `implements/`, the records drawn from the block diagram, ARCH-17, ARCH-18; 8h3 Sync Schemes..., Create Circuit..., Create Block Diagram...; 8h4 the implicit view, Create Architecture, New Project and Sync Configuration on the block diagram; done | 8e, 8g |
 | 9 | the calibration (DATA.md, The calibration; `EDIT-DATA-18..20`): 9a `TexExpression`, `LinearForm`, the laws of `OntologySymbols`; 9b `Calibration` with its file, DATA-20, the verb and the dump; 9c the window, the stretches of the plot, its entries in the Records tab and the table; done | 7d, 7f, 8b |
 
 Proposed, each to be designed before it is planned:

@@ -100,7 +100,7 @@ private:
     QMap<QtProperty*, QString> metaStringKeys;
     struct ArchEdit {
         enum Kind { Id, Title, Parameter, Setting, Run, Architecture, LevelName, LevelKind, LevelTime, Mark,
-                    WireSource, WireTarget, Refines } kind;
+                    WireSource, WireTarget, Implements } kind;
         // the parameter; of a setting of the board shown with its part, <component>.<parameter>; of a
         // mark, the level of the whole diagram: level or time
         QString name;

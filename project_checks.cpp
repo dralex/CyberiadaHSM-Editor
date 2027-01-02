@@ -267,16 +267,16 @@ void ProjectChecks::architecture(const Cyberiada::Document* document)
     for (const Cyberiada::ArchFinding& f : document->check_arch()) {
         report(str(f.rule), SEVERITY_ERROR, str(f.element), str(f.message));
     }
-    // a refining circuit takes the records of its block diagram as edited
-    const QString refined = ProjectFiles::refinedFile(document, file);
-    ArchRefinement refinement;
-    if (!refined.isEmpty()) {
+    // an implementing circuit takes the records of its block diagram as edited
+    const QString blocksFile = ProjectFiles::implementedFile(document, file);
+    ArchImplemented implemented;
+    if (!blocksFile.isEmpty()) {
         QString error;
-        const bool there = QFileInfo(refined).isFile();
-        refinement = ArchRefinement::given(there ? files.document(refined, &error) : nullptr, refined);
-        if (there && !refinement.document) refinement.state = ArchRefinement::Unreadable;
+        const bool there = QFileInfo(blocksFile).isFile();
+        implemented = ArchImplemented::given(there ? files.document(blocksFile, &error) : nullptr, blocksFile);
+        if (there && !implemented.document) implemented.state = ArchImplemented::Unreadable;
     }
-    const ArchLayout layout(document, ArchMetrics(), false, refined.isEmpty() ? nullptr : &refinement);
+    const ArchLayout layout(document, ArchMetrics(), false, blocksFile.isEmpty() ? nullptr : &implemented);
     const ArchNets nets(document, layout);
     const QString platform = str(document->meta().get_string(CYBERIADA_META_PLATFORM));
     schemes(document, layout);
@@ -430,9 +430,9 @@ void ProjectChecks::schemes(const Cyberiada::Document* document, const ArchLayou
         report("ARCH-17", SEVERITY_ERROR, QString(), tr("the scheme '%1' is neither %2 nor %3")
                .arg(scheme, ARCH_SCHEME_BLOCK, ARCH_SCHEME_CIRCUIT));
     }
-    const QString refines = str(document->meta().get_string(ARCH_META_REFINES));
+    const QString implements = str(document->meta().get_string(ARCH_META_IMPLEMENTS));
     if (layout.scheme() == ArchScheme::Block) {
-        if (!refines.isEmpty()) report("ARCH-17", SEVERITY_ERROR, QString(), tr("a block diagram refines nothing"));
+        if (!implements.isEmpty()) report("ARCH-17", SEVERITY_ERROR, QString(), tr("a block diagram implements nothing"));
         for (const ArchElementPlace& place : layout.elements()) {
             if (isElement(place) && place.known && place.definition.circuit()) {
                 report("ARCH-17", SEVERITY_ERROR, str(place.element->get_id()),
@@ -442,35 +442,35 @@ void ProjectChecks::schemes(const Cyberiada::Document* document, const ArchLayou
         for (const QString& junction : layout.junctionIds()) {
             report("ARCH-17", SEVERITY_ERROR, junction, tr("a block diagram has no junctions"));
         }
-        const QStringList circuits = files.refiningCircuits(file);
+        const QStringList circuits = files.implementingCircuits(file);
         if (circuits.size() > 1) {
             QStringList names;
             for (const QString& c : circuits) names << QFileInfo(c).fileName();
-            report("ARCH-17", SEVERITY_ERROR, QString(), tr("the block diagram is refined by %1").arg(names.join(", ")));
+            report("ARCH-17", SEVERITY_ERROR, QString(), tr("the block diagram is implemented by %1").arg(names.join(", ")));
         }
         QString error;
         const Cyberiada::Document* circuit = circuits.isEmpty() ? nullptr : files.document(circuits.first(), &error);
         if (circuit) pair(document, file, circuit, circuits.first());
         return;
     }
-    if (refines.isEmpty()) return;
-    const ArchRefinement& refinement = layout.refinement();
-    if (refinement.state != ArchRefinement::Read) {
-        report("ARCH-17", SEVERITY_ERROR, QString(), tr("refines/ %1: %2").arg(refines, refinement.reason()));
+    if (implements.isEmpty()) return;
+    const ArchImplemented& implemented = layout.implemented();
+    if (implemented.state != ArchImplemented::Read) {
+        report("ARCH-17", SEVERITY_ERROR, QString(), tr("implements/ %1: %2").arg(implements, implemented.reason()));
         return;
     }
     const QString own = str(document->meta().get_string(CYBERIADA_META_PLATFORM));
-    const QString other = str(refinement.document->meta().get_string(CYBERIADA_META_PLATFORM));
+    const QString other = str(implemented.document->meta().get_string(CYBERIADA_META_PLATFORM));
     if (own != other) {
         report("ARCH-17", SEVERITY_ERROR, QString(), tr("the block diagram is of the platform '%1', the circuit of '%2'")
                .arg(other, own));
     }
-    QStringList others = files.refiningCircuits(refinement.file);
+    QStringList others = files.implementingCircuits(implemented.file);
     others.removeAll(file);
     if (!others.isEmpty()) {
         QStringList names;
         for (const QString& c : others) names << QFileInfo(c).fileName();
-        report("ARCH-17", SEVERITY_ERROR, QString(), tr("the block diagram is refined by %1 too").arg(names.join(", ")));
+        report("ARCH-17", SEVERITY_ERROR, QString(), tr("the block diagram is implemented by %1 too").arg(names.join(", ")));
     }
     for (const ArchElementPlace& place : layout.elements()) {
         if (!place.owner) continue;
@@ -483,7 +483,7 @@ void ProjectChecks::schemes(const Cyberiada::Document* document, const ArchLayou
                    tr("%1 is of the block diagram, which owns it").arg(stored.join(", ")));
         }
     }
-    pair(refinement.document, refinement.file, document, file);
+    pair(implemented.document, implemented.file, document, file);
 }
 
 void ProjectChecks::pair(const Cyberiada::Document* blocks, const QString& blocksFile,

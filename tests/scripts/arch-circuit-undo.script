@@ -1,8 +1,8 @@
-# the edits of a refining circuit undone: the file as read
+# the edits of an implementing circuit undone: the file as read
 set-param R1 R 330 Ohm
 new-element led fan
 set-title fan The fan
-set-refines
+set-implements
 undo
 undo
 undo

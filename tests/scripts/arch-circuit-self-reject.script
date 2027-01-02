@@ -1,2 +1,2 @@
-# a circuit does not refine itself (EDIT-ARCH-39)
-set-refines box-circuit.graphml
+# a circuit does not implement itself (EDIT-ARCH-39)
+set-implements box-circuit.graphml

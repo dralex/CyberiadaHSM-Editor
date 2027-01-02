@@ -409,7 +409,7 @@ BOARD_PART_LINE = re.compile(
     r"^( *)(Component|Timer|New Timer|Port \(board\)): \{(?:id: '(.*?)')?.*\}$")
 # a sub-architecture block's reference summary (its name/level/ports, or {none})
 REFERENCE_LINE = re.compile(r"^( *)Reference: \{(.*)\}$")
-# a circuit element's block-diagram owner: the paired block file it refines, and the
+# a circuit element's block-diagram owner: the paired block file it implements, and the
 # owning block's title when one is known (EDIT-ARCH-17/39)
 OWNER_LINE = re.compile(r"^( *)Owner: \{(.*)\}$")
 POINT_RE = re.compile(r"\(([^;]+); ([^)]+)\)")

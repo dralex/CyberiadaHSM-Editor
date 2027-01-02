@@ -453,7 +453,7 @@ ContextInstance ExecutionContext::instanceOf(const PlatformComponent& driver, co
                                              const BoardPins& pins, const ArchElementPlace* wired,
                                              const BoardPins* wiredPins)
 {
-    // of a refining circuit the title and the values of the block diagram (EDIT-ARCH-39)
+    // of an implementing circuit the title and the values of the block diagram (EDIT-ARCH-39)
     const Cyberiada::ArchElement* element = place.records();
     ContextInstance instance;
     instance.id = instance.element = str(place.element->get_id());

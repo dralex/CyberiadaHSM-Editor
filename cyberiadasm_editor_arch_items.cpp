@@ -130,7 +130,7 @@ static double chipHeight()
     return QFontMetricsF(textFont()).height() + 2 * BOARD_PADDING;
 }
 
-// the records drawn: of a refining circuit the block diagram's (EDIT-ARCH-39)
+// the records drawn: of an implementing circuit the block diagram's (EDIT-ARCH-39)
 static const Cyberiada::ArchElement* archElement(const ArchElementPlace& place)
 {
     return place.records();

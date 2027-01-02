@@ -446,7 +446,7 @@ void TestProject::test_maker()
 	QCOMPARE(project.entries().size(), projectRoles().size());
 	QCOMPARE(project.findings().size(), 0);
 	QVERIFY(read(maker.architecture()).contains("run/ volt meter#1.graphml"));
-	// a block diagram: the circuit refines it (EDIT-ARCH-43)
+	// a block diagram: the circuit implements it (EDIT-ARCH-43)
 	QVERIFY(read(maker.architecture()).contains("scheme/ block"));
 	// both diagrams pass the strict reading of the library
 	for (const char* suffix : {".graphml", "-arch.graphml"}) {

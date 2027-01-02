@@ -198,7 +198,7 @@ static void dumpArchPlaces(CyberiadaSMEditorScene* scene, const Cyberiada::Eleme
 	if (element->get_type() == Cyberiada::elementArchElement) {
 		const ArchElementPlace* place = layout->element(id);
 		if (!place) return;
-		// of a refining circuit: the records are drawn from the block diagram (EDIT-ARCH-39)
+		// of an implementing circuit: the records are drawn from the block diagram (EDIT-ARCH-39)
 		if (place->owner) {
 			os << indent << "Owner: {file: '" << relative(place->ownerFile).toStdString() << "'";
 			if (!place->owner->get_title().empty()) os << ", title: '" << place->owner->get_title() << "'";

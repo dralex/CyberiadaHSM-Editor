@@ -1,0 +1,2 @@
+# a block diagram implements nothing (ARCH-17)
+set-implements box-circuit.graphml

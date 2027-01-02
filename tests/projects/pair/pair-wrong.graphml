@@ -12,11 +12,11 @@
     <node id="nMeta">
       <data key="dNote">formal</data>
       <data key="dName">CGML_META</data>
-      <data key="dData">name/ The pair: a circuit refined
+      <data key="dData">name/ The pair: a circuit implemented
 
 platform/ ArduinoUno
 
-refines/ pair-other.graphml
+implements/ pair-other.graphml
 
 geometry/ short</data>
     </node>

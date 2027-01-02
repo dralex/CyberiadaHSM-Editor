@@ -16,7 +16,7 @@
 
 platform/ ArduinoUno
 
-refines/ pair-blocks.graphml
+implements/ pair-blocks.graphml
 
 geometry/ short</data>
     </node>

@@ -1,5 +1,5 @@
 == check
-[] error ARCH-17 the block diagram is refined by pair-other.graphml too
+[] error ARCH-17 the block diagram is implemented by pair-other.graphml too
 [lamp] error ARCH-17 name/ is of the block diagram, which owns it
 [lamp] error ARCH-18 lamp.anode is on uno.D4 here, on uno.D2 in the block diagram
 [ok] error ARCH-18 ok is of the type 'led' here, of 'button' in the block diagram

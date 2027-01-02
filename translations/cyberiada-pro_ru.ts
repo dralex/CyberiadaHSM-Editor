@@ -3254,13 +3254,13 @@ Ctrl+клик мыши — открыть</translation>
     <message>
         <location line="+7"/>
         <location line="+137"/>
-        <source>no circuit refines this block diagram</source>
-        <translation type="unfinished">эту структурную схему не уточняет ни одна принципиальная схема</translation>
+        <source>no circuit implements this block diagram</source>
+        <translation type="unfinished">эту структурную схему не реализует ни одна принципиальная схема</translation>
     </message>
     <message>
         <location line="-137"/>
-        <source>the circuit refines no block diagram</source>
-        <translation type="unfinished">принципиальная схема не уточняет структурную</translation>
+        <source>the circuit implements no block diagram</source>
+        <translation type="unfinished">принципиальная схема не реализует структурную</translation>
     </message>
     <message>
         <location line="+44"/>
@@ -3280,8 +3280,8 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>a circuit refines the block diagram already</source>
-        <translation type="unfinished">структурную схему уже уточняет принципиальная</translation>
+        <source>a circuit implements the block diagram already</source>
+        <translation type="unfinished">структурную схему уже реализует принципиальная</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -3290,13 +3290,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>the circuit is read-only: it gets refines/</source>
-        <translation type="unfinished">принципиальная схема только для чтения, а в нее записывается refines/</translation>
+        <source>the circuit is read-only: it gets implements/</source>
+        <translation type="unfinished">принципиальная схема только для чтения, а в нее записывается implements/</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>the circuit refines a block diagram already</source>
-        <translation type="unfinished">принципиальная схема уже уточняет структурную</translation>
+        <source>the circuit implements a block diagram already</source>
+        <translation type="unfinished">принципиальная схема уже реализует структурную</translation>
     </message>
     <message>
         <location line="+39"/>
@@ -4887,9 +4887,9 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>Refines</source>
+        <source>Implements</source>
         <comment>Property name</comment>
-        <translation type="unfinished">Уточняет</translation>
+        <translation type="unfinished">Реализует</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -9793,8 +9793,8 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+5"/>
-        <source>a block diagram refines nothing</source>
-        <translation type="unfinished">структурная схема ничего не уточняет</translation>
+        <source>a block diagram implements nothing</source>
+        <translation type="unfinished">структурная схема ничего не реализует</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -9808,13 +9808,13 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+6"/>
-        <source>the block diagram is refined by %1</source>
-        <translation type="unfinished">структурную схему уточняют %1</translation>
+        <source>the block diagram is implemented by %1</source>
+        <translation type="unfinished">структурную схему реализуют %1</translation>
     </message>
     <message>
         <location line="+10"/>
-        <source>refines/ %1: %2</source>
-        <translation type="unfinished">refines/ %1: %2</translation>
+        <source>implements/ %1: %2</source>
+        <translation type="unfinished">implements/ %1: %2</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -9823,8 +9823,8 @@ Ctrl+клик мыши — открыть</translation>
     </message>
     <message>
         <location line="+8"/>
-        <source>the block diagram is refined by %1 too</source>
-        <translation type="unfinished">структурную схему уточняет также %1</translation>
+        <source>the block diagram is implemented by %1 too</source>
+        <translation type="unfinished">структурную схему реализует также %1</translation>
     </message>
     <message>
         <location line="+10"/>

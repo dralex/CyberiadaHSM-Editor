@@ -2,7 +2,7 @@
  * CyberiadaPro, the Cyberiada State Machine Editor
  * -----------------------------------------------------------------------------
  *
- * A block diagram and the circuit refining it: compared, synced, one made of
+ * A block diagram and the circuit implementing it: compared, synced, one made of
  * the other (docs/ARCH.md, The block diagram and the circuit)
  *
  * Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
@@ -175,8 +175,8 @@ QString rebased(const QString& value, const QString& from, const QString& to)
 
 SchemePair::SchemePair(const Cyberiada::Document* blocks, const QString& blocksFile, const Cyberiada::Document* circuit,
                        const QString& circuitFile, const ArchMetrics& metrics):
-    m_blocksFile(blocksFile), m_circuitFile(circuitFile), m_refinement(ArchRefinement::given(blocks, blocksFile)),
-    m_blockLayout(blocks, metrics), m_circuitLayout(circuit, metrics, false, &m_refinement),
+    m_blocksFile(blocksFile), m_circuitFile(circuitFile), m_implemented(ArchImplemented::given(blocks, blocksFile)),
+    m_blockLayout(blocks, metrics), m_circuitLayout(circuit, metrics, false, &m_implemented),
     m_blockNets(blocks, m_blockLayout), m_circuitNets(circuit, m_circuitLayout),
     m_blockPins(m_blockLayout, m_blockNets, m_blockLayout.platform()),
     m_circuitPins(m_circuitLayout, m_circuitNets, m_circuitLayout.platform())
@@ -631,8 +631,8 @@ bool SchemeSync::createCircuit(CyberiadaSMModel* model, const ArchMetrics& metri
                                  str(blocks->meta().get_string(CYBERIADA_META_PLATFORM)), QString(), nullptr, error)) {
         return false;
     }
-    const QString refines = QDir::fromNativeSeparators(QFileInfo(file).absoluteDir().relativeFilePath(blocksFile));
-    if (!ArchEditor(model, metrics).setRefines(refines, error)) return false;
+    const QString implements = QDir::fromNativeSeparators(QFileInfo(file).absoluteDir().relativeFilePath(blocksFile));
+    if (!ArchEditor(model, metrics).setImplements(implements, error)) return false;
     QList<SchemeRow> rows;
     const SchemeSync sync(blocks, blocksFile, model->rootDocument(), file);
     for (const SchemeRow& r : sync.rows()) {
@@ -660,14 +660,14 @@ bool SchemeSync::createBlockDiagram(CyberiadaSMModel* model, const ArchMetrics& 
     return true;
 }
 
-bool SchemeSync::refineBy(CyberiadaSMModel* circuit, const ArchMetrics& metrics, const QString& circuitFile,
+bool SchemeSync::implementBy(CyberiadaSMModel* circuit, const ArchMetrics& metrics, const QString& circuitFile,
                           const QString& file, const QList<SchemeRow>& rows, QStringList* problems)
 {
     const int failed = problems->size();
     circuit->beginUndoStep(tr("create block diagram"));
-    const QString refines = QDir::fromNativeSeparators(QFileInfo(circuitFile).absoluteDir().relativeFilePath(file));
+    const QString implements = QDir::fromNativeSeparators(QFileInfo(circuitFile).absoluteDir().relativeFilePath(file));
     QString reason;
-    if (!ArchEditor(circuit, metrics).setRefines(refines, &reason)) *problems << reason;
+    if (!ArchEditor(circuit, metrics).setImplements(implements, &reason)) *problems << reason;
     else apply(circuit, circuitFile, metrics, rows, problems);
     circuit->endUndoStep();
     return problems->size() == failed;

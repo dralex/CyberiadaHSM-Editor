@@ -2,7 +2,7 @@
  * CyberiadaPro, the Cyberiada State Machine Editor
  * -----------------------------------------------------------------------------
  *
- * A block diagram and the circuit refining it: compared, synced, one made of
+ * A block diagram and the circuit implementing it: compared, synced, one made of
  * the other (docs/ARCH.md, The block diagram and the circuit)
  *
  * Copyright (C) 2026 Alexey Fedoseev <aleksey@fedoseev.net>
@@ -93,7 +93,7 @@ private:
 
     QString                       m_blocksFile;
     QString                       m_circuitFile;
-    ArchRefinement                m_refinement;
+    ArchImplemented               m_implemented;
     ArchLayout                    m_blockLayout;
     ArchLayout                    m_circuitLayout;
     ArchNets                      m_blockNets;
@@ -168,7 +168,7 @@ public:
 
     // <name>-circuit.graphml, <name>-blocks.graphml beside the file, its -arch, -blocks or -circuit off
     static QString          defaultFile(const QString& file, ArchScheme scheme);
-    // Create Circuit... (EDIT-ARCH-42): the empty model becomes the circuit of file refining the block
+    // Create Circuit... (EDIT-ARCH-42): the empty model becomes the circuit of file implementing the block
     // diagram, every element of it added as Sync Schemes... adds it; what failed in problems
     static bool             createCircuit(CyberiadaSMModel* model, const ArchMetrics& metrics,
                                           const Cyberiada::Document* blocks, const QString& blocksFile,
@@ -179,8 +179,8 @@ public:
                                                const Cyberiada::Document* circuit, const QString& circuitFile,
                                                const QString& file, QList<SchemeRow>* rows, QString* error,
                                                QStringList* problems);
-    // then the circuit refines it and leaves it the records of those rows, one undo step
-    static bool             refineBy(CyberiadaSMModel* circuit, const ArchMetrics& metrics, const QString& circuitFile,
+    // then the circuit implements it and leaves it the records of those rows, one undo step
+    static bool             implementBy(CyberiadaSMModel* circuit, const ArchMetrics& metrics, const QString& circuitFile,
                                      const QString& file, const QList<SchemeRow>& rows, QStringList* problems);
 
 private:

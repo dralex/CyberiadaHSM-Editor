@@ -144,9 +144,9 @@ void SyncEngine::architecture(const QString& file)
     QString error;
     const Cyberiada::Document* document = files.document(file, &error);
     if (!document || !document->is_architecture()) return;
-    // the block diagram is read, not the circuit refining it (EDIT-ARCH-43)
+    // the block diagram is read, not the circuit implementing it (EDIT-ARCH-43)
     const bool block = archSchemeOf(document) == ArchScheme::Block;
-    if (!block && !document->meta().get_string(ARCH_META_REFINES).empty()) return;
+    if (!block && !document->meta().get_string(ARCH_META_IMPLEMENTS).empty()) return;
     const PlatformDescription platform = ExecutionContext::platformOf(document, file);
     if (!platform.readable) return;
     const ProjectLibraryScope library(projectRoot(file));
@@ -154,12 +154,12 @@ void SyncEngine::architecture(const QString& file)
     const ArchNets nets(document, layout);
     const BoardPins pins(layout, nets, platform);
     const QString origin = files.label(file);
-    // the active level of a block diagram: of the circuit refining it, none without one
-    const QString circuitFile = block ? files.refiningCircuits(file).value(0) : QString();
+    // the active level of a block diagram: of the circuit implementing it, none without one
+    const QString circuitFile = block ? files.implementingCircuits(file).value(0) : QString();
     const Cyberiada::Document* circuit = circuitFile.isEmpty() ? nullptr : files.document(circuitFile, &error);
-    const ArchRefinement refinement = ArchRefinement::given(document, file);
+    const ArchImplemented implemented = ArchImplemented::given(document, file);
     const ArchLayout circuitLayout(circuit && circuit->is_architecture() ? circuit : nullptr, ArchMetrics(), false,
-                                   &refinement);
+                                   &implemented);
     const ArchNets circuitNets(circuit, circuitLayout);
     const BoardPins circuitPins(circuitLayout, circuitNets, platform);
 

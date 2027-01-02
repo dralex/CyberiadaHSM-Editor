@@ -279,11 +279,11 @@ QString CyberiadaSMEditorWindow::archPairFile()
     const Cyberiada::Document* document = current->model()->rootDocument();
     const QString file = ProjectFiles::clean(current->filePath());
     if (archSchemeOf(document) == ArchScheme::Circuit) {
-        const QString refined = ProjectFiles::refinedFile(document, file);
-        return QFileInfo(refined).isFile() ? refined : QString();
+        const QString blocksFile = ProjectFiles::implementedFile(document, file);
+        return QFileInfo(blocksFile).isFile() ? blocksFile : QString();
     }
     ProjectFiles files = projectFiles();
-    return files.refiningCircuits(file).value(0);
+    return files.implementingCircuits(file).value(0);
 }
 
 void CyberiadaSMEditorWindow::updateSchemeActions()
@@ -294,12 +294,12 @@ void CyberiadaSMEditorWindow::updateSchemeActions()
     const Cyberiada::Document* document = arch ? current->model()->rootDocument() : nullptr;
     const bool block = arch && archSchemeOf(document) == ArchScheme::Block;
     const bool pair = arch && !archPairFile().isEmpty();
-    const bool refines = arch && !document->meta().get_string(ARCH_META_REFINES).empty();
+    const bool implements = arch && !document->meta().get_string(ARCH_META_IMPLEMENTS).empty();
     actionOpenCircuit->setEnabled(pair && block);
     actionOpenBlockDiagram->setEnabled(pair && !block);
     actionSyncSchemes->setEnabled(pair);
     actionCreateCircuit->setEnabled(saved && block && !pair);
-    actionCreateBlockDiagram->setEnabled(saved && !block && !refines && !current->model()->readOnly());
+    actionCreateBlockDiagram->setEnabled(saved && !block && !implements && !current->model()->readOnly());
 }
 
 QList<SchemeRow> CyberiadaSMEditorWindow::schemeRows(QString* error)
@@ -313,7 +313,7 @@ QList<SchemeRow> CyberiadaSMEditorWindow::schemeRows(QString* error)
     const bool block = archSchemeOf(document) == ArchScheme::Block;
     const QString file = ProjectFiles::clean(current->filePath()), pair = archPairFile();
     if (pair.isEmpty()) {
-        *error = block ? tr("no circuit refines this block diagram") : tr("the circuit refines no block diagram");
+        *error = block ? tr("no circuit implements this block diagram") : tr("the circuit implements no block diagram");
         return QList<SchemeRow>();
     }
     const QString blocksFile = block ? file : pair, circuitFile = block ? pair : file;
@@ -370,14 +370,14 @@ bool CyberiadaSMEditorWindow::createScheme(ArchScheme scheme, const QString& fil
     const ArchScheme own = archSchemeOf(document);
     if (scheme == ArchScheme::Circuit && (own != ArchScheme::Block || !archPairFile().isEmpty())) {
         *error = own != ArchScheme::Block ? tr("a circuit is made of a block diagram")
-                                         : tr("a circuit refines the block diagram already");
+                                         : tr("a circuit implements the block diagram already");
         return false;
     }
-    if (scheme == ArchScheme::Block && (own != ArchScheme::Circuit || !document->meta().get_string(ARCH_META_REFINES).empty() ||
+    if (scheme == ArchScheme::Block && (own != ArchScheme::Circuit || !document->meta().get_string(ARCH_META_IMPLEMENTS).empty() ||
                                         origin->model()->readOnly())) {
         *error = own != ArchScheme::Circuit ? tr("a block diagram is made of a circuit")
-                 : origin->model()->readOnly() ? tr("the circuit is read-only: it gets refines/")
-                                               : tr("the circuit refines a block diagram already");
+                 : origin->model()->readOnly() ? tr("the circuit is read-only: it gets implements/")
+                                               : tr("the circuit implements a block diagram already");
         return false;
     }
     const QString path = file.isEmpty() ? SchemeSync::defaultFile(source, scheme) : ProjectFiles::clean(file);
@@ -398,7 +398,7 @@ bool CyberiadaSMEditorWindow::createScheme(ArchScheme scheme, const QString& fil
         return false;
     }
     // the file is there: what fails after it is a notice
-    if (scheme == ArchScheme::Block) SchemeSync::refineBy(origin->model(), ArchElementItem::metrics(), source, path, rows, &problems);
+    if (scheme == ArchScheme::Block) SchemeSync::implementBy(origin->model(), ArchElementItem::metrics(), source, path, rows, &problems);
     QString reason;
     const QString name = QString::fromStdString(model.rootDocument()->get_name());
     if (link && project().isValid() &&
@@ -450,7 +450,7 @@ void CyberiadaSMEditorWindow::slotArchCircuit(const QString& element, const QStr
 {
     const QString circuit = archPairFile();
     if (circuit.isEmpty()) {
-        current->scene()->archRefused(tr("no circuit refines this block diagram"), at);
+        current->scene()->archRefused(tr("no circuit implements this block diagram"), at);
         return;
     }
     QString error;
@@ -920,7 +920,7 @@ void CyberiadaSMEditorWindow::slotNewArchitecture()
         form->addRow(note);
     }
     form->addRow(tr("Board:"), board);
-    // the block diagram first: the circuit refines it (EDIT-ARCH-43)
+    // the block diagram first: the circuit implements it (EDIT-ARCH-43)
     QComboBox* scheme = new QComboBox(&dialog);
     scheme->setObjectName("archScheme");
     scheme->addItem(tr("Block diagram"), static_cast<int>(ArchScheme::Block));

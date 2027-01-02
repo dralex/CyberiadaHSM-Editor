@@ -90,7 +90,7 @@ QString ArchReference::stateName() const
     return "none";
 }
 
-bool ArchRefinement::current() const
+bool ArchImplemented::current() const
 {
     for (auto i = files.constBegin(); i != files.constEnd(); i++) {
         if (fileState(i.key()) != i.value()) return false;
@@ -98,7 +98,7 @@ bool ArchRefinement::current() const
     return true;
 }
 
-QString ArchRefinement::reason() const
+QString ArchImplemented::reason() const
 {
     switch (state) {
     case None:
@@ -118,7 +118,7 @@ QString ArchRefinement::reason() const
     return QString();
 }
 
-QString ArchRefinement::stateName() const
+QString ArchImplemented::stateName() const
 {
     switch (state) {
     case None:       break;
@@ -132,7 +132,7 @@ QString ArchRefinement::stateName() const
     return "none";
 }
 
-const Cyberiada::ArchElement* ArchRefinement::element(const QString& id) const
+const Cyberiada::ArchElement* ArchImplemented::element(const QString& id) const
 {
     if (state != Read || !document) return nullptr;
     const Cyberiada::Element* e = document->find_element_by_id(id.toStdString());
@@ -140,9 +140,9 @@ const Cyberiada::ArchElement* ArchRefinement::element(const QString& id) const
     return static_cast<const Cyberiada::ArchElement*>(e);
 }
 
-ArchRefinement ArchRefinement::given(const Cyberiada::Document* document, const QString& file)
+ArchImplemented ArchImplemented::given(const Cyberiada::Document* document, const QString& file)
 {
-    ArchRefinement result;
+    ArchImplemented result;
     result.file = file;
     result.document = document;
     if (!document) result.state = Missing;
@@ -269,35 +269,35 @@ ArchReference ArchReferences::reference(const QString& base, const QString& file
     return result;
 }
 
-ArchRefinement ArchReferences::refinement(const QString& base, const QString& file)
+ArchImplemented ArchReferences::implemented(const QString& base, const QString& file)
 {
-    ArchRefinement result;
+    ArchImplemented result;
     if (file.isEmpty()) return result;
     if (base.isEmpty() && QFileInfo(file).isRelative()) {
-        result.state = ArchRefinement::Unsaved;
+        result.state = ArchImplemented::Unsaved;
         return result;
     }
     QFileInfo info(QDir(QFileInfo(base).absolutePath()).absoluteFilePath(file));
     result.file = QDir::cleanPath(info.absoluteFilePath());
     const QString path = info.canonicalFilePath();
     if (path.isEmpty() || !info.isFile()) {
-        result.state = ArchRefinement::Missing;
+        result.state = ArchImplemented::Missing;
         result.files.insert(result.file, QString());
         return result;
     }
-    auto known = refinements.constFind(path);
-    if (known != refinements.constEnd() && known.value().current()) return known.value();
+    auto known = implementedFiles.constFind(path);
+    if (known != implementedFiles.constEnd() && known.value().current()) return known.value();
     QSharedPointer<Cyberiada::LocalDocument> document(new Cyberiada::LocalDocument());
     try {
         document->open(path.toStdString(), Cyberiada::formatDetect, Cyberiada::geometryFormatQt,
                        false, false, false, false, false, false, true);
-        result = ArchRefinement::given(document.data(), result.file);
+        result = ArchImplemented::given(document.data(), result.file);
         result.holder = document;
     } catch (const Cyberiada::Exception&) {
-        result.state = ArchRefinement::Unreadable;
+        result.state = ArchImplemented::Unreadable;
     }
     result.files.insert(path, fileState(path));
-    refinements.insert(path, result);
+    implementedFiles.insert(path, result);
     return result;
 }
 

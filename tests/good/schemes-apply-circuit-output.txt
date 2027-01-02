@@ -4,7 +4,7 @@
 [x] pair-blocks.graphml heater (new): - -> led on D9 (pair-circuit)
 [ ] pair-blocks.graphml lamp.anode pin: uno.D2 -> uno.D4 (behind R1)
 == check
-[] error ARCH-17 the block diagram is refined by pair-other.graphml too
+[] error ARCH-17 the block diagram is implemented by pair-other.graphml too
 [lamp] error ARCH-17 name/ is of the block diagram, which owns it
 [lamp] error ARCH-18 lamp.anode is on uno.D4 here, on uno.D2 in the block diagram
 [ok] error ARCH-18 ok is of the type 'led' here, of 'button' in the block diagram
@@ -14,13 +14,13 @@ count: 2
 0 pair-blocks.graphml* arch
 1 pair-circuit.graphml* arch active
 == document
-LocalDocument: {Document: {id: '', name: 'The pair: the circuit', geometry format: qt, meta: {name: 'The pair: the circuit', platform: 'ArduinoUno', scheme: 'circuit', refines: 'pair-blocks.graphml', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The pair: the circuit
+LocalDocument: {Document: {id: '', name: 'The pair: the circuit', geometry format: qt, meta: {name: 'The pair: the circuit', platform: 'ArduinoUno', scheme: 'circuit', implements: 'pair-blocks.graphml', geometry: 'short'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The pair: the circuit
 
 platform/ ArduinoUno
 
 scheme/ circuit
 
-refines/ pair-blocks.graphml
+implements/ pair-blocks.graphml
 
 geometry/ short'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3'}, geometry: (150; 120; 300; 240), elements: {Port: {id: 'uno:D4', name: 'D4'}, Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:D9', name: 'D9'}, Port: {id: 'uno:GND', name: 'GND'}, Port: {id: 'uno:A4', name: 'A4'}, Port: {id: 'uno:A5', name: 'A5'}}}, Element: {id: 'lamp', name: 'lamp', records: {'type': 'led', 'name': 'The lamp here'}, geometry: (530; 30; 100; 60), elements: {Port: {id: 'lamp:anode', name: 'anode'}, Port: {id: 'lamp:cathode', name: 'cathode'}}}, Element: {id: 'R1', name: 'R1', records: {'type': 'resistor', 'R': '220 Ohm'}, geometry: (410; 25; 60; 30), elements: {Port: {id: 'R1:1', name: '1'}, Port: {id: 'R1:2', name: '2'}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'led'}, geometry: (530; 130; 100; 60), elements: {Port: {id: 'ok:anode', name: 'anode'}, Port: {id: 'ok:cathode', name: 'cathode'}}}, Element: {id: 'pc', name: 'pc', records: {'type': 'pc'}, geometry: (-150; 110; 100; 60)}, Element: {id: 'heater', name: 'heater', records: {'type': 'led'}, geometry: (530; 230; 100; 60), elements: {Port: {id: 'heater:anode', name: 'anode'}, Port: {id: 'heater:cathode', name: 'cathode'}}}, Element: {id: 'gnd', name: 'gnd', records: {'type': 'ground'}, geometry: (652; 312; 24; 24), elements: {Port: {id: 'gnd:1', name: '1'}}}, Element: {id: 'screen', name: 'screen', records: {'type': 'lcd1602-i2c'}, geometry: (-90; 230; 120; 110), elements: {Port: {id: 'screen:SDA', name: 'SDA'}, Port: {id: 'screen:SCL', name: 'SCL'}}}, Connection: {id: 'w1', source: 'uno:D4', target: 'R1:1'}, Connection: {id: 'w2', source: 'R1:2', target: 'lamp:anode'}, Connection: {id: 'w3', source: 'lamp:cathode', target: 'gnd:1'}, Connection: {id: 'w4', source: 'uno:D7', target: 'ok:anode'}, Connection: {id: 'w5', source: 'ok:cathode', target: 'gnd:1'}, Connection: {id: 'w6', source: 'uno:D9', target: 'heater:anode'}, Connection: {id: 'w7', source: 'heater:cathode', target: 'gnd:1'}, Connection: {id: 'screen:SDA-uno:A4', source: 'screen:SDA', target: 'uno:A4'}, Connection: {id: 'screen:SCL-uno:A5', source: 'screen:SCL', target: 'uno:A5'}}}}, bounding rect: (232; 162; 864; 324)}, file: 'projects/pair/pair-circuit.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
 == scene

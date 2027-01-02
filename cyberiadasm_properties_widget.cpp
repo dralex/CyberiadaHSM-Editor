@@ -337,7 +337,7 @@ void CyberiadaSMPropertiesWidget::applyArchEdit(ArchEdit::Kind kind, const QStri
     case ArchEdit::Run:       ok = editor.setRun(id, value.trimmed(), &error); break;
     case ArchEdit::Architecture: ok = editor.setArchitecture(id, value.trimmed(), &error); break;
     case ArchEdit::Mark:      ok = editor.setMark(name, value, &error); break;
-    case ArchEdit::Refines:   ok = editor.setRefines(value, &error); break;
+    case ArchEdit::Implements: ok = editor.setImplements(value, &error); break;
     case ArchEdit::Parameter:
     case ArchEdit::LevelKind:
     case ArchEdit::LevelTime: ok = editor.setParameter(id, name, value, &error); break;
@@ -350,7 +350,7 @@ void CyberiadaSMPropertiesWidget::applyArchEdit(ArchEdit::Kind kind, const QStri
         break;
     }
     }
-    if (ok && (kind == ArchEdit::Mark || kind == ArchEdit::Refines)) {
+    if (ok && (kind == ArchEdit::Mark || kind == ArchEdit::Implements)) {
         archError.clear();
         // the document's own rows: no item of the canvas to select
         slotElementSelected(model->documentIndex());
@@ -1071,7 +1071,7 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 			// the geometry declaration has its own row, as the level and the scheme of an architecture
 			if (i->first == CYBERIADA_META_GEOMETRY ||
 				(model->isArchitecture() && (isMark(i->first) || i->first == ARCH_META_SCHEME ||
-											 i->first == ARCH_META_REFINES))) continue;
+											 i->first == ARCH_META_IMPLEMENTS))) continue;
 			// the description is a multiline text edited through the dialog (EDIT-TEXT-10)
 			bool multiline = (i->first == METAINFORMATION_KEY_DESCRIPTION);
 			QtProperty* platform_string_prop = constructProperty(
@@ -1099,14 +1099,14 @@ void CyberiadaSMPropertiesWidget::newElement(Cyberiada::Element* new_element)
 			// chosen by New Architecture... and changed by Create Block Diagram... alone (EDIT-ARCH-38)
 			archRow(meta_group_prop, tr("Scheme", "Property name"),
 					archSchemeOf(doc) == ArchScheme::Block ? tr("block diagram") : tr("circuit"));
-			// the block diagram a circuit refines, a file as architecture/ is (EDIT-ARCH-39)
+			// the block diagram a circuit implements, a file as architecture/ is (EDIT-ARCH-39)
 			if (archSchemeOf(doc) == ArchScheme::Circuit) {
-				const QString refines = QString::fromStdString(doc->meta().get_string(ARCH_META_REFINES));
-				QtProperty* p = archRow(meta_group_prop, tr("Refines", "Property name"), refines);
+				const QString implements = QString::fromStdString(doc->meta().get_string(ARCH_META_IMPLEMENTS));
+				QtProperty* p = archRow(meta_group_prop, tr("Implements", "Property name"), implements);
 				p->setEnabled(true);
-				archEdits.insert(p, ArchEdit{ ArchEdit::Refines, QString(), refines, QStringList() });
-				const ArchRefinement* refinement = scene && scene->archLayout() ? &scene->archLayout()->refinement() : nullptr;
-				if (refinement && !refinement->reason().isEmpty()) p->setToolTip(refinement->reason());
+				archEdits.insert(p, ArchEdit{ ArchEdit::Implements, QString(), implements, QStringList() });
+				const ArchImplemented* implemented = scene && scene->archLayout() ? &scene->archLayout()->implemented() : nullptr;
+				if (implemented && !implemented->reason().isEmpty()) p->setToolTip(implemented->reason());
 			}
 			// the level of the whole diagram (EDIT-ARCH-20), checked when the line is left
 			const std::pair<const char*, QString> marks[] = {
@@ -1692,7 +1692,7 @@ void CyberiadaSMPropertiesWidget::addArchProperties(QtProperty* element_group)
 	case Cyberiada::elementArchElement: {
 		const ArchElementPlace* place = layout ? layout->element(id) : nullptr;
 		QString type = QString::fromStdString(static_cast<const Cyberiada::ArchElement*>(element)->get_element_type());
-		// of a refining circuit: the records of the block diagram, read-only (EDIT-ARCH-39)
+		// of an implementing circuit: the records of the block diagram, read-only (EDIT-ARCH-39)
 		const bool owned = place && place->owner;
 		const Cyberiada::ArchElement* arch = owned ? place->owner : static_cast<const Cyberiada::ArchElement*>(element);
 		auto text = [&](QtProperty* group, const QString& label, const QString& value, ArchEdit::Kind kind,

@@ -17,11 +17,11 @@ program box.graphml 9:3 "The game"
   description "run by the box"
 sync box.graphml 9
 == document
-LocalDocument: {Document: {id: '', name: 'The pair: the blocks', geometry format: qt, meta: {name: 'The pair: the blocks', platform: 'ArduinoUno', refines: 'lamp-blocks.graphml', geometry: 'full'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The pair: the blocks
+LocalDocument: {Document: {id: '', name: 'The pair: the blocks', geometry format: qt, meta: {name: 'The pair: the blocks', platform: 'ArduinoUno', implements: 'lamp-blocks.graphml', geometry: 'full'}, elements: {Architecture: {id: 'G', name: '', elements: {Formal Comment: {id: 'nMeta', name: 'CGML_META', body: 'name/ The pair: the blocks
 
 platform/ ArduinoUno
 
-refines/ lamp-blocks.graphml
+implements/ lamp-blocks.graphml
 
 geometry/ full'}, Element: {id: 'uno', name: 'uno', records: {'type': 'arduino-uno-r3'}, geometry: (150; 130; 300; 160), elements: {Port: {id: 'uno:D2', name: 'D2'}, Port: {id: 'uno:D7', name: 'D7'}, Port: {id: 'uno:A4', name: 'A4'}, Port: {id: 'uno:A5', name: 'A5'}, Port: {id: 'uno:USB', name: 'USB'}}}, Element: {id: 'lamp', name: 'lamp', records: {'type': 'led'}, geometry: (-124.469; -185; 151.062; 80), elements: {Port: {id: 'lamp:anode', name: 'anode'}}}, Element: {id: 'ok', name: 'ok', records: {'type': 'button'}, geometry: (60; -185; 120; 80), elements: {Port: {id: 'ok:1', name: '1'}}}, Element: {id: 'screen', name: 'screen', records: {'type': 'lcd1602-i2c'}, geometry: (-90; 205; 120; 110), elements: {Port: {id: 'screen:SDA', name: 'SDA'}, Port: {id: 'screen:SCL', name: 'SCL'}}}, Element: {id: 'pc', name: 'pc', records: {'type': 'pc'}, geometry: (-265; -10; 120; 80), elements: {Port: {id: 'pc:USB', name: 'USB'}}}, Connection: {id: 'lamp:anode-uno:D2', source: 'lamp:anode', target: 'uno:D2'}, Connection: {id: 'ok:1-uno:D7', source: 'ok:1', target: 'uno:D7'}, Connection: {id: 'screen:SDA-uno:A4', source: 'screen:SDA', target: 'uno:A4'}, Connection: {id: 'screen:SCL-uno:A5', source: 'screen:SCL', target: 'uno:A5'}, Connection: {id: 'pc:USB-uno:USB', source: 'pc:USB', target: 'uno:USB'}}}}, bounding rect: (-12.5; 17.5; 625; 485)}, file: 'lamp-circuit.graphml', format: cyberiada, format_str: 'Cyberiada-GraphML-Architecture-1.0'}
 == scene
